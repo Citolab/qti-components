@@ -7,6 +7,7 @@ import {
   ITEM_LIFECYCLE_GUARDS,
   ITEM_LIFECYCLE_STATES,
   itemLifecycleGuards,
+  seedItemLifecycle,
   transition
 } from './item-lifecycle';
 
@@ -15,6 +16,7 @@ import type {
   ItemLifecycleGuard,
   ItemLifecycleGuards,
   ItemLifecycleInput,
+  ItemLifecycleSeedInput,
   ItemLifecycleState
 } from './item-lifecycle';
 
@@ -33,6 +35,12 @@ describe('transition (test vectors)', () => {
 describe('itemLifecycleGuards (test vectors)', () => {
   it.each(vectors.guards)('$name', ({ input, guards }) => {
     expect(itemLifecycleGuards(input as ItemLifecycleInput)).toEqual(guards);
+  });
+});
+
+describe('seedItemLifecycle (test vectors)', () => {
+  it.each(vectors.seeds)('$name', ({ input, state }) => {
+    expect(seedItemLifecycle(input as ItemLifecycleSeedInput)).toBe(state);
   });
 });
 
