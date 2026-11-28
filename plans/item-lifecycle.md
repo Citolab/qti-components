@@ -137,9 +137,10 @@ Chosen in T3b1, for the user's review:
   cannot tell `modalFeedback`, `review` or `solution` apart from `closed`. T3d moves the map into
   `DeliveryState` without changing its rules.
 - **The answers come from the state, not from the counters**: `done` is `closed`, `review` or
-  `solution`; the item lock is "not `interactive`". So a completed adaptive item is locked like any
-  other closed item, where today the lock skips adaptive items. A change for hosts, with entries in
-  T3b2.
+  `solution`, and the item lock follows `done` (corrected in T3b2a: "not `interactive`" would lock
+  the items of a section on screen that never began an attempt). So a completed adaptive item is
+  locked like any other closed item, where today the lock skips adaptive items. A change for hosts,
+  with entries in T3b2b.
 - **Next in a linear individual part is refused only while the responses may not be submitted**
   (`maySubmit`: `allow-skipping` and, from T3c, `validate-responses`), not until the item is
   "done".
@@ -147,15 +148,28 @@ Chosen in T3b1, for the user's review:
   says (§7.19, `allow-review`: "the setting of show-feedback should be ignored for adaptive items
   when allow-review is 'true'").
 
+Chosen in T3b2a, for the user's review:
+
+- **How the map moves** (`followItemSession`, `endItemAttempt` in `delivery`, with vectors): at
+  every update an item on screen begins its attempt or resumes, one taken off screen is suspended,
+  one a linear part has passed is closed; an ended attempt goes through `endAttempt`. "On screen"
+  is an item rendered in its ref. Each session keeps the attempts it was last seen with, and a
+  different count (a restored or assigned state) seeds it again, so a host that assigns
+  `testContext` after load is followed.
+- **An auto-scored change is not an ended attempt**: its count is taken, its state stays.
+- **`modalFeedback` is not entered yet**: nothing reports modal feedback to the navigation, so its
+  guard is false at runtime. T3d must not assume a stored state ever holds it.
+
 ## A version 1 state
 
-A stored version 1 `QtiTestState` has no `lifecycle`. T3d derives it, per item, from what it has:
+A stored version 1 `QtiTestState` has no `lifecycle`. It is derived per item from what it has
+(`seedItemLifecycle`, shipped in T3b2a and used for every session the map has not seen):
 
-- `numAttempts` 0 and not on screen → `initial`;
 - no attempts left (`hasAttemptsLeft`: a non-adaptive item that reached `max-attempts` above 0, an
   adaptive one with `completionStatus` `completed`) → `closed`;
-- an item before the current one in a linear part → `closed`;
-- the current item → `interacting`; any other → `suspended`.
+- an item before the current one in a linear part → `closed`, answered or not;
+- an item on screen → `interacting`;
+- `numAttempts` 0 → `initial`; any other → `suspended`.
 
 `closed` follows the attempts, never optimality. `stored-states.spec.ts` keeps passing.
 
@@ -179,16 +193,21 @@ Each step is one PR into `next`.
       `@qti-components/delivery`, with JSON vectors written from the QTI text (info model §7.19), not
       from today's components. Nothing reads it yet. It already keeps `allow-skipping` and
       `validate-responses` apart; T3c makes that take effect.
-- [ ] **T3b2** The rules module drives the machine: navigation and the buttons send its events;
-      `test-next`, `test-prev`, `test-end-attempt`, `qti-feedback`, the corrections overlay and the
-      item lock read its state instead of deriving their own. Builds on T2c (PR #375): the answers
-      are added in `deriveComputedContext`. `qti-base` and `qti-corrections` do not depend on
-      `delivery`, so `qti-feedback` and the overlay read the answers from `computedContext`.
+- [x] **T3b2a** The machine runs: `test-navigation` keeps each item session's state through the
+      table (`followItemSession`, `endItemAttempt`, seeded by `seedItemLifecycle`), and every
+      computed item carries `lifecycle` and `rules`. No reader changes; `done` and the lock keep
+      their old rules.
+- [ ] **T3b2b** The readers switch: `test-next`, `test-prev`, `test-end-attempt`, `qti-feedback`,
+      the corrections overlay, the item lock and the navigation mixin's linear restriction read
+      `rules` (and `navigationRules`) instead of deriving their own; Next in a linear individual
+      part ends an attempt not ended (none yet, or the responses changed since) and closes the item.
+      `qti-base` and `qti-corrections` do not depend on `delivery`, so they read `computedContext`.
       Changes for hosts, each with entries: `done` means closed (an item with `max-attempts="0"` is
-      no longer done after one optimal attempt); a completed adaptive item is locked;
-      `mayEndAttempt` is false in a simultaneous part, so `test-end-attempt` there waits for T6 or
-      is decided then. With `auto-score-items` every change counts as an attempt, so the rules get
-      the candidate's own count, not `numAttempts`.
+      no longer done after one optimal attempt); a completed adaptive item is locked; the solution
+      no longer shows after a correct first attempt with attempts left; `mayEndAttempt` is false in
+      a simultaneous part, so `test-end-attempt` there waits for T6 or is decided then. With
+      `auto-score-items` the count rises on every change: the state stays `interacting`, and
+      `attemptsLeft` follows the count, as `qti-feedback` does today.
 
 - [ ] **T3c** `validate-responses` and `allow-comment`: end attempt is refused while a response is
       invalid in an individual part with `validate-responses` (the `qc-test-navigation-failed`
@@ -198,7 +217,7 @@ Each step is one PR into `next`.
       `parseDeliveryState` and the state vectors); a version 1 state derives `lifecycle` as above;
       the `can*` flags derived, never stored.
 
-Order: T3a, T3b1, then T3b2 and T3c, then T3d.
+Order: T3a, T3b1, T3b2a, then T3b2b and T3c, then T3d.
 
 ## Done when
 

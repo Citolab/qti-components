@@ -1,0 +1,57 @@
+import { itemLifecycleGuards, seedItemLifecycle, transition } from './item-lifecycle.js';
+
+import type { ItemLifecycleInput, ItemLifecycleSeedInput, ItemLifecycleState } from './item-lifecycle.js';
+
+/** One item session as a delivery keeps it between updates: its state, and the attempts it was last seen with. */
+export interface ItemSession {
+  readonly state: ItemLifecycleState;
+  /** The ended attempts when `state` was last set; a different count means the state came from elsewhere. */
+  readonly numAttempts: number;
+}
+
+/** What a delivery knows about an item session at an update. */
+export interface ItemSessionFacts
+  extends ItemLifecycleSeedInput,
+    Pick<ItemLifecycleInput, 'navigationMode' | 'submissionMode'> {
+  sessionControl: ItemLifecycleInput['sessionControl'];
+}
+
+const guardsFor = (facts: ItemSessionFacts) =>
+  // Modal feedback does not stop a session yet: nothing reports it, so `modalFeedback` is never entered.
+  itemLifecycleGuards({ ...facts, left: facts.passed, modalFeedback: false });
+
+const OVER: readonly ItemLifecycleState[] = ['closed', 'review', 'solution'];
+
+/**
+ * The session after the candidate moved (or a state was restored), through the lifecycle table: an
+ * item put on screen begins its attempt or resumes, one taken off screen is suspended, and one a
+ * linear part has passed is closed. A session not seen before, or whose attempts changed outside
+ * `endItemAttempt` (a restored or assigned state), is seeded again with `seedItemLifecycle`.
+ */
+export function followItemSession(previous: ItemSession | undefined, facts: ItemSessionFacts): ItemSession {
+  const { numAttempts } = facts;
+  if (!previous || previous.numAttempts !== numAttempts) return { state: seedItemLifecycle(facts), numAttempts };
+  const guards = guardsFor(facts);
+  let state = previous.state;
+  if (facts.passed) {
+    if (!OVER.includes(state)) state = transition(state, 'endItemSession', guards) ?? state;
+  } else if (facts.presented) {
+    if (state === 'initial') state = transition(state, 'beginAttempt', guards) ?? state;
+    else if (state === 'suspended') state = transition(state, 'beginCandidateSession', guards) ?? state;
+  } else if (state === 'interacting' || state === 'modalFeedback') {
+    state = transition(state, 'endCandidateSession', guards) ?? state;
+  }
+  return { state, numAttempts };
+}
+
+/**
+ * The session after an attempt ended, `facts.numAttempts` counting it. An interacting session goes
+ * through the table's `endAttempt`; one in any other state had its attempt ended before this delivery
+ * saw it begin, so it is seeded as an item on screen.
+ */
+export function endItemAttempt(previous: ItemSession | undefined, facts: ItemSessionFacts): ItemSession {
+  const { numAttempts } = facts;
+  if (previous?.state !== 'interacting')
+    return { state: seedItemLifecycle({ ...facts, presented: true }), numAttempts };
+  return { state: transition('interacting', 'endAttempt', guardsFor(facts)) ?? 'interacting', numAttempts };
+}

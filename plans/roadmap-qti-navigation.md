@@ -233,7 +233,8 @@ Scope: `packages/qti-test` (`test-navigation`, `test-next`, `test-prev`, `test-e
       `ITEM_LIFECYCLE` and `transition` in `@qti-components/delivery`, with JSON vectors.
 - [x] T3b1 The rules module: `itemRules` and `navigationRules` in `@qti-components/delivery`, with
       JSON vectors written from QTI 3 info model §7.19.
-- [ ] T3b2 It drives the machine; the buttons, the lock and feedback read its state.
+- [x] T3b2a The machine runs in `test-navigation`; each computed item has `lifecycle` and `rules`.
+- [ ] T3b2b The buttons, the lock and feedback read `rules` instead of their own rules.
 - [ ] T3c `validate-responses` and `allow-comment` take effect.
 - [ ] T3d `lifecycle`, `numAttempts` and `completionStatus` in `DeliveryState`; the `can*` flags
       derived from them.

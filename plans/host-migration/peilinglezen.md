@@ -278,6 +278,18 @@ This host sets no `initContext` (searched); `qti-navigation-bar.ts` reads the co
 not read `maxScore`.
 Evidence: read from qti-components source; the host source searched for `initContext`, not run
 
+### Each item's `lifecycle` and `rules` in `computedContext` (roadmap 1, T3b2a)
+
+Status: recommended
+Members: `computedContext` (`ComputedItem.lifecycle`, `ComputedItem.rules`)
+Do: nothing is required; the fields are new and nothing changes behaviour yet. A control or stamp
+that works out from `numAttempts`, `sessionControl` or `done` whether the candidate may end an
+attempt, skip, see feedback, review or see the solution can read `item.rules` instead
+(`mayEndAttempt`, `maySkip`, `mayShowFeedback`, `mayBeginReview`, `mayBeginSolution`,
+`attemptsLeft`), and `item.lifecycle` for the session's QTI state. T3b2b moves the built-in
+controls to them and changes `done` to mean closed, with its own entry.
+Evidence: added from the library change; the host's reads were not searched for this entry
+
 ## Open
 
 - Deep `/exports/*` imports are internal. Documented entry points for `Interaction` and the

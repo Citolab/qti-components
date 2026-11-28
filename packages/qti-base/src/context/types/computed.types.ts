@@ -25,6 +25,51 @@ export type SessionControl = {
   validateResponses: boolean;
 };
 
+/**
+ * The state of an item session in QTI's lifecycle (info model §2.2.1): `initial` before its first
+ * attempt, `interacting` while the candidate can change the responses, `modalFeedback` while reading
+ * modal feedback between attempts (not entered yet), `suspended` when left with attempts open,
+ * `closed` when over, `review` and `solution` when a closed item shows its responses or the correct
+ * ones. The same values as `ITEM_LIFECYCLE_STATES` in `@qti-components/delivery`.
+ */
+export type ItemLifecycleState =
+  | 'initial'
+  | 'interacting'
+  | 'modalFeedback'
+  | 'suspended'
+  | 'closed'
+  | 'review'
+  | 'solution';
+
+/**
+ * What an item session may do now, from its lifecycle state, its session control and its responses,
+ * following QTI 3 only (`qti-item-session-control`). The same answers as `itemRules` in
+ * `@qti-components/delivery`; read them instead of working a rule out from `numAttempts` or
+ * `sessionControl`.
+ */
+export type ItemRules = {
+  /** Another attempt is allowed: `max-attempts` not reached (0 is unlimited), or an adaptive item not `completed`. */
+  readonly attemptsLeft: boolean;
+  /** No further attempt is allowed. */
+  readonly attemptsUsed: boolean;
+  /** The responses can change: the session is `interacting`. */
+  readonly interactive: boolean;
+  /** The session is over: `closed`, `review` or `solution`. */
+  readonly done: boolean;
+  /** The candidate may end the attempt now (`interacting`, individual submission, and `maySubmit`). */
+  readonly mayEndAttempt: boolean;
+  /** The responses may be submitted as they are: neither `allow-skipping="false"` nor `validate-responses` refuses them. */
+  readonly maySubmit: boolean;
+  /** Submitting no response is allowed. */
+  readonly maySkip: boolean;
+  /** Feedback may show: while attempts are left, after the last only with `show-feedback`. */
+  readonly mayShowFeedback: boolean;
+  /** The session may enter `review` now: `closed`, with `allow-review`. */
+  readonly mayBeginReview: boolean;
+  /** The session may enter `solution` now: `closed`, with `show-solution`. */
+  readonly mayBeginSolution: boolean;
+};
+
 export type ComputedItem = ComputedItemContext & {
   categories?: string[]; // not necessary for outside world
   type?: 'info' | 'regular';
@@ -39,6 +84,10 @@ export type ComputedItem = ComputedItemContext & {
   done?: boolean;
   /** Last *ended attempt* reached the optimal outcome (best achievable score / correct response). */
   optimal?: boolean;
+  /** The item session's state in QTI's lifecycle; `test-navigation` always sets it. */
+  lifecycle?: ItemLifecycleState;
+  /** What the item session may do now (see `ItemRules`); `test-navigation` always sets it. */
+  rules?: ItemRules;
 };
 
 /**

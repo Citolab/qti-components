@@ -3,7 +3,7 @@ import { html, LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
 import { computedContext } from '@qti-components/base';
-import { buildTestModel } from '@qti-components/delivery';
+import { buildTestModel, endItemAttempt, followItemSession } from '@qti-components/delivery';
 import { configContext } from '@qti-components/base';
 import { testContext } from '@qti-components/base';
 import { sessionContext } from '@qti-components/base';
@@ -11,6 +11,7 @@ import { listenPublic as listenItemPublic } from '@qti-components/elements/publi
 
 import { assessOptimality, deriveComputedContext, isItemDone } from '../../internal/derive-computed-context';
 import { itemFactsContext } from '../../internal/item-facts.context';
+import { attemptsOf, itemSessionFacts } from '../../internal/item-session-facts';
 import { renderedMarkup } from '../../internal/rendered-markup';
 import { testHostContext } from '../../internal/test-host.context';
 import { listenPublic } from '../../public-events';
@@ -22,7 +23,7 @@ import type { ComputedContext, ComputedItem } from '@qti-components/base';
 import type { PropertyValues } from 'lit';
 import type { QtiAssessmentItemRef } from '../qti-assessment-item-ref/qti-assessment-item-ref';
 import type { QtiAssessmentTest } from '../qti-assessment-test/qti-assessment-test';
-import type { TestModel } from '@qti-components/delivery';
+import type { ItemSession, ItemSessionFacts, TestModel } from '@qti-components/delivery';
 import type { ItemOptimality } from '../../internal/derive-computed-context';
 import type { ItemFactsByRef } from '../../internal/item-facts.context';
 import type { ConfigContext } from '@qti-components/base';
@@ -126,6 +127,17 @@ export class TestNavigation extends LitElement {
    */
   #optimality = new Map<string, ItemOptimality>();
 
+  /**
+   * Each item session's lifecycle state, by item-ref identifier, changed only through the lifecycle
+   * table (`followItemSession` as the candidate moves, `endItemAttempt` when an attempt ends). It
+   * lives here until `DeliveryState` holds it (roadmap 1, T3d); a session whose attempts change
+   * outside an ended attempt (a restored or assigned state) is seeded again.
+   */
+  #sessions = new Map<string, ItemSession>();
+
+  /** Set while `auto-score-items` scores a change: that run is not the candidate ending an attempt. */
+  #autoScoring = false;
+
   constructor() {
     super();
     listenPublic(this, 'qc-test-loaded', this.#handleTestConnected.bind(this));
@@ -150,6 +162,7 @@ export class TestNavigation extends LitElement {
     if (!itemContext?.identifier) return;
     const optimality = assessOptimality(itemContext);
     this.#optimality.set(itemContext.identifier, optimality);
+    this.#endAttempt(itemContext);
 
     const computedItem = this.computedItemFor(itemContext.identifier);
     const numAttempts = Number(itemContext.variables?.find(v => v.identifier === 'numAttempts')?.value) || 0;
@@ -165,6 +178,41 @@ export class TestNavigation extends LitElement {
         completionStatus
       )
     );
+  }
+
+  /** Moves the item's session on for its ended attempt; an auto-scored change only updates its count. */
+  #endAttempt(itemContext: ItemContext): void {
+    const facts = this.#sessionFacts().get(itemContext.identifier);
+    if (!facts) return;
+    const ended: ItemSessionFacts = { ...facts, ...attemptsOf(itemContext) };
+    const previous = this.#sessions.get(itemContext.identifier);
+    this.#sessions.set(
+      itemContext.identifier,
+      this.#autoScoring
+        ? { state: previous?.state ?? followItemSession(undefined, ended).state, numAttempts: ended.numAttempts }
+        : endItemAttempt(previous, ended)
+    );
+  }
+
+  /** The facts of every item session now: the model, the item facts, the contexts and the items on screen. */
+  #sessionFacts(): Map<string, ItemSessionFacts> {
+    if (!this.#model) return new Map();
+    const presented = new Set(
+      [...(this.#testElement?.querySelectorAll<QtiAssessmentItemRef>('qti-assessment-item-ref') ?? [])]
+        .filter(itemRef => itemRef.assessmentItem)
+        .map(itemRef => itemRef.identifier)
+    );
+    return itemSessionFacts(this.#model, this._itemFacts, this._testContext?.items, {
+      current: this._sessionContext?.navItemRefId,
+      presented
+    });
+  }
+
+  /** Moves every item session on for where the candidate is now. */
+  #followSessions(): void {
+    for (const [identifier, facts] of this.#sessionFacts()) {
+      this.#sessions.set(identifier, followItemSession(this.#sessions.get(identifier), facts));
+    }
   }
 
   /**
@@ -240,7 +288,12 @@ export class TestNavigation extends LitElement {
         assessmentItem.adaptive === 'false'
       ) {
         const reportValidityAfterScoring = this.configContext?.reportValidityAfterScoring === true ? true : false;
-        assessmentItem.processResponse(true, reportValidityAfterScoring);
+        this.#autoScoring = true;
+        try {
+          assessmentItem.processResponse(true, reportValidityAfterScoring);
+        } finally {
+          this.#autoScoring = false;
+        }
       }
     }
   }
@@ -252,8 +305,9 @@ export class TestNavigation extends LitElement {
   /* PK: on test connected we can build the computed context */
   #handleTestConnected(event: CustomEvent) {
     this.#testElement = event.detail as QtiAssessmentTest;
-    // A fresh test invalidates the per-test optimality latches.
+    // A fresh test invalidates the per-test optimality latches and item sessions.
     this.#optimality.clear();
+    this.#sessions.clear();
     // Set the testIdentifier in qtiContext if not already set
     if (!this.qtiContext.QTI_CONTEXT?.testIdentifier) {
       const currentContext = this.qtiContext.QTI_CONTEXT || {
@@ -298,6 +352,7 @@ export class TestNavigation extends LitElement {
   /** `computedContext`, derived anew from its inputs (`deriveComputedContext`), never from the previous one. */
   #derive(): ComputedContext {
     this.#seedOptimality();
+    this.#followSessions();
     return deriveComputedContext({
       model: this.#model,
       itemFacts: this._itemFacts,
@@ -306,6 +361,7 @@ export class TestNavigation extends LitElement {
       infoItemCategory: this.configContext?.infoItemCategory,
       itemData: this.initContext,
       optimality: this.#optimality,
+      lifecycle: new Map([...this.#sessions].map(([identifier, session]) => [identifier, session.state])),
       itemElement: this.#itemElement
     });
   }

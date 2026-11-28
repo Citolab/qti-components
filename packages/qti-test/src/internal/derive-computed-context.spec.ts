@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { buildTestModel } from '@qti-components/delivery';
 
 import { deriveComputedContext } from './derive-computed-context';
 
+import type { ItemLifecycleState as ComputedLifecycleState, ItemRules as ComputedRules } from '@qti-components/base';
+import type { ItemLifecycleState, ItemRules } from '@qti-components/delivery';
 import type { ComputedContextInputs } from './derive-computed-context';
 
 const testXml = `<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="T" title="Derive">
@@ -69,5 +71,12 @@ describe('deriveComputedContext', () => {
     deriveComputedContext(given);
     const next = deriveComputedContext({ ...given, itemData: [] });
     expect(next.testParts[0].sections[0].items[2]).not.toHaveProperty('name');
+  });
+});
+
+describe('the lifecycle fields of a computed item', () => {
+  it("have the same shape as delivery's lifecycle states and rules", () => {
+    expectTypeOf<ComputedRules>().toEqualTypeOf<ItemRules>();
+    expectTypeOf<ComputedLifecycleState>().toEqualTypeOf<ItemLifecycleState>();
   });
 });
