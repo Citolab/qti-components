@@ -162,10 +162,10 @@ export const MaxAttemptsAt2: Story = {
 };
 
 /**
- * Our own rule, not QTI's: once an attempt is optimal (SCORE reached MAXSCORE) there is nothing to
- * improve, so End Attempt is greyed out even with attempts left.
+ * QTI decides the attempts, not the score: with `max-attempts="2"` a right first answer leaves one
+ * attempt, and End Attempt stays enabled for it (implementation guide §4.4.2.1; decided 2026-11-27).
  */
-export const OptimalDisablesWithAttemptsLeft: Story = {
+export const RightAnswerKeepsTheAttemptLeft: Story = {
   render: args => itemSessionControlTemplate(args),
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
@@ -180,12 +180,19 @@ export const OptimalDisablesWithAttemptsLeft: Story = {
 
     await step('Choose the right answer and press End Attempt', async () => {
       const item = await getAssessmentItemFromTestContainerByDataTitle(canvasElement, 'Unattended Luggage');
+      // query-exception: the choice has no accessible name of its own in this fixture
       item.querySelector<HTMLElement>('qti-simple-choice[identifier="ChoiceA"]')!.click();
       endAttemptButton.click();
       await new Promise(resolve => setTimeout(resolve, 100));
     });
 
-    await step('The attempt was optimal: greyed out, although one attempt is left', async () => {
+    await step('One attempt is left: End Attempt stays enabled, although the answer was right', async () => {
+      await waitFor(() => expect(endAttemptButton).toBeEnabled());
+    });
+
+    await step('Press End Attempt again: both attempts used, greyed out', async () => {
+      endAttemptButton.click();
+      await new Promise(resolve => setTimeout(resolve, 100));
       await waitFor(() => expect(endAttemptButton).toBeDisabled());
     });
   }

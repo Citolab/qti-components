@@ -43,7 +43,7 @@ const testMarkup = (
 
 const itemDoc = (identifier: string): DocumentFragment =>
   document.createRange().createContextualFragment(`
-    <qti-assessment-item identifier="${identifier}" title="${identifier}" adaptive="false" time-dependent="false">
+    <qti-assessment-item identifier="Q-${identifier}" title="${identifier}" adaptive="false" time-dependent="false">
       <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
         <qti-correct-response><qti-value>A</qti-value></qti-correct-response>
       </qti-response-declaration>

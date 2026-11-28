@@ -320,3 +320,28 @@ attempt, skip, see feedback, review or see the solution can read `item.rules` in
 `attemptsLeft`), and `item.lifecycle` for the session's QTI state. T3b2b moves the built-in
 controls to them and changes `done` to mean closed, with its own entry.
 Evidence: added from the library change; the host's reads were not searched for this entry
+
+### Item session control follows QTI: no "optimal" stop, linear Next ends the attempt (roadmap 1, T3b2b)
+
+Status: behaviour change (a fix)
+Members: `computedContext` (`ComputedItem.done`, `rules`), `<test-end-attempt>`, `<test-next>`,
+`navigateTo`, `qc-test-navigation-failed`, `qti-feedback-*`, the attempts lock, the corrections
+overlay (`show-solution`)
+Do: check the flows below against the tests this host delivers; nothing in the API is removed.
+
+- `done` means the item session is over: its attempts used (`max-attempts`, 0 unlimited) or a
+  completed adaptive item. A right answer with attempts left is no longer `done`.
+- `<test-end-attempt>` stays enabled after a right answer while attempts are left.
+- In a linear part with individual submission, Next no longer waits for a right answer or a used
+  attempt: it ends the attempt the candidate did not end and leaves the item. It waits only while
+  `allow-skipping="false"` has no answer or `validate-responses` an invalid one; `navigateTo` is
+  refused the same way, with `qc-test-navigation-failed` and `details: { reason, itemId }`.
+- `allow-skipping="false"` no longer refuses an invalid answer, only a skipped one; use
+  `validate-responses="true"` for that.
+- A completed adaptive item is locked like any other closed item.
+- With `show-solution`, the correct response shows once the attempts are used, not after a right
+  answer with attempts left.
+- In a simultaneous part `<test-end-attempt>` works as before until roadmap 1, T6, except that
+  `allow-skipping="false"` no longer holds it back: QTI applies it to individual submission only.
+
+Evidence: from the library change; the host's tests and code were not searched for these flows

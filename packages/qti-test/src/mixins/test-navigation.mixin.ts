@@ -15,7 +15,7 @@ import type { QtiAssessmentItemRef } from '../components/qti-assessment-item-ref
 import type { QtiAssessmentSection } from '../components/qti-assessment-section/qti-assessment-section';
 import type { QtiAssessmentTest } from '../components/qti-assessment-test/qti-assessment-test';
 import type { TestContainer } from '../components/test-container/test-container';
-import type { PostLoadTestTransformCallback } from '../internal/test-host.context';
+import type { LinearNextRefusal, PostLoadTestTransformCallback } from '../internal/test-host.context';
 import type { ItemFactsByRef } from '../internal/item-facts.context';
 import type { TestBaseInterface } from './test-base';
 
@@ -95,6 +95,13 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     private _activeController: AbortController | null = null;
     private _loadResults: any[] = [];
     private _navigationId = 0;
+
+    /**
+     * Set by `test-navigation` (`TestHost.beforeLinearNext`): ends the attempt of the item a linear
+     * Next leaves, or says why it may not be left yet. Internal; not host API.
+     * @internal
+     */
+    declare beforeLinearNext?: ((itemRefId: string) => LinearNextRefusal | null) | null;
 
     // Simple loading progress tracking
     private _loadingState = {
@@ -254,6 +261,16 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
       }
     }
 
+    /** The current item, when this request is a Next step from it in a linear part; else undefined. */
+    private _linearNextLeaves(type: 'item' | 'section', id: string): string | undefined {
+      if (type !== 'item' || !this._testElement) return undefined;
+      const refs = [...this._testElement.querySelectorAll('qti-assessment-item-ref')];
+      const current = refs.findIndex(ref => idOf(ref) === this.sessionContext?.navItemRefId);
+      if (current < 0 || !refs[current + 1] || idOf(refs[current + 1]) !== id) return undefined;
+      if (refs[current].closest('qti-test-part')?.getAttribute('navigation-mode') !== 'linear') return undefined;
+      return idOf(refs[current]);
+    }
+
     private _isLinearNavigationRestricted(type: 'item' | 'section', targetId: string): boolean {
       const currentItemId = this.sessionContext?.navItemRefId;
       if (!currentItemId) return false;
@@ -314,6 +331,20 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
      */
     private async _handleNavigationRequest({ detail }: CustomEvent<{ type: 'item' | 'section'; id: string }>) {
       if (!detail?.id) return;
+
+      // A Next in a linear part leaves the current item for good: its attempt ends now, while it is
+      // rendered, or the navigation is refused (roadmap 1, T3b2b). Before the end-of-test check, so
+      // the last item is submitted too.
+      const leaving = this._linearNextLeaves(detail.type, detail.id);
+      const refusal = leaving ? (this.beforeLinearNext?.(leaving) ?? null) : null;
+      if (refusal) {
+        const error = Object.assign(
+          new Error(`Item ${refusal.itemId} may not be left yet: ${refusal.reason}`),
+          refusal
+        );
+        this._handleNavigationError(error, detail.type, detail.id);
+        return;
+      }
 
       const resolved = this._resolveLinearNext(detail.type, detail.id);
       if (resolved?.id === null) {

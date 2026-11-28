@@ -169,10 +169,9 @@ describe('navigation-mode', () => {
       container.remove();
     });
 
-    test('should initially be on the first item with disabled Nav buttons', () => {
+    test('starts on the first item: Previous disabled, Next enabled (skipping is allowed, Next ends the attempt)', async () => {
       expect(container.querySelector('#prev-btn')).toBeDisabled();
-      // The item should be in the interaction/response state, so Next should be disabled until the submission
-      expect(container.querySelector('#next-btn')).toBeDisabled();
+      await expect.poll(() => container.querySelector('#next-btn'), { timeout: 5000 }).toBeEnabled();
     });
 
     test('should allow moving to next item but still disable Prev button', async () => {
@@ -181,9 +180,7 @@ describe('navigation-mode', () => {
       const prevBtn = container.querySelector<HTMLAnchorElement>('#prev-btn');
       const endAttemptBtn = container.querySelector<HTMLAnchorElement>('#end-attempt-btn');
 
-      // 1. In linear/individual mode, Next should be disabled until end-attempt
-      expect(nextBtn).toBeDisabled();
-
+      // 1. In linear/individual mode Next ends the attempt itself; End Attempt still works first
       await endAttempt(qtiTest, endAttemptBtn);
       await expect.poll(() => nextBtn, { timeout: 5000 }).toBeEnabled();
 
@@ -191,7 +188,7 @@ describe('navigation-mode', () => {
       await expectNavTo(qtiTest, 'ITM-text_entry');
 
       expect(prevBtn).toBeDisabled();
-      expect(nextBtn).toBeDisabled();
+      await expect.poll(() => nextBtn, { timeout: 5000 }).toBeEnabled();
 
       // answer the question
       qtiTest.testContext.items[1].variables['RESPONSE'] = 'York';

@@ -135,7 +135,7 @@ Listen on the test; `detail` is typed in `HTMLElementEventMap`.
 | `qc-test-state-refused`      | A value assigned to `state` is not a version 1 `QtiTestState`; it was ignored.           | `{ message, state }`                                     | no         | new (roadmap 1, T1e)                                |
 | `qc-test-navigation-started` | A navigation began; show a spinner.                                                      | `{ type, id }`                                           | no         | exists                                              |
 | `qc-test-navigated`          | A navigation succeeded and its items are rendered.                                       | `{ type, id, items: { identifier, element }[] }`         | no         | exists without `items`; `qc-test-rendered` has them |
-| `qc-test-navigation-failed`  | A navigation was refused (linear) or an item did not load.                               | `{ message, itemId?, sectionId?, details? }`             | no         | exists                                              |
+| `qc-test-navigation-failed`  | Refused (linear; `details.itemId`: the item kept) or an item did not load.               | `{ message, itemId?, sectionId?, details? }`             | no         | exists                                              |
 | `qc-test-items-skipped`      | A pre-condition or branch rule passed over items.                                        | `{ ids }`                                                | no         | exists                                              |
 | `qc-test-end-reached`        | A linear test has no next item.                                                          | `{}`                                                     | no         | exists                                              |
 | `qc-test-submitted`          | `submit()` finished; test outcomes are final.                                            | `{}`                                                     | no         | exists                                              |
@@ -683,11 +683,21 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   (implementation guide §4.4.2.1), and nothing else. `test-end-attempt` stays enabled while attempts
   are left, also when the last attempt was optimal, and Next in a linear part leaves the item (it is
   closed) whatever attempts are left (§4.1). `computedContext`'s `optimal` stays, as information
-  only. A fix (10.x), shipped in T3b with host-migration entries.
+  only; `done` means the item session is over (closed, or in review or solution). A fix (10.x),
+  shipped in T3b2b with host-migration entries.
 - **Next in a linear individual part ends the attempt** (2026-11-27, roadmap 1 T3): on an item whose
   attempt the candidate has not ended, Next runs response processing, then closes the item. Skipping
   is Next with no response; `allow-skipping="false"` and `validate-responses` keep Next disabled while
-  the response is the default or invalid (§4.4.2.6–7). Ships in T3b.
+  the response is the default or invalid (§4.4.2.6–7). Shipped in T3b2b, for every way Next is asked
+  (`test-next`, `navigateTo`): a refused Next sends `qc-test-navigation-failed` with
+  `details: { reason: 'allow-skipping' | 'validate-responses', itemId }`. "Not ended" is no attempt
+  ended yet, or responses changed since the last one. From T3b2b `allow-skipping="false"` refuses only
+  a skipped item (every response the default), no longer an invalid one; that is
+  `validate-responses`' (§7.19).
+- **`test-end-attempt` in a simultaneous part works as before until T6** (2026-11-28, roadmap 1
+  T3b2b): QTI has no per-item end attempt there (`rules.mayEndAttempt` is false), but submitting a
+  part is not built, so the button keeps ending the item's attempt while it is interacting with
+  attempts left. T6 removes this exception when part submission processes the responses.
 - **`allow-comment` is carried, not rendered** (2026-11-27, roadmap 1 T3c): `sessionControl.allowComment`,
   a `comment` in the item's state and a request to set it, refused unless the item allows comments and
   is `interacting`. The comment field is a host's or a qti-extended plugin's.

@@ -108,7 +108,47 @@ describe('TestEndAttempt', () => {
     expect(el).toBeEnabled();
   });
 
-  it('should be disabled when allowSkipping is false and valid is false', async () => {
+  it('should be disabled while the response is invalid with validate-responses', async () => {
+    const el = document.createElement('test-end-attempt') as TestEndAttempt;
+    container.appendChild(el);
+
+    const context: ComputedContext = {
+      view: 'candidate',
+      identifier: 'test',
+      title: 'Test',
+      testParts: [
+        {
+          active: true,
+          identifier: 'part1',
+          navigationMode: 'nonlinear',
+          submissionMode: 'individual',
+          sections: [
+            {
+              active: true,
+              identifier: 'section1',
+              title: 'Section 1',
+              items: [
+                {
+                  identifier: 'item1',
+                  active: true,
+                  valid: false,
+                  isDefaultResponse: false,
+                  sessionControl: { ...SESSION_CONTROL, validateResponses: true }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    } as any;
+
+    (el as any).computedContext = context;
+    await el.updateComplete;
+
+    expect(el).toBeDisabled();
+  });
+
+  it('allow-skipping="false" does not refuse an invalid response that is not the default', async () => {
     const el = document.createElement('test-end-attempt') as TestEndAttempt;
     container.appendChild(el);
 
@@ -145,7 +185,7 @@ describe('TestEndAttempt', () => {
     (el as any).computedContext = context;
     await el.updateComplete;
 
-    expect(el).toBeDisabled();
+    expect(el).not.toBeDisabled();
   });
 
   it('should be enabled when allowSkipping is true even if isDefault is true', async () => {

@@ -4,6 +4,7 @@ import { consume } from '@lit/context';
 
 import { watch } from '@qti-components/utilities';
 import { computedContext } from '@qti-components/base';
+import { navigationRules } from '@qti-components/delivery';
 
 import * as styles from '../styles';
 import { dispatchPublic } from '../../public-events';
@@ -15,7 +16,10 @@ import type { ComputedContext, ComputedItem } from '@qti-components/base';
  * Represents a custom element for navigating to the next test item.
  *
  * @remarks
- * This element provides functionality for navigating to the next test item.
+ * Disabled on the last item of the part, and, in a linear part with individual submission, while
+ * the current item's answer may not be submitted (`allow-skipping="false"` with no answer,
+ * `validate-responses` with an invalid one). In that part Next ends the attempt the candidate did not
+ * end and leaves the item for good (implementation guide §4.1); the score never holds it back.
  *
  * @example
  * ```html
@@ -73,20 +77,17 @@ export class TestNext extends LitElement {
   checkDisabled() {
     const testPart = this.computedContext?.testParts.find(testPart => testPart.active);
     if (!testPart) return;
-    const activeItem = this.sectionItems[this.itemIndex];
-
-    const isLinearIndividual = testPart.navigationMode === 'linear' && testPart.submissionMode === 'individual';
-
-    // In linear individual mode the candidate may only advance once they are
-    // "done" with the active item: they reached the optimal outcome (best score),
-    // exhausted maxAttempts, or the item has no judgeable optimal value. `done` is
-    // computed centrally in test-navigation (#isItemDone), so this Next gate
-    // matches the exact rule that decides an item is resolved.
-    this._internalDisabled =
-      !this.computedContext ||
-      this.itemIndex < 0 ||
-      this.itemIndex >= (this.sectionItems?.length ?? 0) - 1 ||
-      (isLinearIndividual && !activeItem?.done);
+    const current = this.sectionItems?.[this.itemIndex]?.rules;
+    // In a linear individual part Next ends the attempt and leaves the item for good, so it waits
+    // while the item's responses may not be submitted (`allow-skipping`, `validate-responses`).
+    const { mayGoNext } = navigationRules({
+      navigationMode: testPart.navigationMode,
+      submissionMode: testPart.submissionMode,
+      index: this.itemIndex,
+      count: this.sectionItems?.length ?? 0,
+      current: { maySubmit: current?.maySubmit ?? true, interactive: current?.interactive ?? false }
+    });
+    this._internalDisabled = !this.computedContext || !mayGoNext;
   }
 
   protected _requestItem(identifier: string): void {

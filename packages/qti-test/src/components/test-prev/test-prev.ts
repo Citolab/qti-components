@@ -4,6 +4,7 @@ import { consume } from '@lit/context';
 
 import { watch } from '@qti-components/utilities';
 import { computedContext } from '@qti-components/base';
+import { navigationRules } from '@qti-components/delivery';
 
 import * as styles from '../styles';
 import { dispatchPublic } from '../../public-events';
@@ -62,10 +63,15 @@ export class TestPrev extends LitElement {
 
   checkDisabled() {
     const testPart = this.computedContext?.testParts.find(testPart => testPart.active);
-    const navigationMode = testPart?.navigationMode ?? 'nonlinear';
-
-    this._internalDisabled =
-      navigationMode === 'linear' || !this.computedContext || this.itemIndex === 0 || this.itemIndex === -1;
+    // A linear part never goes back (implementation guide §4.1).
+    const { mayGoPrevious } = navigationRules({
+      navigationMode: testPart?.navigationMode ?? 'nonlinear',
+      submissionMode: testPart?.submissionMode ?? 'individual',
+      index: this.itemIndex ?? -1,
+      count: this.sectionItems?.length ?? 0,
+      current: { maySubmit: true, interactive: false }
+    });
+    this._internalDisabled = !this.computedContext || !mayGoPrevious;
   }
 
   protected _requestItem(identifier: string): void {

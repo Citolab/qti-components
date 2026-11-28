@@ -154,9 +154,8 @@ export const TwoTriesThenLocked: StoryObj = {
 };
 
 /**
- * `max-attempts="0"` means no limit (impl. guide §4.4.2.1): the item is never locked. The answers are
- * all wrong on purpose: `test-end-attempt` also greys out after an optimal attempt, which is our own
- * rule, not QTI's, and not what this story is about.
+ * `max-attempts="0"` means no limit (impl. guide §4.4.2.1): the item is never locked, whatever the
+ * answers score.
  */
 export const UnlimitedTriesNeverLocked: StoryObj = {
   name: 'With unlimited tries, my answer is never locked',

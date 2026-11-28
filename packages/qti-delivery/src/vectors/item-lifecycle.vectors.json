@@ -727,14 +727,16 @@
       },
       "session": {
         "state": "interacting",
-        "numAttempts": 0
+        "numAttempts": 0,
+        "adaptive": false
       }
     },
     {
       "name": "an item put on screen begins its attempt",
       "previous": {
         "state": "initial",
-        "numAttempts": 0
+        "numAttempts": 0,
+        "adaptive": false
       },
       "facts": {
         "sessionControl": {
@@ -752,14 +754,16 @@
       },
       "session": {
         "state": "interacting",
-        "numAttempts": 0
+        "numAttempts": 0,
+        "adaptive": false
       }
     },
     {
       "name": "an item taken off screen in a nonlinear part is suspended",
       "previous": {
         "state": "interacting",
-        "numAttempts": 0
+        "numAttempts": 0,
+        "adaptive": false
       },
       "facts": {
         "sessionControl": {
@@ -777,14 +781,16 @@
       },
       "session": {
         "state": "suspended",
-        "numAttempts": 0
+        "numAttempts": 0,
+        "adaptive": false
       }
     },
     {
       "name": "a suspended item back on screen resumes",
       "previous": {
         "state": "suspended",
-        "numAttempts": 1
+        "numAttempts": 1,
+        "adaptive": false
       },
       "facts": {
         "sessionControl": {
@@ -802,14 +808,16 @@
       },
       "session": {
         "state": "interacting",
-        "numAttempts": 1
+        "numAttempts": 1,
+        "adaptive": false
       }
     },
     {
       "name": "an item a linear part has passed is closed",
       "previous": {
         "state": "interacting",
-        "numAttempts": 0
+        "numAttempts": 0,
+        "adaptive": false
       },
       "facts": {
         "sessionControl": {
@@ -827,14 +835,16 @@
       },
       "session": {
         "state": "closed",
-        "numAttempts": 0
+        "numAttempts": 0,
+        "adaptive": false
       }
     },
     {
       "name": "an item a linear part skipped is closed without being shown",
       "previous": {
         "state": "initial",
-        "numAttempts": 0
+        "numAttempts": 0,
+        "adaptive": false
       },
       "facts": {
         "sessionControl": {
@@ -852,14 +862,16 @@
       },
       "session": {
         "state": "closed",
-        "numAttempts": 0
+        "numAttempts": 0,
+        "adaptive": false
       }
     },
     {
       "name": "a closed item stays closed on screen",
       "previous": {
         "state": "closed",
-        "numAttempts": 1
+        "numAttempts": 1,
+        "adaptive": false
       },
       "facts": {
         "sessionControl": {
@@ -877,14 +889,16 @@
       },
       "session": {
         "state": "closed",
-        "numAttempts": 1
+        "numAttempts": 1,
+        "adaptive": false
       }
     },
     {
       "name": "attempts changed elsewhere (a restored state) seed the session again",
       "previous": {
         "state": "interacting",
-        "numAttempts": 0
+        "numAttempts": 0,
+        "adaptive": false
       },
       "facts": {
         "sessionControl": {
@@ -902,14 +916,16 @@
       },
       "session": {
         "state": "closed",
-        "numAttempts": 1
+        "numAttempts": 1,
+        "adaptive": false
       }
     },
     {
       "name": "an item still on screen keeps its state",
       "previous": {
         "state": "interacting",
-        "numAttempts": 0
+        "numAttempts": 0,
+        "adaptive": false
       },
       "facts": {
         "sessionControl": {
@@ -927,91 +943,16 @@
       },
       "session": {
         "state": "interacting",
-        "numAttempts": 0
-      }
-    }
-  ],
-  "endAttempt": [
-    {
-      "name": "the last attempt closes the item",
-      "previous": {
-        "state": "interacting",
-        "numAttempts": 0
-      },
-      "facts": {
-        "sessionControl": {
-          "maxAttempts": 1,
-          "allowReview": true,
-          "showSolution": false
-        },
-        "adaptive": false,
-        "navigationMode": "nonlinear",
-        "submissionMode": "individual",
-        "numAttempts": 1,
-        "completionStatus": "unknown",
-        "presented": true,
-        "passed": false
-      },
-      "session": {
-        "state": "closed",
-        "numAttempts": 1
+        "numAttempts": 0,
+        "adaptive": false
       }
     },
     {
-      "name": "an attempt with attempts left keeps it interacting",
+      "name": "an item that turns out adaptive (its facts came later) is seeded again",
       "previous": {
-        "state": "interacting",
-        "numAttempts": 0
-      },
-      "facts": {
-        "sessionControl": {
-          "maxAttempts": 2,
-          "allowReview": true,
-          "showSolution": false
-        },
-        "adaptive": false,
-        "navigationMode": "nonlinear",
-        "submissionMode": "individual",
-        "numAttempts": 1,
-        "completionStatus": "unknown",
-        "presented": true,
-        "passed": false
-      },
-      "session": {
-        "state": "interacting",
-        "numAttempts": 1
-      }
-    },
-    {
-      "name": "unlimited attempts never close it",
-      "previous": {
-        "state": "interacting",
-        "numAttempts": 4
-      },
-      "facts": {
-        "sessionControl": {
-          "maxAttempts": 0,
-          "allowReview": true,
-          "showSolution": false
-        },
-        "adaptive": false,
-        "navigationMode": "nonlinear",
-        "submissionMode": "individual",
-        "numAttempts": 5,
-        "completionStatus": "unknown",
-        "presented": true,
-        "passed": false
-      },
-      "session": {
-        "state": "interacting",
-        "numAttempts": 5
-      }
-    },
-    {
-      "name": "a completed adaptive item closes",
-      "previous": {
-        "state": "interacting",
-        "numAttempts": 1
+        "state": "suspended",
+        "numAttempts": 2,
+        "adaptive": false
       },
       "facts": {
         "sessionControl": {
@@ -1029,14 +970,126 @@
       },
       "session": {
         "state": "closed",
-        "numAttempts": 2
+        "numAttempts": 2,
+        "adaptive": true
+      }
+    }
+  ],
+  "endAttempt": [
+    {
+      "name": "the last attempt closes the item",
+      "previous": {
+        "state": "interacting",
+        "numAttempts": 0,
+        "adaptive": false
+      },
+      "facts": {
+        "sessionControl": {
+          "maxAttempts": 1,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "navigationMode": "nonlinear",
+        "submissionMode": "individual",
+        "numAttempts": 1,
+        "completionStatus": "unknown",
+        "presented": true,
+        "passed": false
+      },
+      "session": {
+        "state": "closed",
+        "numAttempts": 1,
+        "adaptive": false
+      }
+    },
+    {
+      "name": "an attempt with attempts left keeps it interacting",
+      "previous": {
+        "state": "interacting",
+        "numAttempts": 0,
+        "adaptive": false
+      },
+      "facts": {
+        "sessionControl": {
+          "maxAttempts": 2,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "navigationMode": "nonlinear",
+        "submissionMode": "individual",
+        "numAttempts": 1,
+        "completionStatus": "unknown",
+        "presented": true,
+        "passed": false
+      },
+      "session": {
+        "state": "interacting",
+        "numAttempts": 1,
+        "adaptive": false
+      }
+    },
+    {
+      "name": "unlimited attempts never close it",
+      "previous": {
+        "state": "interacting",
+        "numAttempts": 4,
+        "adaptive": false
+      },
+      "facts": {
+        "sessionControl": {
+          "maxAttempts": 0,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "navigationMode": "nonlinear",
+        "submissionMode": "individual",
+        "numAttempts": 5,
+        "completionStatus": "unknown",
+        "presented": true,
+        "passed": false
+      },
+      "session": {
+        "state": "interacting",
+        "numAttempts": 5,
+        "adaptive": false
+      }
+    },
+    {
+      "name": "a completed adaptive item closes",
+      "previous": {
+        "state": "interacting",
+        "numAttempts": 1,
+        "adaptive": true
+      },
+      "facts": {
+        "sessionControl": {
+          "maxAttempts": 1,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": true,
+        "navigationMode": "nonlinear",
+        "submissionMode": "individual",
+        "numAttempts": 2,
+        "completionStatus": "completed",
+        "presented": true,
+        "passed": false
+      },
+      "session": {
+        "state": "closed",
+        "numAttempts": 2,
+        "adaptive": true
       }
     },
     {
       "name": "a simultaneous part ends no attempt per item",
       "previous": {
         "state": "interacting",
-        "numAttempts": 0
+        "numAttempts": 0,
+        "adaptive": false
       },
       "facts": {
         "sessionControl": {
@@ -1054,14 +1107,16 @@
       },
       "session": {
         "state": "interacting",
-        "numAttempts": 1
+        "numAttempts": 1,
+        "adaptive": false
       }
     },
     {
       "name": "an attempt ended before the session was seen is seeded as on screen",
       "previous": {
         "state": "initial",
-        "numAttempts": 0
+        "numAttempts": 0,
+        "adaptive": false
       },
       "facts": {
         "sessionControl": {
@@ -1079,7 +1134,8 @@
       },
       "session": {
         "state": "closed",
-        "numAttempts": 1
+        "numAttempts": 1,
+        "adaptive": false
       }
     },
     {
@@ -1101,7 +1157,8 @@
       },
       "session": {
         "state": "interacting",
-        "numAttempts": 1
+        "numAttempts": 1,
+        "adaptive": false
       }
     }
   ]
