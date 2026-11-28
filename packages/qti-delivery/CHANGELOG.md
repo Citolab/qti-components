@@ -1,5 +1,13 @@
 # @qti-components/delivery
 
+## 0.1.0-next.6
+
+### Minor Changes
+
+- [#383](https://github.com/Citolab/qti-components/pull/383) [`86a7fcf`](https://github.com/Citolab/qti-components/commit/86a7fcfab4cb3b02a3eee1aaa976762e05dfa71e) Thanks [@herrKlein](https://github.com/herrKlein)! - Every item in `computedContext` carries `lifecycle`, its session's state in QTI's item session lifecycle, and `rules`, what the session may do now (`attemptsLeft`, `mayEndAttempt`, `maySubmit`, `maySkip`, `mayShowFeedback`, `mayBeginReview`, `mayBeginSolution`, …), following `qti-item-session-control` only. `test-navigation` moves each session through the lifecycle table as items come on screen, attempts end and the candidate moves on; host data never overrides either field. Nothing reads them yet: `done` and the attempts lock keep their rules (roadmap 1, T3b2a). `@qti-components/delivery` adds `followItemSession`, `endItemAttempt` and `seedItemLifecycle`, with vectors.
+
+  Host migration: "Each item's `lifecycle` and `rules` in `computedContext`" (recommended) in `plans/host-migration/{citotestuit,examenkompas,kennisnet,peilinglezen}.md`.
+
 ## 0.1.0-next.5
 
 ### Minor Changes
