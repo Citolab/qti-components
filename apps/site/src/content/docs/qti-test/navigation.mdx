@@ -14,6 +14,23 @@ The context hub. It computes `computedContext` (see [Overview](/qti-test/overvie
 | `identifier`       | `string`                            | Optional.                                                                                                                                                         |
 | `auto-score-items` | `boolean` (`auto-score-items` attr) | When set, listens for `qc-item-response-changed` and automatically calls `processResponse()` on non-adaptive items whose `SCORE` outcome isn't externally scored. |
 
+### Each item's lifecycle and rules
+
+Every item in `computedContext` carries its session's state in QTI's item session lifecycle (QTI 3
+info model §2.2.1) and what the session may do now, following `qti-item-session-control` only:
+
+- `item.lifecycle`: `initial` before the item is shown, `interacting` while the candidate can change
+  the responses, `suspended` when left with attempts open, `closed` when over (attempts used, or
+  passed in a linear part), and `review` / `solution` for a closed item that shows its responses or
+  the correct ones. (`modalFeedback` is listed but not entered yet.)
+- `item.rules`: `attemptsLeft`, `attemptsUsed`, `interactive`, `done`, `mayEndAttempt`,
+  `maySubmit`, `maySkip`, `mayShowFeedback`, `mayBeginReview` and `mayBeginSolution`.
+
+A control that decides whether the candidate may end an attempt, skip, or see feedback reads
+`item.rules` instead of working it out from `numAttempts` and `sessionControl`. Host data
+(`initContext`) never overrides either field. The built-in controls move to them in roadmap 1, T3b2b;
+until then `done` keeps its old meaning.
+
 It also listens for and re-dispatches several test-level events onto the currently active item's `<qti-assessment-item>`: `qc-test-end-attempt`, `test-show-correct-response`, `test-show-candidate-correction`, and `qc-test-update-outcome` (used by [`test-scoring-buttons`](/qti-test/scoring-and-state/#test-scoring-buttons)).
 
 ## `<test-container>`

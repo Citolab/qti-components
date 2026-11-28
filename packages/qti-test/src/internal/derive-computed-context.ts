@@ -1,8 +1,8 @@
-import { itemRefsInOrder, ownItemRefs, sectionsInOrder } from '@qti-components/delivery';
+import { itemRefsInOrder, itemRules, ownItemRefs, sectionsInOrder, seedItemLifecycle } from '@qti-components/delivery';
 
 import type { ComputedContext, ComputedItem, ItemContext, ResponseVariable } from '@qti-components/base';
 import type { SessionContext, TestContext } from '@qti-components/base';
-import type { ItemFacts, ItemRefModel, TestModel } from '@qti-components/delivery';
+import type { ItemFacts, ItemLifecycleState, ItemRefModel, TestModel, TestPartModel } from '@qti-components/delivery';
 import type { ItemFactsByRef } from './item-facts.context';
 
 /**
@@ -32,6 +32,11 @@ export interface ComputedContextInputs {
    * never on a plain change of the answer.
    */
   readonly optimality: ReadonlyMap<string, ItemOptimality>;
+  /**
+   * The lifecycle state of each item session, by item-ref identifier, kept by `test-navigation`
+   * (`followItemSession`, `endItemAttempt`). An item it does not list is seeded from its attempts.
+   */
+  readonly lifecycle?: ReadonlyMap<string, ItemLifecycleState>;
   /** `computedContext.itemElement`, passed through. */
   readonly itemElement?: ComputedContext['itemElement'];
 }
@@ -74,13 +79,20 @@ export function deriveComputedContext(inputs: ComputedContextInputs): ComputedCo
         completed: itemRefsInOrder(section.content).every(
           item => variableValue(itemContextFor(inputs, item.identifier), 'completionStatus') === 'completed'
         ),
-        items: ownItemRefs(section).map(item => deriveItem(inputs, item, itemIndexes.get(item.identifier) ?? null))
+        items: ownItemRefs(section).map(item =>
+          deriveItem(inputs, testPart, item, itemIndexes.get(item.identifier) ?? null)
+        )
       }))
     }))
   };
 }
 
-function deriveItem(inputs: ComputedContextInputs, item: ItemRefModel, index: number | null): ComputedItem {
+function deriveItem(
+  inputs: ComputedContextInputs,
+  testPart: TestPartModel,
+  item: ItemRefModel,
+  index: number | null
+): ComputedItem {
   const itemContext = itemContextFor(inputs, item.identifier);
   // Only the fields an item context holds: a host that restores `testContext` with fields of its
   // own sets nothing here. Its fields for an item belong in `itemData`, which lands under `data`.
@@ -132,8 +144,44 @@ function deriveItem(inputs: ComputedContextInputs, item: ItemRefModel, index: nu
     ),
     // Reflects the last *ended* attempt only: the latch, not the fallback above.
     optimal: latched === 'optimal',
+    ...lifecycleOf(inputs, testPart, item, itemContext, { numAttempts, completionStatus }),
     data: hostData(inputs.itemData, item.identifier)
   } as ComputedItem;
+}
+
+/** The item session's lifecycle state and what it may do now (`itemRules`), computed: host data never sets it. */
+function lifecycleOf(
+  inputs: ComputedContextInputs,
+  testPart: TestPartModel,
+  item: ItemRefModel,
+  itemContext: ItemContext | undefined,
+  { numAttempts, completionStatus }: { numAttempts: number; completionStatus: string | undefined }
+): Pick<ComputedItem, 'lifecycle' | 'rules'> {
+  const session = {
+    sessionControl: item.sessionControl,
+    adaptive: inputs.itemFacts?.get(item.identifier)?.adaptive ?? false,
+    navigationMode: testPart.navigationMode,
+    submissionMode: testPart.submissionMode,
+    numAttempts,
+    completionStatus: completionStatus ?? null
+  };
+  const lifecycle =
+    inputs.lifecycle?.get(item.identifier) ??
+    seedItemLifecycle({
+      ...session,
+      presented: inputs.sessionContext?.navItemRefId === item.identifier,
+      passed: false
+    });
+  const rules = itemRules({
+    ...session,
+    state: lifecycle,
+    // Only resuming reads it, and no answer asks about resuming.
+    left: false,
+    modalFeedback: false,
+    skipped: isSkipped(itemContext),
+    valid: itemContext?.valid ?? true
+  });
+  return { lifecycle, rules };
 }
 
 /** The host's fields for an item (`initContext`), without the identifier that matched them; `{}` when none. */
@@ -168,6 +216,19 @@ function indexesInDocumentOrder(items: ItemRefModel[], infoItemCategory: string 
   return new Map(
     items.map(item => [item.identifier, item.categories.includes(infoItemCategory) ? null : index++] as const)
   );
+}
+
+/**
+ * No response given (QTI info model §7.19, `allow-skipping`): every response variable holds its
+ * default or NULL. An item with no response variables "by definition cannot be skipped"; one not
+ * fetched yet has given none.
+ */
+function isSkipped(itemContext: ItemContext | undefined): boolean {
+  if (!itemContext) return true;
+  const responses = itemContext.variables?.filter(
+    v => v.type === 'response' && v.identifier !== 'numAttempts' && v.identifier !== 'duration'
+  );
+  return Boolean(responses?.length) && isDefaultResponse(itemContext);
 }
 
 /** Every response still holds its default (or the base type's empty value): nothing answered. */

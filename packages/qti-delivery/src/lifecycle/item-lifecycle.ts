@@ -157,7 +157,10 @@ export interface ItemLifecycleInput {
   adaptive: boolean;
   navigationMode: TestPartModel['navigationMode'];
   submissionMode: TestPartModel['submissionMode'];
-  /** The item's `numAttempts`. */
+  /**
+   * The attempts the candidate has ended. QTI's `numAttempts` counts an attempt as it begins; this
+   * delivery counts it when it ends, and T3d keeps that (`plans/item-lifecycle.md`).
+   */
   numAttempts: number;
   /** The item's `completionStatus` (`not_attempted`, `unknown`, `incomplete`, `completed`). */
   completionStatus: string | null;
@@ -194,4 +197,25 @@ export function itemLifecycleGuards(input: ItemLifecycleInput): ItemLifecycleGua
     allowReview: input.sessionControl.allowReview,
     showSolution: input.sessionControl.showSolution
   };
+}
+
+/** What a version 1 state, or a test restored from one, tells about an item session. */
+export interface ItemLifecycleSeedInput
+  extends Pick<ItemLifecycleInput, 'sessionControl' | 'adaptive' | 'numAttempts' | 'completionStatus'> {
+  /** The item is on screen: the current item, or one of the section on screen with `navigate="section"`. */
+  presented: boolean;
+  /** The item comes before the current one in a linear part: the candidate has left it for good. */
+  passed: boolean;
+}
+
+/**
+ * The lifecycle state of an item session that has none stored: a version 1 state, or a test restored
+ * or assigned from one (`plans/item-lifecycle.md`). Closed when no attempt is left or a linear part
+ * has passed it; interacting when it is on screen; initial before its first ended attempt; else
+ * suspended. Never `modalFeedback`, `review` or `solution`: a version 1 state cannot tell them apart.
+ */
+export function seedItemLifecycle(input: ItemLifecycleSeedInput): ItemLifecycleState {
+  if (!hasAttemptsLeft(input) || input.passed) return 'closed';
+  if (input.presented) return 'interacting';
+  return input.numAttempts === 0 ? 'initial' : 'suspended';
 }

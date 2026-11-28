@@ -1,9 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { buildTestModel } from '@qti-components/delivery';
 
 import { deriveComputedContext } from './derive-computed-context';
 
+import type { ItemLifecycleState as ComputedLifecycleState, ItemRules as ComputedRules } from '@qti-components/base';
+import type { ItemLifecycleState, ItemRules } from '@qti-components/delivery';
 import type { ItemFacts } from '@qti-components/delivery';
 import type { ComputedContextInputs } from './derive-computed-context';
 
@@ -108,5 +110,12 @@ describe('deriveComputedContext', () => {
     // The host's fields, all of them, under data and nowhere else.
     expect(i1.data).toEqual(hostFields);
     expect(i1).not.toHaveProperty('seqNr');
+  });
+});
+
+describe('the lifecycle fields of a computed item', () => {
+  it("have the same shape as delivery's lifecycle states and rules", () => {
+    expectTypeOf<ComputedRules>().toEqualTypeOf<ItemRules>();
+    expectTypeOf<ComputedLifecycleState>().toEqualTypeOf<ItemLifecycleState>();
   });
 });

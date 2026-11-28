@@ -703,6 +703,14 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   (shipped in T3a), with the six states info model §2.2.1 names plus `modalFeedback`, and QTI's
   events; no controller and no mixin, so a server runs the same rules. `test-navigation` calls it
   (T3b).
+- **Each computed item carries `lifecycle` and `rules`** (2026-11-28, roadmap 1 T3b2a): the item
+  session's lifecycle state and an object of the rule answers, mirroring delivery's `itemRules` one
+  to one (`attemptsLeft`, `attemptsUsed`, `interactive`, `done`, `mayEndAttempt`, `maySubmit`,
+  `maySkip`, `mayShowFeedback`, `mayBeginReview`, `mayBeginSolution`). Grouped under `rules`, not
+  flat next to `done`, so they never clash with host data keys. Set after host data, so `initContext`
+  never overrides them. Optional in the type, since hosts build `ComputedItem` literals; always set by
+  `test-navigation`. Hosts and plugins read `rules` instead of working a rule out from `numAttempts`
+  and `sessionControl`.
 - **Items in order: `itemOrder` and `itemsInOrder`** (2026-11-27, roadmap 1 T1, Elective T7): each
   `computedContext.testParts[]` carries `itemOrder`, its item-ref identifiers in document order, and
   `itemsInOrder(testPart)` from `@qti-components/test` reads the items in that order. `test-next`
