@@ -143,8 +143,9 @@ Each step is one PR into `next`, in this order.
       document order across nested sections, `activeTestpart.sections` flat with `parentId`,
       `depth` and `visible`. CitoTestUit (`nav-list.tsx`, `AssessmentPlayerView.tsx`) gets a
       host-migration entry if what its templates read changes.
-- [ ] **T2b** Host data under `item.data`; it no longer overrides computed fields. Host-migration
-      entries for Examenkompas (`initContext`), CitoTestUit and Peilinglezen.
+- [x] **T2b** Host data under `item.data`; it no longer overrides computed fields, and a restored
+      `testContext` item contributes only an item context's own fields. `externalScored` only from
+      the item. Host-migration entries for Kennisnet, Examenkompas, CitoTestUit and PeilingLezen.
 - [ ] **T2d** The tree: `computedContext.testParts[].sections` nested as in the test, each section's
       `content` in document order, items with `instance` and `index`; the helpers
       (`itemsInOrder`, `sectionsInOrder`, `activeTestPart`, `activeSection`, `activeItem`)

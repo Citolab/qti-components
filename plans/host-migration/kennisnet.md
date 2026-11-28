@@ -405,3 +405,25 @@ test info on every update, so a field is gone only when `itemsInfo` drops it; th
 `player.html` that read `activeItem.test.*` keep working. Roadmap 1 T2b moves `initContext` under
 `item.data`.
 Evidence: read from qti-components source and `frontend/scripts/player/updateItems.ts`, `player.html`, not run
+
+### Host fields arrive under `item.data` (roadmap 1, T2b)
+
+Status: breaking (10.0); required
+Members: `initContext` (on `test-navigation`), `computedContext` items, `<test-stamp>` templates
+Do: every field `updateItems.ts:58-67` passes through `initContext` (the `ItemInfo` fields and
+`test`) now arrives under `data` on the item, no longer at its top level. In `player.html`, prefix
+each host field with `data.`:
+
+- `activeItem.test.*` (50 reads) and `item.test.*` in both item loops (lines 128 and 352) →
+  `activeItem.data.test.*`, `item.data.test.*`;
+- `activeItem.` `itemIconClass`, `typeLabel`, `type`, `itemCorrect`, `itemPartiallyCorrect`,
+  `itemIncorrect`, `itemShowFeedback`, `showManualScoringWithoutPoints`,
+  `showManualScoringWithPoints`, `maxScoreLabel`, `showCheckButton`, `checkEnabled` →
+  `activeItem.data.<field>`;
+- `item.itemIconClass`, `item.typeLabel` and `item.disabled` in the loops → `item.data.<field>`.
+  `item.disabled` without the prefix is now unset: nothing in the test writes it.
+  `activeItem.index`, `activeItem.score`, `activeItem.maxScore`, `item.index` and `item.active` stay as
+  they are: they were already computed, and the `index`, `score` and `maxScore` in `ItemInfo` were
+  already ignored. Nothing else changes: `initContext` is set as before.
+  Evidence: read from qti-components source, `frontend/scripts/player/updateItems.ts` (`ItemInfo`) and
+  `frontend/player.html`, not run

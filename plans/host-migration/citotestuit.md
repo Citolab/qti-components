@@ -426,6 +426,21 @@ The `completionStatus`, `score` and `maxScore` that `initContext` passes
 roadmap 1 T2b moves `initContext` under `item.data`.
 Evidence: read from qti-components source and `AssessmentPlayerView.tsx`, not run
 
+### Host fields arrive under `item.data` (roadmap 1, T2b)
+
+Status: breaking (10.0); nothing required
+Members: `initContext` (on `test-navigation`), `computedContext` and `stampContext` items
+Do: nothing. The fields passed through `initContext` (`AssessmentPlayerView.tsx:1031-1051`: `name`,
+`seqNr`, `completionStatus`, `score`, `maxScore`) now arrive under `data` on each item, no longer at
+its top level. None is read back: `nav-list.tsx` and `completionStatusMap`
+with `isItemAnswered` (`AssessmentPlayerView.tsx:748-779`) read only computed fields (`active`,
+`categories`, `response`, `completionStatus`, `numAttempts`, `identifier`, `label`), and `completionStatus`, `score` and `maxScore` were
+already replaced by the computed values. Fields of the restored `testContext` beyond an item
+context's own (`variables`, `state`, `readonly`, `disabled`) no longer reach the items either. The
+`initContext` mapping can go, or stay for later use under `data`.
+Evidence: read from qti-components source, `AssessmentPlayerView.tsx` and `nav-list.tsx`
+(`packages/assessment-player/src`), not run
+
 ### Interaction replay listens to 7.x events and writes into the item's DOM (next major)
 
 Status: breaking; the replay stops recording silently on upgrade

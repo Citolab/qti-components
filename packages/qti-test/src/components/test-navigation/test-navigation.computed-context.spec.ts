@@ -135,12 +135,12 @@ describe('test-navigation computedContext from the test model', () => {
 
     navigation.initContext = [{ identifier: 'I1', note: 'first' }];
     await settle();
-    expect(i1().note).toBe('first');
+    expect(i1().data).toEqual({ note: 'first' });
 
     // The host takes its field away again: the context no longer carries it.
     navigation.initContext = [];
     await settle();
-    expect(i1()).not.toHaveProperty('note');
+    expect(i1().data).toEqual({});
   });
 });
 

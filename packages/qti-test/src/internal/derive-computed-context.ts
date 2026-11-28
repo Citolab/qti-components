@@ -24,7 +24,7 @@ export interface ComputedContextInputs {
   readonly sessionContext?: Readonly<SessionContext>;
   /** `config.infoItemCategory`: items with it are not numbered. */
   readonly infoItemCategory?: string;
-  /** The host's per-item fields (`initContext`). */
+  /** The host's per-item fields (`initContext`): each item gets them under `data`, never at its top level. */
   readonly itemData?: readonly { identifier: string; [key: string]: unknown }[];
   /**
    * The optimality of each item's last ended attempt, by item-ref identifier (see `ItemOptimality`).
@@ -82,16 +82,19 @@ export function deriveComputedContext(inputs: ComputedContextInputs): ComputedCo
 
 function deriveItem(inputs: ComputedContextInputs, item: ItemRefModel, index: number | null): ComputedItem {
   const itemContext = itemContextFor(inputs, item.identifier);
+  // Only the fields an item context holds: a host that restores `testContext` with fields of its
+  // own sets nothing here. Its fields for an item belong in `itemData`, which lands under `data`.
   const computedItem = {
     active: false,
     identifier: item.identifier,
     categories: [...item.categories],
     href: item.href,
-    variables: [] as ComputedItem['variables'],
     sessionControl: { ...item.sessionControl },
     ...factsFor(inputs.itemFacts, item.identifier),
-    ...itemContext,
-    ...inputs.itemData?.find(data => data.identifier === item.identifier)
+    variables: itemContext?.variables ?? [],
+    ...(itemContext?.state === undefined ? {} : { state: itemContext.state }),
+    ...(itemContext?.readonly === undefined ? {} : { readonly: itemContext.readonly }),
+    ...(itemContext?.disabled === undefined ? {} : { disabled: itemContext.disabled })
   } as ComputedItem;
 
   const rawScore = variableValue(computedItem, 'SCORE');
@@ -128,8 +131,16 @@ function deriveItem(inputs: ComputedContextInputs, item: ItemRefModel, index: nu
       completionStatus
     ),
     // Reflects the last *ended* attempt only: the latch, not the fallback above.
-    optimal: latched === 'optimal'
+    optimal: latched === 'optimal',
+    data: hostData(inputs.itemData, item.identifier)
   } as ComputedItem;
+}
+
+/** The host's fields for an item (`initContext`), without the identifier that matched them; `{}` when none. */
+function hostData(itemData: ComputedContextInputs['itemData'], identifier: string): ComputedItem['data'] {
+  const entry = itemData?.find(data => data.identifier === identifier);
+  if (!entry) return {};
+  return Object.fromEntries(Object.entries(entry).filter(([key]) => key !== 'identifier'));
 }
 
 function itemContextFor(inputs: ComputedContextInputs, identifier: string): ItemContext | undefined {
