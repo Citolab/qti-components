@@ -243,7 +243,7 @@ Scope: `packages/qti-test` (`test-navigation`, `test-next`, `test-prev`, `test-e
 - [x] T3b2b The buttons, the lock and feedback read `rules` instead of their own rules.
 - [x] T3c `allow-comment` is carried, and `validate-responses` (in the rules since T3b2b) gets its
       stories.
-- [ ] T3d `lifecycle`, `numAttempts` and `completionStatus` in `DeliveryState`; the `can*` flags
+- [x] T3d `lifecycle`, `numAttempts` and `completionStatus` in `DeliveryState`; the `can*` flags
       derived from them.
 - [ ] Conformance: S1-L2-D1/D2 and T5-L2-D1 pass; a `spec/` story per session-control attribute the
       suite does not cover (`max-attempts` above one, `allow-review`, `show-solution`).

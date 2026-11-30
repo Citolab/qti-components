@@ -134,8 +134,9 @@ Chosen in T3b1, for the user's review:
 
 - **Until T3d, the lifecycle state lives in `test-navigation`**: a map per item instance, changed
   only through `transition`, and seeded on a restore by the version 1 rule below. A pure derivation
-  cannot tell `modalFeedback`, `review` or `solution` apart from `closed`. T3d moves the map into
-  `DeliveryState` without changing its rules.
+  cannot tell `modalFeedback`, `review` or `solution` apart from `closed`. T3d gives
+  `DeliveryState` the fields and the version 1 derivation; the map moves into it when `qti-test`
+  runs on a live `DeliveryState` (T8, which retires `testContext`), without changing its rules.
 - **The answers come from the state, not from the counters**: `done` is `closed`, `review` or
   `solution`, and the item lock follows `done` (corrected in T3b2a: "not `interactive`" would lock
   the items of a section on screen that never began an attempt). So a completed adaptive item is
@@ -224,9 +225,12 @@ Each step is one PR into `next`.
       above: `qc-test-update-comment`, `QtiTestStateItem.comment`, the computed item's `comment` and
       `rules.mayComment` (names chosen 2026-11-30).
 
-- [ ] **T3d** `lifecycle`, `numAttempts` and `completionStatus` in `DeliveryState` (with
+- [x] **T3d** `lifecycle`, `numAttempts` and `completionStatus` in `DeliveryState` (with
       `parseDeliveryState` and the state vectors); a version 1 state derives `lifecycle` as above;
-      the `can*` flags derived, never stored.
+      the `can*` flags derived, never stored. `createDeliveryState` starts every item `initial`,
+      with no attempts and `not_attempted`; `deliveryStateFromQtiTestState` takes the test model to
+      derive each item's state (`seedItemLifecycle`). The version stays 1: nothing stores a
+      `DeliveryState` yet (0.x).
 
 Order: T3a, T3b1, T3b2a, T3b2b, then T3c, then T3d.
 

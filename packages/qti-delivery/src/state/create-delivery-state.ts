@@ -16,8 +16,8 @@ export interface CreateDeliveryStateOptions {
 }
 
 /**
- * A fresh delivery state: the item instances in `order`, nothing on screen, no plugin entries,
- * started now by the given clock.
+ * A fresh delivery state: the item instances in `order`, each `initial` with no attempts and
+ * `not_attempted`, nothing on screen, no plugin entries, started now by the given clock.
  */
 export function createDeliveryState({ clock, seed = null, order = [] }: CreateDeliveryStateOptions): DeliveryState {
   const parsed = order.map(parseItemInstanceId);
@@ -33,7 +33,13 @@ export function createDeliveryState({ clock, seed = null, order = [] }: CreateDe
     } else if (Object.hasOwn(items, id)) {
       throw new RangeError(`The order lists the item instance ${id} twice.`);
     }
-    items[id] = { itemRefIdentifier, occurrence };
+    items[id] = {
+      itemRefIdentifier,
+      occurrence,
+      lifecycle: 'initial',
+      numAttempts: 0,
+      completionStatus: 'not_attempted'
+    };
     return id;
   });
   return {
