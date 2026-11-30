@@ -3,6 +3,15 @@ import { property } from 'lit/decorators.js';
 import { controlStyles as styles } from '@citolab/qti-components/qti-test/plugin-api';
 import { dispatchPublic } from '@citolab/qti-components/qti-test/plugin-api';
 
+/**
+ * A button that takes the candidate to an item: a click sends `qc-test-navigate`
+ * `{ type: 'item', id }`, which the test handles (a linear part may refuse). For numbered navigation
+ * in a stamp template: `<test-item-link item-id="{{ item.instance }}">` inside a `repeat`
+ * over `activeTestpart.items`. It looks like the other test controls; its content is the label.
+ * @customElement test-item-link
+ * @attr item-id - The item instance to go to (`ComputedItem.instance`: the item-ref identifier, `item-3#2` for a `with-replacement` clone).
+ * @slot - The label.
+ */
 export class TestItemLink extends LitElement {
   static override styles = styles.button;
 

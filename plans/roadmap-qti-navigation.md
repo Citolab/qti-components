@@ -64,7 +64,7 @@ T1; T5, T6 and T8 after T3; T7 after T8.
 | --- | -------------------------------------- | ----- | ------ |
 | T0  | The delivery package                   | G1    | done   |
 | T1  | The test model from the XML            | T0    | done   |
-| T2  | One computed context                   | T1    | doing  |
+| T2  | One computed context                   | T1    | done   |
 | T3  | The item session lifecycle             | T1    | done   |
 | T4  | `qti-selection` and ordering           | T1    | done   |
 | T5  | `qti-time-limits`                      | T3    | todo   |
@@ -206,12 +206,13 @@ end-attempt specs and the linear, sequencing and adaptive stories pass.
 
 ### T2. One computed context
 
-Plan: [computed-context.md](computed-context.md).
+Plan: done (2026-11-30); its decisions are in [host-api.md](host-api.md) → Decided (the tree, its
+shape, host data under `data`, `externalScored` from the item, the stamp's contract and event).
 Scope: `packages/qti-test` (`test-navigation`), `packages/qti-extended` (`test-stamp`),
 `packages/qti-base` (`computed.types.ts`).
 
-- [ ] T2a `stampContext` is `<test-stamp>`'s flat view of the current test part, derived from
-      `computedContext`.
+- [x] T2a `stampContext` is `<test-stamp>`'s flat view of the current test part, derived from
+      `computedContext`; `qc-stamp-context-updated`, with the old name as an alias.
 - [x] T2b Host `itemData` under `item.data`, no longer overriding computed fields; `externalScored`
       only from the item, read by both scoring plugins.
 - [x] T2c `computedContext` is `derive(DeliveryState, inputs)`, read-only: one pure function,
@@ -228,7 +229,11 @@ host sets it, so the branch never runs. Reading `categories` instead (QTI) would
 Examenkompas: a behaviour change, to decide with the plugins in T2d. Decided in T2d (user,
 2026-11-30): the text shows for an item in `config.infoItemCategory` (`index: null`).
 
-Done when: that plan's "Done when".
+Done when (met 2026-11-30): `<test-stamp>` stays and `stampContext` is derived from
+`computedContext` on every update, holding only the current test part, flat; no host value
+overrides a computed field; `computedContext` nests sections as the test does, item-refs and
+subsections in document order, and `itemsInOrder(part)` lists every item once in that order;
+host-migration entries for every host, linked from the changesets.
 
 ### T3. The item session lifecycle
 

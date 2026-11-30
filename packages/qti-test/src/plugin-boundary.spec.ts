@@ -43,7 +43,7 @@ const TEST_ELEMENTS = /^@citolab\/qti-components\/qti-test$/; // the public elem
 const UMBRELLA_BASE = /^@citolab\/qti-components\/qti-(base|elements)$/; // computedContext; element types
 const HOST_REGISTRATION = /^@citolab\/qti-components$/; // a spec registers everything the way a host does
 const EXTENDED_REGISTRATION = /^\.\.\/register$/; // a spec registers the extended plugins the way a host does
-const DEMO_TEST_FROM_EXTENDED = /^\.\.\/(?:showcase|getting-started)\.fixtures$/;
+const DEMO_TEST_FROM_EXTENDED = /^(?:\.\.\/){1,2}(?:showcase|getting-started)\.fixtures$/; // from the plugin's folder or its stories/
 const EXTENDED = [
   TEST_PLUGIN_API,
   TEST_ELEMENTS,

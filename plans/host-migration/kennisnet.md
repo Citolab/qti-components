@@ -485,3 +485,14 @@ section's item-refs and subsections interleave, `activeTestpart.items` now follo
 document order (before, depth first), as `index` already did. Roadmap 1 T2a reshapes the stamp's
 view, with its own entry.
 Evidence: read from qti-components source and `frontend/scripts/player/`, `player.html`, not run
+
+### The stamp's view and `qc-stamp-context-updated` (roadmap 1, T2a)
+
+Status: behaviour change; nothing required
+Members: `<test-stamp>` templates, `StampContext`
+Do: nothing. What `player.html` reads, `view`, `test.title`, `activeTestpart.items` and
+`activeItem` (with the host fields under `data`, T2b), is in the stamp's documented contract and keeps
+its shape. `test` now holds only `identifier`, `title` and `plugins`; the player reads only
+`test.title`. The stamp's event is renamed (`qc-stamp-context-updated`, the old name sent too), and
+the player does not listen to it.
+Evidence: read from qti-components source and `frontend/player.html`, not run

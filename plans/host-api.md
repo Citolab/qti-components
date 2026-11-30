@@ -154,7 +154,8 @@ Listen on the test; `detail` is typed in `HTMLElementEventMap`.
 
 **Naming.** `qc-<test|item>-<word>`. A notification is past tense (`navigated`, `hidden`). A
 cancelable event that asks before something happens is the plain verb (`feedback-show`,
-`rubric-place`). There is nothing else.
+`rubric-place`). There is nothing else, except `<test-stamp>`'s `qc-stamp-context-updated`
+(decided 2026-11-27; see `<test-stamp>`).
 
 **Gone from the host API** (they stay internal or fold into the table above):
 `qc-test-rendered` (into `qc-test-navigated`), `qc-item-ref-connected` (into `qc-item-rendered`),
@@ -411,6 +412,35 @@ you do not talk to them. They keep one property and one slot:
 | `customElementRegistry` (property) | A scoped registry for the shadow root. Set it before the element connects. |
 | `<template><style>` (child)        | Your CSS, adopted into the shadow root (see Styling).                      |
 
+## `<test-stamp>` (`@qti-components/extended`)
+
+`<test-stamp>` renders its `<template>` child again on every change, with a flat view of the test
+part the candidate is in (`StampContext`). A template, or a host listening to the event, may rely on:
+
+| Member                     | What it is                                                                                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<template>` (child)       | What it renders, with the view above as its data (`{{ … }}`, `repeat`, `if`).                                                                                             |
+| `debug` (attribute)        | Prints the whole view above the template, for building one.                                                                                                               |
+| `view`                     | Who is looking: `candidate`, `scorer`, …                                                                                                                                  |
+| `test.title`               | The test's title.                                                                                                                                                         |
+| `test.plugins`             | What test plugins keep, by plugin name (`test.plugins.bookmarks`, `test.plugins.zoom`).                                                                                   |
+| `activeTestpart.items`     | Every item of the part once, in the order the candidate takes them; each is its `computedContext` entry without `variables` (`index`, `active`, `instance`, `data`, …).   |
+| `activeTestpart.sections`  | Every section of the part once, flat, a section before its subsections: `identifier`, `title`, `visible`, `active`, `completed`, `parentId`, `depth` and its own `items`. |
+| `activeItem`               | The item the candidate is on, the same shape; `{}` when a whole section is shown.                                                                                         |
+| `StampContext` (type)      | The view's type, with `StampItem` and `StampSection`; from `@qti-components/extended`.                                                                                    |
+| `qc-stamp-context-updated` | Sent after every update, `detail` the view; bubbles, not composed. `qti-stamp-context-updated` is its alias until the next major.                                         |
+
+Other keys in the view (`activeSection`, the part's `identifier`, `navigationMode`,
+`submissionMode` and `active`, and `test.identifier`) are kept but not part of this contract.
+
+The links a template stamps (from `@qti-components/extended`; a click sends `qc-test-navigate`, so a
+host needs no script of its own):
+
+| Element                              | What it does                                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `<test-item-link item-id="…">`       | Goes to that item instance: `item-id="{{ item.instance }}"` in a repeat over `activeTestpart.items`.   |
+| `<test-section-link section-id="…">` | Goes to that section: `section-id="{{ item.identifier }}"` in a repeat over `activeTestpart.sections`. |
+
 ## Styling
 
 What you style with, nothing else (qti-theme `CONTRACT.md` §8, §3, §11):
@@ -615,6 +645,7 @@ These still work for one major, then go. Each warns once in development.
 | Old part and state names (`:state(drag)`, `::part(drags)`, `:state(dragging)`, `:state(placeholder)`, `::part(correction-correct)`, `:state(correct-response)`, …) | the CONTRACT §3 names (`chip`, `bank`, `lifted`, `used`, `correction candidate-correct`, `answer-key`, …) | Set next to the new names; the theme reads only the new ones.                    |
 | `navigate` unset or `null` to stop the test from starting                                                                                                          | `state` as a promise, or `start-at`                                                                       | `navigate` is the unit only, default `item`.                                     |
 | `cito-*` events                                                                                                                                                    | the `qc-*` name                                                                                           | Sent and handled next to the new name.                                           |
+| `qti-stamp-context-updated` (from `<test-stamp>`)                                                                                                                  | `qc-stamp-context-updated`                                                                                | Sent next to the new name.                                                       |
 
 `updateItemVariables(itemRefId, variables, state?)` stays as it is for now: it also sets the
 item's `state`, which `setOutcomes` does not cover. Decide with the next item-tier change.
@@ -652,8 +683,11 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 - **`computedContext` is derived, read-only** (2026-11-27, roadmap 1 T2c): `test-navigation`
   derives it anew on every update with one pure function, from the test model, the item facts, the
   contexts and `initContext`, never from the previous context; a host or plugin reads it and never
-  writes it (a write is gone at the next update). Not frozen; its types become `readonly` throughout
-  with T2d's tree. Its inputs become `DeliveryState` as T3 and T8 move the state there.
+  writes it (a write is gone at the next update). Not frozen: the context symbol is typed
+  `Readonly` (shallow), and its types are `readonly` throughout since T2d's tree. Its inputs are the
+  test model, the item facts, `testContext`, `sessionContext`, `config`, `initContext` and the
+  optimality of each item's last ended attempt (kept by `test-navigation`), until T3 and T8 move the
+  candidate's state into `DeliveryState` ([delivery-state.md](delivery-state.md)).
 - **`externalScored` comes from the item** (2026-11-27, roadmap 1 T2b): from `external-scored` on
   the item's `SCORE` outcome declaration only, as QTI puts it; host data never sets it, and both
   scoring plugins read that one field (`computedContext` item `externalScored`). A host that decides
@@ -665,9 +699,22 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   gives. A restored `testContext` item likewise contributes only the fields an
   item context holds (`variables`, `state`, `readonly`, `disabled`). Stamp templates read
   `activeItem.data.<field>`.
-- **`qc-stamp-context-updated`** (2026-11-27, roadmap 1 T2a, not built yet): in T2a `<test-stamp>`'s
+- **`qc-stamp-context-updated`** (2026-11-27, roadmap 1 T2a, built 2026-11-30): `<test-stamp>`'s
   event takes a `qc-` name; `qti-stamp-context-updated` is sent next to it for one major (it never
-  had a `cito-` name).
+  had a `cito-` name). Declared, with its alias, in `test-stamp/stamp-events.ts` (internal).
+  `qti-computed-context-updated` keeps its name until roadmap 5 phase 14 renames it.
+- **The stamp's contract** (2026-11-30, user, roadmap 1 T2a): `stampContext` keeps today's keys
+  (`view`, `test`, `activeTestpart`, `activeSection`, `activeItem`), typed `StampContext`, derived
+  from `computedContext` on every update and holding only the test part the candidate is in. The
+  documented contract is `view`, `test.title`, `test.plugins`, `activeTestpart.items` (every item
+  of the part in document order, each its computed entry without `variables`),
+  `activeTestpart.sections` (flat, with `parentId`, `depth` and own items) and `activeItem`: what the
+  surveyed hosts read, the plugin state the bookmark and zoom docs show in a stamp, and what a
+  section bar needs, so a host without lit (Angular, React) builds one declaratively with
+  `<test-section-link>`. `<test-item-link>` and `<test-section-link>` are host API with it.
+  `activeSection` stays, undocumented, so no template breaks. Rejected: top-level `items` and `sections` with
+  `activeTestpart` as an alias (two names until 11), and dropping `activeTestpart` now (a break
+  for Kennisnet and CitoTestUit for a shorter path).
 - **The interaction message catalogue is host API** (2026-11-19, roadmap 6 I2): whatever a host
   can see or change of the announcements (message ids, translating or replacing a message) is
   listed on this page before I2 ships, and its ids are `qc-`. Its shape is open (Open decisions).
@@ -680,7 +727,14 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   of the `qti-assessment-test` (sections nested, item-refs in document order), for everything that
   subscribes to it; `@qti-components/test` exports helpers for flat readers (`itemsInOrder` and
   others). `stampContext` stays as `<test-stamp>`'s flat view of the current test part only,
-  derived on every update. Why: [computed-context.md](computed-context.md) → "The test as a tree".
+  derived on every update. Why (the user's reasons): `computedContext` is the test as it is, so a
+  plugin or host component reads the same tree an author wrote; flat is a presentation need of the
+  stamp's non-recursive `repeat`, so it lives with the stamp, not in the model everyone reads; and a
+  stamp shows where the candidate is, so other test parts add nothing (with T7 a candidate cannot go
+  back to an earlier part). If whole-test progress is wanted, `test` gets a summary (an item count
+  per part), not the other parts. Rejected: two flat lists in `computedContext` (a presentation
+  shape in the model), the old depth-first `sections` alone (out of order, no visibility), and a
+  tree with no flat view (stamp templates would need recursion).
 - **The tree's shape** (2026-11-30, roadmap 1 T2d): `testParts[]` (`identifier`, `navigationMode`,
   `submissionMode`, `active`, `sections`); a section has `kind: 'section'`, `identifier`, `title`,
   `visible`, `active`, `completed` and `content`, its item-refs and subsections in document order;
