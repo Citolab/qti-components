@@ -96,7 +96,7 @@ A feedback applies when its `outcome-identifier` holds its `identifier` (`show-h
 
 ## `<test-end-attempt>`
 
-A button that ends an attempt: it dispatches `qc-test-end-attempt` (bubbles), picked up by `<test-navigation>`, which processes the item's response. In the toolbar it ends the attempt of the item on screen; stamped into an item (`<template item-ref>`) or with an `item` attribute, that item's. It disables itself when the item's attempts are used up, or, with `require-answer`, while the response is not valid yet. To also show a scorer's rubric afterwards, switch the view with `<test-view-toggle>`.
+A button that ends an attempt: it dispatches `qc-test-end-attempt` (bubbles), picked up by `<test-navigation>`, which processes the item's response. In the toolbar it ends the attempt of the item on screen; stamped into an item (`<template item-ref>`) or with an `item` attribute, that item's. It disables itself when the item's session is over (its attempts used up, a completed adaptive item) or while its answer may not be submitted (`allow-skipping="false"` with no answer, `validate-responses` with an invalid one), and, with `require-answer`, while the response is not valid yet or still the default. A right answer does not disable it: `max-attempts` decides how many attempts there are. To also show a scorer's rubric afterwards, switch the view with `<test-view-toggle>`.
 
 The scoring helpers below are plugins from `@qti-components/extended`, a package installed next to `@citolab/qti-components` (`import '@qti-components/extended'`); the umbrella does not register them.
 

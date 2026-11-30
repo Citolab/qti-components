@@ -40,8 +40,8 @@ export class TestNavigationCorrection extends TestNavigation {
    * show-solution` (QTI 3.0 ItemSessionControl.show-solution) — the player takes
    * no opinion of its own:
    * - candidate correction (a mark on the learner's selection) after every attempt;
-   * - the correct response (a mark on the right answer) once the item is done —
-   *   the candidate reached the optimal outcome, or ran out of attempts.
+   * - the correct response (a mark on the right answer) once the item session is
+   *   closed: its attempts used as `max-attempts` says, whatever the score.
    */
   protected override afterAttemptEnded(
     assessmentItem: QtiAssessmentItem | undefined,

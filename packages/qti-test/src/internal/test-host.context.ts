@@ -25,6 +25,19 @@ export type PostLoadTestTransformCallback = (
 export interface TestHost extends HTMLElement {
   qtiContext: QtiContext;
   postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
+  /**
+   * Set by `test-navigation`, which keeps the item sessions: asked by the navigation mixin before a
+   * Next in a linear part leaves `itemRefId`, while that item is still rendered. It ends the item's
+   * attempt when one is open (roadmap 1, T3b2b) and answers null, or answers why the item may not
+   * be left yet.
+   */
+  beforeLinearNext?: ((itemRefId: string) => LinearNextRefusal | null) | null;
+}
+
+/** Why Next may not leave an item yet: its responses are ones its session control refuses. */
+export interface LinearNextRefusal {
+  reason: 'allow-skipping' | 'validate-responses';
+  itemId: string;
 }
 
 export const testHostContext = createContext<TestHost>(Symbol('testHost'));

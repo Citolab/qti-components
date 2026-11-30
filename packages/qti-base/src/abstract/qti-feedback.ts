@@ -8,6 +8,7 @@ import { IsNullOrUndefined } from '../utils/utils';
 
 import type { ComputedContext } from '../context/types/computed.types';
 import type { ItemContext } from '../context/types/item.types';
+import type { PropertyValues } from 'lit';
 
 export abstract class QtiFeedback extends LitElement {
   @property({ type: String, attribute: 'show-hide' })
@@ -80,8 +81,25 @@ export abstract class QtiFeedback extends LitElement {
   /** The host cancelled the show: it has this feedback, and is not asked again until the condition has gone. */
   #hostShows = false;
 
+  /** A decision waiting for `computedContext` to catch up with the attempt that just ended. */
+  #pending?: boolean;
+
+  protected override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    if (changed.has('_computedContext') && this.#pending !== undefined) {
+      const value = this.#pending;
+      this.#pending = undefined;
+      this.#showFeedback(value);
+    }
+  }
+
   #showFeedback(value: boolean) {
-    const next = this.#sessionControlAllowsFeedback() && this.#conditionHolds(value) ? 'on' : 'off';
+    const allowed = this.#sessionControlAllowsFeedback();
+    if (allowed === undefined) {
+      this.#pending = value;
+      return;
+    }
+    const next = allowed && this.#conditionHolds(value) ? 'on' : 'off';
     if (next === 'on') {
       if (this.showStatus === 'on' || this.#hostShows) return;
       if (!this.feedbackShowing()) {
@@ -115,37 +133,31 @@ export abstract class QtiFeedback extends LitElement {
   }
 
   /**
-   * The QTI `show-feedback` constraint governs exactly one state: after the end of
-   * the last attempt. Up to that point the spec requires any applicable feedback to
-   * be shown — "a value of max-attempts greater than 1, by definition, indicates
-   * that any applicable feedback must be shown" — and only "once the maximum number
-   * of allowed attempts have been used (or for adaptive items, completionStatus has
-   * been set to completed)" does `show-feedback` decide.
-   *
-   * This only ever forces feedback off, so `show-feedback` being true settles it:
-   * there is no state in which the constraint hides feedback. It defaults to
-   * false, and an absent value suppresses once the attempts are gone.
-   *
-   * That leaves one question — is the item out of attempts? — and the two item
-   * kinds answer it from different variables, so each reads only its own.
+   * Whether the item's session lets feedback show (`rules.mayShowFeedback`: while attempts are
+   * left, after the last only with `show-feedback`; QTI 3 `qti-item-session-control`), read from the
+   * item's `computedContext` entry, found by the item's identifier (the item-ref's), else the active
+   * item. That entry catches up with an ended attempt one update later than the item, so while its
+   * `numAttempts` differs from the item's this answers `undefined` and the decision waits; feedback
+   * never shows for a moment after the last attempt. Without a `computedContext` (a lone
+   * `qti-item`), or an entry without `rules` (a context a host built), the session control decides.
    */
-  #sessionControlAllowsFeedback(): boolean {
+  #sessionControlAllowsFeedback(): boolean | undefined {
     if (!this._computedContext) return true;
-    const activeItem = this._computedContext.testParts
-      ?.find(tp => tp.active)
-      ?.sections.flatMap(s => s.items)
-      .find(i => i.active);
-    if (!activeItem || activeItem.sessionControl?.showFeedback) return true;
-
-    // Adaptive items ignore max-attempts: "the number of attempts is limited by
-    // the value of the completionStatus built-in outcome variable".
-    if (activeItem.adaptive) return activeItem.completionStatus !== 'completed';
-
-    // `max-attempts="0"` is "no limit", so the last attempt never arrives.
-    const maxAttempts = activeItem.sessionControl?.maxAttempts ?? 1;
-    if (maxAttempts <= 0) return true;
-
+    const items = this._computedContext.testParts?.flatMap(tp => tp.sections.flatMap(s => s.items)) ?? [];
+    const item =
+      items.find(i => i.identifier === this._context?.identifier) ??
+      this._computedContext.testParts
+        ?.find(tp => tp.active)
+        ?.sections.flatMap(s => s.items)
+        .find(i => i.active);
+    if (!item) return true;
     const numAttempts = Number(this._context?.variables?.find(v => v.identifier === 'numAttempts')?.value) || 0;
-    return numAttempts < maxAttempts;
+    if (item.rules) return (item.numAttempts ?? 0) === numAttempts ? item.rules.mayShowFeedback : undefined;
+
+    // A context without rules: `show-feedback` decides once no attempt is left (§7.19).
+    if (item.sessionControl?.showFeedback) return true;
+    if (item.adaptive) return item.completionStatus !== 'completed';
+    const maxAttempts = item.sessionControl?.maxAttempts ?? 1;
+    return maxAttempts <= 0 || numAttempts < maxAttempts;
   }
 }

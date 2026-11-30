@@ -8,7 +8,7 @@ import { watch } from '@qti-components/utilities';
 import * as styles from '../styles';
 import { dispatchPublic } from '../../public-events';
 
-import type { ComputedContext } from '@qti-components/base';
+import type { ComputedContext, ComputedItem } from '@qti-components/base';
 
 /** The identifier of the item-ref an element is stamped into (`<template item-ref>`), looking out through shadow roots. */
 const itemRefOf = (element: Element): string | undefined => {
@@ -29,13 +29,15 @@ const itemRefOf = (element: Element): string | undefined => {
  * its own button. Give it an `item` (an item-ref identifier) to end the attempt of that item instead,
  * wherever the button sits.
  *
- * It is `disabled` by the state of its item: when the attempts allowed by `max-attempts` are used
- * (non-adaptive items), when the last attempt was already optimal (non-adaptive items), when an
- * adaptive item is completed, or, when skipping is not allowed, while the response is invalid or
- * still the default.
+ * It is `disabled` by its item's session (`computedContext` item `rules`): when the item is not
+ * interacting (its attempts used, a completed adaptive item, or passed in a linear part), when no
+ * attempt is left, or while its responses may not be submitted (`allow-skipping="false"` with no
+ * answer, `validate-responses` with an invalid one). The score never disables it: a right answer
+ * leaves the attempts `max-attempts` gives (decided 2026-11-27). In a simultaneous part it ends the
+ * item's attempt as before, until part submission processes the responses (roadmap 1, T6).
  *
  * @slot - The label.
- * @attr require-answer - Also disabled while the response is invalid or still the default, without `allow-skipping="false"` (which is about leaving an item, not about ending its attempt).
+ * @attr require-answer - Also disabled while the response is invalid or still the default, whatever the item's session control says.
  * @attr item - The item-ref identifier whose attempt this button ends; without it, the item it is stamped into, or else the one on screen.
  * @attr disabled - Reflected: the item's attempt cannot be ended.
  */
@@ -98,40 +100,31 @@ export class TestEndAttempt extends LitElement {
       return;
     }
 
-    const maxAttempts = activeItem.sessionControl?.maxAttempts ?? 1;
-    const numAttempts = activeItem.numAttempts || 0;
-
-    // For non-adaptive items, the last ended attempt already reached the optimal
-    // outcome — nothing to improve, so disable even when attempts remain. Adaptive
-    // items keep iterating, so they're exempt (same as the max-attempts guard).
-    if (!activeItem.adaptive && activeItem.optimal) {
-      this._internalDisabled = true;
-      return;
-    }
-
-    // An adaptive item ends itself: once its response processing set completionStatus
-    // to 'completed', there is no next attempt.
-    if (activeItem.adaptive && activeItem.completionStatus === 'completed') {
-      this._internalDisabled = true;
-      return;
-    }
-
-    // For non-adaptive items, disable when max attempts have been reached
-    if (!activeItem.adaptive && maxAttempts > 0 && numAttempts >= maxAttempts) {
-      this._internalDisabled = true;
-      return;
-    }
-
-    if (this.requireAnswer || activeItem.sessionControl?.allowSkipping === false) {
-      this._internalDisabled = activeItem.valid === false || activeItem.isDefaultResponse;
-    } else {
-      this._internalDisabled = false;
-    }
+    const rules = activeItem.rules;
+    // `interactive && attemptsLeft` is `mayEndAttempt` in a part with individual submission; it also
+    // covers a simultaneous part, kept until T6, and `auto-score-items`, whose sessions stay open.
+    const mayEnd = rules ? rules.interactive && rules.attemptsLeft && rules.maySubmit : fromSessionControl(activeItem);
+    const answered = activeItem.valid !== false && !activeItem.isDefaultResponse;
+    this._internalDisabled = !mayEnd || (this.requireAnswer && !answered);
   }
 
   override render() {
     return styles.control;
   }
+}
+
+/**
+ * For a computed item without `rules` (a context a host built): the same QTI rules from its session
+ * control, attempts and responses (`qti-item-session-control`, info model §7.19).
+ */
+function fromSessionControl(item: ComputedItem): boolean {
+  const { maxAttempts = 1, allowSkipping = true, validateResponses = false } = item.sessionControl ?? {};
+  const numAttempts = item.numAttempts || 0;
+  const attemptsLeft = item.adaptive
+    ? item.completionStatus !== 'completed'
+    : maxAttempts === 0 || numAttempts < maxAttempts;
+  const maySkip = allowSkipping || !item.isDefaultResponse;
+  return attemptsLeft && maySkip && (!validateResponses || item.valid !== false);
 }
 
 declare global {

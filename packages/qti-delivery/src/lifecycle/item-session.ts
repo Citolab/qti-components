@@ -7,6 +7,8 @@ export interface ItemSession {
   readonly state: ItemLifecycleState;
   /** The ended attempts when `state` was last set; a different count means the state came from elsewhere. */
   readonly numAttempts: number;
+  /** Whether the item was adaptive when `state` was last set; its facts may arrive after the first update. */
+  readonly adaptive: boolean;
 }
 
 /** What a delivery knows about an item session at an update. */
@@ -26,11 +28,14 @@ const OVER: readonly ItemLifecycleState[] = ['closed', 'review', 'solution'];
  * The session after the candidate moved (or a state was restored), through the lifecycle table: an
  * item put on screen begins its attempt or resumes, one taken off screen is suspended, and one a
  * linear part has passed is closed. A session not seen before, or whose attempts changed outside
- * `endItemAttempt` (a restored or assigned state), is seeded again with `seedItemLifecycle`.
+ * `endItemAttempt` (a restored or assigned state) or whose item turned out adaptive (its facts came
+ * later), is seeded again with `seedItemLifecycle`.
  */
 export function followItemSession(previous: ItemSession | undefined, facts: ItemSessionFacts): ItemSession {
-  const { numAttempts } = facts;
-  if (!previous || previous.numAttempts !== numAttempts) return { state: seedItemLifecycle(facts), numAttempts };
+  const { numAttempts, adaptive } = facts;
+  if (!previous || previous.numAttempts !== numAttempts || previous.adaptive !== adaptive) {
+    return { state: seedItemLifecycle(facts), numAttempts, adaptive };
+  }
   const guards = guardsFor(facts);
   let state = previous.state;
   if (facts.passed) {
@@ -41,7 +46,7 @@ export function followItemSession(previous: ItemSession | undefined, facts: Item
   } else if (state === 'interacting' || state === 'modalFeedback') {
     state = transition(state, 'endCandidateSession', guards) ?? state;
   }
-  return { state, numAttempts };
+  return { state, numAttempts, adaptive };
 }
 
 /**
@@ -50,8 +55,9 @@ export function followItemSession(previous: ItemSession | undefined, facts: Item
  * saw it begin, so it is seeded as an item on screen.
  */
 export function endItemAttempt(previous: ItemSession | undefined, facts: ItemSessionFacts): ItemSession {
-  const { numAttempts } = facts;
-  if (previous?.state !== 'interacting')
-    return { state: seedItemLifecycle({ ...facts, presented: true }), numAttempts };
-  return { state: transition('interacting', 'endAttempt', guardsFor(facts)) ?? 'interacting', numAttempts };
+  const { numAttempts, adaptive } = facts;
+  if (previous?.state !== 'interacting') {
+    return { state: seedItemLifecycle({ ...facts, presented: true }), numAttempts, adaptive };
+  }
+  return { state: transition('interacting', 'endAttempt', guardsFor(facts)) ?? 'interacting', numAttempts, adaptive };
 }

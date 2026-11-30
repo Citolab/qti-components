@@ -113,6 +113,33 @@ describe('deriveComputedContext', () => {
   });
 });
 
+describe('done follows the item session, not the score', () => {
+  it('an optimal attempt with an attempt left is not done; the last attempt is', () => {
+    const given = inputs();
+    const optimalFirst = {
+      ...given,
+      optimality: new Map([['I1', 'optimal' as const]]),
+      testContext: {
+        items: [
+          {
+            identifier: 'I1',
+            variables: [
+              { identifier: 'numAttempts', type: 'response' as const, value: '1' },
+              { identifier: 'SCORE', type: 'outcome' as const, value: '1' },
+              { identifier: 'MAXSCORE', type: 'outcome' as const, value: '1' }
+            ]
+          }
+        ]
+      }
+    };
+    const first = deriveComputedContext(optimalFirst).testParts[0].sections[0].items[0];
+    expect(first).toMatchObject({ optimal: true, done: false, rules: { attemptsLeft: true } });
+
+    const last = deriveComputedContext(given).testParts[0].sections[0].items[0];
+    expect(last).toMatchObject({ done: true, rules: { done: true } });
+  });
+});
+
 describe('the lifecycle fields of a computed item', () => {
   it("have the same shape as delivery's lifecycle states and rules", () => {
     expectTypeOf<ComputedRules>().toEqualTypeOf<ItemRules>();

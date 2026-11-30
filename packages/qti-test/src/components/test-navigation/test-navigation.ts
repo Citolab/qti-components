@@ -3,13 +3,20 @@ import { html, LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
 import { computedContext } from '@qti-components/base';
-import { buildTestModel, endItemAttempt, followItemSession } from '@qti-components/delivery';
+import {
+  buildTestModel,
+  endItemAttempt,
+  followItemSession,
+  itemRefsInOrder,
+  readItemFacts,
+  seedItemLifecycle
+} from '@qti-components/delivery';
 import { configContext } from '@qti-components/base';
 import { testContext } from '@qti-components/base';
 import { sessionContext } from '@qti-components/base';
 import { listenPublic as listenItemPublic } from '@qti-components/elements/public-events';
 
-import { assessOptimality, deriveComputedContext, isItemDone } from '../../internal/derive-computed-context';
+import { assessOptimality, deriveComputedContext } from '../../internal/derive-computed-context';
 import { itemFactsContext } from '../../internal/item-facts.context';
 import { attemptsOf, itemSessionFacts } from '../../internal/item-session-facts';
 import { renderedMarkup } from '../../internal/rendered-markup';
@@ -26,6 +33,7 @@ import type { QtiAssessmentTest } from '../qti-assessment-test/qti-assessment-te
 import type { ItemSession, ItemSessionFacts, TestModel } from '@qti-components/delivery';
 import type { ItemOptimality } from '../../internal/derive-computed-context';
 import type { ItemFactsByRef } from '../../internal/item-facts.context';
+import type { LinearNextRefusal, TestHost } from '../../internal/test-host.context';
 import type { ConfigContext } from '@qti-components/base';
 import type { SessionContext } from '@qti-components/base';
 import type { TestContext } from '@qti-components/base';
@@ -93,8 +101,66 @@ export class TestNavigation extends LitElement {
         host.qtiContext = this.#pendingQtiContext;
         this.#pendingQtiContext = undefined;
       }
+      if (host) this.#registerLinearNext(host);
     }
   });
+
+  /** The `qti-test` this navigation answers Next for in a linear part. */
+  #linearNextHost?: TestHost;
+
+  #registerLinearNext(host: TestHost): void {
+    if (this.#linearNextHost && this.#linearNextHost !== host) this.#linearNextHost.beforeLinearNext = null;
+    this.#linearNextHost = host;
+    host.beforeLinearNext = this.#beforeLinearNext;
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    if (this.#linearNextHost) this.#linearNextHost.beforeLinearNext = this.#beforeLinearNext;
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    if (this.#linearNextHost?.beforeLinearNext === this.#beforeLinearNext) this.#linearNextHost.beforeLinearNext = null;
+  }
+
+  /**
+   * Next in a linear individual part leaves the item for good (implementation guide §4.1), so it
+   * submits what the candidate gave (decided 2026-11-27): refused while the session control refuses
+   * those responses (`rules.maySubmit`), else the attempt is ended when one is open: none ended yet,
+   * or the responses changed since the last. Called by the navigation mixin while the item is still
+   * rendered; the item is closed when the navigation moves past it.
+   */
+  #beforeLinearNext = (itemRefId: string): LinearNextRefusal | null => {
+    const part = this.#model?.testParts.find(testPart =>
+      itemRefsInOrder(testPart.sections).some(item => item.identifier === itemRefId)
+    );
+    if (part?.navigationMode !== 'linear' || part.submissionMode !== 'individual') return null;
+    const session = this.#sessions.get(itemRefId);
+    const rules = this.computedItemFor(itemRefId)?.rules;
+    if (session?.state !== 'interacting' || !rules) return null;
+    if (!rules.maySubmit) {
+      return { reason: rules.maySkip ? 'validate-responses' : 'allow-skipping', itemId: itemRefId };
+    }
+    if (session.numAttempts === 0 || this.#changed.has(itemRefId)) {
+      this.#assessmentItemFor(itemRefId)?.processResponse(
+        true,
+        this.configContext?.reportValidityAfterScoring === true
+      );
+    }
+    return null;
+  };
+
+  /** The item-refs whose responses changed since their last ended attempt. */
+  #changed = new Set<string>();
+
+  #itemRefIdOf(element: EventTarget | undefined): string | undefined {
+    const item = (element as HTMLElement | undefined)?.closest?.('qti-assessment-item');
+    if (!item) return undefined;
+    return [...(this.#testElement?.querySelectorAll<QtiAssessmentItemRef>('qti-assessment-item-ref') ?? [])].find(
+      itemRef => itemRef.assessmentItem === item
+    )?.identifier;
+  }
 
   #owner(): { qtiContext: QtiContext } | null {
     return this.#testHost.value ?? null;
@@ -142,9 +208,6 @@ export class TestNavigation extends LitElement {
    */
   #sessions = new Map<string, ItemSession>();
 
-  /** Set while `auto-score-items` scores a change: that run is not the candidate ending an attempt. */
-  #autoScoring = false;
-
   constructor() {
     super();
     listenPublic(this, 'qc-test-loaded', this.#handleTestConnected.bind(this));
@@ -167,27 +230,22 @@ export class TestNavigation extends LitElement {
     if (!event.detail?.responseProcessed) return;
     const itemContext = event.detail.itemContext;
     if (!itemContext?.identifier) return;
-    const optimality = assessOptimality(itemContext);
-    this.#optimality.set(itemContext.identifier, optimality);
+    this.#optimality.set(itemContext.identifier, assessOptimality(itemContext));
+    this.#changed.delete(itemContext.identifier);
     this.#endAttempt(itemContext);
 
     const computedItem = this.computedItemFor(itemContext.identifier);
-    const numAttempts = Number(itemContext.variables?.find(v => v.identifier === 'numAttempts')?.value) || 0;
-    const completionStatus = itemContext.variables?.find(v => v.identifier === 'completionStatus')?.value as string;
     this.afterAttemptEnded(
       (event.composedPath()[0] as HTMLElement)?.closest<QtiAssessmentItem>('qti-assessment-item'),
       computedItem,
-      isItemDone(
-        numAttempts,
-        optimality,
-        computedItem?.sessionControl?.maxAttempts,
-        computedItem?.adaptive,
-        completionStatus
-      )
+      this.#doneAfterAttempt(itemContext, computedItem)
     );
   }
 
-  /** Moves the item's session on for its ended attempt; an auto-scored change only updates its count. */
+  /**
+   * Moves the item's session on for its ended attempt. With `auto-score-items` every change is
+   * scored as an attempt, so the count is not the candidate's: it is taken, and the state stays.
+   */
   #endAttempt(itemContext: ItemContext): void {
     const facts = this.#sessionFacts().get(itemContext.identifier);
     if (!facts) return;
@@ -195,10 +253,33 @@ export class TestNavigation extends LitElement {
     const previous = this.#sessions.get(itemContext.identifier);
     this.#sessions.set(
       itemContext.identifier,
-      this.#autoScoring
-        ? { state: previous?.state ?? followItemSession(undefined, ended).state, numAttempts: ended.numAttempts }
+      this.autoScoreItems
+        ? {
+            state: previous?.state ?? followItemSession(undefined, ended).state,
+            numAttempts: ended.numAttempts,
+            adaptive: ended.adaptive
+          }
         : endItemAttempt(previous, ended)
     );
+  }
+
+  /**
+   * Whether the item session is over after the attempt that just ended: its new state, or, before
+   * the test model is known, the state an item on screen with these attempts is in.
+   */
+  #doneAfterAttempt(itemContext: ItemContext, computedItem: ComputedItem | undefined): boolean {
+    const state =
+      this.#sessions.get(itemContext.identifier)?.state ??
+      (computedItem?.sessionControl
+        ? seedItemLifecycle({
+            sessionControl: computedItem.sessionControl,
+            adaptive: computedItem.adaptive ?? false,
+            ...attemptsOf(itemContext),
+            presented: true,
+            passed: false
+          })
+        : 'interacting');
+    return state === 'closed' || state === 'review' || state === 'solution';
   }
 
   /** The facts of every item session now: the model, the item facts, the contexts and the items on screen. */
@@ -209,10 +290,27 @@ export class TestNavigation extends LitElement {
         .filter(itemRef => itemRef.assessmentItem)
         .map(itemRef => itemRef.identifier)
     );
-    return itemSessionFacts(this.#model, this._itemFacts, this._testContext?.items, {
+    return itemSessionFacts(this.#model, this.#itemFacts(), this._testContext?.items, {
       current: this._sessionContext?.navItemRefId,
       presented
     });
+  }
+
+  /**
+   * The item facts `qti-test` read from each fetched item, and, for an item rendered without them
+   * (handed to its ref directly), the facts read from the rendered item.
+   */
+  #itemFacts(): ItemFactsByRef | undefined {
+    const missing = [
+      ...(this.#testElement?.querySelectorAll<QtiAssessmentItemRef>('qti-assessment-item-ref') ?? [])
+    ].filter(
+      itemRef =>
+        itemRef.assessmentItem?.localName === 'qti-assessment-item' && !this._itemFacts?.has(itemRef.identifier)
+    );
+    if (!missing.length) return this._itemFacts;
+    const facts = new Map(this._itemFacts ?? []);
+    for (const itemRef of missing) facts.set(itemRef.identifier, readItemFacts(renderedMarkup(itemRef.assessmentItem)));
+    return facts;
   }
 
   /** Moves every item session on for where the candidate is now. */
@@ -223,10 +321,9 @@ export class TestNavigation extends LitElement {
   }
 
   /**
-   * Extension point for presentation packages reacting to an ended attempt.
-   * `done` is settled here — from the freshly latched optimality and the
-   * session-control cascade — because the computed context only catches up on
-   * the next update, after this event has finished bubbling.
+   * Extension point for presentation packages reacting to an ended attempt. `done` is the item
+   * session's after this attempt (closed: its attempts used, whatever the score), settled here
+   * because the computed context only catches up on the next update.
    */
   protected afterAttemptEnded(
     _assessmentItem: QtiAssessmentItem | undefined,
@@ -281,6 +378,8 @@ export class TestNavigation extends LitElement {
   }
 
   #handleInteractionChanged(_event: CustomEvent) {
+    const itemRefId = this.#itemRefIdOf(_event.composedPath()[0]);
+    if (itemRefId) this.#changed.add(itemRefId);
     if (this.autoScoreItems) {
       const assessmentItem = (_event.composedPath()[0] as HTMLElement).closest<QtiAssessmentItem>(
         'qti-assessment-item'
@@ -295,12 +394,7 @@ export class TestNavigation extends LitElement {
         assessmentItem.adaptive === 'false'
       ) {
         const reportValidityAfterScoring = this.configContext?.reportValidityAfterScoring === true ? true : false;
-        this.#autoScoring = true;
-        try {
-          assessmentItem.processResponse(true, reportValidityAfterScoring);
-        } finally {
-          this.#autoScoring = false;
-        }
+        assessmentItem.processResponse(true, reportValidityAfterScoring);
       }
     }
   }
@@ -315,6 +409,7 @@ export class TestNavigation extends LitElement {
     // A fresh test invalidates the per-test optimality latches and item sessions.
     this.#optimality.clear();
     this.#sessions.clear();
+    this.#changed.clear();
     // Set the testIdentifier in qtiContext if not already set
     if (!this.qtiContext.QTI_CONTEXT?.testIdentifier) {
       const currentContext = this.qtiContext.QTI_CONTEXT || {
@@ -362,7 +457,7 @@ export class TestNavigation extends LitElement {
     this.#followSessions();
     return deriveComputedContext({
       model: this.#model,
-      itemFacts: this._itemFacts,
+      itemFacts: this.#itemFacts(),
       testContext: this._testContext,
       sessionContext: this._sessionContext,
       infoItemCategory: this.configContext?.infoItemCategory,
@@ -451,10 +546,11 @@ export class TestNavigation extends LitElement {
   #lockedItems = new WeakSet<QtiAssessmentItem>();
 
   /**
-   * Disables every rendered item whose attempts are used, from the computed context, so the
-   * candidate cannot change the answer once the last attempt is ended. Runs after every update:
-   * an item rendered later (another item, a section on screen, a restored state) is locked as it
-   * arrives, and one whose attempts are back to zero (a new state) is released.
+   * Disables every rendered item whose session is over (`rules.done`: closed, its attempts used or
+   * a completed adaptive item), so the candidate cannot change the answer once the last attempt is
+   * ended (QTI info model §2.2.1). Runs after every update: an item rendered later (another item, a
+   * section on screen, a restored state) is locked as it arrives, and one whose attempts are back to
+   * zero (a new state) is released.
    *
    * Only `disabled = true` is ever set here, and only on an item that was not disabled already; a
    * host or view that disables or makes an item read-only itself keeps it so.
@@ -473,7 +569,9 @@ export class TestNavigation extends LitElement {
     for (const itemRef of this.#testElement.querySelectorAll<QtiAssessmentItemRef>('qti-assessment-item-ref')) {
       const element = itemRef.assessmentItem;
       if (!element) continue;
-      const used = this.#attemptsUsed(items.get(itemRef.identifier), element);
+      // The session is over (closed, or in review or solution). With `auto-score-items` every change
+      // is scored as an attempt, so the count is not the candidate's and locks nothing.
+      const used = !this.autoScoreItems && items.get(itemRef.identifier)?.rules?.done === true;
       if (used && !element.disabled) {
         element.disabled = true;
         this.#lockedItems.add(element);
@@ -482,19 +580,6 @@ export class TestNavigation extends LitElement {
         element.disabled = false;
       }
     }
-  }
-
-  /**
-   * The same rule as `test-end-attempt`'s max-attempts guard: a non-adaptive item with a
-   * `max-attempts` above 0 whose attempts reached it. Adaptive items end themselves, and 0 is
-   * unlimited. With `auto-score-items` every change is scored as an attempt, so the count is not
-   * the candidate's and locks nothing.
-   */
-  #attemptsUsed(item: ComputedItem | undefined, element: QtiAssessmentItem): boolean {
-    if (!item || this.autoScoreItems) return false;
-    if (item.adaptive || element.adaptive === 'true') return false;
-    const maxAttempts = item.sessionControl?.maxAttempts ?? 1;
-    return maxAttempts > 0 && (item.numAttempts ?? 0) >= maxAttempts;
   }
 }
 

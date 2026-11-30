@@ -117,11 +117,8 @@ function deriveItem(
   const response = variableValue(computedItem, 'RESPONSE') || '';
   const numAttempts = Number(variableValue(computedItem, 'numAttempts')) || 0;
 
-  // Optimality comes from the last *ended attempt*, never from a live mid-attempt selection.
-  // `test-navigation` seeds the latch once from a restored context, which still holds the submitted
-  // response; before that, an item with no ended attempt is assessed on what it holds.
   const latched = inputs.optimality.get(item.identifier);
-  const optimality = latched ?? (itemContext ? assessOptimality(itemContext) : 'unscored');
+  const session = lifecycleOf(inputs, testPart, item, itemContext, { numAttempts, completionStatus });
 
   return {
     ...computedItem,
@@ -135,16 +132,11 @@ function deriveItem(
     valid: itemContext?.valid ?? true,
     isDefaultResponse: isDefaultResponse(itemContext),
     maxScore,
-    done: isItemDone(
-      numAttempts,
-      optimality,
-      computedItem.sessionControl?.maxAttempts,
-      computedItem.adaptive,
-      completionStatus
-    ),
-    // Reflects the last *ended* attempt only: the latch, not the fallback above.
+    // Information only, from the last *ended* attempt (the latch); it decides nothing.
     optimal: latched === 'optimal',
-    ...lifecycleOf(inputs, testPart, item, itemContext, { numAttempts, completionStatus }),
+    ...session,
+    // The session's: closed, or in review or solution. Never the score (roadmap 1, T3b2b).
+    done: session.rules.done,
     data: hostData(inputs.itemData, item.identifier)
   } as ComputedItem;
 }
@@ -258,39 +250,6 @@ function isDefaultResponse(itemContext: ItemContext | undefined): boolean {
     }
     return v.value === defaultValue;
   });
-}
-
-/**
- * Decide whether an item should be treated as "the candidate is done with it"
- * for the purpose of gating forward navigation and further attempts.
- *
- * - The candidate must have actually ended an attempt (numAttempts > 0).
- * - Once attempted, the item is done if they reached the optimal outcome
- *   ('optimal'), or there's nothing to improve on ('unscored'). It is only *not*
- *   done while a better attempt is still possible ('suboptimal') and attempts
- *   remain — see `assessOptimality` for how "optimal" is determined.
- *
- * `optimality` reflects the last *ended attempt*, not the live selection — so a
- * freshly-picked optimal answer doesn't count as done until test-end-attempt
- * evaluates it.
- *
- * Adaptive items decide this themselves: max-attempts does not apply to them
- * (QTI 3, itemSessionControl), and a wrong attempt may be the step that leads
- * on to the next part of the item. They are done once their response
- * processing sets completionStatus to 'completed'.
- */
-export function isItemDone(
-  numAttempts: number,
-  optimality: ItemOptimality,
-  maxAttempts: number | undefined,
-  adaptive?: boolean,
-  completionStatus?: string
-): boolean {
-  if (numAttempts === 0) return false;
-  if (adaptive) return completionStatus === 'completed';
-  if (optimality !== 'suboptimal') return true;
-  const max = maxAttempts ?? 1;
-  return max > 0 && numAttempts >= max;
 }
 
 /**

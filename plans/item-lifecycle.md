@@ -156,9 +156,14 @@ Chosen in T3b2a, for the user's review:
   is an item rendered in its ref. Each session keeps the attempts it was last seen with, and a
   different count (a restored or assigned state) seeds it again, so a host that assigns
   `testContext` after load is followed.
-- **An auto-scored change is not an ended attempt**: its count is taken, its state stays.
-- **`modalFeedback` is not entered yet**: nothing reports modal feedback to the navigation, so its
-  guard is false at runtime. T3d must not assume a stored state ever holds it.
+- **An auto-scored change is not an ended attempt**: its count is taken, its state stays. (T3b2b:
+  with `auto-score-items` no ended attempt moves a session, the button's included.)
+- **`modalFeedback`, `review` and `solution` are not entered yet**: nothing reports modal feedback to
+  the navigation, so its guard is false at runtime, and the corrections overlay shows the correct
+  responses in `closed` without entering `solution` (T3b2b). T3d must not assume a stored state
+  holds any of the three.
+- **A session is seeded again when its item turns out adaptive** (T3b2b): the item facts can arrive
+  after the first update, and a session seeded as non-adaptive would keep a wrong state.
 
 ## A version 1 state
 
@@ -197,27 +202,32 @@ Each step is one PR into `next`.
       table (`followItemSession`, `endItemAttempt`, seeded by `seedItemLifecycle`), and every
       computed item carries `lifecycle` and `rules`. No reader changes; `done` and the lock keep
       their old rules.
-- [ ] **T3b2b** The readers switch: `test-next`, `test-prev`, `test-end-attempt`, `qti-feedback`,
-      the corrections overlay, the item lock and the navigation mixin's linear restriction read
-      `rules` (and `navigationRules`) instead of deriving their own; Next in a linear individual
-      part ends an attempt not ended (none yet, or the responses changed since) and closes the item.
+- [x] **T3b2b** The readers switch: `test-next`, `test-prev`, `test-end-attempt`, `qti-feedback`,
+      the corrections overlay and the item lock read `rules` (and `navigationRules`) instead of
+      deriving their own; Next in a linear individual part, from any caller, ends an attempt not
+      ended (none yet, or the responses changed since) and closes the item. The navigation mixin's
+      "linear: only the next item" check still reads the DOM; moving it onto `navigationRules` is
+      left for T7, which owns the part boundaries.
       `qti-base` and `qti-corrections` do not depend on `delivery`, so they read `computedContext`.
       Changes for hosts, each with entries: `done` means closed (an item with `max-attempts="0"` is
       no longer done after one optimal attempt); a completed adaptive item is locked; the solution
       no longer shows after a correct first attempt with attempts left; `mayEndAttempt` is false in
-      a simultaneous part, so `test-end-attempt` there waits for T6 or is decided then. With
-      `auto-score-items` the count rises on every change: the state stays `interacting`, and
-      `attemptsLeft` follows the count, as `qti-feedback` does today.
+      a simultaneous part, but `test-end-attempt` there keeps working until T6 (decided
+      2026-11-28, `host-api.md`). With `auto-score-items` no ended attempt moves a session (the count
+      is not the candidate's): the state stays `interacting`, `attemptsLeft` follows the count, and
+      nothing is locked. `allow-skipping="false"` stops refusing an invalid answer here, since the
+      readers read `maySubmit`.
 
-- [ ] **T3c** `validate-responses` and `allow-comment`: end attempt is refused while a response is
-      invalid in an individual part with `validate-responses` (the `qc-test-navigation-failed`
-      shape); the comment as decided above.
+- [ ] **T3c** `allow-comment`, and `validate-responses` end to end: the rules and the readers have
+      it since T3b2b (End Attempt and Next wait while a response is invalid, a refused Next says
+      `reason: 'validate-responses'`); T3c adds a story per attribute and the comment as decided
+      above.
 
 - [ ] **T3d** `lifecycle`, `numAttempts` and `completionStatus` in `DeliveryState` (with
       `parseDeliveryState` and the state vectors); a version 1 state derives `lifecycle` as above;
       the `can*` flags derived, never stored.
 
-Order: T3a, T3b1, T3b2a, then T3b2b and T3c, then T3d.
+Order: T3a, T3b1, T3b2a, T3b2b, then T3c, then T3d.
 
 ## Done when
 
