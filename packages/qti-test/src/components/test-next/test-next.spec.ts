@@ -16,7 +16,8 @@ const RULES: ItemRules = {
   maySkip: true,
   mayShowFeedback: true,
   mayBeginReview: false,
-  mayBeginSolution: false
+  mayBeginSolution: false,
+  mayComment: false
 };
 
 const SESSION_CONTROL: SessionControl = {

@@ -55,12 +55,17 @@ export interface ItemRules {
    * `show-solution`. False in `solution` itself; whether the solution shows is the state.
    */
   readonly mayBeginSolution: boolean;
+  /**
+   * The candidate may set a comment on the item now: `allow-comment`, while `interacting`. The
+   * comment is not assessed; QTI leaves capturing it to the delivery (§7.19, `allow-comment`).
+   */
+  readonly mayComment: boolean;
 }
 
 /** What the rules of one item session are read from: its lifecycle input, its state and its responses. */
 export interface ItemRulesInput extends Omit<ItemLifecycleInput, 'sessionControl'> {
   /** The item-ref's resolved session control (`ItemRefModel.sessionControl`). */
-  sessionControl: Omit<SessionControl, 'allowComment'>;
+  sessionControl: SessionControl;
   /** The item session's lifecycle state. */
   state: ItemLifecycleState;
   /**
@@ -92,7 +97,8 @@ export function itemRules(input: ItemRulesInput): ItemRules {
       sessionControl.showFeedback ||
       (state === 'review' && adaptive && sessionControl.allowReview),
     mayBeginReview: transition(state, 'beginReview', guards) !== null,
-    mayBeginSolution: transition(state, 'beginSolution', guards) !== null
+    mayBeginSolution: transition(state, 'beginSolution', guards) !== null,
+    mayComment: sessionControl.allowComment && state === 'interacting'
   };
 }
 

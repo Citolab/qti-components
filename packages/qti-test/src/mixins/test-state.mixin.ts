@@ -149,7 +149,10 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
     #apply(state: QtiTestState): void {
       // Before the items load this only fills the test context; items already on screen are
       // updated too.
-      for (const saved of state.test.items) this.updateItemVariables(saved.identifier, saved.variables, saved.state);
+      for (const saved of state.test.items) {
+        this.updateItemVariables(saved.identifier, saved.variables, saved.state);
+        this.updateItemComment(saved.identifier, typeof saved.comment === 'string' ? saved.comment : null);
+      }
       this.#warnLeftOut(state);
 
       const savedOutcomes = new Map(state.test.outcomes.map(outcome => [outcome.identifier, outcome.value]));

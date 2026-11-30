@@ -315,6 +315,16 @@ Do: check the flows below against the tests this host delivers; nothing in the A
 
 Evidence: from the library change; the host's tests and code were not searched for these flows
 
+### The candidate's comment under `allow-comment` (roadmap 1, T3c)
+
+Status: recommended; nothing breaks on upgrade
+Members: `qc-test-update-comment`, `QtiTestStateItem.comment`, `computedContext` (`ComputedItem.comment`,
+`rules.mayComment`)
+Do: nothing is required. A host that lets candidates comment on an item (QTI `allow-comment`) sends
+`qc-test-update-comment` `{ itemId, comment }` from inside `<test-navigation>` instead of keeping the
+comment beside the state; it is then stored in `QtiTestState` and restored with it.
+Evidence: added from the library change; the host's code was not searched for comments
+
 ### Host fields arrive under `item.data` (roadmap 1, T2b)
 
 Status: breaking (10.0); nothing required

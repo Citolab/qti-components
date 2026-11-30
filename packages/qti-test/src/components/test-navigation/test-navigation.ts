@@ -218,6 +218,28 @@ export class TestNavigation extends LitElement {
 
     listenPublic(this, 'qc-test-end-attempt', this.#handleTestEndAttempt.bind(this));
     listenPublic(this, 'qc-test-update-outcome', this.#handleTestUpdateOutcomeVariable.bind(this));
+    listenPublic(this, 'qc-test-update-comment', this.#handleUpdateComment.bind(this));
+  }
+
+  /**
+   * Sets the candidate's comment on an item when its session allows it (`rules.mayComment`:
+   * `allow-comment`, while interacting; decided 2026-11-27, carried, not rendered).
+   */
+  #handleUpdateComment(event: CustomEvent<{ itemId: string; comment: string | null }>) {
+    const { itemId, comment = null } = event.detail ?? ({} as { itemId?: string; comment?: string | null });
+    const host = this.#testHost.value;
+    if (!itemId || !host) return;
+    if (comment !== null && typeof comment !== 'string') {
+      console.warn(`[qti-test] Ignoring a comment for "${itemId}" that is not a string.`);
+      return;
+    }
+    if (!this.computedItemFor(itemId)?.rules?.mayComment) {
+      console.warn(
+        `[qti-test] Ignoring a comment for "${itemId}": its allow-comment is false, or it is not interacting.`
+      );
+      return;
+    }
+    host.updateItemComment(itemId, comment);
   }
 
   /**

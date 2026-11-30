@@ -37,7 +37,7 @@ describe('public events', () => {
     const withoutAlias = Object.entries(PUBLIC_EVENTS)
       .filter(([, { deprecated }]) => deprecated === undefined)
       .map(([name]) => name);
-    expect(withoutAlias).toEqual(['qc-test-state-refused']);
+    expect(withoutAlias).toEqual(['qc-test-update-comment', 'qc-test-state-refused']);
   });
 
   it('no source dispatches or listens to a cito- or 7.x name directly', () => {

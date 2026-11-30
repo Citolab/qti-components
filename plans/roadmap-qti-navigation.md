@@ -88,8 +88,8 @@ What a test part supports from QTI 3, today and after which phase. Today is read
 | `show-solution`                                                                                    | works in the corrections package (`TestNavigationCorrection`)              | T3             |
 | `allow-skipping`                                                                                   | End Attempt and Next check it (`rules.maySubmit`)                          | T3             |
 | `allow-review`                                                                                     | declared on the element only, no effect                                    | T3             |
-| `validate-responses`                                                                               | End Attempt and Next check it; no story yet                                | T3 (T3c)       |
-| `allow-comment`                                                                                    | declared on the element only, no effect                                    | T3 (T3c)       |
+| `validate-responses`                                                                               | End Attempt and Next check it; a spec story                                | T3 (T3c)       |
+| `allow-comment`                                                                                    | carried: `qc-test-update-comment`, kept in the state; a spec story         | T3 (T3c)       |
 | Test outcome processing after every submission (§2.9)                                              | runs only on `submit()` and for `getTestFeedback()`                        | T8             |
 | Order on leaving an item: RP, OP, branch rules, pre-conditions, template processing (impl. §4.5.3) | branch rules and pre-conditions read stale test outcomes                   | T8             |
 | `qti-pre-condition`, `qti-branch-rule` on items and sections                                       | work in linear parts, the next item in line only                           | T8             |
@@ -242,7 +242,7 @@ Scope: `packages/qti-test` (`test-navigation`, `test-next`, `test-prev`, `test-e
       JSON vectors written from QTI 3 info model §7.19.
 - [x] T3b2a The machine runs in `test-navigation`; each computed item has `lifecycle` and `rules`.
 - [x] T3b2b The buttons, the lock and feedback read `rules` instead of their own rules.
-- [ ] T3c `allow-comment` is carried, and `validate-responses` (in the rules since T3b2b) gets its
+- [x] T3c `allow-comment` is carried, and `validate-responses` (in the rules since T3b2b) gets its
       stories.
 - [ ] T3d `lifecycle`, `numAttempts` and `completionStatus` in `DeliveryState`; the `can*` flags
       derived from them.

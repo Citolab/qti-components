@@ -32,6 +32,8 @@ export interface TestHost extends HTMLElement {
    * be left yet.
    */
   beforeLinearNext?: ((itemRefId: string) => LinearNextRefusal | null) | null;
+  /** Sets the candidate's comment on an item-ref; null clears it. `test-navigation` checks `rules.mayComment` first. */
+  updateItemComment(itemRefId: string, comment: string | null): void;
 }
 
 /** Why Next may not leave an item yet: its responses are ones its session control refuses. */

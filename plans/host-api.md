@@ -174,6 +174,7 @@ that only see the DOM. A plugin dispatches the request on itself; it bubbles to 
 | `qc-test-set-outcomes`        | `setOutcomes(outcomes, itemId?)` | `{ outcomes, itemId? }` |
 | `qc-test-switch-view`         | `view = …`                       | `View`                  |
 | `qc-test-update-plugin-state` | — (plugins only)                 | `{ plugin, value }`     |
+| `qc-test-update-comment`      | — (plugins only)                 | `{ itemId, comment }`   |
 
 `qc-test-update-outcome` and `qc-item-set-outcomes` become `qc-test-set-outcomes`.
 
@@ -263,9 +264,9 @@ document.querySelector('#check').onclick = () => qtiItem.endAttempt();
 The rows from `autoScoreItems` down are the delivery options, the same as on `qti-test` (see
 Delivery options).
 
-`QtiItemState` is today's `QtiTestStateItem` under a shorter name (`{ identifier, variables, state }`,
-variables typed `response` / `outcome` / `template`, `state` the per-interaction state such as a
-PCI's). An item stored from a test restores into a `qti-item` and back without conversion.
+`QtiItemState` is today's `QtiTestStateItem` under a shorter name (`{ identifier, variables, state,
+comment? }`, variables typed `response` / `outcome` / `template`, `state` the per-interaction state
+such as a PCI's, `comment` the candidate's under `allow-comment`). An item stored from a test restores into a `qti-item` and back without conversion.
 
 ### `<qti-item>` methods
 
@@ -725,7 +726,10 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   attempts left. T6 removes this exception when part submission processes the responses.
 - **`allow-comment` is carried, not rendered** (2026-11-27, roadmap 1 T3c): `sessionControl.allowComment`,
   a `comment` in the item's state and a request to set it, refused unless the item allows comments and
-  is `interacting`. The comment field is a host's or a qti-extended plugin's.
+  is `interacting`. The comment field is a host's or a qti-extended plugin's. Shipped in T3c with
+  these names (chosen 2026-11-30): the request `qc-test-update-comment` `{ itemId, comment }`
+  (`null` clears; a refused request changes nothing and logs a warning), `QtiTestStateItem.comment`,
+  `computedContext` items' `comment`, and `rules.mayComment`.
 - **The item session lifecycle is a transition table in `delivery`** (2026-10-30, roadmap 1 T3):
   `ITEM_LIFECYCLE` and a pure `transition(state, event, guards)` in `@qti-components/delivery`
   (shipped in T3a), with the six states info model §2.2.1 names plus `modalFeedback`, and QTI's

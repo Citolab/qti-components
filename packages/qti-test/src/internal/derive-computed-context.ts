@@ -129,6 +129,7 @@ function deriveItem(
     sessionControl: { ...item.sessionControl },
     variables: itemContext?.variables ?? [],
     ...(itemContext?.state === undefined ? {} : { state: itemContext.state }),
+    ...(itemContext?.comment === undefined ? {} : { comment: itemContext.comment }),
     ...(itemContext?.readonly === undefined ? {} : { readonly: itemContext.readonly }),
     ...(itemContext?.disabled === undefined ? {} : { disabled: itemContext.disabled })
   } as Omit<ComputedItem, 'index' | 'data'>;
