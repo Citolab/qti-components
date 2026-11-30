@@ -320,3 +320,32 @@ attempt, skip, see feedback, review or see the solution can read `item.rules` in
 `attemptsLeft`), and `item.lifecycle` for the session's QTI state. T3b2b moves the built-in
 controls to them and changes `done` to mean closed, with its own entry.
 Evidence: added from the library change; the host's reads were not searched for this entry
+
+### Host fields arrive under `item.data`; `externalScored` comes from the item (roadmap 1, T2b)
+
+Status: breaking (10.0); required for `externalScored`
+Members: `initContext` (on `test-navigation`), `postLoadTransformCallback`, `computedContext` items,
+`<test-scoring-feedback>`, `<test-scoring-buttons>`
+Do: the fields passed through `initContext` (`assessment.tsx:453-467`) now arrive under `data` on
+each item. `name`, `thumbnail`, `bookmarked`, `seqNr` and `domains` are not read back from the
+context (`item-list.tsx`, `item-thumbs.tsx` and `item-navigation.tsx` read the host's own
+`navItems`), so they need nothing.
+`externalScored` no longer comes from `initContext`: both scoring plugins read `external-scored` on
+the item's `SCORE` outcome declaration, as QTI puts it. To score an item by hand, set
+`external-scored="human"` on its `SCORE` declaration in `applyQtiTransformations`
+(`postLoadTransformCallback`, `assessment.tsx:217-228`); the item needs a `SCORE` declaration to
+carry it. Three things change:
+
+- The attribute is read when the item loads. `scoreTypes` changes during a session (`'manual'` when
+  the candidate overrides a score, `digitaal.tsx:180, 319-335`; `'busy'` while the AI scores,
+  `digitaal.tsx:386`), and the item XML cannot follow that. The feedback for those states ("Deze
+  score heb je zelf toegekend") is then the host's to render from `scoreTypes`, not
+  `<test-scoring-feedback>`'s.
+- `externalScored: undefined` for `response-processing` items used to hide an `external-scored`
+  the item XML declares; now the XML value shows.
+- With `auto-score-items`, an item with the attribute is no longer scored on every answer change:
+  auto-scoring skips externally scored items.
+- `<test-scoring-buttons>` already followed the XML attribute; it now reads the same field as the
+  feedback. `digitaal.tsx:210` reads the `SCORE` variable and keeps working.
+  Evidence: read from qti-components source, `assessment.tsx`, `digitaal.tsx` and
+  `lib/data/interfaces.ts` (`ScoreType`), not run

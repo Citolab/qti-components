@@ -102,7 +102,7 @@ The scoring helpers below are plugins from `@qti-components/extended`, a package
 
 ## `test-scoring-buttons`
 
-Renders a human-scoring UI for the active item, driven by a `<template>` child (via [Heximal templates](https://github.com/heximal/templates)) so the markup is fully up to you — the component only supplies the data: `{ scores, score, disabled }`, where `scores` is `[0..MAXSCORE]` and `disabled` is `true` unless the item's `SCORE` outcome has `externalScored === 'human'`.
+Renders a human-scoring UI for the active item, driven by a `<template>` child (via [Heximal templates](https://github.com/heximal/templates)) so the markup is fully up to you — the component only supplies the data: `{ scores, score, disabled }`, where `scores` is `[0..MAXSCORE]` and `disabled` is `true` unless the item declares `external-scored="human"` on its `SCORE` outcome (the item's `externalScored` in `computedContext`). Only the item decides this: a host that scores some items by hand sets the attribute in `postLoadTransformCallback`.
 
 Clicking an `<input>` inside the template dispatches `qc-test-update-outcome` with `{ assessmentItemRefId, outcomeVariableId: 'SCORE', value }`, which `<test-navigation>` applies to the active item.
 
@@ -116,7 +116,7 @@ Clicking an `<input>` inside the template dispatches `qc-test-update-outcome` wi
 
 ## `test-scoring-feedback`
 
-Renders feedback text for the active item based on completion status, `SCORE`, and `externalScored`. The actual copy is supplied via `data-*` attributes on the element itself — `data-text-no-response`, `data-text-correct`, `data-text-incorrect`, `data-score-unknown`, `data-in-progress` — so wording is fully caller-controlled; the component only picks which one applies.
+Renders feedback text for the active item based on completion status, `SCORE`, and the item's `externalScored` (`external-scored` on its `SCORE` outcome declaration, never host data). The actual copy is supplied via `data-*` attributes on the element itself — `data-text-no-response`, `data-text-correct`, `data-text-incorrect`, `data-score-unknown`, `data-in-progress` — so wording is fully caller-controlled; the component only picks which one applies.
 
 ## `test-show-correct-response` — deprecated
 

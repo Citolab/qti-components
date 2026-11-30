@@ -67,7 +67,7 @@ part token; the verdict badge is `::part(correction candidate-correct|candidate-
 | `view`                          | `view`                          | `View` (`candidate`, `scorer`, …)               | Who looks at the test. Shows the matching `[view]` elements and feedback.                                                                                                                                                            | request event `qc-test-switch-view` only             |
 | `config`                        | —                               | `ConfigContext`                                 | All delivery options as one object: a view over the option attributes (see Delivery options).                                                                                                                                        | exists as `configContext`, also on `test-navigation` |
 | `qtiContext`                    | —                               | `QtiContext`                                    | Candidate, environment and the shuffle `seed` for a first start. On resume the seed in `state` wins.                                                                                                                                 | exists; alias on `test-navigation`                   |
-| `itemData`                      | —                               | `{ identifier, …fields }[]`                     | Your own per-item fields, merged into each item that plugins and `<test-stamp>` templates read.                                                                                                                                      | on `test-navigation` as `initContext`                |
+| `itemData`                      | —                               | `{ identifier, …fields }[]`                     | Your own per-item fields, under `data` on each item that plugins and `<test-stamp>` templates read.                                                                                                                                  | on `test-navigation` as `initContext`                |
 | `requestTimeout`                | `request-timeout`               | `number` (ms, default 30000)                    | How long an item may take to load before `qc-test-navigation-failed`.                                                                                                                                                                | exists                                               |
 | `postLoadTransformCallback`     | —                               | `(transformer, itemRef) => transformer`         | Change each item's XML after it loads, before it renders.                                                                                                                                                                            | exists                                               |
 | `postLoadTestTransformCallback` | —                               | `(transformer) => transformer`                  | Same, for the test XML.                                                                                                                                                                                                              | exists                                               |
@@ -649,10 +649,17 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   contexts and `initContext`, never from the previous context; a host or plugin reads it and never
   writes it (a write is gone at the next update). Not frozen; its types become `readonly` throughout
   with T2d's tree. Its inputs become `DeliveryState` as T3 and T8 move the state there.
-- **`externalScored` comes from the item** (2026-11-27, roadmap 1 T2b, not built yet): from
-  `external-scored` on the item's `SCORE` outcome declaration only, as QTI puts it; from T2b host
-  data under `item.data` never sets it, and the scoring plugins read that one field. A host that decides scoring itself sets the attribute
-  in `postLoadTransformCallback`. Rejected: plugins reading `data.externalScored` (a non-QTI override).
+- **`externalScored` comes from the item** (2026-11-27, roadmap 1 T2b): from `external-scored` on
+  the item's `SCORE` outcome declaration only, as QTI puts it; host data never sets it, and both
+  scoring plugins read that one field (`computedContext` item `externalScored`). A host that decides
+  scoring itself sets the attribute in `postLoadTransformCallback`. Rejected: plugins reading
+  `data.externalScored` (a non-QTI override).
+- **Host data lives under `item.data`** (2026-11-28, roadmap 1 T2b): the fields a host gives per
+  item (`initContext`, later `itemData`) arrive as given under `data` on each `computedContext`
+  item, `{}` when there are none, and override nothing the test, the item or the candidate's state
+  gives. A restored `testContext` item likewise contributes only the fields an
+  item context holds (`variables`, `state`, `readonly`, `disabled`). Stamp templates read
+  `activeItem.data.<field>`.
 - **`qc-stamp-context-updated`** (2026-11-27, roadmap 1 T2a, not built yet): in T2a `<test-stamp>`'s
   event takes a `qc-` name; `qti-stamp-context-updated` is sent next to it for one major (it never
   had a `cito-` name).

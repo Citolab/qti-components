@@ -290,6 +290,15 @@ attempt, skip, see feedback, review or see the solution can read `item.rules` in
 controls to them and changes `done` to mean closed, with its own entry.
 Evidence: added from the library change; the host's reads were not searched for this entry
 
+### Host fields arrive under `item.data` (roadmap 1, T2b)
+
+Status: breaking (10.0); nothing required
+Members: `initContext` (on `test-navigation`), `computedContext` items
+Do: nothing. This host sets no `initContext` (searched), and `qti-navigation-bar.ts` reads only
+computed fields; fields of a restored `testContext` beyond an item context's own (`variables`,
+`state`, `readonly`, `disabled`) no longer reach the items.
+Evidence: read from qti-components source; the host source searched for `initContext`, not run
+
 ## Open
 
 - Deep `/exports/*` imports are internal. Documented entry points for `Interaction` and the

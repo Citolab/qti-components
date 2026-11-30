@@ -26,7 +26,8 @@ export class TestScoringFeedback extends LitElement {
     const scoreOutcome = activeItem?.variables.find(vr => vr.identifier == 'SCORE') as OutcomeVariable;
 
     const score = parseFloat(scoreOutcome?.value as string);
-    const externalScored = (activeItem as any)['externalScored'];
+    // From `external-scored` on the item's SCORE declaration (QTI), never from host data.
+    const externalScored = activeItem.externalScored;
 
     const feedbackText = () => {
       // No (valid) answer: completionStatus is QTI's, set by response processing, not "answered".

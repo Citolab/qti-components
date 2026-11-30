@@ -62,6 +62,60 @@ export const Default: Story = {
     </qti-test>`
 };
 
+/** The item-ref of the one item in the fixture test. */
+const ITEM_REF = 'ref-test-scoring-buttons';
+
+/** Mark the item as scored by hand, the QTI way: `external-scored` on its SCORE declaration. */
+const markScoredByHand = (transformer: { fn: (change: (xml: XMLDocument) => void) => unknown }) =>
+  transformer.fn(xml =>
+    [...xml.getElementsByTagName('qti-outcome-declaration')]
+      .find(declaration => declaration.getAttribute('identifier') === 'SCORE')
+      ?.setAttribute('external-scored', 'human')
+  );
+
+const scoringTest = ({ transform, itemData = [] }: { transform?: typeof markScoredByHand; itemData?: unknown[] }) =>
+  html`<qti-test navigate="item" .postLoadTransformCallback=${transform}>
+    <test-navigation .initContext=${itemData}>
+      <test-container test-url="/assets/test-scoring-buttons/assessment.xml"></test-container>
+      <test-scoring-buttons>
+        <template>
+          <template type="repeat" repeat="{{ scores }}">
+            <label>
+              <input type="radio" name="score" value="{{ item }}" ?disabled="{{ disabled }}" />
+              <span>{{ item }}</span>
+            </label>
+          </template>
+        </template>
+      </test-scoring-buttons>
+    </test-navigation>
+  </qti-test>`;
+
+/** The item says `external-scored="human"`, so the scorer can give it 0 to 3 points. */
+export const HandScoredItemEnablesTheButtons: Story = {
+  render: () => scoringTest({ transform: markScoredByHand }),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    await step('The item declares its score external-scored="human": every score button works', async () => {
+      const buttons = await canvas.findAllByRole('radio', {}, { timeout: 5000 });
+      expect(buttons.map(button => (button as HTMLInputElement).value)).toEqual(['0', '1', '2', '3']);
+      for (const button of buttons) expect(button).toBeEnabled();
+    });
+  }
+};
+
+/** Only the item decides that it is scored by hand: the host's own data for it does not. */
+export const HostDataDoesNotMakeAnItemHandScored: Story = {
+  render: () => scoringTest({ itemData: [{ identifier: ITEM_REF, externalScored: 'human' }] }),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    await step('The host says "human", the item does not: the score buttons stay disabled', async () => {
+      const buttons = await canvas.findAllByRole('radio', {}, { timeout: 5000 });
+      expect(buttons).toHaveLength(4);
+      for (const button of buttons) expect(button).toBeDisabled();
+    });
+  }
+};
+
 export const Test: Story = {
   render: Default.render,
   play: async ({ canvasElement }) => {
