@@ -52,8 +52,8 @@ graph LR
 
 The hexagons are not phases: they mark when a QTI test feature is complete (see QTI test support).
 
-T0–T2 ship in 10.0; T3–T8 follow in 10.x minors, since a change towards QTI behaviour is a fix
-(ROADMAP.md → Releases).
+All of T0–T8 ships in 10.0, so 10.0 is QTI 3 test navigation complete (widened 2026-11-30;
+ROADMAP.md → Releases).
 
 Critical path: G1 → T0 → T1 → T3 → T8 → T7. Side by side, in separate worktrees: T2, T3 and T4 after
 T1; T5, T6 and T8 after T3; T7 after T8.

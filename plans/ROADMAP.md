@@ -7,31 +7,30 @@ sub-roadmaps share: the guardrails, the rules for every phase and what was found
 
 ## The sub-roadmaps, in order
 
-| #   | Roadmap                                                                     | Starts                     | Release                      | Status |
-| --- | --------------------------------------------------------------------------- | -------------------------- | ---------------------------- | ------ |
-| 1   | [QTI test navigation](roadmap-qti-navigation.md) (T0–T8)                    | after G1; now              | T0–T2 in 10.0, T3–T8 in 10.x | todo   |
-| 5   | [The host API major](roadmap-host-api.md) (phases 2–16)                     | now, next to 1             | 10.0, except 9 and 16 (10.x) | todo   |
-| 6   | [Behaviour spec and accessibility](roadmap-behaviour-spec.md)               | now, next to 1 and 5       | 10.x; F-11 in 11             | todo   |
-| 2   | CitoTestUit server pilot (below)                                            | after 10.0, when 1 is done | 10.x                         | slot   |
-| 3   | [Response processing as pure functions](roadmap-pure-processing.md) (P1–P3) | after 10.0, next to 2      | 10.x                         | todo   |
-| 4   | [Adaptive selection (CAT)](roadmap-adaptive-selection.md) (A1–A4)           | when roadmap 2 is done     | 10.x                         | todo   |
+| #   | Roadmap                                                                     | Starts                     | Release            | Status |
+| --- | --------------------------------------------------------------------------- | -------------------------- | ------------------ | ------ |
+| 1   | [QTI test navigation](roadmap-qti-navigation.md) (T0–T8)                    | after G1; now              | 10.0 (T0–T8)       | doing  |
+| 5   | [The host API major](roadmap-host-api.md) (phases 2–16)                     | now, next to 1             | 10.0 (phases 2–16) | todo   |
+| 6   | [Behaviour spec and accessibility](roadmap-behaviour-spec.md)               | now, next to 1 and 5       | 10.x; F-11 in 11   | todo   |
+| 2   | CitoTestUit server pilot (below)                                            | after 10.0, when 1 is done | 10.x               | slot   |
+| 3   | [Response processing as pure functions](roadmap-pure-processing.md) (P1–P3) | after 10.0, next to 2      | 10.x               | todo   |
+| 4   | [Adaptive selection (CAT)](roadmap-adaptive-selection.md) (A1–A4)           | when roadmap 2 is done     | 10.x               | todo   |
 
 The numbers stay as they were (the plans and code comments name them); the order of the rows is
 the order of the work. See "Releases" below.
 
 ```mermaid
 graph LR
-  G[G Guardrails] --> R1a[1: T0-T2]
-  G --> R5[5 Host API, 10.0 phases]
+  G[G Guardrails] --> R1a[1: T0-T8]
+  G --> R5[5 Host API, phases 2-16]
   R1a --> V10{{10.0}}
   R5 --> V10
-  V10 --> R1b[1: T3-T8]
   V10 --> R2[2 CitoTestUit server pilot]
   V10 --> R3[3 Pure processing]
   R2 --> R4[4 Adaptive selection]
   V10 --> R6[6 Behaviour spec and accessibility]
   G -. G4 accessibility gate .-> R6
-  R1b -. delivery package .-> R2
+  R1a -. delivery package .-> R2
   R3 -. scoring under Node .-> R2
 ```
 
@@ -50,8 +49,8 @@ graph LR
   custom elements and under Node. Not needed by 2, which scores in .NET; it runs next to it.
 - **4** adds `qti-adaptive-selection`: a section whose items an external CAT engine chooses (IMS
   CAT 1.0), on 1's model and lifecycle.
-- **5** builds the host API in [host-api.md](host-api.md) and ships the major, 10.0, next to roadmap 1's
-  T0–T2 instead of after roadmap 4 (decided 2026-11-18).
+- **5** builds the host API in [host-api.md](host-api.md) and ships the major, 10.0, together with all of
+  roadmap 1 (T0–T8) instead of after roadmap 4 (decided 2026-11-18, widened 2026-11-30).
 - **6** is the behaviour spec: how a candidate operates each interaction (keys, focus, roles,
   announcements), and the accessibility guidelines that go with it. Its plan is
   [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) (PR #359, merged 2026-11-18). Its S2
@@ -68,26 +67,31 @@ Decided with the user on 2026-11-18. 10.0 ships as soon as the public surface is
 and QTI-Editor can run it in production and find problems early; the work that does not change the
 surface follows in 10.x minors.
 
-Confirmed on 2026-11-30: 10.0 waits for the final surface (every roadmap 5 phase listed below),
-not only for the new navigation, so 11 can be far away. Roadmap 6 is out of 10.0. CitoTestUit,
-QTI-Editor and Examenkompas must run 10.0 on the day it is released (roadmap 5, phase 11).
+Widened on 2026-11-30: 10.0 is **QTI 3 test navigation complete, with a stable host API** for
+third-party implementors (Stampino templates, the `qc-` events, the elements' API, plugins).
+So all of roadmap 1 (T0–T8) and all of roadmap 5 (phases 2–16) ship in 10.0, with the
+JSDoc check from G5. This replaces "T3–T8, phases 9 and 16 in 10.x". It also settles T8's last
+step: `testContext` stops holding state in the major, not in a minor. Roadmap 6 is out of 10.0.
+CitoTestUit, QTI-Editor and Examenkompas run the `10.0.0-next.x` prereleases while this is built
+and must run 10.0 on the day it is released (roadmap 5, phase 11). PeilingLezen is not updated
+to 10.0.
 
 - **Until 10.0**, QTI-Editor and test hosts follow the `10.0.0-next.x` prereleases (`@next` on npm)
   or the pkg.pr.new build of a PR.
-- **10.0: the surface is final.** Everything that renames, removes or reshapes a member, changes
-  what is stored, or adds a required import:
+- **10.0: QTI 3 navigation complete, the surface final.** Everything that renames, removes or
+  reshapes a member, changes what is stored, or adds a required import, and the navigation and
+  host API that third-party implementors build on:
 
-  - roadmap 1: T0, T1 (T1a–T1e, with the state converter and the stored-states spec), T2 (the tree in
-    `computedContext`, T2d, and the stamp's flat view, T2a);
-  - roadmap 5: phases 2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14 and 15;
-  - guardrails: G3, which phase 15 needs.
+  - roadmap 1: T0–T8. T0–T4 are done; T5 (time limits), T6 (scoring per `submission-mode`),
+    T7 (test-part boundaries) and T8 (the processing order) are left;
+  - roadmap 5: phases 2–16, hooks (9) and the docs on the Astro site (16) included;
+  - guardrails: G3, which phase 15 needs, and G5's check that every host-api member has JSDoc.
 
   A renamed member keeps its old name as a deprecated alias for one major.
 
-- **10.x: minors, no breaks.** Roadmap 1 T3–T8; roadmaps 2, 3 and 4; roadmap 5 phases 9 (hooks,
-  `:state(loading)`, `reset`: new members only) and 16 (docs); roadmap 6 except F-11 (keyboard,
+- **10.x: minors, no breaks.** Roadmaps 2, 3 and 4; roadmap 6 except F-11 (keyboard,
   announcements, focus, select-then-place, F-10 and C2); browser compatibility (B); guardrails G2,
-  G4 and G5. F-10 (order reads QTI's `min-choices` and `max-choices`) and C2 (the PCI frame keeps
+  G4 and the rest of G5. F-10 (order reads QTI's `min-choices` and `max-choices`) and C2 (the PCI frame keeps
   its native role) are changes towards QTI and the accessibility guidance, so they are fixes (next
   bullet), each with its host-migration entries.
   `@qti-components/delivery` stays 0.x on its own version line, so its state and commands may
@@ -264,6 +268,12 @@ documented, and the banner reports readiness against what the test actually need
 ## Found
 
 Things a phase found that changed the plan, in either roadmap. Newest first.
+
+- 2026-11-30: 10.0 widened with the user: QTI 3 test navigation complete (roadmap 1 T5–T8 pulled
+  in from 10.x) and the whole host API (roadmap 5 phases 9 and 16 pulled in, with G5's JSDoc
+  check), so third-party implementors get one stable target. T8's move of state out of
+  `testContext` lands in the major. CitoTestUit and Examenkompas test it; PeilingLezen is not
+  updated to 10.0.
 
 - 2026-11-30: 10.0's scope was confirmed with the user: the final surface (roadmap 1's T0–T2, every
   roadmap 5 phase marked 10.0, G3), so 11 can be far away. Roadmap 6 left the 10.0 gate.
