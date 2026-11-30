@@ -72,6 +72,7 @@ describe('TestNext', () => {
                 {
                   identifier: 'item1',
                   sessionControl: SESSION_CONTROL,
+                  data: {},
                   active: true,
                   variables: [],
                   completionStatus: 'not_attempted'
@@ -79,6 +80,7 @@ describe('TestNext', () => {
                 {
                   identifier: 'item2',
                   sessionControl: SESSION_CONTROL,
+                  data: {},
                   active: false,
                   variables: [],
                   completionStatus: 'not_attempted'
@@ -116,11 +118,19 @@ describe('TestNext', () => {
               {
                 identifier: 'item1',
                 sessionControl: SESSION_CONTROL,
+                data: {},
                 active: true,
                 variables: [],
                 rules: { ...RULES, ...rules }
               },
-              { identifier: 'item2', sessionControl: SESSION_CONTROL, active: false, variables: [], rules: RULES }
+              {
+                identifier: 'item2',
+                sessionControl: SESSION_CONTROL,
+                data: {},
+                active: false,
+                variables: [],
+                rules: RULES
+              }
             ]
           }
         ]
@@ -171,6 +181,7 @@ describe('TestNext', () => {
                 {
                   identifier: 'item1',
                   sessionControl: SESSION_CONTROL,
+                  data: {},
                   active: true,
                   variables: [],
                   completionStatus: 'not_attempted'
@@ -178,6 +189,7 @@ describe('TestNext', () => {
                 {
                   identifier: 'item2',
                   sessionControl: SESSION_CONTROL,
+                  data: {},
                   active: false,
                   variables: [],
                   completionStatus: 'not_attempted'
@@ -218,6 +230,7 @@ describe('TestNext', () => {
                 {
                   identifier: 'item1',
                   sessionControl: SESSION_CONTROL,
+                  data: {},
                   active: false,
                   variables: [],
                   completionStatus: 'completed'
@@ -225,6 +238,7 @@ describe('TestNext', () => {
                 {
                   identifier: 'item2',
                   sessionControl: SESSION_CONTROL,
+                  data: {},
                   active: true,
                   variables: [],
                   completionStatus: 'completed'

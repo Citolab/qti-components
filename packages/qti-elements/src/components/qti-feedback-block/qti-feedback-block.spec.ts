@@ -55,6 +55,7 @@ describe('qti-feedback-block show-feedback constraint', () => {
                 href: '',
                 variables: [],
                 ...item,
+                data: {},
                 sessionControl: {
                   ...SESSION_CONTROL,
                   showFeedback: showFeedback ?? false,

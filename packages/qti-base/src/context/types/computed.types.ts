@@ -72,10 +72,15 @@ export type ItemRules = {
 
 export type ComputedItem = ComputedItemContext & {
   categories?: string[]; // not necessary for outside world
-  type?: 'info' | 'regular';
   /** The item's number in the test's document order, counting no info items; null for an info item. */
   index?: number;
   active?: boolean;
+  /**
+   * `external-scored` on the item's `SCORE` outcome declaration, as QTI puts it; null when the item
+   * is not externally scored. Read from the item when it is fetched: unset until then. A host that
+   * decides scoring itself sets the attribute in `postLoadTransformCallback`.
+   */
+  externalScored?: 'human' | 'externalMachine' | null;
   /** The item's `qti-item-session-control`, resolved (see `SessionControl`). */
   sessionControl: SessionControl;
   numAttempts?: number;
@@ -88,6 +93,12 @@ export type ComputedItem = ComputedItemContext & {
   lifecycle?: ItemLifecycleState;
   /** What the item session may do now (see `ItemRules`); `test-navigation` always sets it. */
   rules?: ItemRules;
+  /**
+   * The host's own fields for this item (`initContext` on `test-navigation`), as given, without the
+   * `identifier` that matched them; `{}` when the host gives none. Only here: a host field never
+   * replaces a field the test, the item or the candidate's state gives, whatever its name.
+   */
+  data: Readonly<Record<string, unknown>>;
 };
 
 /**

@@ -47,6 +47,13 @@ const newQtiContext = (): QtiContext => ({
 export class TestNavigation extends LitElement {
   @property({ type: String }) identifier: string | undefined = undefined;
 
+  /**
+   * Your own per-item fields, by item-ref `identifier`: each `computedContext` item carries them as
+   * given under `data`, without the identifier, and so does every view of it a plugin derives. They
+   * never replace a field the test, the item or the candidate's state gives, whatever its name; a
+   * template reads `activeItem.data.<field>`. To mark an item as scored by hand, set
+   * `external-scored` on its `SCORE` declaration in `postLoadTransformCallback`.
+   */
   @state()
   public initContext: { identifier: string; [key: string]: any }[] = [];
 

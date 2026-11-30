@@ -55,7 +55,8 @@ export class TestScoringButtons extends LitElement {
 
     const score = scoreOutcome?.value;
 
-    const disabled = !(scoreOutcome?.externalScored === 'human');
+    // From `external-scored` on the item's SCORE declaration (QTI), never from host data.
+    const disabled = activeItem.externalScored !== 'human';
 
     if (!maxScore || !scoreOutcome) return nothing;
     const scores = [...Array(Number(maxScore) + 1).keys()];
