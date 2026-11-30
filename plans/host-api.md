@@ -417,21 +417,29 @@ you do not talk to them. They keep one property and one slot:
 `<test-stamp>` renders its `<template>` child again on every change, with a flat view of the test
 part the candidate is in (`StampContext`). A template, or a host listening to the event, may rely on:
 
-| Member                     | What it is                                                                                                                                                              |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `<template>` (child)       | What it renders, with the view above as its data (`{{ … }}`, `repeat`, `if`).                                                                                           |
-| `debug` (attribute)        | Prints the whole view above the template, for building one.                                                                                                             |
-| `view`                     | Who is looking: `candidate`, `scorer`, …                                                                                                                                |
-| `test.title`               | The test's title.                                                                                                                                                       |
-| `test.plugins`             | What test plugins keep, by plugin name (`test.plugins.bookmarks`, `test.plugins.zoom`).                                                                                 |
-| `activeTestpart.items`     | Every item of the part once, in the order the candidate takes them; each is its `computedContext` entry without `variables` (`index`, `active`, `instance`, `data`, …). |
-| `activeItem`               | The item the candidate is on, the same shape; `{}` when a whole section is shown.                                                                                       |
-| `StampContext` (type)      | The view's type, with `StampItem` for one item; from `@qti-components/extended`.                                                                                        |
-| `qc-stamp-context-updated` | Sent after every update, `detail` the view; bubbles, not composed. `qti-stamp-context-updated` is its alias until the next major.                                       |
+| Member                     | What it is                                                                                                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `<template>` (child)       | What it renders, with the view above as its data (`{{ … }}`, `repeat`, `if`).                                                                                             |
+| `debug` (attribute)        | Prints the whole view above the template, for building one.                                                                                                               |
+| `view`                     | Who is looking: `candidate`, `scorer`, …                                                                                                                                  |
+| `test.title`               | The test's title.                                                                                                                                                         |
+| `test.plugins`             | What test plugins keep, by plugin name (`test.plugins.bookmarks`, `test.plugins.zoom`).                                                                                   |
+| `activeTestpart.items`     | Every item of the part once, in the order the candidate takes them; each is its `computedContext` entry without `variables` (`index`, `active`, `instance`, `data`, …).   |
+| `activeTestpart.sections`  | Every section of the part once, flat, a section before its subsections: `identifier`, `title`, `visible`, `active`, `completed`, `parentId`, `depth` and its own `items`. |
+| `activeItem`               | The item the candidate is on, the same shape; `{}` when a whole section is shown.                                                                                         |
+| `StampContext` (type)      | The view's type, with `StampItem` and `StampSection`; from `@qti-components/extended`.                                                                                    |
+| `qc-stamp-context-updated` | Sent after every update, `detail` the view; bubbles, not composed. `qti-stamp-context-updated` is its alias until the next major.                                         |
 
-Other keys in the view (`activeSection`, `activeTestpart.sections`, the part's `identifier`,
-`navigationMode`, `submissionMode` and `active`, and `test.identifier`) are kept but not part of
-this contract.
+Other keys in the view (`activeSection`, the part's `identifier`, `navigationMode`,
+`submissionMode` and `active`, and `test.identifier`) are kept but not part of this contract.
+
+The links a template stamps (from `@qti-components/extended`; a click sends `qc-test-navigate`, so a
+host needs no script of its own):
+
+| Element                              | What it does                                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `<test-item-link item-id="…">`       | Goes to that item instance: `item-id="{{ item.instance }}"` in a repeat over `activeTestpart.items`.   |
+| `<test-section-link section-id="…">` | Goes to that section: `section-id="{{ item.identifier }}"` in a repeat over `activeTestpart.sections`. |
 
 ## Styling
 
@@ -699,9 +707,12 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   (`view`, `test`, `activeTestpart`, `activeSection`, `activeItem`), typed `StampContext`, derived
   from `computedContext` on every update and holding only the test part the candidate is in. The
   documented contract is `view`, `test.title`, `test.plugins`, `activeTestpart.items` (every item
-  of the part in document order, each its computed entry without `variables`) and `activeItem`: what
-  the surveyed hosts read, and the plugin state the bookmark and zoom docs show in a stamp. `activeTestpart.sections` (flat, with `parentId` and `depth`) and `activeSection` stay,
-  undocumented, so no template breaks. Rejected: top-level `items` and `sections` with
+  of the part in document order, each its computed entry without `variables`),
+  `activeTestpart.sections` (flat, with `parentId`, `depth` and own items) and `activeItem`: what the
+  surveyed hosts read, the plugin state the bookmark and zoom docs show in a stamp, and what a
+  section bar needs, so a host without lit (Angular, React) builds one declaratively with
+  `<test-section-link>`. `<test-item-link>` and `<test-section-link>` are host API with it.
+  `activeSection` stays, undocumented, so no template breaks. Rejected: top-level `items` and `sections` with
   `activeTestpart` as an alias (two names until 11), and dropping `activeTestpart` now (a break
   for Kennisnet and CitoTestUit for a shorter path).
 - **The interaction message catalogue is host API** (2026-11-19, roadmap 6 I2): whatever a host

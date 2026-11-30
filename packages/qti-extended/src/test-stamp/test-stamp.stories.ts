@@ -21,7 +21,8 @@ type Story = StoryObj<TestStamp & typeof args>;
  * `<test-stamp>` renders its `<template>` with a flat view of the test part the candidate is in:
  * `view`, `test.title`, `test.plugins`, `activeTestpart.items` (every item of the part, in the order the candidate
  * takes them) and `activeItem`. Inside it, `<template type="repeat" repeat="{{ activeTestpart.items }}">`
- * makes one entry per item, for example a `<test-item-link item-id="{{ item.instance }}">`. After
+ * makes one entry per item, for example a `<test-item-link item-id="{{ item.instance }}">`, and a
+ * repeat over `activeTestpart.sections` one per section, with `<test-section-link>`. After
  * every update it sends `qc-stamp-context-updated` with that view.
  */
 const meta: Meta<TestStamp> = {

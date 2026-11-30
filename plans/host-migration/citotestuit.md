@@ -514,9 +514,10 @@ Do: listen to `qc-stamp-context-updated` instead of `qti-stamp-context-updated`
 (`onqti-stamp-context-updated` at `AssessmentPlayerView.tsx:2222`, handled at `:559-567`); the old
 name is sent next to it until the next major, with the same `detail`. What the player reads,
 `activeTestpart.items` (`AssessmentPlayerView.tsx:1662`, `nav-list.tsx:258`), is part of the
-stamp's documented contract (`view`, `test.title`, `activeTestpart.items`, `activeItem`) and keeps
-its shape; type it with `StampContext` from `@qti-components/extended`. The fallback to a top-level
-`stampContext.items` (`:1663`) never matched anything and can go.
+stamp's documented contract (`view`, `test.title`, `test.plugins`, `activeTestpart.items`,
+`activeTestpart.sections`, `activeItem`) and keeps its shape; type it with `StampContext` from
+`@qti-components/extended`. The fallback to a top-level `stampContext.items` (`:1663`) never
+matched anything and can go.
 Evidence: read from qti-components source and `frontend/packages/ui/src/assessment-player/`, not run
 
 ### Interaction replay listens to 7.x events and writes into the item's DOM (next major)

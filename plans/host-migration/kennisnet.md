@@ -491,7 +491,7 @@ Evidence: read from qti-components source and `frontend/scripts/player/`, `playe
 Status: behaviour change; nothing required
 Members: `<test-stamp>` templates, `StampContext`
 Do: nothing. What `player.html` reads, `view`, `test.title`, `activeTestpart.items` and
-`activeItem` (with the host fields under `data`, T2b), is the stamp's documented contract and keeps
+`activeItem` (with the host fields under `data`, T2b), is in the stamp's documented contract and keeps
 its shape. `test` now holds only `identifier`, `title` and `plugins`; the player reads only
 `test.title`. The stamp's event is renamed (`qc-stamp-context-updated`, the old name sent too), and
 the player does not listen to it.

@@ -5,10 +5,7 @@ import type { ComputedContext, ComputedItem, ComputedSection, View } from '@cito
 /** An item as a stamp template reads it: its `computedContext` entry without `variables`. */
 export type StampItem = Omit<ComputedItem, 'variables'>;
 
-/**
- * A section as a stamp template reads it, flat: its own items, its parent section and its depth.
- * @internal Not part of the documented contract (see `StampContext`); kept so templates that read it go on working.
- */
+/** A section as a stamp template reads it, flat: its own items, its parent section and its depth. */
 export type StampSection = Omit<ComputedSection, 'content'> & {
   /** The enclosing section's identifier; null for a section directly in the test part. */
   parentId: string | null;
@@ -21,8 +18,8 @@ export type StampSection = Omit<ComputedSection, 'content'> & {
 /**
  * What `<test-stamp>` renders its `<template>` with: a flat view of the test part the candidate is
  * in, derived from `computedContext` on every update. The documented contract is `view`,
- * `test.title`, `test.plugins`, `activeTestpart.items` and `activeItem`; the other keys are kept as
- * they were.
+ * `test.title`, `test.plugins`, `activeTestpart.items`, `activeTestpart.sections` and `activeItem`;
+ * the other keys are kept as they were.
  */
 export interface StampContext {
   /** Who is looking: `candidate`, `scorer`, … */
@@ -48,7 +45,7 @@ export interface StampContext {
     active: boolean;
     /** Every item of the part once, in the order the candidate takes them, through nested sections. */
     items: StampItem[];
-    /** @internal Every section of the part once, a section before its subsections. */
+    /** Every section of the part once, a section before its subsections, each with its own items. */
     sections: StampSection[];
   };
   /** @internal The section the candidate is in, with its own items; `{ items: [] }` when there is none. */

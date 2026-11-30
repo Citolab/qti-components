@@ -33,13 +33,14 @@ That one import registers every element used below, `<test-stamp>` included.
 `<test-stamp>` renders the `<template>` inside it with the state of the test, and renders it again
 whenever that state changes. `{{ … }}` is an expression on that state:
 
-| Name                   | What it is                                                                                           |
-| ---------------------- | ---------------------------------------------------------------------------------------------------- |
-| `test.title`           | the test's title                                                                                     |
-| `test.plugins`         | what plugins keep, such as `bookmarks`                                                               |
-| `activeTestpart.items` | every item of the current test part, in the order the candidate takes them                           |
-| `activeItem`           | the item on screen: `instance`, `title`, `index` (`null` for an info item), `active`, your `data`, … |
-| `view`                 | the current view (`candidate`, `scorer`, …)                                                          |
+| Name                      | What it is                                                                                           |
+| ------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `test.title`              | the test's title                                                                                     |
+| `test.plugins`            | what plugins keep, such as `bookmarks`                                                               |
+| `activeTestpart.items`    | every item of the current test part, in the order the candidate takes them                           |
+| `activeTestpart.sections` | every section of the part once, flat, each with its own `items`                                      |
+| `activeItem`              | the item on screen: `instance`, `title`, `index` (`null` for an info item), `active`, your `data`, … |
+| `view`                    | the current view (`candidate`, `scorer`, …)                                                          |
 
 Add the `debug` attribute to a stamp to print everything it can read above the template.
 
@@ -48,7 +49,8 @@ Add the `debug` attribute to a stamp to print everything it can read above the t
 <Canvas of={Player.Navigation} sourceState="shown" />
 
 - `<template type="repeat" repeat="{{ activeTestpart.items }}">` stamps its content once per item,
-  with the item as `item`.
+  with the item as `item`. Repeat `activeTestpart.sections` for one entry per section, with
+  `<test-section-link section-id="{{ item.identifier }}">`.
 - `<test-item-link item-id="…">` jumps to that item. It looks like the other test buttons; the
   `active` class is yours to style (here the demo pages paint it in the theme's selection colours).
 - `<template type="if" if="{{ … }}">` renders its content only when the expression is true, for

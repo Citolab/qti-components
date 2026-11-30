@@ -8,8 +8,9 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
 /**
  * What a `<test-stamp>` template and a host can rely on: `view`, `test.title`,
- * `activeTestpart.items` (every item of the part the candidate is in, in the order they take them)
- * and `activeItem`, and the `qc-stamp-context-updated` event with that view as its detail.
+ * `activeTestpart.items` (every item of the part the candidate is in, in the order they take them),
+ * `activeTestpart.sections` and `activeItem`, and the `qc-stamp-context-updated` event with that
+ * view as its detail.
  */
 const meta: Meta = {
   title: 'QTI Test/Plugins/Stamp/test-stamp/API',
@@ -23,7 +24,7 @@ type Story = StoryObj;
 type StampContext = {
   test: { title: string };
   activeItem: { index?: number | null };
-  activeTestpart: { items: { identifier: string }[] };
+  activeTestpart: { items: { identifier: string }[]; sections: { identifier: string; title: string }[] };
 };
 
 /** What the stamp sent, by event name. */
@@ -75,6 +76,9 @@ export const TemplateAndEventShowWhereTheCandidateIs: Story = {
           'GS-photosynthesis',
           'GS-leaf',
           'GS-steps'
+        ]);
+        expect(last.activeTestpart.sections.map(section => [section.identifier, section.title])).toEqual([
+          ['section-1', 'Photosynthesis']
         ]);
         expect(received['qti-stamp-context-updated']?.at(-1)).toBe(last);
       }
