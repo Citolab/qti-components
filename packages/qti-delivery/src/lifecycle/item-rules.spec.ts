@@ -29,7 +29,8 @@ const ANSWERS: readonly (keyof ItemRules)[] = [
   'maySkip',
   'mayShowFeedback',
   'mayBeginReview',
-  'mayBeginSolution'
+  'mayBeginSolution',
+  'mayComment'
 ];
 
 /* Runs in the `node` vitest project. A .NET port runs the same vectors. */

@@ -218,10 +218,11 @@ Each step is one PR into `next`.
       nothing is locked. `allow-skipping="false"` stops refusing an invalid answer here, since the
       readers read `maySubmit`.
 
-- [ ] **T3c** `allow-comment`, and `validate-responses` end to end: the rules and the readers have
+- [x] **T3c** `allow-comment`, and `validate-responses` end to end: the rules and the readers have
       it since T3b2b (End Attempt and Next wait while a response is invalid, a refused Next says
       `reason: 'validate-responses'`); T3c adds a story per attribute and the comment as decided
-      above.
+      above: `qc-test-update-comment`, `QtiTestStateItem.comment`, the computed item's `comment` and
+      `rules.mayComment` (names chosen 2026-11-30).
 
 - [ ] **T3d** `lifecycle`, `numAttempts` and `completionStatus` in `DeliveryState` (with
       `parseDeliveryState` and the state vectors); a version 1 state derives `lifecycle` as above;

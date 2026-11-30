@@ -22,6 +22,7 @@ export interface StoredTestContext {
     identifier?: string;
     variables?: readonly StoredVariable[];
     state?: Readonly<Record<string, string | null>>;
+    comment?: string;
   }[];
   testOutcomeVariables?: readonly StoredVariable[];
 }
@@ -76,7 +77,8 @@ export const stateFromContexts = (
       .map(item => ({
         identifier: item.identifier as string,
         variables: (item.variables ?? []).map(variable),
-        ...(item.state ? { state: { ...item.state } } : {})
+        ...(item.state ? { state: { ...item.state } } : {}),
+        ...(typeof item.comment === 'string' ? { comment: item.comment } : {})
       })),
     outcomes: (testContext?.testOutcomeVariables ?? []).map(v => ({
       identifier: v.identifier,

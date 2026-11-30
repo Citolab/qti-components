@@ -53,6 +53,12 @@ export interface PublicEventMap {
   'qc-test-switch-view': CustomEvent<View>;
   /** `value` is JSON; `null` or `undefined` removes the plugin's entry. */
   'qc-test-update-plugin-state': CustomEvent<{ plugin: string; value: unknown }>;
+  /**
+   * Sets the candidate's comment on the item-ref `itemId` (`null` clears it), kept in the item's
+   * state and in `QtiTestState`. Refused, with a warning, unless the item's `allow-comment` allows
+   * it and its session is interacting (`rules.mayComment`). Send it from inside `<test-navigation>`.
+   */
+  'qc-test-update-comment': CustomEvent<{ itemId: string; comment: string | null }>;
   /** Outcome processing ran after a submit: read the test outcomes now. */
   'qc-test-submitted': CustomEvent<Record<string, never>>;
   'qc-test-navigated': CustomEvent<NavigationTarget>;
@@ -77,6 +83,7 @@ export const PUBLIC_EVENTS: Record<PublicEventName, PublicEventDeclaration> = {
   'qc-test-submit': { kind: 'request', scope: 'test', deprecated: 'cito-test-submit' },
   'qc-test-update-outcome': { kind: 'request', scope: 'test', deprecated: 'cito-test-update-outcome' },
   'qc-test-update-plugin-state': { kind: 'request', scope: 'test', deprecated: 'cito-test-update-plugin-state' },
+  'qc-test-update-comment': { kind: 'request', scope: 'test' },
   'qc-test-switch-view': { kind: 'request', scope: 'test', deprecated: 'cito-test-switch-view' },
   'qc-test-submitted': { kind: 'notification', scope: 'test', deprecated: 'cito-test-submitted' },
   'qc-test-navigated': { kind: 'notification', scope: 'test', deprecated: 'cito-test-navigated' },

@@ -25,6 +25,8 @@ export interface TestBaseInterface extends LitElement {
   qtiContext?: Readonly<QtiContext>;
   _testElement: QtiAssessmentTest;
   updateItemVariables(itemRefID: string, variables: readonly ItemVariableValue[], state?: ItemContext['state']): void;
+  /** @internal */
+  updateItemComment(itemRefID: string, comment: string | null): void;
 }
 
 /** A value to set on an item; `type` is only needed for a variable the item does not declare. */
@@ -89,6 +91,22 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
       if (!assessmentItem) return;
       assessmentItem.variables = [...(this.testContext.items.find(i => i.identifier === itemRefID)?.variables ?? [])];
       if (state) assessmentItem.state = state;
+    }
+
+    /**
+     * Sets the candidate's comment on an item-ref (null clears it), as `qc-test-update-comment` asks
+     * once `test-navigation` has checked the item allows it. Internal; hosts send the request.
+     * @internal
+     */
+    updateItemComment(itemRefID: string, comment: string | null): void {
+      this.testContext = {
+        ...this.testContext,
+        items: this.testContext.items.map(item => {
+          if (item.identifier !== itemRefID) return item;
+          const { comment: _previous, ...rest } = item;
+          return comment === null ? rest : { ...rest, comment };
+        })
+      };
     }
 
     private _initializeEventListeners(): void {
