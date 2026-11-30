@@ -159,7 +159,7 @@ export interface ItemLifecycleInput {
   submissionMode: TestPartModel['submissionMode'];
   /**
    * The attempts the candidate has ended. QTI's `numAttempts` counts an attempt as it begins; this
-   * delivery counts it when it ends, and T3d keeps that (`plans/item-lifecycle.md`).
+   * delivery counts it when it ends, and T3d keeps that (`plans/delivery-state.md`).
    */
   numAttempts: number;
   /** The item's `completionStatus` (`not_attempted`, `unknown`, `incomplete`, `completed`). */
@@ -210,7 +210,7 @@ export interface ItemLifecycleSeedInput
 
 /**
  * The lifecycle state of an item session that has none stored: a version 1 state, or a test restored
- * or assigned from one (`plans/item-lifecycle.md`). Closed when no attempt is left or a linear part
+ * or assigned from one (`plans/delivery-state.md`). Closed when no attempt is left or a linear part
  * has passed it; interacting when it is on screen; initial before its first ended attempt; else
  * suspended. Never `modalFeedback`, `review` or `solution`: a version 1 state cannot tell them apart.
  */

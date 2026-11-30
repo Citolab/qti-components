@@ -65,7 +65,7 @@ T1; T5, T6 and T8 after T3; T7 after T8.
 | T0  | The delivery package                   | G1    | done   |
 | T1  | The test model from the XML            | T0    | done   |
 | T2  | One computed context                   | T1    | doing  |
-| T3  | The item session lifecycle             | T1    | doing  |
+| T3  | The item session lifecycle             | T1    | done   |
 | T4  | `qti-selection` and ordering           | T1    | done   |
 | T5  | `qti-time-limits`                      | T3    | todo   |
 | T6  | Scoring that follows `submission-mode` | T3    | todo   |
@@ -83,11 +83,11 @@ What a test part supports from QTI 3, today and after which phase. Today is read
 | `submission-mode` individual                                                                       | attempts, end attempt, Next, feedback and the lock read each item `rules`. | T3             |
 | `submission-mode` simultaneous                                                                     | items not locked; responses not processed when the part is submitted       | T6             |
 | `qti-item-session-control` cascade (part → sections → ref)                                         | works: per attribute, nested sections inherit from their parent section    | T1             |
-| `max-attempts`                                                                                     | works (the attempts lock)                                                  | T3             |
+| `max-attempts`                                                                                     | works: the attempts lock, never the score; spec stories                    | T3             |
 | `show-feedback`                                                                                    | works (`qti-feedback`)                                                     | T3             |
-| `show-solution`                                                                                    | works in the corrections package (`TestNavigationCorrection`)              | T3             |
+| `show-solution`                                                                                    | works in the corrections package, once the attempts are used               | T3             |
 | `allow-skipping`                                                                                   | End Attempt and Next check it (`rules.maySubmit`)                          | T3             |
-| `allow-review`                                                                                     | declared on the element only, no effect                                    | T3             |
+| `allow-review`                                                                                     | reported (`rules.mayBeginReview`); what a closed item shows is T7          | T7             |
 | `validate-responses`                                                                               | End Attempt and Next check it; a spec story                                | T3 (T3c)       |
 | `allow-comment`                                                                                    | carried: `qc-test-update-comment`, kept in the state; a spec story         | T3 (T3c)       |
 | Test outcome processing after every submission (§2.9)                                              | runs only on `submit()` and for `getTestFeedback()`                        | T8             |
@@ -121,8 +121,8 @@ placeholder in the `*.todo.stories.ts` with a story whose play function asserts 
 | S4-L2-D11, S4-L2-D12         | a nonlinear part; both sections visible                     | passes      | T1     |
 | Elective T4 (no IDs)         | items 1–3 nonlinear, 4–6 linear: one mode per part          | modes pass  | T1, T7 |
 | Elective T7 (no IDs)         | nested sections taken in a fixed order                      | passes      | T1     |
-| S1-L2-D1, S1-L2-D2           | `allow-skipping` per section, true and false                | placeholder | T3     |
-| T5-L2-D1                     | unlimited attempts set on the test part                     | placeholder | T3     |
+| S1-L2-D1, S1-L2-D2           | `allow-skipping` per section, true and false                | passes      | T3     |
+| T5-L2-D1                     | unlimited attempts set on the test part                     | passes      | T3     |
 | S3-L2-D1, S3-L2-D2, S4-L2-D1 | select 2 of 3 (with and without a required item), reshuffle | passes      | T4     |
 | T2-L2-D1                     | a 60-second test limit, the time remaining shown            | placeholder | T5     |
 
@@ -232,7 +232,8 @@ Done when: that plan's "Done when".
 
 ### T3. The item session lifecycle
 
-Plan: [item-lifecycle.md](item-lifecycle.md).
+Plan: done (2026-11-30); its decisions are in [host-api.md](host-api.md) → Decided and
+[delivery-state.md](delivery-state.md) → The item session lifecycle.
 Scope: `packages/qti-test` (`test-navigation`, `test-next`, `test-prev`, `test-end-attempt`),
 `packages/qti-base` (`qti-feedback`), `packages/qti-corrections`.
 
@@ -246,10 +247,14 @@ Scope: `packages/qti-test` (`test-navigation`, `test-next`, `test-prev`, `test-e
       stories.
 - [x] T3d `lifecycle`, `numAttempts` and `completionStatus` in `DeliveryState`; the `can*` flags
       derived from them.
-- [ ] Conformance: S1-L2-D1/D2 and T5-L2-D1 pass; a `spec/` story per session-control attribute the
+- [x] Conformance: S1-L2-D1/D2 and T5-L2-D1 pass; a `spec/` story per session-control attribute the
       suite does not cover (`max-attempts` above one, `allow-review`, `show-solution`).
 
-Done when: that plan's "Done when".
+Done when: every item session is in one lifecycle state and only the table's transitions happen;
+the buttons, the lock and feedback read the rules; each session-control attribute is asserted by a
+story or spec. Two parts moved to T7 (decided 2026-11-28 and 2026-11-30): the navigation mixin's
+"linear: only the next item" check still reads the DOM, and `allow-review` is reported
+(`rules.mayBeginReview`) but what a closed item shows without it is T7's.
 
 ### T4. `qti-selection` and ordering
 
@@ -308,6 +313,9 @@ Done when: that plan's "Done when".
 Plan: to write before the phase starts. Scope: the navigation mixin, the T3 machine,
 `test-processing.mixin.ts`.
 
+- [ ] From T3: what the candidate sees of a closed item with `allow-review="false"` (the `todo`
+      story in `spec/session-control`), and the navigation mixin's linear check reading
+      `navigationRules`.
 - [ ] Test parts follow each other: navigation stays inside the current part, leaving it ends the
       part (its item sessions close, a simultaneous part is submitted) and an earlier part cannot be
       entered again (info model §2.8.2).

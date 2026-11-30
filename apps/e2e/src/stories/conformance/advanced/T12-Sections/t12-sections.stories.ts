@@ -1,5 +1,5 @@
 import { html } from 'lit';
-import { expect } from 'storybook/test';
+import { expect, waitFor } from 'storybook/test';
 
 import { candidateIn } from '../../conformance-candidate';
 import { todo } from '../../conformance-todo';
@@ -95,15 +95,30 @@ export const T2_L2_D1: Story = {
   )
 };
 
-// todo: phase T3
 export const S1_L2_D1: Story = {
   name: 'S1-L2-D1',
-  tags: ['todo'],
-  ...todo(
-    'S1-L2-D1',
-    'In Section 1, allow-skipping="true", candidates MUST be able to "skip"; i.e., proceed without entering a response, all items in Section 1 and proceed to other sections in the assessment.',
-    'qti3.0/Advanced/T12 - Sections/README.md'
-  )
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'In Section 1, allow-skipping="true", candidates MUST be able to "skip"; i.e., proceed without entering a response, all items in Section 1 and proceed to other sections in the assessment.'
+      }
+    },
+    testTimeout: 120000
+  },
+  play: async ({ canvasElement, step }) => {
+    const candidate = candidateIn(canvasElement);
+    for (const [item] of ITEMS.slice(0, 4)) {
+      await step(`Item ${item} of Section 1: the candidate gives no answer and presses Next`, async () => {
+        await candidate.sees(`T12 - Sections - Item ${item}`);
+        await candidate.press('Next');
+      });
+    }
+    await step('Section 2 is reached: item 5 is on screen', async () => {
+      await candidate.sees('T12 - Sections - Item 5');
+      expect(candidate.section()).toBe('assessmentSection-2');
+    });
+  }
 };
 
 export const S9_L2_D1: Story = {
@@ -129,13 +144,36 @@ export const S9_L2_D1: Story = {
   }
 };
 
-// todo: phase T3
 export const S1_L2_D2: Story = {
   name: 'S1-L2-D2',
-  tags: ['todo'],
-  ...todo(
-    'S1-L2-D2',
-    'In Section 2, allow-skipping="false", candidates MUST provide a response for each item in Section 2 before proceeding to the next items within Section 2 and Section 3.',
-    'qti3.0/Advanced/T12 - Sections/README.md'
-  )
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'In Section 2, allow-skipping="false", candidates MUST provide a response for each item in Section 2 before proceeding to the next items within Section 2 and Section 3.'
+      }
+    },
+    testTimeout: 120000
+  },
+  play: async ({ canvasElement, step }) => {
+    const candidate = candidateIn(canvasElement);
+    const next = await candidate.button('Next');
+    for (const [item] of ITEMS.slice(0, 4)) {
+      await step(`Item ${item} of Section 1 may be skipped: Next`, async () => {
+        await candidate.sees(`T12 - Sections - Item ${item}`);
+        await candidate.press('Next');
+      });
+    }
+    for (const [item] of ITEMS.slice(4, 7)) {
+      await step(`Item ${item} of Section 2: Next waits until the candidate answers it`, async () => {
+        await candidate.sees(`T12 - Sections - Item ${item}`);
+        await waitFor(() => expect(next).toBeDisabled());
+        await candidate.choose('Choice 1');
+        await candidate.press('Next');
+      });
+    }
+    await step('Section 3 is reached: item 8 is on screen', async () => {
+      await candidate.sees('T12 - Sections - Item 8');
+    });
+  }
 };

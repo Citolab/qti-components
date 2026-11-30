@@ -2,10 +2,14 @@ import { html } from 'lit';
 import { expect, userEvent, waitFor, within as withinLight } from 'storybook/test';
 import { within } from 'shadow-dom-testing-library';
 
+import { itemsInOrder } from '@qti-components/test/plugin-api';
+
 import { getAssessmentItemsFromTestContainer } from '../../../../../../../tools/testing/test-utils';
-import { SESSION_CONTROL_RULES_TEST } from './session-control.fixtures';
+import { mountWithCorrections } from '../../../corrections/mount-with-corrections';
+import { SESSION_CONTROL_RULES_TEST, SHOW_SOLUTION_TEST } from './session-control.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
+import type { ComputedContext } from '@qti-components/base';
 import type { QtiAssessmentItem } from '@qti-components/elements';
 
 /**
@@ -16,6 +20,11 @@ import type { QtiAssessmentItem } from '@qti-components/elements';
  *   response is valid. Here the item asks for two choices (`min-choices="2"`).
  * - `allow-skipping="false"`: the candidate must give a response; whether it is valid is
  *   `validate-responses`' business, not this attribute's.
+ * - `allow-review`: once the last attempt is ended, may the candidate review the item? The player
+ *   reports it on the item (`rules.mayBeginReview`); what the candidate sees of a closed item is not
+ *   decided yet (roadmap 1, T7).
+ * - `show-solution="true"`: once the attempts are used, the correct response may be shown; the
+ *   corrections package shows it.
  * - `allow-comment="true"`: the candidate may leave a comment on the item. QTI leaves capturing it to
  *   the delivery; the player keeps it with the item, and the host shows the comment box (here a
  *   small one in the story).
@@ -34,6 +43,8 @@ const sessionControlTest = () => html`
       <test-item-link item-id="ITM-validate">Validate</test-item-link>
       <test-item-link item-id="ITM-noskip">No skipping</test-item-link>
       <test-item-link item-id="ITM-comment">Question with comments</test-item-link>
+      <test-item-link item-id="ITM-review">Review allowed</test-item-link>
+      <test-item-link item-id="ITM-no-review">No review</test-item-link>
       <label>My comment <input id="comment" /></label>
       <button
         id="save-comment"
@@ -139,6 +150,81 @@ export const AllowCommentKeepsMyComment: StoryObj = {
       await userEvent.clear(screen.getByLabelText('My comment'));
       await userEvent.click(screen.getByRole('button', { name: 'Save comment' }));
       await waitFor(() => expect(saved()).toBeUndefined());
+    });
+  }
+};
+
+/** What the player reports about an item's session, read from the navigation's `computedContext`. */
+const rulesOf = (canvasElement: HTMLElement, itemRef: string) =>
+  // query-exception: the item's rules are not on screen; they are what a host or plugin reads
+  (
+    canvasElement.querySelector('test-navigation') as unknown as { computedContext: ComputedContext }
+  ).computedContext.testParts
+    .flatMap(itemsInOrder)
+    .find(item => item.identifier === itemRef)?.rules;
+
+export const AllowReviewIsReportedAfterTheLastAttempt: StoryObj = {
+  name: 'After my last attempt, the player reports whether I may review the question',
+  render: sessionControlTest,
+  play: async ({ canvasElement, step }) => {
+    for (const [itemRef, link, mayReview] of [
+      ['ITM-review', 'Review allowed', true],
+      ['ITM-no-review', 'No review', false]
+    ] as const) {
+      await step(
+        `${link}: answer and end the only attempt; review ${mayReview ? 'is' : 'is not'} allowed`,
+        async () => {
+          const item = await open(canvasElement, itemRef, link);
+          await userEvent.click(withinLight(item).getByText('You must stay with your luggage at all times.'));
+          await userEvent.click(await within(canvasElement).findByShadowText('End Attempt'));
+          await waitFor(() =>
+            expect(rulesOf(canvasElement, itemRef)).toMatchObject({ done: true, mayBeginReview: mayReview })
+          );
+        }
+      );
+    }
+  }
+};
+
+// todo: phase T7
+export const AllowReviewFalseHidesTheClosedQuestion: StoryObj = {
+  name: 'Without review, I cannot look at a question again after my last attempt',
+  tags: ['todo'],
+  render: sessionControlTest
+};
+
+export const ShowSolutionAfterTheLastAttempt: StoryObj = {
+  name: 'With show-solution, the correct response shows once my attempts are used',
+  render: () =>
+    mountWithCorrections(`
+      <qti-test navigate="item">
+        <test-navigation>
+          <test-container test-url="${SHOW_SOLUTION_TEST}"></test-container>
+          <test-end-attempt>End Attempt</test-end-attempt>
+          <item-show-correct-response></item-show-correct-response>
+        </test-navigation>
+      </qti-test>
+    `),
+  play: async ({ canvasElement, step }) => {
+    const screen = within(canvasElement);
+    const endAttempt = await screen.findByShadowText('End Attempt');
+    // query-exception: the corrections package reports a shown correct response through this control's `shown`
+    const control = () => canvasElement.querySelector('div')?.shadowRoot?.querySelector('item-show-correct-response');
+    await waitFor(() => screen.getByShadowText('Do not let someone else look after your luggage.'), {
+      timeout: 15000
+    });
+
+    await step('Choose a wrong answer and end the first of two attempts: no correct response yet', async () => {
+      await userEvent.click(screen.getByShadowText('Do not let someone else look after your luggage.'));
+      await userEvent.click(endAttempt);
+      await waitFor(() => expect(endAttempt).toBeEnabled());
+      expect(control()).not.toHaveAttribute('shown');
+    });
+
+    await step('End the second and last attempt: the correct response shows', async () => {
+      await waitFor(() => expect(endAttempt).toBeEnabled());
+      await userEvent.click(endAttempt);
+      await waitFor(() => expect(control()).toHaveAttribute('shown'));
     });
   }
 };

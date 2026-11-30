@@ -1,7 +1,7 @@
 # One computed context
 
-Roadmap phase T2. Needs phase T1 (done); runs next to phase T3
-([item-lifecycle.md](item-lifecycle.md)). Decisions go into [host-api.md](host-api.md); this file is
+Roadmap phase T2. Needs phase T1 (done); runs next to phase T3 (done; its decisions are in
+[delivery-state.md](delivery-state.md) and [host-api.md](host-api.md)). Decisions go into [host-api.md](host-api.md); this file is
 deleted when the phase ships. Found by reading source on 2026-10-30.
 
 ## The problem
