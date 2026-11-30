@@ -37,6 +37,7 @@ interface QtiTestState {
         value: string | string[] | null;
       }[];
       state?: Record<string, string | null>; // per-interaction state, e.g. a PCI's getState()
+      comment?: string; // the candidate's comment, under allow-comment (see below)
     }[];
     outcomes: { identifier: string; value: string | string[] | null }[];
   };
@@ -56,6 +57,26 @@ restored:
 ```js
 qtiTest.addEventListener('qc-test-state-refused', e => report(candidateId, e.detail.message));
 ```
+
+## The candidate's comment
+
+QTI's `allow-comment` lets a candidate comment on an item; the comment is not assessed. The player
+keeps it with the item and does not show a comment box: that is yours. Send the comment from
+inside `<test-navigation>` with `qc-test-update-comment`; `null` clears it:
+
+```js
+commentBox.dispatchEvent(
+  new CustomEvent('qc-test-update-comment', {
+    bubbles: true,
+    composed: true,
+    detail: { itemId: 'item-3', comment: commentBox.value || null }
+  })
+);
+```
+
+It is kept only while the item allows it and the candidate is answering it (`rules.mayComment` on
+the `computedContext` item); otherwise nothing changes and a warning is logged. Read it back from
+the `computedContext` item's `comment` or from the state.
 
 ## Resuming a state stored as contexts
 

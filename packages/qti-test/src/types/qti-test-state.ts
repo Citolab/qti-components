@@ -33,6 +33,11 @@ export interface QtiTestStateItem {
   variables: (QtiTestStateValue & { type?: 'response' | 'outcome' | 'template' | 'context' })[];
   /** Opaque per-interaction state keyed by response identifier, e.g. a PCI's `getState()`. */
   state?: Record<string, string | null>;
+  /**
+   * The candidate's comment on the item, set with `qc-test-update-comment` when the item's
+   * `allow-comment` allows it (QTI 3 `qti-item-session-control`). Not assessed (roadmap 1 T3c).
+   */
+  comment?: string;
 }
 
 export interface QtiTestStateValue {

@@ -68,6 +68,8 @@ export type ItemRules = {
   readonly mayBeginReview: boolean;
   /** The session may enter `solution` now: `closed`, with `show-solution`. */
   readonly mayBeginSolution: boolean;
+  /** The candidate may set a comment now (`qc-test-update-comment`): `allow-comment`, while `interacting`. */
+  readonly mayComment: boolean;
 };
 
 export type ComputedItem = ComputedItemContext & {
@@ -93,6 +95,8 @@ export type ComputedItem = ComputedItemContext & {
   lifecycle?: ItemLifecycleState;
   /** What the item session may do now (see `ItemRules`); `test-navigation` always sets it. */
   rules?: ItemRules;
+  /** The candidate's comment on the item (QTI 3 `allow-comment`), set with `qc-test-update-comment`. */
+  comment?: string;
   /**
    * The host's own fields for this item (`initContext` on `test-navigation`), as given, without the
    * `identifier` that matched them; `{}` when the host gives none. Only here: a host field never

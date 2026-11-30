@@ -8,7 +8,8 @@
         "allowReview": true,
         "showSolution": false,
         "allowSkipping": true,
-        "validateResponses": false
+        "validateResponses": false,
+        "allowComment": false
       },
       "adaptive": false,
       "navigationMode": "nonlinear",
@@ -414,6 +415,37 @@
           "done": true,
           "interactive": false,
           "mayBeginSolution": false
+        }
+      },
+      {
+        "name": "allow-comment lets the candidate comment while interacting",
+        "input": {
+          "sessionControl": {
+            "allowComment": true
+          }
+        },
+        "expect": {
+          "mayComment": true
+        }
+      },
+      {
+        "name": "without allow-comment there is no comment",
+        "input": {},
+        "expect": {
+          "mayComment": false
+        }
+      },
+      {
+        "name": "a closed item takes no comment, even with allow-comment",
+        "input": {
+          "state": "closed",
+          "numAttempts": 1,
+          "sessionControl": {
+            "allowComment": true
+          }
+        },
+        "expect": {
+          "mayComment": false
         }
       }
     ]
