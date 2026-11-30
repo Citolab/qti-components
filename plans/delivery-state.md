@@ -94,6 +94,35 @@ restoring on `next` (decided 2026-11-18):
   today (2026-11-27). It restores them the 9.x way (assign `testContext`, then `navigateTo`) and
   through `stateFromContexts`.
 
+## The item session lifecycle
+
+Roadmap 1 T3 (done 2026-11-30); the decisions that hosts see are in [host-api.md](host-api.md) →
+Decided. What the delivery keeps:
+
+- **The table** is `ITEM_LIFECYCLE` in `delivery` (`item-lifecycle.ts`, with its mermaid diagram and
+  an exhaustive spec): the six states info model §2.2.1 names plus `modalFeedback`, after modal
+  feedback (§2.6, and Figure 2.1 as the plan read it; the figure itself was not checked). Each rule
+  of `qti-item-session-control` is a guard; `itemRules` answers what a session may do, and
+  `navigationRules` whether the candidate may go on or back. Pure functions, with JSON vectors.
+- **Until `qti-test` runs on a live `DeliveryState` (T8)** the state is a map per item in
+  `test-navigation`, changed only through the table: `followItemSession` at every update (an item
+  rendered in its ref begins its attempt or resumes, one taken off screen is suspended, one a linear
+  part has passed is closed) and `endItemAttempt` when an attempt ends. A session remembers the
+  attempts and the adaptivity it was last seen with; a different count (a restored or assigned
+  state) or an item that turns out adaptive (its facts came later) seeds it again.
+- **`numAttempts` counts ended attempts**, as version 1 states store it; QTI counts an attempt as it
+  begins. The guards answer the same at every decision point; a state stored mid-attempt differs by
+  one. Moving to QTI's count is a change of the items.
+- **A version 1 state's lifecycle** is derived (`seedItemLifecycle`): closed when no attempt is
+  left (`max-attempts` above 0 reached, or an adaptive item `completed`) or a linear part has passed
+  it, answered or not; interacting on screen; else `initial` before its first ended attempt and
+  `suspended` after. Never from the score.
+- **Not entered yet**: `modalFeedback` (nothing reports modal feedback to the navigation), `review`
+  (what a candidate sees of a closed item is T7's) and `solution` (the corrections overlay shows
+  the correct responses of a `closed` item). A stored state holds none of the three yet.
+- **With `auto-score-items`** no ended attempt moves a session: the count is taken, the state stays
+  `interacting`, and nothing is locked.
+
 ## Phase by phase
 
 - **T0**: `SessionState` renamed `DeliveryState`; this file.
