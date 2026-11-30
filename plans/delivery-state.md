@@ -99,8 +99,9 @@ restoring on `next` (decided 2026-11-18):
 - **T0**: `SessionState` renamed `DeliveryState`; this file.
 - **T1**: `order`, the resolved `sessionControl` (derived, not stored), the `QtiTestState`
   conversions.
-- **T2**: `computedContext` as the derivation; `initContext` into `item.data`; `stampContext` the stamp's
-  flat view of the current part.
+- **T2** (done 2026-11-30): `computedContext` as the derivation, one pure function
+  (`deriveComputedContext`) whose inputs are the contexts until T3 and T8 move the candidate's state
+  here; `initContext` into `item.data`; `stampContext` the stamp's flat view of the current part.
 - **T3**: `lifecycle`, `numAttempts`, `completionStatus` (T3d); the `can*` flags derived from them
   (`itemRules`, never stored). Until `qti-test` runs on a live `DeliveryState` (T8), the lifecycle
   state is a per-item map in `test-navigation`, changed only through `transition`.

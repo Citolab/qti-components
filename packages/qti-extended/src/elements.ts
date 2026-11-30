@@ -23,6 +23,7 @@ export { formatVariableValue } from './test-print-item-variables/test-print-item
 export { zoomElements, zoomLevel } from './test-zoom/test-zoom.js';
 export { ttsContext } from './tts/test-item-to-speech.js';
 export type { SpeechState } from './tts/test-item-to-speech.js';
+export type { StampContext, StampItem } from './test-stamp/stamp-context.js';
 
 export {
   TestBookmark,

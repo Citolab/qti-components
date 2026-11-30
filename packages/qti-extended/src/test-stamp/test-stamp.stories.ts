@@ -18,11 +18,11 @@ type Story = StoryObj<TestStamp & typeof args>;
  * The **stamp** plugin renders a template from the state of the test, so a page can show where the
  * candidate is without writing a component.
  *
- * `<test-stamp>` renders its `<template>` with the active item (`activeItem`), section
- * (`activeSection`), test part (`activeTestpart`) and the test (`test`, with `test.plugins`). Inside
- * it, `<template type="repeat" repeat="{{ activeTestpart.items }}">` makes one entry per item, and
- * `repeat="{{ activeTestpart.sections }}"` one per section, for example a `<test-item-link>` or a
- * `<test-section-link>`.
+ * `<test-stamp>` renders its `<template>` with a flat view of the test part the candidate is in:
+ * `view`, `test.title`, `test.plugins`, `activeTestpart.items` (every item of the part, in the order the candidate
+ * takes them) and `activeItem`. Inside it, `<template type="repeat" repeat="{{ activeTestpart.items }}">`
+ * makes one entry per item, for example a `<test-item-link item-id="{{ item.instance }}">`. After
+ * every update it sends `qc-stamp-context-updated` with that view.
  */
 const meta: Meta<TestStamp> = {
   tags: ['autodocs'],
