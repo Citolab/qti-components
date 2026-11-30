@@ -8,7 +8,16 @@
  * Experimental (0.x): roadmap 1 fills in the target fields, phase by phase; see
  * `plans/delivery-state.md`.
  */
+import { ITEM_LIFECYCLE_STATES } from '../lifecycle/item-lifecycle.js';
+
+import type { ItemLifecycleState } from '../lifecycle/item-lifecycle.js';
+
 export const DELIVERY_STATE_VERSION = 1;
+
+/** QTI's values of the built-in `completionStatus` outcome (info model §2.2.2). */
+export const COMPLETION_STATUSES = ['not_attempted', 'unknown', 'incomplete', 'completed'] as const;
+
+export type CompletionStatus = (typeof COMPLETION_STATUSES)[number];
 
 /**
  * One item session. With `with-replacement` selection a single item-ref appears more than once,
@@ -21,6 +30,18 @@ export interface ItemDeliveryState {
   itemRefIdentifier: string;
   /** 1 for the first time the item-ref was selected, 2 for its first clone, and so on. */
   occurrence: number;
+  /**
+   * The item session's state in QTI's lifecycle (`ITEM_LIFECYCLE_STATES`, roadmap 1 T3d). What the
+   * session may do (`itemRules`: the can* answers) is derived from it, never stored.
+   */
+  lifecycle: ItemLifecycleState;
+  /**
+   * The attempts the candidate has ended. QTI's `numAttempts` counts an attempt as it begins; this
+   * delivery counts it when it ends, as a version 1 `QtiTestState` stores it (`plans/item-lifecycle.md`).
+   */
+  numAttempts: number;
+  /** QTI's built-in `completionStatus`: `not_attempted` until the item is shown. */
+  completionStatus: CompletionStatus;
 }
 
 export interface DeliveryState {
@@ -94,6 +115,16 @@ export function parseDeliveryState(value: unknown): DeliveryState {
   for (const [id, item] of Object.entries(items as Record<string, unknown>)) {
     if (!isRecord(item) || typeof item.itemRefIdentifier !== 'string' || !Number.isInteger(item.occurrence)) {
       fail(`items["${id}"]`, 'an object with an itemRefIdentifier and an integer occurrence');
+    }
+    const session = item as Record<string, unknown>;
+    if (!(ITEM_LIFECYCLE_STATES as readonly unknown[]).includes(session.lifecycle)) {
+      fail(`items["${id}"].lifecycle`, `one of ${ITEM_LIFECYCLE_STATES.join(', ')}`);
+    }
+    if (!Number.isInteger(session.numAttempts) || (session.numAttempts as number) < 0) {
+      fail(`items["${id}"].numAttempts`, 'a whole number, 0 or more');
+    }
+    if (!(COMPLETION_STATUSES as readonly unknown[]).includes(session.completionStatus)) {
+      fail(`items["${id}"].completionStatus`, `one of ${COMPLETION_STATUSES.join(', ')}`);
     }
   }
   const known = (id: unknown) => typeof id === 'string' && Object.hasOwn(items as object, id);
