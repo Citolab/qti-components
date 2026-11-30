@@ -11,7 +11,7 @@ sub-roadmaps share: the guardrails, the rules for every phase and what was found
 | --- | --------------------------------------------------------------------------- | -------------------------- | ---------------------------- | ------ |
 | 1   | [QTI test navigation](roadmap-qti-navigation.md) (T0–T8)                    | after G1; now              | T0–T2 in 10.0, T3–T8 in 10.x | todo   |
 | 5   | [The host API major](roadmap-host-api.md) (phases 2–16)                     | now, next to 1             | 10.0, except 9 and 16 (10.x) | todo   |
-| 6   | [Behaviour spec and accessibility](roadmap-behaviour-spec.md)               | now, next to 1 and 5       | F-10, C2 in 10.0; F-11 in 11 | todo   |
+| 6   | [Behaviour spec and accessibility](roadmap-behaviour-spec.md)               | now, next to 1 and 5       | 10.x; F-11 in 11             | todo   |
 | 2   | CitoTestUit server pilot (below)                                            | after 10.0, when 1 is done | 10.x                         | slot   |
 | 3   | [Response processing as pure functions](roadmap-pure-processing.md) (P1–P3) | after 10.0, next to 2      | 10.x                         | todo   |
 | 4   | [Adaptive selection (CAT)](roadmap-adaptive-selection.md) (A1–A4)           | when roadmap 2 is done     | 10.x                         | todo   |
@@ -25,13 +25,12 @@ graph LR
   G --> R5[5 Host API, 10.0 phases]
   R1a --> V10{{10.0}}
   R5 --> V10
-  R6a[6: F-10, C2] --> V10
   V10 --> R1b[1: T3-T8]
   V10 --> R2[2 CitoTestUit server pilot]
   V10 --> R3[3 Pure processing]
   R2 --> R4[4 Adaptive selection]
-  V10 --> R6b[6: the rest]
-  G -. G4 accessibility gate .-> R6b
+  V10 --> R6[6 Behaviour spec and accessibility]
+  G -. G4 accessibility gate .-> R6
   R1b -. delivery package .-> R2
   R3 -. scoring under Node .-> R2
 ```
@@ -57,7 +56,8 @@ graph LR
   announcements), and the accessibility guidelines that go with it. Its plan is
   [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) (PR #359, merged 2026-11-18). Its S2
   needs the accessibility gate (G4); its docs go to the Astro site, its names are `qc-`, and what
-  hosts see of its message catalogue is decided in `host-api.md`.
+  hosts see of its message catalogue is decided in `host-api.md`. It ships in 10.x minors, F-10
+  and C2 included, and does not hold up 10.0 (decided 2026-11-30).
 
 The guardrails (G) and browser compatibility (B) run next to all of them. The licence stays GPL-3.0 (decided 2026-10-30).
 Results Reporting is out of scope (decided 2026-10-30); it has a row below.
@@ -68,6 +68,10 @@ Decided with the user on 2026-11-18. 10.0 ships as soon as the public surface is
 and QTI-Editor can run it in production and find problems early; the work that does not change the
 surface follows in 10.x minors.
 
+Confirmed on 2026-11-30: 10.0 waits for the final surface (every roadmap 5 phase listed below),
+not only for the new navigation, so 11 can be far away. Roadmap 6 is out of 10.0. CitoTestUit,
+QTI-Editor and Examenkompas must run 10.0 on the day it is released (roadmap 5, phase 11).
+
 - **Until 10.0**, QTI-Editor and test hosts follow the `10.0.0-next.x` prereleases (`@next` on npm)
   or the pkg.pr.new build of a PR.
 - **10.0: the surface is final.** Everything that renames, removes or reshapes a member, changes
@@ -76,15 +80,16 @@ surface follows in 10.x minors.
   - roadmap 1: T0, T1 (T1a–T1e, with the state converter and the stored-states spec), T2 (the tree in
     `computedContext`, T2d, and the stamp's flat view, T2a);
   - roadmap 5: phases 2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14 and 15;
-  - roadmap 6: F-10 (order reads QTI's `min-choices` and `max-choices`) and C2 (the PCI frame
-    keeps its native role);
   - guardrails: G3, which phase 15 needs.
 
   A renamed member keeps its old name as a deprecated alias for one major.
 
 - **10.x: minors, no breaks.** Roadmap 1 T3–T8; roadmaps 2, 3 and 4; roadmap 5 phases 9 (hooks,
-  `:state(loading)`, `reset`: new members only) and 16 (docs); the rest of roadmap 6 (keyboard,
-  announcements, focus, select-then-place); browser compatibility (B); guardrails G2, G4 and G5.
+  `:state(loading)`, `reset`: new members only) and 16 (docs); roadmap 6 except F-11 (keyboard,
+  announcements, focus, select-then-place, F-10 and C2); browser compatibility (B); guardrails G2,
+  G4 and G5. F-10 (order reads QTI's `min-choices` and `max-choices`) and C2 (the PCI frame keeps
+  its native role) are changes towards QTI and the accessibility guidance, so they are fixes (next
+  bullet), each with its host-migration entries.
   `@qti-components/delivery` stays 0.x on its own version line, so its state and commands may
   still change.
 - **A change towards QTI behaviour is a fix, not a break** (decided 2026-11-18): `allow-review` or
@@ -96,7 +101,8 @@ surface follows in 10.x minors.
   response while a gap is open), once it is decided with colleagues
   ([host-api.md](host-api.md) → Open decisions). Until then the order response stays as in 9.x.
 
-F-10, open until 2026-11-18, is decided ([host-api.md](host-api.md) → Decided); F-11 moved to 11.
+F-10, open until 2026-11-18, is decided ([host-api.md](host-api.md) → Decided) and ships in 10.x
+(2026-11-30); F-11 moved to 11.
 
 ## Not yet in a sub-roadmap
 
@@ -258,6 +264,12 @@ documented, and the banner reports readiness against what the test actually need
 ## Found
 
 Things a phase found that changed the plan, in either roadmap. Newest first.
+
+- 2026-11-30: 10.0's scope was confirmed with the user: the final surface (roadmap 1's T0–T2, every
+  roadmap 5 phase marked 10.0, G3), so 11 can be far away. Roadmap 6 left the 10.0 gate.
+  F-10 and C2 are changes towards QTI and the accessibility guidance, so they ship as fixes in
+  10.x. F-10 keeps its "no alias" decision. CitoTestUit, QTI-Editor and Examenkompas must run 10.0
+  on the day it is released.
 
 - 2026-11-19: roadmap 6 fitted to the others: its S2 needs G4 (without the gate, axe fails nothing
   in CI); its docs page goes to `apps/site` (roadmap 5 phase 16); everything it names is `qc-`
