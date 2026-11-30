@@ -15,6 +15,7 @@ sub-roadmaps share: the guardrails, the rules for every phase and what was found
 | 2   | CitoTestUit server pilot (below)                                            | after 10.0, when 1 is done | 10.x                         | slot   |
 | 3   | [Response processing as pure functions](roadmap-pure-processing.md) (P1–P3) | after 10.0, next to 2      | 10.x                         | todo   |
 | 4   | [Adaptive selection (CAT)](roadmap-adaptive-selection.md) (A1–A4)           | when roadmap 2 is done     | 10.x                         | todo   |
+| 7   | Load only what a test needs: a study (below)                                | now, research only         | findings before 10.0         | slot   |
 
 The numbers stay as they were (the plans and code comments name them); the order of the rows is
 the order of the work. See "Releases" below.
@@ -58,6 +59,25 @@ graph LR
   [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) (PR #359, merged 2026-11-18). Its S2
   needs the accessibility gate (G4); its docs go to the Astro site, its names are `qc-`, and what
   hosts see of its message catalogue is decided in `host-api.md`.
+- **7** is a study, not a build (added 2026-11-30): what a client downloads for a test, and how it
+  can download only what that test uses. Today every host gets all of `delivery`'s navigation
+  rules, and every interaction it registers, whether the test uses them or not. Everything must
+  still run fully client side; the server is an option, never a requirement. Questions:
+  - **Measure first.** The size, gzipped, of `delivery`, the navigation mixins, `qti-processing`
+    and each interaction, in a bundle like a host's. If the rules are a few KB next to Lit and the
+    interactions, splitting them waits.
+  - **Split the rules, not the model.** One computed context stays (roadmap 1 T2); session
+    control, branch rules and pre-conditions, selection and ordering, and time limits become rule
+    modules that register with a small `delivery` core, which stays free of browser globals.
+    Elements that carry the logic themselves were considered and set aside: a bundler cannot see
+    which elements a test's XML uses, and the rules must also run on a server.
+  - **Load by what the test uses.** The loader or transformer sees which QTI elements a test and
+    its items contain, and imports only those rule modules and interactions (`import()`), with no
+    code change in the host. A host that bundles everything up front keeps working as today.
+  - **What can run on the server**, next to the client: sequencing, branch rules, correct
+    responses and scoring (roadmaps 2 and 3), so they need not reach the candidate.
+  - **What 10.0 must fix.** A split that changes imports or entry points is a break, so the
+    findings come before 10.0's surface is final; the build itself can follow in 10.x.
 
 The guardrails (G) and browser compatibility (B) run next to all of them. The licence stays GPL-3.0 (decided 2026-10-30).
 Results Reporting is out of scope (decided 2026-10-30); it has a row below.
