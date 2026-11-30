@@ -19,6 +19,15 @@
             <qti-assessment-item-ref identifier="ITM-noskip" href="items/choice_min2.xml"/>
         </qti-assessment-section>
 
+        <!-- allow-review: after the last attempt, may the item be reviewed? Default true. -->
+        <qti-assessment-section identifier="section-review" title="Review allowed" visible="true">
+            <qti-assessment-item-ref identifier="ITM-review" href="items/choice.xml"/>
+        </qti-assessment-section>
+        <qti-assessment-section identifier="section-no-review" title="No review" visible="true">
+            <qti-item-session-control allow-review="false"/>
+            <qti-assessment-item-ref identifier="ITM-no-review" href="items/choice.xml"/>
+        </qti-assessment-section>
+
         <!-- allow-comment: the candidate may leave a comment while answering. -->
         <qti-assessment-section identifier="section-comment" title="Comments" visible="true">
             <qti-item-session-control allow-comment="true"/>

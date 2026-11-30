@@ -742,6 +742,8 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   attributes for order (info model §5.97), replacing the non-QTI `min-associations` and
   `max-associations`, with no alias (an alias would be a non-QTI switch). Hosts with
   hand-authored items that put the association attributes on order get a host-migration entry.
+  Ships in a 10.x minor (2026-11-30). It is a change towards QTI, so it counts as a fix, not a
+  break ([ROADMAP.md](ROADMAP.md) → Releases).
   - Checked: TAO's runner, QTI.JS and Amp-up read only `min-choices` and `max-choices` on order
     and silently ignore the association attributes (their source, not run). QTI-Editor writes
     neither pair on order and drops both on import, and no fixture here carries them, so no
@@ -777,7 +779,13 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   `ITEM_LIFECYCLE` and a pure `transition(state, event, guards)` in `@qti-components/delivery`
   (shipped in T3a), with the six states info model §2.2.1 names plus `modalFeedback`, and QTI's
   events; no controller and no mixin, so a server runs the same rules. `test-navigation` calls it
-  (T3b).
+  (T3b2). How the delivery keeps it: `delivery-state.md` → The item session lifecycle.
+- **The item lock follows `done`** (2026-11-28, roadmap 1 T3b2b): an item whose session is over
+  (closed, or in review or solution) is disabled, a completed adaptive item too; with
+  `auto-score-items` nothing is locked, and in a simultaneous part nothing is locked by an attempt.
+- **`allow-review` is reported, not enforced** (2026-11-30, roadmap 1 T3): `rules.mayBeginReview`
+  says whether a closed item may be reviewed; what the candidate sees of a closed item with
+  `allow-review="false"` is decided in T7 (a `todo` story holds the place).
 - **Each computed item carries `lifecycle` and `rules`** (2026-11-28, roadmap 1 T3b2a): the item
   session's lifecycle state and an object of the rule answers, mirroring delivery's `itemRules` one
   to one (`attemptsLeft`, `attemptsUsed`, `interactive`, `done`, `mayEndAttempt`, `maySubmit`,

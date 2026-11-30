@@ -58,8 +58,8 @@ start; 4, 8 and 9 once their needs are done; 13–16 next to everything.
 | 15  | QTI 3 only                                      | G3       | todo   |
 | 16  | Docs prose on the Astro site (10.x)             | G1       | todo   |
 
-"none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs T2 and roadmap 6's
-F-10 and C2.
+"none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs T2. Roadmap 6, F-10
+and C2 included, ships in 10.x and does not hold up phase 11 (decided 2026-11-30).
 
 ## Phases
 
@@ -167,6 +167,10 @@ Plan: CLAUDE.md → Releasing.
 
 - [ ] Survey PeilingLezen's 7.14 → 9.x gap.
 - [ ] Every host-migration file complete for the major.
+- [ ] CitoTestUit, QTI-Editor and Examenkompas run a `10.0.0-next.x` prerelease before the release,
+      so they can run 10.0 on the day it is released (decided 2026-11-30). For CitoTestUit and
+      Examenkompas, check their host-migration entries against it. QTI-Editor has no
+      host-migration file.
 - [ ] Leave pre mode, merge `next` into `main`, release 10.0; cut `9.x` first. `next` becomes 11.
 
 ### 12. Design tokens: one source for the tier-1 inputs

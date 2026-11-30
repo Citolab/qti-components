@@ -37,7 +37,7 @@ export interface ItemDeliveryState {
   lifecycle: ItemLifecycleState;
   /**
    * The attempts the candidate has ended. QTI's `numAttempts` counts an attempt as it begins; this
-   * delivery counts it when it ends, as a version 1 `QtiTestState` stores it (`plans/item-lifecycle.md`).
+   * delivery counts it when it ends, as a version 1 `QtiTestState` stores it (`plans/delivery-state.md`).
    */
   numAttempts: number;
   /** QTI's built-in `completionStatus`: `not_attempted` until the item is shown. */
