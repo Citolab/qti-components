@@ -6,7 +6,7 @@ import { computedContext } from '../context/computed.context';
 import { itemContext } from '../context/item.context';
 import { IsNullOrUndefined } from '../utils/utils';
 
-import type { ComputedContext } from '../context/types/computed.types';
+import type { ComputedContext, ComputedItem, ComputedSection } from '../context/types/computed.types';
 import type { ItemContext } from '../context/types/item.types';
 import type { PropertyValues } from 'lit';
 
@@ -135,7 +135,7 @@ export abstract class QtiFeedback extends LitElement {
   /**
    * Whether the item's session lets feedback show (`rules.mayShowFeedback`: while attempts are
    * left, after the last only with `show-feedback`; QTI 3 `qti-item-session-control`), read from the
-   * item's `computedContext` entry, found by the item's identifier (the item-ref's), else the active
+   * item's `computedContext` entry, found by the item's identifier (the item-ref's, so its `instance`), else the active
    * item. That entry catches up with an ended attempt one update later than the item, so while its
    * `numAttempts` differs from the item's this answers `undefined` and the decision waits; feedback
    * never shows for a moment after the last attempt. Without a `computedContext` (a lone
@@ -143,13 +143,11 @@ export abstract class QtiFeedback extends LitElement {
    */
   #sessionControlAllowsFeedback(): boolean | undefined {
     if (!this._computedContext) return true;
-    const items = this._computedContext.testParts?.flatMap(tp => tp.sections.flatMap(s => s.items)) ?? [];
+    const items = (this._computedContext.testParts ?? []).flatMap(tp => itemsIn(tp.sections));
+    // The item context names the item by its item-ref: for a `with-replacement` clone, `item-3#2`.
     const item =
-      items.find(i => i.identifier === this._context?.identifier) ??
-      this._computedContext.testParts
-        ?.find(tp => tp.active)
-        ?.sections.flatMap(s => s.items)
-        .find(i => i.active);
+      items.find(i => i.instance === this._context?.identifier) ??
+      itemsIn(this._computedContext.testParts?.find(tp => tp.active)?.sections ?? []).find(i => i.active);
     if (!item) return true;
     const numAttempts = Number(this._context?.variables?.find(v => v.identifier === 'numAttempts')?.value) || 0;
     if (item.rules) return (item.numAttempts ?? 0) === numAttempts ? item.rules.mayShowFeedback : undefined;
@@ -160,4 +158,9 @@ export abstract class QtiFeedback extends LitElement {
     const maxAttempts = item.sessionControl?.maxAttempts ?? 1;
     return maxAttempts <= 0 || numAttempts < maxAttempts;
   }
+}
+
+/** The items in a test part's sections, nested as the test nests them, in document order. */
+function itemsIn(content: ComputedSection['content']): ComputedItem[] {
+  return content.flatMap(node => (node.kind === 'item' ? [node] : itemsIn(node.content)));
 }

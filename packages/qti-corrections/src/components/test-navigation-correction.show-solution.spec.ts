@@ -60,11 +60,18 @@ describe('TestNavigationCorrection show-solution', () => {
           submissionMode: 'individual',
           sections: [
             {
+              kind: 'section',
+              visible: true,
+              completed: false,
               active: true,
               identifier: 'section1',
               title: 'Section 1',
-              items: [
+              content: [
                 {
+                  kind: 'item',
+                  instance: 'item1',
+                  index: null,
+                  data: {},
                   identifier: 'item1',
                   active: true,
                   categories: [],

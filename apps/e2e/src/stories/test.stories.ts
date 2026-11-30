@@ -89,7 +89,7 @@ export const QtiTest: Story = {
           <test-stamp class="flex flex-col gap-2 p-2 overflow-auto" style="min-width:160px">
             <template>
               <template type="repeat" repeat="{{ activeTestpart.items }}">
-                <test-item-link class="btn btn-primary {{item.active ? 'active' : ''}}" item-id="{{ item.identifier }}">
+                <test-item-link class="btn btn-primary {{item.active ? 'active' : ''}}" item-id="{{ item.instance }}">
                   {{ item.index }} {{ item.title }} {{ item.difficulty }}
                   <template type="if" if="{{ item.type === 'info' }}">
                     <i class="bi bi-info-circle"></i>

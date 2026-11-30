@@ -44,11 +44,19 @@ describe('TestEndAttempt', () => {
           submissionMode: 'individual',
           sections: [
             {
+              kind: 'section',
+              visible: true,
+              completed: false,
               active: true,
               identifier: 'section1',
               title: 'Section 1',
-              items: [
+              content: [
                 {
+                  kind: 'item',
+                  instance: 'item1',
+                  index: null,
+                  categories: [],
+                  data: {},
                   identifier: 'item1',
                   active: true,
                   valid: true,
@@ -84,11 +92,19 @@ describe('TestEndAttempt', () => {
           submissionMode: 'individual',
           sections: [
             {
+              kind: 'section',
+              visible: true,
+              completed: false,
               active: true,
               identifier: 'section1',
               title: 'Section 1',
-              items: [
+              content: [
                 {
+                  kind: 'item',
+                  instance: 'item1',
+                  index: null,
+                  categories: [],
+                  data: {},
                   identifier: 'item1',
                   active: true,
                   valid: true,
@@ -124,11 +140,19 @@ describe('TestEndAttempt', () => {
           submissionMode: 'individual',
           sections: [
             {
+              kind: 'section',
+              visible: true,
+              completed: false,
               active: true,
               identifier: 'section1',
               title: 'Section 1',
-              items: [
+              content: [
                 {
+                  kind: 'item',
+                  instance: 'item1',
+                  index: null,
+                  categories: [],
+                  data: {},
                   identifier: 'item1',
                   active: true,
                   valid: false,
@@ -164,11 +188,19 @@ describe('TestEndAttempt', () => {
           submissionMode: 'individual',
           sections: [
             {
+              kind: 'section',
+              visible: true,
+              completed: false,
               active: true,
               identifier: 'section1',
               title: 'Section 1',
-              items: [
+              content: [
                 {
+                  kind: 'item',
+                  instance: 'item1',
+                  index: null,
+                  categories: [],
+                  data: {},
                   identifier: 'item1',
                   active: true,
                   valid: false,
@@ -204,11 +236,19 @@ describe('TestEndAttempt', () => {
           submissionMode: 'individual',
           sections: [
             {
+              kind: 'section',
+              visible: true,
+              completed: false,
               active: true,
               identifier: 'section1',
               title: 'Section 1',
-              items: [
+              content: [
                 {
+                  kind: 'item',
+                  instance: 'item1',
+                  index: null,
+                  categories: [],
+                  data: {},
                   identifier: 'item1',
                   active: true,
                   valid: true,
@@ -244,11 +284,19 @@ describe('TestEndAttempt', () => {
           submissionMode: 'individual',
           sections: [
             {
+              kind: 'section',
+              visible: true,
+              completed: false,
               active: true,
               identifier: 'section1',
               title: 'Section 1',
-              items: [
+              content: [
                 {
+                  kind: 'item',
+                  instance: 'item1',
+                  index: null,
+                  categories: [],
+                  data: {},
                   identifier: 'item1',
                   active: true,
                   valid: true,
@@ -286,11 +334,19 @@ describe('TestEndAttempt', () => {
           submissionMode: 'individual',
           sections: [
             {
+              kind: 'section',
+              visible: true,
+              completed: false,
               active: true,
               identifier: 'section1',
               title: 'Section 1',
-              items: [
+              content: [
                 {
+                  kind: 'item',
+                  instance: 'item1',
+                  index: null,
+                  categories: [],
+                  data: {},
                   identifier: 'item1',
                   active: true,
                   valid: true,
@@ -328,11 +384,19 @@ describe('TestEndAttempt', () => {
           submissionMode: 'individual',
           sections: [
             {
+              kind: 'section',
+              visible: true,
+              completed: false,
               active: true,
               identifier: 'section1',
               title: 'Section 1',
-              items: [
+              content: [
                 {
+                  kind: 'item',
+                  instance: 'item1',
+                  index: null,
+                  categories: [],
+                  data: {},
                   identifier: 'item1',
                   active: true,
                   valid: true,
@@ -370,11 +434,19 @@ describe('TestEndAttempt', () => {
           submissionMode: 'individual',
           sections: [
             {
+              kind: 'section',
+              visible: true,
+              completed: false,
               active: true,
               identifier: 'section1',
               title: 'Section 1',
-              items: [
+              content: [
                 {
+                  kind: 'item',
+                  instance: 'item1',
+                  index: null,
+                  categories: [],
+                  data: {},
                   identifier: 'item1',
                   active: true,
                   valid: true,
@@ -412,11 +484,19 @@ describe('TestEndAttempt', () => {
           submissionMode: 'individual',
           sections: [
             {
+              kind: 'section',
+              visible: true,
+              completed: false,
               active: true,
               identifier: 'section1',
               title: 'Section 1',
-              items: [
+              content: [
                 {
+                  kind: 'item',
+                  instance: 'item1',
+                  index: null,
+                  categories: [],
+                  data: {},
                   identifier: 'item1',
                   active: true,
                   valid: true,
@@ -455,11 +535,19 @@ describe('TestEndAttempt', () => {
           submissionMode: 'individual',
           sections: [
             {
+              kind: 'section',
+              visible: true,
+              completed: false,
               active: true,
               identifier: 'section1',
               title: 'Section 1',
-              items: [
+              content: [
                 {
+                  kind: 'item',
+                  instance: 'item1',
+                  index: null,
+                  categories: [],
+                  data: {},
                   identifier: 'item1',
                   active: true,
                   valid: true,
@@ -482,8 +570,8 @@ describe('TestEndAttempt', () => {
   });
 
   describe('for an item of its own', () => {
-    /** ITEM-1 is active and can still be checked; ITEM-2 has used its one attempt. */
-    const context = (): ComputedContext =>
+    /** ITEM-1 can still be checked; ITEM-2 has used its one attempt. `active` is on screen (ITEM-1 by default). */
+    const context = (active = 'ITEM-1'): ComputedContext =>
       ({
         view: 'candidate',
         identifier: 'test',
@@ -494,19 +582,33 @@ describe('TestEndAttempt', () => {
             identifier: 'part1',
             sections: [
               {
+                kind: 'section',
+                visible: true,
+                completed: false,
+                title: '',
                 active: true,
                 identifier: 'section1',
-                items: [
+                content: [
                   {
+                    kind: 'item',
+                    instance: 'ITEM-1',
+                    index: null,
+                    categories: [],
+                    data: {},
                     identifier: 'ITEM-1',
-                    active: true,
+                    active: active === 'ITEM-1',
                     adaptive: false,
                     numAttempts: 0,
                     sessionControl: { ...SESSION_CONTROL, maxAttempts: 1 }
                   },
                   {
+                    kind: 'item',
+                    instance: 'ITEM-2',
+                    index: null,
+                    categories: [],
+                    data: {},
                     identifier: 'ITEM-2',
-                    active: false,
+                    active: active === 'ITEM-2',
                     adaptive: false,
                     numAttempts: 1,
                     sessionControl: { ...SESSION_CONTROL, maxAttempts: 1 }
@@ -553,10 +655,8 @@ describe('TestEndAttempt', () => {
       const el = document.createElement('test-end-attempt') as TestEndAttempt;
       ref.appendChild(el);
 
-      const ctx = context();
-      ctx.testParts[0].sections[0].items[0].active = false;
-      ctx.testParts[0].sections[0].items[1].active = true;
-      (el as any).computedContext = ctx;
+      // ITEM-2 is on screen; this control's own item, ITEM-1, can still be checked.
+      (el as any).computedContext = context('ITEM-2');
       await el.updateComplete;
 
       expect(el).toBeEnabled();

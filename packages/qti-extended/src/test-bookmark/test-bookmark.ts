@@ -2,7 +2,7 @@ import { css, html, LitElement } from 'lit';
 import { consume } from '@lit/context';
 import { property } from 'lit/decorators.js';
 import { computedContext } from '@citolab/qti-components/qti-base';
-import { controlStyles as styles, dispatchPublic } from '@citolab/qti-components/qti-test/plugin-api';
+import { activeItem, controlStyles as styles, dispatchPublic } from '@citolab/qti-components/qti-test/plugin-api';
 
 import type { ComputedContext } from '@citolab/qti-components/qti-base';
 
@@ -34,12 +34,13 @@ const itemRefOf = (element: Element): string | undefined => {
  * the label. In the toolbar it is `disabled` while no item is on screen. A host's own navigation reads
  * the marks with `bookmarkedItems(computedContext)`.
  *
- * Give it an `item` (an item-ref identifier) to mark that item instead, wherever the button sits: in a
- * stamp template that lists the items of a section, `<test-bookmark item="{{ item.identifier }}">`
+ * Give it an `item` (an item instance: the item-ref identifier, `item-3#2` for a `with-replacement`
+ * clone) to mark that item instead, wherever the button sits: in a stamp template that lists the
+ * items of a section, `<test-bookmark item="{{ item.instance }}">`
  * puts a button next to each one.
  *
  * @slot - The label.
- * @attr item - The item-ref identifier this button marks; without it, the item it is stamped into, or else the one on screen.
+ * @attr item - The item instance this button marks (`ComputedItem.instance`); without it, the item it is stamped into, or else the one on screen.
  * @attr bookmarked - Reflected: the item on screen is bookmarked.
  * @attr disabled - Reflected: there is no item on screen.
  */
@@ -93,13 +94,7 @@ export class TestBookmark extends LitElement {
 
   /** The item this button marks: its own, or else the one on screen. */
   get #activeItem(): string | undefined {
-    return (
-      this.item ||
-      (itemRefOf(this) ??
-        this.computedContext?.testParts
-          ?.flatMap(part => part.sections.flatMap(section => section.items))
-          .find(item => item.active)?.identifier)
-    );
+    return this.item || (itemRefOf(this) ?? activeItem(this.computedContext)?.instance);
   }
 
   protected override willUpdate(): void {

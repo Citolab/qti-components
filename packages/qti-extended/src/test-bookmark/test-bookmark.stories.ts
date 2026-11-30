@@ -88,8 +88,8 @@ export const HorizontalPlayer: Story = {
             <test-stamp class="flex flex-wrap gap-1">
               <template>
                 <template type="repeat" repeat="{{ activeTestpart.items }}">
-                  <test-item-link item-id="{{ item.identifier }}" class="{{ item.active ? 'active' : '' }}"
-                    >{{ item.index }}<template type="if" if="{{ test.plugins.bookmarks.includes(item.identifier) }}"
+                  <test-item-link item-id="{{ item.instance }}" class="{{ item.active ? 'active' : '' }}"
+                    >{{ item.index }}<template type="if" if="{{ test.plugins.bookmarks.includes(item.instance) }}"
                       >★</template
                     ></test-item-link
                   >

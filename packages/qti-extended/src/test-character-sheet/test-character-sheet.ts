@@ -2,7 +2,7 @@ import { css, html, LitElement } from 'lit';
 import { consume } from '@lit/context';
 import { property, state } from 'lit/decorators.js';
 import { computedContext } from '@citolab/qti-components/qti-base';
-import { controlStyles as styles } from '@citolab/qti-components/qti-test/plugin-api';
+import { activeItem, controlStyles as styles, itemsInOrder } from '@citolab/qti-components/qti-test/plugin-api';
 
 import type { ComputedContext } from '@citolab/qti-components/qti-base';
 
@@ -170,9 +170,7 @@ export class TestCharacterSheet extends LitElement {
 
   /** The item on screen, or in a section the one the candidate is in. */
   get #active(): string | undefined {
-    return this.computedContext?.testParts
-      ?.flatMap(part => part.sections.flatMap(section => section.items))
-      .find(item => item.active)?.identifier;
+    return activeItem(this.computedContext)?.instance;
   }
 
   /** Whether a field belongs to an item the test has rendered. */
@@ -180,12 +178,10 @@ export class TestCharacterSheet extends LitElement {
     const lookup = this.computedContext?.itemElement;
     if (!lookup) return false;
     return (this.computedContext?.testParts ?? []).some(part =>
-      part.sections.some(section =>
-        section.items.some(item => {
-          const element = lookup(item.identifier);
-          return !!element && within(field, element);
-        })
-      )
+      itemsInOrder(part).some(item => {
+        const element = lookup(item.instance);
+        return !!element && within(field, element);
+      })
     );
   }
 

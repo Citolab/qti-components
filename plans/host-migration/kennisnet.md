@@ -464,3 +464,14 @@ each host field with `data.`:
   already ignored. Nothing else changes: `initContext` is set as before.
   Evidence: read from qti-components source, `frontend/scripts/player/updateItems.ts` (`ItemInfo`) and
   `frontend/player.html`, not run
+
+### `computedContext` is the tree of the test (roadmap 1, T2d)
+
+Status: behaviour change; nothing required
+Members: `computedContext`, `<test-stamp>` (`activeTestpart.items`)
+Do: nothing. `player.html` reads the stamp's `activeTestpart.items` (lines 126 and 350) and
+navigates by `item.index`, all of which stay; `updateItems.ts` reads no computed context. Where a
+section's item-refs and subsections interleave, `activeTestpart.items` now follows the test's
+document order (before, depth first), as `index` already did. Roadmap 1 T2a reshapes the stamp's
+view, with its own entry.
+Evidence: read from qti-components source and `frontend/scripts/player/`, `player.html`, not run

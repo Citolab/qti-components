@@ -89,7 +89,7 @@ export const Navigation: StoryObj = {
             <test-stamp class="flex flex-1 flex-wrap justify-center gap-1">
               <template>
                 <template type="repeat" repeat="{{ activeTestpart.items }}">
-                  <test-item-link item-id="{{ item.identifier }}" class="{{ item.active ? 'active' : '' }}"
+                  <test-item-link item-id="{{ item.instance }}" class="{{ item.active ? 'active' : '' }}"
                     >{{ item.index }}</test-item-link
                   >
                 </template>

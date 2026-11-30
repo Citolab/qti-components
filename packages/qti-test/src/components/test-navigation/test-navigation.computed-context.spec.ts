@@ -3,6 +3,8 @@ import '@citolab/qti-components';
 import { html, render } from 'lit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { itemsInOrder, sectionsInOrder } from '../../computed-tree';
+
 import type { ComputedContext } from '@qti-components/base';
 import type { TestNavigation } from './test-navigation';
 
@@ -76,33 +78,31 @@ describe('test-navigation computedContext from the test model', () => {
 
   afterEach(() => host?.remove());
 
-  it('lists each nested section once, with only its own item-refs', async () => {
+  it('nests sections as the test does, item-refs and subsections in document order', async () => {
     const [part] = (await mount()).testParts;
-    expect(part.sections.map(section => [section.identifier, section.items.map(item => item.identifier)])).toEqual([
-      ['OUTER', ['I1']],
-      ['INNER', ['I2', 'I3']]
-    ]);
+    const shape = (node: (typeof part.sections)[number]['content'][number]): unknown =>
+      node.kind === 'item' ? node.identifier : { [node.identifier]: node.content.map(shape) };
+    expect(part.sections.map(shape)).toEqual([{ OUTER: ['I1', { INNER: ['I2', 'I3'] }] }]);
   });
 
   it('numbers items in document order where a subsection comes first or between item-refs', async () => {
     const context = await mount(interleavedMarkup);
-    const items = context.testParts[0].sections.flatMap(section => section.items);
-    // The flat list keeps each section's own item-refs together; the numbers follow the test.
-    expect(items.map(item => [item.identifier, item.index])).toEqual([
-      ['I3', 3],
+    // The items in the order the candidate takes them, numbered in that order.
+    expect(itemsInOrder(context.testParts[0]).map(item => [item.identifier, item.index])).toEqual([
       ['I1', 1],
-      ['I2', 2]
+      ['I2', 2],
+      ['I3', 3]
     ]);
   });
 
   it('keeps the titles the upgraded elements move to data-title', async () => {
     const context = await mount();
     expect(context.title).toBe('Model');
-    expect(context.testParts[0].sections.map(section => section.title)).toEqual(['Outer', 'Inner']);
+    expect(sectionsInOrder(context.testParts[0]).map(section => section.title)).toEqual(['Outer', 'Inner']);
   });
 
   it('inherits session control per attribute, through the enclosing sections', async () => {
-    const items = (await mount()).testParts[0].sections.flatMap(section => section.items);
+    const items = itemsInOrder((await mount()).testParts[0]);
     const byId = Object.fromEntries(items.map(item => [item.identifier, item]));
     // I2 declares only show-feedback: max-attempts and allow-skipping still come from OUTER.
     expect(byId.I2.sessionControl).toMatchObject({ maxAttempts: 3, allowSkipping: false, showFeedback: true });
@@ -111,7 +111,7 @@ describe('test-navigation computedContext from the test model', () => {
   });
 
   it('carries all seven session-control attributes under sessionControl, not as flat fields', async () => {
-    const items = (await mount()).testParts[0].sections.flatMap(section => section.items);
+    const items = itemsInOrder((await mount()).testParts[0]);
     const i2 = items.find(item => item.identifier === 'I2')!;
     // Every attribute resolved; the ones no level declares take QTI's defaults.
     expect(i2.sessionControl).toEqual({
@@ -131,7 +131,7 @@ describe('test-navigation computedContext from the test model', () => {
   it('is derived anew on every update, so nothing survives from the previous context', async () => {
     await mount();
     const navigation = host.querySelector('test-navigation') as TestNavigation & { computedContext: ComputedContext };
-    const i1 = () => navigation.computedContext.testParts[0].sections[0].items[0] as Record<string, unknown>;
+    const i1 = () => itemsInOrder(navigation.computedContext.testParts[0])[0] as Record<string, unknown>;
 
     navigation.initContext = [{ identifier: 'I1', note: 'first' }];
     await settle();
@@ -194,7 +194,11 @@ describe('test-navigation computedContext item facts', () => {
     );
     document.body.append(host);
     const navigation = host.querySelector('test-navigation') as TestNavigation & { computedContext: ComputedContext };
-    const item = () => navigation.computedContext?.testParts[0]?.sections[0]?.items[0] as Record<string, unknown>;
+    const item = () =>
+      (navigation.computedContext && itemsInOrder(navigation.computedContext.testParts[0])[0]) as Record<
+        string,
+        unknown
+      >;
 
     await vi.waitFor(() => expect(item()?.hasResponseProcessing).toBe(true));
     expect(item()).toMatchObject({

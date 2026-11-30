@@ -22,6 +22,7 @@ import { attemptsOf, itemSessionFacts } from '../../internal/item-session-facts'
 import { renderedMarkup } from '../../internal/rendered-markup';
 import { testHostContext } from '../../internal/test-host.context';
 import { listenPublic } from '../../public-events';
+import { itemsInOrder } from '../../computed-tree';
 
 import type { QtiAssessmentItem } from '@qti-components/elements';
 import type { QtiContext } from '@qti-components/base';
@@ -333,10 +334,7 @@ export class TestNavigation extends LitElement {
 
   /** The computed-context entry for an item, from the session-control cascade. */
   protected computedItemFor(identifier: string): ComputedItem | undefined {
-    return this.computedContext?.testParts
-      ?.flatMap(part => part.sections)
-      .flatMap(section => section.items)
-      .find(i => i.identifier === identifier);
+    return this.computedContext?.testParts.flatMap(itemsInOrder).find(i => i.instance === identifier);
   }
 
   /** The assessment item for an item-ref id, if it has been rendered. */
@@ -561,9 +559,7 @@ export class TestNavigation extends LitElement {
     // §2.8.2), so the candidate may change the answer until then: TAO keeps such an item open too.
     const items = new Map(
       this.computedContext.testParts.flatMap(part =>
-        part.submissionMode === 'simultaneous'
-          ? []
-          : part.sections.flatMap(section => section.items.map(item => [item.identifier, item] as const))
+        part.submissionMode === 'simultaneous' ? [] : itemsInOrder(part).map(item => [item.instance, item] as const)
       )
     );
     for (const itemRef of this.#testElement.querySelectorAll<QtiAssessmentItemRef>('qti-assessment-item-ref')) {

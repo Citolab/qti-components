@@ -65,11 +65,18 @@ describe('TestNext', () => {
           submissionMode: 'individual',
           sections: [
             {
+              kind: 'section',
+              visible: true,
+              completed: false,
               active: true,
               identifier: 'section1',
               title: 'Section 1',
-              items: [
+              content: [
                 {
+                  kind: 'item',
+                  instance: 'item1',
+                  index: null,
+                  categories: [],
                   identifier: 'item1',
                   sessionControl: SESSION_CONTROL,
                   data: {},
@@ -78,6 +85,10 @@ describe('TestNext', () => {
                   completionStatus: 'not_attempted'
                 },
                 {
+                  kind: 'item',
+                  instance: 'item2',
+                  index: null,
+                  categories: [],
                   identifier: 'item2',
                   sessionControl: SESSION_CONTROL,
                   data: {},
@@ -111,11 +122,18 @@ describe('TestNext', () => {
         submissionMode: 'individual',
         sections: [
           {
+            kind: 'section',
+            visible: true,
+            completed: false,
             active: true,
             identifier: 'section1',
             title: 'Section 1',
-            items: [
+            content: [
               {
+                kind: 'item',
+                instance: 'item1',
+                index: null,
+                categories: [],
                 identifier: 'item1',
                 sessionControl: SESSION_CONTROL,
                 data: {},
@@ -124,6 +142,10 @@ describe('TestNext', () => {
                 rules: { ...RULES, ...rules }
               },
               {
+                kind: 'item',
+                instance: 'item2',
+                index: null,
+                categories: [],
                 identifier: 'item2',
                 sessionControl: SESSION_CONTROL,
                 data: {},
@@ -174,11 +196,18 @@ describe('TestNext', () => {
           submissionMode: 'simultaneous',
           sections: [
             {
+              kind: 'section',
+              visible: true,
+              completed: false,
               active: true,
               identifier: 'section1',
               title: 'Section 1',
-              items: [
+              content: [
                 {
+                  kind: 'item',
+                  instance: 'item1',
+                  index: null,
+                  categories: [],
                   identifier: 'item1',
                   sessionControl: SESSION_CONTROL,
                   data: {},
@@ -187,6 +216,10 @@ describe('TestNext', () => {
                   completionStatus: 'not_attempted'
                 },
                 {
+                  kind: 'item',
+                  instance: 'item2',
+                  index: null,
+                  categories: [],
                   identifier: 'item2',
                   sessionControl: SESSION_CONTROL,
                   data: {},
@@ -223,11 +256,18 @@ describe('TestNext', () => {
           submissionMode: 'individual',
           sections: [
             {
+              kind: 'section',
+              visible: true,
+              completed: false,
               active: true,
               identifier: 'section1',
               title: 'Section 1',
-              items: [
+              content: [
                 {
+                  kind: 'item',
+                  instance: 'item1',
+                  index: null,
+                  categories: [],
                   identifier: 'item1',
                   sessionControl: SESSION_CONTROL,
                   data: {},
@@ -236,6 +276,10 @@ describe('TestNext', () => {
                   completionStatus: 'completed'
                 },
                 {
+                  kind: 'item',
+                  instance: 'item2',
+                  index: null,
+                  categories: [],
                   identifier: 'item2',
                   sessionControl: SESSION_CONTROL,
                   data: {},
@@ -254,5 +298,53 @@ describe('TestNext', () => {
     await el.updateComplete;
 
     expect(el).toBeDisabled();
+  });
+
+  it('asks for a with-replacement clone by its instance, not by the item-ref it copies', async () => {
+    const el = document.createElement('test-next') as TestNext;
+    container.appendChild(el);
+    const item = (instance: string, active: boolean) => ({
+      kind: 'item' as const,
+      instance,
+      identifier: instance.split('#')[0],
+      index: null,
+      active,
+      categories: [],
+      data: {},
+      variables: [],
+      sessionControl: SESSION_CONTROL
+    });
+    const context: ComputedContext = {
+      view: 'candidate',
+      identifier: 'test',
+      title: 'Test',
+      testParts: [
+        {
+          active: true,
+          identifier: 'part1',
+          navigationMode: 'nonlinear',
+          submissionMode: 'individual',
+          sections: [
+            {
+              kind: 'section',
+              identifier: 'section1',
+              title: 'Section 1',
+              visible: true,
+              active: true,
+              completed: false,
+              content: [item('item1', true), item('item1#2', false)]
+            }
+          ]
+        }
+      ]
+    };
+    const requested: unknown[] = [];
+    container.addEventListener('qc-test-navigate', event => requested.push((event as CustomEvent).detail));
+
+    (el as any).computedContext = context;
+    await el.updateComplete;
+    el.click();
+
+    expect(requested).toEqual([{ type: 'item', id: 'item1#2' }]);
   });
 });

@@ -217,7 +217,7 @@ Scope: `packages/qti-test` (`test-navigation`), `packages/qti-extended` (`test-s
 - [x] T2c `computedContext` is `derive(DeliveryState, inputs)`, read-only: one pure function,
       derived anew on every update; its inputs are the contexts until T3 and T8 move the state into
       `DeliveryState`.
-- [ ] T2d `computedContext` as the tree of the test (sections nested, `content` in document order),
+- [x] T2d `computedContext` as the tree of the test (sections nested, `content` in document order),
       with exported helpers for flat readers (decided 2026-11-18).
 
 Roadmap 5's phase 6 renames the host input (`initContext` → `itemData`); T2 decides where it lands.
@@ -225,7 +225,8 @@ Roadmap 5's phase 6 renames the host input (`initContext` → `itemData`); T2 de
 Found in T2b: `<test-scoring-feedback>` shows its informational text when the item's `category` is
 `dep-informational`, a field only host data ever set (the model gives `categories`), and no surveyed
 host sets it, so the branch never runs. Reading `categories` instead (QTI) would show that text in
-Examenkompas: a behaviour change, to decide with the plugins in T2d.
+Examenkompas: a behaviour change, to decide with the plugins in T2d. Decided in T2d (user,
+2026-11-30): the text shows for an item in `config.infoItemCategory` (`index: null`).
 
 Done when: that plan's "Done when".
 

@@ -45,11 +45,18 @@ describe('qti-feedback-block show-feedback constraint', () => {
         submissionMode: 'individual',
         sections: [
           {
+            kind: 'section',
+            visible: true,
+            completed: false,
             active: true,
             identifier: 'sec-1',
             title: 'Section 1',
-            items: [
+            content: [
               {
+                kind: 'item',
+                instance: 'feedback-test',
+                index: null,
+                categories: [],
                 active: true,
                 identifier: 'feedback-test',
                 href: '',

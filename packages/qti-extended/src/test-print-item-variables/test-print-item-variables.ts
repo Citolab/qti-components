@@ -1,6 +1,7 @@
 import { html, css, LitElement } from 'lit';
 import { consume } from '@lit/context';
 import { computedContext, isRecordValue } from '@citolab/qti-components/qti-base';
+import { activeItem as activeItemOf } from '@citolab/qti-components/qti-test/plugin-api';
 
 import type { ResponseVariable } from '@citolab/qti-components/qti-base';
 import type { ComputedContext } from '@citolab/qti-components/qti-base';
@@ -48,9 +49,7 @@ export class TestPrintVariables extends LitElement {
   `;
 
   override render() {
-    const activeItem = this.computedContext?.testParts
-      .flatMap(testPart => testPart.sections.flatMap(section => section.items))
-      .find(item => item.active);
+    const activeItem = activeItemOf(this.computedContext);
 
     if (!activeItem || !activeItem.variables) return html``;
 

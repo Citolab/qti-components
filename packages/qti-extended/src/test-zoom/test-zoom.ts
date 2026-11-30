@@ -2,7 +2,7 @@ import { css, html, LitElement } from 'lit';
 import { consume } from '@lit/context';
 import { property } from 'lit/decorators.js';
 import { computedContext } from '@citolab/qti-components/qti-base';
-import { controlStyles as styles, dispatchPublic } from '@citolab/qti-components/qti-test/plugin-api';
+import { controlStyles as styles, dispatchPublic, itemsInOrder } from '@citolab/qti-components/qti-test/plugin-api';
 
 import type { ComputedContext } from '@citolab/qti-components/qti-base';
 
@@ -27,14 +27,12 @@ const round = (level: number) => Math.round(level * 100) / 100;
 const applyZoom = (context: ComputedContext | undefined) => {
   if (!context?.itemElement) return;
   const level = zoomLevel(context);
-  for (const part of context.testParts ?? [])
-    for (const section of part.sections)
-      for (const item of section.items) {
-        const element = context.itemElement(item.identifier);
-        if (!element) continue;
-        if (level === 1) element.style.removeProperty('zoom');
-        else element.style.setProperty('zoom', String(level));
-      }
+  for (const item of (context.testParts ?? []).flatMap(itemsInOrder)) {
+    const element = context.itemElement(item.instance);
+    if (!element) continue;
+    if (level === 1) element.style.removeProperty('zoom');
+    else element.style.setProperty('zoom', String(level));
+  }
 };
 
 /**
