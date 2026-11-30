@@ -699,6 +699,8 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   attributes for order (info model §5.97), replacing the non-QTI `min-associations` and
   `max-associations`, with no alias (an alias would be a non-QTI switch). Hosts with
   hand-authored items that put the association attributes on order get a host-migration entry.
+  Ships in a 10.x minor (2026-11-30). It is a change towards QTI, so it counts as a fix, not a
+  break ([ROADMAP.md](ROADMAP.md) → Releases).
   - Checked: TAO's runner, QTI.JS and Amp-up read only `min-choices` and `max-choices` on order
     and silently ignore the association attributes (their source, not run). QTI-Editor writes
     neither pair on order and drops both on import, and no fixture here carries them, so no
