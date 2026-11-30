@@ -7,6 +7,7 @@ import { watch } from '@qti-components/utilities';
 
 import * as styles from '../styles';
 import { dispatchPublic } from '../../public-events';
+import { activeTestPart, itemsInOrder } from '../../computed-tree';
 
 import type { ComputedContext, ComputedItem } from '@qti-components/base';
 
@@ -88,12 +89,13 @@ export class TestEndAttempt extends LitElement {
   checkDisabled() {
     const testParts = this.computedContext?.testParts;
     const ownItem = this.#ownItem;
-    const testPart = testParts?.find(testPart => testPart.active);
+    const testPart = activeTestPart(this.computedContext);
     if (!testParts || (!ownItem && !testPart)) return;
-    // Its own item wherever it is in the test, or else the item on screen in the active part.
+    // Its own item (an instance: a clone is `item-3#2`) wherever it is in the test, or else the item
+    // on screen in the active part.
     const activeItem = ownItem
-      ? testParts.flatMap(part => part.sections.flatMap(section => section.items)).find(i => i.identifier === ownItem)
-      : testPart.sections.flatMap(section => section.items).find(item => item.active);
+      ? testParts.flatMap(itemsInOrder).find(i => i.instance === ownItem)
+      : itemsInOrder(testPart).find(item => item.active);
 
     if (!activeItem) {
       this._internalDisabled = false;

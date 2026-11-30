@@ -3,6 +3,7 @@ import { property } from 'lit/decorators.js';
 import { consume } from '@lit/context';
 
 import { computedContext } from '@qti-components/base';
+import { activeItem as activeItemOf } from '@qti-components/test/plugin-api';
 
 import * as styles from '../styles';
 
@@ -67,15 +68,13 @@ export class TestShowCorrectResponse extends LitElement {
   #previousActiveItem?: string; // The identifier of the item the control last showed
 
   override willUpdate(_changedProperties: Map<string | number | symbol, unknown>) {
-    const activeItem = this.computedContext?.testParts
-      .flatMap(testPart => testPart.sections.flatMap(section => section.items))
-      .find(item => item.active);
+    const activeItem = activeItemOf(this.computedContext);
 
-    // Another item on screen: back to "show". By identifier, because the context is rebuilt (new
+    // Another item on screen: back to "show". By instance, because the context is rebuilt (new
     // objects) on every change, also on the one this control's own toggle causes.
-    if (this.#previousActiveItem !== activeItem?.identifier) {
+    if (this.#previousActiveItem !== activeItem?.instance) {
       this.shown = false;
-      this.#previousActiveItem = activeItem?.identifier;
+      this.#previousActiveItem = activeItem?.instance;
     }
 
     if (activeItem) {

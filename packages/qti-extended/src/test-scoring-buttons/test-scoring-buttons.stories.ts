@@ -4,6 +4,7 @@ import { html } from 'lit';
 import { within } from 'shadow-dom-testing-library';
 
 import { getAssessmentTest } from '../../../../tools/testing/test-utils';
+import { SCORING_TEST } from './test-scoring-buttons.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import type { TestScoringButtons } from './test-scoring-buttons';
@@ -42,7 +43,7 @@ export const Default: Story = {
   render: args =>
     html` <qti-test navigate="item">
       <test-navigation>
-        <test-container test-url="/assets/test-scoring-buttons/assessment.xml"></test-container>
+        <test-container test-url=${SCORING_TEST}></test-container>
         ${template(
           args,
           html`<template>
@@ -76,7 +77,7 @@ const markScoredByHand = (transformer: { fn: (change: (xml: XMLDocument) => void
 const scoringTest = ({ transform, itemData = [] }: { transform?: typeof markScoredByHand; itemData?: unknown[] }) =>
   html`<qti-test navigate="item" .postLoadTransformCallback=${transform}>
     <test-navigation .initContext=${itemData}>
-      <test-container test-url="/assets/test-scoring-buttons/assessment.xml"></test-container>
+      <test-container test-url=${SCORING_TEST}></test-container>
       <test-scoring-buttons>
         <template>
           <template type="repeat" repeat="{{ scores }}">

@@ -3,7 +3,7 @@ import { consume, provide, createContext } from '@lit/context';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { computedContext } from '@citolab/qti-components/qti-base';
-import { controlStyles as styles } from '@citolab/qti-components/qti-test/plugin-api';
+import { activeItem, activeSection, controlStyles as styles } from '@citolab/qti-components/qti-test/plugin-api';
 
 import type { PropertyValues } from 'lit';
 import type { ComputedContext } from '@citolab/qti-components/qti-base';
@@ -503,13 +503,9 @@ export class TestItemToSpeech extends LitElement {
 
   /** Cursor mode: the active item and section, from the computed context. */
   #activePosition(): { item: string | null; section: string | null } {
-    for (const part of this._computedContext?.testParts ?? []) {
-      for (const section of part.sections) {
-        if (!section.active) continue;
-        return { item: section.items.find(item => item.active)?.identifier ?? null, section: section.identifier };
-      }
-    }
-    return { item: null, section: null };
+    const section = activeSection(this._computedContext);
+    if (!section) return { item: null, section: null };
+    return { item: activeItem(this._computedContext)?.instance ?? null, section: section.identifier };
   }
 
   /**

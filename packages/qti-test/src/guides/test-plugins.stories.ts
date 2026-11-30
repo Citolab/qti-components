@@ -6,6 +6,7 @@ import { expect, waitFor, within } from 'storybook/test';
 import { computedContext } from '@qti-components/base';
 
 import { SHOWCASE_TEST } from '../components/qti-test/showcase.fixtures';
+import { activeItem } from '../computed-tree';
 
 import type { ComputedContext } from '@qti-components/base';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
@@ -25,11 +26,8 @@ export class ExampleReadingTime extends LitElement {
   computed?: ComputedContext;
 
   override render() {
-    const active = this.computed?.testParts
-      .flatMap(part => part.sections)
-      .flatMap(section => section.items)
-      .find(item => item.active);
-    const item = active ? this.computed?.itemElement?.(active.identifier) : null;
+    const active = activeItem(this.computed);
+    const item = active ? this.computed?.itemElement?.(active.instance) : null;
     const text = item?.querySelector('qti-item-body')?.textContent ?? '';
     const words = text.split(/\s+/).filter(Boolean).length;
     const minutes = Math.max(1, Math.round(words / 200));

@@ -42,7 +42,16 @@ Dispatches `qti-test-part-connected`.
 
 A section groups item references (and, optionally, nested sections).
 
-In `computedContext`, `testParts[].sections` lists every section once, nested ones included (a section before its subsections), each with only its own items; a section that only holds subsections has no items of its own. Items are numbered (`index`) in the test's order. To walk a part's items in the order the candidate takes them, use `itemsInOrder(testPart)` from `@qti-components/test` (it reads `testParts[].itemOrder`); flattening `sections` gives another order where item-refs and subsections interleave.
+In `computedContext`, sections nest as the test nests them: each section's `content` holds its item-refs and subsections in document order (`kind` says which), and `visible` is the section's `visible`. Items are numbered (`index`) in the test's order, info items not counted. For a flat list use the functions from `@qti-components/test`: `itemsInOrder(testPart)` (every item, in the order the candidate takes them), `sectionsInOrder(testPart)`, and `activeTestPart`, `activeSection` and `activeItem` of the context.
+
+```ts
+import { activeItem, itemsInOrder } from '@qti-components/test';
+
+const items = computedContext.testParts.flatMap(itemsInOrder);
+const current = activeItem(computedContext);
+```
+
+An item's `instance` names it in the candidate's state, in `navItemRefId` and when navigating; it is the item-ref's `identifier`, except for a `with-replacement` clone (below), whose `instance` is `item-3#2` and whose `identifier` is `item-3`.
 
 When the test loads, each section's `qti-selection` picks which item-refs and subsections it presents (required ones always, a subsection counting as one), and then its `qti-ordering shuffle="true"` shuffles them, both from the `seed` in `qtiContext`: the same seed presents the same items in the same order. A subsection moves as one block unless it is both `visible="false"` and `keep-together="false"`. With `with-replacement="true"` a selected item-ref can appear again as a clone with its own identifier (`item-3#2`). A selection that QTI calls an error (fewer than the required items, or more than there are without replacement) stops the test from loading.
 

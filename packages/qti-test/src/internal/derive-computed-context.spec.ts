@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import { buildTestModel } from '@qti-components/delivery';
 
+import { itemsInOrder } from '../computed-tree';
 import { deriveComputedContext } from './derive-computed-context';
 
 import type { ItemLifecycleState as ComputedLifecycleState, ItemRules as ComputedRules } from '@qti-components/base';
@@ -67,23 +68,24 @@ describe('deriveComputedContext', () => {
   it('reads the position, numbers, attempts and done from the inputs alone', () => {
     const [part] = deriveComputedContext(inputs()).testParts;
     const [section] = part.sections;
+    const items = itemsInOrder(part);
     expect(part.active).toBe(true);
-    expect(section).toMatchObject({ active: true, completed: false });
-    expect(section.items.map(item => [item.identifier, item.index, item.active])).toEqual([
+    expect(section).toMatchObject({ kind: 'section', active: true, completed: false, visible: true });
+    expect(items.map(item => [item.identifier, item.index, item.active])).toEqual([
       ['I1', 1, false],
       ['I2', null, false],
       ['I3', 2, true]
     ]);
     // Two attempts of two, the last one not optimal: done, and its score read from this context.
-    expect(section.items[0]).toMatchObject({ numAttempts: 2, done: true, optimal: false, score: 0, maxScore: 1 });
-    expect(section.items[2]).toMatchObject({ data: { name: 'Third' }, numAttempts: 0, done: false });
+    expect(items[0]).toMatchObject({ numAttempts: 2, done: true, optimal: false, score: 0, maxScore: 1 });
+    expect(items[2]).toMatchObject({ data: { name: 'Third' }, numAttempts: 0, done: false });
   });
 
   it('builds each context anew: a field the inputs no longer hold is gone', () => {
     const given = inputs();
     deriveComputedContext(given);
     const next = deriveComputedContext({ ...given, itemData: [] });
-    expect(next.testParts[0].sections[0].items[2].data).toEqual({});
+    expect(itemsInOrder(next.testParts[0])[2].data).toEqual({});
   });
 
   it('keeps host data under data, where it overrides no computed field', () => {
@@ -95,13 +97,15 @@ describe('deriveComputedContext', () => {
       externalScored: 'human',
       seqNr: 7
     };
-    const [i1] = deriveComputedContext({
-      ...given,
-      itemFacts: new Map([['I1', facts]]),
-      itemData: [{ identifier: 'I1', ...hostFields }],
-      // A restored item context carries only what an item context holds; any other field is not the item's.
-      testContext: { items: [{ ...given.testContext!.items[0], title: 'From the host' } as never] }
-    }).testParts[0].sections[0].items;
+    const [i1] = itemsInOrder(
+      deriveComputedContext({
+        ...given,
+        itemFacts: new Map([['I1', facts]]),
+        itemData: [{ identifier: 'I1', ...hostFields }],
+        // A restored item context carries only what an item context holds; any other field is not the item's.
+        testContext: { items: [{ ...given.testContext!.items[0], title: 'From the host' } as never] }
+      }).testParts[0]
+    );
 
     // Computed from the test, the item and the candidate's state, as without the host's fields.
     expect(i1).toMatchObject({ adaptive: false, done: true, score: 0, maxScore: 1, externalScored: null });
@@ -132,11 +136,69 @@ describe('done follows the item session, not the score', () => {
         ]
       }
     };
-    const first = deriveComputedContext(optimalFirst).testParts[0].sections[0].items[0];
+    const first = itemsInOrder(deriveComputedContext(optimalFirst).testParts[0])[0];
     expect(first).toMatchObject({ optimal: true, done: false, rules: { attemptsLeft: true } });
 
-    const last = deriveComputedContext(given).testParts[0].sections[0].items[0];
+    const last = itemsInOrder(deriveComputedContext(given).testParts[0])[0];
     expect(last).toMatchObject({ done: true, rules: { done: true } });
+  });
+});
+
+/**
+ * The suite's Elective T7 shape: section S1 holds subsection S1-A, item 4, an invisible subsection
+ * S1-B and a `with-replacement` clone of item 4 (`4#2`), so item-refs and subsections interleave.
+ */
+const nestedXml = `<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="T" title="Nested">
+  <qti-test-part identifier="P" navigation-mode="nonlinear" submission-mode="individual">
+    <qti-assessment-section identifier="S1" title="One" visible="true">
+      <qti-assessment-section identifier="S1-A" title="One A" visible="true">
+        <qti-assessment-item-ref identifier="1-A" href="1a.xml"></qti-assessment-item-ref>
+        <qti-assessment-item-ref identifier="2-A" href="2a.xml"></qti-assessment-item-ref>
+      </qti-assessment-section>
+      <qti-assessment-item-ref identifier="4" href="4.xml"></qti-assessment-item-ref>
+      <qti-assessment-section identifier="S1-B" title="One B" visible="false">
+        <qti-assessment-item-ref identifier="5-B" href="5b.xml"></qti-assessment-item-ref>
+      </qti-assessment-section>
+      <qti-assessment-item-ref identifier="4#2" href="4.xml"></qti-assessment-item-ref>
+    </qti-assessment-section>
+  </qti-test-part>
+</qti-assessment-test>`;
+
+const nested = buildTestModel(new DOMParser().parseFromString(nestedXml, 'application/xml').documentElement);
+
+describe('computedContext as the tree of the test', () => {
+  const context = deriveComputedContext({
+    model: nested,
+    optimality: new Map(),
+    sessionContext: { navPartId: 'P', navSectionId: 'S1', navItemRefId: '4#2', view: 'candidate' },
+    testContext: { items: [{ identifier: '4#2', variables: [{ identifier: 'SCORE', type: 'outcome', value: '1' }] }] },
+    itemData: [{ identifier: '4#2', note: 'clone' }]
+  });
+  const [part] = context.testParts;
+  const shape = (node: (typeof part.sections)[number]['content'][number]): unknown =>
+    node.kind === 'item' ? node.instance : { [node.identifier]: node.content.map(shape) };
+
+  it('nests sections as the test does, item-refs and subsections in document order', () => {
+    expect(part.sections.map(shape)).toEqual([{ S1: [{ 'S1-A': ['1-A', '2-A'] }, '4', { 'S1-B': ['5-B'] }, '4#2'] }]);
+  });
+
+  it("keeps a section's visibility", () => {
+    const [s1] = part.sections;
+    expect(s1.content.filter(node => node.kind === 'section').map(node => [node.identifier, node.visible])).toEqual([
+      ['S1-A', true],
+      ['S1-B', false]
+    ]);
+  });
+
+  it('gives a clone its own instance, under the identifier of its item-ref', () => {
+    const clone = part.sections[0].content[3];
+    expect(clone).toMatchObject({ kind: 'item', instance: '4#2', identifier: '4', index: 5, active: true });
+    expect(clone).toMatchObject({ score: 1, data: { note: 'clone' } });
+    expect(part.sections[0].content[1]).toMatchObject({ instance: '4', identifier: '4', active: false, score: null });
+  });
+
+  it('carries no itemOrder: the tree is the order', () => {
+    expect(part).not.toHaveProperty('itemOrder');
   });
 });
 

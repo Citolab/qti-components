@@ -3,6 +3,8 @@ import '@citolab/qti-components';
 import { html, render } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { itemsInOrder } from '../../computed-tree';
+
 import type { TemplateResult } from 'lit';
 import type { ComputedContext, ComputedItem } from '@qti-components/base';
 import type { QtiAssessmentItem } from '@qti-components/elements';
@@ -89,8 +91,7 @@ describe('test-navigation keeps each item session in the lifecycle', () => {
     host.querySelector('test-navigation') as TestNavigation & { computedContext: ComputedContext };
   const computed = (identifier: string): ComputedItem =>
     navigation()
-      .computedContext.testParts.flatMap(part => part.sections)
-      .flatMap(section => section.items)
+      .computedContext.testParts.flatMap(itemsInOrder)
       .find(item => item.identifier === identifier)!;
   const itemRef = (identifier: string) =>
     qtiTest.querySelector<QtiAssessmentItemRef>(`qti-assessment-item-ref[identifier="${identifier}"]`)!;

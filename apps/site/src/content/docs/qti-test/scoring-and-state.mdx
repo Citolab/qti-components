@@ -118,6 +118,19 @@ Clicking an `<input>` inside the template dispatches `qc-test-update-outcome` wi
 
 Renders feedback text for the active item based on completion status, `SCORE`, and the item's `externalScored` (`external-scored` on its `SCORE` outcome declaration, never host data). The actual copy is supplied via `data-*` attributes on the element itself — `data-text-no-response`, `data-text-correct`, `data-text-incorrect`, `data-score-unknown`, `data-in-progress` — so wording is fully caller-controlled; the component only picks which one applies.
 
+An info item has nothing to score: for an item in the test's info-item category (`infoItemCategory` in `configContext`, the category that leaves an item unnumbered), it shows `data-informational` instead, and nothing when that attribute is not set.
+
+```html
+<qti-test .configContext=${{ infoItemCategory: 'informational' }}>
+  <test-navigation>
+    <test-scoring-feedback
+      data-informational="There are no points to earn here"
+      data-text-no-response="You have not answered yet"
+    ></test-scoring-feedback>
+  </test-navigation>
+</qti-test>
+```
+
 ## `test-show-correct-response` — deprecated
 
 Marked `@deprecated` in source. It toggled correct-response visibility via a `shown` state and `test-show-correct-response` event, but the codebase is moving toward the `<template>`-driven pattern used by `test-scoring-buttons`/`test-view-toggle`. Check with the team before reaching for it in new work.

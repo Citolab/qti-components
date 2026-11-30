@@ -334,6 +334,23 @@ computed fields; fields of a restored `testContext` beyond an item context's own
 `state`, `readonly`, `disabled`) no longer reach the items.
 Evidence: read from qti-components source; the host source searched for `initContext`, not run
 
+### `computedContext` is the tree of the test (roadmap 1, T2d)
+
+Status: breaking (10.0); required
+Members: `computedContext` (`testParts[].sections`, `ComputedItem`), `itemsInOrder`,
+`sectionsInOrder` (new)
+Do: `qti-navigation-bar.ts` reads `section.items`, which is gone: a section's item-refs and
+subsections are in `section.content`, in document order, each with `kind: 'item'` or
+`kind: 'section'`. `testParts[0].sections` still lists the top-level sections, so for a test with one
+level of sections replace `section.items` (`:111`, `:138-139`) with
+`section.content.filter(node => node.kind === 'item')`; for nested sections use
+`sectionsInOrder(testPart)` and `itemsInOrder(testPart)` from `@citolab/qti-components`. The
+section `identifier` sent for section navigation (`:56`) and the item `identifier` and
+`completionStatus` (`:95-104`, `:140`) stay as they are, for every item that is not a
+`with-replacement` clone: a clone's `identifier` is the item-ref it copies (`item-3`), and what the
+test names it by (`testContext.items`, navigation) is its `instance` (`item-3#2`).
+Evidence: read from qti-components source and `player/src/components/qti-navigation-bar.ts`, not run
+
 ## Open
 
 - Deep `/exports/*` imports are internal. Documented entry points for `Interaction` and the

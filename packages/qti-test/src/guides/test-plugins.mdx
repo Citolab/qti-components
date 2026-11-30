@@ -37,7 +37,7 @@ This is the code the story above runs, and its play test is the check that the A
 works. Three things to notice:
 
 1. **It reads one context.** `computedContext` says which item is active (`active`) and where it
-   is rendered (`itemElement(identifier)`). It never calls `closest('qti-test')` or looks inside
+   is rendered (`itemElement(instance)`). It never calls `closest('qti-test')` or looks inside
    `test-container` — `closest` stops at shadow roots, and where the test keeps its items is the
    test's business.
 2. **It has nothing to listen for.** The context updates on navigation, and again once the new
@@ -53,12 +53,16 @@ A plugin reads `computedContext` with `@consume({ context: computedContext, subs
 `test-navigation` provides it, so **a plugin lives inside `<test-navigation>`** — anywhere inside
 it, also inside the item-ref templates, because a context request crosses shadow roots.
 
-| Member                                                        | Gives                                                                     |
-| ------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `identifier`, `title`, `view`                                 | The test, and who is looking (`candidate`, `scorer`, …)                   |
-| `testParts[].sections[].items[]`                              | The structure, with `active` on the part, section and item that are shown |
-| an item: `index`, `valid`, `done`, `completionStatus`, score… | The state of each item                                                    |
-| `itemElement(identifier)`                                     | The rendered `qti-assessment-item`, or `null` when it is not on the page  |
+| Member                                                | Gives                                                                    |
+| ----------------------------------------------------- | ------------------------------------------------------------------------ |
+| `identifier`, `title`, `view`                         | The test, and who is looking (`candidate`, `scorer`, …)                  |
+| `testParts[].sections[].content[]`                    | The test as a tree, sections nested, with `active` on what is shown      |
+| an item: `instance`, `index`, `valid`, `done`, score… | The state of each item                                                   |
+| `itemElement(instance)`                               | The rendered `qti-assessment-item`, or `null` when it is not on the page |
+
+For a flat list, `@qti-components/test/plugin-api` exports `itemsInOrder(testPart)`,
+`sectionsInOrder(testPart)`, `activeTestPart(context)`, `activeSection(context)` and
+`activeItem(context)`.
 
 `itemElement` looks the item up when you call it, so ask again after each update: an item that is
 rendered again is a new element. It is a function, so `JSON.stringify` of the context leaves it

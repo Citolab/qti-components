@@ -8,7 +8,7 @@ import { navigationRules } from '@qti-components/delivery';
 
 import * as styles from '../styles';
 import { dispatchPublic } from '../../public-events';
-import { itemsInOrder } from '../../items-in-order';
+import { activeTestPart, itemsInOrder } from '../../computed-tree';
 
 import type { ComputedContext, ComputedItem } from '@qti-components/base';
 
@@ -48,13 +48,13 @@ export class TestPrev extends LitElement {
 
     this.addEventListener('click', e => {
       e.preventDefault();
-      if (!this._internalDisabled) this._requestItem(this.sectionItems[this.itemIndex - 1].identifier);
+      if (!this._internalDisabled) this._requestItem(this.sectionItems[this.itemIndex - 1].instance);
     });
   }
 
   override willUpdate(_changedProperties: Map<string | number | symbol, unknown>) {
     if (!this.computedContext) return;
-    const testPart = this.computedContext?.testParts.find(testPart => testPart.active);
+    const testPart = activeTestPart(this.computedContext);
     if (!testPart) return;
     this.sectionItems = itemsInOrder(testPart);
     this.itemIndex = this.sectionItems.findIndex(item => item.active);
@@ -62,7 +62,7 @@ export class TestPrev extends LitElement {
   }
 
   checkDisabled() {
-    const testPart = this.computedContext?.testParts.find(testPart => testPart.active);
+    const testPart = activeTestPart(this.computedContext);
     // A linear part never goes back (implementation guide §4.1).
     const { mayGoPrevious } = navigationRules({
       navigationMode: testPart?.navigationMode ?? 'nonlinear',

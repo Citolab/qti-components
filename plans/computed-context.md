@@ -146,7 +146,7 @@ Each step is one PR into `next`, in this order.
 - [x] **T2b** Host data under `item.data`; it no longer overrides computed fields, and a restored
       `testContext` item contributes only an item context's own fields. `externalScored` only from
       the item. Host-migration entries for Kennisnet, Examenkompas, CitoTestUit and PeilingLezen.
-- [ ] **T2d** The tree: `computedContext.testParts[].sections` nested as in the test, each section's
+- [x] **T2d** The tree: `computedContext.testParts[].sections` nested as in the test, each section's
       `content` in document order, items with `instance` and `index`; the helpers
       (`itemsInOrder`, `sectionsInOrder`, `activeTestPart`, `activeSection`, `activeItem`)
       exported; the six qti-extended plugins use them.

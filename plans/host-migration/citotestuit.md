@@ -488,6 +488,24 @@ context's own (`variables`, `state`, `readonly`, `disabled`) no longer reach the
 Evidence: read from qti-components source, `AssessmentPlayerView.tsx` and `nav-list.tsx`
 (`packages/assessment-player/src`), not run
 
+### `computedContext` is the tree of the test (roadmap 1, T2d)
+
+Status: behaviour change; required only for a package with `with-replacement`
+Members: `computedContext`, `<test-stamp>` (`activeTestpart.items`), `qti-stamp-context-updated`,
+`<test-scoring-feedback>` (`data-informational`)
+Do: nothing for a package without `with-replacement`. The player never walks `computedContext`
+itself: it reads the stamp's `activeTestpart.items` from `qti-stamp-context-updated` (`AssessmentPlayerView.tsx:559-567, 1662`,
+`nav-list.tsx:258`), which keeps its shape. Two things can be seen: `activeTestpart.items` now
+follows the test's document order where a section's item-refs and subsections interleave (before,
+depth first), and a `with-replacement` clone's `identifier` is the item-ref it copies (`item-3`),
+with the id to navigate to in `instance` (`item-3#2`). Navigating with `item.identifier`
+(`nav-list.tsx:387, 477`) is right for every item that is not such a clone; a package that uses
+`with-replacement` navigates with `item.instance`. Roadmap 1 T2a reshapes the stamp's view, with its
+own entry.
+`<test-scoring-feedback>` (registered for `scorer-template.html`) shows `data-informational` only
+for an item in `configContext.infoItemCategory`, which this host does not set: nothing changes.
+Evidence: read from qti-components source and `frontend/packages/ui/src/assessment-player/`, not run
+
 ### Interaction replay listens to 7.x events and writes into the item's DOM (next major)
 
 Status: breaking; the replay stops recording silently on upgrade

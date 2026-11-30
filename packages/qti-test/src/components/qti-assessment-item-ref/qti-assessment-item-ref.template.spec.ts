@@ -93,14 +93,30 @@ const computedWith = (item: { index: number; score: number }): ComputedContext =
     view: 'candidate',
     testParts: [
       {
+        active: false,
         identifier: 'part-1',
         navigationMode: 'nonlinear',
         submissionMode: 'individual',
         sections: [
           {
+            kind: 'section',
+            visible: true,
+            completed: false,
+            active: false,
             identifier: 'section-1',
             title: 'Section 1',
-            items: [{ identifier: 'ITEM-1', ...item }]
+            content: [
+              {
+                kind: 'item',
+                instance: 'ITEM-1',
+                index: null,
+                active: false,
+                categories: [],
+                data: {},
+                identifier: 'ITEM-1',
+                ...item
+              }
+            ]
           }
         ]
       }

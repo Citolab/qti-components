@@ -9,6 +9,7 @@ import {
   getAssessmentItemsFromTestContainer
 } from '../../../../../../tools/testing/test-utils';
 import { stateFromContexts } from '../../../state-from-contexts';
+import { itemsInOrder } from '../../../computed-tree';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import type { ComputedContext, QtiContext } from '@qti-components/base';
@@ -522,12 +523,12 @@ const computedItemList = (canvasElement: HTMLElement) => {
   const consumer = hostOf(canvasElement).querySelector<HTMLElement>('test-prev');
   let value: ComputedContext | undefined;
   consumer.dispatchEvent(new ContextEvent(computedContext, consumer, v => (value = v), false));
-  return (value?.testParts ?? []).flatMap(part => part.sections.flatMap(section => section.items));
+  return (value?.testParts ?? []).flatMap(itemsInOrder);
 };
 
-/** The computed items by item-ref identifier. */
+/** The computed items by item instance (the item-ref identifier, `#2` for a clone). */
 const computedItems = (canvasElement: HTMLElement) =>
-  Object.fromEntries(computedItemList(canvasElement).map(i => [i.identifier, i]));
+  Object.fromEntries(computedItemList(canvasElement).map(i => [i.instance, i]));
 
 const mountRequiredTest = async (
   canvasElement: HTMLElement,

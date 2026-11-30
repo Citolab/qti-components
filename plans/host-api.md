@@ -95,7 +95,7 @@ relates to them, is under Delivery options.
 | `endAttempt(itemId?)`            | `void`                           | End the attempt on the current (or given) item, as QTI defines it (§2.5): `numAttempts` + 1, response processing, feedback.                   | request event `qc-test-end-attempt` only                                  |
 | `submit()`                       | `boolean`                        | Score the test (outcome processing from the declared defaults), then send `qc-test-submitted`.                                                | exists                                                                    |
 | `reset(itemId?)`                 | `void`                           | Reset the current (or given) item, as `qti-item.reset()` does: responses, outcomes and attempts back to their defaults; template values stay. | new (#244)                                                                |
-| `item(identifier)`               | `QtiAssessmentItem \| undefined` | The rendered item for an item-ref, or `undefined` when it is not rendered.                                                                    | `computedContext.itemElement(identifier)`                                 |
+| `item(identifier)`               | `QtiAssessmentItem \| undefined` | The rendered item for an item-ref, or `undefined` when it is not rendered.                                                                    | `computedContext.itemElement(instance)`                                   |
 | `setOutcomes(outcomes, itemId?)` | `void`                           | Apply scores from a backend or a human scorer: on the test, or on one item with `itemId`.                                                     | `updateOutcomeVariable`, `updateItemVariables`, item `setOutcomeVariable` |
 | `getOutcome(identifier)`         | `OutcomeVariable`                | A test-level outcome.                                                                                                                         | exists                                                                    |
 | `showCorrectResponse(show)`      | `void`                           | Show the answer key in every rendered item. Added by `@qti-components/corrections`, on the elements it registers; the core does not know it.  | per item, corrections package                                             |
@@ -106,10 +106,14 @@ backend result goes back in unchanged.
 
 ### Functions from `@qti-components/test`
 
-| Function                                          | Returns          | What it does                                                                                                                                                                                                                              | Now                  |
-| ------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
-| `stateFromContexts(testContext, sessionContext?)` | `QtiTestState`   | Turns a `testContext` and `sessionContext` a 9.x host stored (plain JSON) into a `state` to assign: values as strings, no declaration metadata. A host that kept only the item passes `{ navItemRefId }`.                                 | new (roadmap 1, T1e) |
-| `itemsInOrder(testPart)`                          | `ComputedItem[]` | The items of a `computedContext` test part in the order the candidate takes them (document order, info items included); flattening `sections` is not that order where item-refs and subsections interleave. Reads the part's `itemOrder`. | new (roadmap 1, T1)  |
+| Function                                          | Returns                         | What it does                                                                                                                                                                                              | Now                                           |
+| ------------------------------------------------- | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `stateFromContexts(testContext, sessionContext?)` | `QtiTestState`                  | Turns a `testContext` and `sessionContext` a 9.x host stored (plain JSON) into a `state` to assign: values as strings, no declaration metadata. A host that kept only the item passes `{ navItemRefId }`. | new (roadmap 1, T1e)                          |
+| `itemsInOrder(testPart)`                          | `ComputedItem[]`                | Every item of a `computedContext` test part once, in the order the candidate takes them: document order through the nested sections, info items included.                                                 | new (roadmap 1, T1; reads the tree since T2d) |
+| `sectionsInOrder(testPart)`                       | `ComputedSection[]`             | Every section of a test part once, nested ones included, a section before its subsections.                                                                                                                | new (roadmap 1, T2d)                          |
+| `activeTestPart(computedContext)`                 | `ComputedTestPart \| undefined` | The test part the candidate is in.                                                                                                                                                                        | new (roadmap 1, T2d)                          |
+| `activeSection(computedContext)`                  | `ComputedSection \| undefined`  | The section the candidate is in: the closest one around the active item, or the section shown.                                                                                                            | new (roadmap 1, T2d)                          |
+| `activeItem(computedContext)`                     | `ComputedItem \| undefined`     | The item the candidate is on; undefined when a whole section is shown.                                                                                                                                    | new (roadmap 1, T2d)                          |
 
 ### The item you get from `item(id)` (and from `qti-item.item`)
 
@@ -677,6 +681,20 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   subscribes to it; `@qti-components/test` exports helpers for flat readers (`itemsInOrder` and
   others). `stampContext` stays as `<test-stamp>`'s flat view of the current test part only,
   derived on every update. Why: [computed-context.md](computed-context.md) → "The test as a tree".
+- **The tree's shape** (2026-11-30, roadmap 1 T2d): `testParts[]` (`identifier`, `navigationMode`,
+  `submissionMode`, `active`, `sections`); a section has `kind: 'section'`, `identifier`, `title`,
+  `visible`, `active`, `completed` and `content`, its item-refs and subsections in document order;
+  an item is `{ kind: 'item', instance, identifier, index, … }`. `instance` is what the candidate's
+  state, `navItemRefId`, `navigateTo` and `itemElement` name an item by: the item-ref identifier,
+  plus `#2`, `#3` for a `with-replacement` clone, whose `identifier` is the item-ref it copies.
+  `itemOrder` and `allowSkipping` on parts and sections are gone. The types are read-only throughout.
+  The helpers (`itemsInOrder`, `sectionsInOrder`, `activeTestPart`, `activeSection`, `activeItem`)
+  are exported from `@qti-components/test` and its `plugin-api`. `<test-stamp>` keeps its template
+  names; T2a makes its view the flat one decided above.
+- **Scoring feedback's info text follows `config.infoItemCategory`** (2026-11-30, user, roadmap 1
+  T2d): `<test-scoring-feedback>` shows `data-informational` for an item in the configured
+  info-item category (an item with no number, `index: null`), no longer for a `category` field only
+  host data set. Rejected: a hard-coded `dep-informational` in the item-ref's QTI categories.
 - **Order reads only `min-choices` and `max-choices`** (2026-11-18, roadmap 6 F-10): QTI's
   attributes for order (info model §5.97), replacing the non-QTI `min-associations` and
   `max-associations`, with no alias (an alias would be a non-QTI switch). Hosts with
@@ -730,7 +748,8 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   `itemsInOrder(testPart)` from `@qti-components/test` reads the items in that order. `test-next`
   and `test-prev` follow it: with nested sections they used the depth-first section list, so a
   linear part refused Next where a section's item-refs and subsections interleave. Additive; T2d's
-  tree of the test may replace both.
+  tree of the test may replace both. **Replaced in T2d** (2026-11-30): `itemOrder` is gone, the tree
+  is the order, and `itemsInOrder` reads it.
 - **A `qti-assessment-section-ref` is included when the test is loaded** (2026-11-27, roadmap 1 T1,
   S9-L2-D1): `qtiTransformTest().load()` (so `test-container` with a URL) replaces each reference by
   the section it names, before ordering and the host's transform callback, as QTI's facade asks (info
@@ -782,7 +801,9 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   `showFeedback`, `showSolution`, `allowSkipping`) are removed in this major, with no alias, in
   favour of `item.sessionControl` (T1b): all seven attributes, resolved, typed `SessionControl`
   in `@qti-components/base`. `testParts[].allowSkipping` and `sections[].allowSkipping` stay
-  until T2d reshapes them.
+  until T2d reshapes them. **Reshaped in T2d** (2026-11-30): sections nest as the test does, and
+  `allowSkipping` on parts and sections is gone; an item's `sessionControl.allowSkipping` is the one
+  that applies.
 - **Our elements are `qc-`** (2026-10-28, replaces the open decision on the `qti-` namespace):
   `qti-` belongs to 1EdTech (impl. guide §2.2.2), so every element that is ours, not QTI's, takes
   `qc-`, in this major: the `test-*` controls, `item-container`, `test-container` and the
@@ -875,7 +896,7 @@ Decided before this plan, in the public-API survey, and still in force:
   (Kennisnet calls its scoring backend with it).
 - **Bookmarks live in `state.session`**, as plugin state (`session.plugins`, `<test-bookmark>`).
 - **`qti-test-context-updated` stays, deprecated,** until both main hosts persist on `state`.
-- **Plugins read one context, `computedContext`,** with `itemElement(identifier)`; `testContext` is
+- **Plugins read one context, `computedContext`,** with `itemElement(instance)`; `testContext` is
   the host's model of responses and outcomes, not plugin API.
 - **Plugins ship in two packages** (2026-10-28, replacing "inside `@qti-components/test`"): the ones a
   test runner needs inside `@qti-components/test`, registered with it (submit; `test-next`, `test-prev`

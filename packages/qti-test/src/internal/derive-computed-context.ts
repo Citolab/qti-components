@@ -1,8 +1,21 @@
-import { itemRefsInOrder, itemRules, ownItemRefs, sectionsInOrder, seedItemLifecycle } from '@qti-components/delivery';
+import { itemRefsInOrder, itemRules, parseItemInstanceId, seedItemLifecycle } from '@qti-components/delivery';
 
-import type { ComputedContext, ComputedItem, ItemContext, ResponseVariable } from '@qti-components/base';
+import type {
+  ComputedContext,
+  ComputedItem,
+  ComputedSection,
+  ItemContext,
+  ResponseVariable
+} from '@qti-components/base';
 import type { SessionContext, TestContext } from '@qti-components/base';
-import type { ItemFacts, ItemLifecycleState, ItemRefModel, TestModel, TestPartModel } from '@qti-components/delivery';
+import type {
+  ItemFacts,
+  ItemLifecycleState,
+  ItemRefModel,
+  SectionModel,
+  TestModel,
+  TestPartModel
+} from '@qti-components/delivery';
 import type { ItemFactsByRef } from './item-facts.context';
 
 /**
@@ -16,7 +29,7 @@ export type ItemOptimality = 'optimal' | 'suboptimal' | 'unscored';
 export interface ComputedContextInputs {
   /** The test's structure and resolved session control, from its XML (`buildTestModel`). */
   readonly model: TestModel;
-  /** The facts of every item fetched so far, by item-ref identifier. */
+  /** The facts of every item fetched so far, by item instance (the rendered item-ref identifier). */
   readonly itemFacts?: ItemFactsByRef;
   /** The candidate's responses and outcomes, per item. */
   readonly testContext?: Readonly<TestContext>;
@@ -24,16 +37,19 @@ export interface ComputedContextInputs {
   readonly sessionContext?: Readonly<SessionContext>;
   /** `config.infoItemCategory`: items with it are not numbered. */
   readonly infoItemCategory?: string;
-  /** The host's per-item fields (`initContext`): each item gets them under `data`, never at its top level. */
+  /**
+   * The host's per-item fields (`initContext`), matched on the item instance: each item gets them
+   * under `data`, never at its top level.
+   */
   readonly itemData?: readonly { identifier: string; [key: string]: unknown }[];
   /**
-   * The optimality of each item's last ended attempt, by item-ref identifier (see `ItemOptimality`).
+   * The optimality of each item's last ended attempt, by item instance (see `ItemOptimality`).
    * Kept by `test-navigation`, since it is not in the contexts: it is written when an attempt ends,
    * never on a plain change of the answer.
    */
   readonly optimality: ReadonlyMap<string, ItemOptimality>;
   /**
-   * The lifecycle state of each item session, by item-ref identifier, kept by `test-navigation`
+   * The lifecycle state of each item session, by item instance, kept by `test-navigation`
    * (`followItemSession`, `endItemAttempt`). An item it does not list is seeded from its attempts.
    */
   readonly lifecycle?: ReadonlyMap<string, ItemLifecycleState>;
@@ -45,6 +61,11 @@ export interface ComputedContextInputs {
  * `computedContext`, derived from its inputs alone: built anew on every call, never from the previous
  * context, and never changing an input. The same inputs give an equal context.
  *
+ * The tree of the test (roadmap 1, T2d): test parts, sections nested as the test nests them, each
+ * section's item-refs and subsections in document order. In the model a `with-replacement` clone is
+ * an item-ref of its own whose identifier is its instance (`item-3#2`); here it keeps that as
+ * `instance`, under the identifier of the item-ref it copies.
+ *
  * Roadmap 1, T2c. `DeliveryState` is not live at runtime yet, so the candidate's state comes from
  * `testContext` and `sessionContext`; T3 and T8 move it into `DeliveryState`, and add their fields here.
  */
@@ -54,6 +75,22 @@ export function deriveComputedContext(inputs: ComputedContextInputs): ComputedCo
     model.testParts.flatMap(part => itemRefsInOrder(part.sections)),
     inputs.infoItemCategory
   );
+  const deriveSection = (testPart: TestPartModel, section: SectionModel): ComputedSection => ({
+    kind: 'section',
+    identifier: section.identifier,
+    title: section.title,
+    visible: section.visible,
+    active: sessionContext?.navSectionId === section.identifier,
+    // A section that only holds subsections is completed when theirs are.
+    completed: itemRefsInOrder(section.content).every(
+      item => variableValue(itemContextFor(inputs, item.identifier), 'completionStatus') === 'completed'
+    ),
+    content: section.content.map(child =>
+      child.kind === 'section'
+        ? deriveSection(testPart, child)
+        : deriveItem(inputs, testPart, child, itemIndexes.get(child.identifier) ?? null)
+    )
+  });
   return {
     itemElement,
     identifier: model.identifier,
@@ -65,24 +102,7 @@ export function deriveComputedContext(inputs: ComputedContextInputs): ComputedCo
       identifier: testPart.identifier,
       navigationMode: testPart.navigationMode,
       submissionMode: testPart.submissionMode,
-      allowSkipping: testPart.sessionControl.allowSkipping,
-      itemOrder: itemRefsInOrder(testPart.sections).map(item => item.identifier),
-      // Flat, depth first: every section once, each with only its own item-refs, so every item is
-      // listed once. Where a section's item-refs and subsections interleave, this list is not in
-      // document order; `index` is.
-      sections: sectionsInOrder(testPart.sections).map(section => ({
-        active: sessionContext?.navSectionId === section.identifier,
-        identifier: section.identifier,
-        title: section.title,
-        allowSkipping: section.sessionControl.allowSkipping,
-        // A section that only holds subsections is completed when theirs are.
-        completed: itemRefsInOrder(section.content).every(
-          item => variableValue(itemContextFor(inputs, item.identifier), 'completionStatus') === 'completed'
-        ),
-        items: ownItemRefs(section).map(item =>
-          deriveItem(inputs, testPart, item, itemIndexes.get(item.identifier) ?? null)
-        )
-      }))
+      sections: testPart.sections.map(section => deriveSection(testPart, section))
     }))
   };
 }
@@ -93,22 +113,26 @@ function deriveItem(
   item: ItemRefModel,
   index: number | null
 ): ComputedItem {
-  const itemContext = itemContextFor(inputs, item.identifier);
+  // The model names an item-ref by its instance: a clone's identifier there is `item-3#2`.
+  const instance = item.identifier;
+  const itemContext = itemContextFor(inputs, instance);
   // Only the fields an item context holds: a host that restores `testContext` with fields of its
   // own sets nothing here. Its fields for an item belong in `itemData`, which lands under `data`.
   const computedItem = {
+    kind: 'item' as const,
+    instance,
     active: false,
-    identifier: item.identifier,
+    ...factsFor(inputs.itemFacts, instance),
+    identifier: parseItemInstanceId(instance).itemRefIdentifier,
     categories: [...item.categories],
     href: item.href,
     sessionControl: { ...item.sessionControl },
-    ...factsFor(inputs.itemFacts, item.identifier),
     variables: itemContext?.variables ?? [],
     ...(itemContext?.state === undefined ? {} : { state: itemContext.state }),
     ...(itemContext?.comment === undefined ? {} : { comment: itemContext.comment }),
     ...(itemContext?.readonly === undefined ? {} : { readonly: itemContext.readonly }),
     ...(itemContext?.disabled === undefined ? {} : { disabled: itemContext.disabled })
-  } as ComputedItem;
+  } as Omit<ComputedItem, 'index' | 'data'>;
 
   const rawScore = variableValue(computedItem, 'SCORE');
   const score = rawScore === undefined || rawScore === null ? null : parseFloat(rawScore.toString());
@@ -118,7 +142,7 @@ function deriveItem(
   const response = variableValue(computedItem, 'RESPONSE') || '';
   const numAttempts = Number(variableValue(computedItem, 'numAttempts')) || 0;
 
-  const latched = inputs.optimality.get(item.identifier);
+  const latched = inputs.optimality.get(instance);
   const session = lifecycleOf(inputs, testPart, item, itemContext, { numAttempts, completionStatus });
 
   return {
@@ -128,7 +152,7 @@ function deriveItem(
     score,
     response,
     index,
-    active: inputs.sessionContext?.navItemRefId === item.identifier,
+    active: inputs.sessionContext?.navItemRefId === instance,
     // Published by the item. One that is not on screen has nothing to be invalid.
     valid: itemContext?.valid ?? true,
     isDefaultResponse: isDefaultResponse(itemContext),
@@ -138,7 +162,7 @@ function deriveItem(
     ...session,
     // The session's: closed, or in review or solution. Never the score (roadmap 1, T3b2b).
     done: session.rules.done,
-    data: hostData(inputs.itemData, item.identifier)
+    data: hostData(inputs.itemData, instance)
   } as ComputedItem;
 }
 

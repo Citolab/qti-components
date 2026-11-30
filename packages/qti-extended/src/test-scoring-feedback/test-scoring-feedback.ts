@@ -2,11 +2,28 @@ import { consume } from '@lit/context';
 import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { computedContext } from '@citolab/qti-components/qti-base';
+import { activeItem as activeItemOf } from '@citolab/qti-components/qti-test/plugin-api';
 
 import type { View } from '@citolab/qti-components/qti-base';
 import type { OutcomeVariable } from '@citolab/qti-components/qti-base';
 import type { ComputedContext } from '@citolab/qti-components/qti-base';
 
+/**
+ * The scoring feedback plugin: one line about the active item, chosen from the texts a host gives
+ * as `data-*` attributes. No (valid) response gives `data-text-no-response`; a machine-scored item
+ * gives `data-text-correct` or `data-text-incorrect` from its `SCORE`; an item whose `SCORE` is
+ * `external-scored` says how it was scored, or `data-score-unknown`; until a score is known,
+ * `data-in-progress`. An info item, one in `config.infoItemCategory` (it has no number), gives
+ * `data-informational`, or nothing when that is not set. Reads only `computedContext`.
+ *
+ * @customElement test-scoring-feedback
+ * @attr data-text-no-response - Shown when the item has no (valid) response.
+ * @attr data-text-correct - Shown when a machine-scored item has a score above 0.
+ * @attr data-text-incorrect - Shown when a machine-scored item scores 0.
+ * @attr data-score-unknown - Shown for an `externalMachine` item with no score yet.
+ * @attr data-in-progress - Shown while no other text applies.
+ * @attr data-informational - Shown for an info item (`config.infoItemCategory`).
+ */
 export class TestScoringFeedback extends LitElement {
   @consume({ context: computedContext, subscribe: true })
   protected computedContext?: ComputedContext;
@@ -15,13 +32,12 @@ export class TestScoringFeedback extends LitElement {
   public view: View = null;
 
   override render() {
-    const activeItem = this.computedContext?.testParts
-      .flatMap(testPart => testPart.sections.flatMap(section => section.items))
-      .find(item => item.active);
+    const activeItem = activeItemOf(this.computedContext);
 
     if (!activeItem || !activeItem.variables) return html``;
 
-    if ((activeItem as any)['category'] === 'dep-informational') return html`<div>${this.dataset.informational}</div>`;
+    // An info item (in `config.infoItemCategory`, so it has no number) has nothing to score.
+    if (activeItem.index === null) return html`<div>${this.dataset.informational ?? ''}</div>`;
 
     const scoreOutcome = activeItem?.variables.find(vr => vr.identifier == 'SCORE') as OutcomeVariable;
 

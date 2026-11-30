@@ -3,7 +3,7 @@ import { consume } from '@lit/context';
 import { property } from 'lit/decorators.js';
 import { prepareTemplate } from '@heximal/templates';
 import { computedContext } from '@citolab/qti-components/qti-base';
-import { dispatchPublic } from '@citolab/qti-components/qti-test/plugin-api';
+import { activeItem as activeItemOf, dispatchPublic } from '@citolab/qti-components/qti-test/plugin-api';
 
 import type { TemplateFunction } from '@heximal/templates';
 import type { OutcomeVariable } from '@citolab/qti-components/qti-base';
@@ -32,21 +32,16 @@ export class TestScoringButtons extends LitElement {
   protected computedContext?: ComputedContext;
 
   #changeOutcomeScore(value: number) {
-    const testPart = this.computedContext?.testParts.find(testPart => testPart.active);
-    const sectionItems = testPart.sections.flatMap(section => section.items);
-    const currentItemIdentifier = sectionItems.find(item => item.active)?.identifier;
-
     dispatchPublic(this, 'qc-test-update-outcome', {
-      assessmentItemRefId: currentItemIdentifier,
+      // The item instance: a clone is `item-3#2`.
+      assessmentItemRefId: activeItemOf(this.computedContext)?.instance,
       outcomeVariableId: 'SCORE',
       value
     });
   }
 
   override render() {
-    const activeItem = this.computedContext?.testParts
-      .flatMap(testPart => testPart.sections.flatMap(section => section.items))
-      .find(item => item.active);
+    const activeItem = activeItemOf(this.computedContext);
 
     if (!activeItem || !activeItem.variables) return html``;
 

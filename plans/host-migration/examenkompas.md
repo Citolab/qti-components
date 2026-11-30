@@ -384,3 +384,17 @@ carry it. Three things change:
   feedback. `digitaal.tsx:210` reads the `SCORE` variable and keeps working.
   Evidence: read from qti-components source, `assessment.tsx`, `digitaal.tsx` and
   `lib/data/interfaces.ts` (`ScoreType`), not run
+
+### `computedContext` is the tree of the test; the info text follows `infoItemCategory` (roadmap 1, T2d)
+
+Status: recommended
+Members: `computedContext`, `<test-scoring-feedback>` (`data-informational`), `configContext`
+(`infoItemCategory`)
+Do: nothing breaks: the app reads no `computedContext` and no stamp. `<test-scoring-feedback>`
+(`assessment.tsx:570-578, 825-833`) shows `data-informational` for an item in the configured
+info-item category; before, it looked for a `category` field only host data could set, so the text
+never showed. To show it on the informational items, whose item-refs carry
+`category="dep-informational"` (`assessment.tsx:375`), add
+`infoItemCategory: 'dep-informational'` to `configContext`. Those items then also get no number
+(`index: null`) in `computedContext`, which the app does not read (it numbers with its own `seqNr`).
+Evidence: read from qti-components source and `apps/examenkompas/src/lib/ui/components/examen/assessment.tsx`, not run

@@ -8,7 +8,7 @@ import { navigationRules } from '@qti-components/delivery';
 
 import * as styles from '../styles';
 import { dispatchPublic } from '../../public-events';
-import { itemsInOrder } from '../../items-in-order';
+import { activeTestPart, itemsInOrder } from '../../computed-tree';
 
 import type { ComputedContext, ComputedItem } from '@qti-components/base';
 
@@ -56,7 +56,7 @@ export class TestNext extends LitElement {
 
     this.addEventListener('click', e => {
       e.preventDefault();
-      if (!this._internalDisabled) this._requestItem(this.sectionItems[this.itemIndex + 1].identifier);
+      if (!this._internalDisabled) this._requestItem(this.sectionItems[this.itemIndex + 1].instance);
     });
   }
 
@@ -67,7 +67,7 @@ export class TestNext extends LitElement {
 
   override willUpdate(_changedProperties: Map<string | number | symbol, unknown>) {
     if (!this.computedContext) return;
-    const testPart = this.computedContext?.testParts.find(testPart => testPart.active);
+    const testPart = activeTestPart(this.computedContext);
     if (!testPart) return;
     this.sectionItems = itemsInOrder(testPart);
     this.itemIndex = this.sectionItems.findIndex(item => item.active);
@@ -75,7 +75,7 @@ export class TestNext extends LitElement {
   }
 
   checkDisabled() {
-    const testPart = this.computedContext?.testParts.find(testPart => testPart.active);
+    const testPart = activeTestPart(this.computedContext);
     if (!testPart) return;
     const current = this.sectionItems?.[this.itemIndex]?.rules;
     // In a linear individual part Next ends the attempt and leaves the item for good, so it waits

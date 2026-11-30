@@ -72,85 +72,106 @@ export type ItemRules = {
   readonly mayComment: boolean;
 };
 
-export type ComputedItem = ComputedItemContext & {
-  categories?: string[]; // not necessary for outside world
-  /** The item's number in the test's document order, counting no info items; null for an info item. */
-  index?: number;
-  active?: boolean;
+/**
+ * An item instance in `computedContext`: the item-ref, its facts once fetched, the resolved rules and
+ * the candidate's state. A `with-replacement` clone is an item of its own, with its own `instance`.
+ */
+export type ComputedItem = Readonly<
+  Omit<ComputedItemContext, 'identifier'> & {
+    kind: 'item';
+    /**
+     * The item instance: the `qti-assessment-item-ref` identifier, plus `#2`, `#3` for a
+     * `with-replacement` clone. What `navItemRefId`, `testContext.items`, `navigateTo` and
+     * `itemElement` name the item by.
+     */
+    instance: string;
+    /** The `qti-assessment-item-ref` identifier; the same for an item and its clones. */
+    identifier: string;
+    /** The item-ref's `category` values. */
+    categories: readonly string[];
+    /** The item's number in the test's document order, counting no info items; null for an info item. */
+    index: number | null;
+    /** The item the candidate is on. */
+    active: boolean;
+    /**
+     * `external-scored` on the item's `SCORE` outcome declaration, as QTI puts it; null when the item
+     * is not externally scored. Read from the item when it is fetched: unset until then. A host that
+     * decides scoring itself sets the attribute in `postLoadTransformCallback`.
+     */
+    externalScored?: 'human' | 'externalMachine' | null;
+    /** The item's `qti-item-session-control`, resolved (see `SessionControl`). */
+    sessionControl: Readonly<SessionControl>;
+    numAttempts?: number;
+    valid?: boolean;
+    isDefaultResponse?: boolean;
+    done?: boolean;
+    /** Last *ended attempt* reached the optimal outcome (best achievable score / correct response). */
+    optimal?: boolean;
+    /** The item session's state in QTI's lifecycle; `test-navigation` always sets it. */
+    lifecycle?: ItemLifecycleState;
+    /** What the item session may do now (see `ItemRules`); `test-navigation` always sets it. */
+    rules?: ItemRules;
+    /** The candidate's comment on the item (QTI 3 `allow-comment`), set with `qc-test-update-comment`. */
+    comment?: string;
+    /**
+     * The host's own fields for this item (`initContext` on `test-navigation`), as given, without the
+     * `identifier` that matched them; `{}` when the host gives none. Only here: a host field never
+     * replaces a field the test, the item or the candidate's state gives, whatever its name.
+     */
+    data: Readonly<Record<string, unknown>>;
+  }
+>;
+
+/** A `qti-assessment-section` in `computedContext`, nested as the test nests it. */
+export type ComputedSection = {
+  readonly kind: 'section';
+  readonly identifier: string;
+  readonly title: string;
+  /** QTI `visible`: a section with `visible="false"` groups items the candidate does not see as a group. */
+  readonly visible: boolean;
+  /** The section the candidate is in: the closest one around the active item (`navSectionId`). */
+  readonly active: boolean;
+  /** Every item in the section and its subsections is completed. */
+  readonly completed: boolean;
+  /** The item-refs and subsections directly inside, in document order. */
+  readonly content: readonly (ComputedSection | ComputedItem)[];
+};
+
+/** A `qti-test-part` in `computedContext`. */
+export type ComputedTestPart = {
+  readonly identifier: string;
+  readonly navigationMode: 'linear' | 'nonlinear';
+  readonly submissionMode: 'individual' | 'simultaneous';
+  /** The part the candidate is in. */
+  readonly active: boolean;
   /**
-   * `external-scored` on the item's `SCORE` outcome declaration, as QTI puts it; null when the item
-   * is not externally scored. Read from the item when it is fetched: unset until then. A host that
-   * decides scoring itself sets the attribute in `postLoadTransformCallback`.
+   * The part's sections, nested as in the test. Walk them with `itemsInOrder(testPart)` and
+   * `sectionsInOrder(testPart)` from `@qti-components/test`.
    */
-  externalScored?: 'human' | 'externalMachine' | null;
-  /** The item's `qti-item-session-control`, resolved (see `SessionControl`). */
-  sessionControl: SessionControl;
-  numAttempts?: number;
-  valid?: boolean;
-  isDefaultResponse?: boolean;
-  done?: boolean;
-  /** Last *ended attempt* reached the optimal outcome (best achievable score / correct response). */
-  optimal?: boolean;
-  /** The item session's state in QTI's lifecycle; `test-navigation` always sets it. */
-  lifecycle?: ItemLifecycleState;
-  /** What the item session may do now (see `ItemRules`); `test-navigation` always sets it. */
-  rules?: ItemRules;
-  /** The candidate's comment on the item (QTI 3 `allow-comment`), set with `qc-test-update-comment`. */
-  comment?: string;
-  /**
-   * The host's own fields for this item (`initContext` on `test-navigation`), as given, without the
-   * `identifier` that matched them; `{}` when the host gives none. Only here: a host field never
-   * replaces a field the test, the item or the candidate's state gives, whatever its name.
-   */
-  data: Readonly<Record<string, unknown>>;
+  readonly sections: readonly ComputedSection[];
 };
 
 /**
- * The test as plugins and hosts read it: its structure, the resolved rules, facts about each item and
- * the candidate's state, in one object. Provided by `test-navigation`, which derives it anew on every
+ * The test as plugins and hosts read it: the tree of the `qti-assessment-test` (test parts, sections
+ * nested as the test nests them, item-refs in document order) with the resolved rules, facts about
+ * each item and the candidate's state. Provided by `test-navigation`, which derives it anew on every
  * update from the test, the item facts, the candidate's state and `initContext`; never edited, so
- * read it and do not write to it (a write is gone at the next update).
+ * read it and do not write to it (a write is gone at the next update). For flat reading,
+ * `@qti-components/test` exports `itemsInOrder`, `sectionsInOrder`, `activeTestPart`,
+ * `activeSection` and `activeItem`.
  */
 export type ComputedContext = {
-  view: View;
+  readonly view: View;
   /** What test plugins keep, by plugin name (`QtiTestState.session.plugins`). Read-only; write with `qc-test-update-plugin-state`. */
-  plugins?: Readonly<Record<string, unknown>>;
-  identifier: string;
-  title: string;
-  testParts: {
-    active?: boolean;
-    identifier: string;
-    navigationMode: 'linear' | 'nonlinear';
-    submissionMode: 'individual' | 'simultaneous';
-    allowSkipping?: boolean;
-    /**
-     * The item-ref identifiers of the part in the test's document order, info items included: the
-     * order a candidate takes them in. `sections` is depth first, so where a section's item-refs and
-     * subsections interleave, flattening `sections` gives another order; read the items in order with
-     * `itemsInOrder(testPart)` from `@qti-components/test`.
-     */
-    itemOrder?: string[];
-    /**
-     * Every section of the part once, nested ones included, depth first (a section before its
-     * subsections), each with only its own item-refs, so every item is listed once. Where a
-     * section's item-refs and subsections interleave, this order is not the test's; `index` is.
-     */
-    sections: {
-      active?: boolean;
-      identifier: string;
-      title: string;
-      /** Every item in the section and its subsections is completed. */
-      completed?: boolean;
-      /** This section's own item-refs, not those of its subsections; empty for a section that only holds sections. */
-      items: ComputedItem[];
-      allowSkipping?: boolean;
-    }[];
-  }[];
+  readonly plugins?: Readonly<Record<string, unknown>>;
+  readonly identifier: string;
+  readonly title: string;
+  readonly testParts: readonly ComputedTestPart[];
   /**
-   * The rendered `qti-assessment-item` for an item-ref identifier, or null when it is not on the
-   * page. Looked up when called, so it is never a stale element; ask again after the context
-   * updates (it does when an item is rendered). A function, so `JSON.stringify` leaves it out.
-   * Set by `test-navigation`; for plugins that read an item's content (e.g. text-to-speech).
+   * The rendered `qti-assessment-item` for an item instance (`ComputedItem.instance`), or null when
+   * it is not on the page. Looked up when called, so it is never a stale element; ask again after
+   * the context updates (it does when an item is rendered). A function, so `JSON.stringify` leaves
+   * it out. Set by `test-navigation`; for plugins that read an item's content (e.g. text-to-speech).
    */
-  itemElement?: (identifier: string) => HTMLElement | null;
+  readonly itemElement?: (instance: string) => HTMLElement | null;
 };

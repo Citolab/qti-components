@@ -4,6 +4,7 @@ import { html, render } from 'lit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { stateFromContexts } from '../../state-from-contexts';
+import { itemsInOrder } from '../../computed-tree';
 
 import type { ComputedContext, ComputedItem } from '@qti-components/base';
 import type { QtiTest } from '../qti-test/qti-test';
@@ -58,8 +59,10 @@ describe('test-navigation carries the candidate comment', () => {
   let qtiTest: QtiTest;
 
   const computed = (): ComputedItem =>
-    (host.querySelector('test-navigation') as unknown as { computedContext: ComputedContext }).computedContext
-      .testParts[0].sections[0].items[0];
+    itemsInOrder(
+      (host.querySelector('test-navigation') as unknown as { computedContext: ComputedContext }).computedContext
+        .testParts[0]
+    )[0];
   const comment = async (value: string | null) => {
     host.querySelector('#plugin')!.dispatchEvent(
       new CustomEvent('qc-test-update-comment', {

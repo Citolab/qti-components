@@ -59,7 +59,7 @@ export const Showcase: StoryObj = {
         <test-stamp class="flex flex-wrap gap-1">
           <template>
             <template type="repeat" repeat="{{ activeTestpart.sections }}">
-              <test-item-link item-id="{{ item.items[0].identifier }}" class="{{ item.active ? 'active' : '' }}"
+              <test-item-link item-id="{{ item.items[0].instance }}" class="{{ item.active ? 'active' : '' }}"
                 >{{ item.title }}</test-item-link
               >
             </template>
@@ -68,7 +68,7 @@ export const Showcase: StoryObj = {
         <test-stamp class="flex flex-wrap gap-1">
           <template>
             <template type="repeat" repeat="{{ activeSection.items }}">
-              <test-item-link item-id="{{ item.identifier }}" class="{{ item.active ? 'active' : '' }}"
+              <test-item-link item-id="{{ item.instance }}" class="{{ item.active ? 'active' : '' }}"
                 >{{ item.identifier }}</test-item-link
               >
             </template>
