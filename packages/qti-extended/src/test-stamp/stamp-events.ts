@@ -1,4 +1,4 @@
-import type { StampContext } from './stamp-context';
+import type { StampContext } from './stamp-context.js';
 
 /**
  * The event `<test-stamp>` sends, declared here so its name and alias are checked

@@ -4,13 +4,13 @@ import { prepareTemplate } from '@heximal/templates';
 import { consume } from '@lit/context';
 import { computedContext } from '@citolab/qti-components/qti-base';
 
-import { stampContextOf } from './stamp-context';
-import { dispatchStampEvent } from './stamp-events';
+import { stampContextOf } from './stamp-context.js';
+import { dispatchStampEvent } from './stamp-events.js';
 
 import type { PropertyValues } from 'lit';
 import type { ComputedContext } from '@citolab/qti-components/qti-base';
 import type { TemplateFunction } from '@heximal/templates';
-import type { StampContext } from './stamp-context';
+import type { StampContext } from './stamp-context.js';
 
 /**
  * The stamp plugin: renders its `<template>` child with a flat view of the test part the candidate
