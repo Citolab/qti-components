@@ -1,5 +1,14 @@
 # @qti-components/corrections
 
+## 1.0.0-next.13
+
+### Patch Changes
+
+- [#385](https://github.com/Citolab/qti-components/pull/385) [`25d613b`](https://github.com/Citolab/qti-components/commit/25d613b655545abcf6e884711411b6ffcfbb925c) Thanks [@herrKlein](https://github.com/herrKlein)! - `computedContext` is the tree of the test (roadmap 1, T2d). `testParts[].sections` nest as the test nests them, and each section's `content` holds its item-refs and subsections in document order (`kind: 'section' | 'item'`); a section has `visible`, and no `items` of its own any more. Each item gains `kind: 'item'` and `instance`, which is what the candidate's state, `navItemRefId`, `navigateTo` and `itemElement` name it by: the item-ref identifier, or `item-3#2` for a `with-replacement` clone, whose `identifier` is now the item-ref it copies (`item-3`). `itemOrder` and `allowSkipping` on parts and sections are removed (an item's `sessionControl.allowSkipping` is the one that applies), and the types (`ComputedContext`, `ComputedTestPart`, `ComputedSection`, `ComputedItem`) are read-only. A context a host builds by hand (in its tests) nests its sections the same way and gives each item `kind: 'item'`, `instance`, `index`, `active` and `categories`, now required: without `kind` the helpers below find no items. For flat reading, `@qti-components/test` and its `plugin-api` export `itemsInOrder(testPart)`, `sectionsInOrder(testPart)`, `activeTestPart`, `activeSection` and `activeItem`; a reader of `part.sections.flatMap(section => section.items)` calls `itemsInOrder(part)`. The plugins and controls read the tree through them. `<test-stamp>` keeps its template names, and `activeTestpart.items` now follows document order. `<test-scoring-feedback>` shows its `data-informational` text for an item in `config.infoItemCategory`, no longer for a `category` field only host data set, and nothing for such an item when `data-informational` is not set (host migration: [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md), [PeilingLezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md), [ExamenKompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md)).
+- Updated dependencies [[`7dd6bb8`](https://github.com/Citolab/qti-components/commit/7dd6bb880d29e502315b26a4d4f4d6a5b66ae567), [`25d613b`](https://github.com/Citolab/qti-components/commit/25d613b655545abcf6e884711411b6ffcfbb925c)]:
+  - @qti-components/test@2.0.0-next.29
+  - @qti-components/base@3.0.0-next.16
+
 ## 1.0.0-next.12
 
 ### Minor Changes

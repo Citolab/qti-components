@@ -1,5 +1,11 @@
 # @qti-components/delivery
 
+## 0.1.0-next.9
+
+### Minor Changes
+
+- [#388](https://github.com/Citolab/qti-components/pull/388) [`7dd6bb8`](https://github.com/Citolab/qti-components/commit/7dd6bb880d29e502315b26a4d4f4d6a5b66ae567) Thanks [@herrKlein](https://github.com/herrKlein)! - Each item in a `DeliveryState` carries its session (roadmap 1, T3d): `lifecycle` (one of `ITEM_LIFECYCLE_STATES`), `numAttempts` (the attempts ended so far) and `completionStatus` (one of the new `COMPLETION_STATUSES`). `createDeliveryState` starts every item `initial`, with no attempts and `not_attempted`; `parseDeliveryState` refuses an item without them or with a value QTI does not have (0.x: the version stays 1, since nothing stores a `DeliveryState` yet). The internal conversion from a version 1 `QtiTestState` derives each item's state from its attempts, session control and position. What a session may do (the can\* answers) stays derived (`itemRules`), never stored. The state vectors cover all of it.
+
 ## 0.1.0-next.8
 
 ### Minor Changes
