@@ -269,6 +269,14 @@ documented, and the banner reports readiness against what the test actually need
 
 Things a phase found that changed the plan, in either roadmap. Newest first.
 
+- 2026-12-01: roadmap 5 phase 3 found most of #245 already done on `next`: no core package depends
+  on the corrections package and `ConfigContext` no longer declares its options. What was left: the
+  answer-key rules in four interaction stylesheets, the answer-key element in text-entry, and the
+  package named in core comments. With the user: the correction paint leaves `qti-theme` for the
+  corrections package, which hosts load themselves; the corrections VRT moves into that package
+  (`tests.md` changes with it); its two options become attributes in phase 6, with the rest.
+  `core-boundary.spec.ts` in the corrections package now fails when the core names it.
+
 - 2026-11-30: 10.0 widened with the user: QTI 3 test navigation complete (roadmap 1 T5–T8 pulled
   in from 10.x) and the whole host API (roadmap 5 phases 9 and 16 pulled in, with G5's JSDoc
   check), so third-party implementors get one stable target. T8's move of state out of
@@ -327,4 +335,5 @@ Things a phase found that changed the plan, in either roadmap. Newest first.
   the reason for phase 12.
 - 2026-10-27: `allowReorder` defaults to on (`config.context.ts:73`), not off (phase 5).
 - 2026-10-27: the corrections package subclasses `TestNavigation`, so phase 3 needs phase 1's extension point.
+  Settled 2026-12-01: phase 1 was dropped, so `TestNavigation` keeps it (`host-api.md` → Decided).
 - 2026-10-27: `testHostContext` is also read by `test-container` and the item-refs; it stays, narrowed (phase 1).

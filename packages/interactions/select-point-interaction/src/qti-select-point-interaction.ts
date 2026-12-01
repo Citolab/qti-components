@@ -29,7 +29,7 @@ import type { QtiAreaMapEntry, QtiAreaMapping, ValidityKind, ValidityTrigger } f
  * @slot - Default slot for the base image.
  *
  * @csspart point - Each selected point marker. Tokens: `candidate-correct` |
- *   `candidate-incorrect` when `qti-corrections` has marked it.
+ *   `candidate-incorrect` when a subclass has marked it.
  * @csspart message - The validation message, hidden until `reportValidity` shows it.
  * @cssstate disabled - The interaction is switched off.
  * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.

@@ -20,8 +20,7 @@ export type ValidityKind = 'min' | 'max' | 'other';
 export type ValidityTrigger = 'change' | 'submit';
 
 /**
- * Shared QTI interaction base. Formative correction behavior is supplied by the
- * `@qti-components/corrections` package.
+ * Shared QTI interaction base.
  */
 export abstract class Interaction extends LitElement implements ValidatableInteraction {
   /**

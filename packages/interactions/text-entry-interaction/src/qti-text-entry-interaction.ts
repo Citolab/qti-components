@@ -31,8 +31,6 @@ import type { ValidityTrigger } from '@qti-components/base';
  *   single-line input has no formatting to render: it can show neither preserved line breaks nor
  *   markup. The field is always plain text, so this is not planned either.
  *
- * @csspart answer-key - The correct answer, revealed above the field when the correct response is
- *   shown (was `answer`).
  * @csspart input - The text input element.
  * @csspart message - The validation message, hidden until `reportValidity` shows it.
  * @cssstate disabled - The interaction is switched off.
@@ -110,9 +108,9 @@ export class QtiTextEntryInteraction extends Interaction {
    * pattern in qti-extended-text-interaction.
    */
 
-  /** The answer-key line, revealed above the field when the correct response is shown. */
+  /** Before the field: empty here. A subclass that shows an answer next to the field renders it here. */
   protected renderAnswer(): unknown {
-    return html`<div part="answer-key answer" aria-hidden="true"></div>`;
+    return nothing;
   }
 
   /** The field itself. */

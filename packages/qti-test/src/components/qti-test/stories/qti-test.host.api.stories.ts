@@ -256,7 +256,7 @@ const mountStimulusTest = async (
 /**
  * `configContext` on `qti-test` reaches the interactions inside the items it loads, through the
  * `test-container`'s shadow root. Both hosts set options this way (`inlineChoicePrompt`,
- * `validationDisplayMode`, `correctResponseMode`, ...). What each option does is covered in the
+ * `validationDisplayMode`, ...). What each option does is covered in the
  * interaction's own stories; this one pins that the test hands it down.
  */
 export const ConfigContext: StoryObj = {

@@ -7,23 +7,23 @@ Every interaction package under `packages/interactions/*` renders a [form-associ
 
 ## Shared attributes
 
-| Attribute                    | Type                                           | Notes                                                                                                                                         |
-| ---------------------------- | ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `response-identifier`        | `string`                                       | Matches the interaction to a `qti-response-declaration` when used inside a full item; optional in standalone use.                             |
-| `disabled`                   | `boolean`                                      | Reflected.                                                                                                                                    |
-| `readonly`                   | `boolean`                                      | Reflected.                                                                                                                                    |
-| `name`                       | `string`                                       | Used as the form field name when the interaction participates in an HTML `<form>`.                                                            |
-| `correct-response`           | `string` (comma-separated for multiple values) | Sets the correct response directly — useful for standalone demos and docs, without a full item/response-processing context.                   |
-| `show-correct-response`      | `boolean`                                      | Reflected. Marks each choice/child as correct or incorrect via CSS custom states (`:state(correct-response)` / `:state(incorrect-response)`). |
-| `show-full-correct-response` | `boolean`                                      | Reflected. Instead of annotating in place, clones the interaction right after itself with the correct response filled in and disabled.        |
-| `show-candidate-correction`  | `boolean`                                      | Reflected. Annotates the candidate's own selections as right/wrong via `:state(candidate-correct)` / `:state(candidate-incorrect)`.           |
+| Attribute             | Type      | Notes                                                                                                             |
+| --------------------- | --------- | ----------------------------------------------------------------------------------------------------------------- |
+| `response-identifier` | `string`  | Matches the interaction to a `qti-response-declaration` when used inside a full item; optional in standalone use. |
+| `disabled`            | `boolean` | Reflected.                                                                                                        |
+| `readonly`            | `boolean` | Reflected.                                                                                                        |
+| `name`                | `string`  | Used as the form field name when the interaction participates in an HTML `<form>`.                                |
+
+The correction attributes (`correct-response`, `show-correct-response`, `show-full-correct-response`,
+`show-candidate-correction`) are not part of this contract: `@qti-components/corrections` adds them
+to the interactions it registers (`import '@citolab/qti-components/corrections'`).
 
 ## Standalone mode vs. item context
 
 Every interaction can work two ways:
 
-- **Standalone** — just the interaction element on a page, as shown on every page in this section. `correct-response`, `value`, and `response` are all read/written directly as attributes/properties.
-- **Inside a `qti-assessment-item`** — the interaction consumes an `ItemContext` (via `@lit/context`) provided by the enclosing item, and `correctResponse` prefers the response variable's own correct response over the local attribute. This is how interactions behave when used through `@qti-components/item` or `@qti-components/test`.
+- **Standalone** — just the interaction element on a page, as shown on every page in this section. `value` and `response` are read and written directly as properties.
+- **Inside a `qti-assessment-item`** — the interaction consumes an `ItemContext` (via `@lit/context`) provided by the enclosing item. This is how interactions behave when used through `@qti-components/item` or `@qti-components/test`.
 
 ## The response event
 

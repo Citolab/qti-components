@@ -95,6 +95,14 @@ Scope: `packages/qti-corrections`, the four interaction `*.styles.ts` with `full
       core `ConfigContext`.
 - [ ] Correction stories, specs and VRT baselines move into the corrections package.
 - [ ] The core names no corrections package (the #245 list, and `qti-test.host.api.stories.ts`).
+- [ ] The correction paint leaves `qti-theme` for a stylesheet of the corrections package, which a
+      host loads itself (decided 2026-12-01); the Kennisnet corrections VRT moves with it, and
+      `tests.md` says where VRT lives.
+- [ ] `showCorrectResponse(show)` and `showCandidateCorrection(show)` on the package's `qti-test`
+      and `qti-item`. Its two options become attributes in phase 6, with the others.
+
+PRs: (1) core cleanup and `core-boundary.spec.ts`; (2) the paint out of `qti-theme`; (3) stories,
+specs and VRT into the package; (4) the methods, which ticks this phase.
 
 Done when: `grep` finds no correction member or package name in the core, and the core builds and
 tests without `@qti-components/corrections` installed.
