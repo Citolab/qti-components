@@ -295,6 +295,19 @@ Do: nothing. These plugins left `@citolab/qti-components` for `@qti-components/e
 installed and imported on its own; this host uses none of them.
 Evidence: searched the host source for the tags, not run
 
+### Validity messages show when an attempt ends (roadmap 5, phase 5)
+
+Status: behaviour change in 10.0
+Members: `configContext` (`reportValidityAfterScoring`, which this host does not set)
+Do: nothing to change in code; check the check-item flow (`check-item.ts`) once on 10.0. Today
+`qti-test` does not report validity when an attempt ends unless `reportValidityAfterScoring` is
+`true`. From 10.0 it always does, as QTI's `validate-responses` and `allow-skipping` act at that
+moment: an interaction with too few answers shows its message (inline, under the interaction) when
+the candidate checks the item. For no messages at all, set `validation-display-mode="none"` on
+`qti-test`. `reportValidityAfterScoring` is deprecated and removed in 11.
+Evidence: read from qti-components source (`test-navigation.ts`, `qti-assessment-item.ts`
+`#checkValidity`) and this file's survey of `projects/shared/src/lib/qti/qti-test.ts`, not run
+
 ## Not in the library, still in the host
 
 - `cache-transform` no longer exists; Kennisnet still sets it, which does nothing. Remove it.

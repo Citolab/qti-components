@@ -46,7 +46,7 @@ start; 4, 8 and 9 once their needs are done; 13–16 next to everything.
 | 2   | `src` on `qti-test` and start-up                | none     | todo   |
 | 3   | Corrections out of the core                     | none     | todo   |
 | 4   | Core stories in the plain markup                | 2, 3     | todo   |
-| 5   | Options against QTI: research and docs page     | none     | todo   |
+| 5   | Options against QTI: research and docs page     | none     | done   |
 | 6   | Options as attributes, `config` as a view       | 5        | todo   |
 | 8   | `<qti-item>` has the shape of `<qti-test>`      | 2, 6     | todo   |
 | 9   | Hooks, `:state(loading)`, `reset`               | 2, 3     | todo   |
@@ -113,16 +113,36 @@ Found, to be fixed or turned into an option.
 
 ### 5. Options against QTI: research and docs page
 
-Plan: [options-against-qti.md](options-against-qti.md). Docs only.
+Decisions: [host-api.md](host-api.md) → Decided, "Options against QTI" (2026-12-01). Docs page:
+`apps/site/src/content/docs/qti-test/delivery-options.mdx`. Docs only.
 
-Done when: that plan's "Done when".
+- [x] Per option: which hosts set it and why (read from host source, not run).
+- [x] Per option: the QTI rule it departs from, with the spec section.
+- [x] Keep, change the default or drop, recorded in `host-api.md`; host-migration entries for CTU,
+      EK and PL.
+- [x] The site page "Delivery options".
+
+Done when: every option has a decision in `host-api.md` and a section on the docs page. That the
+core stories set no option and pass is phase 4's "Done when".
+
+Found:
+
+- EK and PL set `configContext` on `test-navigation` (PL also on `test-container`), which consume
+  the config and do not provide it, so the interactions never see those values (read, not run).
+  Kennisnet's older player (`scripts/player/test/initTest.ts`) does the same; its current one
+  (`projects/shared/src/lib/qti/qti-test.ts`, surveyed in `kennisnet.md`) sets it on `qti-test`.
+  Phase 6's `config` on `qti-test` is the fix; the host files say so.
 
 ### 6. Options as attributes, `config` as a view
 
 Plan: [host-api.md](host-api.md) → Delivery options, Decided "Options are attributes", "One disable
 option", "Names". Scope: `qti-base` config, `qti-test`, interactions core.
 
-- [ ] Every option that survives phase 5 is an attribute with a reflecting property.
+- [ ] Every option that survives phase 5 is an attribute with a reflecting property; `pciIframe`
+      becomes `pci-sandbox` and `pci-allow`, with `config.pciIframe` the object over both.
+- [ ] `auto-score-items` (on `test-navigation` only), `reportValidityAfterScoring` and
+      `test-end-attempt` `require-answer` still work and warn once; none becomes an attribute on
+      `qti-test` or `qti-item`.
 - [ ] `config` reads and merges; `configContext` a deprecated alias.
 - [ ] `disableAtMaxChoices` replaces both disable options.
 - [ ] `itemData` and `setOutcomes`; the old names deprecated aliases.
