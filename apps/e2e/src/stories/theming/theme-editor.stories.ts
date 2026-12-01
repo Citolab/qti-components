@@ -8,6 +8,7 @@ import { qtiProcessingElements } from '@qti-components/processing/elements';
 import { qtiCorrectionElements } from '@qti-components/corrections/elements';
 import { qtiTestElements } from '@qti-components/test/elements';
 import itemCss from '@qti-components/theme/item-css';
+import tokens from '@qti-components/theme/tokens.json';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
@@ -72,17 +73,26 @@ chromeSheet.replaceSync(chromeCss);
 
 /* ── The inputs ───────────────────────────────────────────────────────────────────────────────── */
 
-type Input = {
-  token: string;
-  control:
-    | 'color'
-    | 'text'
-    | { type: 'range'; min: number; max: number; step: number }
-    | { type: 'select'; options: string[] };
-  unit?: string;
-  group: string;
+type Control =
+  | 'color'
+  | 'text'
+  | { type: 'range'; min: number; max: number; step: number }
+  | { type: 'select'; options: string[] };
+
+type Input = { token: string; control: Control; unit?: string; group: string };
+
+type TokenFile = {
+  qc: Record<
+    string,
+    {
+      $extensions: {
+        'nl.cito.qti-components': { group: string; editor: { key: string; control: Control; unit?: string } };
+      };
+    }
+  >;
 };
 
+/* One control per tier-1 input, from the theme's one source of them (qc.tokens.json, CONTRACT.md §8). */
 const INPUTS: Record<string, Input> = {
   /* Not a token but a property: every light-dark() in the theme follows it. */
   colorScheme: {
@@ -90,82 +100,12 @@ const INPUTS: Record<string, Input> = {
     control: { type: 'select', options: ['', 'light', 'dark', 'light dark'] },
     group: 'Surface'
   },
-  base100: { token: '--qc-color-base-100', control: 'color', group: 'Surface' },
-  baseContent: { token: '--qc-color-base-content', control: 'color', group: 'Surface' },
-  primary: { token: '--qc-color-primary', control: 'color', group: 'Brand' },
-  primaryContent: { token: '--qc-color-primary-content', control: 'color', group: 'Brand' },
-  neutral: { token: '--qc-color-neutral', control: 'color', group: 'Brand' },
-  neutralContent: { token: '--qc-color-neutral-content', control: 'color', group: 'Brand' },
-  chip: { token: '--qc-color-chip', control: 'color', group: 'Brand' },
-  chipContent: { token: '--qc-color-chip-content', control: 'color', group: 'Brand' },
-  chipBorder: { token: '--qc-color-chip-border', control: 'color', group: 'Brand' },
-  dragIcon: { token: '--qc-color-drag-icon', control: 'color', group: 'Brand' },
-  dragIconSize: { token: '--qc-size-drag-icon', control: 'text', group: 'Brand' },
-  dragIconMask: { token: '--qc-icon-drag', control: 'text', group: 'Brand' },
-  chipShadow: { token: '--qc-shadow-chip', control: 'text', group: 'Brand' },
-  orderPlaced: { token: '--qc-color-order-placed', control: 'color', group: 'Brand' },
-  orderPlacedContent: { token: '--qc-color-order-placed-content', control: 'color', group: 'Brand' },
-  orderPlacedBorder: { token: '--qc-color-order-placed-border', control: 'color', group: 'Brand' },
-  markerIcon: { token: '--qc-icon-marker', control: 'text', group: 'Brand' },
-  markerAnchor: { token: '--qc-marker-anchor', control: 'text', group: 'Brand' },
-  border: { token: '--qc-color-border', control: 'color', group: 'Brand' },
-  focus: { token: '--qc-color-focus', control: 'color', group: 'Brand' },
-  info: { token: '--qc-color-info', control: 'color', group: 'States' },
-  success: { token: '--qc-color-success', control: 'color', group: 'States' },
-  warning: { token: '--qc-color-warning', control: 'color', group: 'States' },
-  error: { token: '--qc-color-error', control: 'color', group: 'States' },
-  radiusField: {
-    token: '--qc-radius-field',
-    control: { type: 'range', min: 0, max: 24, step: 1 },
-    unit: 'px',
-    group: 'Shape'
-  },
-  radiusSelector: {
-    token: '--qc-radius-selector',
-    control: { type: 'range', min: 0, max: 24, step: 1 },
-    unit: 'px',
-    group: 'Shape'
-  },
-  radiusBox: {
-    token: '--qc-radius-box',
-    control: { type: 'range', min: 0, max: 32, step: 1 },
-    unit: 'px',
-    group: 'Shape'
-  },
-  borderWidth: {
-    token: '--qc-border-width',
-    control: { type: 'range', min: 0, max: 4, step: 1 },
-    unit: 'px',
-    group: 'Shape'
-  },
-  spacing: {
-    token: '--qc-spacing',
-    control: { type: 'range', min: 0.25, max: 1, step: 0.125 },
-    unit: 'rem',
-    group: 'Size'
-  },
-  sizeSelector: {
-    token: '--qc-size-selector',
-    control: { type: 'range', min: 0.15, max: 0.5, step: 0.025 },
-    unit: 'em',
-    group: 'Size'
-  },
-  sizeField: {
-    token: '--qc-size-field',
-    control: { type: 'range', min: 0, max: 0.5, step: 0.0625 },
-    unit: 'rem',
-    group: 'Size'
-  },
-  fontFamily: { token: '--qc-font-family', control: 'text', group: 'Type' },
-  fontFamilyHeading: { token: '--qc-font-family-heading', control: 'text', group: 'Type' },
-  lineHeight: { token: '--qc-line-height', control: { type: 'range', min: 1, max: 2, step: 0.05 }, group: 'Type' },
-  depth: { token: '--qc-depth', control: { type: 'range', min: 0, max: 1, step: 0.25 }, group: 'Feel' },
-  motion: { token: '--qc-motion', control: { type: 'range', min: 0, max: 2, step: 0.25 }, group: 'Feel' },
-  borderStyle: {
-    token: '--qc-border-style',
-    control: { type: 'select', options: ['', 'solid', 'dashed', 'dotted', 'double'] },
-    group: 'Feel'
-  }
+  ...Object.fromEntries(
+    Object.entries((tokens as unknown as TokenFile).qc).map(([name, token]) => {
+      const { group, editor } = token.$extensions['nl.cito.qti-components'];
+      return [editor.key, { token: `--qc-${name}`, control: editor.control, unit: editor.unit, group }];
+    })
+  )
 };
 
 type Args = Partial<Record<keyof typeof INPUTS, string | number>>;

@@ -59,6 +59,23 @@ jobs:
             echo "code=false" >> "$GITHUB_OUTPUT"; echo "Docs and untestable workflow changes only: heavy jobs skipped."
           fi
 
+  # The tier-1 inputs' generated tables live in CONTRACT.md and the styling guide, which `changes`
+  # counts as docs. So this runs on every change: a hand edit of either table fails here, not on the
+  # next code PR. (`static` runs the same check through `pnpm run lint`.)
+  tokens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.branch || github.ref }}
+
+      - uses: ./.github/actions/setup
+
+      - name: Generated token lists match qc.tokens.json
+        run: pnpm run tokens:check
+
   # Static checks: cheap, and the fastest feedback on a typo.
   static:
     needs: changes
@@ -164,7 +181,7 @@ jobs:
 
   # The one check branch protection requires. It stays named `ci`, whatever the jobs above are.
   ci:
-    needs: [changes, static, package, test]
+    needs: [changes, tokens, static, package, test]
     if: always()
     runs-on: ubuntu-latest
     steps:

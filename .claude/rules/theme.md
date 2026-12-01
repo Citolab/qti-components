@@ -37,8 +37,10 @@ the whole design system.
 ## Proof
 
 - Generic checks over the CEM (planned, roadmap G5; not enforced yet): no-theme rendering, states
-  never reflow, every `part=` and `:state()` documented, every `--qc-*` the theme reads is a tier-1
-  input on the Theming page.
+  never reflow, every `part=` and `:state()` documented.
+- Every `--qc-*` set or read anywhere is in `packages/qti-theme/src/tokens/qc.tokens.json`, the one
+  source of the tier-1 inputs (CONTRACT §8): `tools/build/tokens.spec.ts`. Add or change an input
+  there and run `pnpm run tokens`; `pnpm run lint` fails while a generated part is stale.
 - VRT is the kennisnet set. The CONTRACT §6 guard for the §4 green, red and blue outcomes is
   missing today; G5 restores it. Contrast is axe `color-contrast` once the accessibility gate is on
   (G4). Forced colours are deferred.
