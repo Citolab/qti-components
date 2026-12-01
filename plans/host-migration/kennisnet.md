@@ -504,5 +504,7 @@ Members: `test-container` `test-url`
 Do: set the URL on the test instead of the container: `player.elements.test.setAttribute('src', …)`
 in place of `testContainer.setAttribute('test-url', …)` (`frontend/scripts/player/test/initTest.ts:56`).
 `test-url` keeps loading the test until 11, with one console warning per container. When both are
-set, `src` wins.
-Evidence: read from qti-components source and `initTest.ts`, not run
+set, `src` wins. The Angular directive in `projects/shared/src/lib/qti/test-container.ts:25` sets
+`testURL` on the container (and `projects/player/src/app/components/player.spec.ts:96` relies on
+it): set `src` on the enclosing `qti-test` instead.
+Evidence: read from qti-components source, `initTest.ts` and `test-container.ts`, not run
