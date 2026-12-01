@@ -565,3 +565,19 @@ backend `DeliveryReplayService`, `ReplayLogNormalizer`, `ReplayInteractionSynthe
 - `item.resetInteractions` no longer exists; the host already calls it with `?.`.
 - Deep shadow queries (39 `shadowRoot` uses) and `internals.states` reads in the admin stats are
   internal and may change in a minor.
+
+### `src` on `qti-test`; `test-url` on `test-container` deprecated (roadmap 5 phase 2)
+
+Status: recommended (deprecated alias until 11)
+Members: `test-container` `test-url`
+Do: move the URL from `<test-container test-url={…}>` (`AssessmentPlayerView.tsx:2272, 2492, 2515`)
+to `<qti-test src={…}>`, and keep `<test-container>` empty. `test-url` keeps loading the test until
+11, with one console warning per container. Two things to move along with it:
+
+- The styles select the container by its attribute: `:host([test-url])` in `verticalItemCss.ts:11`
+  and the media query at `AssessmentPlayerView.tsx:148`. Without `test-url` they no longer match;
+  select `:host` (the container) instead.
+- `custom-elements.d.ts:20` declares `'test-url'` on `test-container`; add `src` to `qti-test`.
+
+When both are set, `src` wins.
+Evidence: read from qti-components source and `AssessmentPlayerView.tsx`, not run

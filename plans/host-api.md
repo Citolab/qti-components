@@ -60,7 +60,7 @@ part token; the verdict badge is `::part(correction candidate-correct|candidate-
 
 | Property                        | Attribute                       | Type                                            | What it is                                                                                                                                                                                                                           | Now                                                  |
 | ------------------------------- | ------------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
-| `src`                           | `src`                           | `string`                                        | URL of the `assessmentTest` XML. Changing it loads another test.                                                                                                                                                                     | on `test-container` as `testURL` / `test-url`        |
+| `src`                           | `src`                           | `string`                                        | URL of the `assessmentTest` XML. Changing it loads another test.                                                                                                                                                                     | exists; `test-url` on `test-container` deprecated    |
 | `state`                         | —                               | `QtiTestState \| Promise<QtiTestState \| null>` | The candidate's persistable state, including the shuffle `seed` (`session.seed`). Read it to save; assign it to resume. A promise means "a state is coming": the test waits for it before it starts, and `null` means a first start. | exists; promise and seed in state new (#328)         |
 | `navigate`                      | `navigate`                      | `'item' \| 'section'` (default `item`)          | The unit the test pages by. It no longer decides whether the test starts.                                                                                                                                                            | exists; default and no `null` new (#328)             |
 | `startAt`                       | `start-at`                      | `string`                                        | The item-ref to start on (a deep link). Wins over the position in `state`.                                                                                                                                                           | new (#328)                                           |
@@ -913,7 +913,11 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   `initContext`, `updateOutcomeVariable` and `setOutcomeVariable` stay as deprecated aliases for one
   major (see Deprecated names).
 - **`src`** (2026-10-27): the test URL is `src` on `qti-test`. `test-url` / `testURL` on
-  `test-container` stays as a deprecated alias for one major.
+  `test-container` stays as a deprecated alias for one major. When both are set, `src` wins; the
+  alias warns once per container (2026-12-01, roadmap 5 phase 2).
+- **The seed used is in the state** (2026-12-01): `session.seed` is the seed the test was shuffled
+  with, also when the host gave none and the test fell back to one from its URL, so a resume always
+  gets the same selection and order.
 - **`<qti-item>` has the shape of `<qti-test>`** (2026-10-27, draft): `src`, `xml`, `state`, `view`,
   `config`, `qtiContext`, `disabled`, `readonly` and the transform callback move onto `qti-item`;
   `item-container` keeps only `customElementRegistry` and the `<template><style>`, like

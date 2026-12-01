@@ -41,12 +41,12 @@ It also listens for and re-dispatches several test-level events onto the current
 
 ## `<test-container>`
 
-Loads the test XML and hosts the parsed `<qti-assessment-test>` tree in its shadow DOM.
+Loads the test XML named by the `src` of its `<qti-test>` and hosts the parsed `<qti-assessment-test>` tree in its shadow DOM.
 
-| Attribute  | Type     | Notes                                                                                                     |
-| ---------- | -------- | --------------------------------------------------------------------------------------------------------- |
-| `test-url` | `string` | URL of `assessmenttest.xml` to load.                                                                      |
-| `testXML`  | `string` | Alternative to `test-url` — parse an already-fetched XML string directly (JS property, not an attribute). |
+| Attribute  | Type     | Notes                                                                                                    |
+| ---------- | -------- | -------------------------------------------------------------------------------------------------------- |
+| `test-url` | `string` | Deprecated: set `src` on `<qti-test>`. Used only while the test has no `src`; warns once. Removed in 11. |
+| `testXML`  | `string` | Alternative to a URL — parse an already-fetched XML string directly (JS property, not an attribute).     |
 
 Supports an optional `postLoadTestTransformCallback` (read from the closest `<qti-test>`) to transform the parsed test before it's rendered, and applies a shuffle `seed` from `qtiContext.QTI_CONTEXT.seed` if one is set (`qtiContext` is the `QTI_CONTEXT` variable: test/candidate/environment identifiers plus the optional seed. It is provided by `<qti-test>`; `test-navigation.qtiContext` is a deprecated alias of it), so item selection and item/choice ordering are reproducible across reloads.
 

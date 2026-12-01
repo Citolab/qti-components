@@ -8,6 +8,7 @@ each file below says which members its host uses.
 - [citotestuit.md](citotestuit.md): React, `@citolab/qti-components` 9.3.0
 - [peilinglezen.md](peilinglezen.md): pinned 7.14, surveyed by imports only
 - [examenkompas.md](examenkompas.md): React, `@citolab/qti-components` 7.27.4
+- [qti-player.md](qti-player.md): plain HTML examples on `@next` builds
 
 ## Rule
 
@@ -42,6 +43,7 @@ reads from its own version downward.
 | One vocabulary for parts and states (qti-theme `CONTRACT.md` §3); old names still set                                                                          | feat/parts-states-vocabulary | breaking in next major, aliases now      |
 | Theme inputs `--cito-*` → `--qc-*`, `--test-button-*` → `--button-*`, `qti-variables.css` internal; CONTRACT §11 is the override contract                      | feat/parts-states-vocabulary | recommended, old names read as fallbacks |
 | Validity messages timed like a native form: too few only after a submit; validity set from the first render                                                    | feat/parts-states-vocabulary | behaviour change                         |
+| `src` on `qti-test`; `test-url` on `test-container` a deprecated alias                                                                                         | roadmap 5 phase 2            | deprecated alias, recommended move       |
 
 ## Changes that hit one host
 
