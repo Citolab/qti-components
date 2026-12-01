@@ -48,3 +48,14 @@ export function integerAttribute(element: XmlElement, name: string): number | un
   const value = element.getAttribute(name)?.trim();
   return value && /^[+-]?\d+$/.test(value) ? Number(value) : undefined;
 }
+
+/**
+ * A non-negative `xs:double` attribute (QTI's NonNegativeDouble, such as `max-time`), or undefined
+ * when absent, not a number, negative, or not finite.
+ */
+export function nonNegativeNumberAttribute(element: XmlElement, name: string): number | undefined {
+  const value = element.getAttribute(name)?.trim();
+  if (!value || !/^[+]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?$/.test(value)) return undefined;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : undefined;
+}

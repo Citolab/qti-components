@@ -1,4 +1,10 @@
-import { booleanAttribute, childElement, childElements, integerAttribute } from './xml-node.js';
+import {
+  booleanAttribute,
+  childElement,
+  childElements,
+  integerAttribute,
+  nonNegativeNumberAttribute
+} from './xml-node.js';
 
 import type { XmlElement } from './xml-node.js';
 
@@ -11,6 +17,8 @@ import type { XmlElement } from './xml-node.js';
 export interface TestModel {
   identifier: string;
   title: string;
+  /** The test's own `qti-time-limits`; absent when it declares none. */
+  timeLimits?: TimeLimits;
   testParts: TestPartModel[];
 }
 
@@ -20,6 +28,8 @@ export interface TestPartModel {
   navigationMode: 'linear' | 'nonlinear';
   submissionMode: 'individual' | 'simultaneous';
   sessionControl: SessionControl;
+  /** The part's own `qti-time-limits`; absent when it declares none. */
+  timeLimits?: TimeLimits;
   sections: SectionModel[];
 }
 
@@ -29,6 +39,8 @@ export interface SectionModel {
   title: string;
   visible: boolean;
   sessionControl: SessionControl;
+  /** The section's own `qti-time-limits`; absent when it declares none. */
+  timeLimits?: TimeLimits;
   /** The item-refs and sections directly inside this one, in document order, as the XML has them. */
   content: SectionContent[];
 }
@@ -41,6 +53,8 @@ export interface ItemRefModel {
   sessionControl: SessionControl;
   /** What this item-ref's own `qti-item-session-control` declares, nothing inherited. */
   declaredSessionControl: Partial<SessionControl>;
+  /** The item-ref's own `qti-time-limits`; absent when it declares none. */
+  timeLimits?: TimeLimits;
 }
 
 export type SectionContent = SectionModel | ItemRefModel;
@@ -57,6 +71,23 @@ export interface SessionControl {
   allowSkipping: boolean;
   /** Applies only in a test part with individual submission. */
   validateResponses: boolean;
+}
+
+/**
+ * `qti-time-limits` as one level declares it (QTI 3 info model §7.40, §2.8.5). Never inherited: each
+ * limit is on the time spent in its own level, the item-ref's on the item session's `duration`, a
+ * section's, part's or test's on all the time spent in it, navigation included.
+ */
+export interface TimeLimits {
+  /**
+   * Seconds; null when not declared. On a section or item-ref it applies only in a linear part
+   * (§2.8.5); `timeLimitRules` leaves it out elsewhere.
+   */
+  minTime: number | null;
+  /** Seconds; null when not declared. */
+  maxTime: number | null;
+  /** Whether a response given after `maxTime` is still accepted. False when not declared (the XSD default). */
+  allowLateSubmission: boolean;
 }
 
 /**
@@ -90,6 +121,7 @@ export function buildTestModel(test: XmlElement): TestModel {
   return {
     identifier: test.getAttribute('identifier') ?? '',
     title: test.getAttribute('title') ?? '',
+    ...timeLimitsOf(test),
     testParts: childElements(test, 'qti-test-part').map(buildTestPart)
   };
 }
@@ -101,6 +133,7 @@ function buildTestPart(part: XmlElement): TestPartModel {
     navigationMode: part.getAttribute('navigation-mode') === 'linear' ? 'linear' : 'nonlinear',
     submissionMode: part.getAttribute('submission-mode') === 'simultaneous' ? 'simultaneous' : 'individual',
     sessionControl,
+    ...timeLimitsOf(part),
     sections: childElements(part, 'qti-assessment-section').map(section => buildSection(section, sessionControl))
   };
 }
@@ -113,6 +146,7 @@ function buildSection(section: XmlElement, inherited: SessionControl): SectionMo
     title: section.getAttribute('title') ?? '',
     visible: booleanAttribute(section, 'visible') ?? true,
     sessionControl,
+    ...timeLimitsOf(section),
     content: childElements(section, 'qti-assessment-section', 'qti-assessment-item-ref').map(child =>
       child.localName === 'qti-assessment-section'
         ? buildSection(child, sessionControl)
@@ -129,7 +163,8 @@ function buildItemRef(itemRef: XmlElement, inherited: SessionControl): ItemRefMo
     href: itemRef.getAttribute('href') ?? '',
     categories: category ? category.split(/\s+/) : [],
     sessionControl: resolveSessionControl(inherited, itemRef),
-    declaredSessionControl: declaredSessionControl(itemRef)
+    declaredSessionControl: declaredSessionControl(itemRef),
+    ...timeLimitsOf(itemRef)
   };
 }
 
@@ -152,6 +187,23 @@ function declaredSessionControl(owner: XmlElement): Partial<SessionControl> {
     validateResponses: booleanAttribute(element, 'validate-responses')
   };
   return Object.fromEntries(Object.entries(declared).filter(([, value]) => value !== undefined));
+}
+
+/**
+ * `owner`'s own `qti-time-limits` as `{ timeLimits }`, or nothing when it declares none, so the
+ * model holds the key only where the XML has the element. A value that is not a non-negative number
+ * counts as not declared.
+ */
+function timeLimitsOf(owner: XmlElement): { timeLimits?: TimeLimits } {
+  const element = childElement(owner, 'qti-time-limits');
+  if (!element) return {};
+  return {
+    timeLimits: {
+      minTime: nonNegativeNumberAttribute(element, 'min-time') ?? null,
+      maxTime: nonNegativeNumberAttribute(element, 'max-time') ?? null,
+      allowLateSubmission: booleanAttribute(element, 'allow-late-submission') ?? false
+    }
+  };
 }
 
 /** The item-refs directly inside a section, in document order; not those of its subsections. */
