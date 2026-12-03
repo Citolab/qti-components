@@ -213,8 +213,9 @@ export default defineConfig({
             'tools/**/*.spec.ts'
           ],
           // Assert old-browser behaviour, so they run only in the `legacy` project below.
-          // `@qti-components/delivery` has no DOM, so its specs run in the `node` project instead.
-          exclude: ['**/node_modules/**', '**/*.legacy.spec.ts', 'packages/qti-delivery/**'],
+          // `@qti-components/delivery` has no DOM, so its specs run in the `node` project instead, and so do
+          // the build scripts' specs, which read the repo with `fs`.
+          exclude: ['**/node_modules/**', '**/*.legacy.spec.ts', 'packages/qti-delivery/**', 'tools/build/**'],
           globals: true,
           typecheck: {
             tsconfig: './tsconfig.json'
@@ -231,12 +232,13 @@ export default defineConfig({
         }
       },
       /* Specs with no DOM, in Node: `@qti-components/delivery` must run on a server too, so its specs
-         run where no browser global exists (see no-browser-globals.spec.ts). */
+         run where no browser global exists (see no-browser-globals.spec.ts). The build scripts' specs
+         read the repo from disk. */
       {
         plugins: [tsconfigPaths()],
         test: {
           name: 'node',
-          include: ['packages/qti-delivery/**/*.spec.ts'],
+          include: ['packages/qti-delivery/**/*.spec.ts', 'tools/build/**/*.spec.ts'],
           environment: 'node',
           globals: true
         }

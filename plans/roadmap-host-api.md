@@ -52,7 +52,7 @@ start; 4, 8 and 9 once their needs are done; 13–16 next to everything.
 | 9   | Hooks, `:state(loading)`, `reset`               | 2, 3     | todo   |
 | 10  | Enforcement                                     | 4, 8, 14 | todo   |
 | 11  | Ship the major                                  | 10, 12   | todo   |
-| 12  | Design tokens: one source for the tier-1 inputs | none     | todo   |
+| 12  | Design tokens: one source for the tier-1 inputs | none     | done   |
 | 13  | Side-effect-free registration                   | G1       | todo   |
 | 14  | `qc-` names for our own elements                | G1       | todo   |
 | 15  | QTI 3 only                                      | G3       | todo   |
@@ -175,11 +175,19 @@ Plan: CLAUDE.md → Releasing.
 
 ### 12. Design tokens: one source for the tier-1 inputs
 
-Plan: [design-tokens.md](design-tokens.md). Scope: `packages/qti-theme`, `tools/build`, the Theming
-page, `.storybook/themes.css`, the docs site's styling guide. Touches no host-API code, so it runs
-next to every other phase.
+Done (2026-12-01). The decisions are in qti-theme `CONTRACT.md` §8, "One source: `qc.tokens.json`".
 
-Done when: that plan's "Done when".
+- [x] `packages/qti-theme/src/tokens/qc.tokens.json` (W3C Design Tokens Format 2025.10) holds every
+      tier-1 input; `pnpm run tokens` generates the inputs group of `qti-variables.css` (same
+      declarations as the hand-written one), the CONTRACT §8 table and the styling guide's table; the
+      Theming page builds its controls from it; `@qti-components/theme/tokens.json` publishes it.
+- [x] Drift fails CI: `pnpm run tokens:check` in `lint` and in a `tokens` job that runs on docs-only
+      changes too, and `tools/build/tokens.spec.ts`.
+- Not done, on purpose: the presets as Resolver Module token files. `.storybook/themes.css` stays
+  hand-written; the spec checks each brand preset sets every core input.
+
+Done when: a tier-1 input is added by editing `qc.tokens.json` only, and it appears in the CSS, both
+tables and the Theming page; VRT unchanged.
 
 ### 13. Side-effect-free registration
 
