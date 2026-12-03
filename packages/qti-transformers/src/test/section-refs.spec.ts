@@ -51,6 +51,24 @@ describe('qti-assessment-section-ref', () => {
     expect(api.xml()).not.toContain('qti-assessment-section-ref');
   });
 
+  it('marks a merged section, so branch rules treat it as a leaf (info model §7.5)', async () => {
+    serve({
+      'test.xml': test('<qti-assessment-section-ref identifier="S2" href="sections/s2.xml"/>'),
+      'sections/s2.xml': section('own-id', '<qti-assessment-item-ref identifier="i2" href="2.xml"/>')
+    });
+
+    const api = await qtiTransformTest().load('/pkg/test.xml');
+
+    const merged = Array.from(api.xmlDoc().getElementsByTagName('*')).find(
+      el => el.localName === 'qti-assessment-section'
+    );
+    expect(merged?.getAttribute('data-qc-section-ref')).toBe('sections/s2.xml');
+    // The test model in the browser is built from the rendered test, so the mark must survive it.
+    expect(api.htmlDoc().querySelector('qti-assessment-section')?.getAttribute('data-qc-section-ref')).toBe(
+      'sections/s2.xml'
+    );
+  });
+
   it('keeps the URLs of a section in a subfolder pointing at its own files', async () => {
     serve({
       'test.xml': test('<qti-assessment-section-ref identifier="S" href="sections/s.xml"/>'),

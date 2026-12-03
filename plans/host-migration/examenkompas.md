@@ -91,6 +91,18 @@ Evidence: read, not run
 
 ## Next major
 
+### A test with a forbidden branch target does not load; test-part rules always count (roadmap 1, T8b)
+
+Status: breaking for invalid tests only
+Members: `qti-test` loading (`test-container`, `qtiTransformTest`), `qc-test-items-skipped`, `qc-test-end-reached`
+Do: check your tests' `qti-branch-rule` targets. One that points back, into another test part, from a
+test part to anything but a later test part, or inside a `qti-assessment-section-ref`'s section from
+outside it (info model §2.8.3.2, §7.5; impl. guide §4.5.3 for "later") now stops the test loading, with the rule in the console
+error; before, it was ignored with a warning. Fix the target. Also new: a test part's own
+`qti-pre-condition` and `qti-branch-rule` count when the candidate moves on to the next part, also
+after a nonlinear part, and on a fresh start; before, only in a linear part.
+Evidence: not surveyed; whether this host's tests have branch rules is unknown
+
 ### Drag-and-drop interactions don't disable their targets at `max-associations` by default
 
 Status: behaviour change; none for this host

@@ -20,8 +20,21 @@ export interface TestPartModel {
   navigationMode: 'linear' | 'nonlinear';
   submissionMode: 'individual' | 'simultaneous';
   sessionControl: SessionControl;
+  /** How many `qti-pre-condition`s the part has; a part's are always considered (impl. guide §4.5.3). */
+  preConditions: number;
+  /** Its `qti-branch-rule`s, in document order; a part's are always considered. */
+  branchRules: BranchRuleModel[];
   sections: SectionModel[];
 }
+
+/** A `qti-branch-rule`: where the test goes when its expression is true (info model §5.23). */
+export interface BranchRuleModel {
+  /** An item-ref, section or test part identifier, or `EXIT_SECTION`, `EXIT_TESTPART`, `EXIT_TEST`. */
+  target: string;
+}
+
+/** The attribute `qtiTransformTest` puts on a section it merged from a `qti-assessment-section-ref`. */
+export const SECTION_REF_ATTRIBUTE = 'data-qc-section-ref';
 
 export interface SectionModel {
   kind: 'section';
@@ -29,6 +42,15 @@ export interface SectionModel {
   title: string;
   visible: boolean;
   sessionControl: SessionControl;
+  /**
+   * Merged from a `qti-assessment-section-ref`: branch rules outside it treat it as a leaf and
+   * cannot target what is inside it (info model §7.5).
+   */
+  fromSectionRef: boolean;
+  /** How many `qti-pre-condition`s it has; considered only in a linear part. */
+  preConditions: number;
+  /** Its `qti-branch-rule`s, in document order; considered only in a linear part. */
+  branchRules: BranchRuleModel[];
   /** The item-refs and sections directly inside this one, in document order, as the XML has them. */
   content: SectionContent[];
 }
@@ -41,6 +63,10 @@ export interface ItemRefModel {
   sessionControl: SessionControl;
   /** What this item-ref's own `qti-item-session-control` declares, nothing inherited. */
   declaredSessionControl: Partial<SessionControl>;
+  /** How many `qti-pre-condition`s it has; considered only in a linear part. */
+  preConditions: number;
+  /** Its `qti-branch-rule`s, in document order; considered only in a linear part. */
+  branchRules: BranchRuleModel[];
 }
 
 export type SectionContent = SectionModel | ItemRefModel;
@@ -101,6 +127,7 @@ function buildTestPart(part: XmlElement): TestPartModel {
     navigationMode: part.getAttribute('navigation-mode') === 'linear' ? 'linear' : 'nonlinear',
     submissionMode: part.getAttribute('submission-mode') === 'simultaneous' ? 'simultaneous' : 'individual',
     sessionControl,
+    ...sequencingRules(part),
     sections: childElements(part, 'qti-assessment-section').map(section => buildSection(section, sessionControl))
   };
 }
@@ -113,6 +140,8 @@ function buildSection(section: XmlElement, inherited: SessionControl): SectionMo
     title: section.getAttribute('title') ?? '',
     visible: booleanAttribute(section, 'visible') ?? true,
     sessionControl,
+    fromSectionRef: section.getAttribute(SECTION_REF_ATTRIBUTE) !== null,
+    ...sequencingRules(section),
     content: childElements(section, 'qti-assessment-section', 'qti-assessment-item-ref').map(child =>
       child.localName === 'qti-assessment-section'
         ? buildSection(child, sessionControl)
@@ -129,7 +158,16 @@ function buildItemRef(itemRef: XmlElement, inherited: SessionControl): ItemRefMo
     href: itemRef.getAttribute('href') ?? '',
     categories: category ? category.split(/\s+/) : [],
     sessionControl: resolveSessionControl(inherited, itemRef),
-    declaredSessionControl: declaredSessionControl(itemRef)
+    declaredSessionControl: declaredSessionControl(itemRef),
+    ...sequencingRules(itemRef)
+  };
+}
+
+/** The `qti-pre-condition`s (counted) and `qti-branch-rule`s directly inside `owner`. */
+function sequencingRules(owner: XmlElement): { preConditions: number; branchRules: BranchRuleModel[] } {
+  return {
+    preConditions: childElements(owner, 'qti-pre-condition').length,
+    branchRules: childElements(owner, 'qti-branch-rule').map(rule => ({ target: rule.getAttribute('target') ?? '' }))
   };
 }
 
