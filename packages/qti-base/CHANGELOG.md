@@ -1,5 +1,11 @@
 # @qti-components/base
 
+## 3.0.0-next.18
+
+### Minor Changes
+
+- [#406](https://github.com/Citolab/qti-components/pull/406) [`defe374`](https://github.com/Citolab/qti-components/commit/defe37405179a7af94f7baad968711fc1b7ffa53) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-test` measures the time spent under `qti-time-limits` (roadmap 1, T5b). A test with time limits saves a stopwatch for the test, each part and section entered, and each item (counting only while its session is interacting) in `state.session.timing`, folded in up to the moment `state` is read; it is saved when the page is hidden and every 10 seconds, which the new `timingSaveInterval` option changes (`0`: only when hidden), and the time the test was closed never counts after a restore. Time keeps running in a hidden tab unless the new `pauseWhenHidden` option is set (both in `ConfigContext`, `qti-test` only). A test without time limits saves no timing. `computedContext.time`, and `time` on each part, section and item, gives the time spent and left in seconds, whether it expired, and whether `min-time` is met (`ComputedTimeLimit` in `@qti-components/base`). The new `clock` property (`{ now(): number }`, the browser's monotonic clock by default) is where the time is read from; `syncedClock(serverNow)` from `@qti-components/delivery` keeps to a server's time. The delivery timing functions now take any record with the timing fields (`TimingState`, `StoredTiming`), so a runtime's own state works with them. Running out of time does not end anything yet (T5b2). Host migration: [kennisnet](../plans/host-migration/kennisnet.md), [citotestuit](../plans/host-migration/citotestuit.md), [peilinglezen](../plans/host-migration/peilinglezen.md), [examenkompas](../plans/host-migration/examenkompas.md), [qti-player](../plans/host-migration/qti-player.md), all "nothing required".
+
 ## 3.0.0-next.17
 
 ### Patch Changes
