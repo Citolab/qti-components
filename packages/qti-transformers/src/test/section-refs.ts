@@ -1,3 +1,5 @@
+import { SECTION_REF_ATTRIBUTE } from '@qti-components/delivery';
+
 import { loadXML } from '../shared/xml';
 
 /**
@@ -99,6 +101,8 @@ async function resolve(
 
     const identifier = ref.getAttribute('identifier');
     if (identifier) section.setAttribute('identifier', identifier);
+    // Branch rules outside it treat it as a leaf (§7.5); the test model reads this mark.
+    section.setAttribute(SECTION_REF_ATTRIBUTE, href);
     ref.replaceWith(root.importNode(section, true));
   }
 }

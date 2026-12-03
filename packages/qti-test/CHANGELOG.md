@@ -1,5 +1,16 @@
 # @qti-components/test
 
+## 2.0.0-next.32
+
+### Minor Changes
+
+- [#400](https://github.com/Citolab/qti-components/pull/400) [`36dd2ba`](https://github.com/Citolab/qti-components/commit/36dd2ba9d54fab45c2dda8a5cd48459f00867ea4) Thanks [@herrKlein](https://github.com/herrKlein)! - The test's outcome processing runs each time the candidate submits an item in an individual test part, right after the item's response processing (QTI 3 info model §2.9; roadmap 1, T8a). Branch rules and pre-conditions that read a test outcome now see the item just submitted, as implementation guide §4.5.3 orders it, and `getOutcome()` returns current test outcomes during the test, not only after `submit()`. Every run starts from the declared defaults, so a test outcome set from outside (`updateOutcomeVariable`) is replaced at the next submission. A simultaneous part is processed when the part is submitted (T6). No surveyed host reads test outcomes during the test, so no host has to change.
+
+### Patch Changes
+
+- Updated dependencies [[`45b17a9`](https://github.com/Citolab/qti-components/commit/45b17a960810d5abc06df9e404eb9955e4cd650f)]:
+  - @qti-components/delivery@0.1.0-next.11
+
 ## 2.0.0-next.31
 
 ### Minor Changes

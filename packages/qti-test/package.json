@@ -1,7 +1,7 @@
 {
   "name": "@qti-components/test",
   "description": "QTI test utilities",
-  "version": "2.0.0-next.31",
+  "version": "2.0.0-next.32",
   "author": "",
   "dependencies": {
     "@heximal/templates": "catalog:",

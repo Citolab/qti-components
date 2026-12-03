@@ -1,5 +1,13 @@
 # @citolab/qti-components
 
+## 10.0.0-next.40
+
+### Minor Changes
+
+- [#401](https://github.com/Citolab/qti-components/pull/401) [`45b17a9`](https://github.com/Citolab/qti-components/commit/45b17a960810d5abc06df9e404eb9955e4cd650f) Thanks [@herrKlein](https://github.com/herrKlein)! - `submitTestPart` (experimental): submits a part with simultaneous submission as a whole, as QTI 3 says (info model §2.8.2, §2.9; implementation guide §4.1). Every item the candidate opened has its one and only attempt counted (its responses were already processed in the background while the part ran), an item never opened is closed with its NULL responses and counts no attempt, and every item session ends closed; the effects ask for outcome processing once. A part with individual submission is refused. JSON vectors in `part-submission.vectors.json`. Nothing calls it yet; `qti-test` submits simultaneous parts with it from roadmap 1 T6.
+
+- [#400](https://github.com/Citolab/qti-components/pull/400) [`36dd2ba`](https://github.com/Citolab/qti-components/commit/36dd2ba9d54fab45c2dda8a5cd48459f00867ea4) Thanks [@herrKlein](https://github.com/herrKlein)! - The test's outcome processing runs each time the candidate submits an item in an individual test part, right after the item's response processing (QTI 3 info model §2.9; roadmap 1, T8a). Branch rules and pre-conditions that read a test outcome now see the item just submitted, as implementation guide §4.5.3 orders it, and `getOutcome()` returns current test outcomes during the test, not only after `submit()`. Every run starts from the declared defaults, so a test outcome set from outside (`updateOutcomeVariable`) is replaced at the next submission. A simultaneous part is processed when the part is submitted (T6). No surveyed host reads test outcomes during the test, so no host has to change.
+
 ## 10.0.0-next.39
 
 ### Minor Changes
