@@ -109,6 +109,20 @@ export interface ConfigContext {
    * Example: `{ sandbox: 'allow-scripts' }` for PCIs from a source the host does not trust.
    */
   pciIframe?: { sandbox?: string; allow?: string };
+
+  /**
+   * `qti-test` only, in a test with `qti-time-limits`: every how many seconds the time spent is saved
+   * (`qc-test-state-changed`), besides when the page is hidden. Defaults to 10; 0 saves only when
+   * the page is hidden. A crash loses at most this much time.
+   */
+  timingSaveInterval?: number;
+
+  /**
+   * `qti-test` only, in a test with `qti-time-limits`: if true, the time stops while the page is
+   * hidden (another tab, a minimised window), as it does while the page is closed. Defaults to
+   * false: switching tabs does not stop the clock.
+   */
+  pauseWhenHidden?: boolean;
 }
 
 export const configContext = createContext<Readonly<ConfigContext>>(Symbol('configContext'));

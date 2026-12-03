@@ -9,6 +9,8 @@ import { TestScoringButtons } from './test-scoring-buttons/test-scoring-buttons.
 import { TestScoringFeedback } from './test-scoring-feedback/test-scoring-feedback.js';
 import { TestSectionLink } from './test-section-link/test-section-link.js';
 import { TestStamp } from './test-stamp/test-stamp.js';
+import { TestTimeUp } from './test-time-up/test-time-up.js';
+import { TestTimer } from './test-timer/test-timer.js';
 import { TestView } from './test-view-toggle/test-view.js';
 import { TestViewToggle } from './test-view-toggle/test-view-toggle.js';
 import { TestZoomIn, TestZoomOut, TestZoomReset, zoomElements } from './test-zoom/test-zoom.js';
@@ -23,6 +25,7 @@ export { formatVariableValue } from './test-print-item-variables/test-print-item
 export { zoomElements, zoomLevel } from './test-zoom/test-zoom.js';
 export { ttsContext } from './tts/test-item-to-speech.js';
 export type { SpeechState } from './tts/test-item-to-speech.js';
+export type { TimerScope } from './test-timer/test-timer.js';
 export type { StampContext, StampItem, StampSection } from './test-stamp/stamp-context.js';
 
 export {
@@ -37,6 +40,8 @@ export {
   TestScoringFeedback,
   TestSectionLink,
   TestStamp,
+  TestTimeUp,
+  TestTimer,
   TestView,
   TestViewToggle,
   TestZoomIn,
@@ -60,6 +65,8 @@ export const qtiExtendedElements = [
   { tag: 'test-scoring-feedback', ctor: TestScoringFeedback },
   { tag: 'test-section-link', ctor: TestSectionLink },
   { tag: 'test-stamp', ctor: TestStamp },
+  { tag: 'test-time-up', ctor: TestTimeUp },
+  { tag: 'test-timer', ctor: TestTimer },
   { tag: 'test-view', ctor: TestView },
   { tag: 'test-view-toggle', ctor: TestViewToggle },
   ...zoomElements,

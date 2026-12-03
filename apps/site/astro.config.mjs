@@ -35,6 +35,7 @@ export default defineConfig({
             { label: 'Navigation', slug: 'qti-test/navigation' },
             { label: 'Scoring & State', slug: 'qti-test/scoring-and-state' },
             { label: 'Persist & Restore', slug: 'qti-test/persist-and-restore' },
+            { label: 'Time Limits', slug: 'qti-test/time-limits' },
             { label: 'Delivery Options', slug: 'qti-test/delivery-options' },
             { label: 'View Helpers', slug: 'qti-test/view-helpers' }
           ]
