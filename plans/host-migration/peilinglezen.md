@@ -351,6 +351,15 @@ section `identifier` sent for section navigation (`:56`) and the item `identifie
 test names it by (`testContext.items`, navigation) is its `instance` (`item-3#2`).
 Evidence: read from qti-components source and `player/src/components/qti-navigation-bar.ts`, not run
 
+### `src` on `qti-test`; `test-url` on `test-container` deprecated (roadmap 5 phase 2)
+
+Status: recommended (deprecated alias until 11)
+Members: `test-container` `test-url`
+Do: set the URL on the test instead of the container: `<qti-test src=${testURL}>` in place of
+`test-url=${testURL}` on `<test-container>` (`player/src/main.ts:326`). `test-url` keeps loading the
+test until 11, with one console warning per container. When both are set, `src` wins.
+Evidence: read from qti-components source and `player/src/main.ts`, not run
+
 ### Options against QTI: `auto-score-items` and `reportValidityAfterScoring` deprecated (roadmap 5, phase 5)
 
 Status: deprecated in 10.0 (both still work and warn once), removed in 11

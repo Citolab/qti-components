@@ -399,6 +399,15 @@ never showed. To show it on the informational items, whose item-refs carry
 (`index: null`) in `computedContext`, which the app does not read (it numbers with its own `seqNr`).
 Evidence: read from qti-components source and `apps/examenkompas/src/lib/ui/components/examen/assessment.tsx`, not run
 
+### `src` on `qti-test`; `test-url` on `test-container` deprecated (roadmap 5 phase 2)
+
+Status: recommended (deprecated alias until 11)
+Members: `test-container` `test-url`
+Do: move `test-url={testUrl}` from `<test-container>` (`assessment.tsx:975`) to
+`<qti-test src={testUrl}>` (`assessment.tsx:448`). `test-url` keeps loading the test until 11, with
+one console warning per container. When both are set, `src` wins.
+Evidence: read from qti-components source and `assessment.tsx`, not run
+
 ### Options against QTI: `auto-score-items` and `reportValidityAfterScoring` deprecated (roadmap 5, phase 5)
 
 Status: deprecated in 10.0 (both still work and warn once), removed in 11
