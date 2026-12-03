@@ -13,5 +13,6 @@ export * from './state/commands.js';
 export * from './state/create-delivery-state.js';
 export * from './state/delivery-state.js';
 export * from './processing.js';
+export * from './sequencing/sequencing.js';
 export * from './timing/timing.js';
 export * from './timing/time-limits.js';

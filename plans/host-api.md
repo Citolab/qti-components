@@ -989,6 +989,21 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   `TestStateMixin` already assumes. The fold is done when the attempts-used and end-attempt specs and
   the linear, sequencing and adaptive stories pass both with and without `<test-navigation>`.
 
+- **A test with a branch target QTI forbids does not load** (2026-12-01, roadmap 1 T8b): a
+  `qti-branch-rule` on an item-ref or section that targets something not ahead in its own test part,
+  a test part's rule that targets anything but a later test part, or a target inside a section
+  merged from a `qti-assessment-section-ref` that the rule is outside of (info model §2.8.3.2, §7.5;
+  "later" for test parts from impl. guide §4.5.3, where the info model says "another") makes `qtiTransformTest` throw, as an invalid selection does since T4; `test-container` logs it and
+  shows nothing. Checked on the test as authored, before selection and ordering. A target that only
+  selection or ordering leaves nowhere ahead (impl. guide §4.5.3: "not defined") is warned about and
+  ignored at runtime. Rejected: warning and ignoring an invalid test, as before.
+- **Rules on test parts are always considered** (2026-12-01, roadmap 1 T8b): a test part's
+  pre-conditions and branch rules count whatever its `navigation-mode`, when the candidate moves on
+  to the next test part and on a fresh start (impl. guide §4.5.3); entering a nonlinear part, only
+  the part's own pre-conditions count. Sequencing runs on the test model in
+  `@qti-components/delivery` (`nextItem`, `firstItem`); only the rules' expressions are evaluated by
+  their elements.
+
 ### Carried over from the host survey
 
 Decided before this plan, in the public-API survey, and still in force:

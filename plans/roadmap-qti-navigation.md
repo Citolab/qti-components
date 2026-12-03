@@ -502,7 +502,7 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
 4. Plain `Q01.SCORE` on an item with several instances in an individual part resolves to NULL with
    a console warning (T8c); expressions see submitted values only from T8d.
 
-- [ ] Branch rules treat a section merged from a `qti-assessment-section-ref` as a leaf (info model
+- [x] Branch rules treat a section merged from a `qti-assessment-section-ref` as a leaf (info model
       §7.5): a rule cannot target a section inside it. Found in T1 (S9-L2-D1).
 - [ ] A `with-replacement` instance's variables are looked up as `Q01.2.SCORE` (info model §7.47),
       onto the clone `Q01#2`; plain `Q01.SCORE` is the last submitted instance with simultaneous
@@ -512,12 +512,14 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
 - [ ] Leaving an item runs, in order: response and outcome processing, branch rules (item, then
       sections from the inside out, then the test part), pre-conditions on the target, then
       template processing of the next item (implementation guide §4.5.3).
-- [ ] Pre-conditions and branch rules on a test part are always considered, also when the part is
+- [x] Pre-conditions and branch rules on a test part are always considered, also when the part is
       nonlinear; on items and sections only in linear parts.
-- [ ] Sequencing reads the T1 model and test variables, not the live DOM.
+- [x] Sequencing reads the T1 model and test variables, not the live DOM: `nextItem` and
+      `firstItem` in `@qti-components/delivery` (T8b), with JSON vectors; only the rules'
+      expressions are evaluated by their elements, until roadmap 3.
 - [ ] Response, outcome and template values and the interaction state move into `DeliveryState`;
       `testContext` no longer holds state.
-- [ ] Conformance: `spec/` stories for branch rules and pre-conditions on item, section and part,
+- [x] Conformance: `spec/` stories for branch rules and pre-conditions on item, section and part,
       each quoting implementation guide §4.5.3; the suite has none.
 
 Done when: a branch rule on a test outcome set by the previous item fires, and a part-level

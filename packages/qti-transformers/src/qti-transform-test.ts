@@ -11,6 +11,7 @@
 
 import { warnMissingSeed } from './shared/missing-seed-warning';
 import { loadXML, parseXML, setLocation, toHTML } from './shared/xml';
+import { assertBranchTargets } from './test/branch-targets';
 import { itemsFromTest } from './test/items';
 import { hasSectionRefs, resolveSectionRefs } from './test/section-refs';
 import { hasSelection, selectSections } from './test/select-sections';
@@ -63,12 +64,14 @@ export const qtiTransformTest = (): transformTestApi => {
     //
     // Every qti-assessment-section-ref is replaced by the section it names, fetched relative to the
     // test, before anything else reads the test: QTI makes the reference a facade (info model §7.5).
+    // Then a branch target QTI forbids rejects the test (info model §2.8.3.2).
     async load(uri, signal) {
       xmlFragment = await loadXML(uri, signal);
       xmlUri = uri;
 
       const location = uri.substring(0, uri.lastIndexOf('/'));
       await resolveSectionRefs(xmlFragment, location, signal);
+      assertBranchTargets(xmlFragment);
       api.path(location);
       return api;
     },
@@ -81,6 +84,9 @@ export const qtiTransformTest = (): transformTestApi => {
         console.warn(
           "[qtiTransformTest] qti-assessment-section-ref needs the test's location: load() the test by URL to include referenced sections."
         );
+      } else {
+        // With a reference left in, a target inside it cannot be told from one that does not exist.
+        assertBranchTargets(xmlFragment);
       }
       return api;
     },
