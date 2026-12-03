@@ -93,7 +93,7 @@ relates to them, is under Delivery options.
 | -------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `navigateTo(type, id?)`          | `void`                           | Go to an item or section. Linear tests may refuse; listen to `qc-test-navigated` or `-failed`.                                                | exists                                                                    |
 | `endAttempt(itemId?)`            | `void`                           | End the attempt on the current (or given) item, as QTI defines it (§2.5): `numAttempts` + 1, response processing, feedback.                   | request event `qc-test-end-attempt` only                                  |
-| `submit()`                       | `boolean`                        | Score the test (outcome processing from the declared defaults), then send `qc-test-submitted`.                                                | exists                                                                    |
+| `submit()`                       | `boolean`                        | Submit each simultaneous part, score the test (outcome processing from the declared defaults), then send `qc-test-submitted`.                 | exists; parts from roadmap 1 T6                                           |
 | `reset(itemId?)`                 | `void`                           | Reset the current (or given) item, as `qti-item.reset()` does: responses, outcomes and attempts back to their defaults; template values stay. | new (#244)                                                                |
 | `item(identifier)`               | `QtiAssessmentItem \| undefined` | The rendered item for an item-ref, or `undefined` when it is not rendered.                                                                    | `computedContext.itemElement(instance)`                                   |
 | `setOutcomes(outcomes, itemId?)` | `void`                           | Apply scores from a backend or a human scorer: on the test, or on one item with `itemId`.                                                     | `updateOutcomeVariable`, `updateItemVariables`, item `setOutcomeVariable` |
@@ -143,6 +143,7 @@ Listen on the test; `detail` is typed in `HTMLElementEventMap`.
 | `qc-test-items-skipped`      | A pre-condition or branch rule passed over items.                                        | `{ ids }`                                                | no         | exists                                              |
 | `qc-test-end-reached`        | A linear test has no next item.                                                          | `{}`                                                     | no         | exists                                              |
 | `qc-test-submitted`          | `submit()` finished; test outcomes are final.                                            | `{}`                                                     | no         | exists                                              |
+| `qc-test-part-submitted`     | A simultaneous part was submitted: its opened items' attempt ended.                      | `{ testPart, items }`                                    | no         | new (roadmap 1, T6)                                 |
 | `qc-item-rendered`           | An item is in the page. Decorate it here.                                                | `{ item, refIdentifier }`                                | no         | detail is the item only                             |
 | `qc-item-response-changed`   | The candidate changed an answer.                                                         | `{ item, responseIdentifier, response }`                 | no         | exists                                              |
 | `qc-item-outcomes-changed`   | Scoring applied outcomes, with their final values.                                       | `{ item, outcomes: { identifier, value }[] }`            | no         | exists                                              |
@@ -801,10 +802,23 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   ended yet, or responses changed since the last one. From T3b2b `allow-skipping="false"` refuses only
   a skipped item (every response the default), no longer an invalid one; that is
   `validate-responses`' (§7.19).
-- **`test-end-attempt` in a simultaneous part works as before until T6** (2026-11-28, roadmap 1
-  T3b2b): QTI has no per-item end attempt there (`rules.mayEndAttempt` is false), but submitting a
-  part is not built, so the button keeps ending the item's attempt while it is interacting with
-  attempts left. T6 removes this exception when part submission processes the responses.
+- **A simultaneous part is a paper exam** (2026-12-01, roadmap 1 T6; QTI 3 info model §2.8.2,
+  §5.159, implementation guide §4.1). The candidate can change any answer until the part is
+  submitted and sees no feedback before (`rules.mayShowFeedback` false; then `show-feedback`
+  decides; `<test-scoring-feedback>` shows only `data-in-progress`). Every response change runs the
+  item's response processing in the background without ending the attempt: `numAttempts` stays 0,
+  `completionStatus` is not set to `completed`, and a saved state holds the scores (an
+  `external-scored` `SCORE` item is left alone). Nothing ends an
+  attempt before submission: `<test-end-attempt>` and `qti-end-attempt-interaction` are disabled,
+  `qc-test-end-attempt` is ignored with a warning, and `auto-score-items` adds nothing. `submit()`
+  submits the part (`submitTestPart` in `delivery`): each opened item gets `numAttempts` 1, a
+  non-adaptive one `completed`, every session closes and locks, an unopened item stays
+  `not_attempted`; nothing is processed again, then `qc-test-part-submitted`, then the test's
+  outcome processing. Adaptive items are invalid in a simultaneous part (§5.159): they run as one
+  attempt, without their loop; `qti-import` flags them. Deviation, documented: the background runs
+  process before the part is complete (§2.8.2, §4.6), which the candidate cannot see; a
+  `qti-printed-variable` shows the background value. Replaces "`test-end-attempt` in a simultaneous
+  part works as before until T6" (2026-11-28).
 - **`allow-comment` is carried, not rendered** (2026-11-27, roadmap 1 T3c): `sessionControl.allowComment`,
   a `comment` in the item's state and a request to set it, refused unless the item allows comments and
   is `interacting`. The comment field is a host's or a qti-extended plugin's. Shipped in T3c with
@@ -818,7 +832,8 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   (T3b2). How the delivery keeps it: `delivery-state.md` → The item session lifecycle.
 - **The item lock follows `done`** (2026-11-28, roadmap 1 T3b2b): an item whose session is over
   (closed, or in review or solution) is disabled, a completed adaptive item too; with
-  `auto-score-items` nothing is locked, and in a simultaneous part nothing is locked by an attempt.
+  `auto-score-items` nothing is locked; in a simultaneous part every item locks when the part is
+  submitted (T6).
 - **`allow-review` is reported, not enforced** (2026-11-30, roadmap 1 T3): `rules.mayBeginReview`
   says whether a closed item may be reviewed; what the candidate sees of a closed item with
   `allow-review="false"` is decided in T7 (a `todo` story holds the place).
@@ -1040,9 +1055,6 @@ The order in which this plan is built, and what depends on what, is in [ROADMAP.
   empty slot and marks the response invalid against `min-choices`; TAO only shows an instruction.
   None puts `''` in the response (their source read, not run).
 
-- **Scoring that follows `submission-mode`** (#299): `auto-score-items` is deprecated in 10.0 (Decided,
-  Options against QTI) and removed in 11; T6 builds the scoring that replaces it. Research in
-  [submission-mode-scoring.md](submission-mode-scoring.md).
 - **PeilingLezen** is surveyed by imports only; survey its 7.14 → 9.x gap before it upgrades.
 - **The `--button-*` slots.** The `test-*` controls paint from `--button-*` (old name
   `--test-button-*`), and hosts set them: 8 of the 10 qti-player examples do. They are not in the

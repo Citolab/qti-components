@@ -436,6 +436,50 @@
         }
       ],
       "result": null
+    },
+    {
+      "name": "an item a linear part has passed is closed with its one attempt",
+      "items": [
+        {
+          "item": "ITEM-1",
+          "previous": {
+            "state": "suspended",
+            "numAttempts": 0,
+            "adaptive": false
+          },
+          "facts": {
+            "sessionControl": {
+              "maxAttempts": 1,
+              "allowReview": true,
+              "showSolution": false
+            },
+            "adaptive": false,
+            "navigationMode": "linear",
+            "submissionMode": "simultaneous",
+            "numAttempts": 0,
+            "completionStatus": "unknown",
+            "presented": false,
+            "passed": true
+          }
+        }
+      ],
+      "result": {
+        "sessions": [
+          {
+            "item": "ITEM-1",
+            "session": {
+              "state": "closed",
+              "numAttempts": 1,
+              "adaptive": false
+            }
+          }
+        ],
+        "effects": [
+          {
+            "type": "runOutcomeProcessing"
+          }
+        ]
+      }
     }
   ]
 }

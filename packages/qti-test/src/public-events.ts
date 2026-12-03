@@ -61,6 +61,12 @@ export interface PublicEventMap {
   'qc-test-update-comment': CustomEvent<{ itemId: string; comment: string | null }>;
   /** Outcome processing ran after a submit: read the test outcomes now. */
   'qc-test-submitted': CustomEvent<Record<string, never>>;
+  /**
+   * A test part with simultaneous submission was submitted (QTI 3 info model §2.8.2): each item the
+   * candidate opened has its one attempt ended and its session closed, with the outcomes its responses
+   * scored. Sent before the test's outcome processing; a server may score the part itself.
+   */
+  'qc-test-part-submitted': CustomEvent<{ testPart: string; items: string[] }>;
   'qc-test-navigated': CustomEvent<NavigationTarget>;
   'qc-test-navigation-started': CustomEvent<NavigationTarget>;
   'qc-test-navigation-failed': CustomEvent<NavigationFailure>;
@@ -94,6 +100,7 @@ export const PUBLIC_EVENTS: Record<PublicEventName, PublicEventDeclaration> = {
   'qc-test-state-changed': { kind: 'notification', scope: 'test', deprecated: 'cito-test-state-changed' },
   // New in 10.0, so it has no cito- name.
   'qc-test-state-refused': { kind: 'notification', scope: 'test' },
+  'qc-test-part-submitted': { kind: 'notification', scope: 'test' },
   'qc-test-items-skipped': { kind: 'notification', scope: 'test', deprecated: 'cito-test-items-skipped' },
   'qc-test-end-reached': { kind: 'notification', scope: 'test', deprecated: 'cito-test-end-reached' },
   'qc-item-ref-connected': { kind: 'notification', scope: 'item', deprecated: 'cito-item-ref-connected' }

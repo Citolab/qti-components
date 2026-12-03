@@ -38,6 +38,13 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
       );
     }
 
+    /**
+     * Set by `test-navigation` (`TestHost.submitTestParts`): submits every test part with
+     * simultaneous submission that is not submitted yet. `submit()` calls it first.
+     * @internal
+     */
+    declare submitTestParts?: (() => void) | null;
+
     outcomeProcessing(): boolean {
       // Inside the loaded test: `test-container` renders it into its own shadow root, which a
       // `querySelector` on this element does not reach. Without a loaded test, look in the light DOM.
@@ -59,10 +66,13 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
     }
 
     /**
-     * Ends the test for scoring: runs `outcomeProcessing()`, then tells the host with
-     * `qc-test-submitted`. Returns false, and sends nothing, when the test has no outcome processing.
+     * Ends the test for scoring: submits every test part with simultaneous submission (each sends
+     * `qc-test-part-submitted`), runs `outcomeProcessing()`, then tells the host with
+     * `qc-test-submitted`. Returns false, and sends no `qc-test-submitted`, when the test has no
+     * outcome processing.
      */
     submit(): boolean {
+      this.submitTestParts?.();
       if (!this.outcomeProcessing()) return false;
       dispatchPublic(this, 'qc-test-submitted', {});
       return true;

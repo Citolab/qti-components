@@ -9,7 +9,8 @@ import {
   followItemSession,
   itemRefsInOrder,
   readItemFacts,
-  seedItemLifecycle
+  seedItemLifecycle,
+  submitTestPart
 } from '@qti-components/delivery';
 import { configContext } from '@qti-components/base';
 import { testContext } from '@qti-components/base';
@@ -21,7 +22,7 @@ import { itemFactsContext } from '../../internal/item-facts.context';
 import { attemptsOf, itemSessionFacts } from '../../internal/item-session-facts';
 import { renderedMarkup } from '../../internal/rendered-markup';
 import { testHostContext } from '../../internal/test-host.context';
-import { listenPublic } from '../../public-events';
+import { dispatchPublic, listenPublic } from '../../public-events';
 import { itemsInOrder } from '../../computed-tree';
 
 import type { QtiAssessmentItem } from '@qti-components/elements';
@@ -110,20 +111,75 @@ export class TestNavigation extends LitElement {
   #linearNextHost?: TestHost;
 
   #registerLinearNext(host: TestHost): void {
-    if (this.#linearNextHost && this.#linearNextHost !== host) this.#linearNextHost.beforeLinearNext = null;
+    if (this.#linearNextHost && this.#linearNextHost !== host) {
+      this.#linearNextHost.beforeLinearNext = null;
+      this.#linearNextHost.submitTestParts = null;
+    }
     this.#linearNextHost = host;
     host.beforeLinearNext = this.#beforeLinearNext;
+    host.submitTestParts = this.#submitTestParts;
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
-    if (this.#linearNextHost) this.#linearNextHost.beforeLinearNext = this.#beforeLinearNext;
+    if (this.#linearNextHost) {
+      this.#linearNextHost.beforeLinearNext = this.#beforeLinearNext;
+      this.#linearNextHost.submitTestParts = this.#submitTestParts;
+    }
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     if (this.#linearNextHost?.beforeLinearNext === this.#beforeLinearNext) this.#linearNextHost.beforeLinearNext = null;
+    if (this.#linearNextHost?.submitTestParts === this.#submitTestParts) this.#linearNextHost.submitTestParts = null;
   }
+
+  /** The `submission-mode` of the test part that holds the item-ref; undefined before the model is known. */
+  #submissionModeOf(itemRefId: string | undefined): 'individual' | 'simultaneous' | undefined {
+    if (!itemRefId) return undefined;
+    return this.#model?.testParts.find(testPart =>
+      itemRefsInOrder(testPart.sections).some(item => item.identifier === itemRefId)
+    )?.submissionMode;
+  }
+
+  /**
+   * Submits every test part with simultaneous submission that is not submitted yet, as a paper exam
+   * is handed in (QTI 3 info model §2.8.2; decided 2026-12-01, `plans/host-api.md`): each item the
+   * candidate opened gets its one attempt (`numAttempts` 1) and, when it is not adaptive,
+   * `completionStatus` `completed`; every session closes (`submitTestPart`). The responses were
+   * scored in the background as they changed, so nothing is processed again here. The caller runs
+   * the test's outcome processing after it (`submit()`). Sends `qc-test-part-submitted` per part.
+   */
+  #submitTestParts = (): void => {
+    const host = this.#testHost.value;
+    if (!this.#model || !host) return;
+    const facts = this.#sessionFacts();
+    for (const testPart of this.#model.testParts) {
+      if (testPart.submissionMode !== 'simultaneous') continue;
+      const items = itemRefsInOrder(testPart.sections).flatMap(({ identifier }) => {
+        const itemFacts = facts.get(identifier);
+        return itemFacts
+          ? [{ item: identifier, previous: this.#sessions.get(identifier) ?? null, facts: itemFacts }]
+          : [];
+      });
+      const submission = submitTestPart(items);
+      if (!submission) continue;
+      const submitted: string[] = [];
+      for (const { item, session } of submission.sessions) {
+        const before = facts.get(item)!;
+        this.#sessions.set(item, session);
+        if (session.numAttempts === before.numAttempts) continue;
+        submitted.push(item);
+        host.updateItemVariables(item, [
+          { identifier: 'numAttempts', value: String(session.numAttempts) },
+          ...(session.adaptive ? [] : [{ identifier: 'completionStatus', value: 'completed' }])
+        ]);
+      }
+      if (submitted.length === 0) continue;
+      dispatchPublic(host, 'qc-test-part-submitted', { testPart: testPart.identifier, items: submitted });
+    }
+    this.requestUpdate();
+  };
 
   /**
    * Next in a linear individual part leaves the item for good (implementation guide §4.1), so it
@@ -387,6 +443,13 @@ export class TestNavigation extends LitElement {
     const itemId = event.detail?.itemId;
     const qtiAssessmentItemEl = itemId ? this.#assessmentItemFor(itemId) : this.activeAssessmentItem;
     if (!qtiAssessmentItemEl) return;
+    const itemRefId = itemId ?? this._sessionContext?.navItemRefId ?? undefined;
+    if (this.#submissionModeOf(itemRefId) === 'simultaneous') {
+      console.warn(
+        `[qti-test] Ignoring an end attempt for "${itemRefId}": its test part has simultaneous submission, so its attempt ends when the part is submitted.`
+      );
+      return;
+    }
     const reportValidityAfterScoring = this.configContext?.reportValidityAfterScoring === true ? true : false;
     qtiAssessmentItemEl.processResponse(true, reportValidityAfterScoring);
   }
@@ -400,6 +463,16 @@ export class TestNavigation extends LitElement {
   #handleInteractionChanged(_event: CustomEvent) {
     const itemRefId = this.#itemRefIdOf(_event.composedPath()[0]);
     if (itemRefId) this.#changed.add(itemRefId);
+    // A part with simultaneous submission is a paper exam (decided 2026-12-01): every change is
+    // scored in the background, without ending the attempt, so a saved state always holds the
+    // scores. `auto-score-items` adds nothing there. An item whose `SCORE` is `external-scored` is
+    // left alone, as `auto-score-items` left it: a run would reset the score a scorer gave.
+    if (this.#submissionModeOf(itemRefId) === 'simultaneous') {
+      const computedItem = this.computedItemFor(itemRefId!);
+      if (computedItem?.rules?.done || computedItem?.externalScored) return;
+      this.#assessmentItemFor(itemRefId)?.scoreResponse();
+      return;
+    }
     if (this.autoScoreItems) {
       const assessmentItem = (_event.composedPath()[0] as HTMLElement).closest<QtiAssessmentItem>(
         'qti-assessment-item'
@@ -570,26 +643,32 @@ export class TestNavigation extends LitElement {
    * a completed adaptive item), so the candidate cannot change the answer once the last attempt is
    * ended (QTI info model §2.2.1). Runs after every update: an item rendered later (another item, a
    * section on screen, a restored state) is locked as it arrives, and one whose attempts are back to
-   * zero (a new state) is released.
+   * zero (a new state) is released. In a part with simultaneous submission every session closes
+   * when the part is submitted, so its items lock then.
    *
    * Only `disabled = true` is ever set here, and only on an item that was not disabled already; a
    * host or view that disables or makes an item read-only itself keeps it so.
    */
   #lockUsedItems(): void {
     if (!this.#testElement || !this.computedContext) return;
-    // In a simultaneous part every item has one attempt, processed when the part ends (QTI info model
-    // §2.8.2), so the candidate may change the answer until then: TAO keeps such an item open too.
     const items = new Map(
       this.computedContext.testParts.flatMap(part =>
-        part.submissionMode === 'simultaneous' ? [] : itemsInOrder(part).map(item => [item.instance, item] as const)
+        itemsInOrder(part).map(
+          item => [item.instance, { item, simultaneous: part.submissionMode === 'simultaneous' }] as const
+        )
       )
     );
     for (const itemRef of this.#testElement.querySelectorAll<QtiAssessmentItemRef>('qti-assessment-item-ref')) {
       const element = itemRef.assessmentItem;
       if (!element) continue;
+      const entry = items.get(itemRef.identifier);
+      // A simultaneous part ends attempts only when it is submitted, so its end-attempt
+      // interactions are off (decided 2026-12-01).
+      if (entry?.simultaneous) this.#disableEndAttemptInteractions(element);
       // The session is over (closed, or in review or solution). With `auto-score-items` every change
-      // is scored as an attempt, so the count is not the candidate's and locks nothing.
-      const used = !this.autoScoreItems && items.get(itemRef.identifier)?.rules?.done === true;
+      // is scored as an attempt, so the count is not the candidate's and locks nothing; in a
+      // simultaneous part it is built in and never counts, so the session decides.
+      const used = (entry?.simultaneous || !this.autoScoreItems) && entry?.item.rules?.done === true;
       if (used && !element.disabled) {
         element.disabled = true;
         this.#lockedItems.add(element);
@@ -597,6 +676,14 @@ export class TestNavigation extends LitElement {
         this.#lockedItems.delete(element);
         element.disabled = false;
       }
+    }
+  }
+
+  #disableEndAttemptInteractions(element: QtiAssessmentItem): void {
+    for (const interaction of element.querySelectorAll<HTMLElement & { disabled: boolean }>(
+      'qti-end-attempt-interaction'
+    )) {
+      if (!interaction.disabled) interaction.disabled = true;
     }
   }
 }
