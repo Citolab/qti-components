@@ -24,7 +24,7 @@ import type { IQtiTest } from '../../types/iqti-test';
  * Minimal example including navigation:
  *
  * ```html
- * <qti-test src="./path/to/assessment.xml" navigate="item">
+ * <qti-test src="./path/to/assessment.xml">
  *  <test-navigation>
  *    <test-container></test-container>
  *    <nav class="flex">
@@ -61,8 +61,14 @@ import type { IQtiTest } from '../../types/iqti-test';
  * You can use normal class names to style the elements.
  * And you can use the `test-prev` and `test-next` elements to navigate through the test.
  *
+ * The test starts by itself once it has loaded and its `state` has settled: on `start-at`, else on
+ * the saved position, else on the first item the candidate can reach. Do not navigate on load.
+ *
+ * @attr navigate - The unit the test pages by: `item` (default) or `section`. `null` (do not start) is deprecated.
+ * @attr start-at - The item-ref to start on, a deep link; wins over the saved position, except in a linear test part.
  * @event qc-test-state-changed - The candidate's persistable state changed. `detail` is a `QtiTestState`; assign it back to `state` to resume.
- * @event qc-test-state-refused - A value assigned to `state` is not a version 1 `QtiTestState` and was ignored; the test goes on without it. `detail` is `{ message, state }`. Sent once the test has loaded.
+ * @event qc-test-part-submitted - A test part with simultaneous submission was submitted by `submit()`: each item the candidate opened has its one attempt and a closed session. `detail` is `{ testPart, items }` (the item-refs whose attempt ended). Sent before the test's outcome processing.
+ * @event qc-test-state-refused - A value assigned to `state` is not a version 1 `QtiTestState`, or a promised state rejected, and was ignored; the test goes on without it. `detail` is `{ message, state }`. Sent once the test has loaded.
  * @event qti-test-context-updated - Deprecated: listen to `qc-test-state-changed` to persist a session. `detail` is the full test context, including declaration metadata and the answer key. Removed in the next major.
  */
 

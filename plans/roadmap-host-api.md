@@ -43,7 +43,7 @@ start; 4, 8 and 9 once their needs are done; 13–16 next to everything.
 
 | #   | Phase                                            | Needs    | Status |
 | --- | ------------------------------------------------ | -------- | ------ |
-| 2   | `src` on `qti-test` and start-up                 | none     | todo   |
+| 2   | `src` on `qti-test` and start-up                 | none     | done   |
 | 3   | Corrections out of the core                      | none     | todo   |
 | 4   | Core stories in the plain markup                 | 2, 3     | todo   |
 | 5   | Options against QTI: research and docs page      | none     | done   |
@@ -69,10 +69,10 @@ not hold up phase 11 (decided 2026-11-30).
 Plan: [host-api.md](host-api.md) → `<qti-test>` properties, Decided "Start-up is explicit" (#328).
 Scope: `qti-test`, `test-container`, the state mixin.
 
-- [ ] `src` on `qti-test`; `test-url` on `test-container` a deprecated alias.
-- [ ] `state` may be a promise; the seed in `session.seed`; `start-at`; `navigate` defaults to `item`.
+- [x] `src` on `qti-test`; `test-url` on `test-container` a deprecated alias.
+- [x] `state` may be a promise; the seed in `session.seed`; `start-at`; `navigate` defaults to `item`.
 
-- [ ] Host-migration entries from #328: Kennisnet (no change), CitoTestUit (`state = fetchState()`
+- [x] Host-migration entries from #328: Kennisnet (no change), CitoTestUit (`state = fetchState()`
       instead of its own first `navigateTo`), qti-player (`start-at` instead of `navigateTo` on load).
 
 The `item` default ships only together with the promise `state` and `start-at`. On its own it was
@@ -88,6 +88,13 @@ Found (2026-12-01): selection and ordering run when the test loads, with the see
 `state` that carries `session.seed` holds back the transform (not the fetch) until it settles.
 Examenkompas starts itself with `navigateTo` like CitoTestUit and gets the same migration entry.
 qti-player has its own host-migration file. `src` wins over `test-url`.
+
+Found (2026-12-03): no host used `state` or the test's own start: all four restore `testContext` on
+`qti-assessment-test-connected` and navigate themselves. CitoTestUit and Examenkompas leave
+`navigate` unset, so the start is breaking for them (required entries); Kennisnet sets `navigate`
+and gets a recommended entry (a promise fixes its dropped late state), not "no change". Items now
+shuffle their choices with the state's seed. `start-at` respects linear mode and, with
+`navigate="section"`, opens the item's section; it stays in the candidate's test part (host-api.md → Decided).
 
 ### 3. Corrections out of the core
 

@@ -559,6 +559,81 @@
         "allowReview": true,
         "showSolution": false
       }
+    },
+    {
+      "name": "simultaneous: one attempt, not yet submitted, whatever max-attempts says",
+      "input": {
+        "sessionControl": {
+          "maxAttempts": 0,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "navigationMode": "nonlinear",
+        "submissionMode": "simultaneous",
+        "numAttempts": 0,
+        "completionStatus": "unknown",
+        "left": false,
+        "modalFeedback": false
+      },
+      "guards": {
+        "attemptsLeft": true,
+        "individualSubmission": false,
+        "modalFeedback": false,
+        "mayResume": true,
+        "allowReview": true,
+        "showSolution": false
+      }
+    },
+    {
+      "name": "simultaneous: the one attempt used once the part is submitted, also with unlimited max-attempts",
+      "input": {
+        "sessionControl": {
+          "maxAttempts": 0,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "navigationMode": "nonlinear",
+        "submissionMode": "simultaneous",
+        "numAttempts": 1,
+        "completionStatus": "unknown",
+        "left": false,
+        "modalFeedback": false
+      },
+      "guards": {
+        "attemptsLeft": false,
+        "individualSubmission": false,
+        "modalFeedback": false,
+        "mayResume": true,
+        "allowReview": true,
+        "showSolution": false
+      }
+    },
+    {
+      "name": "simultaneous: an adaptive item gets one attempt too, even when not completed",
+      "input": {
+        "sessionControl": {
+          "maxAttempts": 1,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": true,
+        "navigationMode": "nonlinear",
+        "submissionMode": "simultaneous",
+        "numAttempts": 1,
+        "completionStatus": "incomplete",
+        "left": false,
+        "modalFeedback": false
+      },
+      "guards": {
+        "attemptsLeft": false,
+        "individualSubmission": false,
+        "modalFeedback": false,
+        "mayResume": true,
+        "allowReview": true,
+        "showSolution": false
+      }
     }
   ],
   "seeds": [
@@ -705,6 +780,74 @@
         "passed": false
       },
       "state": "interacting"
+    },
+    {
+      "name": "an item whose time is up is closed, even on screen with attempts left (a restored state, roadmap 1 T5)",
+      "input": {
+        "sessionControl": {
+          "maxAttempts": 0,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "numAttempts": 0,
+        "completionStatus": "unknown",
+        "presented": true,
+        "passed": false,
+        "timeUp": true
+      },
+      "state": "closed"
+    },
+    {
+      "name": "a simultaneous item whose part was submitted is closed, also with unlimited max-attempts",
+      "input": {
+        "sessionControl": {
+          "maxAttempts": 0,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "submissionMode": "simultaneous",
+        "numAttempts": 1,
+        "completionStatus": "unknown",
+        "presented": true,
+        "passed": false
+      },
+      "state": "closed"
+    },
+    {
+      "name": "a simultaneous item a linear part has passed is suspended, not closed: its attempt ends when the part is submitted",
+      "input": {
+        "sessionControl": {
+          "maxAttempts": 1,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "submissionMode": "simultaneous",
+        "numAttempts": 0,
+        "completionStatus": "unknown",
+        "presented": false,
+        "passed": true
+      },
+      "state": "suspended"
+    },
+    {
+      "name": "a simultaneous item a linear part has passed, never opened, stays initial",
+      "input": {
+        "sessionControl": {
+          "maxAttempts": 1,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "submissionMode": "simultaneous",
+        "numAttempts": 0,
+        "completionStatus": "not_attempted",
+        "presented": false,
+        "passed": true
+      },
+      "state": "initial"
     }
   ],
   "follow": [
@@ -973,6 +1116,173 @@
         "numAttempts": 2,
         "adaptive": true
       }
+    },
+    {
+      "name": "time up ends an interacting session (endItemSession)",
+      "previous": {
+        "state": "interacting",
+        "numAttempts": 0,
+        "adaptive": false
+      },
+      "facts": {
+        "sessionControl": {
+          "maxAttempts": 0,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "navigationMode": "nonlinear",
+        "submissionMode": "individual",
+        "numAttempts": 0,
+        "completionStatus": "unknown",
+        "presented": true,
+        "passed": false,
+        "timeUp": true
+      },
+      "session": {
+        "state": "closed",
+        "numAttempts": 0,
+        "adaptive": false
+      }
+    },
+    {
+      "name": "time up ends a session never opened: closed with its NULL responses",
+      "previous": {
+        "state": "initial",
+        "numAttempts": 0,
+        "adaptive": false
+      },
+      "facts": {
+        "sessionControl": {
+          "maxAttempts": 0,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "navigationMode": "nonlinear",
+        "submissionMode": "individual",
+        "numAttempts": 0,
+        "completionStatus": "unknown",
+        "presented": false,
+        "passed": false,
+        "timeUp": true
+      },
+      "session": {
+        "state": "closed",
+        "numAttempts": 0,
+        "adaptive": false
+      }
+    },
+    {
+      "name": "time up ends a suspended session",
+      "previous": {
+        "state": "suspended",
+        "numAttempts": 1,
+        "adaptive": false
+      },
+      "facts": {
+        "sessionControl": {
+          "maxAttempts": 0,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "navigationMode": "nonlinear",
+        "submissionMode": "individual",
+        "numAttempts": 1,
+        "completionStatus": "unknown",
+        "presented": false,
+        "passed": false,
+        "timeUp": true
+      },
+      "session": {
+        "state": "closed",
+        "numAttempts": 1,
+        "adaptive": false
+      }
+    },
+    {
+      "name": "a session whose time is up stays closed when it is on screen again",
+      "previous": {
+        "state": "closed",
+        "numAttempts": 1,
+        "adaptive": false
+      },
+      "facts": {
+        "sessionControl": {
+          "maxAttempts": 0,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "navigationMode": "nonlinear",
+        "submissionMode": "individual",
+        "numAttempts": 1,
+        "completionStatus": "unknown",
+        "presented": true,
+        "passed": false,
+        "timeUp": true
+      },
+      "session": {
+        "state": "closed",
+        "numAttempts": 1,
+        "adaptive": false
+      }
+    },
+    {
+      "name": "a session seeded again (its attempts changed elsewhere) is closed when its time is up",
+      "previous": {
+        "state": "interacting",
+        "numAttempts": 0,
+        "adaptive": false
+      },
+      "facts": {
+        "sessionControl": {
+          "maxAttempts": 0,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "navigationMode": "nonlinear",
+        "submissionMode": "individual",
+        "numAttempts": 1,
+        "completionStatus": "unknown",
+        "presented": true,
+        "passed": false,
+        "timeUp": true
+      },
+      "session": {
+        "state": "closed",
+        "numAttempts": 1,
+        "adaptive": false
+      }
+    },
+    {
+      "name": "leaving an item in a linear simultaneous part suspends it: sessions there pass between interacting and suspended only",
+      "previous": {
+        "state": "interacting",
+        "numAttempts": 0,
+        "adaptive": false
+      },
+      "facts": {
+        "sessionControl": {
+          "maxAttempts": 1,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "navigationMode": "linear",
+        "submissionMode": "simultaneous",
+        "numAttempts": 0,
+        "completionStatus": "unknown",
+        "presented": false,
+        "passed": true
+      },
+      "session": {
+        "state": "suspended",
+        "numAttempts": 0,
+        "adaptive": false
+      }
     }
   ],
   "endAttempt": [
@@ -1158,6 +1468,62 @@
       "session": {
         "state": "interacting",
         "numAttempts": 1,
+        "adaptive": false
+      }
+    },
+    {
+      "name": "the attempt scored at time up closes the session, attempts left or not",
+      "previous": {
+        "state": "interacting",
+        "numAttempts": 0,
+        "adaptive": false
+      },
+      "facts": {
+        "sessionControl": {
+          "maxAttempts": 0,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "navigationMode": "nonlinear",
+        "submissionMode": "individual",
+        "numAttempts": 1,
+        "completionStatus": "unknown",
+        "presented": true,
+        "passed": false,
+        "timeUp": true
+      },
+      "session": {
+        "state": "closed",
+        "numAttempts": 1,
+        "adaptive": false
+      }
+    },
+    {
+      "name": "an attempt ended on a session closed by time up does not open it again",
+      "previous": {
+        "state": "closed",
+        "numAttempts": 1,
+        "adaptive": false
+      },
+      "facts": {
+        "sessionControl": {
+          "maxAttempts": 0,
+          "allowReview": true,
+          "showSolution": false
+        },
+        "adaptive": false,
+        "navigationMode": "nonlinear",
+        "submissionMode": "individual",
+        "numAttempts": 2,
+        "completionStatus": "unknown",
+        "presented": true,
+        "passed": false,
+        "timeUp": true
+      },
+      "session": {
+        "state": "closed",
+        "numAttempts": 2,
         "adaptive": false
       }
     }

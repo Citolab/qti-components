@@ -1,8 +1,8 @@
 import { html } from 'lit';
 import { expect, waitFor } from 'storybook/test';
+import { within } from 'shadow-dom-testing-library';
 
 import { candidateIn } from '../../conformance-candidate';
-import { todo } from '../../conformance-todo';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
@@ -84,15 +84,56 @@ export const T12_L2_D1: Story = {
   }
 };
 
-// todo: phase T5
 export const T2_L2_D1: Story = {
   name: 'T2-L2-D1',
-  tags: ['todo'],
-  ...todo(
-    'T2-L2-D1',
-    'The test is limited to 60 seconds. The amount of time remaining MUST be available to the candidate during the assessment session.',
-    'qti3.0/Advanced/T12 - Sections/README.md'
-  )
+  parameters: {
+    docs: {
+      description: {
+        story:
+          'The test is limited to 60 seconds. The amount of time remaining MUST be available to the candidate during the assessment session.'
+      }
+    },
+    testTimeout: 60000
+  },
+  render: () => html`
+    <qti-test navigate="item">
+      <test-navigation>
+        <test-timer>Time remaining</test-timer>
+        <test-container test-url="/assets/qti-conformance/Advanced/T12/assessment.xml"></test-container>
+        <test-end-attempt>End attempt</test-end-attempt>
+        <test-next>Next</test-next>
+      </test-navigation>
+    </qti-test>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const candidate = candidateIn(canvasElement);
+    const screen = within(canvasElement);
+    const timeRemaining = () => screen.findByShadowRole('timer', { name: 'Time remaining' });
+    const seconds = (text: string | null) => {
+      const [m, s] = (text ?? '').split(':').map(Number);
+      return m * 60 + s;
+    };
+
+    await step('Item 1 is on screen: the candidate sees about 60 seconds remaining', async () => {
+      await candidate.sees('T12 - Sections - Item 1');
+      const timer = await timeRemaining();
+      await waitFor(() => expect(seconds(timer.textContent)).toBeGreaterThan(50));
+      expect(seconds(timer.textContent)).toBeLessThanOrEqual(60);
+    });
+
+    await step('Half a minute later, on item 2, the time remaining has gone down to at most 30 seconds', async () => {
+      await candidate.choose('Choice 1');
+      await candidate.press('End attempt');
+      await candidate.press('Next');
+      await candidate.sees('T12 - Sections - Item 2');
+      // The test's clock jumps half a minute ahead instead of the story waiting for it.
+      const ahead = Date.now() + 30_000 - performance.now();
+      candidate.test().clock = { now: () => ahead + performance.now() };
+      const timer = await timeRemaining();
+      await waitFor(() => expect(seconds(timer.textContent)).toBeLessThanOrEqual(30), { timeout: 5000 });
+      expect(seconds(timer.textContent)).toBeGreaterThan(0);
+    });
+  }
 };
 
 export const S1_L2_D1: Story = {

@@ -353,8 +353,8 @@ Do: check the flows below against the tests this host delivers; nothing in the A
 - A completed adaptive item is locked like any other closed item.
 - With `show-solution`, the correct response shows once the attempts are used, not after a right
   answer with attempts left.
-- In a simultaneous part `<test-end-attempt>` works as before until roadmap 1, T6, except that
-  `allow-skipping="false"` no longer holds it back: QTI applies it to individual submission only.
+- In a simultaneous part `<test-end-attempt>` is disabled from roadmap 1, T6: see "A simultaneous part
+  is a paper exam" below.
 
 Evidence: from the library change; the host's tests and code were not searched for these flows
 
@@ -420,6 +420,19 @@ Do: move `test-url={testUrl}` from `<test-container>` (`assessment.tsx:975`) to
 one console warning per container. When both are set, `src` wins.
 Evidence: read from qti-components source and `assessment.tsx`, not run
 
+### The test starts by itself: `state` may be a promise, `start-at`, `navigate` defaults to `item` (roadmap 5 phase 2)
+
+Status: breaking (10.0); required
+Members: `navigate` (now defaults to `item`), `state` (a promise too), `testContext` (assigning it
+is deprecated), `navigateTo`
+Do: `testConnected` (`assessment.tsx:280-291`) assigns `testContext` and then calls
+`navigateTo('item', navItemId || items[0])`. From 10.0 the test, which leaves `navigate` unset
+(`:448`), starts by itself on its first item first, so the candidate sees item 1 before the saved
+one. Assign `qtiTest.state = stateFromContexts(testContext, { navItemRefId: testContext.navItemId })`
+when the element is created (the context is fetched before mount, `examen.tsx:56`), and drop the
+`navigateTo` calls in `testConnected`; the test opens the saved item or the first one itself.
+Evidence: read from qti-components source and `assessment.tsx`, not run
+
 ### Options against QTI: `auto-score-items` and `reportValidityAfterScoring` deprecated (roadmap 5, phase 5)
 
 Status: deprecated in 10.0 (both still work and warn once), removed in 11
@@ -438,3 +451,57 @@ Do: nothing yet. Then:
   it. The interactions read `qti-test`'s config, so `disableAfterIfMaxChoicesReached: true`
   (`:469`) probably never reaches them. Set it on `qti-test` (10.0: `disable-at-max-choices`).
   Evidence: read from qti-components source and `apps/examenkompas/src/lib/ui/components/examen/assessment.tsx`, not run
+
+### A simultaneous part is a paper exam (roadmap 1, T6)
+
+Status: behaviour change
+Members: `auto-score-items`, `submit()` / `qc-test-submit`, `<test-end-attempt>`,
+`<test-scoring-feedback>`, `qc-test-part-submitted` (new), `numAttempts` and `completionStatus` in `state`
+Do: only if a test has a simultaneous part: call `submit()` when the candidate hands it in, and
+read the scores from `state` as before. Then:
+
+In a part with `submission-mode="simultaneous"` (QTI 3 info model §2.8.2, §5.159):
+
+- Every answer change, and an item's first showing, is scored in the background, `auto-score-items`
+  or not, but no attempt ends:
+  `numAttempts` stays 0 and `completionStatus` stays `unknown` until the part is submitted. The
+  saved `state` holds the scores at any moment.
+- No feedback shows before the part is submitted, and `<test-scoring-feedback>` shows only
+  `data-in-progress`; after it `show-feedback` decides, and its default (`false`) keeps both so.
+  `<test-end-attempt>` is disabled, `qc-test-end-attempt` is ignored, and items are not locked.
+- An item whose `SCORE` is `external-scored` is not scored in the background, as with
+  `auto-score-items`.
+- `submit()` (or `qc-test-submit`, `<test-submit>`) submits the part: each opened item gets
+  `numAttempts` 1 and `completionStatus` `completed` and is locked, then `qc-test-part-submitted`
+  `{ testPart, items }`, then the test's outcome processing and `qc-test-submitted`.
+- Adaptive items are invalid there (§5.159); they run once, without their loop.
+
+- `auto-score-items` (`assessment.tsx:450`) is the app's only scoring; in a simultaneous part the
+  background scoring replaces it and the scorer view (`digitaal.tsx:208`) reads the same `SCORE`.
+
+Evidence: from the library change; the host's test packages were not searched for simultaneous parts
+
+### Time limits are measured; `state` holds the time spent (roadmap 1, T5b)
+
+Status: behaviour change; nothing required
+Members: `state`, `qc-test-state-changed`, `clock`, `computedContext`, `timing-save-interval`,
+`pause-when-hidden`
+Do: nothing. A test with `qti-time-limits` now measures the time spent and saves it in
+`state.session.timing`, which you already store; a test without them saves no timing. While a
+limit is in force, `qc-test-state-changed` also fires every 10 seconds and when the page is hidden:
+if you send every state to a server, expect those saves, or set
+`configContext.timingSaveInterval`. Time keeps running in a hidden tab unless you set
+`configContext.pauseWhenHidden`.
+`computedContext.time` gives the time spent and left. To count on the server's time, set
+`qtiTest.clock = syncedClock(serverNow)` from `@qti-components/delivery`.
+Evidence: no `qti-time-limits` in the host's source or packages (grep), not run
+
+### When a time limit runs out, its items close and `qc-test-time-up` is sent (roadmap 1, T5b)
+
+Status: behaviour change; nothing required
+Members: `qc-test-time-up`, `computedContext`
+Do: nothing. In a test with `qti-time-limits`, when a `max-time` runs out (without
+`allow-late-submission`) the item on screen is scored as it stood and every item under the limit is
+closed and disabled; `qc-test-time-up` (`{ scope, identifier }`) is sent. The test is not submitted:
+listen for the event and call `submit()`, or place `<test-time-up>`, if you want that.
+Evidence: no `qti-time-limits` in the host's source or packages (grep), not run

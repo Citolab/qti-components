@@ -1,6 +1,8 @@
 import { createContext } from '@lit/context';
 
 import type { QtiContext } from '@qti-components/base';
+import type { Clock } from '@qti-components/delivery';
+import type { QtiTestTiming } from '../types/qti-test-state';
 import type { transformTestApi } from '@qti-components/transformers';
 import type { QtiAssessmentTest } from '../components/qti-assessment-test/qti-assessment-test';
 
@@ -28,14 +30,38 @@ export interface TestHost extends HTMLElement {
   qtiContext: QtiContext;
   postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
   /**
+   * Waits for a promised `state` and answers the seed of the state the test will start from, or
+   * null; `test-container` selects and shuffles with it, before the host's `qtiContext` seed.
+   */
+  settledStateSeed(): Promise<string | null>;
+  /**
    * Set by `test-navigation`, which keeps the item sessions: asked by the navigation mixin before a
    * Next in a linear part leaves `itemRefId`, while that item is still rendered. It ends the item's
    * attempt when one is open (roadmap 1, T3b2b) and answers null, or answers why the item may not
    * be left yet.
    */
   beforeLinearNext?: ((itemRefId: string) => LinearNextRefusal | null) | null;
+  /**
+   * Set by `test-navigation`, which keeps the item sessions: asked by `submit()` before the test's
+   * outcome processing to submit every test part with simultaneous submission not yet submitted
+   * (roadmap 1, T6). T5 (a part's time limit) and T7 (leaving a part) submit through it too.
+   */
+  submitTestParts?: (() => void) | null;
+  /** Sets values on one item-ref, in the test context and on the item if it is on screen (`qti-test`'s method). */
+  updateItemVariables(
+    itemRefId: string,
+    values: readonly { identifier: string; value: string | string[] | null }[]
+  ): void;
   /** Sets the candidate's comment on an item-ref; null clears it. `test-navigation` checks `rules.mayComment` first. */
   updateItemComment(itemRefId: string, comment: string | null): void;
+  /** `qtiTest.clock`: where the time limits read the time (roadmap 1 T5). */
+  readonly clock: Clock;
+  /** The time spent, kept by the test for its state; null for a test without `qti-time-limits`. */
+  readonly timing: QtiTestTiming | null;
+  /** Written by `test-navigation` as it follows the candidate. */
+  updateTiming(timing: QtiTestTiming | null): void;
+  /** Sends `qc-test-state-changed` with the time spent now, even when nothing else changed. */
+  saveTiming(): void;
 }
 
 /** Why Next may not leave an item yet: its responses are ones its session control refuses. */

@@ -1,5 +1,37 @@
 # @qti-components/extended
 
+## 1.0.0-next.5
+
+### Minor Changes
+
+- [#406](https://github.com/Citolab/qti-components/pull/406) [`defe374`](https://github.com/Citolab/qti-components/commit/defe37405179a7af94f7baad968711fc1b7ffa53) Thanks [@herrKlein](https://github.com/herrKlein)! - New plugin `<test-time-up>` (roadmap 1, T5b): when the test's `max-time` has run out without `allow-late-submission`, it covers the test with a modal that Escape does not close, and with `submit` it submits the test once (`qc-test-submit`). It reads `computedContext.time.timeUp`, so a page that restores a state whose time was up is blocked again. It reflects `time-up`, fires `time-up` when it shows, and has the parts `dialog` and `notice`. Documented on the site's qti-test → Time limits page.
+
+- [#406](https://github.com/Citolab/qti-components/pull/406) [`defe374`](https://github.com/Citolab/qti-components/commit/defe37405179a7af94f7baad968711fc1b7ffa53) Thanks [@herrKlein](https://github.com/herrKlein)! - New plugin `<test-timer>` (roadmap 1, T5c): shows the candidate the time left of a `qti-time-limits` `max-time`, as `m:ss` or `h:mm:ss`, read from `computedContext` so it never counts on its own. `scope` picks the test (default), `test-part`, the innermost `section` with a limit, or the `item`; it is hidden where that level has no `max-time`. `warn-at` sets the `warning` state from that many seconds left; `expired` is set when the time is over. The time is a `role="timer"` labelled by the element's content; parts `label` and `time`. With it the conformance criterion T2-L2-D1 passes. Documented on the site's qti-test → Time limits page.
+
+### Patch Changes
+
+- Updated dependencies [[`defe374`](https://github.com/Citolab/qti-components/commit/defe37405179a7af94f7baad968711fc1b7ffa53), [`defe374`](https://github.com/Citolab/qti-components/commit/defe37405179a7af94f7baad968711fc1b7ffa53)]:
+  - @citolab/qti-components@10.0.0-next.43
+
+## 1.0.0-next.4
+
+### Minor Changes
+
+- [#405](https://github.com/Citolab/qti-components/pull/405) [`e382534`](https://github.com/Citolab/qti-components/commit/e382534e2eed087c3f3ef55ce66dfd4b6dbfa909) Thanks [@herrKlein](https://github.com/herrKlein)! - A test part with `submission-mode="simultaneous"` is a paper exam, as QTI 3 says (info model §2.8.2, §5.159; implementation guide §4.1; roadmap 1, T6):
+
+  - Every item is scored in the background when it is first shown, and again on every response change, without ending the attempt: the item's outcomes follow the answer, `numAttempts` stays 0 and `completionStatus` is not set to `completed`, so a saved state holds the scores at any moment. An item whose `SCORE` is `external-scored` is left alone, as before. `auto-score-items` adds nothing there.
+  - No feedback shows until the part is submitted (`rules.mayShowFeedback` is false); then `show-feedback` decides. `<test-scoring-feedback>` shows only `data-in-progress` until then.
+  - Nothing ends an attempt before the part is submitted: `<test-end-attempt>` and `qti-end-attempt-interaction` are disabled, and `qc-test-end-attempt` is ignored with a warning. Items are not locked.
+  - `submit()` / `qc-test-submit` submits the part first (`submitTestPart`): each item the candidate opened gets `numAttempts` 1, a non-adaptive one `completionStatus` `completed`, and is locked; an item never opened stays `not_attempted`. The new notification `qc-test-part-submitted` (`{ testPart, items }`) is sent per part, before the test's outcome processing.
+  - Adaptive items are not compatible with a simultaneous part (§5.159); they run as a single attempt, without their loop.
+
+  `@qti-components/delivery` (0.x): `hasAttemptsLeft` gives a simultaneous part one attempt, and `itemRules` shows no feedback there before the session is over. Host migration: "A simultaneous part is a paper exam (roadmap 1, T6)" in `plans/host-migration/{citotestuit,examenkompas,kennisnet,peilinglezen}.md`.
+
+### Patch Changes
+
+- Updated dependencies [[`e382534`](https://github.com/Citolab/qti-components/commit/e382534e2eed087c3f3ef55ce66dfd4b6dbfa909), [`1ef4806`](https://github.com/Citolab/qti-components/commit/1ef48067b939c5c2eeca44e0e37d81ba9af79921)]:
+  - @citolab/qti-components@10.0.0-next.42
+
 ## 1.0.0-next.3
 
 ### Major Changes

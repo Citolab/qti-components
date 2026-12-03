@@ -33,6 +33,7 @@ export interface StoredSessionContext {
   navSectionId?: string | null;
   navItemRefId?: string | null;
   plugins?: Readonly<Record<string, unknown>>;
+  seed?: string | null;
 }
 
 const VARIABLE_TYPES = ['response', 'outcome', 'template', 'context'] as const;
@@ -91,6 +92,7 @@ export const stateFromContexts = (
       : {}),
     ...(sessionContext?.navPartId !== undefined ? { navPartId: sessionContext.navPartId } : {}),
     ...(sessionContext?.navSectionId !== undefined ? { navSectionId: sessionContext.navSectionId } : {}),
-    ...(sessionContext?.navItemRefId !== undefined ? { navItemRefId: sessionContext.navItemRefId } : {})
+    ...(sessionContext?.navItemRefId !== undefined ? { navItemRefId: sessionContext.navItemRefId } : {}),
+    ...(sessionContext?.seed !== undefined && sessionContext?.seed !== null ? { seed: sessionContext.seed } : {})
   }
 });
