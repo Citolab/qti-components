@@ -371,3 +371,13 @@ if you send every state to a server, expect those saves, or set
 `computedContext.time` gives the time spent and left. To count on the server's time, set
 `qtiTest.clock = syncedClock(serverNow)` from `@qti-components/delivery`.
 Evidence: no `qti-time-limits` in the host's source or packages (grep), not run
+
+### When a time limit runs out, its items close and `qc-test-time-up` is sent (roadmap 1, T5b)
+
+Status: behaviour change; nothing required
+Members: `qc-test-time-up`, `computedContext`
+Do: nothing. In a test with `qti-time-limits`, when a `max-time` runs out (without
+`allow-late-submission`) the item on screen is scored as it stood and every item under the limit is
+closed and disabled; `qc-test-time-up` (`{ scope, identifier }`) is sent. The test is not submitted:
+listen for the event and call `submit()`, or place `<test-time-up>`, if you want that.
+Evidence: no `qti-time-limits` in the host's source or packages (grep), not run

@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest';
 
 import { buildTestModel } from '../model/test-model';
 import vectors from '../vectors/timing.vectors.json';
-import { timeLimitRules } from './time-limits';
+import { closedByTimeUp, timeLimitRules, timeUps } from './time-limits';
 import { checkpointTiming, elapsed, followTiming, resumeTiming } from './timing';
 
+import type { TimeUpAnswers } from './time-limits';
 import type { XmlElement } from '../model/xml-node';
 import type { DeliveryState, Stopwatch } from '../state/delivery-state';
 
@@ -90,5 +91,13 @@ describe('timing', () => {
     checkpointTiming(state, 5000);
     resumeTiming(state);
     expect(JSON.stringify(state)).toBe(before);
+  });
+});
+
+describe('closedByTimeUp and timeUps (test vectors)', () => {
+  it.each(vectors.timeUp)('$name', ({ xml, state, answers, expect: expected }) => {
+    const model = modelOf(xml);
+    expect(closedByTimeUp(model, state, answers as TimeUpAnswers)).toEqual(expected.closed);
+    expect(timeUps(model, answers as TimeUpAnswers)).toEqual(expected.timeUps);
   });
 });

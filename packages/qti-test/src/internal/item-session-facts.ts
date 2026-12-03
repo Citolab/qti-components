@@ -10,18 +10,21 @@ export interface ItemSessionPosition {
   readonly current: string | null | undefined;
   /** The item-refs whose items are on screen. */
   readonly presented: ReadonlySet<string>;
+  /** The item-refs whose time is up (`closedByTimeUp`): their sessions end. */
+  readonly timeUp?: ReadonlySet<string>;
 }
 
 /**
  * What the delivery knows about each item session at an update, by item-ref identifier: its session
  * control and part, its attempts and `completionStatus` from its context, whether it is on screen,
- * and whether a linear part has passed it (it comes before the current item there). Pure.
+ * whether a linear part has passed it (it comes before the current item there), and whether its time
+ * is up. Pure.
  */
 export function itemSessionFacts(
   model: TestModel,
   itemFacts: ItemFactsByRef | undefined,
   items: readonly ItemContext[] | undefined,
-  { current, presented }: ItemSessionPosition
+  { current, presented, timeUp }: ItemSessionPosition
 ): Map<string, ItemSessionFacts> {
   const facts = new Map<string, ItemSessionFacts>();
   for (const testPart of model.testParts) {
@@ -36,7 +39,8 @@ export function itemSessionFacts(
         navigationMode: testPart.navigationMode,
         submissionMode: testPart.submissionMode,
         presented: presented.has(item.identifier),
-        passed: testPart.navigationMode === 'linear' && currentIndex >= 0 && index < currentIndex
+        passed: testPart.navigationMode === 'linear' && currentIndex >= 0 && index < currentIndex,
+        timeUp: timeUp?.has(item.identifier) ?? false
       });
     });
   }

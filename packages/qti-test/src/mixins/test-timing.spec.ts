@@ -3,8 +3,12 @@ import '@citolab/qti-components';
 import { html, render } from 'lit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { itemsInOrder } from '../computed-tree';
+
 import type { QtiTest } from '../components/qti-test/qti-test';
 import type { QtiAssessmentItemRef } from '../components/qti-assessment-item-ref/qti-assessment-item-ref';
+import type { Mock } from 'vitest';
+import type { ComputedContext } from '@qti-components/base';
 import type { QtiTestState } from '../types/qti-test-state';
 
 /**
@@ -12,23 +16,48 @@ import type { QtiTestState } from '../types/qti-test-state';
  * `state.session.timing` and read back without counting the time the test was closed. A clock set
  * by the spec stands in for the browser's.
  */
-const timedTest = (limits: 'test' | 'none') => html`
-  <qti-test>
-    <test-navigation>
-      <test-container>
-        <qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="T1" title="Timed">
-          ${limits === 'test' ? html`<qti-time-limits max-time="60"></qti-time-limits>` : ''}
-          <qti-test-part identifier="P1" navigation-mode="nonlinear" submission-mode="individual">
-            <qti-assessment-section identifier="S1" title="S1" visible="true">
-              <qti-assessment-item-ref identifier="ITEM-1" href="items/item-1.xml"></qti-assessment-item-ref>
-              <qti-assessment-item-ref identifier="ITEM-2" href="items/item-2.xml"></qti-assessment-item-ref>
-            </qti-assessment-section>
-          </qti-test-part>
-        </qti-assessment-test>
-      </test-container>
-    </test-navigation>
-  </qti-test>
-`;
+/** A `qti-time-limits` on one level of the test. */
+interface Limit {
+  at: 'test' | 'section' | 'item';
+  maxTime: number;
+  late?: boolean;
+}
+
+const limitAt = (limit: Limit | undefined, at: Limit['at']) =>
+  limit?.at === at
+    ? html`<qti-time-limits
+        max-time=${limit.maxTime}
+        allow-late-submission=${limit.late ? 'true' : 'false'}
+      ></qti-time-limits>`
+    : '';
+
+const timedTest = (limits: 'test' | 'none' | Limit) => {
+  const limit: Limit | undefined =
+    limits === 'test' ? { at: 'test', maxTime: 60 } : limits === 'none' ? undefined : limits;
+  return html`
+    <qti-test>
+      <test-navigation>
+        <test-container>
+          <qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="T1" title="Timed">
+            ${limitAt(limit, 'test')}
+            <qti-test-part identifier="P1" navigation-mode="nonlinear" submission-mode="individual">
+              <qti-assessment-section identifier="S1" title="S1" visible="true">
+                ${limitAt(limit, 'section')}
+                <qti-assessment-item-ref identifier="ITEM-1" href="items/item-1.xml">
+                  ${limitAt(limit, 'item')}
+                </qti-assessment-item-ref>
+                <qti-assessment-item-ref identifier="ITEM-2" href="items/item-2.xml"></qti-assessment-item-ref>
+              </qti-assessment-section>
+              <qti-assessment-section identifier="S2" title="S2" visible="true">
+                <qti-assessment-item-ref identifier="ITEM-3" href="items/item-3.xml"></qti-assessment-item-ref>
+              </qti-assessment-section>
+            </qti-test-part>
+          </qti-assessment-test>
+        </test-container>
+      </test-navigation>
+    </qti-test>
+  `;
+};
 
 const itemDoc = (identifier: string): DocumentFragment =>
   document.createRange().createContextualFragment(`
@@ -52,10 +81,18 @@ describe('qti-test time limits', () => {
   let qtiTest: QtiTest;
   let now: number;
 
-  const mount = async (limits: 'test' | 'none', stored?: QtiTestState, config: QtiTest['configContext'] = {}) => {
+  let timeUps: Mock;
+
+  const mount = async (
+    limits: 'test' | 'none' | Limit,
+    stored?: QtiTestState,
+    config: QtiTest['configContext'] = {}
+  ) => {
     host = document.createElement('div');
     render(timedTest(limits), host);
     qtiTest = host.querySelector('qti-test') as QtiTest;
+    timeUps = vi.fn();
+    qtiTest.addEventListener('qc-test-time-up', e => timeUps((e as CustomEvent).detail));
     qtiTest.clock = { now: () => now };
     qtiTest.configContext = config;
     // Stopped at the target: the real handler would fetch the item's href.
@@ -211,5 +248,115 @@ describe('qti-test time limits', () => {
     await settle();
     now += 2_000;
     expect(qtiTest.state.session.timing?.test).toEqual({ spent: 3_000, since: now });
+  });
+
+  describe('when time is up', () => {
+    const navigation = () =>
+      qtiTest.querySelector('test-navigation') as unknown as {
+        computedContext: ComputedContext;
+        requestUpdate(): void;
+      };
+    /** A tick: the navigation derives again at the clock's time now. */
+    const tick = async () => {
+      navigation().requestUpdate();
+      await settle();
+    };
+    const attempts = (id: string) =>
+      Number(
+        qtiTest.state.test.items
+          .find(item => item.identifier === id)
+          ?.variables.find(v => v.identifier === 'numAttempts')?.value ?? 0
+      );
+    const lifecycle = (id: string) =>
+      navigation()
+        .computedContext.testParts.flatMap(itemsInOrder)
+        .find(item => item.instance === id)?.lifecycle;
+    const itemElement = (id: string) =>
+      qtiTest.querySelector<QtiAssessmentItemRef>(`qti-assessment-item-ref[identifier="${id}"]`)!.assessmentItem!;
+
+    it("scores the item on screen once, closes every session and sends qc-test-time-up at the test's max-time", async () => {
+      await mount('test');
+      await open('ITEM-1');
+      itemElement('ITEM-1').querySelector<HTMLElement>('qti-simple-choice')!.click();
+      await settle();
+      now += 59_000;
+      await tick();
+      expect(timeUps).not.toHaveBeenCalled();
+
+      now += 1_000;
+      await tick();
+      expect(timeUps.mock.calls).toEqual([[{ scope: 'test', identifier: 'T1' }]]);
+      expect(attempts('ITEM-1')).toBe(1);
+      expect(['ITEM-1', 'ITEM-2', 'ITEM-3'].map(lifecycle)).toEqual(['closed', 'closed', 'closed']);
+      expect(itemElement('ITEM-1').disabled).toBe(true);
+
+      now += 5_000;
+      await tick();
+      expect(timeUps).toHaveBeenCalledTimes(1);
+      expect(attempts('ITEM-1')).toBe(1);
+    });
+
+    it('refuses to end an attempt once time is up', async () => {
+      await mount('test');
+      await open('ITEM-1');
+      now += 60_000;
+      await tick();
+      expect(attempts('ITEM-1')).toBe(1);
+      qtiTest.dispatchEvent(
+        new CustomEvent('qc-test-end-attempt', { detail: { itemId: 'ITEM-1' }, bubbles: true, composed: true })
+      );
+      await settle();
+      expect(attempts('ITEM-1')).toBe(1);
+    });
+
+    it('sends qc-test-time-up again for a stored state whose time was up, without scoring again', async () => {
+      const stored: QtiTestState = {
+        version: 1,
+        test: {
+          items: [{ identifier: 'ITEM-1', variables: [{ identifier: 'numAttempts', value: '1' }] }],
+          outcomes: []
+        },
+        session: {
+          navItemRefId: 'ITEM-1',
+          timing: { test: { spent: 61_000, since: null }, testParts: {}, sections: {}, items: {} }
+        }
+      };
+      await mount('test', stored);
+      await open('ITEM-1');
+      await tick();
+      expect(timeUps.mock.calls).toEqual([[{ scope: 'test', identifier: 'T1' }]]);
+      expect(attempts('ITEM-1')).toBe(1);
+      expect(lifecycle('ITEM-1')).toBe('closed');
+    });
+
+    it("an item-ref's max-time closes only that item", async () => {
+      await mount({ at: 'item', maxTime: 10 });
+      await open('ITEM-1');
+      now += 10_000;
+      await tick();
+      expect(timeUps.mock.calls).toEqual([[{ scope: 'item', identifier: 'ITEM-1' }]]);
+      await open('ITEM-2');
+      expect(['ITEM-1', 'ITEM-2', 'ITEM-3'].map(lifecycle)).toEqual(['closed', 'interacting', 'initial']);
+    });
+
+    it("a section's max-time closes only its items", async () => {
+      await mount({ at: 'section', maxTime: 10 });
+      await open('ITEM-1');
+      now += 10_000;
+      await tick();
+      expect(timeUps.mock.calls).toEqual([[{ scope: 'section', identifier: 'S1' }]]);
+      await open('ITEM-3');
+      expect(['ITEM-1', 'ITEM-2', 'ITEM-3'].map(lifecycle)).toEqual(['closed', 'closed', 'interacting']);
+    });
+
+    it('with allow-late-submission nothing closes: the time is reported late', async () => {
+      await mount({ at: 'test', maxTime: 10, late: true });
+      await open('ITEM-1');
+      now += 11_000;
+      await tick();
+      expect(timeUps).not.toHaveBeenCalled();
+      expect(lifecycle('ITEM-1')).toBe('interacting');
+      expect(navigation().computedContext.time).toMatchObject({ expired: true, timeUp: false, late: true });
+    });
   });
 });

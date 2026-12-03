@@ -1,5 +1,5 @@
 import { itemRefsInOrder, sectionsInOrder } from '../model/test-model.js';
-import { elapsed } from './timing.js';
+import { elapsed, placeOfItemRef } from './timing.js';
 
 import type { TestModel, TimeLimits } from '../model/test-model.js';
 import type { ItemInstanceId, Stopwatch } from '../state/delivery-state.js';
@@ -108,4 +108,56 @@ export function timeLimitRules(model: TestModel, state: TimeLimitInput, now: num
     }
   }
   return answers;
+}
+
+/** What the time-up functions read of the answers: only whether each level's time is up. */
+export interface TimeUpAnswers {
+  test?: Pick<TimeLimitState, 'timeUp'>;
+  testParts: Record<string, Pick<TimeLimitState, 'timeUp'>>;
+  sections: Record<string, Pick<TimeLimitState, 'timeUp'>>;
+  items: Record<string, Pick<TimeLimitState, 'timeUp'>>;
+}
+
+/** One level whose time is up: the test, a test part, a section or an item instance. */
+export interface TimeUp {
+  scope: 'test' | 'testPart' | 'section' | 'item';
+  /** The test's, the part's or the section's identifier, or the item instance. */
+  identifier: string;
+}
+
+/** Each level whose time is up (`timeUp`: expired without `allow-late-submission`), the test first. Pure. */
+export function timeUps(model: TestModel, answers: TimeUpAnswers): TimeUp[] {
+  const up = (record: Record<string, Pick<TimeLimitState, 'timeUp'>>, scope: TimeUp['scope']) =>
+    Object.entries(record).flatMap(([identifier, answer]) => (answer.timeUp ? [{ scope, identifier }] : []));
+  return [
+    ...(answers.test?.timeUp ? [{ scope: 'test' as const, identifier: model.identifier }] : []),
+    ...up(answers.testParts, 'testPart'),
+    ...up(answers.sections, 'section'),
+    ...up(answers.items, 'item')
+  ];
+}
+
+/**
+ * The item instances, in `order`, whose session a time-up ends (QTI 3 info model §7.40, §2.2.2.2):
+ * every instance under the test, part or section whose time is up, with the sections nested in it,
+ * and an instance whose own item-ref limit is up. The other instances of that item-ref keep their own
+ * time. A delivery ends each one's session (`endItemSession`): the attempt on screen is scored as it
+ * stands first, and an ended session is never opened again. Pure.
+ */
+export function closedByTimeUp(
+  model: TestModel,
+  state: { order: readonly ItemInstanceId[]; items: Record<ItemInstanceId, Pick<TimedItem, 'itemRefIdentifier'>> },
+  answers: TimeUpAnswers
+): ItemInstanceId[] {
+  if (answers.test?.timeUp) return [...state.order];
+  return state.order.filter(id => {
+    if (answers.items[id]?.timeUp) return true;
+    const item = state.items[id];
+    const place = item && placeOfItemRef(model, item.itemRefIdentifier);
+    if (!place) return false;
+    return (
+      Boolean(answers.testParts[place.testPart.identifier]?.timeUp) ||
+      place.sections.some(section => answers.sections[section.identifier]?.timeUp)
+    );
+  });
 }

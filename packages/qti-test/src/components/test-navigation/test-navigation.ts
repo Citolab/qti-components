@@ -5,6 +5,7 @@ import { property, state } from 'lit/decorators.js';
 import { computedContext } from '@qti-components/base';
 import {
   buildTestModel,
+  closedByTimeUp,
   endItemAttempt,
   followItemSession,
   followTiming,
@@ -12,7 +13,8 @@ import {
   readItemFacts,
   seedItemLifecycle,
   sectionsInOrder,
-  timeLimitRules
+  timeLimitRules,
+  timeUps
 } from '@qti-components/delivery';
 import { configContext } from '@qti-components/base';
 import { testContext } from '@qti-components/base';
@@ -25,7 +27,7 @@ import { attemptsOf, itemSessionFacts } from '../../internal/item-session-facts'
 import { renderedMarkup } from '../../internal/rendered-markup';
 import { emptyTiming, qtiTestTiming } from '../../internal/test-timing';
 import { testHostContext } from '../../internal/test-host.context';
-import { listenPublic } from '../../public-events';
+import { dispatchPublic, listenPublic } from '../../public-events';
 import { itemsInOrder } from '../../computed-tree';
 
 import type { QtiAssessmentItem } from '@qti-components/elements';
@@ -35,7 +37,14 @@ import type { ComputedContext, ComputedItem } from '@qti-components/base';
 import type { PropertyValues } from 'lit';
 import type { QtiAssessmentItemRef } from '../qti-assessment-item-ref/qti-assessment-item-ref';
 import type { QtiAssessmentTest } from '../qti-assessment-test/qti-assessment-test';
-import type { ItemSession, ItemSessionFacts, TestModel, TimeLimitAnswers, TimingState } from '@qti-components/delivery';
+import type {
+  ItemSession,
+  ItemSessionFacts,
+  TestModel,
+  TimeLimitAnswers,
+  TimeUp,
+  TimingState
+} from '@qti-components/delivery';
 import type { ItemOptimality } from '../../internal/derive-computed-context';
 import type { ItemFactsByRef } from '../../internal/item-facts.context';
 import type { LinearNextRefusal, TestHost } from '../../internal/test-host.context';
@@ -387,7 +396,8 @@ export class TestNavigation extends LitElement {
     );
     return itemSessionFacts(this.#model, this.#itemFacts(), this._testContext?.items, {
       current: this._sessionContext?.navItemRefId,
-      presented
+      presented,
+      timeUp: this.#timedUp
     });
   }
 
@@ -457,6 +467,12 @@ export class TestNavigation extends LitElement {
    */
   #handleTestEndAttempt(event: CustomEvent<{ itemId?: string } | undefined>) {
     const itemId = event.detail?.itemId;
+    const itemRefId = itemId ?? this._sessionContext?.navItemRefId;
+    if (itemRefId && this.#timedUp.has(itemRefId)) {
+      // Its time is up: a response given now is not accepted (QTI 3 info model §7.40).
+      console.warn(`qc-test-end-attempt refused: the time of ${itemRefId} is up.`);
+      return;
+    }
     const qtiAssessmentItemEl = itemId ? this.#assessmentItemFor(itemId) : this.activeAssessmentItem;
     if (!qtiAssessmentItemEl) return;
     const reportValidityAfterScoring = this.configContext?.reportValidityAfterScoring === true ? true : false;
@@ -472,7 +488,8 @@ export class TestNavigation extends LitElement {
   #handleInteractionChanged(_event: CustomEvent) {
     const itemRefId = this.#itemRefIdOf(_event.composedPath()[0]);
     if (itemRefId) this.#changed.add(itemRefId);
-    if (this.autoScoreItems) {
+    // Its time is up: a change is not scored (QTI 3 info model §7.40).
+    if (this.autoScoreItems && !(itemRefId && this.#timedUp.has(itemRefId))) {
       const assessmentItem = (_event.composedPath()[0] as HTMLElement).closest<QtiAssessmentItem>(
         'qti-assessment-item'
       );
@@ -502,6 +519,9 @@ export class TestNavigation extends LitElement {
     this.#optimality.clear();
     this.#sessions.clear();
     this.#changed.clear();
+    this.#timedUp.clear();
+    this.#timeUpsSent.clear();
+    this.#pendingTimeUp = null;
     // Set the testIdentifier in qtiContext if not already set
     if (!this.qtiContext.QTI_CONTEXT?.testIdentifier) {
       const currentContext = this.qtiContext.QTI_CONTEXT || {
@@ -601,7 +621,58 @@ export class TestNavigation extends LitElement {
     const followed = followTiming(record, model, { now, running: this.#running() });
     const timing = qtiTestTiming(followed);
     if (JSON.stringify(timing) !== JSON.stringify(host.timing)) host.updateTiming(timing);
-    return timeLimitRules(model, { ...followed, order }, now);
+    const answers = timeLimitRules(model, { ...followed, order }, now);
+    this.#noteTimeUp(closedByTimeUp(model, { order, items: followed.items }, answers), timeUps(model, answers));
+    return answers;
+  }
+
+  /** The item-refs whose time is up: their sessions are closed (`ItemSessionFacts.timeUp`) and never open again. */
+  #timedUp = new Set<string>();
+  /** The levels `qc-test-time-up` was sent for while this page lives, as `scope:identifier`. */
+  #timeUpsSent = new Set<string>();
+  /** A time-up found by the last derive, acted on once the update is through (`#applyTimeUp`). */
+  #pendingTimeUp: { closed: string[]; timeUps: TimeUp[] } | null = null;
+
+  #noteTimeUp(closed: string[], ups: TimeUp[]): void {
+    const newlyClosed = closed.filter(id => !this.#timedUp.has(id));
+    const unsent = ups.filter(up => !this.#timeUpsSent.has(`${up.scope}:${up.identifier}`));
+    if (newlyClosed.length || unsent.length) this.#pendingTimeUp = { closed: newlyClosed, timeUps: unsent };
+  }
+
+  /**
+   * Ends what a time-up ends (QTI 3 info model §7.40, §2.2.2.2 "running out of time"), after the update
+   * that found it: the attempt of an item on screen in an individual part is scored as it stands (as
+   * Next does in a linear part: when none was scored yet or the responses changed since), then every
+   * session under the level closes (the next derive follows `#timedUp`), and `qc-test-time-up` is sent
+   * once per level. A stored state whose time was up scores nothing again: its attempt was counted.
+   */
+  #applyTimeUp(): void {
+    const pending = this.#pendingTimeUp;
+    if (!pending) return;
+    this.#pendingTimeUp = null;
+    const toScore = pending.closed.filter(id => this.#scoresAtTimeUp(id));
+    for (const id of pending.closed) this.#timedUp.add(id);
+    const reportValidityAfterScoring = this.configContext?.reportValidityAfterScoring === true;
+    for (const id of toScore) this.#assessmentItemFor(id)?.processResponse(true, reportValidityAfterScoring);
+    for (const up of pending.timeUps) {
+      this.#timeUpsSent.add(`${up.scope}:${up.identifier}`);
+      dispatchPublic(this, 'qc-test-time-up', up);
+    }
+    if (pending.closed.length) this.requestUpdate();
+  }
+
+  /** Whether the attempt of an item whose time ran out is scored: on screen, interacting, in an individual part, not scored as it stands. */
+  #scoresAtTimeUp(itemRefId: string): boolean {
+    const part = this.#model?.testParts.find(testPart =>
+      itemRefsInOrder(testPart.sections).some(item => item.identifier === itemRefId)
+    );
+    const session = this.#sessions.get(itemRefId);
+    return (
+      part?.submissionMode === 'individual' &&
+      session?.state === 'interacting' &&
+      Boolean(this.#assessmentItemFor(itemRefId)) &&
+      (session.numAttempts === 0 || this.#changed.has(itemRefId))
+    );
   }
 
   /**
@@ -675,6 +746,7 @@ export class TestNavigation extends LitElement {
 
   protected override updated(changedProperties: PropertyValues): void {
     super.updated(changedProperties);
+    this.#applyTimeUp();
     this.#lockUsedItems();
   }
 
@@ -705,7 +777,10 @@ export class TestNavigation extends LitElement {
       if (!element) continue;
       // The session is over (closed, or in review or solution). With `auto-score-items` every change
       // is scored as an attempt, so the count is not the candidate's and locks nothing.
-      const used = !this.autoScoreItems && items.get(itemRef.identifier)?.rules?.done === true;
+      // A session whose time is up is over in any part, also a simultaneous one (QTI 3 info model §7.40).
+      const used =
+        this.#timedUp.has(itemRef.identifier) ||
+        (!this.autoScoreItems && items.get(itemRef.identifier)?.rules?.done === true);
       if (used && !element.disabled) {
         element.disabled = true;
         this.#lockedItems.add(element);

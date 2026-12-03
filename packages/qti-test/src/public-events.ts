@@ -3,6 +3,7 @@ import { dispatchDeclared, listenDeclared } from '@qti-components/elements/publi
 import type { View } from '@qti-components/base';
 import type { PublicEventDeclaration } from '@qti-components/elements/public-events';
 import type { QtiTestState } from './types/qti-test-state';
+import type { TimeUp } from '@qti-components/delivery';
 
 /**
  * The public events of the test. The name tells you it is public: everything here starts with
@@ -70,6 +71,15 @@ export interface PublicEventMap {
   'qc-test-state-changed': CustomEvent<QtiTestState>;
   /** A value assigned to `state` could not be read and was ignored: the test goes on without it. */
   'qc-test-state-refused': CustomEvent<StateRefusal>;
+  /**
+   * A time limit ran out: `max-time` of the test, a test part, a section or an item instance (`scope`
+   * and `identifier`), without `allow-late-submission`. The test has scored the item on screen as it
+   * stood and closed every item session under it; it does not submit the test or block the screen,
+   * that is the host's (or `<test-time-up>`'s). Once per level while the page lives, and again after
+   * a state whose time was up is restored. An expired limit with `allow-late-submission` sends
+   * nothing: `computedContext` reports it `late`.
+   */
+  'qc-test-time-up': CustomEvent<TimeUp>;
   'qc-test-items-skipped': CustomEvent<{ ids: string[] }>;
   'qc-test-end-reached': CustomEvent<Record<string, never>>;
   'qc-item-ref-connected': CustomEvent<{ identifier: string; href: string; category: string }>;
@@ -94,6 +104,8 @@ export const PUBLIC_EVENTS: Record<PublicEventName, PublicEventDeclaration> = {
   'qc-test-state-changed': { kind: 'notification', scope: 'test', deprecated: 'cito-test-state-changed' },
   // New in 10.0, so it has no cito- name.
   'qc-test-state-refused': { kind: 'notification', scope: 'test' },
+  // New in 10.0, so it has no cito- name.
+  'qc-test-time-up': { kind: 'notification', scope: 'test' },
   'qc-test-items-skipped': { kind: 'notification', scope: 'test', deprecated: 'cito-test-items-skipped' },
   'qc-test-end-reached': { kind: 'notification', scope: 'test', deprecated: 'cito-test-end-reached' },
   'qc-item-ref-connected': { kind: 'notification', scope: 'item', deprecated: 'cito-item-ref-connected' }

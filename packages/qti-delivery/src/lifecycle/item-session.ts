@@ -27,7 +27,7 @@ const OVER: readonly ItemLifecycleState[] = ['closed', 'review', 'solution'];
 /**
  * The session after the candidate moved (or a state was restored), through the lifecycle table: an
  * item put on screen begins its attempt or resumes, one taken off screen is suspended, and one a
- * linear part has passed is closed. A session not seen before, or whose attempts changed outside
+ * linear part has passed or whose time is up is closed. A session not seen before, or whose attempts changed outside
  * `endItemAttempt` (a restored or assigned state) or whose item turned out adaptive (its facts came
  * later), is seeded again with `seedItemLifecycle`.
  */
@@ -38,7 +38,7 @@ export function followItemSession(previous: ItemSession | undefined, facts: Item
   }
   const guards = guardsFor(facts);
   let state = previous.state;
-  if (facts.passed) {
+  if (facts.passed || facts.timeUp) {
     if (!OVER.includes(state)) state = transition(state, 'endItemSession', guards) ?? state;
   } else if (facts.presented) {
     if (state === 'initial') state = transition(state, 'beginAttempt', guards) ?? state;
@@ -51,7 +51,7 @@ export function followItemSession(previous: ItemSession | undefined, facts: Item
 
 /**
  * The session after an attempt ended, `facts.numAttempts` counting it. An interacting session goes
- * through the table's `endAttempt`; one in any other state had its attempt ended before this delivery
+ * through the table's `endAttempt`, and then `endItemSession` when its time is up; one in any other state had its attempt ended before this delivery
  * saw it begin, so it is seeded as an item on screen.
  */
 export function endItemAttempt(previous: ItemSession | undefined, facts: ItemSessionFacts): ItemSession {
@@ -59,5 +59,10 @@ export function endItemAttempt(previous: ItemSession | undefined, facts: ItemSes
   if (previous?.state !== 'interacting') {
     return { state: seedItemLifecycle({ ...facts, presented: true }), numAttempts, adaptive };
   }
-  return { state: transition('interacting', 'endAttempt', guardsFor(facts)) ?? 'interacting', numAttempts, adaptive };
+  const ended = transition('interacting', 'endAttempt', guardsFor(facts)) ?? 'interacting';
+  // The attempt scored when time ran out is the last: the session ends whatever attempts are left.
+  if (facts.timeUp && !OVER.includes(ended)) {
+    return { state: transition(ended, 'endItemSession', guardsFor(facts)) ?? 'closed', numAttempts, adaptive };
+  }
+  return { state: ended, numAttempts, adaptive };
 }

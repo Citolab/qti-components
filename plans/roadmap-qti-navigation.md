@@ -338,12 +338,12 @@ Slices, one PR each into `next`:
 - [ ] T5b, runtime in `qti-test`:
   - [x] T5b1: the public `clock` (`syncedClock` for a server's time) and the tick in
         `test-navigation`, which follows the stopwatches on every update;
-  - [ ] T5b2: `timeUp` runs through the T3 machine: an expired
+  - [x] T5b2: `timeUp` runs through the T3 machine: an expired
         item-ref or section ends the attempt of the item on screen (response processing on the
         responses as they stand, §2.2.2.2 "attempt ended due to … running out of time") and
         `endItemSession` on every session in scope; a part or the test does the same for all its
-        items, plus `testEnded` for the test. Leaving the part itself is T7's; submitting a
-        simultaneous part is T6's;
+        items; the test is not submitted (decision 8: the host's, or `<test-time-up>`'s). Leaving
+        the part itself is T7's; submitting a simultaneous part is T6's;
   - [x] T5b1: `computedContext.time` (`ComputedTimeLimit`: limits, `spent`, `remaining`, `expired`,
         `timeUp`, `late`, `minTimeMet`) on the test and each part, section and item with a limit;
   - [x] T5b1: persistence: `QtiTestState` gains an optional `session.timing` (test, part and
@@ -351,8 +351,9 @@ Slices, one PR each into `next`:
         each item's `duration`; the built-in variable waits for T8, decision 8);
         `stored-states.spec.ts` stays green;
   - [x] T5b1: delivery options `timing-save-interval` and `pause-when-hidden` (decision 8);
-  - [ ] T5b2: `qc-test-time-up`, and the `<test-time-up>` plugin that blocks the player and can
-        submit (decision 8).
+  - [x] T5b2: `qc-test-time-up` (`closedByTimeUp` and `timeUps` in `delivery`; the `timeUp` fact
+        closes a session through the machine and seeds a restored one closed);
+  - [ ] T5b3: the `<test-time-up>` plugin that blocks the player and can submit (decision 8).
 - [ ] T5c, display and proof:
   - [ ] the remaining time shown to the candidate (`role="timer"`), see question 6;
   - [ ] Conformance: T2-L2-D1 replaces its placeholder in `t12-sections.stories.ts`;
