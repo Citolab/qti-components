@@ -31,9 +31,15 @@ const inputs = { order: ORDER, seed: 'seed-1', clock: fixedClock(1_700_000_000_0
 const stored: QtiTestState = {
   version: 1,
   test: {
+    // In the order of the test, every item, as `qtiTest.state` writes them.
     items: [
-      { identifier: 'item-1', variables: [{ identifier: 'RESPONSE', type: 'response', value: ['A', 'B'] }] },
-      { identifier: 'item-2', variables: [{ identifier: 'SCORE', value: '1' }], state: { RESPONSE: '{"pci":1}' } }
+      { identifier: 'item-2', variables: [{ identifier: 'SCORE', value: '1' }], state: { RESPONSE: '{"pci":1}' } },
+      {
+        identifier: 'item-1',
+        variables: [{ identifier: 'RESPONSE', type: 'response', value: ['A', 'B'] }],
+        comment: 'Too hard.'
+      },
+      { identifier: 'item-3', variables: [] }
     ],
     outcomes: [{ identifier: 'TOTAL', value: '3' }]
   },
@@ -41,10 +47,17 @@ const stored: QtiTestState = {
 };
 
 const notRun = { spent: 0, since: null };
-const fresh = { lifecycle: 'initial', numAttempts: 0, completionStatus: 'not_attempted', duration: notRun } as const;
+const fresh = {
+  lifecycle: 'initial',
+  numAttempts: 0,
+  completionStatus: 'not_attempted',
+  duration: notRun,
+  variables: [],
+  submitted: null
+} as const;
 
 describe('deliveryStateFromQtiTestState', () => {
-  it('takes the order, seed and start from the inputs, and the item on screen and plugins from the state', () => {
+  it('takes the order, seed and start from the inputs, and the item on screen, plugins and values from the state', () => {
     expect(deliveryStateFromQtiTestState(stored, inputs)).toEqual({
       version: 1,
       seed: 'seed-1',
@@ -53,10 +66,24 @@ describe('deliveryStateFromQtiTestState', () => {
       order: ORDER,
       // No time yet: reading the stored durations back is roadmap 1 T5b.
       timing: { test: notRun, testParts: {}, sections: {} },
+      outcomes: [{ identifier: 'TOTAL', value: '3' }],
       plugins: { bookmarks: ['item-3'] },
       items: {
-        'item-2': { itemRefIdentifier: 'item-2', occurrence: 1, ...fresh },
-        'item-1': { itemRefIdentifier: 'item-1', occurrence: 1, ...fresh, lifecycle: 'interacting' },
+        'item-2': {
+          itemRefIdentifier: 'item-2',
+          occurrence: 1,
+          ...fresh,
+          variables: [{ identifier: 'SCORE', value: '1' }],
+          interactionState: { RESPONSE: '{"pci":1}' }
+        },
+        'item-1': {
+          itemRefIdentifier: 'item-1',
+          occurrence: 1,
+          ...fresh,
+          lifecycle: 'interacting',
+          variables: [{ identifier: 'RESPONSE', type: 'response', value: ['A', 'B'] }],
+          comment: 'Too hard.'
+        },
         'item-3': { itemRefIdentifier: 'item-3', occurrence: 1, ...fresh }
       }
     });
@@ -97,6 +124,24 @@ describe('deliveryStateFromQtiTestState', () => {
     });
   });
 
+  // Decided 2026-12-03 (roadmap 1 T8, decision 6): a version 1 state keeps no submitted values, so an
+  // item with an ended attempt counts its stored values as submitted.
+  it('takes the stored values as submitted for an item with an ended attempt', () => {
+    const answered = [
+      { identifier: 'RESPONSE', type: 'response' as const, value: 'A' },
+      { identifier: 'numAttempts', type: 'response' as const, value: '1' }
+    ];
+    const state: QtiTestState = {
+      ...stored,
+      test: { items: [{ identifier: 'item-1', variables: answered }], outcomes: [] }
+    };
+    const { items } = deliveryStateFromQtiTestState(state, inputs);
+
+    expect(items['item-1'].submitted).toEqual(answered);
+    expect(items['item-1'].submitted).not.toBe(items['item-1'].variables);
+    expect(items['item-2'].submitted).toBeNull();
+  });
+
   it('gives a state a later release reads back', () => {
     const delivery = deliveryStateFromQtiTestState(stored, inputs);
     expect(parseDeliveryState(JSON.parse(JSON.stringify(delivery)))).toEqual(delivery);
@@ -120,12 +165,23 @@ describe('deliveryStateFromQtiTestState', () => {
 describe('qtiTestStateFromDeliveryState', () => {
   it('round-trips the position, the plugin entries and the values', () => {
     const delivery = deliveryStateFromQtiTestState(stored, inputs);
-    expect(qtiTestStateFromDeliveryState(delivery, stored.test)).toEqual(stored);
+    expect(qtiTestStateFromDeliveryState(delivery)).toEqual(stored);
+  });
+
+  it('writes every item of the order, in that order, and leaves out stored items the order lacks', () => {
+    const state: QtiTestState = {
+      ...stored,
+      test: { items: [{ identifier: 'gone', variables: [] }, stored.test.items[1]], outcomes: [] }
+    };
+    const { items } = qtiTestStateFromDeliveryState(deliveryStateFromQtiTestState(state, inputs)).test;
+
+    expect(items.map(item => item.identifier)).toEqual(ORDER);
+    expect(items[1]).toEqual(stored.test.items[1]);
   });
 
   it('writes no position before the first navigation and no empty plugins', () => {
     const delivery = deliveryStateFromQtiTestState({ ...stored, session: {} }, inputs);
-    expect(qtiTestStateFromDeliveryState(delivery, stored.test).session).toEqual({});
+    expect(qtiTestStateFromDeliveryState(delivery).session).toEqual({});
   });
 
   it('keeps a with-replacement clone on screen as its instance id, item-1#2', () => {
@@ -139,12 +195,14 @@ describe('qtiTestStateFromDeliveryState', () => {
       ...fresh,
       lifecycle: 'interacting'
     });
-    expect(qtiTestStateFromDeliveryState(delivery, stored.test).session.navItemRefId).toBe('item-1#2');
+    expect(qtiTestStateFromDeliveryState(delivery).session.navItemRefId).toBe('item-1#2');
   });
 
   it('copies the values, so the result does not share arrays with its input', () => {
-    const result = qtiTestStateFromDeliveryState(deliveryStateFromQtiTestState(stored, inputs), stored.test);
-    (result.test.items[0].variables[0].value as string[]).push('C');
-    expect(stored.test.items[0].variables[0].value).toEqual(['A', 'B']);
+    const delivery = deliveryStateFromQtiTestState(stored, inputs);
+    const result = qtiTestStateFromDeliveryState(delivery);
+    (result.test.items[1].variables[0].value as string[]).push('C');
+    expect(delivery.items['item-1'].variables[0].value).toEqual(['A', 'B']);
+    expect(stored.test.items[1].variables[0].value).toEqual(['A', 'B']);
   });
 });

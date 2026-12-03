@@ -486,19 +486,35 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
 3. **T8c Instance lookups** (`qti-base`). `Q01.2.SCORE` → `Q01#2`, resolved by matching known
    item-ref identifiers (an identifier may contain `.`), not by splitting; plain `Q01.SCORE` per
    decision 4. Independent; can land any time. `patch`.
-4. **T8d The state move, last and on its own** (`delivery`, `qti-test`, `qti-base`).
-   `DeliveryState` gains `outcomes` and per item `responses`, `outcomes`, `templates`,
-   `interactionState` (separate keys from T5's `timing` / `duration`); `parseDeliveryState` and
-   vectors; `QtiTestState` conversions carry the variables. `testContext` becomes a view derived from
-   `DeliveryState`, still provided so expressions keep resolving; writes during one outcome
-   processing run must be visible to the next rule in that run (synchronous). Assigning a
-   `testContext` no longer restores anything (decision 2): a host converts what it stored with
-   `stateFromContexts` and assigns `state`. The stored-states spec's 9.x path (assign
-   `testContext`, then `navigateTo`) is rewritten to go through `stateFromContexts`, checking the
-   same answers, outcomes, position and attempts. Expressions see submitted values only (§7.47).
-   `major`; host-migration entries for CitoTestUit (stores and assigns
-   `testContext`) and every host in the `testContext` / `updateOutcomeVariable` rows; roadmap T8
-   ticked.
+4. **T8d The state move**, last, in three PRs (decision 5):
+   - **T8d1 The fields** (`delivery`, minor). `DeliveryState` gains `outcomes` and, per item,
+     `variables` (one list with each one's kind, as `QtiTestState` keeps them: `delivery-state.md`),
+     `interactionState`, `comment` and `submitted` (the values expressions see, below). Keys apart
+     from T5's `timing` and `duration`; version 1 stays and `parseDeliveryState` refuses a state
+     without them, as T5 did, since nothing stores a `DeliveryState` yet. The vectors and the
+     `QtiTestState` conversions carry them, with a round trip (`QtiTestState` → `DeliveryState` →
+     `QtiTestState` gives the same). No runtime change.
+   - **T8d2 The switch** (`qti-test`, major). `qti-test` holds a live `DeliveryState` for the
+     variables, interaction state, comments and test outcomes (decision 7); every write is a command
+     on it (`updateItemVariables`, `updateOutcomeVariable`, the item's context updates, the reset in
+     `outcomeProcessing()`), and `testContext` is derived from it again inside the command, so the
+     next rule of an outcome processing run reads the write before it (synchronous, never in
+     `updated()`). `state` comes from the conversions and its JSON stays the same for the stored
+     states (a characterization spec first). Assigning `testContext` is ignored with a console
+     warning that names `stateFromContexts` and `state` (decision 8). The stored-states spec's 9.x
+     path (assign `testContext`, then `navigateTo`) is rewritten through `stateFromContexts`,
+     checking the same answers, outcomes, position and attempts; the specs that assign or mutate
+     `testContext` (stored-states, outcome-processing-lit, test-navigation.rules,
+     qti-test-feedback, navigation-mode) go through `state` or the commands. `numAttempts` and
+     `completionStatus` have one source, the item variables, until the lifecycle moves.
+     Host-migration entries for every host that uses `testContext`, `updateItemVariables` or
+     `updateOutcomeVariable`; their JSDoc and site pages.
+   - **T8d3 Submitted values** (`qti-test`, `qti-base`, minor). Expressions read each item's
+     `submitted` values, taken when an attempt ends in an individual part and when a simultaneous
+     part is submitted (decision 6); `testContext` and `state` keep the current ones. Plain
+     `Q01.SCORE` in a simultaneous part becomes the last submitted instance. Roadmap T8 ticked, after
+     checking that leaving a simultaneous part runs test outcome processing (only `submit()` does
+     today).
 
 **Decided** (user, 2026-12-01; into `host-api.md` → Decided with the PR that builds each):
 
@@ -512,6 +528,18 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
    by selection or ordering (impl. guide §4.5.3: "not defined") is warned about and ignored.
 4. Plain `Q01.SCORE` on an item with several instances in an individual part resolves to NULL with
    a console warning (T8c); expressions see submitted values only from T8d.
+
+**Decided** (user, 2026-12-03):
+
+5. T8d is three PRs, T8d1 → T8d2 → T8d3 (replaces "one PR" for T8d in decision 1). Decision 4 now
+   holds in every part until T8d3 (`host-api.md` → Decided, 2026-12-03).
+6. Two sets of values per item: `testContext`, `state` and the navigation keep the current answers,
+   so a resumed test keeps its unsubmitted answers; expressions see the submitted ones (§7.47),
+   taken at each submission. A version 1 state has none: an item with `numAttempts` above 0 gets
+   its stored values as submitted.
+7. Only the variables, interaction state, comments and test outcomes go live on `DeliveryState`
+   in T8d; the lifecycle, timing and position follow in a later phase.
+8. Assigning `testContext` after T8d2 is ignored with a console warning.
 
 - [x] Branch rules treat a section merged from a `qti-assessment-section-ref` as a leaf (info model
       §7.5): a rule cannot target a section inside it. Found in T1 (S9-L2-D1).

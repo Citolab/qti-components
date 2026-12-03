@@ -51,6 +51,29 @@ export interface DeliveryTiming {
   sections: Record<string, Stopwatch>;
 }
 
+/** A QTI value as a delivery keeps it: a string, a list of strings for a container, or NULL. */
+export type DeliveryValue = string | string[] | null;
+
+/** The kinds of item variable a delivery keeps (QTI 3 info model §2.2); `context` for 9.x states. */
+export const DELIVERY_VARIABLE_TYPES = ['response', 'outcome', 'template', 'context'] as const;
+
+export type DeliveryVariableType = (typeof DELIVERY_VARIABLE_TYPES)[number];
+
+/** A test outcome's value. */
+export interface DeliveryOutcome {
+  identifier: string;
+  value: DeliveryValue;
+}
+
+/**
+ * An item variable's value. A list in the order the item had them, with the kind when it is known,
+ * as `QtiTestState` keeps them: a 9.x state can hold variables without a type, and the order keeps a
+ * stored state's JSON the same through a conversion (roadmap 1 T8d).
+ */
+export interface DeliveryVariable extends DeliveryOutcome {
+  type?: DeliveryVariableType;
+}
+
 export interface ItemDeliveryState {
   /** The `identifier` of the `qti-assessment-item-ref` this instance was selected from. */
   itemRefIdentifier: string;
@@ -73,6 +96,21 @@ export interface ItemDeliveryState {
    * all attempts and candidate sessions (decided 2026-12-01, roadmap 1 T5).
    */
   duration: Stopwatch;
+  /**
+   * The item's variables as they are now (roadmap 1 T8d): what the candidate answered, submitted or
+   * not, and what processing set. A resumed test restores these.
+   */
+  variables: DeliveryVariable[];
+  /**
+   * The values at the last submission (info model §7.47: "unsubmitted responses are not available
+   * during expression evaluation"), or null before the first one. Taken when an attempt ends in an
+   * individual part and when a simultaneous part is submitted.
+   */
+  submitted: DeliveryVariable[] | null;
+  /** Opaque per-interaction state by response identifier, e.g. a PCI's `getState()`. */
+  interactionState?: Record<string, string | null>;
+  /** The candidate's comment on the item (`allow-comment`); not assessed. */
+  comment?: string;
 }
 
 export interface DeliveryState {
@@ -93,6 +131,8 @@ export interface DeliveryState {
   order: ItemInstanceId[];
   /** The time spent in the test, its parts and its sections (roadmap 1 T5). */
   timing: DeliveryTiming;
+  /** The test outcomes, set by the test's outcome processing (roadmap 1 T8d). */
+  outcomes: DeliveryOutcome[];
   /**
    * What test plugins keep, by plugin name: JSON, stored and restored without being read (a
    * plugin reads its own entry).
@@ -126,6 +166,19 @@ const isTime = (value: unknown): value is number => typeof value === 'number' &&
 
 const isStopwatch = (value: unknown): value is Stopwatch =>
   isRecord(value) && isTime(value.spent) && (value.since === null || isTime(value.since));
+
+const isValue = (value: unknown): value is DeliveryValue =>
+  value === null || typeof value === 'string' || (Array.isArray(value) && value.every(v => typeof v === 'string'));
+
+const isOutcome = (value: unknown): value is DeliveryOutcome =>
+  isRecord(value) && typeof value.identifier === 'string' && isValue(value.value);
+
+const isVariable = (value: unknown): value is DeliveryVariable =>
+  isOutcome(value) &&
+  ((value as DeliveryVariable).type === undefined ||
+    (DELIVERY_VARIABLE_TYPES as readonly unknown[]).includes((value as DeliveryVariable).type));
+
+const isVariables = (value: unknown): value is DeliveryVariable[] => Array.isArray(value) && value.every(isVariable);
 
 /**
  * Read a stored state back. Throws on a state this release cannot read rather than guessing, so a
@@ -165,6 +218,23 @@ export function parseDeliveryState(value: unknown): DeliveryState {
       fail(`items["${id}"].completionStatus`, `one of ${COMPLETION_STATUSES.join(', ')}`);
     }
     if (!isStopwatch(session.duration)) fail(`items["${id}"].duration`, 'a stopwatch');
+    if (!isVariables(session.variables)) {
+      fail(`items["${id}"].variables`, 'an array of { identifier, type?, value } with string, string[] or null values');
+    }
+    if (session.submitted !== null && !isVariables(session.submitted)) {
+      fail(`items["${id}"].submitted`, 'null or an array of variables');
+    }
+    const { interactionState, comment } = session;
+    if (
+      interactionState !== undefined &&
+      !(isRecord(interactionState) && Object.values(interactionState).every(v => v === null || typeof v === 'string'))
+    ) {
+      fail(`items["${id}"].interactionState`, 'an object of strings or null');
+    }
+    if (comment !== undefined && typeof comment !== 'string') fail(`items["${id}"].comment`, 'a string');
+  }
+  if (!Array.isArray(value.outcomes) || !value.outcomes.every(isOutcome)) {
+    fail('outcomes', 'an array of { identifier, value } with string, string[] or null values');
   }
   const stopwatches = (record: unknown) => isRecord(record) && Object.values(record).every(isStopwatch);
   if (
