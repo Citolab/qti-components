@@ -26,7 +26,7 @@ export const TestViewMixin = <T extends Constructor<TestBaseInterface>>(superCla
       });
       this.addEventListener('qti-assessment-item-connected', (e: CustomEvent) => {
         this._updateElementView();
-        this._setCorrectResponseVisibility(e.detail);
+        this.updateAssessmentItemView(e.detail as QtiAssessmentItem, this.sessionContext.view);
       });
     }
 
@@ -53,11 +53,6 @@ export const TestViewMixin = <T extends Constructor<TestBaseInterface>>(superCla
 
         if (assessmentItem) this.updateAssessmentItemView(assessmentItem, this.sessionContext.view);
       }
-    }
-
-    // Event handler for connected QTI assessment items
-    private _setCorrectResponseVisibility(assessmentItem: QtiAssessmentItem): void {
-      this.updateAssessmentItemView(assessmentItem, this.sessionContext.view);
     }
 
     /** Extension point for packages that add view-dependent assessment presentation. */

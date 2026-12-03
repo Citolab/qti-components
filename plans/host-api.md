@@ -917,6 +917,14 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 - **The core does not know the corrections package** (#245): `showCorrectResponse`,
   `showCandidateCorrection`, `correct-response-mode` and `full-correct-response-only-when-incorrect`
   are added by `@qti-components/corrections` to the elements it registers.
+- **The core's extension points for subclasses** (2026-12-01, roadmap 5 phase 3): the corrections
+  package, and any other package that extends our elements, overrides these protected members, named
+  for what they do and never for corrections: `afterAttemptEnded(item, computedItem, done)` and
+  `activeAssessmentItem` on `TestNavigation` (it stays, phase 1 being dropped), `interactionElements`
+  and `afterResponseVariableUpdated()` on `QtiAssessmentItem`, `updateAssessmentItemView(item, view)`
+  on `qti-test` and `qti-item`, and the `render*()` pieces of an interaction. They are API for
+  subclasses, not `@internal`: phase 10 keeps them. `core-boundary.spec.ts` in the corrections
+  package fails when a core file names the package or one of its members.
 - **Start-up is explicit** (#328): `state` may be a promise, the seed is in the state, `start-at`
   wins over the stored position, `navigate` defaults to `item` and no longer means "do not start"
   (`null` is deprecated for one major).

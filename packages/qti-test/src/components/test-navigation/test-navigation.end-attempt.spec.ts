@@ -12,10 +12,6 @@ import type { QtiAssessmentTest } from '../qti-assessment-test/qti-assessment-te
  * then — a failed assessment.xml fetch leaves them enabled indefinitely — so
  * each handler has to tolerate a missing test, item-ref, assessment item or
  * session context and simply do nothing.
- *
- * `test-show-correct-response` and `test-show-candidate-correction` are not
- * covered here: they are handled by `TestNavigationCorrection` in
- * qti-corrections, which already resolves the item through optional chaining.
  */
 describe('TestNavigation event handlers without a loaded test', () => {
   let container: HTMLDivElement;

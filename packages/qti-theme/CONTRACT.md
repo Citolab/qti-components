@@ -144,7 +144,7 @@ then in `global`; state paint never reflows (§7); do not chain `::part()` acros
 | `point`                                                                             | a placed marker                                                            | select-point, graphic-associate, position-object (a placed copy)                                               |
 | `line`                                                                              | an association line                                                        | `qti-graphic-associate-interaction`                                                                            |
 | `input`, `textarea`                                                                 | the text field                                                             | text-entry, upload; extended-text                                                                              |
-| `answer-key`                                                                        | the correct answer shown next to a text field                              | `qti-text-entry-interaction` (was `answer`)                                                                    |
+| `answer-key`                                                                        | the correct answer shown next to a text field                              | `qti-text-entry-interaction`, added by its corrections subclass (was `answer`)                                 |
 | `trigger`, `value`, `menu`, `option`, `option-content`, `clear-icon`, `icon`        | the dropdown and its pieces                                                | `qti-inline-choice-interaction` (`icon` was `dropdown-icon`)                                                   |
 | `slider`, `rail`, `ticks`, `bounds`, `knob`, `value`                                | the slider and its pieces                                                  | `qti-slider-interaction`                                                                                       |
 | `grid`, `corner`, `columns`, `rows`, `column-header`, `row-header`, `cells`, `cell` | the tabular match grid                                                     | `qti-match-interaction` (were `cols-wrap`, `rows-wrap`, `c-header`, `r-header`, `checkbox-grid`, `input-cell`) |
@@ -275,9 +275,10 @@ The theme still decides; the box model stays with the component. The same patter
 
 `display: none` is layout — it removes a box from flow. An interaction hides its own parts:
 
-- the answer key's chip bank, on `:host([answer-key])`. The attribute is set on the clone by
-  `CorrectResponseMixin`; the theme cannot see it, because `.full-correct-response` is on the wrapper
-  _around_ the interaction and only a document selector reaches that.
+- the answer key's chip bank, on `:host([answer-key])`. The corrections package sets the attribute
+  on the clone and hides the bank in its own interaction subclasses; the theme cannot see it, because
+  `.full-correct-response` is on the wrapper _around_ the interaction and only a document selector
+  reaches that.
 - the native radio/checkbox under `.qti-input-control-hidden`, via `--qti-control-display`.
 
 ## 8. Token tiers

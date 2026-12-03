@@ -7,8 +7,10 @@ import { Correctness } from '../mixins/correct-response.mixin';
 import { correctionPart } from '../styles/correction.styles';
 
 /**
+ * @csspart answer-key - The answer-key mark before the field, drawn when the correct response is
+ *   shown (was `answer`).
  * @csspart correction - The verdict badge between the field and the validation message; see
- *   `CandidateCorrectionMixin` for its tokens. The answer key itself is the base's `answer-key` part.
+ *   `CandidateCorrectionMixin` for its tokens.
  */
 export class QtiTextEntryInteractionCorrection extends CandidateCorrectionMixin(QtiTextEntryInteraction) {
   static override styles = [
@@ -36,6 +38,10 @@ export class QtiTextEntryInteractionCorrection extends CandidateCorrectionMixin(
       }
     `
   ];
+
+  protected override renderAnswer(): unknown {
+    return html`<div part="answer-key answer" aria-hidden="true"></div>`;
+  }
 
   public override get correctness(): Readonly<Correctness | null> {
     const variable = this.responseVariable;

@@ -108,7 +108,7 @@ describe('ItemViewMixin', () => {
   });
 
   /*
-   * The hook `@qti-components/corrections` overrides to pair scorer view with the answer key.
+   * The hook a subclass overrides to pair a view with what it shows (an answer key for `scorer`).
    * It has to run on every resolve, including the one triggered by the item connecting, or a
    * marker's key would depend on whether the item beat the view.
    */

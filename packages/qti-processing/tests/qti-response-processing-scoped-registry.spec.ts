@@ -13,7 +13,7 @@ import type { QtiAssessmentItem, QtiResponseProcessing } from '@qti-components/e
  * global registry, so an `instanceof` says WHICH registry upgraded the rule — the point of the
  * suite. This is the shape a delivery application in a scoped registry actually has: the tags are
  * defined globally as well (importing the packages registers them), and the scoped registry
- * overrides some of them, the way `qti-corrections` does.
+ * overrides some of them with subclasses.
  */
 class ScopedResponseCondition extends QtiResponseCondition {}
 
