@@ -227,7 +227,7 @@ Found in T2b: `<test-scoring-feedback>` shows its informational text when the it
 `dep-informational`, a field only host data ever set (the model gives `categories`), and no surveyed
 host sets it, so the branch never runs. Reading `categories` instead (QTI) would show that text in
 Examenkompas: a behaviour change, to decide with the plugins in T2d. Decided in T2d (user,
-2026-11-30): the text shows for an item in `config.infoItemCategory` (`index: null`).
+2026-11-30): the text shows for an item in `configContext.infoItemCategory` (`index: null`).
 
 Done when (met 2026-11-30): `<test-stamp>` stays and `stampContext` is derived from
 `computedContext` on every update, holding only the current test part, flat; no host value
