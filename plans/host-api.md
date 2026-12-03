@@ -806,7 +806,9 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   §5.159, implementation guide §4.1). The candidate can change any answer until the part is
   submitted and sees no feedback before (`rules.mayShowFeedback` false; then `show-feedback`
   decides; `<test-scoring-feedback>` shows only `data-in-progress`). Every response change runs the
-  item's response processing in the background without ending the attempt: `numAttempts` stays 0,
+  item's response processing in the background without ending the attempt, and so does an item's
+  first presentation (decided 2026-12-03), so an item left blank has the outcomes its processing
+  gives no answer, not only its defaults: `numAttempts` stays 0,
   `completionStatus` is not set to `completed`, and a saved state holds the scores (an
   `external-scored` `SCORE` item is left alone). Nothing ends an
   attempt before submission: `<test-end-attempt>` and `qti-end-attempt-interaction` are disabled,

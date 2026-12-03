@@ -215,6 +215,36 @@ export const SubmitThePart: StoryObj = {
 };
 
 /**
+ * An item the candidate opens and leaves blank is scored too: its response processing runs once in
+ * the background when it is first shown, so its outcomes are what the item says about no answer,
+ * not just their defaults.
+ */
+export const OpenedButLeftBlank: StoryObj = {
+  name: 'A question I opened but left blank is scored as unanswered',
+  render: simultaneousTest,
+  play: async ({ canvasElement, step }) => {
+    const { open, submit, variableOf, sees } = await candidate(canvasElement);
+
+    await step('Open question 2 and leave it blank', async () => {
+      await open('ITM-text_entry', 'Question 2');
+    });
+
+    await step('It is scored in the background, and no attempt has ended', async () => {
+      await waitFor(() => expect(variableOf('ITM-text_entry', 'FEEDBACK')).toBe('incorrect'));
+      expect(Number(variableOf('ITM-text_entry', 'SCORE'))).toBe(0);
+      expect(variableOf('ITM-text_entry', 'numAttempts')).toBe('0');
+      expect(sees('Incorrect')).toBe(false);
+    });
+
+    await step('Submit: it counts its one attempt and shows it was not right', async () => {
+      await submit();
+      await waitFor(() => expect(variableOf('ITM-text_entry', 'numAttempts')).toBe('1'));
+      await waitFor(() => expect(sees('Incorrect')).toBe(true));
+    });
+  }
+};
+
+/**
  * The background score is part of the saved state: a candidate who answers, closes the browser and
  * comes back without touching the answer again still gets it scored when the part is submitted.
  */

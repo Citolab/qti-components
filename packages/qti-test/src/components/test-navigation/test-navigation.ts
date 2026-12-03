@@ -633,6 +633,29 @@ export class TestNavigation extends LitElement {
   protected override updated(changedProperties: PropertyValues): void {
     super.updated(changedProperties);
     this.#lockUsedItems();
+    this.#scoreOnFirstPresentation();
+  }
+
+  /** The rendered items already scored on arrival, so each is scored once per rendering. */
+  #scoredOnArrival = new WeakSet<QtiAssessmentItem>();
+
+  /**
+   * In a part with simultaneous submission, scores every item once in the background when it is
+   * first shown (decided 2026-12-03). An item the candidate opens and leaves blank gets the outcomes
+   * its response processing gives no answer, as it would on paper, not only their defaults; a
+   * restored item is scored again from its restored responses, which gives the same scores. Skipped,
+   * like every background score, for a closed item and one whose `SCORE` is `external-scored`.
+   */
+  #scoreOnFirstPresentation(): void {
+    if (!this.#testElement || !this.computedContext) return;
+    for (const itemRef of this.#testElement.querySelectorAll<QtiAssessmentItemRef>('qti-assessment-item-ref')) {
+      const element = itemRef.assessmentItem;
+      if (!element || this.#scoredOnArrival.has(element)) continue;
+      if (this.#submissionModeOf(itemRef.identifier) !== 'simultaneous') continue;
+      const computedItem = this.computedItemFor(itemRef.identifier);
+      if (!computedItem || computedItem.rules?.done || computedItem.externalScored) continue;
+      if (element.scoreResponse()) this.#scoredOnArrival.add(element);
+    }
   }
 
   /** The items this navigation disabled because their attempts are used, so it releases only those. */

@@ -317,7 +317,8 @@ Do: only if a test has a simultaneous part: call `submit()` when the candidate h
 
 In a part with `submission-mode="simultaneous"` (QTI 3 info model §2.8.2, §5.159):
 
-- Every answer change is scored in the background, `auto-score-items` or not, but no attempt ends:
+- Every answer change, and an item's first showing, is scored in the background, `auto-score-items`
+  or not, but no attempt ends:
   `numAttempts` stays 0 and `completionStatus` stays `unknown` until the part is submitted. The
   saved `state` holds the scores at any moment.
 - No feedback shows before the part is submitted, and `<test-scoring-feedback>` shows only

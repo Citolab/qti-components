@@ -395,8 +395,8 @@ point (`TestHost.submitTestParts`).
 
 Found in T6: info model §5.159 makes adaptive items invalid in a simultaneous part (the `qti-import`
 plan's Q1 checks it); CitoTestUit, whose tests are simultaneous, never calls `submit()`
-(`host-migration/citotestuit.md`). An item opened but never changed keeps its default outcomes: no
-background run scored it.
+(`host-migration/citotestuit.md`). An item opened but never changed kept its default outcomes, so
+each item is now scored once in the background when it is first shown (decided 2026-12-03).
 
 Done when (met 2026-12-03): in a simultaneous part no attempt ends, nothing locks and no feedback
 shows before the part is submitted; after it, every opened item has its outcomes, one attempt and
