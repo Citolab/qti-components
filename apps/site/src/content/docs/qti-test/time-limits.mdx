@@ -30,6 +30,28 @@ An item's time counts only while the candidate can answer it; a test's, part's o
 counts while the candidate is in it, navigation included. The time the test was closed never counts.
 The time is saved in `state` (see [Persist & restore](../persist-and-restore/)).
 
+### `<test-timer>`
+
+The candidate must be able to see the time left (conformance criterion T2-L2-D1). `<test-timer>` from
+`@qti-components/extended` shows it, as `m:ss` or `h:mm:ss`, from `computedContext`: it never counts
+on its own, so a reload or a throttled tab shows the right time.
+
+```html
+<test-navigation>
+  <test-timer warn-at="60">Tijd over</test-timer>
+  <test-timer scope="section">Tijd voor dit onderdeel</test-timer>
+  …
+</test-navigation>
+```
+
+- `scope`: `test` (default), `test-part`, `section` (the innermost section with a limit) or `item`.
+  It is hidden where that level has no `max-time`.
+- `warn-at`: from this many seconds left it sets the state `warning`; when the time is over,
+  `expired`.
+- The content is the label; the time is a `role="timer"` labelled by it, so a screen reader can ask
+  for it without hearing every second. Style it through the parts `label` and `time` and the states
+  `:state(warning)` and `:state(expired)`.
+
 ## When time is up
 
 Without `allow-late-submission`, when `max-time` runs out, `<qti-test>`:

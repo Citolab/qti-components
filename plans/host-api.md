@@ -712,6 +712,19 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   `allow-late-submission` (the item on screen is scored as it stands, the sessions in scope close).
   It neither submits the test nor blocks the screen: the host does, or places the `<test-time-up>`
   plugin (`@qti-components/extended`), which blocks the player and can submit.
+- **What a time limit measures and ends** (2026-12-01, user, roadmap 1 T5; written here in T5c):
+  an item's time (`duration`) counts only while its session is `interacting`, not in modal
+  feedback, suspended, closed, review or solution. With `allow-late-submission="true"` nothing ends
+  at `max-time`: the scope is reported `expired` and `late`, for the host to decide. `min-time` is
+  reported only (`minTimeMet`), never enforced: no button is refused; it applies on the test and a
+  part always, on a section and an item-ref in a linear part only. Test, part and section time
+  stop while the test is closed; a wall-clock deadline is the host's, on its server. Out of scope:
+  extra time from the PNP; `PART.duration` and `SECTION.duration` in outcome processing (T8).
+- **The time left is shown both ways** (2026-12-01, user; name 2026-12-03, user, roadmap 1 T5c):
+  in `computedContext.time` for a host to render, and by `<test-timer>` in
+  `@qti-components/extended` (conformance T2-L2-D1), next to `<test-time-up>`. It reads
+  `computedContext` and never counts on its own; `scope` picks the test, part, innermost section or
+  item, `warn-at` sets the `warning` state.
 - **Options against QTI** (2026-12-01, roadmap 5 phase 5): with no option set the core does what
   QTI says; every option that stays is a documented departure or a choice QTI leaves to the delivery,
   on the site page "Delivery options". Host evidence is read from source, not run.

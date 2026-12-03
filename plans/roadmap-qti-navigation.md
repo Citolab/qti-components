@@ -67,7 +67,7 @@ T1; T5, T6 and T8 after T3; T7 after T8.
 | T2  | One computed context                   | T1    | done   |
 | T3  | The item session lifecycle             | T1    | done   |
 | T4  | `qti-selection` and ordering           | T1    | done   |
-| T5  | `qti-time-limits`                      | T3    | todo   |
+| T5  | `qti-time-limits`                      | T3    | done   |
 | T6  | Scoring that follows `submission-mode` | T3    | todo   |
 | T7  | Test-part boundaries                   | T8    | todo   |
 | T8  | The processing order between items     | T3    | todo   |
@@ -99,7 +99,7 @@ What a test part supports from QTI 3, today and after which phase. Today is read
 | `qti-test-feedback` on a test part (`atEnd` of the part)                                           | `getTestFeedback()` knows the whole test only                              | T7             |
 | `qti-ordering`                                                                                     | works (impl. guide §4.5.2)                                                 | T4             |
 | `qti-selection`                                                                                    | works (impl. guide §4.5.1); `Q01.2.SCORE` lookups are T8                   | T4             |
-| `qti-time-limits`                                                                                  | not supported                                                              | T5             |
+| `qti-time-limits`                                                                                  | works (T5); `duration` as a variable is T8                                 | T5             |
 | `qti-adaptive-selection` (CAT)                                                                     | not supported                                                              | roadmap 4      |
 
 This roadmap is done when every row up to adaptive selection is complete: the whole test part is QTI.
@@ -112,19 +112,19 @@ phase that turns each into a passing story under `apps/e2e/src/stories/conforman
 its fixture from the suite unmodified into `public/assets/qti-conformance/` and replaces the
 placeholder in the `*.todo.stories.ts` with a story whose play function asserts the criterion.
 
-| Criterion                    | Delivery must                                               | Today       | Phase  |
-| ---------------------------- | ----------------------------------------------------------- | ----------- | ------ |
-| T4-L1-D1/D2, T7-L1-D1/D2     | test → part → section → item, linear and individual         | passes      | kept   |
-| T14-L1-D1                    | restore responses after the session is discontinued         | passes      | T1     |
-| T12-L2-D1                    | 8 items in 3 sections                                       | passes      | T1     |
-| S9-L2-D1                     | a section from `qti-assessment-section-ref`                 | passes      | T1     |
-| S4-L2-D11, S4-L2-D12         | a nonlinear part; both sections visible                     | passes      | T1     |
-| Elective T4 (no IDs)         | items 1–3 nonlinear, 4–6 linear: one mode per part          | modes pass  | T1, T7 |
-| Elective T7 (no IDs)         | nested sections taken in a fixed order                      | passes      | T1     |
-| S1-L2-D1, S1-L2-D2           | `allow-skipping` per section, true and false                | passes      | T3     |
-| T5-L2-D1                     | unlimited attempts set on the test part                     | passes      | T3     |
-| S3-L2-D1, S3-L2-D2, S4-L2-D1 | select 2 of 3 (with and without a required item), reshuffle | passes      | T4     |
-| T2-L2-D1                     | a 60-second test limit, the time remaining shown            | placeholder | T5     |
+| Criterion                    | Delivery must                                               | Today      | Phase  |
+| ---------------------------- | ----------------------------------------------------------- | ---------- | ------ |
+| T4-L1-D1/D2, T7-L1-D1/D2     | test → part → section → item, linear and individual         | passes     | kept   |
+| T14-L1-D1                    | restore responses after the session is discontinued         | passes     | T1     |
+| T12-L2-D1                    | 8 items in 3 sections                                       | passes     | T1     |
+| S9-L2-D1                     | a section from `qti-assessment-section-ref`                 | passes     | T1     |
+| S4-L2-D11, S4-L2-D12         | a nonlinear part; both sections visible                     | passes     | T1     |
+| Elective T4 (no IDs)         | items 1–3 nonlinear, 4–6 linear: one mode per part          | modes pass | T1, T7 |
+| Elective T7 (no IDs)         | nested sections taken in a fixed order                      | passes     | T1     |
+| S1-L2-D1, S1-L2-D2           | `allow-skipping` per section, true and false                | passes     | T3     |
+| T5-L2-D1                     | unlimited attempts set on the test part                     | passes     | T3     |
+| S3-L2-D1, S3-L2-D2, S4-L2-D1 | select 2 of 3 (with and without a required item), reshuffle | passes     | T4     |
+| T2-L2-D1                     | a 60-second test limit, the time remaining shown            | passes     | T5     |
 
 Elective T4 and T7 are QTI 2.2 samples: if their files are not QTI 3, the phase writes its own story
 under `conformance/spec/` instead. Elective S3/S4 and T6 have no criteria yet. S5 (rubric blocks in
@@ -354,14 +354,16 @@ Slices, one PR each into `next`:
   - [x] T5b2: `qc-test-time-up` (`closedByTimeUp` and `timeUps` in `delivery`; the `timeUp` fact
         closes a session through the machine and seeds a restored one closed);
   - [x] T5b3: the `<test-time-up>` plugin that blocks the player and can submit (decision 8).
-- [ ] T5c, display and proof:
-  - [ ] the remaining time shown to the candidate (`role="timer"`), see question 6;
-  - [ ] Conformance: T2-L2-D1 replaces its placeholder in `t12-sections.stories.ts`;
-  - [ ] `spec/time-limits` stories for `max-time` on part, section and item-ref, `min-time` in a
+- [x] T5c, display and proof:
+  - [x] the remaining time shown to the candidate: `<test-timer>` in `qti-extended`
+        (`role="timer"`), decision 6;
+  - [x] Conformance: T2-L2-D1 replaces its placeholder in `t12-sections.stories.ts`;
+  - [x] `spec/time-limits` stories for `max-time` on part, section and item-ref, `min-time` in a
         linear part, `allow-late-submission`, and `duration` excluding suspended time;
-  - [ ] `host-api.md` → Decided, host-migration entries, changeset, docs page, this section ticked.
+  - [x] `host-api.md` → Decided, changeset, docs page, this section ticked; no host-migration entry:
+        `<test-timer>` is new and no host member changed.
 
-Decided (user, 2026-12-01; they go to `host-api.md` → Decided in T5c):
+Decided (user, 2026-12-01; in `host-api.md` → Decided since T5c):
 
 1. Item `duration` counts `interacting` only (QTI's "all Candidate Sessions for all Attempts"),
    not `modalFeedback`, `initial`, `suspended`, `closed`, `review` or `solution`.
@@ -392,7 +394,8 @@ Decided (user, 2026-12-01; they go to `host-api.md` → Decided in T5c):
    as it stands, the sessions in scope closed); submitting and blocking the player are the host's,
    or a `<test-time-up>` plugin's in `qti-extended`, which blocks the player and can submit (T5b2).
 
-Done when: a time limit at each level ends what it limits, and `duration` excludes suspended time.
+Done when (met 2026-12-03): a time limit at each level ends what it limits, and `duration` excludes
+suspended time (`spec/time-limits` stories).
 
 ### T6. Scoring that follows `submission-mode`
 
