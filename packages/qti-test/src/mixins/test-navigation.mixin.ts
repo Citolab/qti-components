@@ -244,17 +244,18 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
 
       let id = this._getDefaultNavigationId(this.navigate);
       if (this.navigate === 'item' && this._testElement && !this.sessionContext?.navItemRefId) {
-        // a fresh start: the first item of a linear part may itself have a false pre-condition
-        const refs = [...this._testElement.querySelectorAll('qti-assessment-item-ref')];
-        if (refs[0]?.closest('qti-test-part')?.getAttribute('navigation-mode') === 'linear') {
-          const first = resolveFirstItem(refs);
-          if (first.skipped.length) dispatchPublic(this, 'qc-test-items-skipped', { ids: first.skipped });
-          if (first.id === null) {
-            dispatchPublic(this, 'qc-test-end-reached', {});
-            return;
-          }
+        // A fresh start: the first test part's pre-conditions always count, and in a linear part
+        // those of its first sections and item too (impl. guide §4.5.3).
+        const first = resolveFirstItem(this._testElement);
+        if (first.skipped.length) dispatchPublic(this, 'qc-test-items-skipped', { ids: first.skipped });
+        if (first.id !== null) {
           id = first.id;
+        } else if (first.skipped.length) {
+          // Every item was skipped by its pre-conditions.
+          dispatchPublic(this, 'qc-test-end-reached', {});
+          return;
         }
+        // Nothing to sequence: item-refs outside a qti-test-part keep the first one in the document.
       }
       if (id) {
         this.navigateTo(this.navigate, id);
@@ -302,25 +303,29 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     }
 
     /**
-     * A "next" step in a linear test part (a request for item i+1 while item i is active) goes
-     * through the branch rules and pre-conditions. Deep links, item links and nonlinear parts are
-     * left alone: the spec ignores both in nonlinear mode.
+     * A "next" step (a request for item i+1 while item i is active) goes through the branch rules
+     * and pre-conditions (impl. guide §4.5.3) in a linear part, and when it leaves a test part,
+     * whatever its mode: rules on test parts are always considered. Deep links, item links and steps
+     * inside a nonlinear part are left alone: there the spec ignores item and section rules.
      *
      * @returns the item to present instead, `null` when the test has no eligible item left, or
-     *   `undefined` when the request is not a "next" step.
+     *   `undefined` when the request is not such a step or lands where it asked.
      */
-    private _resolveLinearNext(
-      type: 'item' | 'section',
-      id: string
-    ): { id: string | null; skipped: string[] } | undefined {
+    private _resolveNext(type: 'item' | 'section', id: string): { id: string | null; skipped: string[] } | undefined {
       if (type !== 'item' || !this._testElement) return undefined;
 
       const refs = [...this._testElement.querySelectorAll('qti-assessment-item-ref')];
-      const current = refs.findIndex(ref => idOf(ref) === this.sessionContext?.navItemRefId);
-      if (current < 0 || !refs[current + 1] || idOf(refs[current + 1]) !== id) return undefined;
-      if (refs[current].closest('qti-test-part')?.getAttribute('navigation-mode') !== 'linear') return undefined;
+      let from = refs.findIndex(ref => idOf(ref) === this.sessionContext?.navItemRefId);
+      if (from < 0) return undefined;
+      const part = refs[from].closest('qti-test-part');
+      if (part?.getAttribute('navigation-mode') !== 'linear') {
+        // From anywhere in a nonlinear part, the first item after it means leaving the part: the
+        // walk starts at its last item, whose part rules count (the item and section ones do not).
+        from = refs.findLastIndex(ref => ref.closest('qti-test-part') === part);
+      }
+      if (!refs[from + 1] || idOf(refs[from + 1]) !== id) return undefined;
 
-      const next = resolveNextItem(refs, current);
+      const next = resolveNextItem(this._testElement, idOf(refs[from]));
       if (next.id === id) return undefined;
 
       return next;
@@ -346,7 +351,7 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
         return;
       }
 
-      const resolved = this._resolveLinearNext(detail.type, detail.id);
+      const resolved = this._resolveNext(detail.type, detail.id);
       if (resolved?.id === null) {
         if (resolved.skipped.length) dispatchPublic(this, 'qc-test-items-skipped', { ids: resolved.skipped });
         dispatchPublic(this, 'qc-test-end-reached', {});

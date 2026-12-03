@@ -32,7 +32,7 @@ import type { ItemContext } from '@qti-components/base';
  * back as an event.
  */
 interface ResponseProcessor {
-  processResponse(options: { numAttempts: number }): void;
+  processResponse(options: { numAttempts: number; endsAttempt?: boolean }): void;
 }
 
 export class QtiAssessmentItem extends LitElement {
@@ -396,6 +396,30 @@ export class QtiAssessmentItem extends LitElement {
    */
   public processResponse(countNumAttempts = true, reportValidityAfterScoring = true): boolean {
     return this.#processResponse(countNumAttempts, reportValidityAfterScoring);
+  }
+
+  /**
+   * Scores the responses as they are now without ending the attempt, for a part with simultaneous
+   * submission, which submits all its items at once (QTI 3 info model §2.8.2; roadmap 1 T6). The run
+   * sees the attempt begun (`numAttempts` one more than ended), starts every outcome from its
+   * default, and leaves `numAttempts` and `completionStatus` as they are; the outcomes are published
+   * as a plain context update, not as an ended attempt. Without response processing nothing happens.
+   *
+   * @internal `test-navigation` calls it on every response change in a simultaneous part.
+   * @returns whether the item has response processing.
+   */
+  public scoreResponse(): boolean {
+    const processor = this.querySelector<HTMLElement & Partial<ResponseProcessor>>('qti-response-processing');
+    if (typeof processor?.processResponse !== 'function') return false;
+    processor.processResponse({ numAttempts: +this.getVariable('numAttempts')?.value + 1, endsAttempt: false });
+    this.dispatchEvent(
+      new CustomEvent<{ itemContext: ItemContext }>('qti-item-context-updated', {
+        bubbles: true,
+        composed: true,
+        detail: { itemContext: this._context }
+      })
+    );
+    return true;
   }
 
   #processResponse(countNumAttempts: boolean, reportValidity: boolean, endedBy?: string): boolean {

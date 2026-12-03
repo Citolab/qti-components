@@ -1,5 +1,23 @@
 # @qti-components/delivery
 
+## 0.1.0-next.12
+
+### Minor Changes
+
+- [#403](https://github.com/Citolab/qti-components/pull/403) [`2e1a163`](https://github.com/Citolab/qti-components/commit/2e1a163e16d049ecde28a1d53e30b3f33e2866c7) Thanks [@herrKlein](https://github.com/herrKlein)! - Sequencing between items follows QTI 3 implementation guide §4.5.3 and runs on the test model (roadmap 1, T8b). `@qti-components/delivery` gains `nextItem`, `firstItem` and `sequencingErrors` (with JSON vectors), and the test model gains each level's `preConditions`, `branchRules` and, on a section merged from a `qti-assessment-section-ref`, `fromSectionRef`; `qtiTransformTest` marks such a section `data-qc-section-ref`. Breaking: a test whose `qti-branch-rule` targets something QTI forbids (back, into another test part, a part rule to anything but a later part, or inside a referenced section from outside it; info model §2.8.3.2, §7.5; impl. guide §4.5.3) no longer loads. A test part's pre-conditions and branch rules now count when the candidate moves on to the next part, from the last item of a linear part or from anywhere in a nonlinear one, and on a fresh start. Host migration: [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md), [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [PeilingLezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md), [Examenkompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md).
+
+## 0.1.0-next.11
+
+### Minor Changes
+
+- [#401](https://github.com/Citolab/qti-components/pull/401) [`45b17a9`](https://github.com/Citolab/qti-components/commit/45b17a960810d5abc06df9e404eb9955e4cd650f) Thanks [@herrKlein](https://github.com/herrKlein)! - `submitTestPart` (experimental): submits a part with simultaneous submission as a whole, as QTI 3 says (info model §2.8.2, §2.9; implementation guide §4.1). Every item the candidate opened has its one and only attempt counted (its responses were already processed in the background while the part ran), an item never opened is closed with its NULL responses and counts no attempt, and every item session ends closed; the effects ask for outcome processing once. A part with individual submission is refused. JSON vectors in `part-submission.vectors.json`. Nothing calls it yet; `qti-test` submits simultaneous parts with it from roadmap 1 T6.
+
+## 0.1.0-next.10
+
+### Minor Changes
+
+- [#395](https://github.com/Citolab/qti-components/pull/395) [`0dde6bb`](https://github.com/Citolab/qti-components/commit/0dde6bb99634a34098d9bdefad905895ad2a8821) Thanks [@herrKlein](https://github.com/herrKlein)! - The delivery package reads and measures time limits (roadmap 1, T5a). The test model reads `qti-time-limits` where the test, a test part, a section or an item-ref declares it (`timeLimits`, with `minTime` and `maxTime` in seconds or null, and `allowLateSubmission`), never inherited. A `DeliveryState` holds `timing` (a stopwatch for the test and for each part and section entered) and each item's `duration` (the time its session was `interacting`), in milliseconds from the injected clock: `spent` plus the start of the running stretch, so time is measured, never counted by a timer. `createDeliveryState` starts them stopped; `parseDeliveryState` refuses a state without them (0.x: the version stays 1, since nothing stores a `DeliveryState` yet). New pure functions: `followTiming` runs each stopwatch exactly when it should, `checkpointTiming` folds the running stretches in for storing, `resumeTiming` stops them where a stored state left off (the time a test was closed never counts), and `timeLimitRules` answers per level the time spent and left, whether it expired, whether time is up (without `allow-late-submission`) or the response is late (with it), and whether `min-time` is met, which is reported only. `qti-test` does not use them yet (T5b). The timing vectors cover all of it.
+
 ## 0.1.0-next.9
 
 ### Minor Changes

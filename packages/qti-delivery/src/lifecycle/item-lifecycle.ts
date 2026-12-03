@@ -173,14 +173,18 @@ export interface ItemLifecycleInput {
 /**
  * Whether another attempt is allowed (implementation guide §4.4.2.1): a non-adaptive item until it
  * has used `max-attempts` (0 is unlimited); an adaptive item, which ignores `max-attempts`, until its
- * response processing set `completionStatus` to `completed`.
+ * response processing set `completionStatus` to `completed`. In a part with simultaneous submission
+ * every item has "one and only one attempt" (§4.1), used when the part is submitted.
  */
 export function hasAttemptsLeft({
   sessionControl: { maxAttempts },
   adaptive,
   numAttempts,
-  completionStatus
-}: Pick<ItemLifecycleInput, 'sessionControl' | 'adaptive' | 'numAttempts' | 'completionStatus'>): boolean {
+  completionStatus,
+  submissionMode
+}: Pick<ItemLifecycleInput, 'sessionControl' | 'adaptive' | 'numAttempts' | 'completionStatus'> &
+  Partial<Pick<ItemLifecycleInput, 'submissionMode'>>): boolean {
+  if (submissionMode === 'simultaneous') return numAttempts === 0;
   if (adaptive) return completionStatus !== 'completed';
   return maxAttempts === 0 || numAttempts < maxAttempts;
 }
@@ -201,7 +205,8 @@ export function itemLifecycleGuards(input: ItemLifecycleInput): ItemLifecycleGua
 
 /** What a version 1 state, or a test restored from one, tells about an item session. */
 export interface ItemLifecycleSeedInput
-  extends Pick<ItemLifecycleInput, 'sessionControl' | 'adaptive' | 'numAttempts' | 'completionStatus'> {
+  extends Pick<ItemLifecycleInput, 'sessionControl' | 'adaptive' | 'numAttempts' | 'completionStatus'>,
+    Partial<Pick<ItemLifecycleInput, 'submissionMode'>> {
   /** The item is on screen: the current item, or one of the section on screen with `navigate="section"`. */
   presented: boolean;
   /** The item comes before the current one in a linear part: the candidate has left it for good. */
@@ -216,11 +221,16 @@ export interface ItemLifecycleSeedInput
 /**
  * The lifecycle state of an item session that has none stored: a version 1 state, or a test restored
  * or assigned from one (`plans/delivery-state.md`). Closed when no attempt is left, a linear part
- * has passed it or its time is up; interacting when it is on screen; initial before its first ended attempt; else
- * suspended. Never `modalFeedback`, `review` or `solution`: a version 1 state cannot tell them apart.
+ * with individual submission has passed it or its time is up; interacting when it is on screen;
+ * initial before its first ended attempt (in a simultaneous part: never opened); else suspended.
+ * Never `modalFeedback`, `review` or `solution`: a version 1 state cannot tell them apart.
  */
 export function seedItemLifecycle(input: ItemLifecycleSeedInput): ItemLifecycleState {
-  if (!hasAttemptsLeft(input) || input.passed || input.timeUp) return 'closed';
+  // In a simultaneous part sessions pass between interacting and suspended only (§2.8.2): passing an
+  // item in a linear one does not close it; submitting the part does. Time-up closes in any part.
+  const closedByPassing = input.passed && input.submissionMode !== 'simultaneous';
+  if (!hasAttemptsLeft(input) || closedByPassing || input.timeUp) return 'closed';
+  if (input.passed) return input.completionStatus === 'not_attempted' ? 'initial' : 'suspended';
   if (input.presented) return 'interacting';
   return input.numAttempts === 0 ? 'initial' : 'suspended';
 }

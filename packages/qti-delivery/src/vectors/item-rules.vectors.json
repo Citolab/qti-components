@@ -447,6 +447,71 @@
         "expect": {
           "mayComment": false
         }
+      },
+      {
+        "name": "simultaneous: no feedback while the part runs, even with show-feedback",
+        "input": {
+          "submissionMode": "simultaneous",
+          "sessionControl": {
+            "showFeedback": true
+          }
+        },
+        "expect": {
+          "mayShowFeedback": false
+        }
+      },
+      {
+        "name": "simultaneous: max-attempts above one gives no second attempt",
+        "input": {
+          "submissionMode": "simultaneous",
+          "sessionControl": {
+            "maxAttempts": 3
+          },
+          "numAttempts": 1,
+          "state": "closed"
+        },
+        "expect": {
+          "attemptsLeft": false,
+          "done": true
+        }
+      },
+      {
+        "name": "simultaneous: no feedback on an item the candidate left either, before the part is submitted",
+        "input": {
+          "submissionMode": "simultaneous",
+          "sessionControl": {
+            "showFeedback": true
+          },
+          "state": "suspended"
+        },
+        "expect": {
+          "mayShowFeedback": false
+        }
+      },
+      {
+        "name": "simultaneous: after the part is submitted, show-feedback lets feedback show",
+        "input": {
+          "submissionMode": "simultaneous",
+          "sessionControl": {
+            "showFeedback": true
+          },
+          "numAttempts": 1,
+          "state": "closed"
+        },
+        "expect": {
+          "mayShowFeedback": true
+        }
+      },
+      {
+        "name": "simultaneous: after the part is submitted, without show-feedback no feedback shows",
+        "input": {
+          "submissionMode": "simultaneous",
+          "numAttempts": 1,
+          "state": "closed"
+        },
+        "expect": {
+          "mayShowFeedback": false
+        }
       }
     ]
   },
