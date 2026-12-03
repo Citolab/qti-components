@@ -1,5 +1,50 @@
 # @qti-components/test
 
+## 2.0.0-next.34
+
+### Minor Changes
+
+- [#405](https://github.com/Citolab/qti-components/pull/405) [`e382534`](https://github.com/Citolab/qti-components/commit/e382534e2eed087c3f3ef55ce66dfd4b6dbfa909) Thanks [@herrKlein](https://github.com/herrKlein)! - A test part with `submission-mode="simultaneous"` is a paper exam, as QTI 3 says (info model §2.8.2, §5.159; implementation guide §4.1; roadmap 1, T6):
+
+  - Every item is scored in the background when it is first shown, and again on every response change, without ending the attempt: the item's outcomes follow the answer, `numAttempts` stays 0 and `completionStatus` is not set to `completed`, so a saved state holds the scores at any moment. An item whose `SCORE` is `external-scored` is left alone, as before. `auto-score-items` adds nothing there.
+  - No feedback shows until the part is submitted (`rules.mayShowFeedback` is false); then `show-feedback` decides. `<test-scoring-feedback>` shows only `data-in-progress` until then.
+  - Nothing ends an attempt before the part is submitted: `<test-end-attempt>` and `qti-end-attempt-interaction` are disabled, and `qc-test-end-attempt` is ignored with a warning. Items are not locked.
+  - `submit()` / `qc-test-submit` submits the part first (`submitTestPart`): each item the candidate opened gets `numAttempts` 1, a non-adaptive one `completionStatus` `completed`, and is locked; an item never opened stays `not_attempted`. The new notification `qc-test-part-submitted` (`{ testPart, items }`) is sent per part, before the test's outcome processing.
+  - Adaptive items are not compatible with a simultaneous part (§5.159); they run as a single attempt, without their loop.
+
+  `@qti-components/delivery` (0.x): `hasAttemptsLeft` gives a simultaneous part one attempt, and `itemRules` shows no feedback there before the session is over. Host migration: "A simultaneous part is a paper exam (roadmap 1, T6)" in `plans/host-migration/{citotestuit,examenkompas,kennisnet,peilinglezen}.md`.
+
+### Patch Changes
+
+- Updated dependencies [[`e382534`](https://github.com/Citolab/qti-components/commit/e382534e2eed087c3f3ef55ce66dfd4b6dbfa909), [`1ef4806`](https://github.com/Citolab/qti-components/commit/1ef48067b939c5c2eeca44e0e37d81ba9af79921)]:
+  - @qti-components/delivery@0.1.0-next.13
+  - @qti-components/elements@2.0.0-next.9
+  - @qti-components/base@3.0.0-next.17
+
+## 2.0.0-next.33
+
+### Minor Changes
+
+- [#403](https://github.com/Citolab/qti-components/pull/403) [`2e1a163`](https://github.com/Citolab/qti-components/commit/2e1a163e16d049ecde28a1d53e30b3f33e2866c7) Thanks [@herrKlein](https://github.com/herrKlein)! - Sequencing between items follows QTI 3 implementation guide §4.5.3 and runs on the test model (roadmap 1, T8b). `@qti-components/delivery` gains `nextItem`, `firstItem` and `sequencingErrors` (with JSON vectors), and the test model gains each level's `preConditions`, `branchRules` and, on a section merged from a `qti-assessment-section-ref`, `fromSectionRef`; `qtiTransformTest` marks such a section `data-qc-section-ref`. Breaking: a test whose `qti-branch-rule` targets something QTI forbids (back, into another test part, a part rule to anything but a later part, or inside a referenced section from outside it; info model §2.8.3.2, §7.5; impl. guide §4.5.3) no longer loads. A test part's pre-conditions and branch rules now count when the candidate moves on to the next part, from the last item of a linear part or from anywhere in a nonlinear one, and on a fresh start. Host migration: [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md), [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [PeilingLezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md), [Examenkompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md).
+
+### Patch Changes
+
+- Updated dependencies [[`2e1a163`](https://github.com/Citolab/qti-components/commit/2e1a163e16d049ecde28a1d53e30b3f33e2866c7)]:
+  - @qti-components/delivery@0.1.0-next.12
+  - @qti-components/transformers@2.0.0-next.5
+  - @qti-components/elements@2.0.0-next.8
+
+## 2.0.0-next.32
+
+### Minor Changes
+
+- [#400](https://github.com/Citolab/qti-components/pull/400) [`36dd2ba`](https://github.com/Citolab/qti-components/commit/36dd2ba9d54fab45c2dda8a5cd48459f00867ea4) Thanks [@herrKlein](https://github.com/herrKlein)! - The test's outcome processing runs each time the candidate submits an item in an individual test part, right after the item's response processing (QTI 3 info model §2.9; roadmap 1, T8a). Branch rules and pre-conditions that read a test outcome now see the item just submitted, as implementation guide §4.5.3 orders it, and `getOutcome()` returns current test outcomes during the test, not only after `submit()`. Every run starts from the declared defaults, so a test outcome set from outside (`updateOutcomeVariable`) is replaced at the next submission. A simultaneous part is processed when the part is submitted (T6). No surveyed host reads test outcomes during the test, so no host has to change.
+
+### Patch Changes
+
+- Updated dependencies [[`45b17a9`](https://github.com/Citolab/qti-components/commit/45b17a960810d5abc06df9e404eb9955e4cd650f)]:
+  - @qti-components/delivery@0.1.0-next.11
+
 ## 2.0.0-next.31
 
 ### Minor Changes

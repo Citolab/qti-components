@@ -16,6 +16,7 @@ export interface ItemSessionFacts
   extends ItemLifecycleSeedInput,
     Pick<ItemLifecycleInput, 'navigationMode' | 'submissionMode'> {
   sessionControl: ItemLifecycleInput['sessionControl'];
+  submissionMode: ItemLifecycleInput['submissionMode'];
 }
 
 const guardsFor = (facts: ItemSessionFacts) =>
@@ -27,7 +28,7 @@ const OVER: readonly ItemLifecycleState[] = ['closed', 'review', 'solution'];
 /**
  * The session after the candidate moved (or a state was restored), through the lifecycle table: an
  * item put on screen begins its attempt or resumes, one taken off screen is suspended, and one a
- * linear part has passed is closed. A session not seen before, or whose attempts changed outside
+ * linear part with individual submission has passed is closed. A session not seen before, or whose attempts changed outside
  * `endItemAttempt` (a restored or assigned state) or whose item turned out adaptive (its facts came
  * later), is seeded again with `seedItemLifecycle`.
  */
@@ -38,9 +39,12 @@ export function followItemSession(previous: ItemSession | undefined, facts: Item
   }
   const guards = guardsFor(facts);
   let state = previous.state;
-  if (facts.passed) {
+  // In a simultaneous part sessions pass between interacting and suspended only (§2.8.2): a passed
+  // item is suspended like any item off screen, and closes when the part is submitted.
+  const closes = facts.passed && facts.submissionMode !== 'simultaneous';
+  if (closes) {
     if (!OVER.includes(state)) state = transition(state, 'endItemSession', guards) ?? state;
-  } else if (facts.presented) {
+  } else if (facts.presented && !facts.passed) {
     if (state === 'initial') state = transition(state, 'beginAttempt', guards) ?? state;
     else if (state === 'suspended') state = transition(state, 'beginCandidateSession', guards) ?? state;
   } else if (state === 'interacting' || state === 'modalFeedback') {

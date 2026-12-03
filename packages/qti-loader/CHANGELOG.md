@@ -1,5 +1,13 @@
 # @qti-components/loader
 
+## 1.3.4-next.3
+
+### Patch Changes
+
+- Updated dependencies [[`2e1a163`](https://github.com/Citolab/qti-components/commit/2e1a163e16d049ecde28a1d53e30b3f33e2866c7)]:
+  - @qti-components/transformers@2.0.0-next.5
+  - @qti-components/elements@2.0.0-next.8
+
 ## 1.3.4-next.2
 
 ### Patch Changes

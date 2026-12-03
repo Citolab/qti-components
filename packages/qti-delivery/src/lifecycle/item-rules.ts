@@ -42,7 +42,8 @@ export interface ItemRules {
   /**
    * Feedback, modal and integrated, may show: always while attempts are left, after the last
    * attempt only with `show-feedback`. In `review`, an adaptive item with `allow-review` shows its
-   * feedback whatever `show-feedback` says (§7.19, `allow-review`).
+   * feedback whatever `show-feedback` says (§7.19, `allow-review`). In a part with simultaneous
+   * submission none shows during the test (§4.1); once the part is submitted, `show-feedback` decides.
    */
   readonly mayShowFeedback: boolean;
   /**
@@ -84,17 +85,20 @@ export function itemRules(input: ItemRulesInput): ItemRules {
   const individual = guards.individualSubmission;
   const maySkip = !individual || sessionControl.allowSkipping || !input.skipped;
   const maySubmit = maySkip && (!individual || !sessionControl.validateResponses || input.valid);
+  const done = state === 'closed' || state === 'review' || state === 'solution';
   return {
     attemptsLeft: guards.attemptsLeft,
     attemptsUsed: !guards.attemptsLeft,
     interactive: state === 'interacting',
-    done: state === 'closed' || state === 'review' || state === 'solution',
+    done,
     mayEndAttempt: maySubmit && transition(state, 'endAttempt', guards) !== null,
     maySubmit,
     maySkip,
+    // In a simultaneous part "feedback cannot be seen during the test" (§4.1): nothing until the
+    // part is submitted, then what `show-feedback` allows.
     mayShowFeedback:
-      guards.attemptsLeft ||
-      sessionControl.showFeedback ||
+      (individual && guards.attemptsLeft) ||
+      (sessionControl.showFeedback && (individual || done)) ||
       (state === 'review' && adaptive && sessionControl.allowReview),
     mayBeginReview: transition(state, 'beginReview', guards) !== null,
     mayBeginSolution: transition(state, 'beginSolution', guards) !== null,

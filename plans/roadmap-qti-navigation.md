@@ -68,7 +68,7 @@ T1; T5, T6 and T8 after T3; T7 after T8.
 | T3  | The item session lifecycle             | T1    | done   |
 | T4  | `qti-selection` and ordering           | T1    | done   |
 | T5  | `qti-time-limits`                      | T3    | todo   |
-| T6  | Scoring that follows `submission-mode` | T3    | todo   |
+| T6  | Scoring that follows `submission-mode` | T3    | done   |
 | T7  | Test-part boundaries                   | T8    | todo   |
 | T8  | The processing order between items     | T3    | todo   |
 
@@ -81,7 +81,7 @@ What a test part supports from QTI 3, today and after which phase. Today is read
 | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------------- |
 | `navigation-mode` linear / nonlinear                                                               | works, from the test part only                                             | T3             |
 | `submission-mode` individual                                                                       | attempts, end attempt, Next, feedback and the lock read each item `rules`. | T3             |
-| `submission-mode` simultaneous                                                                     | items not locked; responses not processed when the part is submitted       | T6             |
+| `submission-mode` simultaneous                                                                     | a paper exam: scored in the background, submitted with `submit()`          | T6             |
 | `qti-item-session-control` cascade (part → sections → ref)                                         | works: per attribute, nested sections inherit from their parent section    | T1             |
 | `max-attempts`                                                                                     | works: the attempts lock, never the score; spec stories                    | T3             |
 | `show-feedback`                                                                                    | works (`qti-feedback`)                                                     | T3             |
@@ -376,20 +376,31 @@ Done when: a time limit at each level ends what it limits, and `duration` exclud
 
 ### T6. Scoring that follows `submission-mode`
 
-Plan: [submission-mode-scoring.md](submission-mode-scoring.md) (#299). Was roadmap phase 7; it moved
+Decided in `host-api.md` → "A simultaneous part is a paper exam" (#299; the plan file is gone). Was roadmap phase 7; it moved
 here because simultaneous submission is not QTI without it. A simultaneous part is a paper exam
 (decided 2026-12-01): responses are scored in the background on every change without ending an
 attempt, no feedback shows, and submitting the part counts each item's one attempt and closes it.
 `auto-score-items` is built in there; deprecating it elsewhere is roadmap 5 phase 5's.
 
 - [x] `submitTestPart` in `@qti-components/delivery`, with vectors.
-- [ ] `delivery` rules: one attempt and no feedback in a simultaneous part.
-- [ ] `qti-test`: background scoring on change, part submission on `submit()` / `qc-test-submit`,
+- [x] `delivery` rules: one attempt and no feedback in a simultaneous part.
+- [x] `qti-test`: background scoring on change, part submission on `submit()` / `qc-test-submit`,
       `qc-test-part-submitted`, the lock, end attempts disabled in a simultaneous part.
-- [ ] Conformance: a `spec/` story for a simultaneous part (scores present, no feedback and no
-      attempt ended before submission; restored mid-part); the suite has none.
+- [x] Conformance: a `spec/` story for a simultaneous part (scores present, no feedback and no
+      attempt ended before submission; restored mid-part); the suite has none. Story
+      `QTI behaviour/Simultaneous submission` (`conformance/spec/submission`).
 
-Done when: that plan's "Done when".
+T5 (a part's time limit) and T7 (leaving a part) submit a simultaneous part through the same entry
+point (`TestHost.submitTestParts`).
+
+Found in T6: info model §5.159 makes adaptive items invalid in a simultaneous part (the `qti-import`
+plan's Q1 checks it); CitoTestUit, whose tests are simultaneous, never calls `submit()`
+(`host-migration/citotestuit.md`). An item opened but never changed kept its default outcomes, so
+each item is now scored once in the background when it is first shown (decided 2026-12-03).
+
+Done when (met 2026-12-03): in a simultaneous part no attempt ends, nothing locks and no feedback
+shows before the part is submitted; after it, every opened item has its outcomes, one attempt and
+a closed session; a `spec/` story asserts both, and one restores mid-part and finds the scores.
 
 ### T7. Test-part boundaries
 
@@ -502,22 +513,26 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
 4. Plain `Q01.SCORE` on an item with several instances in an individual part resolves to NULL with
    a console warning (T8c); expressions see submitted values only from T8d.
 
-- [ ] Branch rules treat a section merged from a `qti-assessment-section-ref` as a leaf (info model
+- [x] Branch rules treat a section merged from a `qti-assessment-section-ref` as a leaf (info model
       §7.5): a rule cannot target a section inside it. Found in T1 (S9-L2-D1).
-- [ ] A `with-replacement` instance's variables are looked up as `Q01.2.SCORE` (info model §7.47),
-      onto the clone `Q01#2`; plain `Q01.SCORE` is the last submitted instance with simultaneous
-      submission. Found in T4.
+- [x] A `with-replacement` instance's variables are looked up as `Q01.2.SCORE` (info model §7.47),
+      onto the clone `Q01#2`. Found in T4. T8c: plain `Q01.SCORE` on a repeated item is NULL with a
+      warning, in every part.
+- [ ] Plain `Q01.SCORE` on a repeated item in a simultaneous part is the last submitted instance
+      (§7.47); needs the submitted state of T8d.
 - [ ] Test outcome processing runs after every submission: per item in an individual part, per
       part in a simultaneous one (info model §2.9).
 - [ ] Leaving an item runs, in order: response and outcome processing, branch rules (item, then
       sections from the inside out, then the test part), pre-conditions on the target, then
       template processing of the next item (implementation guide §4.5.3).
-- [ ] Pre-conditions and branch rules on a test part are always considered, also when the part is
+- [x] Pre-conditions and branch rules on a test part are always considered, also when the part is
       nonlinear; on items and sections only in linear parts.
-- [ ] Sequencing reads the T1 model and test variables, not the live DOM.
+- [x] Sequencing reads the T1 model and test variables, not the live DOM: `nextItem` and
+      `firstItem` in `@qti-components/delivery` (T8b), with JSON vectors; only the rules'
+      expressions are evaluated by their elements, until roadmap 3.
 - [ ] Response, outcome and template values and the interaction state move into `DeliveryState`;
       `testContext` no longer holds state.
-- [ ] Conformance: `spec/` stories for branch rules and pre-conditions on item, section and part,
+- [x] Conformance: `spec/` stories for branch rules and pre-conditions on item, section and part,
       each quoting implementation guide §4.5.3; the suite has none.
 
 Done when: a branch rule on a test outcome set by the previous item fires, and a part-level

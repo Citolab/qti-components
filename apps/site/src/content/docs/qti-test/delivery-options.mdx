@@ -74,10 +74,10 @@ These still work. They are deprecated in 10.0 and will be removed in 11.
 
 - **`auto-score-items`** on `<test-navigation>` runs response processing on every answer change.
   QTI processes responses when the candidate submits an item (individual submission mode), or once
-  when the test part ends (simultaneous mode; implementation guide §4.1). Scoring will follow the
-  test part's `submission-mode` instead. In a simultaneous part every response change is then
-  processed in the background with feedback hidden, so the option adds nothing there. A back end can
-  always process all items itself at the end of the part.
+  when the test part ends (simultaneous mode; implementation guide §4.1). In a simultaneous part
+  every response change is processed in the background with feedback hidden, and `submit()` ends the
+  one attempt, so the option adds nothing there (see [Scoring & state](/qti-test/scoring-and-state/)).
+  A back end can always process all items itself at the end of the part.
 - **`reportValidityAfterScoring`**: validity is reported when an attempt ends or a part is
   submitted, which is the moment QTI's `validate-responses` and `allow-skipping` act on.
   `validationDisplayMode: 'none'` hides the messages.
