@@ -4,6 +4,7 @@ export type { XmlElement, XmlNode } from './model/xml-node.js';
 export * from './lifecycle/item-lifecycle.js';
 export * from './lifecycle/item-rules.js';
 export * from './lifecycle/item-session.js';
+export * from './lifecycle/part-submission.js';
 export * from './random/seeded-random.js';
 export * from './random/selection.js';
 export * from './random/shuffle.js';

@@ -1,5 +1,20 @@
 # @qti-components/test
 
+## 2.0.0-next.31
+
+### Minor Changes
+
+- [#398](https://github.com/Citolab/qti-components/pull/398) [`2161982`](https://github.com/Citolab/qti-components/commit/21619821c44116735bac9d2878a57e2d8773aa92) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-test` takes the test's URL as `src`: `<qti-test src="assessment.xml"><test-container></test-container></qti-test>`.
+  Changing `src` loads another test. `test-url` / `testURL` on `test-container` is a deprecated alias,
+  used while the test has no `src` and removed in 11; it warns once per container. Host migration:
+  [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md), [Examenkompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md),
+  [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [PeilingLezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md), [qti-player](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/qti-player.md).
+
+### Patch Changes
+
+- Updated dependencies [[`0dde6bb`](https://github.com/Citolab/qti-components/commit/0dde6bb99634a34098d9bdefad905895ad2a8821)]:
+  - @qti-components/delivery@0.1.0-next.10
+
 ## 2.0.0-next.30
 
 ### Patch Changes
