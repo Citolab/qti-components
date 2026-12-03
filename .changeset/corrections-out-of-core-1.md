@@ -1,4 +1,5 @@
 ---
+'@citolab/qti-components': patch
 '@qti-components/corrections': patch
 '@qti-components/text-entry-interaction': patch
 '@qti-components/order-interaction': patch
