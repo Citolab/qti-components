@@ -227,7 +227,7 @@ Found in T2b: `<test-scoring-feedback>` shows its informational text when the it
 `dep-informational`, a field only host data ever set (the model gives `categories`), and no surveyed
 host sets it, so the branch never runs. Reading `categories` instead (QTI) would show that text in
 Examenkompas: a behaviour change, to decide with the plugins in T2d. Decided in T2d (user,
-2026-11-30): the text shows for an item in `config.infoItemCategory` (`index: null`).
+2026-11-30): the text shows for an item in `configContext.infoItemCategory` (`index: null`).
 
 Done when (met 2026-11-30): `<test-stamp>` stays and `stampContext` is derived from
 `computedContext` on every update, holding only the current test part, flat; no host value
@@ -292,24 +292,102 @@ same items.
 
 ### T5. `qti-time-limits`
 
-Plan: to write before the phase starts. Scope: `qti-test`, the T3 machine.
+Plan: this section (2026-12-01; its decisions below). Scope: `@qti-components/delivery`
+(model, timing, rules), `qti-test` (`test-navigation`, state), one display element, the T3 machine.
 
-- [ ] `min-time`, `max-time` and `allow-late-submission` on the test, part, section and item-ref.
-- [ ] `duration` counts `interacting` only; running out of time ends the item session or the part
-      through the T3 machine.
-- [ ] `timing` and each item's `duration` in `DeliveryState`.
-- [ ] Conformance: T2-L2-D1 passes; `spec/` stories for the limits on part, section and item-ref.
+What QTI says (read 2026-12-01 through the qti-azure server):
+
+- XSD / info model §7.40: `qti-time-limits` is an empty element under `qti-assessment-test`,
+  `qti-test-part`, `qti-assessment-section` and `qti-assessment-item-ref`, with `min-time` and
+  `max-time` (seconds, non-negative double) and `allow-late-submission` (boolean, default false).
+- Info model §2.8.5 and implementation guide §4.3: an item's limit is its item session's built-in
+  `duration`; a section's, part's or test's is the time spent in it, "plus any other time spent
+  navigating that part of the test". `min-time` on sections and items applies only in linear parts.
+  `allow-late-submission` "regulates whether a candidate's response that is beyond the max-time
+  should still be accepted". Guide §4.3: the delivery engine is **required** to track and report the
+  time per test part when a limit is in force. The test's, part's and section's time are built-in
+  `duration` variables, `PART.duration` and `SECTION.duration` in outcome processing.
+- Info model §2.2.2.2: `duration` is "the accumulated time … of all Candidate Sessions for all
+  Attempts", "the time between the beginning and the end of the item session minus any time the
+  session was in the suspended state"; truncated, resolution 0.1 s or finer.
+- Suite: only T2-L2-D1 (T12 fixture, `max-time="60"` on the test): "the amount of time remaining
+  MUST be available to the candidate". Nothing below the test level.
+
+What exists: `Command` already has `timeUp` (`test | testPart | section | item`) and `Effect` has
+`testEnded`; `Clock` and `fixedClock` are in `delivery`; T5 gives them behaviour. Nothing reads
+`qti-time-limits` today and no element maintains `duration`.
+
+The invariant: time is measured, never counted. Each scope stores an accumulated total plus the
+moment its running stretch began (`since`); leaving it adds `now − since` from the injected
+`Clock`. A tick (`setInterval`) only checks limits and repaints the remaining time; it is never the
+source of time, so a throttled background tab or a reload neither loses nor doubles time. The
+running stretch is folded into the state on every `qc-test-state-changed`, so a crash loses at most
+the time since the last emit.
+
+Slices, one PR each into `next`:
+
+- [x] T5a, `delivery` only, pure, with JSON vectors:
+  - [x] the model reads `qti-time-limits` at all four levels (`TestModel.timeLimits`,
+        `TestPartModel`, `SectionModel`, `ItemRefModel`), absent where no level declares one;
+  - [x] `timing` in `DeliveryState` (test, per part, per section: a `Stopwatch`, `{ spent, since }`)
+        and `items[].duration`; `followTiming` runs each one exactly when it should at an update,
+        `checkpointTiming` and `resumeTiming` store and read them back; `parseDeliveryState`
+        refuses a state without them (0.x: nothing stores a `DeliveryState` yet, as in T3d);
+  - [x] `timeLimitRules(model, state, now)`: per scope the limit, `remaining`, `expired`, `late`
+        and `minTimeMet` (reported only, decision 3).
+- [ ] T5b, runtime in `qti-test`:
+  - [ ] the clock and the tick in `test-navigation`; `timeUp` runs through the T3 machine: an expired
+        item-ref or section ends the attempt of the item on screen (response processing on the
+        responses as they stand, §2.2.2.2 "attempt ended due to … running out of time") and
+        `endItemSession` on every session in scope; a part or the test does the same for all its
+        items, plus `testEnded` for the test. Leaving the part itself is T7's; submitting a
+        simultaneous part is T6's;
+  - [ ] `computedContext` gets `timeLimits` and `remaining` per test, part, section and item;
+  - [ ] persistence: `QtiTestState` keeps each item's `duration` as the built-in response variable
+        and gains an optional `session.timing` (test, part and section time, which item durations
+        cannot rebuild since they include navigation time); `stored-states.spec.ts` stays green.
+- [ ] T5c, display and proof:
+  - [ ] the remaining time shown to the candidate (`role="timer"`), see question 6;
+  - [ ] Conformance: T2-L2-D1 replaces its placeholder in `t12-sections.stories.ts`;
+  - [ ] `spec/time-limits` stories for `max-time` on part, section and item-ref, `min-time` in a
+        linear part, `allow-late-submission`, and `duration` excluding suspended time;
+  - [ ] `host-api.md` → Decided, host-migration entries, changeset, docs page, this section ticked.
+
+Decided (user, 2026-12-01; they go to `host-api.md` → Decided in T5c):
+
+1. Item `duration` counts `interacting` only (QTI's "all Candidate Sessions for all Attempts"),
+   not `modalFeedback`, `initial`, `suspended`, `closed`, `review` or `solution`.
+2. `allow-late-submission="true"`: nothing is ended at `max-time`; the scope is reported `expired`
+   and marked `late` in the state and `computedContext`, so a host can see it. `false` ends as in
+   T5b.
+3. `min-time` is reported only: `computedContext` says per scope whether it is met; no button is
+   refused, the host decides. It applies always on test and part, on section and item-ref in linear
+   parts only. So `navigationRules` and `itemRules` stay as they are.
+4. Test, part and section time pause while the candidate session is ended (window closed, resumed
+   later); a host that wants a wall-clock deadline enforces it on its server.
+5. Out of scope: extra time from the PNP (impl. guide §5.2.4); `PART.duration` and
+   `SECTION.duration` in outcome processing go to T8, with the other variables.
+6. The remaining time is shown both ways: in `computedContext` for a host to render, and by a new
+   element in `qti-extended` next to `<test-stamp>` (its name decided in T5c).
+7. The clock is internal in T5 (stories set it); it becomes a public input with roadmap 2's server
+   pilot.
 
 Done when: a time limit at each level ends what it limits, and `duration` excludes suspended time.
 
 ### T6. Scoring that follows `submission-mode`
 
 Plan: [submission-mode-scoring.md](submission-mode-scoring.md) (#299). Was roadmap phase 7; it moved
-here because simultaneous submission is not QTI without it. Its proposal to deprecate
-`auto-score-items` waits for roadmap 5's options research (phase 5).
+here because simultaneous submission is not QTI without it. A simultaneous part is a paper exam
+(decided 2026-12-01): responses are scored in the background on every change without ending an
+attempt, no feedback shows, and submitting the part counts each item's one attempt and closes it.
+`auto-score-items` is built in there; deprecating it elsewhere is roadmap 5 phase 5's.
 
-- [ ] Conformance: a `spec/` story for a simultaneous part (responses processed when the part is
-      submitted); the suite has none.
+- [x] `submitTestPart` in `@qti-components/delivery`, with vectors.
+- [ ] `delivery` rules: one attempt and no feedback in a simultaneous part.
+- [ ] `qti-test`: background scoring on change, part submission on `submit()` / `qc-test-submit`,
+      `qc-test-part-submitted`, the lock, end attempts disabled in a simultaneous part.
+- [ ] Conformance: a `spec/` story for a simultaneous part (scores present, no feedback and no
+      attempt ended before submission; restored mid-part); the suite has none.
 
 Done when: that plan's "Done when".
 
@@ -338,10 +416,93 @@ Done when: a two-part test cannot navigate back into part 1, and each part's fee
 
 ### T8. The processing order between items
 
-Plan: to write before the phase starts. Scope: `test-processing.mixin.ts`,
-`internal/item-sequencing.ts`, the T3 machine.
+Plan: this section (2026-12-01; questions answered by the user the same day). Scope:
+`test-processing.mixin.ts`, `internal/item-sequencing.ts`, the T3 machine, `@qti-components/delivery`
+(model, sequencing, state), `qti-base` (`qti-expression` lookups), `qti-transformers` (section-refs).
 
-- [ ] Branch rules treat a section merged from a `qti-assessment-section-ref` as a leaf (info model
+**What the spec says** (read 2026-12-01 with the `qti-azure` server):
+
+- Impl. guide §4.5.3: after an attempt ends, (1) response and outcome processing, (2) branch rules
+  of the completed item, then of each section it ends "in reverse", then of the test part, (3)
+  pre-conditions on the target part, section and item, skipping forward until all pass, (4) template
+  processing and presentation of the item. Rules on items and sections only count in linear parts;
+  on test parts "always considered because TestParts … are implicitly linear".
+- Info model §2.9: test outcome processing runs "each time the candidate submits", per item
+  (individual) or per group (simultaneous), from the declared defaults.
+- §2.8.3.2: an item or section target is "in the same test-part that has not yet been presented";
+  a test-part rule targets another test part; no cycles.
+- §7.5: "branching rules should treat referred sections as leaf nodes".
+- §7.47: `Q01.2.SCORE` is the second instantiation; "unsubmitted responses are not available
+  during expression evaluation"; plain `Q01.SCORE` on a multiply-instantiated item is the last
+  submitted instance in a simultaneous part, "otherwise it is undefined".
+- Structure: `qti-test-part` has `qti-pre-condition` children in the XSD (info model §5 TestPart);
+  §2.8.3.1 lists pre-conditions only for item-refs and sections. The XSD decides structure, and
+  §4.5.3 describes their behaviour, so part pre-conditions are supported.
+
+**How it works today** (read from source): test outcome processing runs only in `submit()` and
+for `getTestFeedback()`, so branch rules and pre-conditions read stale test outcomes;
+`resolveNextItem` walks `querySelectorAll('qti-assessment-item-ref')` and evaluates the DOM rule
+elements, only when the current part is linear and the request is the next item; the first item is
+resolved only when part 1 is linear; a merged section-ref leaves no trace in the DOM;
+`resolveItemVariable` splits `Q01.2.SCORE` on `.` and returns the first instance's `SCORE`, a wrong
+value, not NULL; expressions read live, unsubmitted values from `testContext`.
+
+**Reading of "not the live DOM"**: the expression engine stays DOM-bound until roadmap 3 (pure
+processing). So `delivery` gets the structure (which rules exist, their owner, kind and target,
+which sections are section-ref leaves, part rules always, forward-only targets, instance ids from
+`DeliveryState.order`) and the walk; evaluating one rule is a callback that `qti-test` answers with
+the `qti-branch-rule` / `qti-pre-condition` element.
+
+**PRs** (each into `next`, failing test first; the stored-states spec runs in every one):
+
+1. **T8a Outcome processing on every submission, in order** (`qti-test`). After an ended attempt in
+   an individual part (`responseProcessed` on `qti-item-context-updated`), test outcome processing
+   runs before the Next request resolves. First the done-when story (a branch rule on a test outcome
+   the previous item set); it shows whether the chain end attempt → RP → OP → resolve is
+   synchronous. A simultaneous part gets one call per part submission, exposed for T6, which owns
+   when a simultaneous part is processed. Check that no next item renders (template processing)
+   before its pre-conditions pass, and that a resumed item does not re-run template processing.
+   `minor`; host-migration entries for test outcomes a host sets with `updateOutcomeVariable`, which
+   the next run now resets to their defaults.
+2. **T8b Sequencing in `delivery`** (`delivery`, `qti-transformers`, `qti-test`). The model gains
+   each level's `branchRules` (target) and `preConditions`, and `fromSectionRef` on a merged section
+   (marked by the transform with an internal `data-qc-section-ref`); `nextItem(model, order,
+current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts` becomes the DOM
+   evaluator. Covers: part rules at every part crossing and on the first part, whatever the modes;
+   only the part's pre-conditions when entering a nonlinear part; section-ref leaves; targets on
+   instance ids. `spec/` stories for item, section and part, each quoting §4.5.3; the second
+   done-when clause. `major`: a test with an invalid branch target stops loading (decision 3).
+3. **T8c Instance lookups** (`qti-base`). `Q01.2.SCORE` → `Q01#2`, resolved by matching known
+   item-ref identifiers (an identifier may contain `.`), not by splitting; plain `Q01.SCORE` per
+   decision 4. Independent; can land any time. `patch`.
+4. **T8d The state move, last and on its own** (`delivery`, `qti-test`, `qti-base`).
+   `DeliveryState` gains `outcomes` and per item `responses`, `outcomes`, `templates`,
+   `interactionState` (separate keys from T5's `timing` / `duration`); `parseDeliveryState` and
+   vectors; `QtiTestState` conversions carry the variables. `testContext` becomes a view derived from
+   `DeliveryState`, still provided so expressions keep resolving; writes during one outcome
+   processing run must be visible to the next rule in that run (synchronous). Assigning a
+   `testContext` no longer restores anything (decision 2): a host converts what it stored with
+   `stateFromContexts` and assigns `state`. The stored-states spec's 9.x path (assign
+   `testContext`, then `navigateTo`) is rewritten to go through `stateFromContexts`, checking the
+   same answers, outcomes, position and attempts. Expressions see submitted values only (§7.47).
+   `major`; host-migration entries for CitoTestUit (stores and assigns
+   `testContext`) and every host in the `testContext` / `updateOutcomeVariable` rows; roadmap T8
+   ticked.
+
+**Decided** (user, 2026-12-01; into `host-api.md` → Decided with the PR that builds each):
+
+1. Slicing: T8a → T8b → T8c (any time) → T8d last, one PR each.
+2. `testContext` stops being an input in 10.0: assigning it restores nothing; hosts go through
+   `stateFromContexts` and `state` (this reverses "both keep restoring on `next`" of 2026-11-18 for
+   the assign path only; `stateFromContexts` stays).
+3. A test whose XML breaks a "must" of §2.8.3.2 (a backward target, an item or section target in
+   another part, a part rule targeting a non-part, a target inside a section-ref leaf) stops
+   loading, as an invalid selection does since T4, and a spec asserts it. A target made invalid only
+   by selection or ordering (impl. guide §4.5.3: "not defined") is warned about and ignored.
+4. Plain `Q01.SCORE` on an item with several instances in an individual part resolves to NULL with
+   a console warning (T8c); expressions see submitted values only from T8d.
+
+- [x] Branch rules treat a section merged from a `qti-assessment-section-ref` as a leaf (info model
       §7.5): a rule cannot target a section inside it. Found in T1 (S9-L2-D1).
 - [x] A `with-replacement` instance's variables are looked up as `Q01.2.SCORE` (info model §7.47),
       onto the clone `Q01#2`. Found in T4. T8c: plain `Q01.SCORE` on a repeated item is NULL with a
@@ -353,12 +514,14 @@ Plan: to write before the phase starts. Scope: `test-processing.mixin.ts`,
 - [ ] Leaving an item runs, in order: response and outcome processing, branch rules (item, then
       sections from the inside out, then the test part), pre-conditions on the target, then
       template processing of the next item (implementation guide §4.5.3).
-- [ ] Pre-conditions and branch rules on a test part are always considered, also when the part is
+- [x] Pre-conditions and branch rules on a test part are always considered, also when the part is
       nonlinear; on items and sections only in linear parts.
-- [ ] Sequencing reads the T1 model and test variables, not the live DOM.
+- [x] Sequencing reads the T1 model and test variables, not the live DOM: `nextItem` and
+      `firstItem` in `@qti-components/delivery` (T8b), with JSON vectors; only the rules'
+      expressions are evaluated by their elements, until roadmap 3.
 - [ ] Response, outcome and template values and the interaction state move into `DeliveryState`;
       `testContext` no longer holds state.
-- [ ] Conformance: `spec/` stories for branch rules and pre-conditions on item, section and part,
+- [x] Conformance: `spec/` stories for branch rules and pre-conditions on item, section and part,
       each quoting implementation guide §4.5.3; the suite has none.
 
 Done when: a branch rule on a test outcome set by the previous item fires, and a part-level

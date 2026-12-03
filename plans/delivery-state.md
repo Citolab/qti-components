@@ -45,7 +45,7 @@ state").
 | `order`     | the item instances after selection and ordering, written once | T1e, T4 |
 | `testParts` | the status of each test part                                  | T7      |
 | `outcomes`  | the test outcomes                                             | T8      |
-| `timing`    | the time spent per test, part, section and item               | T5      |
+| `timing`    | a stopwatch for the test and each part and section entered    | T5      |
 | `plugins`   | what plugins keep, by plugin name, stored and restored unread | T1e     |
 | `items`     | per item instance, below                                      | T0      |
 
@@ -57,7 +57,7 @@ Per item instance (`ItemInstanceId` → item):
 | `occurrence`        | 1 for the first selection, 2 for its first clone (`with-replacement`)       | T0    |
 | `lifecycle`         | QTI's lifecycle state: one of `ITEM_LIFECYCLE_STATES` (seven)               | T3    |
 | `numAttempts`       | attempts ended so far (QTI counts them as they begin)                       | T3    |
-| `duration`          | time spent `interacting`                                                    | T5    |
+| `duration`          | a stopwatch: the time spent `interacting` (decided 2026-12-01)              | T5    |
 | `completionStatus`  | QTI's `completionStatus`                                                    | T3    |
 | `responses`         | response variable values                                                    | T8    |
 | `outcomes`          | outcome variable values                                                     | T8    |
@@ -136,7 +136,11 @@ Decided. What the delivery keeps:
   state is a per-item map in `test-navigation`, changed only through `transition`.
 - **T4**: `order` written once from the seed: the rendered test's instance ids, a
   `with-replacement` clone as `item-3#2` wherever ordering puts it.
-- **T5**: `timing` and `duration`.
+- **T5**: `timing` and `duration` (T5a), as stopwatches: `spent` (ms) plus `since`, the start of
+  the running stretch. Time is measured from the injected clock, never counted by a timer:
+  `followTiming` starts and stops them at each update, `checkpointTiming` folds the running stretch
+  in before storing, `resumeTiming` stops a stored state's stopwatches where it was stored, so the
+  time a test was closed never counts. Limits are derived (`timeLimitRules`), never stored.
 - **T8**: the variables move into `DeliveryState`; `testContext` retires.
 - **Roadmap 5**: `sessionContext` and `testContext` deprecated and removed; `view` an input; maybe
   `computedContext` renamed.

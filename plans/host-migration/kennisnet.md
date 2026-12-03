@@ -145,6 +145,18 @@ Evidence: read, not run
 
 ## Next major
 
+### A test with a forbidden branch target does not load; test-part rules always count (roadmap 1, T8b)
+
+Status: breaking for invalid tests only
+Members: `qti-test` loading (`test-container`, `qtiTransformTest`), `qc-test-items-skipped`, `qc-test-end-reached`
+Do: check your tests' `qti-branch-rule` targets. One that points back, into another test part, from a
+test part to anything but a later test part, or inside a `qti-assessment-section-ref`'s section from
+outside it (info model §2.8.3.2, §7.5; impl. guide §4.5.3 for "later") now stops the test loading, with the rule in the console
+error; before, it was ignored with a warning. Fix the target. Also new: a test part's own
+`qti-pre-condition` and `qti-branch-rule` count when the candidate moves on to the next part, also
+after a nonlinear part, and on a fresh start; before, only in a linear part.
+Evidence: not surveyed; whether this host's tests have branch rules is unknown
+
 ### Drag-and-drop interactions don't disable their targets at `max-associations` by default
 
 Status: behaviour change; none for this host
@@ -509,3 +521,15 @@ its shape. `test` now holds only `identifier`, `title` and `plugins`; the player
 `test.title`. The stamp's event is renamed (`qc-stamp-context-updated`, the old name sent too), and
 the player does not listen to it.
 Evidence: read from qti-components source and `frontend/player.html`, not run
+
+### `src` on `qti-test`; `test-url` on `test-container` deprecated (roadmap 5 phase 2)
+
+Status: recommended (deprecated alias until 11)
+Members: `test-container` `test-url`
+Do: set the URL on the test instead of the container: `player.elements.test.setAttribute('src', …)`
+in place of `testContainer.setAttribute('test-url', …)` (`frontend/scripts/player/test/initTest.ts:56`).
+`test-url` keeps loading the test until 11, with one console warning per container. When both are
+set, `src` wins. The Angular directive in `projects/shared/src/lib/qti/test-container.ts:25` sets
+`testURL` on the container (and `projects/player/src/app/components/player.spec.ts:96` relies on
+it): set `src` on the enclosing `qti-test` instead.
+Evidence: read from qti-components source, `initTest.ts` and `test-container.ts`, not run

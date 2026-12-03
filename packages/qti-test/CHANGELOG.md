@@ -1,5 +1,42 @@
 # @qti-components/test
 
+## 2.0.0-next.32
+
+### Minor Changes
+
+- [#400](https://github.com/Citolab/qti-components/pull/400) [`36dd2ba`](https://github.com/Citolab/qti-components/commit/36dd2ba9d54fab45c2dda8a5cd48459f00867ea4) Thanks [@herrKlein](https://github.com/herrKlein)! - The test's outcome processing runs each time the candidate submits an item in an individual test part, right after the item's response processing (QTI 3 info model §2.9; roadmap 1, T8a). Branch rules and pre-conditions that read a test outcome now see the item just submitted, as implementation guide §4.5.3 orders it, and `getOutcome()` returns current test outcomes during the test, not only after `submit()`. Every run starts from the declared defaults, so a test outcome set from outside (`updateOutcomeVariable`) is replaced at the next submission. A simultaneous part is processed when the part is submitted (T6). No surveyed host reads test outcomes during the test, so no host has to change.
+
+### Patch Changes
+
+- Updated dependencies [[`45b17a9`](https://github.com/Citolab/qti-components/commit/45b17a960810d5abc06df9e404eb9955e4cd650f)]:
+  - @qti-components/delivery@0.1.0-next.11
+
+## 2.0.0-next.31
+
+### Minor Changes
+
+- [#398](https://github.com/Citolab/qti-components/pull/398) [`2161982`](https://github.com/Citolab/qti-components/commit/21619821c44116735bac9d2878a57e2d8773aa92) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-test` takes the test's URL as `src`: `<qti-test src="assessment.xml"><test-container></test-container></qti-test>`.
+  Changing `src` loads another test. `test-url` / `testURL` on `test-container` is a deprecated alias,
+  used while the test has no `src` and removed in 11; it warns once per container. Host migration:
+  [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md), [Examenkompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md),
+  [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [PeilingLezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md), [qti-player](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/qti-player.md).
+
+### Patch Changes
+
+- Updated dependencies [[`0dde6bb`](https://github.com/Citolab/qti-components/commit/0dde6bb99634a34098d9bdefad905895ad2a8821)]:
+  - @qti-components/delivery@0.1.0-next.10
+
+## 2.0.0-next.30
+
+### Patch Changes
+
+- [#397](https://github.com/Citolab/qti-components/pull/397) [`7ddd0d2`](https://github.com/Citolab/qti-components/commit/7ddd0d2c4e4e733a1d4c4b98531160419fbdd0f2) Thanks [@herrKlein](https://github.com/herrKlein)! - The core no longer knows the corrections package (roadmap 5 phase 3, [#245](https://github.com/Citolab/qti-components/issues/245)). The rule that hides the
+  bank of an answer-key clone moved from the order, match, gap-match and associate interactions into
+  their correction classes, and the text-entry interaction's `answer-key` element is now rendered by
+  `QtiTextEntryInteractionCorrection` (the base renders nothing there; nothing filled it without the
+  corrections package). What a page shows is unchanged, with or without corrections. No host has to
+  change anything.
+
 ## 2.0.0-next.29
 
 ### Major Changes

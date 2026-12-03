@@ -27,6 +27,19 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
         e.stopPropagation();
       });
       listenPublic(this, 'qc-test-submit', () => this.submit());
+      // QTI 3 info model §2.9: the test's outcome processing runs each time the candidate submits an
+      // item in an individual part, after the item's response processing, so branch rules and
+      // pre-conditions read test outcomes that include it (impl. guide §4.5.3, step 1). Registered
+      // after the base mixin's listener, so the test context already holds the item's new values.
+      // A simultaneous part is processed when the part is submitted (roadmap 1, T6).
+      this.addEventListener(
+        'qti-item-context-updated',
+        (e: CustomEvent<{ itemContext: { identifier: string }; responseProcessed?: boolean }>) => {
+          if (!e.detail?.responseProcessed) return;
+          if (this.#submissionModeOf(e.detail.itemContext?.identifier) !== 'individual') return;
+          this.outcomeProcessing();
+        }
+      );
       // wordt aangeroepen vanuit de processingtemplate
       this.addEventListener(
         'qti-set-outcome-value',
@@ -36,6 +49,16 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
           e.stopPropagation();
         }
       );
+    }
+
+    /** The `submission-mode` of the test part that holds this item-ref; null when it is not in the test. */
+    #submissionModeOf(itemRefIdentifier: string | undefined): 'individual' | 'simultaneous' | null {
+      if (!itemRefIdentifier || !this._testElement) return null;
+      const part = this._testElement
+        .querySelector(`qti-assessment-item-ref[identifier="${CSS.escape(itemRefIdentifier)}"]`)
+        ?.closest('qti-test-part');
+      if (!part) return null;
+      return part.getAttribute('submission-mode') === 'simultaneous' ? 'simultaneous' : 'individual';
     }
 
     outcomeProcessing(): boolean {

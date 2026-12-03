@@ -1,0 +1,441 @@
+{
+  "about": "submitTestPart: a simultaneous part is submitted as a whole (QTI 3 info model §2.8.2, §2.9; implementation guide §4.1). Every item the candidate opened has its one and only attempt counted; its responses were already processed in the background while the part ran (the paper-exam model, decided 2026-12-01), so nothing is processed again. An item never opened (completionStatus not_attempted) is closed with its NULL responses and counts no attempt. Every item session ends closed. Outcome processing follows once, after the items. numAttempts is the number of ended attempts.",
+  "cases": [
+    {
+      "name": "the item on screen is closed with its one attempt",
+      "items": [
+        {
+          "item": "ITEM-1",
+          "previous": {
+            "state": "interacting",
+            "numAttempts": 0,
+            "adaptive": false
+          },
+          "facts": {
+            "sessionControl": {
+              "maxAttempts": 1,
+              "allowReview": true,
+              "showSolution": false
+            },
+            "adaptive": false,
+            "navigationMode": "nonlinear",
+            "submissionMode": "simultaneous",
+            "numAttempts": 0,
+            "completionStatus": "unknown",
+            "presented": true,
+            "passed": false
+          }
+        }
+      ],
+      "result": {
+        "sessions": [
+          {
+            "item": "ITEM-1",
+            "session": {
+              "state": "closed",
+              "numAttempts": 1,
+              "adaptive": false
+            }
+          }
+        ],
+        "effects": [
+          {
+            "type": "runOutcomeProcessing"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item the candidate left is closed with its one attempt",
+      "items": [
+        {
+          "item": "ITEM-1",
+          "previous": {
+            "state": "suspended",
+            "numAttempts": 0,
+            "adaptive": false
+          },
+          "facts": {
+            "sessionControl": {
+              "maxAttempts": 1,
+              "allowReview": true,
+              "showSolution": false
+            },
+            "adaptive": false,
+            "navigationMode": "nonlinear",
+            "submissionMode": "simultaneous",
+            "numAttempts": 0,
+            "completionStatus": "unknown",
+            "presented": false,
+            "passed": false
+          }
+        }
+      ],
+      "result": {
+        "sessions": [
+          {
+            "item": "ITEM-1",
+            "session": {
+              "state": "closed",
+              "numAttempts": 1,
+              "adaptive": false
+            }
+          }
+        ],
+        "effects": [
+          {
+            "type": "runOutcomeProcessing"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item never opened is closed and counts no attempt",
+      "items": [
+        {
+          "item": "ITEM-1",
+          "previous": {
+            "state": "initial",
+            "numAttempts": 0,
+            "adaptive": false
+          },
+          "facts": {
+            "sessionControl": {
+              "maxAttempts": 1,
+              "allowReview": true,
+              "showSolution": false
+            },
+            "adaptive": false,
+            "navigationMode": "nonlinear",
+            "submissionMode": "simultaneous",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "presented": false,
+            "passed": false
+          }
+        }
+      ],
+      "result": {
+        "sessions": [
+          {
+            "item": "ITEM-1",
+            "session": {
+              "state": "closed",
+              "numAttempts": 0,
+              "adaptive": false
+            }
+          }
+        ],
+        "effects": [
+          {
+            "type": "runOutcomeProcessing"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item opened in an earlier session (restored, not on screen) counts its attempt: completionStatus says it was opened",
+      "items": [
+        {
+          "item": "ITEM-1",
+          "previous": null,
+          "facts": {
+            "sessionControl": {
+              "maxAttempts": 1,
+              "allowReview": true,
+              "showSolution": false
+            },
+            "adaptive": false,
+            "navigationMode": "nonlinear",
+            "submissionMode": "simultaneous",
+            "numAttempts": 0,
+            "completionStatus": "unknown",
+            "presented": false,
+            "passed": false
+          }
+        }
+      ],
+      "result": {
+        "sessions": [
+          {
+            "item": "ITEM-1",
+            "session": {
+              "state": "closed",
+              "numAttempts": 1,
+              "adaptive": false
+            }
+          }
+        ],
+        "effects": [
+          {
+            "type": "runOutcomeProcessing"
+          }
+        ]
+      }
+    },
+    {
+      "name": "max-attempts above one still gives one attempt",
+      "items": [
+        {
+          "item": "ITEM-1",
+          "previous": {
+            "state": "suspended",
+            "numAttempts": 0,
+            "adaptive": false
+          },
+          "facts": {
+            "sessionControl": {
+              "maxAttempts": 3,
+              "allowReview": true,
+              "showSolution": false
+            },
+            "adaptive": false,
+            "navigationMode": "nonlinear",
+            "submissionMode": "simultaneous",
+            "numAttempts": 0,
+            "completionStatus": "unknown",
+            "presented": false,
+            "passed": false
+          }
+        }
+      ],
+      "result": {
+        "sessions": [
+          {
+            "item": "ITEM-1",
+            "session": {
+              "state": "closed",
+              "numAttempts": 1,
+              "adaptive": false
+            }
+          }
+        ],
+        "effects": [
+          {
+            "type": "runOutcomeProcessing"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an adaptive item is closed with one attempt",
+      "items": [
+        {
+          "item": "ITEM-1",
+          "previous": {
+            "state": "suspended",
+            "numAttempts": 0,
+            "adaptive": true
+          },
+          "facts": {
+            "sessionControl": {
+              "maxAttempts": 1,
+              "allowReview": true,
+              "showSolution": false
+            },
+            "adaptive": true,
+            "navigationMode": "nonlinear",
+            "submissionMode": "simultaneous",
+            "numAttempts": 0,
+            "completionStatus": "incomplete",
+            "presented": false,
+            "passed": false
+          }
+        }
+      ],
+      "result": {
+        "sessions": [
+          {
+            "item": "ITEM-1",
+            "session": {
+              "state": "closed",
+              "numAttempts": 1,
+              "adaptive": true
+            }
+          }
+        ],
+        "effects": [
+          {
+            "type": "runOutcomeProcessing"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item already closed (a part submitted before) stays as it is",
+      "items": [
+        {
+          "item": "ITEM-1",
+          "previous": {
+            "state": "closed",
+            "numAttempts": 1,
+            "adaptive": false
+          },
+          "facts": {
+            "sessionControl": {
+              "maxAttempts": 1,
+              "allowReview": true,
+              "showSolution": false
+            },
+            "adaptive": false,
+            "navigationMode": "nonlinear",
+            "submissionMode": "simultaneous",
+            "numAttempts": 1,
+            "completionStatus": "unknown",
+            "presented": false,
+            "passed": false
+          }
+        }
+      ],
+      "result": {
+        "sessions": [
+          {
+            "item": "ITEM-1",
+            "session": {
+              "state": "closed",
+              "numAttempts": 1,
+              "adaptive": false
+            }
+          }
+        ],
+        "effects": [
+          {
+            "type": "runOutcomeProcessing"
+          }
+        ]
+      }
+    },
+    {
+      "name": "items are closed in the order given, a clone as its own instance, then outcome processing once",
+      "items": [
+        {
+          "item": "ITEM-1",
+          "previous": {
+            "state": "suspended",
+            "numAttempts": 0,
+            "adaptive": false
+          },
+          "facts": {
+            "sessionControl": {
+              "maxAttempts": 1,
+              "allowReview": true,
+              "showSolution": false
+            },
+            "adaptive": false,
+            "navigationMode": "nonlinear",
+            "submissionMode": "simultaneous",
+            "numAttempts": 0,
+            "completionStatus": "unknown",
+            "presented": false,
+            "passed": false
+          }
+        },
+        {
+          "item": "ITEM-2",
+          "previous": {
+            "state": "initial",
+            "numAttempts": 0,
+            "adaptive": false
+          },
+          "facts": {
+            "sessionControl": {
+              "maxAttempts": 1,
+              "allowReview": true,
+              "showSolution": false
+            },
+            "adaptive": false,
+            "navigationMode": "nonlinear",
+            "submissionMode": "simultaneous",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "presented": false,
+            "passed": false
+          }
+        },
+        {
+          "item": "ITEM-1#2",
+          "previous": {
+            "state": "interacting",
+            "numAttempts": 0,
+            "adaptive": false
+          },
+          "facts": {
+            "sessionControl": {
+              "maxAttempts": 1,
+              "allowReview": true,
+              "showSolution": false
+            },
+            "adaptive": false,
+            "navigationMode": "nonlinear",
+            "submissionMode": "simultaneous",
+            "numAttempts": 0,
+            "completionStatus": "unknown",
+            "presented": true,
+            "passed": false
+          }
+        }
+      ],
+      "result": {
+        "sessions": [
+          {
+            "item": "ITEM-1",
+            "session": {
+              "state": "closed",
+              "numAttempts": 1,
+              "adaptive": false
+            }
+          },
+          {
+            "item": "ITEM-2",
+            "session": {
+              "state": "closed",
+              "numAttempts": 0,
+              "adaptive": false
+            }
+          },
+          {
+            "item": "ITEM-1#2",
+            "session": {
+              "state": "closed",
+              "numAttempts": 1,
+              "adaptive": false
+            }
+          }
+        ],
+        "effects": [
+          {
+            "type": "runOutcomeProcessing"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a part with individual submission is not submitted as a whole: refused",
+      "items": [
+        {
+          "item": "ITEM-1",
+          "previous": {
+            "state": "interacting",
+            "numAttempts": 0,
+            "adaptive": false
+          },
+          "facts": {
+            "sessionControl": {
+              "maxAttempts": 1,
+              "allowReview": true,
+              "showSolution": false
+            },
+            "adaptive": false,
+            "navigationMode": "nonlinear",
+            "submissionMode": "individual",
+            "numAttempts": 0,
+            "completionStatus": "unknown",
+            "presented": true,
+            "passed": false
+          }
+        }
+      ],
+      "result": null
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { ContextProvider, provide } from '@lit/context';
 import { html, LitElement } from 'lit';
-import { state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 
 import { configContext, qtiContext } from '@qti-components/base';
 
@@ -10,6 +10,7 @@ import { TestBaseMixin } from '../../mixins/test-base';
 import { TestProcessingMixin } from '../../mixins/test-processing.mixin';
 import { TestStateMixin } from '../../mixins/test-state.mixin';
 
+import type { PropertyValues } from 'lit';
 import type { ConfigContext, QtiContext } from '@qti-components/base';
 import type { IQtiTest } from '../../types/iqti-test';
 
@@ -23,9 +24,9 @@ import type { IQtiTest } from '../../types/iqti-test';
  * Minimal example including navigation:
  *
  * ```html
- * <qti-test>
+ * <qti-test src="./path/to/assessment.xml" navigate="item">
  *  <test-navigation>
- *    <test-container test-url="./path/to/assessment.xml"></test-container>
+ *    <test-container></test-container>
  *    <nav class="flex">
  *      <test-prev></test-prev>
  *      <test-next></test-next>
@@ -71,10 +72,29 @@ export class QtiTest extends TestNavigationMixin(
   // TODO: Properly implement IQtiTest interface
   // export class QtiTest extends TestLoaderMixin(TestNavigationMixin(TestViewMixin(TestBase))) {
 
+  /** Tells the components inside that something they read from the test changed (see `src`). */
+  #hostProvider: ContextProvider<typeof testHostContext>;
+
   constructor() {
     super();
     // The components inside find their test through this, across shadow roots (see TestHost).
-    new ContextProvider(this, { context: testHostContext, initialValue: this });
+    this.#hostProvider = new ContextProvider(this, { context: testHostContext, initialValue: this });
+  }
+
+  /**
+   * URL of the `assessmentTest` XML. Changing it loads another test into the `test-container`
+   * inside. Relative URLs resolve against the page, and the items' `href`s against the test.
+   *
+   * `test-url` on `test-container` is the deprecated name for this, kept until 11; when both are
+   * set, `src` wins.
+   */
+  @property({ type: String })
+  public src: string | null = null;
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    // The provided value is this element, whose identity never changes: force the notification.
+    if (changed.has('src')) this.#hostProvider.setValue(this, true);
   }
 
   @state()

@@ -10,9 +10,9 @@ description: What @qti-components/test is and how its pieces fit together.
 A minimal test with navigation looks like this:
 
 ```html
-<qti-test>
+<qti-test src="./path/to/assessmenttest.xml">
   <test-navigation>
-    <test-container test-url="./path/to/assessmenttest.xml"></test-container>
+    <test-container></test-container>
     <nav>
       <test-prev>Previous</test-prev>
       <test-next>Next</test-next>
@@ -21,9 +21,9 @@ A minimal test with navigation looks like this:
 </qti-test>
 ```
 
-- **`<qti-test>`** is the outermost element. It provides the shared `testContext` and `sessionContext` (via `@lit/context`) that every descendant reads from, and listens for lifecycle events bubbling up from the elements below it.
+- **`<qti-test>`** is the outermost element. Its `src` is the URL of the `assessmenttest.xml`; changing it loads another test. It provides the shared `testContext` and `sessionContext` (via `@lit/context`) that every descendant reads from, and listens for lifecycle events bubbling up from the elements below it.
 - **`<test-navigation>`** sits inside `<qti-test>` and is where most day-to-day work happens: it computes the `computedContext` (test parts → sections → items, each annotated with score, completion status, active state, etc.) that navigation and view components consume, and it's the event hub for navigation requests, outcome updates, and view switches.
-- **`<test-container>`** loads an `assessmenttest.xml` from a URL (`test-url` attribute), transforms it to HTML, and renders the resulting `<qti-assessment-test>` tree inside its shadow DOM.
+- **`<test-container>`** loads the test from the `src` of its `<qti-test>`, transforms it to HTML, and renders the resulting `<qti-assessment-test>` tree inside its shadow DOM. The `test-url` attribute on the container is the deprecated name for `src`, kept until 11.
 
 Everything else in this section is a component that either **describes the test structure** (declared in the loaded XML — see [Structure](/qti-test/structure/)), **drives navigation** ([Navigation](/qti-test/navigation/)), **reads or writes scores and outcomes** ([Scoring & State](/qti-test/scoring-and-state/)), or **changes what's displayed** ([View Helpers](/qti-test/view-helpers/)).
 
