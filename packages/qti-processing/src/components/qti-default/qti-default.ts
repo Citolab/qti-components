@@ -1,7 +1,7 @@
 import { property, state } from 'lit/decorators.js';
 import { consume } from '@lit/context';
 
-import { QtiExpression } from '@qti-components/base';
+import { findItemVariable, QtiExpression } from '@qti-components/base';
 import { itemContext } from '@qti-components/base';
 import { testContext } from '@qti-components/base';
 
@@ -33,47 +33,13 @@ export class QtiDefault extends QtiExpression<any> {
       return null;
     }
 
-    // Check for item identifier prefixing (format: "itemId.variableId")
-    const parts = this.identifier.split('.');
-
-    let itemId: string | null = null;
-    let variableId: string;
-
-    if (parts.length === 2) {
-      itemId = parts[0];
-      variableId = parts[1];
-    } else if (parts.length === 1) {
-      variableId = parts[0];
-    } else {
-      console.error('qti-default: invalid identifier format');
-      return null;
-    }
-
-    // If item identifier is specified, look in that specific item
-    if (itemId) {
-      const itemContext = this._testContext.items.find(item => item.identifier === itemId);
-      if (!this._testContext || !itemContext) {
-        console.warn(`qti-default: item "${itemId}" not found in test context`);
-        return null;
-      }
-      const variable = this._testContext.items
-        .find(item => item.identifier === itemId)
-        ?.variables.find(v => v.identifier === variableId);
-      if (!variable) {
-        console.warn(`qti-default: variable "${variableId}" not found in item "${itemId}"`);
-        return null;
-      }
-      return variable.defaultValue || null;
-    }
-
-    // Otherwise, look in the current item context
-    if (!this.context?.variables) {
-      console.warn('qti-default: no variables found in item context');
-      return null;
-    }
-    const variable = this.context.variables.find(v => v.identifier === variableId);
+    // A variable of the item this expression is in, else one of an item session in the test:
+    // `Q01.SCORE`, or `Q01.2.SCORE` for its second instance (QTI 3 info model §7.47).
+    const variable =
+      this.context?.variables?.find(v => v.identifier === this.identifier) ??
+      (this.identifier.includes('.') ? findItemVariable(this._testContext?.items ?? [], this.identifier) : null);
     if (!variable) {
-      console.warn(`qti-default: variable "${variableId}" not found in item context`);
+      console.warn(`qti-default: variable "${this.identifier}" not found`);
       return null;
     }
     return variable.defaultValue || null;
