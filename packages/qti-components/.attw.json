@@ -4,6 +4,7 @@
   ],
   "excludeEntrypoints": [
     "./item.css",
+    "./corrections.css",
     "./react",
     "./customElements",
     "./package.json",
