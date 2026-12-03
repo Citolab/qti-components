@@ -1,5 +1,15 @@
 # @qti-components/base
 
+## 3.0.0-next.17
+
+### Patch Changes
+
+- [#404](https://github.com/Citolab/qti-components/pull/404) [`1ef4806`](https://github.com/Citolab/qti-components/commit/1ef48067b939c5c2eeca44e0e37d81ba9af79921) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-variable` looks up a variable of one instance of an item selected more than once
+  (`with-replacement`) as `ITEMREF.n.VAR`, e.g. `Q01.2.SCORE` for the clone `Q01#2` (QTI 3 info model
+  §7.47). A plain `Q01.SCORE` on such an item is NULL, with a console warning, instead of the first
+  instance's value. An item-ref or variable identifier with a `.` in it now resolves too: the item-ref
+  is the longest prefix that names one, and the rest is the variable (roadmap 1 T8c).
+
 ## 3.0.0-next.16
 
 ### Major Changes
