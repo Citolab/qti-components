@@ -82,8 +82,8 @@ to 10.0.
   reshapes a member, changes what is stored, or adds a required import, and the navigation and
   host API that third-party implementors build on:
 
-  - roadmap 1: T0–T8. T0–T4 are done; T5 (time limits), T6 (scoring per `submission-mode`),
-    T7 (test-part boundaries) and T8 (the processing order) are left;
+  - roadmap 1: T0–T8. T0–T6 are done; T7 (test-part boundaries) and T8 (the processing order)
+    are left;
   - roadmap 5: phases 2–16, hooks (9) and the docs on the Astro site (16) included;
   - guardrails: G3, which phase 15 needs, and G5's check that every host-api member has JSDoc.
 

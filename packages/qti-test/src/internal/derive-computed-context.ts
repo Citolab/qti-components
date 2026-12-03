@@ -14,7 +14,9 @@ import type {
   ItemRefModel,
   SectionModel,
   TestModel,
-  TestPartModel
+  TestPartModel,
+  TimeLimitAnswers,
+  TimeLimitState
 } from '@qti-components/delivery';
 import type { ItemFactsByRef } from './item-facts.context';
 
@@ -55,7 +57,16 @@ export interface ComputedContextInputs {
   readonly lifecycle?: ReadonlyMap<string, ItemLifecycleState>;
   /** `computedContext.itemElement`, passed through. */
   readonly itemElement?: ComputedContext['itemElement'];
+  /**
+   * The time limits against the time spent at this update (`timeLimitRules`), kept by
+   * `test-navigation`; each level that declares `qti-time-limits` gets its answer as `time`.
+   */
+  readonly timeLimits?: TimeLimitAnswers;
 }
+
+/** `{ time }` when the level has an answer, else nothing, so a level without limits has no key. */
+const timeOf = (answer: TimeLimitState | undefined): { time?: TimeLimitState } =>
+  answer ? { time: { ...answer } } : {};
 
 /**
  * `computedContext`, derived from its inputs alone: built anew on every call, never from the previous
@@ -85,6 +96,7 @@ export function deriveComputedContext(inputs: ComputedContextInputs): ComputedCo
     completed: itemRefsInOrder(section.content).every(
       item => variableValue(itemContextFor(inputs, item.identifier), 'completionStatus') === 'completed'
     ),
+    ...timeOf(inputs.timeLimits?.sections[section.identifier]),
     content: section.content.map(child =>
       child.kind === 'section'
         ? deriveSection(testPart, child)
@@ -97,8 +109,10 @@ export function deriveComputedContext(inputs: ComputedContextInputs): ComputedCo
     title: model.title,
     view: sessionContext?.view,
     plugins: sessionContext?.plugins ?? {},
+    ...timeOf(inputs.timeLimits?.test),
     testParts: model.testParts.map(testPart => ({
       active: sessionContext?.navPartId === testPart.identifier,
+      ...timeOf(inputs.timeLimits?.testParts[testPart.identifier]),
       identifier: testPart.identifier,
       navigationMode: testPart.navigationMode,
       submissionMode: testPart.submissionMode,
@@ -162,6 +176,7 @@ function deriveItem(
     ...session,
     // The session's: closed, or in review or solution. Never the score (roadmap 1, T3b2b).
     done: session.rules.done,
+    ...timeOf(inputs.timeLimits?.items[instance]),
     data: hostData(inputs.itemData, instance)
   } as ComputedItem;
 }

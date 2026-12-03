@@ -651,6 +651,31 @@ to `<qti-test src={…}>`, and keep `<test-container>` empty. `test-url` keeps l
 When both are set, `src` wins.
 Evidence: read from qti-components source and `AssessmentPlayerView.tsx`, not run
 
+### Time limits are measured; `state` holds the time spent (roadmap 1, T5b)
+
+Status: behaviour change; nothing required
+Members: `state`, `qc-test-state-changed`, `clock`, `computedContext`, `timing-save-interval`,
+`pause-when-hidden`
+Do: nothing. A test with `qti-time-limits` now measures the time spent and saves it in
+`state.session.timing`, which you already store; a test without them saves no timing. While a
+limit is in force, `qc-test-state-changed` also fires every 10 seconds and when the page is hidden:
+if you send every state to a server, expect those saves, or set
+`configContext.timingSaveInterval`. Time keeps running in a hidden tab unless you set
+`configContext.pauseWhenHidden`.
+`computedContext.time` gives the time spent and left. To count on the server's time, set
+`qtiTest.clock = syncedClock(serverNow)` from `@qti-components/delivery`.
+Evidence: no `qti-time-limits` in the host's source or packages (grep), not run
+
+### When a time limit runs out, its items close and `qc-test-time-up` is sent (roadmap 1, T5b)
+
+Status: behaviour change; nothing required
+Members: `qc-test-time-up`, `computedContext`
+Do: nothing. In a test with `qti-time-limits`, when a `max-time` runs out (without
+`allow-late-submission`) the item on screen is scored as it stood and every item under the limit is
+closed and disabled; `qc-test-time-up` (`{ scope, identifier }`) is sent. The test is not submitted:
+listen for the event and call `submit()`, or place `<test-time-up>`, if you want that.
+Evidence: no `qti-time-limits` in the host's source or packages (grep), not run
+
 ### The correction paint is the corrections package's own sheet (roadmap 5, phase 3)
 
 Status: breaking (10.0)

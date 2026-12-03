@@ -5,12 +5,17 @@ import { property, state } from 'lit/decorators.js';
 import { computedContext } from '@qti-components/base';
 import {
   buildTestModel,
+  closedByTimeUp,
   endItemAttempt,
   followItemSession,
+  followTiming,
   itemRefsInOrder,
   readItemFacts,
   seedItemLifecycle,
-  submitTestPart
+  sectionsInOrder,
+  submitTestPart,
+  timeLimitRules,
+  timeUps
 } from '@qti-components/delivery';
 import { configContext } from '@qti-components/base';
 import { testContext } from '@qti-components/base';
@@ -21,6 +26,7 @@ import { assessOptimality, deriveComputedContext } from '../../internal/derive-c
 import { itemFactsContext } from '../../internal/item-facts.context';
 import { attemptsOf, itemSessionFacts } from '../../internal/item-session-facts';
 import { renderedMarkup } from '../../internal/rendered-markup';
+import { emptyTiming, qtiTestTiming } from '../../internal/test-timing';
 import { testHostContext } from '../../internal/test-host.context';
 import { dispatchPublic, listenPublic } from '../../public-events';
 import { itemsInOrder } from '../../computed-tree';
@@ -32,7 +38,14 @@ import type { ComputedContext, ComputedItem } from '@qti-components/base';
 import type { PropertyValues } from 'lit';
 import type { QtiAssessmentItemRef } from '../qti-assessment-item-ref/qti-assessment-item-ref';
 import type { QtiAssessmentTest } from '../qti-assessment-test/qti-assessment-test';
-import type { ItemSession, ItemSessionFacts, TestModel } from '@qti-components/delivery';
+import type {
+  ItemSession,
+  ItemSessionFacts,
+  TestModel,
+  TimeLimitAnswers,
+  TimeUp,
+  TimingState
+} from '@qti-components/delivery';
 import type { ItemOptimality } from '../../internal/derive-computed-context';
 import type { ItemFactsByRef } from '../../internal/item-facts.context';
 import type { LinearNextRefusal, TestHost } from '../../internal/test-host.context';
@@ -45,6 +58,21 @@ import type { ItemContext } from '@qti-components/base';
 const newQtiContext = (): QtiContext => ({
   QTI_CONTEXT: { testIdentifier: '', candidateIdentifier: '', environmentIdentifier: 'default' }
 });
+
+/** Whether any level of the test declares `qti-time-limits`: only then is time kept (impl. guide §4.3). */
+const hasTimeLimits = (model: TestModel): boolean =>
+  Boolean(model.timeLimits) ||
+  model.testParts.some(
+    part =>
+      part.timeLimits ||
+      sectionsInOrder(part.sections).some(section => section.timeLimits) ||
+      itemRefsInOrder(part.sections).some(item => item.timeLimits)
+  );
+
+/** How often the time left is updated; `config.timingSaveInterval` counts in these ticks. */
+const TICK_MS = 1000;
+/** Every how many seconds the time spent is saved when `config.timingSaveInterval` is not set. */
+const DEFAULT_SAVE_INTERVAL = 10;
 
 export class TestNavigation extends LitElement {
   @property({ type: String }) identifier: string | undefined = undefined;
@@ -126,12 +154,65 @@ export class TestNavigation extends LitElement {
       this.#linearNextHost.beforeLinearNext = this.#beforeLinearNext;
       this.#linearNextHost.submitTestParts = this.#submitTestParts;
     }
+    if (this.#model && hasTimeLimits(this.#model)) this.#startTicking();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     if (this.#linearNextHost?.beforeLinearNext === this.#beforeLinearNext) this.#linearNextHost.beforeLinearNext = null;
     if (this.#linearNextHost?.submitTestParts === this.#submitTestParts) this.#linearNextHost.submitTestParts = null;
+    this.#stopTicking();
+  }
+
+  /**
+   * While a time limit is in force: the time left is updated every second, and the time spent is
+   * saved (`qc-test-state-changed`) every `config.timingSaveInterval` seconds (10 by default; 0:
+   * never on the tick) and when the page is hidden. With `config.pauseWhenHidden` the time stops
+   * while the page is hidden. The tick only checks and
+   * repaints: the time itself is read from the clock (roadmap 1 T5), so a tick the browser delays
+   * in a background tab loses nothing; the check runs again as soon as the page is visible.
+   */
+  #ticker: ReturnType<typeof setInterval> | null = null;
+  #ticks = 0;
+
+  #startTicking(): void {
+    if (this.#ticker !== null) return;
+    this.#ticks = 0;
+    this.#ticker = setInterval(this.#tick, TICK_MS);
+    addEventListener('pagehide', this.#save);
+    document.addEventListener('visibilitychange', this.#onVisibilityChange);
+  }
+
+  #stopTicking(): void {
+    if (this.#ticker === null) return;
+    clearInterval(this.#ticker);
+    this.#ticker = null;
+    removeEventListener('pagehide', this.#save);
+    document.removeEventListener('visibilitychange', this.#onVisibilityChange);
+  }
+
+  #tick = (): void => {
+    this.requestUpdate();
+    const every = this.configContext?.timingSaveInterval ?? DEFAULT_SAVE_INTERVAL;
+    if (every > 0 && ++this.#ticks >= every) {
+      this.#ticks = 0;
+      this.#save();
+    }
+  };
+
+  #save = (): void => this.#testHost.value?.saveTiming();
+
+  #onVisibilityChange = (): void => {
+    if (document.visibilityState === 'hidden') {
+      // Stop the stopwatches now, not at the next render, which a hidden page may never get.
+      if (this.configContext?.pauseWhenHidden) this.#followTiming();
+      this.#save();
+    } else this.requestUpdate();
+  };
+
+  /** The candidate session runs: always while the page is open, unless hidden with `pauseWhenHidden`. */
+  #running(): boolean {
+    return !(this.configContext?.pauseWhenHidden && document.visibilityState === 'hidden');
   }
 
   /** The `submission-mode` of the test part that holds the item-ref; undefined before the model is known. */
@@ -371,7 +452,8 @@ export class TestNavigation extends LitElement {
     );
     return itemSessionFacts(this.#model, this.#itemFacts(), this._testContext?.items, {
       current: this._sessionContext?.navItemRefId,
-      presented
+      presented,
+      timeUp: this.#timedUp
     });
   }
 
@@ -441,9 +523,14 @@ export class TestNavigation extends LitElement {
    */
   #handleTestEndAttempt(event: CustomEvent<{ itemId?: string } | undefined>) {
     const itemId = event.detail?.itemId;
+    const itemRefId = itemId ?? this._sessionContext?.navItemRefId ?? undefined;
+    if (itemRefId && this.#timedUp.has(itemRefId)) {
+      // Its time is up: a response given now is not accepted (QTI 3 info model §7.40).
+      console.warn(`qc-test-end-attempt refused: the time of ${itemRefId} is up.`);
+      return;
+    }
     const qtiAssessmentItemEl = itemId ? this.#assessmentItemFor(itemId) : this.activeAssessmentItem;
     if (!qtiAssessmentItemEl) return;
-    const itemRefId = itemId ?? this._sessionContext?.navItemRefId ?? undefined;
     if (this.#submissionModeOf(itemRefId) === 'simultaneous') {
       console.warn(
         `[qti-test] Ignoring an end attempt for "${itemRefId}": its test part has simultaneous submission, so its attempt ends when the part is submitted.`
@@ -473,7 +560,8 @@ export class TestNavigation extends LitElement {
       this.#assessmentItemFor(itemRefId)?.scoreResponse();
       return;
     }
-    if (this.autoScoreItems) {
+    // Its time is up: a change is not scored (QTI 3 info model §7.40).
+    if (this.autoScoreItems && !(itemRefId && this.#timedUp.has(itemRefId))) {
       const assessmentItem = (_event.composedPath()[0] as HTMLElement).closest<QtiAssessmentItem>(
         'qti-assessment-item'
       );
@@ -503,6 +591,9 @@ export class TestNavigation extends LitElement {
     this.#optimality.clear();
     this.#sessions.clear();
     this.#changed.clear();
+    this.#timedUp.clear();
+    this.#timeUpsSent.clear();
+    this.#pendingTimeUp = null;
     // Set the testIdentifier in qtiContext if not already set
     if (!this.qtiContext.QTI_CONTEXT?.testIdentifier) {
       const currentContext = this.qtiContext.QTI_CONTEXT || {
@@ -538,6 +629,15 @@ export class TestNavigation extends LitElement {
     // The structure and the session-control cascade come from the test's markup, not from upgraded
     // properties, so they do not depend on registration or render timing.
     this.#model = buildTestModel(renderedMarkup(this.#testElement));
+    this.#stopTicking();
+    const host = this.#testHost.value;
+    if (hasTimeLimits(this.#model)) {
+      // A restored state brought its timing; a first start begins with none spent.
+      if (host && !host.timing) host.updateTiming(emptyTiming());
+      this.#startTicking();
+    } else {
+      host?.updateTiming(null);
+    }
     this.computedContext = this.#derive();
   }
 
@@ -548,6 +648,7 @@ export class TestNavigation extends LitElement {
   #derive(): ComputedContext {
     this.#seedOptimality();
     this.#followSessions();
+    const timeLimits = this.#followTiming();
     return deriveComputedContext({
       model: this.#model,
       itemFacts: this.#itemFacts(),
@@ -557,8 +658,93 @@ export class TestNavigation extends LitElement {
       itemData: this.initContext,
       optimality: this.#optimality,
       lifecycle: new Map([...this.#sessions].map(([identifier, session]) => [identifier, session.state])),
-      itemElement: this.#itemElement
+      itemElement: this.#itemElement,
+      timeLimits
     });
+  }
+
+  /**
+   * The test's timing after following the candidate, at the clock's time now: the test, the
+   * current item's part and sections run, and each item's duration while it is interacting
+   * (`followTiming`). Written back to the test for its state when a stopwatch started or stopped.
+   * Returns the time limits against it (`timeLimitRules`), or nothing for a test without limits.
+   */
+  #followTiming(): TimeLimitAnswers | undefined {
+    const host = this.#testHost.value;
+    const model = this.#model;
+    if (!host?.timing || !model) return undefined;
+    const now = host.clock.now();
+    const order = model.testParts.flatMap(part => itemRefsInOrder(part.sections).map(item => item.identifier));
+    const record: TimingState = {
+      current: this._sessionContext?.navItemRefId ?? null,
+      timing: { test: host.timing.test, testParts: host.timing.testParts, sections: host.timing.sections },
+      items: Object.fromEntries(
+        order.map(id => [
+          id,
+          {
+            // The model names a with-replacement clone by its instance, so the instance is its item-ref here.
+            itemRefIdentifier: id,
+            lifecycle: this.#sessions.get(id)?.state ?? 'initial',
+            duration: host.timing!.items[id] ?? { spent: 0, since: null }
+          }
+        ])
+      )
+    };
+    const followed = followTiming(record, model, { now, running: this.#running() });
+    const timing = qtiTestTiming(followed);
+    if (JSON.stringify(timing) !== JSON.stringify(host.timing)) host.updateTiming(timing);
+    const answers = timeLimitRules(model, { ...followed, order }, now);
+    this.#noteTimeUp(closedByTimeUp(model, { order, items: followed.items }, answers), timeUps(model, answers));
+    return answers;
+  }
+
+  /** The item-refs whose time is up: their sessions are closed (`ItemSessionFacts.timeUp`) and never open again. */
+  #timedUp = new Set<string>();
+  /** The levels `qc-test-time-up` was sent for while this page lives, as `scope:identifier`. */
+  #timeUpsSent = new Set<string>();
+  /** A time-up found by the last derive, acted on once the update is through (`#applyTimeUp`). */
+  #pendingTimeUp: { closed: string[]; timeUps: TimeUp[] } | null = null;
+
+  #noteTimeUp(closed: string[], ups: TimeUp[]): void {
+    const newlyClosed = closed.filter(id => !this.#timedUp.has(id));
+    const unsent = ups.filter(up => !this.#timeUpsSent.has(`${up.scope}:${up.identifier}`));
+    if (newlyClosed.length || unsent.length) this.#pendingTimeUp = { closed: newlyClosed, timeUps: unsent };
+  }
+
+  /**
+   * Ends what a time-up ends (QTI 3 info model §7.40, §2.2.2.2 "running out of time"), after the update
+   * that found it: the attempt of an item on screen in an individual part is scored as it stands (as
+   * Next does in a linear part: when none was scored yet or the responses changed since), then every
+   * session under the level closes (the next derive follows `#timedUp`), and `qc-test-time-up` is sent
+   * once per level. A stored state whose time was up scores nothing again: its attempt was counted.
+   */
+  #applyTimeUp(): void {
+    const pending = this.#pendingTimeUp;
+    if (!pending) return;
+    this.#pendingTimeUp = null;
+    const toScore = pending.closed.filter(id => this.#scoresAtTimeUp(id));
+    for (const id of pending.closed) this.#timedUp.add(id);
+    const reportValidityAfterScoring = this.configContext?.reportValidityAfterScoring === true;
+    for (const id of toScore) this.#assessmentItemFor(id)?.processResponse(true, reportValidityAfterScoring);
+    for (const up of pending.timeUps) {
+      this.#timeUpsSent.add(`${up.scope}:${up.identifier}`);
+      dispatchPublic(this, 'qc-test-time-up', up);
+    }
+    if (pending.closed.length) this.requestUpdate();
+  }
+
+  /** Whether the attempt of an item whose time ran out is scored: on screen, interacting, in an individual part, not scored as it stands. */
+  #scoresAtTimeUp(itemRefId: string): boolean {
+    const part = this.#model?.testParts.find(testPart =>
+      itemRefsInOrder(testPart.sections).some(item => item.identifier === itemRefId)
+    );
+    const session = this.#sessions.get(itemRefId);
+    return (
+      part?.submissionMode === 'individual' &&
+      session?.state === 'interacting' &&
+      Boolean(this.#assessmentItemFor(itemRefId)) &&
+      (session.numAttempts === 0 || this.#changed.has(itemRefId))
+    );
   }
 
   /**
@@ -632,6 +818,7 @@ export class TestNavigation extends LitElement {
 
   protected override updated(changedProperties: PropertyValues): void {
     super.updated(changedProperties);
+    this.#applyTimeUp();
     this.#lockUsedItems();
     this.#scoreOnFirstPresentation();
   }
@@ -690,8 +877,11 @@ export class TestNavigation extends LitElement {
       if (entry?.simultaneous) this.#disableEndAttemptInteractions(element);
       // The session is over (closed, or in review or solution). With `auto-score-items` every change
       // is scored as an attempt, so the count is not the candidate's and locks nothing; in a
-      // simultaneous part it is built in and never counts, so the session decides.
-      const used = (entry?.simultaneous || !this.autoScoreItems) && entry?.item.rules?.done === true;
+      // simultaneous part it is built in and never counts, so the session decides. A session whose
+      // time is up is over in any part, also a simultaneous one (QTI 3 info model §7.40).
+      const used =
+        this.#timedUp.has(itemRef.identifier) ||
+        ((entry?.simultaneous || !this.autoScoreItems) && entry?.item.rules?.done === true);
       if (used && !element.disabled) {
         element.disabled = true;
         this.#lockedItems.add(element);

@@ -211,19 +211,25 @@ export interface ItemLifecycleSeedInput
   presented: boolean;
   /** The item comes before the current one in a linear part: the candidate has left it for good. */
   passed: boolean;
+  /**
+   * A time limit over the item is up: its own, or its section's, part's or test's, without
+   * `allow-late-submission` (`closedByTimeUp`, roadmap 1 T5). Its session ends and never opens again.
+   */
+  timeUp?: boolean;
 }
 
 /**
  * The lifecycle state of an item session that has none stored: a version 1 state, or a test restored
- * or assigned from one (`plans/delivery-state.md`). Closed when no attempt is left or a linear part
- * with individual submission has passed it; interacting when it is on screen; initial before its
- * first ended attempt (in a simultaneous part: never opened); else suspended. Never `modalFeedback`, `review` or `solution`: a version 1 state cannot tell them apart.
+ * or assigned from one (`plans/delivery-state.md`). Closed when no attempt is left, a linear part
+ * with individual submission has passed it or its time is up; interacting when it is on screen;
+ * initial before its first ended attempt (in a simultaneous part: never opened); else suspended.
+ * Never `modalFeedback`, `review` or `solution`: a version 1 state cannot tell them apart.
  */
 export function seedItemLifecycle(input: ItemLifecycleSeedInput): ItemLifecycleState {
   // In a simultaneous part sessions pass between interacting and suspended only (§2.8.2): passing an
-  // item in a linear one does not close it; submitting the part does.
+  // item in a linear one does not close it; submitting the part does. Time-up closes in any part.
   const closedByPassing = input.passed && input.submissionMode !== 'simultaneous';
-  if (!hasAttemptsLeft(input) || closedByPassing) return 'closed';
+  if (!hasAttemptsLeft(input) || closedByPassing || input.timeUp) return 'closed';
   if (input.passed) return input.completionStatus === 'not_attempted' ? 'initial' : 'suspended';
   if (input.presented) return 'interacting';
   return input.numAttempts === 0 ? 'initial' : 'suspended';
