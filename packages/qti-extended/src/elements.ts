@@ -9,6 +9,7 @@ import { TestScoringButtons } from './test-scoring-buttons/test-scoring-buttons.
 import { TestScoringFeedback } from './test-scoring-feedback/test-scoring-feedback.js';
 import { TestSectionLink } from './test-section-link/test-section-link.js';
 import { TestStamp } from './test-stamp/test-stamp.js';
+import { TestTimeUp } from './test-time-up/test-time-up.js';
 import { TestView } from './test-view-toggle/test-view.js';
 import { TestViewToggle } from './test-view-toggle/test-view-toggle.js';
 import { TestZoomIn, TestZoomOut, TestZoomReset, zoomElements } from './test-zoom/test-zoom.js';
@@ -37,6 +38,7 @@ export {
   TestScoringFeedback,
   TestSectionLink,
   TestStamp,
+  TestTimeUp,
   TestView,
   TestViewToggle,
   TestZoomIn,
@@ -60,6 +62,7 @@ export const qtiExtendedElements = [
   { tag: 'test-scoring-feedback', ctor: TestScoringFeedback },
   { tag: 'test-section-link', ctor: TestSectionLink },
   { tag: 'test-stamp', ctor: TestStamp },
+  { tag: 'test-time-up', ctor: TestTimeUp },
   { tag: 'test-view', ctor: TestView },
   { tag: 'test-view-toggle', ctor: TestViewToggle },
   ...zoomElements,

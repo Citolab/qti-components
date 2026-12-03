@@ -335,7 +335,7 @@ Slices, one PR each into `next`:
         refuses a state without them (0.x: nothing stores a `DeliveryState` yet, as in T3d);
   - [x] `timeLimitRules(model, state, now)`: per scope the limit, `remaining`, `expired`, `late`
         and `minTimeMet` (reported only, decision 3).
-- [ ] T5b, runtime in `qti-test`:
+- [x] T5b, runtime in `qti-test`:
   - [x] T5b1: the public `clock` (`syncedClock` for a server's time) and the tick in
         `test-navigation`, which follows the stopwatches on every update;
   - [x] T5b2: `timeUp` runs through the T3 machine: an expired
@@ -353,7 +353,7 @@ Slices, one PR each into `next`:
   - [x] T5b1: delivery options `timing-save-interval` and `pause-when-hidden` (decision 8);
   - [x] T5b2: `qc-test-time-up` (`closedByTimeUp` and `timeUps` in `delivery`; the `timeUp` fact
         closes a session through the machine and seeds a restored one closed);
-  - [ ] T5b3: the `<test-time-up>` plugin that blocks the player and can submit (decision 8).
+  - [x] T5b3: the `<test-time-up>` plugin that blocks the player and can submit (decision 8).
 - [ ] T5c, display and proof:
   - [ ] the remaining time shown to the candidate (`role="timer"`), see question 6;
   - [ ] Conformance: T2-L2-D1 replaces its placeholder in `t12-sections.stories.ts`;

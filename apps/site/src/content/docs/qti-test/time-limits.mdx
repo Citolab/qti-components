@@ -52,6 +52,23 @@ qtiTest.addEventListener('qc-test-time-up', e => {
 The event is sent once per limit while the page is open, and again when a state whose time was up is
 restored, so a reload ends in the same place.
 
+### `<test-time-up>`
+
+The plugin from `@qti-components/extended` does it for you: when the test's own time is up it covers
+the test with a modal that Escape does not close, and with `submit` it submits the test once. It reads
+the test's time, so a restored state whose time was up is blocked again. A limit on a part, a section
+or an item does not show it: those close their items and the candidate goes on.
+
+```html
+<test-navigation>
+  <test-time-up submit>De tijd is om. Je antwoorden zijn bewaard.</test-time-up>
+  …
+</test-navigation>
+```
+
+It reflects `time-up` and fires `time-up` when it shows; style it through its parts `dialog` and
+`notice`.
+
 ## The clock and the host's options
 
 - `qtiTest.clock` (`{ now(): number }`, milliseconds since the epoch) is where the time comes from;
