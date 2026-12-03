@@ -1,4 +1,4 @@
-import { DELIVERY_STATE_VERSION, itemInstanceId, parseItemInstanceId } from './delivery-state.js';
+import { DELIVERY_STATE_VERSION, itemInstanceId, parseItemInstanceId, stoppedStopwatch } from './delivery-state.js';
 
 import type { Clock } from './clock.js';
 import type { DeliveryState, ItemDeliveryState, ItemInstanceId } from './delivery-state.js';
@@ -17,7 +17,7 @@ export interface CreateDeliveryStateOptions {
 
 /**
  * A fresh delivery state: the item instances in `order`, each `initial` with no attempts and
- * `not_attempted`, nothing on screen, no plugin entries, started now by the given clock.
+ * `not_attempted` with no time spent, nothing on screen, no plugin entries, started now by the given clock.
  */
 export function createDeliveryState({ clock, seed = null, order = [] }: CreateDeliveryStateOptions): DeliveryState {
   const parsed = order.map(parseItemInstanceId);
@@ -38,7 +38,8 @@ export function createDeliveryState({ clock, seed = null, order = [] }: CreateDe
       occurrence,
       lifecycle: 'initial',
       numAttempts: 0,
-      completionStatus: 'not_attempted'
+      completionStatus: 'not_attempted',
+      duration: stoppedStopwatch()
     };
     return id;
   });
@@ -48,6 +49,7 @@ export function createDeliveryState({ clock, seed = null, order = [] }: CreateDe
     startedAt: clock.now(),
     current: null,
     order: instances,
+    timing: { test: stoppedStopwatch(), testParts: {}, sections: {} },
     plugins: {},
     items
   };

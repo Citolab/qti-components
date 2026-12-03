@@ -1,5 +1,16 @@
 # @qti-components/associate-interaction
 
+## 2.0.0-next.6
+
+### Patch Changes
+
+- [#397](https://github.com/Citolab/qti-components/pull/397) [`7ddd0d2`](https://github.com/Citolab/qti-components/commit/7ddd0d2c4e4e733a1d4c4b98531160419fbdd0f2) Thanks [@herrKlein](https://github.com/herrKlein)! - The core no longer knows the corrections package (roadmap 5 phase 3, [#245](https://github.com/Citolab/qti-components/issues/245)). The rule that hides the
+  bank of an answer-key clone moved from the order, match, gap-match and associate interactions into
+  their correction classes, and the text-entry interaction's `answer-key` element is now rendered by
+  `QtiTextEntryInteractionCorrection` (the base renders nothing there; nothing filled it without the
+  corrections package). What a page shows is unchanged, with or without corrections. No host has to
+  change anything.
+
 ## 2.0.0-next.5
 
 ### Major Changes

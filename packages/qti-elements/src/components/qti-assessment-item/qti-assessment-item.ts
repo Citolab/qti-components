@@ -193,7 +193,7 @@ export class QtiAssessmentItem extends LitElement {
    */
   #restoredTemplateValues = new Map<string, Readonly<string | string[]>>();
   #templatesProcessed = false;
-  /** Registered candidate-input interactions. Correction packages may extend their presentation behavior. */
+  /** Registered candidate-input interactions. Extension point: a subclass may read them to change how they present. */
   protected interactionElements: RegisteredInteraction[] = [];
 
   /** @deprecated use variables property instead */

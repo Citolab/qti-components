@@ -307,6 +307,19 @@ Do: nothing. These plugins left `@citolab/qti-components` for `@qti-components/e
 installed and imported on its own; this host uses none of them.
 Evidence: searched the host source for the tags, not run
 
+### Validity messages show when an attempt ends (roadmap 5, phase 5)
+
+Status: behaviour change in 10.0
+Members: `configContext` (`reportValidityAfterScoring`, which this host does not set)
+Do: nothing to change in code; check the check-item flow (`check-item.ts`) once on 10.0. Today
+`qti-test` does not report validity when an attempt ends unless `reportValidityAfterScoring` is
+`true`. From 10.0 it always does, as QTI's `validate-responses` and `allow-skipping` act at that
+moment: an interaction with too few answers shows its message (inline, under the interaction) when
+the candidate checks the item. For no messages at all, set `validation-display-mode="none"` on
+`qti-test`. `reportValidityAfterScoring` is deprecated and removed in 11.
+Evidence: read from qti-components source (`test-navigation.ts`, `qti-assessment-item.ts`
+`#checkValidity`) and this file's survey of `projects/shared/src/lib/qti/qti-test.ts`, not run
+
 ## Not in the library, still in the host
 
 - `cache-transform` no longer exists; Kennisnet still sets it, which does nothing. Remove it.
@@ -508,3 +521,15 @@ its shape. `test` now holds only `identifier`, `title` and `plugins`; the player
 `test.title`. The stamp's event is renamed (`qc-stamp-context-updated`, the old name sent too), and
 the player does not listen to it.
 Evidence: read from qti-components source and `frontend/player.html`, not run
+
+### `src` on `qti-test`; `test-url` on `test-container` deprecated (roadmap 5 phase 2)
+
+Status: recommended (deprecated alias until 11)
+Members: `test-container` `test-url`
+Do: set the URL on the test instead of the container: `player.elements.test.setAttribute('src', …)`
+in place of `testContainer.setAttribute('test-url', …)` (`frontend/scripts/player/test/initTest.ts:56`).
+`test-url` keeps loading the test until 11, with one console warning per container. When both are
+set, `src` wins. The Angular directive in `projects/shared/src/lib/qti/test-container.ts:25` sets
+`testURL` on the container (and `projects/player/src/app/components/player.spec.ts:96` relies on
+it): set `src` on the enclosing `qti-test` instead.
+Evidence: read from qti-components source, `initTest.ts` and `test-container.ts`, not run

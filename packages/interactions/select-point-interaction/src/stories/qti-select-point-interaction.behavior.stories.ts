@@ -58,10 +58,9 @@ const issue83AreaEntries = [
   { label: 'everything else', shape: 'default', coords: '0,0,100%,100%', mappedValue: 0.5 }
 ];
 
-/** `positionOverlayElements` is the interaction's own protected hook — the same one
- * `QtiSelectPointInteractionCorrection` calls to lay out the answer-key overlay. Reached through a
- * structural type so this story exercises the real code path without dragging
- * `@qti-components/corrections` into this package (it already depends on this one). */
+/** `positionOverlayElements` is the interaction's own protected hook, the one a subclass calls to
+ * lay out an overlay on the image. Reached through a structural type so this story exercises the
+ * real code path without a subclass. */
 type WithOverlayPositioning = QtiSelectPointInteraction & {
   positionOverlayElements(elements: Iterable<HTMLElement>): void;
 };

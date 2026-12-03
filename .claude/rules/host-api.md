@@ -10,7 +10,7 @@ paths:
 
 `plans/host-api.md` is the host API: what implementing parties may use, change and rely on, and
 every decision about it. A member not on that page is internal (`@internal`, stripped in phase 10).
-`plans/host-migration/{kennisnet,citotestuit,peilinglezen,examenkompas}.md` say what each host uses
+`plans/host-migration/{kennisnet,citotestuit,peilinglezen,examenkompas,qti-player}.md` say what each host uses
 and must do. In the same commit as the change:
 
 - A change that touches a member in `host-api.md` adds or updates the entries for every host that

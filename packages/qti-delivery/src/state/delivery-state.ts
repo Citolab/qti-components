@@ -25,6 +25,32 @@ export type CompletionStatus = (typeof COMPLETION_STATUSES)[number];
  */
 export type ItemInstanceId = string;
 
+/**
+ * Time measured, never counted (roadmap 1 T5): the time of the stretches already ended, plus the
+ * moment the running stretch began. A timer only checks limits and repaints; it never adds time, so
+ * a throttled tab or a reload neither loses nor doubles any. Milliseconds, from the injected clock.
+ */
+export interface Stopwatch {
+  /** The time of every stretch already ended, in milliseconds. */
+  spent: number;
+  /** When the running stretch began (milliseconds since the epoch), or null when stopped. */
+  since: number | null;
+}
+
+/** A stopwatch that has not run. */
+export const stoppedStopwatch = (): Stopwatch => ({ spent: 0, since: null });
+
+/**
+ * The time spent in the test and in each test part and section (QTI 3 info model §2.8.5): all the
+ * time the candidate session was in it, navigation included. A part or section has an entry from
+ * the first time it is entered.
+ */
+export interface DeliveryTiming {
+  test: Stopwatch;
+  testParts: Record<string, Stopwatch>;
+  sections: Record<string, Stopwatch>;
+}
+
 export interface ItemDeliveryState {
   /** The `identifier` of the `qti-assessment-item-ref` this instance was selected from. */
   itemRefIdentifier: string;
@@ -42,6 +68,11 @@ export interface ItemDeliveryState {
   numAttempts: number;
   /** QTI's built-in `completionStatus`: `not_attempted` until the item is shown. */
   completionStatus: CompletionStatus;
+  /**
+   * QTI's built-in `duration` (info model §2.2.2.2): the time the session was `interacting`, over
+   * all attempts and candidate sessions (decided 2026-12-01, roadmap 1 T5).
+   */
+  duration: Stopwatch;
 }
 
 export interface DeliveryState {
@@ -60,6 +91,8 @@ export interface DeliveryState {
    * them; written once, when the test starts. Each one is a key of `items`.
    */
   order: ItemInstanceId[];
+  /** The time spent in the test, its parts and its sections (roadmap 1 T5). */
+  timing: DeliveryTiming;
   /**
    * What test plugins keep, by plugin name: JSON, stored and restored without being read (a
    * plugin reads its own entry).
@@ -89,6 +122,11 @@ export function parseItemInstanceId(id: ItemInstanceId): { itemRefIdentifier: st
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+const isTime = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0;
+
+const isStopwatch = (value: unknown): value is Stopwatch =>
+  isRecord(value) && isTime(value.spent) && (value.since === null || isTime(value.since));
+
 /**
  * Read a stored state back. Throws on a state this release cannot read rather than guessing, so a
  * host never resumes from something half understood: a `RangeError` for another version, a
@@ -105,7 +143,7 @@ export function parseDeliveryState(value: unknown): DeliveryState {
       `Delivery state version ${String(version)} is not supported; expected ${DELIVERY_STATE_VERSION}.`
     );
   }
-  const { seed, startedAt, current, order, plugins, items } = value;
+  const { seed, startedAt, current, order, timing, plugins, items } = value;
   const fail = (field: string, expected: string): never => {
     throw new TypeError(`A delivery state's ${field} must be ${expected}.`);
   };
@@ -126,6 +164,16 @@ export function parseDeliveryState(value: unknown): DeliveryState {
     if (!(COMPLETION_STATUSES as readonly unknown[]).includes(session.completionStatus)) {
       fail(`items["${id}"].completionStatus`, `one of ${COMPLETION_STATUSES.join(', ')}`);
     }
+    if (!isStopwatch(session.duration)) fail(`items["${id}"].duration`, 'a stopwatch');
+  }
+  const stopwatches = (record: unknown) => isRecord(record) && Object.values(record).every(isStopwatch);
+  if (
+    !isRecord(timing) ||
+    !isStopwatch(timing.test) ||
+    !stopwatches(timing.testParts) ||
+    !stopwatches(timing.sections)
+  ) {
+    fail('timing', 'an object with a stopwatch for the test and records of stopwatches for testParts and sections');
   }
   const known = (id: unknown) => typeof id === 'string' && Object.hasOwn(items as object, id);
   if (!Array.isArray(order) || !order.every(known)) fail('order', 'an array of instance ids in items');

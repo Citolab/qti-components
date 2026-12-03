@@ -1,3 +1,5 @@
+import { css } from 'lit';
+
 import { QtiMatchInteraction } from '@qti-components/match-interaction/elements';
 
 import { DragDropCorrectionMixin } from '../mixins/drag-drop-correction.mixin';
@@ -9,6 +11,17 @@ import { parsePairs, type CorrectableChoice } from './shared';
  *   `incorrect` token for one major. `control-mark` carries the same tokens.
  */
 export class QtiMatchInteractionCorrection extends DragDropCorrectionMixin(QtiMatchInteraction) {
+  /** An answer key shows the answer, not the bank you would have dragged it from. `answer-key` is
+   * the attribute the correct-response mixin sets on the clone. */
+  static override styles = [
+    QtiMatchInteraction.styles,
+    css`
+      :host([answer-key]:not(.qti-match-tabular)) ::slotted(qti-simple-match-set:first-of-type) {
+        display: none;
+      }
+    `
+  ];
+
   #correctPairs = new Set<string>();
 
   public override toggleCandidateCorrection(show: boolean): void {

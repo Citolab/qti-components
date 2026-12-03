@@ -1,5 +1,5 @@
 {
-  "description": "buildTestModel: a qti-assessment-test document in, the TestModel out. Session control inherits per attribute (item-ref, enclosing sections, test part, then the defaults; implementation guide §4.4.2); a section lists its item-refs and subsections in one list, in document order. Every runtime, a .NET port included, must give exactly these models.",
+  "description": "buildTestModel: a qti-assessment-test document in, the TestModel out. Session control inherits per attribute (item-ref, enclosing sections, test part, then the defaults; implementation guide §4.4.2); a section lists its item-refs and subsections in one list, in document order. Every runtime, a .NET port included, must give exactly these models. qti-time-limits is read where it is declared (test, part, section, item-ref; info model §7.40), never inherited: timeLimits is absent where no level declares one, minTime and maxTime are seconds or null, allowLateSubmission defaults to false.",
   "testModel": [
     {
       "name": "no session control anywhere: the defaults, max-attempts 1",
@@ -617,6 +617,130 @@
                     "declaredSessionControl": {},
                     "preConditions": 0,
                     "branchRules": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "time limits on the test, the part, a section and an item-ref: each level its own, none inherited; a value that is not a non-negative number is absent",
+      "xml": "<qti-assessment-test xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"t\" title=\"Timed\"><qti-time-limits max-time=\"60\"/><qti-test-part identifier=\"p\" navigation-mode=\"linear\" submission-mode=\"individual\"><qti-time-limits min-time=\"10\" max-time=\"45.5\" allow-late-submission=\"true\"/><qti-assessment-section identifier=\"s\" title=\"S\" visible=\"true\"><qti-time-limits min-time=\"0\"/><qti-assessment-section identifier=\"inner\" title=\"Inner\" visible=\"true\"><qti-assessment-item-ref identifier=\"i2\" href=\"i2.xml\"/></qti-assessment-section><qti-assessment-item-ref identifier=\"i1\" href=\"i1.xml\"><qti-time-limits max-time=\"-5\" min-time=\"soon\" allow-late-submission=\"1\"/></qti-assessment-item-ref></qti-assessment-section></qti-test-part></qti-assessment-test>",
+      "model": {
+        "identifier": "t",
+        "title": "Timed",
+        "timeLimits": {
+          "minTime": null,
+          "maxTime": 60,
+          "allowLateSubmission": false
+        },
+        "testParts": [
+          {
+            "identifier": "p",
+            "navigationMode": "linear",
+            "submissionMode": "individual",
+            "sessionControl": {
+              "maxAttempts": 1,
+              "showFeedback": false,
+              "allowReview": true,
+              "showSolution": false,
+              "allowComment": false,
+              "allowSkipping": true,
+              "validateResponses": false
+            },
+            "preConditions": 0,
+            "branchRules": [],
+            "timeLimits": {
+              "minTime": 10,
+              "maxTime": 45.5,
+              "allowLateSubmission": true
+            },
+            "sections": [
+              {
+                "kind": "section",
+                "identifier": "s",
+                "title": "S",
+                "visible": true,
+                "sessionControl": {
+                  "maxAttempts": 1,
+                  "showFeedback": false,
+                  "allowReview": true,
+                  "showSolution": false,
+                  "allowComment": false,
+                  "allowSkipping": true,
+                  "validateResponses": false
+                },
+                "fromSectionRef": false,
+                "preConditions": 0,
+                "branchRules": [],
+                "timeLimits": {
+                  "minTime": 0,
+                  "maxTime": null,
+                  "allowLateSubmission": false
+                },
+                "content": [
+                  {
+                    "kind": "section",
+                    "identifier": "inner",
+                    "title": "Inner",
+                    "visible": true,
+                    "sessionControl": {
+                      "maxAttempts": 1,
+                      "showFeedback": false,
+                      "allowReview": true,
+                      "showSolution": false,
+                      "allowComment": false,
+                      "allowSkipping": true,
+                      "validateResponses": false
+                    },
+                    "fromSectionRef": false,
+                    "preConditions": 0,
+                    "branchRules": [],
+                    "content": [
+                      {
+                        "kind": "itemRef",
+                        "identifier": "i2",
+                        "href": "i2.xml",
+                        "categories": [],
+                        "sessionControl": {
+                          "maxAttempts": 1,
+                          "showFeedback": false,
+                          "allowReview": true,
+                          "showSolution": false,
+                          "allowComment": false,
+                          "allowSkipping": true,
+                          "validateResponses": false
+                        },
+                        "declaredSessionControl": {},
+                        "preConditions": 0,
+                        "branchRules": []
+                      }
+                    ]
+                  },
+                  {
+                    "kind": "itemRef",
+                    "identifier": "i1",
+                    "href": "i1.xml",
+                    "categories": [],
+                    "sessionControl": {
+                      "maxAttempts": 1,
+                      "showFeedback": false,
+                      "allowReview": true,
+                      "showSolution": false,
+                      "allowComment": false,
+                      "allowSkipping": true,
+                      "validateResponses": false
+                    },
+                    "declaredSessionControl": {},
+                    "preConditions": 0,
+                    "branchRules": [],
+                    "timeLimits": {
+                      "minTime": null,
+                      "maxTime": null,
+                      "allowLateSubmission": true
+                    }
                   }
                 ]
               }

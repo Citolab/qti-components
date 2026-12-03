@@ -19,7 +19,7 @@ import type { ValidityKind, ValidityTrigger } from '@qti-components/base';
  * @slot - Default slot for hotspot choices layered over the image.
  *
  * @csspart line - Each line drawn by the candidate. Tokens: `answer-key` on a line of the correct
- *   response, drawn by `qti-corrections` (was the part `correct-line`).
+ *   response, when a subclass draws the answer key (was the part `correct-line`).
  * @csspart point - The in-progress line from the first chosen hotspot to the pointer.
  *
  * Interaction: click (or Enter / Space on a focused point) a point to start a line, then another
