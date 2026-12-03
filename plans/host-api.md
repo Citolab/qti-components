@@ -1020,7 +1020,20 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   alias warns once per container (2026-12-01, roadmap 5 phase 2).
 - **The seed used is in the state** (2026-12-01): `session.seed` is the seed the test was shuffled
   with, also when the host gave none and the test fell back to one from its URL, so a resume always
-  gets the same selection and order.
+  gets the same selection and order. Items shuffle their choices with the same seed. A state
+  assigned after the test has loaded does not reshuffle it: the seed on screen stays in the state.
+- **How the test starts** (2026-12-03, roadmap 5 phase 2): the host assigns `state`, a value or a
+  promise, and does not navigate on load. The test starts once, after it has loaded and the state
+  has settled: on `start-at`, else the saved position, else the first reachable item. A promise
+  that rejects starts fresh and sends `qc-test-state-refused`; the last state or promise assigned
+  wins; a sync `null` is refused as before. `start-at` naming no item-ref warns and is ignored;
+  changing it after the start does nothing.
+- **`start-at` respects linear mode** (2026-12-03): in a linear test part `start-at` is used only
+  when it names the saved item or the first item the candidate may start on; otherwise the test
+  warns and starts as without it. With `navigate="section"`, `start-at` opens the section that
+  holds the item. `start-at` also stays in the test part the candidate is in or starts in: test
+  parts are taken in order (implementation guide §4.1), so one in another part warns and is
+  ignored.
 - **`<qti-item>` has the shape of `<qti-test>`** (2026-10-27, draft): `src`, `xml`, `state`, `view`,
   `configContext`, `qtiContext`, `disabled`, `readonly` and the transform callback move onto `qti-item`;
   `item-container` keeps only `customElementRegistry` and the `<template><style>`, like

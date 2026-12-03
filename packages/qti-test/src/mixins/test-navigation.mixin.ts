@@ -52,6 +52,7 @@ export interface NavigationError {
  */
 export interface ITestNavigationMixin {
   navigate: 'item' | 'section' | null;
+  startAt: string | null;
   requestTimeout: number;
   postLoadTransformCallback: PostLoadTransformCallback | null;
   postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
@@ -76,7 +77,25 @@ export interface ITestNavigationMixin {
  */
 export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(superClass: T) => {
   abstract class TestNavigationClass extends superClass implements ITestNavigationMixin {
-    @property({ type: String }) navigate: 'item' | 'section' | null = null;
+    /**
+     * The unit the test pages by: one `item` at a time (the default) or a whole `section`. The test
+     * starts by itself once it has loaded and its `state` has settled, on `start-at`, else on the
+     * saved position, else on the first item the candidate can reach.
+     *
+     * `null` is deprecated and removed in 11: it keeps the test from starting, for hosts that still
+     * navigate on load themselves. Assign `state` (a promise is fine) instead.
+     */
+    @property({ type: String }) navigate: 'item' | 'section' | null = 'item';
+
+    /**
+     * The item-ref to start on, a deep link: it wins over the position in `state`. With
+     * `navigate="section"` the test opens the section that holds it. In a linear part the candidate
+     * cannot jump, so it is used only when it is where they may be anyway; otherwise the test warns
+     * and starts as without it. Read once, when the test starts.
+     */
+    @property({ type: String, attribute: 'start-at' }) startAt: string | null = null;
+
+    #warnedNavigateNull = false;
     @property({ type: Number }) requestTimeout: number = 30000;
     @property({ attribute: false }) postLoadTransformCallback: PostLoadTransformCallback | null = null;
     @property({ attribute: false }) postLoadTestTransformCallback: PostLoadTestTransformCallback | null = null;
@@ -239,8 +258,22 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
       );
     }
 
+    /**
+     * The one start of a loaded test. `test-container` waits for a promised `state` before it
+     * transforms, and the state mixin applies a held state before this runs, so the saved position
+     * is known here and the test navigates once.
+     */
     private _initializeNavigation(): void {
-      if (!this.navigate) return;
+      if (!this.navigate) {
+        if (this.navigate === null && !this.#warnedNavigateNull) {
+          this.#warnedNavigateNull = true;
+          console.warn(
+            '[qti-test] `navigate = null` (do not start) is deprecated and will be removed in 11. ' +
+              'Assign `state` (a promise is fine) and let the test start.'
+          );
+        }
+        return;
+      }
 
       let id = this._getDefaultNavigationId(this.navigate);
       if (this.navigate === 'item' && this._testElement && !this.sessionContext?.navItemRefId) {
@@ -257,9 +290,52 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
         }
         // Nothing to sequence: item-refs outside a qti-test-part keep the first one in the document.
       }
+      id = this.#startAtTarget(this.navigate, id) ?? id;
       if (id) {
         this.navigateTo(this.navigate, id);
       }
+    }
+
+    /**
+     * What `start-at` opens instead of `fallback`, or undefined to keep it: the item, or with
+     * `navigate="section"` its section. Only within the test part the candidate is in or starts in,
+     * since test parts are taken in order; in a linear part only the item the candidate is on or may
+     * start on, since a candidate there cannot jump (host-api.md → Decided).
+     */
+    #startAtTarget(type: 'item' | 'section', fallback: string | undefined): string | undefined {
+      const startAt = this.startAt;
+      if (!startAt || !this._testElement) return undefined;
+      const ref = this._testElement.querySelector<QtiAssessmentItemRef>(
+        `qti-assessment-item-ref[identifier="${CSS.escape(startAt)}"]`
+      );
+      if (!ref) {
+        console.warn(`[qti-test] start-at="${startAt}" names no item-ref in this test; starting as without it.`);
+        return undefined;
+      }
+      const mayBeOn =
+        type === 'item' ? fallback : (this.sessionContext?.navItemRefId ?? this._getDefaultNavigationId('item'));
+      const part = ref.closest('qti-test-part');
+      const currentPart = mayBeOn
+        ? this._testElement
+            .querySelector(`qti-assessment-item-ref[identifier="${CSS.escape(mayBeOn)}"]`)
+            ?.closest('qti-test-part')
+        : null;
+      if (currentPart && part !== currentPart) {
+        console.warn(
+          `[qti-test] start-at="${startAt}" is in another test part than the candidate's, and test parts are taken in order; starting as without it.`
+        );
+        return undefined;
+      }
+      if (part?.getAttribute('navigation-mode') === 'linear') {
+        if (startAt !== mayBeOn) {
+          console.warn(
+            `[qti-test] start-at="${startAt}" is in a linear test part, where the candidate cannot jump; starting as without it.`
+          );
+          return undefined;
+        }
+      }
+      if (type === 'item') return startAt;
+      return ref.closest<QtiAssessmentSection>('qti-assessment-section')?.identifier ?? undefined;
     }
 
     /** The current item, when this request is a Next step from it in a linear part; else undefined. */
@@ -638,8 +714,9 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
 
     private async _loadSingleItem(itemRef: QtiAssessmentItemRef, navigationId: number, controller: AbortController) {
       try {
-        // The same seed `test-container` shuffled the item order with.
-        const seed = this.qtiContext?.QTI_CONTEXT?.seed;
+        // The seed `test-container` selected and shuffled the test with, kept in the state, so a
+        // resume shuffles each item's choices the same way.
+        const seed = this.sessionContext?.seed ?? this.qtiContext?.QTI_CONTEXT?.seed;
         let transformer = (await qtiTransformItem().load(itemRef.href, controller.signal)).shuffleInteractions(seed);
 
         if (this.postLoadTransformCallback) {
