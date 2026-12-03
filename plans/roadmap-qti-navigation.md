@@ -227,7 +227,7 @@ Found in T2b: `<test-scoring-feedback>` shows its informational text when the it
 `dep-informational`, a field only host data ever set (the model gives `categories`), and no surveyed
 host sets it, so the branch never runs. Reading `categories` instead (QTI) would show that text in
 Examenkompas: a behaviour change, to decide with the plugins in T2d. Decided in T2d (user,
-2026-11-30): the text shows for an item in `config.infoItemCategory` (`index: null`).
+2026-11-30): the text shows for an item in `configContext.infoItemCategory` (`index: null`).
 
 Done when (met 2026-11-30): `<test-stamp>` stays and `stampContext` is derived from
 `computedContext` on every update, holding only the current test part, flat; no host value
@@ -377,11 +377,17 @@ Done when: a time limit at each level ends what it limits, and `duration` exclud
 ### T6. Scoring that follows `submission-mode`
 
 Plan: [submission-mode-scoring.md](submission-mode-scoring.md) (#299). Was roadmap phase 7; it moved
-here because simultaneous submission is not QTI without it. Its proposal to deprecate
-`auto-score-items` waits for roadmap 5's options research (phase 5).
+here because simultaneous submission is not QTI without it. A simultaneous part is a paper exam
+(decided 2026-12-01): responses are scored in the background on every change without ending an
+attempt, no feedback shows, and submitting the part counts each item's one attempt and closes it.
+`auto-score-items` is built in there; deprecating it elsewhere is roadmap 5 phase 5's.
 
-- [ ] Conformance: a `spec/` story for a simultaneous part (responses processed when the part is
-      submitted); the suite has none.
+- [x] `submitTestPart` in `@qti-components/delivery`, with vectors.
+- [ ] `delivery` rules: one attempt and no feedback in a simultaneous part.
+- [ ] `qti-test`: background scoring on change, part submission on `submit()` / `qc-test-submit`,
+      `qc-test-part-submitted`, the lock, end attempts disabled in a simultaneous part.
+- [ ] Conformance: a `spec/` story for a simultaneous part (scores present, no feedback and no
+      attempt ended before submission; restored mid-part); the suite has none.
 
 Done when: that plan's "Done when".
 
