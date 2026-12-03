@@ -1,0 +1,103 @@
+---
+title: Time limits
+description: How a test with qti-time-limits measures time, what happens when time is up, and what the host decides — computedContext.time and the qc-test-time-up event.
+---
+
+A test, a test part, a section or an item-ref can carry `qti-time-limits` (QTI 3 info model §7.40):
+`max-time` and `min-time` in seconds, and `allow-late-submission`. `<qti-test>` keeps the time for
+them; you only decide how it is saved and what happens when time is up.
+
+## The time spent and left
+
+`computedContext.time` is the test's limit; each test part, section and item with a limit has its own
+`time`. All in seconds:
+
+```ts
+interface ComputedTimeLimit {
+  minTime: number | null; // on a section or item-ref only in a linear part
+  maxTime: number | null;
+  allowLateSubmission: boolean;
+  spent: number;
+  remaining: number | null; // null without max-time
+  expired: boolean; // spent reached max-time
+  timeUp: boolean; // expired without allow-late-submission: what it limits has ended
+  late: boolean; // expired with allow-late-submission: nothing ends, a response now is late
+  minTimeMet: boolean; // reported only: nothing is refused
+}
+```
+
+An item's time counts only while the candidate can answer it; a test's, part's or section's time
+counts while the candidate is in it, navigation included. The time the test was closed never counts.
+The time is saved in `state` (see [Persist & restore](../persist-and-restore/)).
+
+### `<test-timer>`
+
+The candidate must be able to see the time left (conformance criterion T2-L2-D1). `<test-timer>` from
+`@qti-components/extended` shows it, as `m:ss` or `h:mm:ss`, from `computedContext`: it never counts
+on its own, so a reload or a throttled tab shows the right time.
+
+```html
+<test-navigation>
+  <test-timer warn-at="60">Tijd over</test-timer>
+  <test-timer scope="section">Tijd voor dit onderdeel</test-timer>
+  …
+</test-navigation>
+```
+
+- `scope`: `test` (default), `test-part`, `section` (the innermost section with a limit) or `item`.
+  It is hidden where that level has no `max-time`.
+- `warn-at`: from this many seconds left it sets the state `warning`; when the time is over,
+  `expired`.
+- The content is the label; the time is a `role="timer"` labelled by it, so a screen reader can ask
+  for it without hearing every second. Style it through the parts `label` and `time` and the states
+  `:state(warning)` and `:state(expired)`.
+
+## When time is up
+
+Without `allow-late-submission`, when `max-time` runs out, `<qti-test>`:
+
+1. scores the item on screen as it stands, if it is in an individual part and its responses were not
+   scored yet;
+2. closes every item session under the limit: those items are disabled and their responses are not
+   scored again;
+3. sends `qc-test-time-up` with `{ scope, identifier }` (`scope`: `test`, `testPart`, `section` or
+   `item`).
+
+It does not submit the test or cover the screen: that is yours.
+
+```js
+qtiTest.addEventListener('qc-test-time-up', e => {
+  if (e.detail.scope === 'test') qtiTest.submit();
+});
+```
+
+The event is sent once per limit while the page is open, and again when a state whose time was up is
+restored, so a reload ends in the same place.
+
+### `<test-time-up>`
+
+The plugin from `@qti-components/extended` does it for you: when the test's own time is up it covers
+the test with a modal that Escape does not close, and with `submit` it submits the test once. It reads
+the test's time, so a restored state whose time was up is blocked again. A limit on a part, a section
+or an item does not show it: those close their items and the candidate goes on.
+
+```html
+<test-navigation>
+  <test-time-up submit>De tijd is om. Je antwoorden zijn bewaard.</test-time-up>
+  …
+</test-navigation>
+```
+
+It reflects `time-up` and fires `time-up` when it shows; style it through its parts `dialog` and
+`notice`.
+
+## The clock and the host's options
+
+- `qtiTest.clock` (`{ now(): number }`, milliseconds since the epoch) is where the time comes from;
+  `syncedClock(serverNow)` from `@qti-components/delivery` keeps to your server's time.
+- `configContext.timingSaveInterval` (seconds, default 10; 0 only when the page is hidden): how often
+  `qc-test-state-changed` saves the time.
+- `configContext.pauseWhenHidden` (default off): stop the time while the page is hidden.
+
+A server can be the authority: it runs `timeLimitRules` from `@qti-components/delivery` on the saved
+`state.session.timing` with its own clock, and corrects the browser by assigning `qtiTest.state`.
