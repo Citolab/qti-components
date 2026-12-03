@@ -292,13 +292,85 @@ same items.
 
 ### T5. `qti-time-limits`
 
-Plan: to write before the phase starts. Scope: `qti-test`, the T3 machine.
+Plan: this section (2026-12-01; its decisions below). Scope: `@qti-components/delivery`
+(model, timing, rules), `qti-test` (`test-navigation`, state), one display element, the T3 machine.
 
-- [ ] `min-time`, `max-time` and `allow-late-submission` on the test, part, section and item-ref.
-- [ ] `duration` counts `interacting` only; running out of time ends the item session or the part
-      through the T3 machine.
-- [ ] `timing` and each item's `duration` in `DeliveryState`.
-- [ ] Conformance: T2-L2-D1 passes; `spec/` stories for the limits on part, section and item-ref.
+What QTI says (read 2026-12-01 through the qti-azure server):
+
+- XSD / info model §7.40: `qti-time-limits` is an empty element under `qti-assessment-test`,
+  `qti-test-part`, `qti-assessment-section` and `qti-assessment-item-ref`, with `min-time` and
+  `max-time` (seconds, non-negative double) and `allow-late-submission` (boolean, default false).
+- Info model §2.8.5 and implementation guide §4.3: an item's limit is its item session's built-in
+  `duration`; a section's, part's or test's is the time spent in it, "plus any other time spent
+  navigating that part of the test". `min-time` on sections and items applies only in linear parts.
+  `allow-late-submission` "regulates whether a candidate's response that is beyond the max-time
+  should still be accepted". Guide §4.3: the delivery engine is **required** to track and report the
+  time per test part when a limit is in force. The test's, part's and section's time are built-in
+  `duration` variables, `PART.duration` and `SECTION.duration` in outcome processing.
+- Info model §2.2.2.2: `duration` is "the accumulated time … of all Candidate Sessions for all
+  Attempts", "the time between the beginning and the end of the item session minus any time the
+  session was in the suspended state"; truncated, resolution 0.1 s or finer.
+- Suite: only T2-L2-D1 (T12 fixture, `max-time="60"` on the test): "the amount of time remaining
+  MUST be available to the candidate". Nothing below the test level.
+
+What exists: `Command` already has `timeUp` (`test | testPart | section | item`) and `Effect` has
+`testEnded`; `Clock` and `fixedClock` are in `delivery`; T5 gives them behaviour. Nothing reads
+`qti-time-limits` today and no element maintains `duration`.
+
+The invariant: time is measured, never counted. Each scope stores an accumulated total plus the
+moment its running stretch began (`since`); leaving it adds `now − since` from the injected
+`Clock`. A tick (`setInterval`) only checks limits and repaints the remaining time; it is never the
+source of time, so a throttled background tab or a reload neither loses nor doubles time. The
+running stretch is folded into the state on every `qc-test-state-changed`, so a crash loses at most
+the time since the last emit.
+
+Slices, one PR each into `next`:
+
+- [x] T5a, `delivery` only, pure, with JSON vectors:
+  - [x] the model reads `qti-time-limits` at all four levels (`TestModel.timeLimits`,
+        `TestPartModel`, `SectionModel`, `ItemRefModel`), absent where no level declares one;
+  - [x] `timing` in `DeliveryState` (test, per part, per section: a `Stopwatch`, `{ spent, since }`)
+        and `items[].duration`; `followTiming` runs each one exactly when it should at an update,
+        `checkpointTiming` and `resumeTiming` store and read them back; `parseDeliveryState`
+        refuses a state without them (0.x: nothing stores a `DeliveryState` yet, as in T3d);
+  - [x] `timeLimitRules(model, state, now)`: per scope the limit, `remaining`, `expired`, `late`
+        and `minTimeMet` (reported only, decision 3).
+- [ ] T5b, runtime in `qti-test`:
+  - [ ] the clock and the tick in `test-navigation`; `timeUp` runs through the T3 machine: an expired
+        item-ref or section ends the attempt of the item on screen (response processing on the
+        responses as they stand, §2.2.2.2 "attempt ended due to … running out of time") and
+        `endItemSession` on every session in scope; a part or the test does the same for all its
+        items, plus `testEnded` for the test. Leaving the part itself is T7's; submitting a
+        simultaneous part is T6's;
+  - [ ] `computedContext` gets `timeLimits` and `remaining` per test, part, section and item;
+  - [ ] persistence: `QtiTestState` keeps each item's `duration` as the built-in response variable
+        and gains an optional `session.timing` (test, part and section time, which item durations
+        cannot rebuild since they include navigation time); `stored-states.spec.ts` stays green.
+- [ ] T5c, display and proof:
+  - [ ] the remaining time shown to the candidate (`role="timer"`), see question 6;
+  - [ ] Conformance: T2-L2-D1 replaces its placeholder in `t12-sections.stories.ts`;
+  - [ ] `spec/time-limits` stories for `max-time` on part, section and item-ref, `min-time` in a
+        linear part, `allow-late-submission`, and `duration` excluding suspended time;
+  - [ ] `host-api.md` → Decided, host-migration entries, changeset, docs page, this section ticked.
+
+Decided (user, 2026-12-01; they go to `host-api.md` → Decided in T5c):
+
+1. Item `duration` counts `interacting` only (QTI's "all Candidate Sessions for all Attempts"),
+   not `modalFeedback`, `initial`, `suspended`, `closed`, `review` or `solution`.
+2. `allow-late-submission="true"`: nothing is ended at `max-time`; the scope is reported `expired`
+   and marked `late` in the state and `computedContext`, so a host can see it. `false` ends as in
+   T5b.
+3. `min-time` is reported only: `computedContext` says per scope whether it is met; no button is
+   refused, the host decides. It applies always on test and part, on section and item-ref in linear
+   parts only. So `navigationRules` and `itemRules` stay as they are.
+4. Test, part and section time pause while the candidate session is ended (window closed, resumed
+   later); a host that wants a wall-clock deadline enforces it on its server.
+5. Out of scope: extra time from the PNP (impl. guide §5.2.4); `PART.duration` and
+   `SECTION.duration` in outcome processing go to T8, with the other variables.
+6. The remaining time is shown both ways: in `computedContext` for a host to render, and by a new
+   element in `qti-extended` next to `<test-stamp>` (its name decided in T5c).
+7. The clock is internal in T5 (stories set it); it becomes a public input with roadmap 2's server
+   pilot.
 
 Done when: a time limit at each level ends what it limits, and `duration` excludes suspended time.
 

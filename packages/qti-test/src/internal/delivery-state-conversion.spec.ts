@@ -40,7 +40,8 @@ const stored: QtiTestState = {
   session: { navItemRefId: 'item-1', plugins: { bookmarks: ['item-3'] } }
 };
 
-const fresh = { lifecycle: 'initial', numAttempts: 0, completionStatus: 'not_attempted' } as const;
+const notRun = { spent: 0, since: null };
+const fresh = { lifecycle: 'initial', numAttempts: 0, completionStatus: 'not_attempted', duration: notRun } as const;
 
 describe('deliveryStateFromQtiTestState', () => {
   it('takes the order, seed and start from the inputs, and the item on screen and plugins from the state', () => {
@@ -50,6 +51,8 @@ describe('deliveryStateFromQtiTestState', () => {
       startedAt: 1_700_000_000_000,
       current: 'item-1',
       order: ORDER,
+      // No time yet: reading the stored durations back is roadmap 1 T5b.
+      timing: { test: notRun, testParts: {}, sections: {} },
       plugins: { bookmarks: ['item-3'] },
       items: {
         'item-2': { itemRefIdentifier: 'item-2', occurrence: 1, ...fresh },
