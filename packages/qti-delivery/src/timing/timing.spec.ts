@@ -63,6 +63,26 @@ describe('timing', () => {
     expect(elapsed(running, 500)).toBe(2000);
   });
 
+  it("follows a runtime's own record, not only a DeliveryState, and keeps its other fields", () => {
+    const record = {
+      current: 'i1',
+      timing: { test: { spent: 0, since: null }, testParts: {}, sections: {} },
+      items: {
+        i1: {
+          itemRefIdentifier: 'i1',
+          lifecycle: 'interacting' as const,
+          duration: { spent: 0, since: null },
+          extra: 1
+        }
+      },
+      other: 'kept'
+    };
+    const followed = followTiming(record, modelOf('A'), { now: 1000, running: true });
+    expect(followed.other).toBe('kept');
+    expect(followed.items.i1).toEqual({ ...record.items.i1, duration: { spent: 0, since: 1000 } });
+    expect(followed.timing.sections).toEqual({ s1: { spent: 0, since: 1000 }, s1a: { spent: 0, since: 1000 } });
+  });
+
   it('leaves the state it was given alone', () => {
     const state = vectors.follow[0].state as DeliveryState;
     const before = JSON.stringify(state);

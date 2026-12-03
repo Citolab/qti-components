@@ -398,3 +398,18 @@ never showed. To show it on the informational items, whose item-refs carry
 `infoItemCategory: 'dep-informational'` to `configContext`. Those items then also get no number
 (`index: null`) in `computedContext`, which the app does not read (it numbers with its own `seqNr`).
 Evidence: read from qti-components source and `apps/examenkompas/src/lib/ui/components/examen/assessment.tsx`, not run
+
+### Time limits are measured; `state` holds the time spent (roadmap 1, T5b)
+
+Status: behaviour change; nothing required
+Members: `state`, `qc-test-state-changed`, `clock`, `computedContext`, `timing-save-interval`,
+`pause-when-hidden`
+Do: nothing. A test with `qti-time-limits` now measures the time spent and saves it in
+`state.session.timing`, which you already store; a test without them saves no timing. While a
+limit is in force, `qc-test-state-changed` also fires every 10 seconds and when the page is hidden:
+if you send every state to a server, expect those saves, or set
+`configContext.timingSaveInterval`. Time keeps running in a hidden tab unless you set
+`configContext.pauseWhenHidden`.
+`computedContext.time` gives the time spent and left. To count on the server's time, set
+`qtiTest.clock = syncedClock(serverNow)` from `@qti-components/delivery`.
+Evidence: no `qti-time-limits` in the host's source or packages (grep), not run

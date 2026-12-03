@@ -790,3 +790,33 @@ export const OutcomeProcessingInTheContainersShadowRoot: StoryObj = {
     expect(test.outcomeProcessing(), 'found the test outcome processing').toBe(true);
   }
 };
+
+/**
+ * `clock` is where the time spent under `qti-time-limits` comes from: a host sets it, for example to
+ * `syncedClock(serverNow)` from `@qti-components/delivery`, and the time spent saved in
+ * `state.session.timing` follows that clock, not the browser's.
+ */
+export const ClockMeasuresTimeLimits: StoryObj = {
+  parameters: { testTimeout: 60000 },
+  render: () => html`<div data-testid="host"></div>`,
+  play: async ({ canvasElement }) => {
+    let now = 1_000_000;
+    const test = document.createElement('qti-test') as QtiTest;
+    test.setAttribute('navigate', 'item');
+    test.clock = { now: () => now };
+    test.postLoadTestTransformCallback = (async transformer =>
+      transformer.fn(xml => {
+        const assessmentTest = xml.documentElement;
+        const limits = xml.createElementNS(assessmentTest.namespaceURI, 'qti-time-limits');
+        limits.setAttribute('max-time', '600');
+        assessmentTest.insertBefore(limits, assessmentTest.querySelector('qti-test-part'));
+      })) as QtiTest['postLoadTestTransformCallback'];
+    test.innerHTML = `<test-navigation><test-container test-url="/assets/qti-conformance/Basic/T4-T7/assessment.xml"></test-container></test-navigation>`;
+    hostOf(canvasElement).append(test);
+    await loadedItem(canvasElement, ITEM_1);
+
+    await waitFor(() => expect(test.state.session.timing?.test.since).toBe(now));
+    now += 5_000;
+    expect(test.state.session.timing?.test).toEqual({ spent: 5_000, since: now });
+  }
+};

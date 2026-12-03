@@ -336,16 +336,23 @@ Slices, one PR each into `next`:
   - [x] `timeLimitRules(model, state, now)`: per scope the limit, `remaining`, `expired`, `late`
         and `minTimeMet` (reported only, decision 3).
 - [ ] T5b, runtime in `qti-test`:
-  - [ ] the clock and the tick in `test-navigation`; `timeUp` runs through the T3 machine: an expired
+  - [x] T5b1: the public `clock` (`syncedClock` for a server's time) and the tick in
+        `test-navigation`, which follows the stopwatches on every update;
+  - [ ] T5b2: `timeUp` runs through the T3 machine: an expired
         item-ref or section ends the attempt of the item on screen (response processing on the
         responses as they stand, §2.2.2.2 "attempt ended due to … running out of time") and
         `endItemSession` on every session in scope; a part or the test does the same for all its
         items, plus `testEnded` for the test. Leaving the part itself is T7's; submitting a
         simultaneous part is T6's;
-  - [ ] `computedContext` gets `timeLimits` and `remaining` per test, part, section and item;
-  - [ ] persistence: `QtiTestState` keeps each item's `duration` as the built-in response variable
-        and gains an optional `session.timing` (test, part and section time, which item durations
-        cannot rebuild since they include navigation time); `stored-states.spec.ts` stays green.
+  - [x] T5b1: `computedContext.time` (`ComputedTimeLimit`: limits, `spent`, `remaining`, `expired`,
+        `timeUp`, `late`, `minTimeMet`) on the test and each part, section and item with a limit;
+  - [x] T5b1: persistence: `QtiTestState` gains an optional `session.timing` (test, part and
+        section time, which item durations cannot rebuild since they include navigation time, and
+        each item's `duration`; the built-in variable waits for T8, decision 8);
+        `stored-states.spec.ts` stays green;
+  - [x] T5b1: delivery options `timing-save-interval` and `pause-when-hidden` (decision 8);
+  - [ ] T5b2: `qc-test-time-up`, and the `<test-time-up>` plugin that blocks the player and can
+        submit (decision 8).
 - [ ] T5c, display and proof:
   - [ ] the remaining time shown to the candidate (`role="timer"`), see question 6;
   - [ ] Conformance: T2-L2-D1 replaces its placeholder in `t12-sections.stories.ts`;
@@ -369,8 +376,20 @@ Decided (user, 2026-12-01; they go to `host-api.md` → Decided in T5c):
    `SECTION.duration` in outcome processing go to T8, with the other variables.
 6. The remaining time is shown both ways: in `computedContext` for a host to render, and by a new
    element in `qti-extended` next to `<test-stamp>` (its name decided in T5c).
-7. The clock is internal in T5 (stories set it); it becomes a public input with roadmap 2's server
-   pilot.
+7. Changed 2026-12-03 (user): the clock is public in T5b. `qtiTest.clock` is a property
+   `{ now(): number }` (a function cannot be an attribute), the browser's clock by default;
+   `syncedClock(serverNow)` in `delivery` ticks locally, offset to the server's time. The server
+   can be the authority with no other member: the saved state carries `session.timing`, the server
+   runs the same `timeLimitRules` on Node with its own clock and corrects the browser by assigning
+   `qtiTest.state`; `qc-test-time-up` tells the host the moment a limit runs out.
+8. Decided 2026-12-03 (user): the time is saved as one optional `QtiTestState.session.timing`
+   (test, parts, sections and each item's `duration`); the item's built-in `duration` variable for
+   response processing waits for T8. The host decides how often it is saved and whether a hidden
+   page counts: delivery options `timing-save-interval` (seconds, default 10; `0` only on page hide)
+   and `pause-when-hidden` (default off), on `<qti-test>`, not on `qti-time-limits`. At time-up
+   `<qti-test>` sends `qc-test-time-up` and does only what QTI requires (the item on screen scored
+   as it stands, the sessions in scope closed); submitting and blocking the player are the host's,
+   or a `<test-time-up>` plugin's in `qti-extended`, which blocks the player and can submit (T5b2).
 
 Done when: a time limit at each level ends what it limits, and `duration` excludes suspended time.
 

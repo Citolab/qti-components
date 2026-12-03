@@ -2,7 +2,16 @@ import { itemRefsInOrder, sectionsInOrder } from '../model/test-model.js';
 import { elapsed } from './timing.js';
 
 import type { TestModel, TimeLimits } from '../model/test-model.js';
-import type { DeliveryState, Stopwatch } from '../state/delivery-state.js';
+import type { ItemInstanceId, Stopwatch } from '../state/delivery-state.js';
+import type { TimedItem, TimingState } from './timing.js';
+
+/** What `timeLimitRules` reads: the stopwatches, and each instance's item-ref in the order of the test. */
+export interface TimeLimitInput {
+  timing: TimingState['timing'];
+  /** Every item instance, in the order of the test. */
+  order: readonly ItemInstanceId[];
+  items: Record<ItemInstanceId, Pick<TimedItem, 'itemRefIdentifier' | 'duration'>>;
+}
 
 /**
  * Where one level stands against its `qti-time-limits` (QTI 3 info model §7.40, §2.8.5), in seconds.
@@ -73,7 +82,7 @@ function answer(limits: TimeLimits, stopwatch: Stopwatch, now: number, minTimeAp
  * Each declared time limit against the time spent at `now`. `min-time` applies always on the test
  * and a part, and on a section or item-ref only in a linear part (info model §2.8.5). Pure.
  */
-export function timeLimitRules(model: TestModel, state: DeliveryState, now: number): TimeLimitAnswers {
+export function timeLimitRules(model: TestModel, state: TimeLimitInput, now: number): TimeLimitAnswers {
   const answers: TimeLimitAnswers = { testParts: {}, sections: {}, items: {} };
   if (model.timeLimits) answers.test = answer(model.timeLimits, state.timing.test, now, true);
   for (const testPart of model.testParts) {
