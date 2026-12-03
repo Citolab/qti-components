@@ -57,8 +57,29 @@ interface QtiTestState {
     navSectionId?: string | null;
     navItemRefId?: string | null;
     seed?: string | null; // the seed the test was selected and shuffled with
+    timing?: {
+      // only in a test with qti-time-limits; milliseconds from qtiTest.clock
+      test: Stopwatch;
+      testParts: Record<string, Stopwatch>;
+      sections: Record<string, Stopwatch>;
+      items: Record<string, Stopwatch>; // each item's time while interacting
+    };
   };
 }
+
+type Stopwatch = { spent: number; since: number | null }; // since: start of the running stretch
+```
+
+In a test with `qti-time-limits`, `qc-test-state-changed` also fires every 10 seconds and when the page is hidden, so a crash loses at most that much time; `qtiTest.configContext = { timingSaveInterval: 30 }`
+changes the 10 (`0`: only when hidden). Time keeps running in a hidden tab unless you set
+`pauseWhenHidden: true` there. The time the test was closed does not
+count after a restore. The time is read from `qtiTest.clock`, the browser's clock by default; to
+count on your server's time, set it once the server has told you its time:
+
+```js
+import { syncedClock } from '@qti-components/delivery';
+
+qtiTest.clock = syncedClock(serverNow); // milliseconds since the epoch
 ```
 
 Values only: no answer key, no declaration metadata. Treat it as opaque and store it as-is. An item

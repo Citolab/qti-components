@@ -70,6 +70,28 @@ export interface QtiTestStateSession {
    * the same items in the same order. Read when the test loads; ignored when assigned later.
    */
   seed?: string | null;
+  /** The time spent, for a test with `qti-time-limits` (see `QtiTestTiming`); absent otherwise. */
+  timing?: QtiTestTiming;
+}
+
+/**
+ * The time spent so far (roadmap 1 T5), saved only for a test with `qti-time-limits`: a stopwatch
+ * for the test, each test part and section entered, and each item instance (its `duration`, while
+ * interacting). Milliseconds: `spent` is the time of the stretches that ended, `since` when the
+ * running one began (null when stopped). Read from `state`, the running stretch is already counted
+ * up to that moment; assigned back, the time the test was closed does not count.
+ */
+export interface QtiTestTiming {
+  test: QtiTestStopwatch;
+  testParts: Record<string, QtiTestStopwatch>;
+  sections: Record<string, QtiTestStopwatch>;
+  /** By item instance, as `items[].identifier` names it. */
+  items: Record<string, QtiTestStopwatch>;
+}
+
+export interface QtiTestStopwatch {
+  spent: number;
+  since: number | null;
 }
 
 export const QTI_TEST_STATE_VERSION = 1;

@@ -73,6 +73,30 @@ export type ItemRules = {
 };
 
 /**
+ * Where one level stands against its `qti-time-limits` (QTI 3 info model §7.40), in seconds: the
+ * same answers as `timeLimitRules` in `@qti-components/delivery`, at the last update (it updates
+ * every second while a limit is in force). Only on a level that declares `qti-time-limits`.
+ */
+export type ComputedTimeLimit = {
+  /** The minimum time; null when none is declared, or on a section or item in a nonlinear part. Reported only. */
+  readonly minTime: number | null;
+  readonly maxTime: number | null;
+  readonly allowLateSubmission: boolean;
+  /** The time spent: an item's `duration` (interacting only), or all the time in a section, part or test. */
+  readonly spent: number;
+  /** Seconds left before `maxTime`, never below 0; null without `maxTime`. */
+  readonly remaining: number | null;
+  /** `spent` has reached `maxTime`. */
+  readonly expired: boolean;
+  /** Expired without `allow-late-submission`: what the level limits has ended. */
+  readonly timeUp: boolean;
+  /** Expired with `allow-late-submission`: nothing ends, and a response given now is late. */
+  readonly late: boolean;
+  /** `spent` has reached `minTime`, or no `minTime` applies. */
+  readonly minTimeMet: boolean;
+};
+
+/**
  * An item instance in `computedContext`: the item-ref, its facts once fetched, the resolved rules and
  * the candidate's state. A `with-replacement` clone is an item of its own, with its own `instance`.
  */
@@ -113,6 +137,8 @@ export type ComputedItem = Readonly<
     rules?: ItemRules;
     /** The candidate's comment on the item (QTI 3 `allow-comment`), set with `qc-test-update-comment`. */
     comment?: string;
+    /** The item-ref's `qti-time-limits` against this instance's `duration`; absent when it declares none. */
+    time?: ComputedTimeLimit;
     /**
      * The host's own fields for this item (`initContext` on `test-navigation`), as given, without the
      * `identifier` that matched them; `{}` when the host gives none. Only here: a host field never
@@ -133,6 +159,8 @@ export type ComputedSection = {
   readonly active: boolean;
   /** Every item in the section and its subsections is completed. */
   readonly completed: boolean;
+  /** The section's `qti-time-limits` against the time spent in it; absent when it declares none. */
+  readonly time?: ComputedTimeLimit;
   /** The item-refs and subsections directly inside, in document order. */
   readonly content: readonly (ComputedSection | ComputedItem)[];
 };
@@ -144,6 +172,8 @@ export type ComputedTestPart = {
   readonly submissionMode: 'individual' | 'simultaneous';
   /** The part the candidate is in. */
   readonly active: boolean;
+  /** The part's `qti-time-limits` against the time spent in it; absent when it declares none. */
+  readonly time?: ComputedTimeLimit;
   /**
    * The part's sections, nested as in the test. Walk them with `itemsInOrder(testPart)` and
    * `sectionsInOrder(testPart)` from `@qti-components/test`.
@@ -166,6 +196,8 @@ export type ComputedContext = {
   readonly plugins?: Readonly<Record<string, unknown>>;
   readonly identifier: string;
   readonly title: string;
+  /** The test's `qti-time-limits` against the time spent in it; absent when it declares none. */
+  readonly time?: ComputedTimeLimit;
   readonly testParts: readonly ComputedTestPart[];
   /**
    * The rendered `qti-assessment-item` for an item instance (`ComputedItem.instance`), or null when

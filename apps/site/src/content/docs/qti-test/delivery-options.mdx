@@ -25,15 +25,17 @@ read the options, and the interactions never see a value written there.
 
 ## The options
 
-| Option (`configContext` key)       | Default  | What it does                                                                                                         |
-| ---------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
-| `validationDisplayMode`            | `inline` | Where a validity message shows: `inline` under the interaction, `native` as the browser's bubble, `both`, or `none`. |
-| `disableAfterMaxReached`           | off      | Disables the remaining choices and targets once `max-choices` (or the interaction's maximum) is reached.             |
-| `allowReorder`                     | on       | Lets a placed chip be dragged to another slot in an order, match or gap match interaction.                           |
-| `inlineChoicePrompt`               | `select` | The label of an inline choice's empty option when the item sets no `data-prompt`.                                    |
-| `inlineChoiceAutosize`             | on       | Sizes an inline choice to its widest option, so picking one never changes the field's width.                         |
-| `infoItemCategory`                 | none     | Item-refs with this `category` are not numbered as questions. `qti-test` only.                                       |
-| `pciIframe` (`{ sandbox, allow }`) | none     | The `sandbox` and `allow` attributes of the iframe each portable custom interaction runs in.                         |
+| Option (`configContext` key)       | Default  | What it does                                                                                                                                                                 |
+| ---------------------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `validationDisplayMode`            | `inline` | Where a validity message shows: `inline` under the interaction, `native` as the browser's bubble, `both`, or `none`.                                                         |
+| `disableAfterMaxReached`           | off      | Disables the remaining choices and targets once `max-choices` (or the interaction's maximum) is reached.                                                                     |
+| `allowReorder`                     | on       | Lets a placed chip be dragged to another slot in an order, match or gap match interaction.                                                                                   |
+| `inlineChoicePrompt`               | `select` | The label of an inline choice's empty option when the item sets no `data-prompt`.                                                                                            |
+| `inlineChoiceAutosize`             | on       | Sizes an inline choice to its widest option, so picking one never changes the field's width.                                                                                 |
+| `infoItemCategory`                 | none     | Item-refs with this `category` are not numbered as questions. `qti-test` only.                                                                                               |
+| `pciIframe` (`{ sandbox, allow }`) | none     | The `sandbox` and `allow` attributes of the iframe each portable custom interaction runs in.                                                                                 |
+| `timingSaveInterval`               | 10       | In a test with `qti-time-limits`: every how many seconds the time spent is saved (`qc-test-state-changed`), besides when the page is hidden; `0` only then. `qti-test` only. |
+| `pauseWhenHidden`                  | off      | In a test with `qti-time-limits`: stop the time while the page is hidden. `qti-test` only.                                                                                   |
 
 ## What QTI says, and why each exists
 
@@ -67,6 +69,14 @@ question number. If your tests mark them in several ways, add one category to ea
 `sandbox: 'allow-scripts'` gives the PCI an opaque origin, so it cannot reach your page, its storage
 or its cookies. A sandboxed PCI never gets the camera or microphone, whatever `allow` says. See
 [Portable Custom](/interactions/portable-custom/).
+
+**`timingSaveInterval`.** QTI keeps the time but leaves saving it to the delivery. A crash loses at
+most this many seconds; a host that sends every state to a server may want fewer saves. See
+[Time limits](../time-limits/).
+
+**`pauseWhenHidden`.** QTI counts a test's, part's and section's time while the candidate is in it
+(information model §2.8.5); whether a hidden page still counts is the delivery's call. Off, switching
+tabs does not stop the clock; on, the time stops as it does while the page is closed.
 
 ## Deprecated
 

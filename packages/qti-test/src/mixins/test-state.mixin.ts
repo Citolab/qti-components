@@ -1,10 +1,14 @@
+import { checkpointTiming, resumeTiming } from '@qti-components/delivery';
+
+import { qtiTestTiming, storedTiming } from '../internal/test-timing';
 import { QTI_TEST_STATE_VERSION } from '../types/qti-test-state';
 import { dispatchPublic, listenPublic } from '../public-events';
 import { stateFromContexts } from '../state-from-contexts';
 
 import type { PropertyValues } from 'lit';
 import type { StateRefusal } from '../public-events';
-import type { QtiTestState, QtiTestStateSession } from '../types/qti-test-state';
+import type { Clock } from '@qti-components/delivery';
+import type { QtiTestState, QtiTestStateSession, QtiTestTiming } from '../types/qti-test-state';
 import type { TestBaseInterface } from './test-base';
 
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
@@ -43,7 +47,25 @@ export interface ITestStateMixin {
    * null. `test-container` selects and shuffles with it. @internal
    */
   settledStateSeed(): Promise<string | null>;
+
+  /**
+   * Where the test reads the time for `qti-time-limits` (roadmap 1 T5): any object with `now()`,
+   * milliseconds since the epoch. By default the browser's clock, which a change of the system time
+   * does not move. A host whose server keeps the time passes
+   * `syncedClock(serverNow)` from `@qti-components/delivery`; to resync, assign a new one. A
+   * property, not an attribute.
+   */
+  clock: Clock;
+  /** @internal The time spent, for `test-navigation`; null for a test without `qti-time-limits`. */
+  readonly timing: QtiTestTiming | null;
+  /** @internal */
+  updateTiming(timing: QtiTestTiming | null): void;
+  /** @internal */
+  saveTiming(): void;
 }
+
+/** The browser's clock, monotonic: setting the system time back gains the candidate nothing. */
+const browserClock: Clock = { now: () => performance.timeOrigin + performance.now() };
 
 const copy = (value: Readonly<Value> | undefined): Value =>
   Array.isArray(value) ? [...value] : ((value as string | null | undefined) ?? null);
@@ -67,6 +89,28 @@ const isQtiTestState = (value: unknown): value is QtiTestState => {
  * after the base has built `testContext.items` from the item-refs, and before the navigation
  * mixin's listener picks the first item to load.
  */
+const isStopwatch = (value: unknown): boolean => {
+  const stopwatch = value as { spent?: unknown; since?: unknown } | null;
+  return (
+    typeof stopwatch?.spent === 'number' &&
+    Number.isFinite(stopwatch.spent) &&
+    (stopwatch.since === null || (typeof stopwatch.since === 'number' && Number.isFinite(stopwatch.since)))
+  );
+};
+const isStopwatches = (value: unknown): boolean =>
+  typeof value === 'object' && value !== null && Object.values(value).every(isStopwatch);
+
+/** A stored `session.timing` this release can read; anything else starts the time from now. */
+const isTiming = (value: unknown): value is QtiTestTiming => {
+  const timing = value as Partial<QtiTestTiming> | null | undefined;
+  return (
+    isStopwatch(timing?.test) &&
+    isStopwatches(timing?.testParts) &&
+    isStopwatches(timing?.sections) &&
+    isStopwatches(timing?.items)
+  );
+};
+
 export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superClass: T) => {
   abstract class TestStateClass extends superClass implements ITestStateMixin {
     /** A state assigned before the test connected, applied when it does. */
@@ -86,6 +130,33 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
 
     /** The promise assigned last, until it settles; an older one that settles later is dropped. */
     #promised: Promise<QtiTestState | null> | null = null;
+
+    clock: Clock = browserClock;
+
+    /**
+     * The time spent, for a test with `qti-time-limits` (`test-navigation` starts it and keeps it
+     * following the candidate); null for a test without. Saved in `state.session.timing`.
+     */
+    #timing: QtiTestTiming | null = null;
+
+    /** @internal For `test-navigation`, through the test host. */
+    get timing(): QtiTestTiming | null {
+      return this.#timing;
+    }
+
+    /** @internal For `test-navigation`: the timing after it followed the candidate. */
+    updateTiming(timing: QtiTestTiming | null): void {
+      this.#timing = timing;
+    }
+
+    /**
+     * @internal For `test-navigation`: sends `qc-test-state-changed` now, with the time spent up to
+     * this moment, even when nothing else changed (every 10 seconds while a limit is in force, and
+     * when the page is hidden), so a crash loses little time.
+     */
+    saveTiming(): void {
+      if (this.#ready && this.#timing) this.#emit(true);
+    }
 
     constructor(...args: any[]) {
       super(...args);
@@ -124,7 +195,11 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
     }
 
     get state(): QtiTestState {
-      return stateFromContexts(this.testContext, this.sessionContext);
+      const state = stateFromContexts(this.testContext, this.sessionContext);
+      if (!this.#timing) return state;
+      // Read now: the running stretches counted up to this moment, so a stored state loses nothing.
+      const timing = qtiTestTiming(checkpointTiming(storedTiming(this.#timing), this.clock.now()));
+      return { ...state, session: { ...state.session, timing } };
     }
 
     set state(value: QtiTestState | Promise<QtiTestState | null>) {
@@ -192,10 +267,18 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
     protected override updated(changed: PropertyValues): void {
       super.updated(changed);
       if (!this.#ready || !(changed.has('testContext') || changed.has('sessionContext'))) return;
+      this.#emit(false);
+    }
 
+    /**
+     * Sends `qc-test-state-changed` when the state changed. The time spent changes at every read, so
+     * it is left out of the comparison: only `saveTiming` sends a state for the time alone.
+     */
+    #emit(force: boolean): void {
       const state = this.state;
-      const serialized = JSON.stringify(state);
-      if (serialized === this.#lastEmitted) return;
+      const { timing: _timing, ...session } = state.session;
+      const serialized = JSON.stringify({ ...state, session });
+      if (!force && serialized === this.#lastEmitted) return;
       this.#lastEmitted = serialized;
       dispatchPublic(this, 'qc-test-state-changed', state);
     }
@@ -217,12 +300,20 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
         )
       };
 
+      // The time the test was closed does not count: each running stretch ends where it was saved.
+      // A state without timing (saved when the test had no limits, or by 9.x) keeps the time this
+      // page has measured so far.
+      if (isTiming(state.session.timing)) {
+        this.#timing = qtiTestTiming(resumeTiming(storedTiming(state.session.timing)));
+      }
+
       // Written before any navigation request, so the linear-mode restriction — which compares
       // against the current position — sees the restored item as current and lets it load.
       // Plugins are replaced, not merged: a state without them clears what an earlier one left.
+      const { timing: _timing, ...session } = state.session;
       this.sessionContext = {
         ...this.sessionContext,
-        ...this.#validSession(state.session),
+        ...this.#validSession(session),
         plugins: state.session.plugins && typeof state.session.plugins === 'object' ? { ...state.session.plugins } : {}
       };
     }

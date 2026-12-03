@@ -1,6 +1,8 @@
 import { createContext } from '@lit/context';
 
 import type { QtiContext } from '@qti-components/base';
+import type { Clock } from '@qti-components/delivery';
+import type { QtiTestTiming } from '../types/qti-test-state';
 import type { transformTestApi } from '@qti-components/transformers';
 import type { QtiAssessmentTest } from '../components/qti-assessment-test/qti-assessment-test';
 
@@ -52,6 +54,14 @@ export interface TestHost extends HTMLElement {
   ): void;
   /** Sets the candidate's comment on an item-ref; null clears it. `test-navigation` checks `rules.mayComment` first. */
   updateItemComment(itemRefId: string, comment: string | null): void;
+  /** `qtiTest.clock`: where the time limits read the time (roadmap 1 T5). */
+  readonly clock: Clock;
+  /** The time spent, kept by the test for its state; null for a test without `qti-time-limits`. */
+  readonly timing: QtiTestTiming | null;
+  /** Written by `test-navigation` as it follows the candidate. */
+  updateTiming(timing: QtiTestTiming | null): void;
+  /** Sends `qc-test-state-changed` with the time spent now, even when nothing else changed. */
+  saveTiming(): void;
 }
 
 /** Why Next may not leave an item yet: its responses are ones its session control refuses. */

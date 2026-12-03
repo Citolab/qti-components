@@ -1,7 +1,8 @@
 {
-  "description": "Time measured, never counted (roadmap 1 T5; QTI 3 info model §2.8.5, §2.2.2.2). Each xml is a qti-assessment-test; \"A\" names the follow model. followTiming: the state, the time (milliseconds) and whether the candidate session runs, in; the timing and each item's duration out. The test, the current item's part and each section around it run while the candidate session runs and an item is current; an item's duration runs while it is interacting. checkpointTiming folds the running stretches in for storing; resumeTiming stops them where they were stored. timeLimitRules: per level with qti-time-limits, in seconds: remaining is null without max-time; expired once spent reaches max-time; timeUp when expired without allow-late-submission, late when expired with it; min-time is only reported (decided 2026-12-01), and on a section or item-ref only in a linear part.",
+  "description": "Time measured, never counted (roadmap 1 T5; QTI 3 info model §2.8.5, §2.2.2.2). Each xml is a qti-assessment-test; \"A\" names the follow model. followTiming: the state, the time (milliseconds) and whether the candidate session runs, in; the timing and each item's duration out. The test, the current item's part and each section around it run while the candidate session runs and an item is current; an item's duration runs while it is interacting. checkpointTiming folds the running stretches in for storing; resumeTiming stops them where they were stored. timeLimitRules: per level with qti-time-limits, in seconds: remaining is null without max-time; expired once spent reaches max-time; timeUp when expired without allow-late-submission, late when expired with it; min-time is only reported (decided 2026-12-01), and on a section or item-ref only in a linear part. closedByTimeUp: the item instances (in the order given) and the answers (only timeUp is read), in; the instances whose time is up out: every instance under the test, part or section whose time is up, and an instance whose own item-ref limit is up. timeUps: the same answers, in; each level whose time is up, test first, then parts, sections and items.",
   "models": {
-    "A": "<qti-assessment-test xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"t\" title=\"T\"><qti-test-part identifier=\"p\" navigation-mode=\"linear\" submission-mode=\"individual\"><qti-assessment-section identifier=\"s1\" title=\"S1\" visible=\"true\"><qti-assessment-section identifier=\"s1a\" title=\"S1a\" visible=\"true\"><qti-assessment-item-ref identifier=\"i1\" href=\"i1.xml\"></qti-assessment-item-ref></qti-assessment-section><qti-assessment-item-ref identifier=\"i2\" href=\"i2.xml\"></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier=\"s2\" title=\"S2\" visible=\"true\"><qti-assessment-item-ref identifier=\"i3\" href=\"i3.xml\"></qti-assessment-item-ref></qti-assessment-section></qti-test-part></qti-assessment-test>"
+    "A": "<qti-assessment-test xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"t\" title=\"T\"><qti-test-part identifier=\"p\" navigation-mode=\"linear\" submission-mode=\"individual\"><qti-assessment-section identifier=\"s1\" title=\"S1\" visible=\"true\"><qti-assessment-section identifier=\"s1a\" title=\"S1a\" visible=\"true\"><qti-assessment-item-ref identifier=\"i1\" href=\"i1.xml\"></qti-assessment-item-ref></qti-assessment-section><qti-assessment-item-ref identifier=\"i2\" href=\"i2.xml\"></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier=\"s2\" title=\"S2\" visible=\"true\"><qti-assessment-item-ref identifier=\"i3\" href=\"i3.xml\"></qti-assessment-item-ref></qti-assessment-section></qti-test-part></qti-assessment-test>",
+    "B": "<qti-assessment-test xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"t\" title=\"T\"><qti-test-part identifier=\"p1\" navigation-mode=\"nonlinear\" submission-mode=\"individual\"><qti-assessment-section identifier=\"s1\" title=\"S1\" visible=\"true\"><qti-assessment-item-ref identifier=\"i1\" href=\"i1.xml\"></qti-assessment-item-ref><qti-assessment-item-ref identifier=\"i2\" href=\"i2.xml\"></qti-assessment-item-ref></qti-assessment-section></qti-test-part><qti-test-part identifier=\"p2\" navigation-mode=\"nonlinear\" submission-mode=\"individual\"><qti-assessment-section identifier=\"s2\" title=\"S2\" visible=\"true\"><qti-assessment-item-ref identifier=\"i3\" href=\"i3.xml\"></qti-assessment-item-ref></qti-assessment-section></qti-test-part></qti-assessment-test>"
   },
   "follow": [
     {
@@ -1756,6 +1757,395 @@
             "minTimeMet": true
           }
         }
+      }
+    }
+  ],
+  "timeUp": [
+    {
+      "name": "no level's time is up: nothing closes",
+      "xml": "A",
+      "state": {
+        "order": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1"
+          },
+          "i1#2": {
+            "itemRefIdentifier": "i1"
+          },
+          "i2": {
+            "itemRefIdentifier": "i2"
+          },
+          "i3": {
+            "itemRefIdentifier": "i3"
+          }
+        }
+      },
+      "answers": {
+        "testParts": {},
+        "sections": {
+          "s1": {
+            "timeUp": false
+          }
+        },
+        "items": {
+          "i2": {
+            "timeUp": false
+          }
+        },
+        "test": {
+          "timeUp": false
+        }
+      },
+      "expect": {
+        "closed": [],
+        "timeUps": []
+      }
+    },
+    {
+      "name": "the test's time is up: every instance closes",
+      "xml": "A",
+      "state": {
+        "order": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1"
+          },
+          "i1#2": {
+            "itemRefIdentifier": "i1"
+          },
+          "i2": {
+            "itemRefIdentifier": "i2"
+          },
+          "i3": {
+            "itemRefIdentifier": "i3"
+          }
+        }
+      },
+      "answers": {
+        "testParts": {},
+        "sections": {},
+        "items": {},
+        "test": {
+          "timeUp": true
+        }
+      },
+      "expect": {
+        "closed": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "timeUps": [
+          {
+            "scope": "test",
+            "identifier": "t"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a part's time is up: only its instances close",
+      "xml": "B",
+      "state": {
+        "order": [
+          "i1",
+          "i2",
+          "i3"
+        ],
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1"
+          },
+          "i2": {
+            "itemRefIdentifier": "i2"
+          },
+          "i3": {
+            "itemRefIdentifier": "i3"
+          }
+        }
+      },
+      "answers": {
+        "testParts": {
+          "p1": {
+            "timeUp": true
+          },
+          "p2": {
+            "timeUp": false
+          }
+        },
+        "sections": {},
+        "items": {}
+      },
+      "expect": {
+        "closed": [
+          "i1",
+          "i2"
+        ],
+        "timeUps": [
+          {
+            "scope": "testPart",
+            "identifier": "p1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a section's time is up: its instances close, those in nested sections and clones too",
+      "xml": "A",
+      "state": {
+        "order": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1"
+          },
+          "i1#2": {
+            "itemRefIdentifier": "i1"
+          },
+          "i2": {
+            "itemRefIdentifier": "i2"
+          },
+          "i3": {
+            "itemRefIdentifier": "i3"
+          }
+        }
+      },
+      "answers": {
+        "testParts": {},
+        "sections": {
+          "s1": {
+            "timeUp": true
+          }
+        },
+        "items": {}
+      },
+      "expect": {
+        "closed": [
+          "i1",
+          "i1#2",
+          "i2"
+        ],
+        "timeUps": [
+          {
+            "scope": "section",
+            "identifier": "s1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a nested section's time is up: only the instances inside it close",
+      "xml": "A",
+      "state": {
+        "order": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1"
+          },
+          "i1#2": {
+            "itemRefIdentifier": "i1"
+          },
+          "i2": {
+            "itemRefIdentifier": "i2"
+          },
+          "i3": {
+            "itemRefIdentifier": "i3"
+          }
+        }
+      },
+      "answers": {
+        "testParts": {},
+        "sections": {
+          "s1a": {
+            "timeUp": true
+          }
+        },
+        "items": {}
+      },
+      "expect": {
+        "closed": [
+          "i1",
+          "i1#2"
+        ],
+        "timeUps": [
+          {
+            "scope": "section",
+            "identifier": "s1a"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item-ref instance's time is up: only that instance closes, not the other instance of the same item-ref",
+      "xml": "A",
+      "state": {
+        "order": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1"
+          },
+          "i1#2": {
+            "itemRefIdentifier": "i1"
+          },
+          "i2": {
+            "itemRefIdentifier": "i2"
+          },
+          "i3": {
+            "itemRefIdentifier": "i3"
+          }
+        }
+      },
+      "answers": {
+        "testParts": {},
+        "sections": {},
+        "items": {
+          "i1#2": {
+            "timeUp": true
+          },
+          "i2": {
+            "timeUp": false
+          }
+        }
+      },
+      "expect": {
+        "closed": [
+          "i1#2"
+        ],
+        "timeUps": [
+          {
+            "scope": "item",
+            "identifier": "i1#2"
+          }
+        ]
+      }
+    },
+    {
+      "name": "expired with allow-late-submission (late, not timeUp): nothing closes",
+      "xml": "A",
+      "state": {
+        "order": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1"
+          },
+          "i1#2": {
+            "itemRefIdentifier": "i1"
+          },
+          "i2": {
+            "itemRefIdentifier": "i2"
+          },
+          "i3": {
+            "itemRefIdentifier": "i3"
+          }
+        }
+      },
+      "answers": {
+        "testParts": {},
+        "sections": {},
+        "items": {},
+        "test": {
+          "timeUp": false,
+          "late": true
+        }
+      },
+      "expect": {
+        "closed": [],
+        "timeUps": []
+      }
+    },
+    {
+      "name": "several levels at once: each listed once, test first",
+      "xml": "A",
+      "state": {
+        "order": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1"
+          },
+          "i1#2": {
+            "itemRefIdentifier": "i1"
+          },
+          "i2": {
+            "itemRefIdentifier": "i2"
+          },
+          "i3": {
+            "itemRefIdentifier": "i3"
+          }
+        }
+      },
+      "answers": {
+        "testParts": {},
+        "sections": {
+          "s2": {
+            "timeUp": true
+          }
+        },
+        "items": {
+          "i2": {
+            "timeUp": true
+          }
+        },
+        "test": {
+          "timeUp": true
+        }
+      },
+      "expect": {
+        "closed": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "timeUps": [
+          {
+            "scope": "test",
+            "identifier": "t"
+          },
+          {
+            "scope": "section",
+            "identifier": "s2"
+          },
+          {
+            "scope": "item",
+            "identifier": "i2"
+          }
+        ]
       }
     }
   ]
