@@ -861,6 +861,12 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   state stays unchanged. `#` cannot occur in a QTI identifier, so no clone collides with an authored
   one. QTI addresses the second instance as `Q01.2.SCORE` (info model §7.47); mapping that lookup
   onto `item-3#2` is roadmap 1 T8.
+- **`Q01.2.SCORE` reads one instance; a plain `Q01.SCORE` on a repeated item is NULL** (2026-12-03,
+  user, roadmap 1 T8c): `qti-variable` maps `ITEMREF.n.VAR` onto the instance `ITEMREF#n` (`.1.` is
+  the item-ref itself), and the item-ref is the longest prefix that names one, so identifiers with a
+  `.` resolve. A plain lookup on an item selected more than once is NULL with a console warning in
+  every part: §7.47 makes it "undefined" in an individual part (T8 decision 4), and the last
+  submitted instance a simultaneous part needs is known only once T8d tracks submitted values.
 - **Stored answers for items a selection leaves out are dropped, with a warning** (2026-11-27,
   roadmap 1 T4): 9.x ignored `qti-selection` and showed every item, so a resumed 9.x state can hold
   answers for items the seeded selection now leaves out. They are not restored, the next state

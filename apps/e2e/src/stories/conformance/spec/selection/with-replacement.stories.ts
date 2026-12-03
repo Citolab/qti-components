@@ -3,7 +3,7 @@ import { expect, waitFor } from 'storybook/test';
 import { within } from 'shadow-dom-testing-library';
 
 import { candidateIn } from '../../conformance-candidate';
-import { WITH_REPLACEMENT_TEST } from './selection.fixtures';
+import { WITH_REPLACEMENT_LOOKUPS_TEST, WITH_REPLACEMENT_TEST } from './selection.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import type { QtiTest } from '@qti-components/test';
@@ -92,6 +92,44 @@ export const AnItemSelectedTwiceIsTwoItemSessions: Story = {
       await waitFor(() => expect(candidate.itemRef()).toBe('ITM-choice'));
       await seesLuggageQuestion(canvasElement);
       expect(storedResponse(candidate.test(), 'ITM-choice')).toBe('ChoiceA');
+    });
+  }
+};
+
+/**
+ * Info model §7.47: "Q01.2.SCORE" is the SCORE of the second instantiation of Q01, and a plain
+ * "Q01.SCORE" on an item instantiated more than once "is undefined" in an individual part, so NULL.
+ */
+export const OutcomeProcessingReadsEachInstance: Story = {
+  parameters: { testTimeout: 60000 },
+  render: () => html`
+    <qti-test navigate="item" .qtiContext=${{ QTI_CONTEXT: { seed: 'with-replacement' } }}>
+      <test-navigation>
+        <test-container test-url=${WITH_REPLACEMENT_LOOKUPS_TEST}></test-container>
+        <test-prev>Previous</test-prev>
+        <test-next>Next</test-next>
+      </test-navigation>
+    </qti-test>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const candidate = candidateIn(canvasElement);
+
+    await step(`Candidate answers the luggage question "${STAY}", and its clone "${LOOK_AFTER}"`, async () => {
+      await seesLuggageQuestion(canvasElement);
+      await candidate.choose(STAY);
+      await waitFor(() => expect(storedResponse(candidate.test(), 'ITM-choice')).toBe('ChoiceA'));
+      await candidate.press('Next');
+      await waitFor(() => expect(candidate.itemRef()).toBe('ITM-choice#2'));
+      await seesLuggageQuestion(canvasElement);
+      await candidate.choose(LOOK_AFTER);
+      await waitFor(() => expect(storedResponse(candidate.test(), 'ITM-choice#2')).toBe('ChoiceB'));
+    });
+
+    await step('Outcome processing reads ITM-choice.1 and ITM-choice.2 apart; plain ITM-choice is NULL', async () => {
+      expect(candidate.test().submit()).toBe(true);
+      expect(candidate.test().getOutcome('FIRST_RESPONSE').value).toBe('ChoiceA');
+      expect(candidate.test().getOutcome('CLONE_RESPONSE').value).toBe('ChoiceB');
+      expect(candidate.test().getOutcome('PLAIN_IS_NULL').value).toBe('true');
     });
   }
 };
