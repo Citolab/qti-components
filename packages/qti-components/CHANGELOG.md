@@ -1,5 +1,28 @@
 # @citolab/qti-components
 
+## 10.0.0-next.39
+
+### Minor Changes
+
+- [#398](https://github.com/Citolab/qti-components/pull/398) [`2161982`](https://github.com/Citolab/qti-components/commit/21619821c44116735bac9d2878a57e2d8773aa92) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-test` takes the test's URL as `src`: `<qti-test src="assessment.xml"><test-container></test-container></qti-test>`.
+  Changing `src` loads another test. `test-url` / `testURL` on `test-container` is a deprecated alias,
+  used while the test has no `src` and removed in 11; it warns once per container. Host migration:
+  [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md), [Examenkompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md),
+  [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [PeilingLezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md), [qti-player](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/qti-player.md).
+
+- [#395](https://github.com/Citolab/qti-components/pull/395) [`0dde6bb`](https://github.com/Citolab/qti-components/commit/0dde6bb99634a34098d9bdefad905895ad2a8821) Thanks [@herrKlein](https://github.com/herrKlein)! - The delivery package reads and measures time limits (roadmap 1, T5a). The test model reads `qti-time-limits` where the test, a test part, a section or an item-ref declares it (`timeLimits`, with `minTime` and `maxTime` in seconds or null, and `allowLateSubmission`), never inherited. A `DeliveryState` holds `timing` (a stopwatch for the test and for each part and section entered) and each item's `duration` (the time its session was `interacting`), in milliseconds from the injected clock: `spent` plus the start of the running stretch, so time is measured, never counted by a timer. `createDeliveryState` starts them stopped; `parseDeliveryState` refuses a state without them (0.x: the version stays 1, since nothing stores a `DeliveryState` yet). New pure functions: `followTiming` runs each stopwatch exactly when it should, `checkpointTiming` folds the running stretches in for storing, `resumeTiming` stops them where a stored state left off (the time a test was closed never counts), and `timeLimitRules` answers per level the time spent and left, whether it expired, whether time is up (without `allow-late-submission`) or the response is late (with it), and whether `min-time` is met, which is reported only. `qti-test` does not use them yet (T5b). The timing vectors cover all of it.
+
+## 10.0.0-next.38
+
+### Patch Changes
+
+- [#397](https://github.com/Citolab/qti-components/pull/397) [`7ddd0d2`](https://github.com/Citolab/qti-components/commit/7ddd0d2c4e4e733a1d4c4b98531160419fbdd0f2) Thanks [@herrKlein](https://github.com/herrKlein)! - The core no longer knows the corrections package (roadmap 5 phase 3, [#245](https://github.com/Citolab/qti-components/issues/245)). The rule that hides the
+  bank of an answer-key clone moved from the order, match, gap-match and associate interactions into
+  their correction classes, and the text-entry interaction's `answer-key` element is now rendered by
+  `QtiTextEntryInteractionCorrection` (the base renders nothing there; nothing filled it without the
+  corrections package). What a page shows is unchanged, with or without corrections. No host has to
+  change anything.
+
 ## 10.0.0-next.37
 
 ### Minor Changes

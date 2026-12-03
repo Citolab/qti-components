@@ -84,6 +84,11 @@ Done when: `<qti-test src="…"><test-container></test-container></qti-test>` lo
 resolving after load never shows item 1; `null` opens item 1; `start-at` wins; `section` restores
 the section), and CitoTestUit's start-up is checked against the new contract.
 
+Found (2026-12-01): selection and ordering run when the test loads, with the seed, so a promised
+`state` that carries `session.seed` holds back the transform (not the fetch) until it settles.
+Examenkompas starts itself with `navigateTo` like CitoTestUit and gets the same migration entry.
+qti-player has its own host-migration file. `src` wins over `test-url`.
+
 ### 3. Corrections out of the core
 
 Plan: [host-api.md](host-api.md) → Decided "The core does not know the corrections package" (#245).

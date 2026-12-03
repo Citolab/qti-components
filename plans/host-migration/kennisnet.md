@@ -510,6 +510,18 @@ its shape. `test` now holds only `identifier`, `title` and `plugins`; the player
 the player does not listen to it.
 Evidence: read from qti-components source and `frontend/player.html`, not run
 
+### `src` on `qti-test`; `test-url` on `test-container` deprecated (roadmap 5 phase 2)
+
+Status: recommended (deprecated alias until 11)
+Members: `test-container` `test-url`
+Do: set the URL on the test instead of the container: `player.elements.test.setAttribute('src', …)`
+in place of `testContainer.setAttribute('test-url', …)` (`frontend/scripts/player/test/initTest.ts:56`).
+`test-url` keeps loading the test until 11, with one console warning per container. When both are
+set, `src` wins. The Angular directive in `projects/shared/src/lib/qti/test-container.ts:25` sets
+`testURL` on the container (and `projects/player/src/app/components/player.spec.ts:96` relies on
+it): set `src` on the enclosing `qti-test` instead.
+Evidence: read from qti-components source, `initTest.ts` and `test-container.ts`, not run
+
 ### The correction paint is the corrections package's own sheet (roadmap 5, phase 3)
 
 Status: breaking (10.0)
