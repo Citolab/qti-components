@@ -87,6 +87,18 @@ pick one.
 
 ## Next major
 
+### A test with a forbidden branch target does not load; test-part rules always count (roadmap 1, T8b)
+
+Status: breaking for invalid tests only
+Members: `qti-test` loading (`test-container`, `qtiTransformTest`), `qc-test-items-skipped`, `qc-test-end-reached`
+Do: check your tests' `qti-branch-rule` targets. One that points back, into another test part, from a
+test part to anything but a later test part, or inside a `qti-assessment-section-ref`'s section from
+outside it (info model §2.8.3.2, §7.5; impl. guide §4.5.3 for "later") now stops the test loading, with the rule in the console
+error; before, it was ignored with a warning. Fix the target. Also new: a test part's own
+`qti-pre-condition` and `qti-branch-rule` count when the candidate moves on to the next part, also
+after a nonlinear part, and on a fresh start; before, only in a linear part.
+Evidence: not surveyed; whether this host's tests have branch rules is unknown
+
 ### Response processing publishes once; outcome events carry only the final values (feat/processing-as-backend)
 
 Status: behaviour change; no API removed
@@ -310,8 +322,8 @@ Do: check the flows below against the tests this host delivers; nothing in the A
 - A completed adaptive item is locked like any other closed item.
 - With `show-solution`, the correct response shows once the attempts are used, not after a right
   answer with attempts left.
-- In a simultaneous part `<test-end-attempt>` works as before until roadmap 1, T6, except that
-  `allow-skipping="false"` no longer holds it back: QTI applies it to individual submission only.
+- In a simultaneous part `<test-end-attempt>` is disabled from roadmap 1, T6: see "A simultaneous part
+  is a paper exam" below.
 
 Evidence: from the library change; the host's tests and code were not searched for these flows
 
@@ -388,6 +400,31 @@ Do: nothing yet. Then:
   messages show when an attempt ends or a part is submitted, whatever this key says;
   `validation-display-mode="none"` hides them. `test-container` has no config property at all, so the one at `:324` does nothing.
   Evidence: read from qti-components source and `player/src/main.ts`, not run (this host is on 7.x)
+
+### A simultaneous part is a paper exam (roadmap 1, T6)
+
+Status: behaviour change
+Members: `auto-score-items`, `submit()` / `qc-test-submit`, `<test-end-attempt>`,
+`<test-scoring-feedback>`, `qc-test-part-submitted` (new), `numAttempts` and `completionStatus` in `state`
+Do: only if a test has a simultaneous part: call `submit()` when the candidate hands it in. Then:
+
+In a part with `submission-mode="simultaneous"` (QTI 3 info model §2.8.2, §5.159):
+
+- Every answer change, and an item's first showing, is scored in the background, `auto-score-items`
+  or not, but no attempt ends:
+  `numAttempts` stays 0 and `completionStatus` stays `unknown` until the part is submitted. The
+  saved `state` holds the scores at any moment.
+- No feedback shows before the part is submitted, and `<test-scoring-feedback>` shows only
+  `data-in-progress`; after it `show-feedback` decides, and its default (`false`) keeps both so.
+  `<test-end-attempt>` is disabled, `qc-test-end-attempt` is ignored, and items are not locked.
+- An item whose `SCORE` is `external-scored` is not scored in the background, as with
+  `auto-score-items`.
+- `submit()` (or `qc-test-submit`, `<test-submit>`) submits the part: each opened item gets
+  `numAttempts` 1 and `completionStatus` `completed` and is locked, then `qc-test-part-submitted`
+  `{ testPart, items }`, then the test's outcome processing and `qc-test-submitted`.
+- Adaptive items are invalid there (§5.159); they run once, without their loop.
+
+Evidence: from the library change; the host's test packages were not searched for simultaneous parts
 
 ## Open
 

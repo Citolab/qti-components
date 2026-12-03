@@ -78,6 +78,7 @@ handles it, so dispatch it on that element or from inside it.
 | `qc-test-switch-view`         | Request      | the view                                             | `cito-test-switch-view`         | `on-test-switch-view`               |
 | `qc-test-update-plugin-state` | Request      | `{ plugin, value }`                                  | `cito-test-update-plugin-state` |                                     |
 | `qc-test-submitted`           | Notification | none                                                 | `cito-test-submitted`           |                                     |
+| `qc-test-part-submitted`      | Notification | `{ testPart, items }`                                | none (new in 10.0)              |                                     |
 | `qc-test-navigated`           | Notification | `{ type, id }`                                       | `cito-test-navigated`           |                                     |
 | `qc-test-navigation-started`  | Notification | `{ type, id }`                                       | `cito-test-navigation-started`  | `qti-navigation-loading-started`    |
 | `qc-test-navigation-failed`   | Notification | `{ message, details?, itemId?, sectionId? }`         | `cito-test-navigation-failed`   | `qti-navigation-error`              |

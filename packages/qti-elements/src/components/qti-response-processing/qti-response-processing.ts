@@ -79,11 +79,16 @@ export class QtiResponseProcessing extends LitElement {
    * every outcome and `numAttempts` in one `qc-item-set-outcomes`. The item applies them and publishes, which gives this element a
    * fresh copy. A rule that throws ends the run and the error propagates; nothing is sent, and the
    * run's writes stay in the copy until the item's next update.
+   *
+   * With `endsAttempt: false` (a part with simultaneous submission scores in the background, roadmap
+   * 1 T6) the run scores the responses without ending the attempt: every outcome starts from its
+   * default, adaptive or not, so a run never builds on the last, and neither `numAttempts` nor
+   * `completionStatus` is sent back; the delivery keeps both until the part is submitted.
    */
-  public processResponse({ numAttempts }: { numAttempts: number }): void {
+  public processResponse({ numAttempts, endsAttempt = true }: { numAttempts: number; endsAttempt?: boolean }): void {
     const copy = this.#copy;
     if (!copy) return;
-    const reset = this.closest('qti-assessment-item')?.getAttribute('adaptive') !== 'true';
+    const reset = !endsAttempt || this.closest('qti-assessment-item')?.getAttribute('adaptive') !== 'true';
     for (const variable of copy.variables) {
       if (variable.identifier === 'numAttempts') variable.value = String(numAttempts);
       // completionStatus is built in: it has no default to reset to, and keeps its value (as in TAO).
@@ -94,11 +99,13 @@ export class QtiResponseProcessing extends LitElement {
 
     this.#runRules();
 
+    const kept = endsAttempt ? [] : ['numAttempts', 'completionStatus'];
     dispatchPublic(this, 'qc-item-set-outcomes', {
       outcomes: copy.variables
         .filter(v => v.type === 'outcome' || v.identifier === 'numAttempts')
+        .filter(v => !kept.includes(v.identifier))
         .map(({ identifier, value }) => ({ identifier, value })),
-      responseProcessed: true
+      responseProcessed: endsAttempt
     });
   }
 
