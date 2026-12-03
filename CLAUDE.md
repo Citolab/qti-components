@@ -72,9 +72,11 @@ Read the matching rule before writing code in an area, even if it has not loaded
 - **QTI decides.** The XSD for structure, then the QTI 3 spec text for behaviour, then the 1EdTech
   conformance suite. When two disagree, present the evidence and ask; never pick a deviation or add
   a non-QTI switch to keep old behaviour. QTI 3 only. See `.claude/rules/qti-spec.md`.
-- **`qti-` belongs to 1EdTech.** Everything that is ours is `qc-`: tokens (`--qc-*`), events
-  (`qc-*`), attributes, and our elements (roadmap phase 14), except the host elements `qti-test`
-  and `qti-item`, which keep their names. `cito-*` names are one-major aliases.
+- **`qti-` belongs to 1EdTech.** Everything that is ours is `qc-` where names are shared: tokens
+  (`--qc-*`), events (`qc-*`) and our elements (roadmap phase 14), except the host elements
+  `qti-test` and `qti-item`, which keep their names. An attribute we add to a 1EdTech element is
+  `data-qc-*` (the XSD admits only `data-*` there); attributes on our own elements take no prefix
+  (`validation-display-mode`, not `qc-` or `data-`). `cito-*` names are one-major aliases.
 - **Single instances.** `lit`, `lit-html`, `@lit/context`, `@heximal/templates` and `storybook` are
   pinned once in `pnpm-workspace.yaml`'s `catalog:` and referenced as `"catalog:"`; never a literal
   range. A split loads Lit twice and silently breaks `instanceof` and context. Pack and publish only
