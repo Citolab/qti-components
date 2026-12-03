@@ -19,6 +19,7 @@
   /* Inputs, read once. `--qc-*` (and `--cito-*`, its old name, for one major) are the theme's public inputs
       (CONTRACT.md §8): never declared here, so a value set anywhere above inherits into every shadow root.
       Each is read once into the `--qti-*` name every rule uses, with the default theme as the fallback. */
+  /* tokens:start — generated from packages/qti-theme/src/tokens/qc.tokens.json by `pnpm run tokens`. Edit that file, not these lines. */
   --qti-color-base-100: var(
     --qc-color-base-100,
     var(--cito-color-base-100, light-dark(oklch(100% 0 none), oklch(20% 0 none)))
@@ -44,33 +45,7 @@
     var(--cito-color-neutral-content, light-dark(oklch(100% 0 none), oklch(17.76% 0 none)))
   );
   --qti-color-chip: var(--qc-color-chip, var(--cito-color-chip, var(--qti-color-base-100)));
-  --qti-color-info: var(--qc-color-info, var(--cito-color-info, oklch(56.14% 0.1437 245.8)));
-  --qti-color-success: var(--qc-color-success, var(--cito-color-success, oklch(53.64% 0.166 139.96)));
-  --qti-color-warning: var(--qc-color-warning, var(--cito-color-warning, oklch(79.62% 0.1708 71.71)));
-  --qti-color-error: var(--qc-color-error, var(--cito-color-error, oklch(56.75% 0.2329 29.23)));
-  --qti-radius-field: var(--qc-radius-field, var(--cito-radius-field, 0.2rem));
-  --qti-radius-selector: var(--qc-radius-selector, var(--cito-radius-selector, var(--qti-border-radius)));
-  --qti-radius-box: var(--qc-radius-box, var(--cito-radius-box, var(--qti-border-radius)));
-  --qti-size-selector: var(--qc-size-selector, var(--cito-size-selector, 0.25em));
-  --qti-size-field: var(--qc-size-field, var(--cito-size-field, 0.125rem));
-  --qti-border-width: var(--qc-border-width, var(--cito-border-width, 1px));
-  --qti-depth: var(--qc-depth, var(--cito-depth, 0));
-  --qti-spacing: var(--qc-spacing, 0.5rem);
-  --qti-motion: var(--qc-motion, 1);
-  --qti-fg: inherit;
-  --qti-border-style: var(--qc-border-style, solid);
-  --qti-field-line-height: var(--qc-line-height, 1.5);
-  --qti-border-color: var(
-    --qc-color-border,
-    var(--cito-color-border, color-mix(in oklab, var(--qti-color-base-content) 45%, var(--qti-color-base-100)))
-  );
-  --qti-color-focus: var(
-    --qc-color-focus,
-    var(
-      --cito-color-focus,
-      var(--qc-color-primary, var(--cito-color-primary, light-dark(oklch(60% 0.15 250), oklch(72% 0.13 250))))
-    )
-  );
+  --qti-grip-width: var(--qc-size-drag-icon, 0.25em);
   --qti-grip-mask: var(
     --qc-icon-drag,
     var(
@@ -86,14 +61,42 @@
         color-mix(in oklab, var(--qti-color-base-content) calc(var(--qti-depth) * 20%), transparent)
     )
   );
+  --qti-order-placed-fill: var(--qc-color-order-placed, var(--cito-color-order-placed));
+  --qti-order-placed-color: var(--qc-color-order-placed-content, var(--cito-color-order-placed-content));
+  --qti-order-placed-border-color: var(--qc-color-order-placed-border, var(--cito-color-order-placed-border));
+  --qti-border-color: var(
+    --qc-color-border,
+    var(--cito-color-border, color-mix(in oklab, var(--qti-color-base-content) 45%, var(--qti-color-base-100)))
+  );
+  --qti-color-focus: var(
+    --qc-color-focus,
+    var(
+      --cito-color-focus,
+      var(--qc-color-primary, var(--cito-color-primary, light-dark(oklch(60% 0.15 250), oklch(72% 0.13 250))))
+    )
+  );
+  --qti-color-info: var(--qc-color-info, var(--cito-color-info, oklch(56.14% 0.1437 245.8)));
+  --qti-color-success: var(--qc-color-success, var(--cito-color-success, oklch(53.64% 0.166 139.96)));
+  --qti-color-warning: var(--qc-color-warning, var(--cito-color-warning, oklch(79.62% 0.1708 71.71)));
+  --qti-color-error: var(--qc-color-error, var(--cito-color-error, oklch(56.75% 0.2329 29.23)));
+  --qti-radius-field: var(--qc-radius-field, var(--cito-radius-field, 0.2rem));
+  --qti-radius-selector: var(--qc-radius-selector, var(--cito-radius-selector, var(--qti-border-radius)));
+  --qti-radius-box: var(--qc-radius-box, var(--cito-radius-box, var(--qti-border-radius)));
+  --qti-border-width: var(--qc-border-width, var(--cito-border-width, 1px));
+  --qti-spacing: var(--qc-spacing, 0.5rem);
+  --qti-size-selector: var(--qc-size-selector, var(--cito-size-selector, 0.25em));
+  --qti-size-field: var(--qc-size-field, var(--cito-size-field, 0.125rem));
+  --qti-field-line-height: var(--qc-line-height, 1.5);
+  --qti-depth: var(--qc-depth, var(--cito-depth, 0));
+  --qti-motion: var(--qc-motion, 1);
+  --qti-border-style: var(--qc-border-style, solid);
+  /* tokens:end */
+  --qti-fg: inherit;
   --qti-drag-elevation:
     0 var(--qti-spacing) calc(var(--qti-spacing) * 1.5)
       color-mix(in oklab, var(--qti-color-base-content) 20%, transparent),
     0 calc(var(--qti-spacing) / 2) var(--qti-spacing)
       color-mix(in oklab, var(--qti-color-base-content) 10%, transparent);
-  --qti-order-placed-fill: var(--qc-color-order-placed, var(--cito-color-order-placed));
-  --qti-order-placed-color: var(--qc-color-order-placed-content, var(--cito-color-order-placed-content));
-  --qti-order-placed-border-color: var(--qc-color-order-placed-border, var(--cito-color-order-placed-border));
   --well-bg: var(--qti-color-base-100);
 
   /* Derived colours: every value here is a mix of the inputs (oklab, so a tint stays between its two ends). */
@@ -145,10 +148,6 @@
   --qti-drag-padding: calc(var(--qti-spacing) * 0.75) calc(var(--qti-spacing) * 1.5);
   --qti-choice-box-padding: var(--qti-drag-padding);
   --qti-glyph-gap: 0.5em;
-  --qti-grip-width: var(
-    --qc-size-drag-icon,
-    0.25em
-  ); /* the handle's box; one column of dots by default, a brand with a wider icon sets the input */
   --qti-grip-gap: max(
     0.375em,
     calc(var(--qti-grip-width) * 2 / 3)

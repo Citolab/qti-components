@@ -283,32 +283,64 @@ The theme still decides; the box model stays with the component. The same patter
 ## 8. Token tiers
 
 A theme is a small set of values. Everything else is worked out from them. The first group of
-`qti-variables.css` reads the tier-1 inputs, one line each; every other token in that file is tier 2.
-Tier 3 is never declared there.
+`qti-variables.css` reads the tier-1 inputs, one generated line each (the few whose fallback a custom
+property cannot hold, such as `inherit`, are read where they are used); every other token in that
+file is tier 2. Tier 3 is never declared there. All of them come from one file, `qc.tokens.json`
+(below).
 
 The tier-1 tokens carry the public prefix `qc-` (qti-components), like the public `qc-` events: the
 prefix says "this is what you style". `qti-` belongs to 1EdTech's vocabulary, and everything derived
 keeps it. `cito-` is the prefix these had before; every input is read as `var(--qc-x, var(--cito-x,
 <default>))` for one major, then the old name goes.
 
-| Group   | Tier-1 tokens                                                                                                               |
-| ------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Surface | `--qc-color-base-100`, `--qc-color-base-content`                                                                            |
-| Brand   | `--qc-color-primary` / `-content`, `--qc-color-neutral` / `-content`, `--qc-color-chip` / `-content`                        |
-| States  | `--qc-color-info` (answer key), `-success` (correct), `-warning` (partial), `-error` (incorrect)                            |
-| Shape   | `--qc-radius-field`, `--qc-radius-selector`, `--qc-radius-box`, `--qc-border-width`                                         |
-| Size    | `--qc-spacing`, `--qc-size-selector`, `--qc-size-field`                                                                     |
-| Type    | `--qc-font-family` (reading text), `--qc-font-family-heading` (h1–h6; unset: the reading font), `--qc-line-height` (fields) |
-| Feel    | `--qc-depth`, `--qc-motion`, `--qc-border-style`                                                                            |
+A core input is one every brand preset sets; an optional one is there for a brand that wants its own
+say in it.
 
-Plus `color-scheme`, a CSS property rather than a token, which every `light-dark()` follows, and the
-optional ones: `--qc-color-border` for a brand that wants every edge in its own colour (Kennisnet),
-`--qc-color-chip-border` for a chip's edge, `--qc-icon-drag`, `--qc-size-drag-icon` (its width; the height is the line) and `--qc-color-drag-icon` for its
-handle, `--qc-shadow-chip` for a chip at rest,
-`--qc-color-order-placed` / `-content` / `-border` for an order interaction's placed chip when a brand
-gives it its own look (Kennisnet inverts it), `--qc-icon-marker` and
-`--qc-marker-anchor` for the select-point marker, and `--qc-color-focus` for the focus ring (default:
-the brand's `--qc-color-primary` when it sets one, else a mid blue).
+<!-- tokens:start — generated from packages/qti-theme/src/tokens/qc.tokens.json by `pnpm run tokens`. Edit that file, not this table. -->
+
+| Input                             | Group   |          | Default                                                                             | What it sets                                                                                                               |
+| --------------------------------- | ------- | -------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `--qc-color-base-100`             | Surface | core     | `light-dark(oklch(100% 0 none), oklch(20% 0 none))`                                 | The surface: the page and every field.                                                                                     |
+| `--qc-color-base-content`         | Surface | core     | `light-dark(oklch(21% 0 none), oklch(96% 0 none))`                                  | Text on the surface.                                                                                                       |
+| `--qc-color-primary`              | Brand   | core     | `light-dark(oklch(21% 0 none), oklch(96% 0 none))`                                  | The brand colour: what is selected or active.                                                                              |
+| `--qc-color-primary-content`      | Brand   | core     | `light-dark(oklch(100% 0 none), oklch(21% 0 none))`                                 | Text on the brand colour.                                                                                                  |
+| `--qc-color-neutral`              | Brand   | core     | `light-dark(oklch(17.76% 0 none), oklch(92% 0 none))`                               | The filled button (a test's Next).                                                                                         |
+| `--qc-color-neutral-content`      | Brand   | core     | `light-dark(oklch(100% 0 none), oklch(17.76% 0 none))`                              | Text on the filled button.                                                                                                 |
+| `--qc-color-chip`                 | Brand   | core     | `var(--qti-color-base-100)`                                                         | What a candidate drags.                                                                                                    |
+| `--qc-color-chip-content`         | Brand   | core     | `inherit`                                                                           | Text on a chip; unset, the surrounding text colour.                                                                        |
+| `--qc-color-chip-border`          | Brand   | optional | `var(--qti-component-border-color)`                                                 | A chip's edge; unset, the edge every field has.                                                                            |
+| `--qc-color-drag-icon`            | Brand   | optional | `color-mix(in oklab, currentColor 40%, transparent)`                                | The colour of a chip's handle; unset, the faded text colour.                                                               |
+| `--qc-size-drag-icon`             | Brand   | optional | `0.25em`                                                                            | The width of a chip's handle (its height is the line); a brand with a wider icon sets it. No `--cito-` name.               |
+| `--qc-icon-drag`                  | Brand   | optional | three dots                                                                          | The shape of a chip's handle, a mask; unset, one column of three dots.                                                     |
+| `--qc-shadow-chip`                | Brand   | optional | a lift that follows `--qc-depth`                                                    | A chip at rest; unset, a hard lift that follows `--qc-depth`.                                                              |
+| `--qc-color-order-placed`         | Brand   | optional | unset                                                                               | An order interaction's placed chip, when a brand gives it its own look; unset, the chip's look.                            |
+| `--qc-color-order-placed-content` | Brand   | optional | unset                                                                               | Text on a placed order chip.                                                                                               |
+| `--qc-color-order-placed-border`  | Brand   | optional | unset                                                                               | A placed order chip's edge.                                                                                                |
+| `--qc-icon-marker`                | Brand   | optional | a pin                                                                               | The select-point marker, a mask; unset, a pin.                                                                             |
+| `--qc-marker-anchor`              | Brand   | optional | `-100%`                                                                             | Where the marker points: -100% stands it on the point (a pin), -50% centres it (a ring, a star).                           |
+| `--qc-color-border`               | Brand   | optional | `color-mix(in oklab, var(--qti-color-base-content) 45%, var(--qti-color-base-100))` | Every edge, for a brand that wants them in its own colour; unset, a mix of text and surface.                               |
+| `--qc-color-focus`                | Brand   | optional | `--qc-color-primary`, else a mid blue                                               | The focus ring; unset, the brand's `--qc-color-primary` when it sets one, else a mid blue that keeps 3:1 on both surfaces. |
+| `--qc-color-info`                 | States  | core     | `oklch(56.14% 0.1437 245.8)`                                                        | The answer key.                                                                                                            |
+| `--qc-color-success`              | States  | core     | `oklch(53.64% 0.166 139.96)`                                                        | Correct.                                                                                                                   |
+| `--qc-color-warning`              | States  | core     | `oklch(79.62% 0.1708 71.71)`                                                        | Partially correct.                                                                                                         |
+| `--qc-color-error`                | States  | core     | `oklch(56.75% 0.2329 29.23)`                                                        | Incorrect.                                                                                                                 |
+| `--qc-radius-field`               | Shape   | core     | `0.2rem`                                                                            | Fields, chips, cells.                                                                                                      |
+| `--qc-radius-selector`            | Shape   | core     | `var(--qti-border-radius)`                                                          | Checkboxes, the chip's corner.                                                                                             |
+| `--qc-radius-box`                 | Shape   | core     | `var(--qti-border-radius)`                                                          | Wells, menus, messages.                                                                                                    |
+| `--qc-border-width`               | Shape   | core     | `1px`                                                                               | Every border.                                                                                                              |
+| `--qc-spacing`                    | Size    | core     | `0.5rem`                                                                            | The spacing unit: every padding and gap is a multiple of it. No `--cito-` name.                                            |
+| `--qc-size-selector`              | Size    | core     | `0.25em`                                                                            | A radio or checkbox is 4× this.                                                                                            |
+| `--qc-size-field`                 | Size    | core     | `0.125rem`                                                                          | An inline field's vertical padding.                                                                                        |
+| `--qc-font-family`                | Type    | core     | `inherit`                                                                           | Reading text; unset, the page's font.                                                                                      |
+| `--qc-font-family-heading`        | Type    | core     | `inherit`                                                                           | h1–h6 in an item; unset, the reading font. No `--cito-` name.                                                              |
+| `--qc-line-height`                | Type    | core     | `1.5`                                                                               | Text fields. No `--cito-` name.                                                                                            |
+| `--qc-depth`                      | Feel    | core     | `0`                                                                                 | 0 flat, 1 lifted chips.                                                                                                    |
+| `--qc-motion`                     | Feel    | core     | `1`                                                                                 | 1 normal, 0.5 slow, 0 none. No `--cito-` name.                                                                             |
+| `--qc-border-style`               | Feel    | core     | `solid`                                                                             | Every border. No `--cito-` name.                                                                                           |
+
+<!-- tokens:end -->
+
+Plus `color-scheme`, a CSS property rather than a token, which every `light-dark()` follows.
 
 **The `qc-` names are inputs, never declared by the theme.** Each is read once, with its default as
 the fallback, into a `qti-` name that every rule reads:
@@ -359,6 +391,41 @@ slots; they never re-value a tier-2 token to repaint one role.
   name when it has no older one.
 - **Interaction rules read tier 2 and 3.** A rule that needs a value no token offers gets a named
   tier-2 token, not a `calc()` at the call site (see the rhythm contract in `qti-variables.css`).
+
+### One source: `qc.tokens.json`
+
+`packages/qti-theme/src/tokens/qc.tokens.json` is the only place a tier-1 name or default is
+written. `pnpm run tokens` (`tools/build/tokens.mjs`) generates the inputs group of
+`qti-variables.css`, the table at the top of this section and the one in the docs site's styling guide, between
+`tokens:start` / `tokens:end` markers; the Theming page builds its controls from the JSON. The theme
+package publishes it as `@qti-components/theme/tokens.json`. A new input is added by editing that file
+and running `pnpm run tokens`; `pnpm run lint` fails while a generated part is out of date, and
+`tools/build/tokens.spec.ts` fails when a `--qc-*` name set or read anywhere is not in it, when a read
+skips the input's old name, or when a brand preset in `.storybook/themes.css` lacks a core input.
+
+The file is in the [W3C Design Tokens Format 2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-format-20251028/),
+where a value allows it, so a design tool can take the inputs it can express (the colours, the `px`
+and `rem` lengths, the numbers, the border style); the rest are not valid tokens in that format, and
+no tool has been tried on the file yet. What the format cannot say, our extension
+(`$extensions["nl.cito.qti-components"]`) does, and that is what the generator reads:
+
+- `default`: the default as CSS, used verbatim. `$value` is the nearest value the format allows: a
+  colour's light value as an `oklch` colour (the format has no `light-dark()`; the dark value is in
+  `default`), a reference like `{qc.radius-field}`. A token whose default is an `em` length (the format
+  allows `px` and `rem` only), a `url()` mask, a `calc()`, a `color-mix()` or `inherit` has no `$type`,
+  and its `$value` is that CSS string; the three order-placed inputs have no default and a `null`
+  `$value`.
+- `into`: the `--qti-*` name the theme reads it into (not derivable: `--qc-line-height` goes into
+  `--qti-field-line-height`). An input with `readIn` instead is read where it is used, with a fallback
+  that cannot live in a custom property (`inherit`, `currentColor`, a component's own default).
+- `aliases`: the old names, read in order after the input (`--cito-*`, until 11). Removing them in
+  11 is an edit to this list.
+- `group`, `optional`, and `editor` (the Theming page's control).
+
+Rejected: Style Dictionary 4. The generated CSS has one fixed shape (one line per input, its old names,
+its default) and needs the raw default the format cannot hold, so a short script without a dependency
+does it. The brand presets in `.storybook/themes.css` stay hand-written CSS (they use `var()` and
+`color-mix()` over other inputs); the spec checks they set every core input.
 
 ## 9. Decisions behind the token set
 

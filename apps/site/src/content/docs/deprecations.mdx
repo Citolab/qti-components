@@ -30,10 +30,13 @@ value, so setting the shuffle seed there keeps working. See [Persist & restore](
 
 These are decided but not deprecated in code yet, so nothing warns about them.
 
-| Planned                                                                | Replacement                                              |
-| ---------------------------------------------------------------------- | -------------------------------------------------------- |
-| `sessionContext.view`                                                  | `view` in the config, mirrored until the old one goes    |
-| Dispatching `qc-test-switch-view` and `test-show-candidate-correction` | a `view` property and a `showCandidateCorrection` method |
+| Planned                                                                | Replacement                                                                                                 |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `sessionContext.view`                                                  | `view` in the config, mirrored until the old one goes                                                       |
+| Dispatching `qc-test-switch-view` and `test-show-candidate-correction` | a `view` property and a `showCandidateCorrection` method                                                    |
+| `auto-score-items` on `test-navigation`                                | scoring that follows the test part's `submission-mode`; see [Delivery options](/qti-test/delivery-options/) |
+| `reportValidityAfterScoring` in the config                             | nothing: validity reports when an attempt ends; `validationDisplayMode: 'none'` hides it                    |
+| `require-answer` on `test-end-attempt`                                 | `allow-skipping` and `validate-responses` on `qti-item-session-control`                                     |
 
 ## Deprecated, no removal date
 

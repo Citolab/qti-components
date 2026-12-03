@@ -560,6 +560,27 @@ Evidence: read from CitoTestUit `origin/main` (frontend `packages/ui/src/assessm
 backend `DeliveryReplayService`, `ReplayLogNormalizer`, `ReplayInteractionSynthesizer`) on
 2026-11-27; not run
 
+### Options against QTI: `auto-score-items` and `reportValidityAfterScoring` deprecated (roadmap 5, phase 5)
+
+Status: deprecated in 10.0 (both still work and warn once), removed in 11
+Members: `auto-score-items` (on `test-navigation`), `configContext` (`reportValidityAfterScoring`,
+`inlineChoicePrompt`, `infoItemCategory`, `validationDisplayMode`, `disableAfterIfMaxChoicesReached`)
+Do: nothing yet. Then:
+
+- `auto-score-items` (`AssessmentPlayerView.tsx:2188`) is the player's only scoring in the browser;
+  it uses no `test-end-attempt` or `test-submit`, and `assessmentStore.helpers.ts:72` reads `SCORE`.
+  It is replaced by scoring that follows the test part's `submission-mode` (roadmap 1, T6). That
+  phase's entry says what to change.
+- `reportValidityAfterScoring: false` (`:100`): drop it once on 10.0. From 10.0 validity is reported
+  when an attempt ends or a part is submitted, and `validationDisplayMode: 'none'` (`:106`) already hides
+  every message.
+- `inlineChoicePrompt: '&nbsp'` (`:101`) is set as text, not HTML (the trigger renders the prompt
+  string through a Lit text binding), so it shows the literal characters `&nbsp`. For an empty prompt, use `''` (an empty placeholder is kept), or `'\u00a0'`.
+- `infoItemCategory` and `validationDisplayMode` stay (10.0: attributes on `qti-test`). The T2d
+  entry above says this host does not set `infoItemCategory`; it does now (`:109`,
+  `infoItemCategory.ts`).
+  Evidence: read from qti-components source and `frontend/packages/ui/src/assessment-player/`, not run
+
 ## Not in the library, still in the host
 
 - `item.resetInteractions` no longer exists; the host already calls it with `?.`.
