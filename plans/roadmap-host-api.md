@@ -41,22 +41,22 @@ start; 4, 8 and 9 once their needs are done; 13–16 next to everything.
 
 ## Status
 
-| #   | Phase                                           | Needs    | Status |
-| --- | ----------------------------------------------- | -------- | ------ |
-| 2   | `src` on `qti-test` and start-up                | none     | todo   |
-| 3   | Corrections out of the core                     | none     | todo   |
-| 4   | Core stories in the plain markup                | 2, 3     | todo   |
-| 5   | Options against QTI: research and docs page     | none     | done   |
-| 6   | Options as attributes, `config` as a view       | 5        | todo   |
-| 8   | `<qti-item>` has the shape of `<qti-test>`      | 2, 6     | todo   |
-| 9   | Hooks, `:state(loading)`, `reset`               | 2, 3     | todo   |
-| 10  | Enforcement                                     | 4, 8, 14 | todo   |
-| 11  | Ship the major                                  | 10, 12   | todo   |
-| 12  | Design tokens: one source for the tier-1 inputs | none     | done   |
-| 13  | Side-effect-free registration                   | G1       | todo   |
-| 14  | `qc-` names for our own elements                | G1       | todo   |
-| 15  | QTI 3 only                                      | G3       | todo   |
-| 16  | Docs prose on the Astro site                    | G1       | todo   |
+| #   | Phase                                            | Needs    | Status |
+| --- | ------------------------------------------------ | -------- | ------ |
+| 2   | `src` on `qti-test` and start-up                 | none     | todo   |
+| 3   | Corrections out of the core                      | none     | todo   |
+| 4   | Core stories in the plain markup                 | 2, 3     | todo   |
+| 5   | Options against QTI: research and docs page      | none     | done   |
+| 6   | Options as attributes, `configContext` as a view | 5        | todo   |
+| 8   | `<qti-item>` has the shape of `<qti-test>`       | 2, 6     | todo   |
+| 9   | Hooks, `:state(loading)`, `reset`                | 2, 3     | todo   |
+| 10  | Enforcement                                      | 4, 8, 14 | todo   |
+| 11  | Ship the major                                   | 10, 12   | todo   |
+| 12  | Design tokens: one source for the tier-1 inputs  | none     | done   |
+| 13  | Side-effect-free registration                    | G1       | todo   |
+| 14  | `qc-` names for our own elements                 | G1       | todo   |
+| 15  | QTI 3 only                                       | G3       | todo   |
+| 16  | Docs prose on the Astro site                     | G1       | todo   |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs phases 9 and 16, all
 of roadmap 1 (T0–T8) and G5's JSDoc check. Roadmap 6, F-10 and C2 included, ships in 10.x and does
@@ -131,30 +131,32 @@ Found:
   the config and do not provide it, so the interactions never see those values (read, not run).
   Kennisnet's older player (`scripts/player/test/initTest.ts`) does the same; its current one
   (`projects/shared/src/lib/qti/qti-test.ts`, surveyed in `kennisnet.md`) sets it on `qti-test`.
-  Phase 6's `config` on `qti-test` is the fix; the host files say so.
+  Phase 6's `configContext` on `qti-test` is the fix; the host files say so.
+- `configContext` keeps its name (user, 2026-12-03): the 2026-10-27 rename to `config` is reversed,
+  so no host changes it. `host-api.md` → Decided.
 
-### 6. Options as attributes, `config` as a view
+### 6. Options as attributes, `configContext` as a view
 
 Plan: [host-api.md](host-api.md) → Delivery options, Decided "Options are attributes", "One disable
 option", "Names". Scope: `qti-base` config, `qti-test`, interactions core.
 
 - [ ] Every option that survives phase 5 is an attribute with a reflecting property; `pciIframe`
-      becomes `pci-sandbox` and `pci-allow`, with `config.pciIframe` the object over both.
+      becomes `pci-sandbox` and `pci-allow`, with `configContext.pciIframe` the object over both.
 - [ ] `auto-score-items` (on `test-navigation` only), `reportValidityAfterScoring` and
       `test-end-attempt` `require-answer` still work and warn once; none becomes an attribute on
       `qti-test` or `qti-item`.
-- [ ] `config` reads and merges; `configContext` a deprecated alias.
+- [ ] `configContext` reads and merges; it keeps its name, no `config` (decided 2026-12-03).
 - [ ] `disableAtMaxChoices` replaces both disable options.
 - [ ] `itemData` and `setOutcomes`; the old names deprecated aliases.
 
-Done when: each option works set as an attribute and through `config`, and the deprecated names warn once.
+Done when: each option works set as an attribute and through `configContext`, and the deprecated names warn once.
 
 ### 8. `<qti-item>` has the shape of `<qti-test>`
 
 Plan: [host-api.md](host-api.md) → `<qti-item>`, Decided "`<qti-item>` has the shape of `<qti-test>`" (#236).
 Scope: `packages/qti-item`.
 
-- [ ] `src`, `xml`, `state`, `view`, `config`, `qtiContext`, `disabled`, `readonly`, the transform
+- [ ] `src`, `xml`, `state`, `view`, `configContext`, `qtiContext`, `disabled`, `readonly`, the transform
       callback on `qti-item`; `item-container` keeps only the registry and the `<template><style>`.
 - [ ] `QtiItemState` round-trips between a test and a standalone item; `qc-item-state-changed`.
 
