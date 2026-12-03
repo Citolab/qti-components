@@ -1,0 +1,45 @@
+/*
+ * The corrections' paint: candidate verdicts, the answer key and the correction badge.
+ *
+ * Not part of the theme. Corrections are not QTI (#245): the theme paints what QTI defines and
+ * declares the layer this sheet fills, `qti-components.interactions.corrections`, above the states
+ * and below the elements. A host that shows corrections loads this sheet where the theme is: the
+ * theme lives in item-container's shadow root, so the sheet goes in that container's
+ * `<template>\3c style>` (`@qti-components/corrections/corrections-css` is the same sheet as a string).
+ * Without it, corrections still work, unpainted.
+ *
+ * It reads the theme's tokens (`--qti-correct`, `--qti-answer-*`, the masks), so it is the same
+ * paint the theme shipped until 10.0, rule for rule.
+ *
+ * The layer order is restated first. A shadow root's `\3c style>` cascades before the theme's adopted
+ * sheet, and a layer is ordered where it is first named: without this statement the corrections
+ * layer would be created here, first, and rank below everything the theme paints.
+ */
+@layer qti-base, qti-components, qti-extended;
+@layer qti-components.reset, qti-components.global, qti-components.interactions.base,
+  qti-components.interactions.brand, qti-components.interactions.states,
+  qti-components.interactions.corrections, qti-components.elements, qti-components.motion;
+
+/* Mixin definitions only; they emit nothing. */
+@import url('./corrections-mixins.css');
+
+/* The badge and the drag chips' answer key, which no single interaction owns. */
+@import url('./interactions/qti-corrections.css') layer(qti-components.interactions.corrections);
+/* The interaction host's outline while it shows its answer key inline. */
+@import url('./answer-key-shown.css') layer(qti-components.interactions.corrections);
+
+@import url('./interactions/qti-associate-interaction.css') layer(qti-components.interactions.corrections);
+@import url('./interactions/qti-choice-interaction.css') layer(qti-components.interactions.corrections);
+@import url('./interactions/qti-extended-text-interaction.css') layer(qti-components.interactions.corrections);
+@import url('./interactions/qti-gap-match-interaction.css') layer(qti-components.interactions.corrections);
+@import url('./interactions/qti-graphic-associate-interaction.css') layer(qti-components.interactions.corrections);
+@import url('./interactions/qti-graphic-gap-match-interaction.css') layer(qti-components.interactions.corrections);
+@import url('./interactions/qti-graphic-order-interaction.css') layer(qti-components.interactions.corrections);
+@import url('./interactions/qti-hotspot-interaction.css') layer(qti-components.interactions.corrections);
+@import url('./interactions/qti-hottext-interaction.css') layer(qti-components.interactions.corrections);
+@import url('./interactions/qti-inline-choice-interaction.css') layer(qti-components.interactions.corrections);
+@import url('./interactions/qti-match-interaction.css') layer(qti-components.interactions.corrections);
+@import url('./interactions/qti-match-interaction-tabular.css') layer(qti-components.interactions.corrections);
+@import url('./interactions/qti-order-interaction.css') layer(qti-components.interactions.corrections);
+@import url('./interactions/qti-select-point-interaction.css') layer(qti-components.interactions.corrections);
+@import url('./interactions/qti-text-entry-interaction.css') layer(qti-components.interactions.corrections);

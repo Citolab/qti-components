@@ -509,3 +509,15 @@ its shape. `test` now holds only `identifier`, `title` and `plugins`; the player
 `test.title`. The stamp's event is renamed (`qc-stamp-context-updated`, the old name sent too), and
 the player does not listen to it.
 Evidence: read from qti-components source and `frontend/player.html`, not run
+
+### The correction paint is the corrections package's own sheet (roadmap 5, phase 3)
+
+Status: breaking (10.0)
+Members: `item.css`, `@citolab/qti-components/corrections-css`, `/corrections.css`
+Do: the theme no longer paints the verdicts, the answer key or the correction badges. Where the host
+shows corrections, add the corrections sheet to the `<template><style>` it already puts in
+`test-container` (or `item-container`): `import correctionsCss from '@citolab/qti-components/corrections-css'`
+and render `<style>${correctionsCss}</style>` there. A sheet in the page does not reach the items.
+Without it, corrections work but show no colour. The rules themselves are unchanged, so any own CSS
+on `::part(correction …)` and `:state(answer-key)` keeps working.
+Evidence: read from the host's `projects/shared/src/lib/qti` (it registers `/corrections` and shows the verdicts and the answer key), not run

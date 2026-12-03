@@ -97,7 +97,8 @@ Scope: `packages/qti-corrections`, the four interaction `*.styles.ts` with `full
 - [ ] The core names no corrections package (the #245 list, and `qti-test.host.api.stories.ts`).
 - [ ] The correction paint leaves `qti-theme` for a stylesheet of the corrections package, which a
       host loads itself (decided 2026-12-01); the Kennisnet corrections VRT moves with it, and
-      `tests.md` says where VRT lives.
+      `tests.md` says where VRT lives. The paint is out (PR 2, in the container's
+      `<template><style>`); the VRT moves in PR 3.
 - [ ] `showCorrectResponse(show)` and `showCandidateCorrection(show)` on the package's `qti-test`
       and `qti-item`. Its two options become attributes in phase 6, with the others.
 

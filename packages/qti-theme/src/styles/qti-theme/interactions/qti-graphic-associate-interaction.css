@@ -59,10 +59,5 @@
       stroke-linecap: round;
       filter: drop-shadow(0 0 1px var(--qti-hotspot-halo)) drop-shadow(0 0 1px var(--qti-hotspot-halo));
     }
-
-    /* The answer key's lines keep the answer-key colour, with the same outline. */
-    &::part(line answer-key) {
-      stroke: var(--qti-answer-fg);
-    }
   }
 }

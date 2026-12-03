@@ -1,0 +1,46 @@
+qti-graphic-order-interaction {
+  /* No `:state(answer-key)` (once `correct-response`) arm on the hotspot: this interaction's
+     correction never sets it (qti-graphic-order-interaction-correction.ts); the key is shown by
+     `data-order-correct` below. */
+  & qti-hotspot-choice {
+    &[shape='circle']:state(candidate-correct),
+    &[shape='rect']:state(candidate-correct),
+    &[shape='ellipse']:state(candidate-correct) {
+      background-color: color-mix(in oklab, var(--qti-correct) 35%, transparent);
+    }
+
+    &[shape='poly']:state(candidate-correct) {
+      background-color: color-mix(in oklab, var(--qti-correct) 40%, transparent);
+      box-shadow: none;
+    }
+
+    &[shape='circle']:state(candidate-incorrect),
+    &[shape='rect']:state(candidate-incorrect),
+    &[shape='ellipse']:state(candidate-incorrect) {
+      background-color: color-mix(in oklab, var(--qti-incorrect) 35%, transparent);
+    }
+
+    &[shape='poly']:state(candidate-incorrect) {
+      background-color: color-mix(in oklab, var(--qti-incorrect) 40%, transparent);
+      box-shadow: none;
+    }
+
+    &[data-order]:state(candidate-correct),
+    &[data-order]:state(candidate-incorrect) {
+      border-color: transparent !important;
+    }
+  }
+}
+
+/* The answer key's position on each hotspot (`data-order-correct`, set by the hotspot's correction
+   class), next to the candidate's own order when there is one. Not on a circle, which shows the pin. */
+qti-graphic-order-interaction qti-hotspot-choice {
+  &[data-order-correct][data-order]:not([shape='circle'])::after {
+    content: 'C=' attr(data-order-correct) '  R=' attr(data-order) !important;
+    color: var(--qti-correct);
+  }
+  &[data-order-correct]:not([data-order]):not([shape='circle'])::after {
+    content: 'C=' attr(data-order-correct) !important;
+    color: var(--qti-correct);
+  }
+}

@@ -461,6 +461,9 @@ What you style with, nothing else (qti-theme `CONTRACT.md` §8, §3, §11):
 4. **Where that CSS goes:** in a `<template><style>` inside `test-container` or `item-container`,
    which it adopts into its shadow root. A brand's resting look that state and correction paint must
    still beat goes in `@layer qti-components.interactions.brand`; everything else unlayered.
+5. **The correction paint is not in the theme.** A host that shows corrections puts the corrections
+   package's sheet in that same `<template><style>`: `@citolab/qti-components/corrections-css` is
+   it as a string (`/corrections.css` as a file). Without it corrections work, unpainted.
 
 `--qti-*` variables, class names and structure inside our shadow roots, and the theme's other layers
 are not API. When a host needs a value no `--qc-*` variable reaches, and a part or state cannot
@@ -925,6 +928,12 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   on `qti-test` and `qti-item`, and the `render*()` pieces of an interaction. They are API for
   subclasses, not `@internal`: phase 10 keeps them. `core-boundary.spec.ts` in the corrections
   package fails when a core file names the package or one of its members.
+- **The correction paint is the corrections package's own sheet** (2026-12-03, roadmap 5 phase 3):
+  `corrections.css` (and `corrections-css`, the same as a string) in `@qti-components/corrections`
+  and the umbrella. The theme declares the `interactions.corrections` layer and paints nothing in it.
+  The host loads the sheet itself, in the container's `<template><style>`: the theme lives in that
+  shadow root, so a sheet in the page cannot reach it. The sheet restates the theme's layer order, so
+  it ranks above the states wherever it is loaded.
 - **Start-up is explicit** (#328): `state` may be a promise, the seed is in the state, `start-at`
   wins over the stored position, `navigate` defaults to `item` and no longer means "do not start"
   (`null` is deprecated for one major).

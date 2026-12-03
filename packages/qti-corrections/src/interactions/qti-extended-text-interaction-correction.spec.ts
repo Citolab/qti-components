@@ -1,6 +1,7 @@
 import normalizeCss from 'modern-normalize/modern-normalize.css?inline';
 import { expect, test, describe, beforeEach } from 'vitest';
 
+import correctionsCss from '@qti-components/corrections/corrections-css';
 import itemCss from '@qti-components/theme/item-css';
 
 import { QtiExtendedTextInteractionCorrection } from './qti-extended-text-interaction-correction';
@@ -44,7 +45,7 @@ if (!customElements.get('qti-extended-text-interaction')) {
 
 const mount = async (markup: string) => {
   document.querySelectorAll('style[data-corr-spec]').forEach(s => s.remove());
-  for (const css of [normalizeCss, itemCss]) {
+  for (const css of [normalizeCss, itemCss, correctionsCss]) {
     const style = document.createElement('style');
     style.setAttribute('data-corr-spec', '');
     style.textContent = css;

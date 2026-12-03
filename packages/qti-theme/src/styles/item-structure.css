@@ -34,11 +34,3 @@ qti-assessment-section:not(:has(qti-assessment-item)),
 qti-assessment-item-ref:not(:has(qti-assessment-item)) {
   display: none;
 }
-
-div.full-correct-response-block {
-  display: block;
-}
-
-div.full-correct-response-inline {
-  display: inline-block;
-}

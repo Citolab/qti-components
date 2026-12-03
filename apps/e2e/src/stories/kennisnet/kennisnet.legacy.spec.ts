@@ -8,6 +8,7 @@ import { commands, page, server } from 'vitest/browser';
 // registers elements first, so no scoped registry is needed — Chrome 120 has none.
 import '../../../../../packages/qti-components/src/corrections';
 
+import correctionsCss from '@qti-components/corrections/corrections-css';
 import itemCss from '@qti-components/theme/item-css';
 
 import themesCss from '../../../../../.storybook/themes.css?inline';
@@ -36,10 +37,10 @@ const sheet = (css: string) => {
   s.replaceSync(css);
   return s;
 };
-const sheets = [sheet(itemCss)];
+const sheets = [sheet(itemCss), sheet(correctionsCss)];
 // The document styles .storybook/preview.ts imports, so text and spacing match the baselines, and the
 // Kennisnet preset on <html>, as the theme toolbar sets it: its tier-1 tokens inherit into the shadow.
-document.adoptedStyleSheets = [sheet(normalizeCss), sheet(itemCss), sheet(themesCss)];
+document.adoptedStyleSheets = [sheet(normalizeCss), sheet(itemCss), sheet(correctionsCss), sheet(themesCss)];
 document.documentElement.dataset.qtiTheme = 'kennisnet';
 
 /** Every <img> under `node`, through shadow roots. */

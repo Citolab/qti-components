@@ -586,3 +586,15 @@ Do: nothing yet. Then:
 - `item.resetInteractions` no longer exists; the host already calls it with `?.`.
 - Deep shadow queries (39 `shadowRoot` uses) and `internals.states` reads in the admin stats are
   internal and may change in a minor.
+
+### The correction paint is the corrections package's own sheet (roadmap 5, phase 3)
+
+Status: breaking (10.0)
+Members: `item.css`, `@citolab/qti-components/corrections-css`, `/corrections.css`
+Do: the theme no longer paints the verdicts, the answer key or the correction badges. Where the host
+shows corrections, add the corrections sheet to the `<template><style>` it already puts in
+`test-container` (or `item-container`): `import correctionsCss from '@citolab/qti-components/corrections-css'`
+and render `<style>${correctionsCss}</style>` there. A sheet in the page does not reach the items.
+Without it, corrections work but show no colour. The rules themselves are unchanged, so any own CSS
+on `::part(correction …)` and `:state(answer-key)` keeps working.
+Evidence: read from the host's `Qti*InteractionCorrection` subclasses and `::part(correction …)` CSS, not run

@@ -21,4 +21,3 @@
 @import url('./interactions/qti-placeholder.css') layer(qti-components.interactions.states);
 @import url('./interactions/qti-drag-clone.css') layer(qti-components.interactions.states);
 @import url('./interactions/qti-disabled.css') layer(qti-components.interactions.states);
-@import url('./interactions/qti-corrections.css') layer(qti-components.interactions.corrections);

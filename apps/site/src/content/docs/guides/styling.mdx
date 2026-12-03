@@ -138,6 +138,18 @@ Items render inside the shadow root of `test-container` and `item-container`. Cu
 
 An unlayered rule in that `<style>` beats the theme as it does on the page. If you do write it in a layer, restate the theme's layer statement first (`@layer qti-base, qti-components, qti-extended;`): a `<style>` in a shadow root cascades before the adopted theme, so a layer first named there would otherwise rank lowest. The Storybook story `ItemWithKennisnetOverlay` in `packages/qti-item/src/components/item-container/item-container.stories.ts` is a working example of a brand overlay delivered this way.
 
+## Show corrections
+
+The theme paints what QTI defines. The verdicts, the answer key and the correction badges come from `@qti-components/corrections`, so a host that shows corrections loads that package's sheet in the same `<template><style>`. It is published as a string for exactly this:
+
+```js
+import correctionsCss from '@citolab/qti-components/corrections-css';
+
+// lit: <test-container><template><style>${correctionsCss}</style></template></test-container>
+```
+
+(`@citolab/qti-components/corrections.css` is the same sheet as a file.) It states the theme's layer order itself, so it lands above the theme's state paint wherever it goes. Without it, corrections still work, but show no colour.
+
 ## What is not API
 
 - Never read a `--qti-*` token. They are the theme's own derived values and may change in a minor release; the `--qc-*` inputs, the parts and the states are what is stable.

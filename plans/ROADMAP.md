@@ -270,6 +270,13 @@ documented, and the banner reports readiness against what the test actually need
 
 Things a phase found that changed the plan, in either roadmap. Newest first.
 
+- 2026-12-03: roadmap 5 phase 3 found that "hosts load the correction paint themselves" cannot mean a
+  page stylesheet: the theme lives in the container's shadow root. With the user: the sheet goes in
+  the container's `<template><style>`, published as `corrections-css` (a string) and
+  `corrections.css`, and it restates the theme's layer order (`host-api.md` → Decided). No core code
+  sets a correction state, so all correction paint left the theme; the four verdict and answer-key
+  mixins went with it.
+
 - 2026-12-01: roadmap 5 phase 3 found most of #245 already done on `next`: no core package depends
   on the corrections package and `ConfigContext` no longer declares its options. What was left: the
   answer-key rules in four interaction stylesheets, the answer-key element in text-entry, and the

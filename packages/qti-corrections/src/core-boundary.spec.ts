@@ -6,8 +6,9 @@ import { describe, expect, it } from 'vitest';
  * did not exist. These checks fail when a core file names the package or one of its members, so the
  * core never quietly grows a dependency on it again.
  *
- * The core is every package except this one, the umbrella (which re-exports it by design, #245) and
- * `qti-theme` (its correction paint leaves in the next phase-3 PR; then it joins the core here).
+ * The core is every package except this one and the umbrella (which re-exports it by design, #245).
+ * `qti-theme` is core too: the correction paint is this package's `corrections.css`, which a host
+ * loads itself, and the theme only declares the layer it lands in.
  *
  * Allowed, because they are QTI or the shared vocabulary, not this package:
  * - the response declaration's correct response (`correctResponse`, `qti-correct-response`,
@@ -30,13 +31,13 @@ const NAMES = [
   /\[answer-key\]|part="answer-key/ // the attribute its answer-key clone carries; the element it fills
 ];
 
-/** Files the next phase-3 PRs move out of the core. Shrink-only: never add to it. */
-const PENDING = [
-  // Theme paint, read off the theme's tokens: leaves with the correction paint.
-  '/packages/interactions/core/src/mixins/drag-drop-observables/candidate-correction-paint.spec.ts'
-];
+/** Files a later phase-3 PR moves out of the core. Shrink-only: never add to it. */
+const PENDING: string[] = [];
 
-const OUTSIDE_CORE = ['/packages/qti-corrections/', '/packages/qti-components/', '/packages/qti-theme/'];
+const OUTSIDE_CORE = ['/packages/qti-corrections/', '/packages/qti-components/'];
+
+/** The theme's correction layer: declared, so this package's sheet lands above the states, never filled. */
+const CORRECTIONS_LAYER = 'qti-components.interactions.corrections';
 
 const sources = import.meta.glob<string>(
   ['/packages/**/*.{ts,css}', '!**/node_modules/**', '!**/dist/**', '!**/*.d.ts'],
@@ -84,6 +85,22 @@ describe('the core does not know the corrections package', () => {
       .map(({ path, line, text }) => `${path}:${line}  ${text}`);
 
     expect(residue).toEqual([]);
+  });
+
+  it('the theme declares the corrections layer but paints nothing in it', () => {
+    const theme = Object.entries(sources).filter(([path]) => path.startsWith('/packages/qti-theme/src/'));
+    expect(theme.length).toBeGreaterThan(20);
+
+    const layerIndex = theme.find(([path]) => path.endsWith('/styles/qti-theme/index.css'))?.[1] ?? '';
+    expect(layerIndex).toMatch(new RegExp(`@layer[^;{]*${CORRECTIONS_LAYER.replaceAll('.', '\\.')}[^;{]*;`));
+
+    const filled = theme
+      .filter(
+        ([, source]) =>
+          source.includes(`@layer ${CORRECTIONS_LAYER} {`) || source.includes(`layer(${CORRECTIONS_LAYER})`)
+      )
+      .map(([path]) => path);
+    expect(filled).toEqual([]);
   });
 
   it('every pending file still exists (remove it from PENDING when it moves)', () => {
