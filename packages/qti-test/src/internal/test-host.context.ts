@@ -34,6 +34,17 @@ export interface TestHost extends HTMLElement {
    * be left yet.
    */
   beforeLinearNext?: ((itemRefId: string) => LinearNextRefusal | null) | null;
+  /**
+   * Set by `test-navigation`, which keeps the item sessions: asked by `submit()` before the test's
+   * outcome processing to submit every test part with simultaneous submission not yet submitted
+   * (roadmap 1, T6). T5 (a part's time limit) and T7 (leaving a part) submit through it too.
+   */
+  submitTestParts?: (() => void) | null;
+  /** Sets values on one item-ref, in the test context and on the item if it is on screen (`qti-test`'s method). */
+  updateItemVariables(
+    itemRefId: string,
+    values: readonly { identifier: string; value: string | string[] | null }[]
+  ): void;
   /** Sets the candidate's comment on an item-ref; null clears it. `test-navigation` checks `rules.mayComment` first. */
   updateItemComment(itemRefId: string, comment: string | null): void;
 }

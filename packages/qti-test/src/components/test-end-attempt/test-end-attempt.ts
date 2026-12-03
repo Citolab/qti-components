@@ -34,8 +34,8 @@ const itemRefOf = (element: Element): string | undefined => {
  * interacting (its attempts used, a completed adaptive item, or passed in a linear part), when no
  * attempt is left, or while its responses may not be submitted (`allow-skipping="false"` with no
  * answer, `validate-responses` with an invalid one). The score never disables it: a right answer
- * leaves the attempts `max-attempts` gives (decided 2026-11-27). In a simultaneous part it ends the
- * item's attempt as before, until part submission processes the responses (roadmap 1, T6).
+ * leaves the attempts `max-attempts` gives (decided 2026-11-27). In a part with simultaneous
+ * submission it is always disabled: `submit()` ends every attempt of the part at once (roadmap 1, T6).
  *
  * @slot - The label.
  * @attr require-answer - Also disabled while the response is invalid or still the default, whatever the item's session control says.
@@ -102,9 +102,16 @@ export class TestEndAttempt extends LitElement {
       return;
     }
 
+    // A part with simultaneous submission ends every attempt when the part is submitted (QTI 3 info
+    // model §2.8.2; decided 2026-12-01): nothing ends one before.
+    const part = testParts.find(tp => itemsInOrder(tp).includes(activeItem));
+    if (part?.submissionMode === 'simultaneous') {
+      this._internalDisabled = true;
+      return;
+    }
     const rules = activeItem.rules;
     // `interactive && attemptsLeft` is `mayEndAttempt` in a part with individual submission; it also
-    // covers a simultaneous part, kept until T6, and `auto-score-items`, whose sessions stay open.
+    // covers `auto-score-items`, whose sessions stay open.
     const mayEnd = rules ? rules.interactive && rules.attemptsLeft && rules.maySubmit : fromSessionControl(activeItem);
     const answered = activeItem.valid !== false && !activeItem.isDefaultResponse;
     this._internalDisabled = !mayEnd || (this.requireAnswer && !answered);

@@ -33,7 +33,7 @@ const OVER = new Set(['closed', 'review', 'solution']);
  *
  * Returns null for a part with individual submission: its items are submitted one by one.
  *
- * Experimental (0.x): roadmap 1 phase T6; see `plans/submission-mode-scoring.md`.
+ * Experimental (0.x): roadmap 1 phase T6; see `plans/host-api.md` → "A simultaneous part is a paper exam".
  */
 export function submitTestPart(items: readonly PartSubmissionItem[]): PartSubmission | null {
   if (items.some(({ facts }) => facts.submissionMode !== 'simultaneous')) return null;

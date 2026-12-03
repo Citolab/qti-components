@@ -353,8 +353,8 @@ Do: check the flows below against the tests this host delivers; nothing in the A
 - A completed adaptive item is locked like any other closed item.
 - With `show-solution`, the correct response shows once the attempts are used, not after a right
   answer with attempts left.
-- In a simultaneous part `<test-end-attempt>` works as before until roadmap 1, T6, except that
-  `allow-skipping="false"` no longer holds it back: QTI applies it to individual submission only.
+- In a simultaneous part `<test-end-attempt>` is disabled from roadmap 1, T6: see "A simultaneous part
+  is a paper exam" below.
 
 Evidence: from the library change; the host's tests and code were not searched for these flows
 
@@ -438,3 +438,32 @@ Do: nothing yet. Then:
   it. The interactions read `qti-test`'s config, so `disableAfterIfMaxChoicesReached: true`
   (`:469`) probably never reaches them. Set it on `qti-test` (10.0: `disable-at-max-choices`).
   Evidence: read from qti-components source and `apps/examenkompas/src/lib/ui/components/examen/assessment.tsx`, not run
+
+### A simultaneous part is a paper exam (roadmap 1, T6)
+
+Status: behaviour change
+Members: `auto-score-items`, `submit()` / `qc-test-submit`, `<test-end-attempt>`,
+`<test-scoring-feedback>`, `qc-test-part-submitted` (new), `numAttempts` and `completionStatus` in `state`
+Do: only if a test has a simultaneous part: call `submit()` when the candidate hands it in, and
+read the scores from `state` as before. Then:
+
+In a part with `submission-mode="simultaneous"` (QTI 3 info model §2.8.2, §5.159):
+
+- Every answer change, and an item's first showing, is scored in the background, `auto-score-items`
+  or not, but no attempt ends:
+  `numAttempts` stays 0 and `completionStatus` stays `unknown` until the part is submitted. The
+  saved `state` holds the scores at any moment.
+- No feedback shows before the part is submitted, and `<test-scoring-feedback>` shows only
+  `data-in-progress`; after it `show-feedback` decides, and its default (`false`) keeps both so.
+  `<test-end-attempt>` is disabled, `qc-test-end-attempt` is ignored, and items are not locked.
+- An item whose `SCORE` is `external-scored` is not scored in the background, as with
+  `auto-score-items`.
+- `submit()` (or `qc-test-submit`, `<test-submit>`) submits the part: each opened item gets
+  `numAttempts` 1 and `completionStatus` `completed` and is locked, then `qc-test-part-submitted`
+  `{ testPart, items }`, then the test's outcome processing and `qc-test-submitted`.
+- Adaptive items are invalid there (§5.159); they run once, without their loop.
+
+- `auto-score-items` (`assessment.tsx:450`) is the app's only scoring; in a simultaneous part the
+  background scoring replaces it and the scorer view (`digitaal.tsx:208`) reads the same `SCORE`.
+
+Evidence: from the library change; the host's test packages were not searched for simultaneous parts
