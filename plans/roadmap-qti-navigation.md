@@ -504,9 +504,11 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
 
 - [x] Branch rules treat a section merged from a `qti-assessment-section-ref` as a leaf (info model
       §7.5): a rule cannot target a section inside it. Found in T1 (S9-L2-D1).
-- [ ] A `with-replacement` instance's variables are looked up as `Q01.2.SCORE` (info model §7.47),
-      onto the clone `Q01#2`; plain `Q01.SCORE` is the last submitted instance with simultaneous
-      submission. Found in T4.
+- [x] A `with-replacement` instance's variables are looked up as `Q01.2.SCORE` (info model §7.47),
+      onto the clone `Q01#2`. Found in T4. T8c: plain `Q01.SCORE` on a repeated item is NULL with a
+      warning, in every part.
+- [ ] Plain `Q01.SCORE` on a repeated item in a simultaneous part is the last submitted instance
+      (§7.47); needs the submitted state of T8d.
 - [ ] Test outcome processing runs after every submission: per item in an individual part, per
       part in a simultaneous one (info model §2.9).
 - [ ] Leaving an item runs, in order: response and outcome processing, branch rules (item, then
