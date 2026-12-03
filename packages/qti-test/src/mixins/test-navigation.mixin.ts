@@ -248,11 +248,14 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
         // those of its first sections and item too (impl. guide §4.5.3).
         const first = resolveFirstItem(this._testElement);
         if (first.skipped.length) dispatchPublic(this, 'qc-test-items-skipped', { ids: first.skipped });
-        if (first.id === null) {
+        if (first.id !== null) {
+          id = first.id;
+        } else if (first.skipped.length) {
+          // Every item was skipped by its pre-conditions.
           dispatchPublic(this, 'qc-test-end-reached', {});
           return;
         }
-        id = first.id;
+        // Nothing to sequence: item-refs outside a qti-test-part keep the first one in the document.
       }
       if (id) {
         this.navigateTo(this.navigate, id);
