@@ -1,5 +1,28 @@
 # @citolab/qti-components
 
+## 10.0.0-next.38
+
+### Patch Changes
+
+- [#397](https://github.com/Citolab/qti-components/pull/397) [`7ddd0d2`](https://github.com/Citolab/qti-components/commit/7ddd0d2c4e4e733a1d4c4b98531160419fbdd0f2) Thanks [@herrKlein](https://github.com/herrKlein)! - The core no longer knows the corrections package (roadmap 5 phase 3, [#245](https://github.com/Citolab/qti-components/issues/245)). The rule that hides the
+  bank of an answer-key clone moved from the order, match, gap-match and associate interactions into
+  their correction classes, and the text-entry interaction's `answer-key` element is now rendered by
+  `QtiTextEntryInteractionCorrection` (the base renders nothing there; nothing filled it without the
+  corrections package). What a page shows is unchanged, with or without corrections. No host has to
+  change anything.
+
+## 10.0.0-next.37
+
+### Minor Changes
+
+- [#394](https://github.com/Citolab/qti-components/pull/394) [`a441127`](https://github.com/Citolab/qti-components/commit/a4411276b1fe4b300e90934012d10c4c8c5acac6) Thanks [@herrKlein](https://github.com/herrKlein)! - The theme's tier-1 inputs (`--qc-*`) now have one source, `qc.tokens.json`, in the W3C Design Tokens
+  Format 2025.10. Both packages publish it, as `@qti-components/theme/tokens.json` and
+  `@citolab/qti-components/tokens.json`: every input with its default, its description and its old
+  name. The colours, `px`/`rem` lengths, numbers and border style are format tokens a design tool can
+  take; the inputs whose default is CSS the format cannot hold (`em`, `url()`, `calc()`, `color-mix()`,
+  `inherit`) carry it as a string. The theme's CSS is generated from it and declares the same values as
+  before: no input, default or old `--cito-*` name changes. See `CONTRACT.md` §8.
+
 ## 10.0.0-next.36
 
 ### Major Changes

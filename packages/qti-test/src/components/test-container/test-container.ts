@@ -1,4 +1,4 @@
-import { consume } from '@lit/context';
+import { ContextConsumer, consume } from '@lit/context';
 import { LitElement, html } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { until } from 'lit/directives/until.js';
@@ -10,19 +10,17 @@ import itemCss from '@qti-components/theme/item-css';
 
 import { testHostContext } from '../../internal/test-host.context';
 
+import type { PropertyValues } from 'lit';
 import type { QtiContext } from '@qti-components/base';
 import type { TestHost } from '../../internal/test-host.context';
 
 /**
- * `<test-container>` is a custom element designed for hosting the qti-assessment-item.
- * The `qti-assessment-test` will be placed inside the shadow DOM of this element.
- * The element loads the test from the provided URL and renders it inside the shadow DOM.
+ * `<test-container>` is where a `qti-test` shows its test: it loads the test from the `src` of the
+ * `qti-test` it is in, and renders the `qti-assessment-test` inside its shadow root.
  *
  * ```html
- * <qti-test>
- *   <test-navigation>
- *      <test-container class="m-4 bg-white" test-url="./path/to/assessmenttest.xml"></test-container>
- *   </test-navigation>
+ * <qti-test src="./path/to/assessmenttest.xml">
+ *   <test-container></test-container>
  * </qti-test>
  * ```
  */
@@ -32,7 +30,10 @@ export class TestContainer extends LitElement {
   @property({ attribute: false })
   customElementRegistry: CustomElementRegistry | null = null;
 
-  /** URL of the item to load */
+  /**
+   * @deprecated Set `src` on `qti-test`. The URL of the test to load, used only while the
+   * `qti-test` has no `src`. Warns once per element. Removed in 11.
+   */
   @property({ type: String, attribute: 'test-url' })
   testURL: string | null = null;
 
@@ -44,9 +45,23 @@ export class TestContainer extends LitElement {
   @state()
   testXML: string | null = null;
 
-  /** The `qti-test` this container is in: where the host's `postLoadTestTransformCallback` lives. */
-  @consume({ context: testHostContext, subscribe: true })
+  /**
+   * The `qti-test` this container is in: its `src`, and the host's `postLoadTestTransformCallback`.
+   * The test re-sends itself when `src` changes, so this updates although the value is the same.
+   */
   protected testHost?: TestHost;
+
+  constructor() {
+    super();
+    new ContextConsumer(this, {
+      context: testHostContext,
+      subscribe: true,
+      callback: host => {
+        this.testHost = host;
+        this.requestUpdate();
+      }
+    });
+  }
 
   @state()
   @consume({ context: qtiContext, subscribe: true })
@@ -56,6 +71,9 @@ export class TestContainer extends LitElement {
 
   /** Template content if provided */
   #templateContent: unknown = null;
+  /** The URL last loaded, so a re-sent test host or an unchanged alias does not load it again. */
+  #loadedURL: string | null = null;
+  #warnedTestURL = false;
   #resolvedCustomElementRegistry: CustomElementRegistry | null = null;
 
   protected override createRenderRoot(): HTMLElement | DocumentFragment {
@@ -75,14 +93,31 @@ export class TestContainer extends LitElement {
   /** Callback function to transform the test after loading */
   // @property({ type: Function }) postLoadTestTransformCallback: PostLoadTestTransformCallback | null = null;
 
-  @watch('testURL', { waitUntilFirstUpdate: true })
-  protected async handleTestURLChange() {
-    if (!this.testURL) return;
+  /** The URL to load: the test's `src`, else the deprecated `test-url`. */
+  get #url(): string | null {
+    return this.testHost?.src || this.testURL || null;
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    if (changed.has('testURL') && this.testURL && !this.#warnedTestURL) {
+      this.#warnedTestURL = true;
+      console.warn(
+        '[qti-components] `test-url` / `testURL` on `<test-container>` is deprecated and will be removed in 11. ' +
+          'Set `src` on `<qti-test>` instead.'
+      );
+    }
+    const url = this.#url;
+    if (url && url !== this.#loadedURL) {
+      this.#loadedURL = url;
+      this.#load(url);
+    }
+  }
+
+  async #load(url: string) {
     try {
       const explicitSeed = this.qtiContext?.QTI_CONTEXT?.seed;
-      let api = (await qtiTransformTest().load(this.testURL))
-        .applySelection(explicitSeed)
-        .shuffleOrdering(explicitSeed);
+      let api = (await qtiTransformTest().load(url)).applySelection(explicitSeed).shuffleOrdering(explicitSeed);
       // Apply external transformation if provided
       const qtiTest = this.testHost;
       if (qtiTest?.postLoadTestTransformCallback) {
@@ -96,6 +131,8 @@ export class TestContainer extends LitElement {
         }
       }
 
+      // A newer URL was asked for while this one loaded: drop this one.
+      if (url !== this.#loadedURL) return;
       this.#setTestDoc(api.htmlDoc(this.#resolvedCustomElementRegistry ?? undefined));
     } catch (error) {
       console.error('Error loading or parsing XML:', error);
@@ -143,9 +180,6 @@ export class TestContainer extends LitElement {
     super.connectedCallback();
     this.#initializeTemplateContent();
     this.#applyStyles();
-    if (this.testURL) {
-      this.handleTestURLChange();
-    }
     if (this.testXML) {
       this.handleTestXMLChange();
     }

@@ -1,7 +1,7 @@
 {
   "name": "@qti-components/theme",
   "description": "QTI theme utilities",
-  "version": "3.0.0-next.6",
+  "version": "3.0.0-next.7",
   "author": "",
   "exports": {
     "./item.css": "./dist/item.css",
@@ -13,7 +13,8 @@
     "./native-css": {
       "types": "./dist/native-css.d.ts",
       "import": "./dist/native-css.js"
-    }
+    },
+    "./tokens.json": "./dist/qc.tokens.json"
   },
   "files": [
     "dist"
@@ -25,7 +26,7 @@
   "license": "GPL-3.0-only",
   "scripts": {
     "attw": "attw --profile esm-only --pack",
-    "build": "pnpm run clean && postcss ./src/item.css -d dist -m && postcss ./src/native.css -d dist -m && node ../../tools/build/css-text-module.mjs dist/item.css dist/item-css && node ../../tools/build/css-text-module.mjs dist/native.css dist/native-css",
+    "build": "pnpm run clean && postcss ./src/item.css -d dist -m && postcss ./src/native.css -d dist -m && node ../../tools/build/css-text-module.mjs dist/item.css dist/item-css && node ../../tools/build/css-text-module.mjs dist/native.css dist/native-css && cp src/tokens/qc.tokens.json dist/qc.tokens.json",
     "clean": "rm -rf dist",
     "yalc": "yalc publish",
     "yalc:push": "yalc push"

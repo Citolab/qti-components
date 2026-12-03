@@ -25,6 +25,8 @@ export type PostLoadTestTransformCallback = (
  * would never find its test. Internal on purpose: not exported from the package, and not API.
  */
 export interface TestHost extends HTMLElement {
+  /** The test's URL; `test-container` loads it. The context is re-sent whenever it changes. */
+  src: string | null;
   qtiContext: QtiContext;
   postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
   /**

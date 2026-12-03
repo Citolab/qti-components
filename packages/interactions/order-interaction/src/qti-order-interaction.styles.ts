@@ -234,12 +234,5 @@ export default [
         'message message';
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
-
-    /* An answer key shows the answer, not the bank you would have dragged it from. The attribute is
-       set on the clone by the correct-response mixin; the theme used to do this with a
-       '.full-correct-response' descendant selector, from the document. */
-    :host([answer-key]) [part~='drags'] {
-      display: none;
-    }
   `
 ];

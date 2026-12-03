@@ -36,6 +36,7 @@ export default defineConfig({
             { label: 'Scoring & State', slug: 'qti-test/scoring-and-state' },
             { label: 'Persist & Restore', slug: 'qti-test/persist-and-restore' },
             { label: 'Time Limits', slug: 'qti-test/time-limits' },
+            { label: 'Delivery Options', slug: 'qti-test/delivery-options' },
             { label: 'View Helpers', slug: 'qti-test/view-helpers' }
           ]
         },

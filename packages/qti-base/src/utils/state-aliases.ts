@@ -9,8 +9,8 @@
  * - a drop target's `drag-active` replaced `active` + `enabled`; the interaction host's `drag-active`
  *   replaced `dragzone-active` + `dragzone-enabled`. Each call site names its own old pair.
  * - a drop target's `full` replaced the attribute `disabled`, which stays as an attribute.
- * - `answer-key` replaced `show-correct-response` on an interaction host and `correct-response` on a
- *   choice; the corrections package passes the one that applies.
+ * - `answer-key` replaced one old name on an interaction host and another on a choice; the caller
+ *   passes the one that applies.
  */
 export const STATE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   chip: ['drag'],
