@@ -114,10 +114,19 @@ export class TestContainer extends LitElement {
     }
   }
 
+  /**
+   * The seed to select and shuffle with: a saved state's (waiting for a promised one), else the
+   * host's. Undefined lets the transformer fall back to one from the test's URL.
+   */
+  async #seed(): Promise<string | undefined> {
+    return (await this.testHost?.settledStateSeed?.()) ?? this.qtiContext?.QTI_CONTEXT?.seed ?? undefined;
+  }
+
   async #load(url: string) {
     try {
-      const explicitSeed = this.qtiContext?.QTI_CONTEXT?.seed;
-      let api = (await qtiTransformTest().load(url)).applySelection(explicitSeed).shuffleOrdering(explicitSeed);
+      // The test is fetched while a promised state settles; only the selection waits for the seed.
+      const [loaded, seed] = await Promise.all([qtiTransformTest().load(url), this.#seed()]);
+      let api = loaded.applySelection(seed).shuffleOrdering(seed);
       // Apply external transformation if provided
       const qtiTest = this.testHost;
       if (qtiTest?.postLoadTestTransformCallback) {
@@ -133,7 +142,8 @@ export class TestContainer extends LitElement {
 
       // A newer URL was asked for while this one loaded: drop this one.
       if (url !== this.#loadedURL) return;
-      this.#setTestDoc(api.htmlDoc(this.#resolvedCustomElementRegistry ?? undefined));
+      // The transformer's own fallback, so the state names the seed that was used.
+      this.#setTestDoc(api.htmlDoc(this.#resolvedCustomElementRegistry ?? undefined), seed?.trim() || url);
     } catch (error) {
       console.error('Error loading or parsing XML:', error);
     }
@@ -149,27 +159,32 @@ export class TestContainer extends LitElement {
    * re-render is async, so a handler running now still gets in before any child
    * of the new `qti-assessment-test` connects.
    */
-  #setTestDoc(testDoc: DocumentFragment): void {
+  #setTestDoc(testDoc: DocumentFragment, seed: string): void {
     this.testDoc = testDoc;
     this.dispatchEvent(
       new CustomEvent('qti-testdoc-loaded', {
         bubbles: true,
-        composed: true
+        composed: true,
+        detail: { seed }
       })
     );
   }
 
   @watch('testXML', { waitUntilFirstUpdate: true })
-  protected handleTestXMLChange() {
-    if (!this.testXML) return;
+  protected async handleTestXMLChange() {
+    const xml = this.testXML;
+    if (!xml) return;
     try {
-      const explicitSeed = this.qtiContext?.QTI_CONTEXT?.seed;
+      const seed = await this.#seed();
+      if (xml !== this.testXML) return;
       this.#setTestDoc(
         qtiTransformTest()
-          .parse(this.testXML)
-          .applySelection(explicitSeed)
-          .shuffleOrdering(explicitSeed)
-          .htmlDoc(this.#resolvedCustomElementRegistry ?? undefined)
+          .parse(xml)
+          .applySelection(seed)
+          .shuffleOrdering(seed)
+          .htmlDoc(this.#resolvedCustomElementRegistry ?? undefined),
+        // The transformer's fallback for a parsed test, which has no URL.
+        seed?.trim() || 'default-test-seed'
       );
     } catch (error) {
       console.error('Error parsing XML:', error);

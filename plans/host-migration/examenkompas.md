@@ -408,6 +408,19 @@ Do: move `test-url={testUrl}` from `<test-container>` (`assessment.tsx:975`) to
 one console warning per container. When both are set, `src` wins.
 Evidence: read from qti-components source and `assessment.tsx`, not run
 
+### The test starts by itself: `state` may be a promise, `start-at`, `navigate` defaults to `item` (roadmap 5 phase 2)
+
+Status: breaking (10.0); required
+Members: `navigate` (now defaults to `item`), `state` (a promise too), `testContext` (assigning it
+is deprecated), `navigateTo`
+Do: `testConnected` (`assessment.tsx:280-291`) assigns `testContext` and then calls
+`navigateTo('item', navItemId || items[0])`. From 10.0 the test, which leaves `navigate` unset
+(`:448`), starts by itself on its first item first, so the candidate sees item 1 before the saved
+one. Assign `qtiTest.state = stateFromContexts(testContext, { navItemRefId: testContext.navItemId })`
+when the element is created (the context is fetched before mount, `examen.tsx:56`), and drop the
+`navigateTo` calls in `testConnected`; the test opens the saved item or the first one itself.
+Evidence: read from qti-components source and `assessment.tsx`, not run
+
 ### Options against QTI: `auto-score-items` and `reportValidityAfterScoring` deprecated (roadmap 5, phase 5)
 
 Status: deprecated in 10.0 (both still work and warn once), removed in 11

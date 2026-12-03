@@ -66,6 +66,20 @@ this.dispatchEvent(
 
 `<qti-test>` exposes this as a public `navigateTo(type, id?)` method too (from `ITestNavigationMixin`) — useful for driving navigation from outside the DOM tree, e.g. a router.
 
+## How the test starts
+
+Do not call `navigateTo` to start the test. Once it has loaded and its `state` has settled, the test
+navigates once by itself, in the unit `navigate` names (`item` by default, or `section`):
+
+1. to `start-at`, the item-ref identifier of a deep link (with `navigate="section"`, its section),
+   unless it lies in a linear test part and is not where the candidate may be: then it warns;
+2. else to the position saved in `state`;
+3. else to the first item the candidate can reach (a linear part skips items whose pre-condition
+   is false).
+
+`navigate = null`, which kept the test from starting, is deprecated and removed in 11. Assign
+`state` (a promise is fine) instead of navigating on load.
+
 The navigation lifecycle dispatches (in order): `qc-test-navigation-started`, then either `qc-test-rendered` (with the loaded item ref(s) in `detail`) or `qc-test-navigation-failed` (with a `NavigationError`), and finally `qti-navigation-loading-ended` — all bubbling and composed, so a page can show a loading spinner without reaching into internals.
 
 ## Built-in navigation controls

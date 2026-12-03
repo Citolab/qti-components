@@ -521,3 +521,20 @@ set, `src` wins. The Angular directive in `projects/shared/src/lib/qti/test-cont
 `testURL` on the container (and `projects/player/src/app/components/player.spec.ts:96` relies on
 it): set `src` on the enclosing `qti-test` instead.
 Evidence: read from qti-components source, `initTest.ts` and `test-container.ts`, not run
+
+### The test starts by itself: `state` may be a promise, `start-at`, `navigate` defaults to `item` (roadmap 5 phase 2)
+
+Status: recommended
+Members: `state` (a promise too), `start-at` (new), `testContext` (assigning it is deprecated),
+`navigateTo`
+Do: nothing is required: the directive already sets `navigate: 'item'`
+(`projects/shared/src/lib/qti/qti-test.ts:10-13`), so the test starts as it did. What gets
+better: the state is fetched in parallel (`store/actions/load.ts:47-51`) and assigned as
+`testContext` in `handleQtiAssessmentTestConnected` (`store/events.ts:132-148`), which drops a
+state that arrives after the test connected, and `restoreNavigationTarget` (`events.ts:117-129`)
+navigates on top of the test's own start. Assign the request instead:
+`qtiTest.state = playerApi().getState(…).then(data => data ? stateFromContexts(data.sharedState) : null)`,
+and drop the `testContext` assignment and `restoreNavigationTarget`. The test waits for the state
+and opens the saved item, with one navigation. The deep link from `[navigateTo]`
+(`qti-test.ts:42-47`) becomes `start-at`.
+Evidence: read from qti-components source and `projects/shared/src/lib`, not run

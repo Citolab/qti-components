@@ -6,19 +6,30 @@ description: Save a candidate's test session and resume it later — qtiTest.sta
 A `<qti-test>` has one property and one event for this. Where you store the state is up to you.
 
 ```js
-const qtiTest = document.querySelector('qti-test');
+const qtiTest = document.querySelector('qti-test'); // <qti-test src="…">
 
-// Restore. Safe to assign before the test has loaded.
-const saved = await load(candidateId);
-if (saved) qtiTest.state = saved;
+// Restore: assign the state, or the promise of it, at once. Resolve to null for a first start.
+qtiTest.state = load(candidateId);
 
 // Save. Fires on every change, so debounce writes to a backend.
 qtiTest.addEventListener('qc-test-state-changed', e => save(candidateId, e.detail));
 ```
 
-**Pass the same `seed` in `qtiContext` when resuming**, or the test selects other items
-(`qti-selection`) and items and choices come back in a different order. Answers in a state for items
-the test does not present are not restored, with a console warning. Config, `qtiContext` and `view` are not part of the state; you supply them on every load.
+**Do not navigate on load yourself.** The test starts by itself once it has loaded and its state has
+settled: on the saved item (or section, with `navigate="section"`), else on the first item the
+candidate can reach. While a promised state is still coming the test waits, so item 1 never shows
+first. A promise that rejects starts the test fresh and sends `qc-test-state-refused`; when you
+assign another state before one settles, the last one wins.
+
+**The seed is in the state.** `session.seed` is the seed the test selected (`qti-selection`) and
+shuffled with: yours from `qtiContext`, or, when you gave none, one taken from the test's URL. On
+resume it wins over the `qtiContext` seed, so the candidate gets the same items in the same order.
+Answers in a state for items the test does not present are not restored, with a console warning.
+Config, `qtiContext` and `view` are not part of the state; you supply them on every load.
+
+To open another item than the saved one, a deep link, set `start-at` to its item-ref identifier. It
+wins over the saved position, except in a linear test part, where the candidate cannot jump: there
+the test warns and starts as without it.
 
 Assign the state before the test loads where you can: a PCI that is already on screen only picks up
 a new state when its item loads again.
@@ -41,7 +52,12 @@ interface QtiTestState {
     }[];
     outcomes: { identifier: string; value: string | string[] | null }[];
   };
-  session: { navPartId?: string | null; navSectionId?: string | null; navItemRefId?: string | null };
+  session: {
+    navPartId?: string | null;
+    navSectionId?: string | null;
+    navItemRefId?: string | null;
+    seed?: string | null; // the seed the test was selected and shuffled with
+  };
 }
 ```
 

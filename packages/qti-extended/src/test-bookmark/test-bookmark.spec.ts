@@ -59,7 +59,9 @@ describe('test-bookmark', () => {
 
   afterEach(() => host.remove());
 
-  it('is a button, disabled while no item is on screen', () => {
+  it('is a button, disabled while no item is on screen', async () => {
+    // The test starts on its first item by itself; take it off screen.
+    await show(null);
     expect(bookmark.getAttribute('role')).toBe('button');
     expect(bookmark.getAttribute('tabindex')).toBe('0');
     expect(bookmark.hasAttribute('disabled')).toBe(true);

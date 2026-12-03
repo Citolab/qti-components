@@ -9,7 +9,8 @@
  *   from the item XML on every load, and persisting the answer key with the candidate's data is
  *   both bloat and a leak;
  * - `configContext` and `qtiContext`: inputs the host supplies on every load, not session state.
- *   The shuffle `seed` in particular must be passed in again, or the restored order changes;
+ *   The shuffle seed the test used is the exception: it is in `session.seed`, so a resume gets the
+ *   same selection and order whatever the host passes;
  * - `view`: a role the host decides, not something the candidate produced;
  * - anything computed — scores per section, `done`, `active` — which is rederived from this.
  */
@@ -63,6 +64,12 @@ export interface QtiTestStateSession {
   navSectionId?: string | null;
   /** The item on screen, as `items[].identifier` names it: a clone is `item-3#2`. */
   navItemRefId?: string | null;
+  /**
+   * The seed the test was selected and shuffled with: the host's (`qtiContext`), or, when it gave
+   * none, one taken from the test's URL. On resume it wins over the host's, so the candidate gets
+   * the same items in the same order. Read when the test loads; ignored when assigned later.
+   */
+  seed?: string | null;
 }
 
 export const QTI_TEST_STATE_VERSION = 1;

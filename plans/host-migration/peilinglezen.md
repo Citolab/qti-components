@@ -360,6 +360,18 @@ Do: set the URL on the test instead of the container: `<qti-test src=${testURL}>
 test until 11, with one console warning per container. When both are set, `src` wins.
 Evidence: read from qti-components source and `player/src/main.ts`, not run
 
+### The test starts by itself: `state` may be a promise, `start-at`, `navigate` defaults to `item` (roadmap 5 phase 2)
+
+Status: recommended
+Members: `state` (a promise too), `testContext` (assigning it is deprecated)
+Do: nothing is required: `navigate="section"` is set (`main.ts:104`), so the test starts on its
+first section as it did. The `testContext` that arrives by `postMessage` is applied when both it and
+the test are there (`applyTestContextIfReady`, `main.ts:46-58`). Assigning
+`player.state = stateFromContexts(testContext)` when the message arrives does the same with no
+readiness check, before or after the test loads; with the saved `navSectionId` the test reopens the
+candidate's section.
+Evidence: read from qti-components source and `player/src/main.ts`, not run (this host is on 7.x)
+
 ### Options against QTI: `auto-score-items` and `reportValidityAfterScoring` deprecated (roadmap 5, phase 5)
 
 Status: deprecated in 10.0 (both still work and warn once), removed in 11
