@@ -7,6 +7,7 @@ import { qtiItemElements } from '@qti-components/item/elements';
 import { qtiProcessingElements } from '@qti-components/processing/elements';
 import { qtiCorrectionElements } from '@qti-components/corrections/elements';
 import { qtiTestElements } from '@qti-components/test/elements';
+import correctionsCss from '@qti-components/corrections/corrections-css';
 import itemCss from '@qti-components/theme/item-css';
 import tokens from '@qti-components/theme/tokens.json';
 
@@ -68,6 +69,8 @@ const chromeCss = `
 
 const itemSheet = new CSSStyleSheet();
 itemSheet.replaceSync(itemCss);
+const correctionsSheet = new CSSStyleSheet();
+correctionsSheet.replaceSync(correctionsCss);
 const chromeSheet = new CSSStyleSheet();
 chromeSheet.replaceSync(chromeCss);
 
@@ -563,7 +566,7 @@ ${css.length
   host.setAttribute('data-testid', 'theme-editor');
   host.style.cssText = css.join(' ');
   const shadow = host.attachShadow({ mode: 'open', customElementRegistry: registry });
-  shadow.adoptedStyleSheets = [itemSheet, chromeSheet];
+  shadow.adoptedStyleSheets = [itemSheet, correctionsSheet, chromeSheet];
   shadow.innerHTML = `<div>${markup}</div>`;
   showFeedback(shadow);
   return host;

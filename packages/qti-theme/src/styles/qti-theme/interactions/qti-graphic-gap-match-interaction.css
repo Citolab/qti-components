@@ -174,27 +174,3 @@
     @mixin drop-over;
   }
 }
-
-@layer qti-components.interactions.corrections {
-  /*
-   * The one place this interaction joins the shared chip vocabulary: its chips take no card, but they
-   * do take a correction.
-   *
-   * And it is the one that must stay DIRECT. Everywhere else a correction switches --<role>-* slots
-   * (`@mixin candidate drag`), because the chip is painted by `@mixin paint drag` and reads them.
-   * A ggm chip is a photograph on a picture with no paint role at all — nothing reads --drag-*, so
-   * routing the correction through a slot would simply erase it. Measured: a corrected ggm chip is
-   * pale-green filled with a green tint on its text and no border at all.
-   *
-   * Moved here from qti-corrections.css, whose unscoped `:state(chip)` rule covered these chips
-   * along with everyone else's. No `qti-associable-hotspot::part(chip):state(candidate-*)` arm:
-   * nothing sets a verdict on the placed tile (plans/parts-and-states-naming.md).
-   */
-  qti-graphic-gap-match-interaction :state(chip):state(candidate-correct) {
-    @mixin candidate-tint var(--qti-correct), var(--qti-correct-light);
-  }
-
-  qti-graphic-gap-match-interaction :state(chip):state(candidate-incorrect) {
-    @mixin candidate-tint var(--qti-incorrect), var(--qti-incorrect-light);
-  }
-}

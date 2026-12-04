@@ -50,7 +50,7 @@
   },
   "scripts": {
     "attw": "attw --profile esm-only --pack",
-    "build": "pnpm run clean && tsc --paths null --noEmit false",
+    "build": "pnpm run clean && tsc --paths null --noEmit false && postcss ./src/styles/corrections.css -d dist -m && node ../../tools/build/css-text-module.mjs dist/corrections.css dist/corrections-css",
     "clean": "rm -rf dist",
     "yalc": "yalc publish",
     "yalc:push": "yalc push"
@@ -69,6 +69,11 @@
     "./elements": {
       "types": "./dist/elements.d.ts",
       "import": "./dist/elements.js"
+    },
+    "./corrections.css": "./dist/corrections.css",
+    "./corrections-css": {
+      "types": "./dist/corrections-css.d.ts",
+      "import": "./dist/corrections-css.js"
     }
   },
   "repository": {

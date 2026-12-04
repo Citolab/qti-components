@@ -12,6 +12,10 @@
  * must stay DECLARED while empty: a layer first created by a consumer's own `@layer` block is appended
  * after every declared layer, which would put brand paint above the state paint it is meant to sit
  * under. Everything above the theme goes in `qti-extended` (item.css) or unlayered.
+ *
+ * `interactions.corrections` is empty here too, and declared for the same reason: it is filled by the
+ * corrections package's own sheet (`corrections.css`), which a host loads next to this one. Declared
+ * here, it ranks above the states however that sheet is loaded.
  */
 
 @layer qti-components.reset, qti-components.global, qti-components.interactions.base,
@@ -21,7 +25,7 @@
 @import url('./reset.css') layer(qti-components.reset);
 @import url('./prose.css') layer(qti-components.elements);
 
-/* Multi-layer: declares global + interactions.{base,states,corrections} internally. */
+/* Multi-layer: declares global + interactions.{base,states} internally. */
 @import url('./qti-variables.css');
 
 /* Mixin definitions only — emits nothing on its own, so it takes no layer. */

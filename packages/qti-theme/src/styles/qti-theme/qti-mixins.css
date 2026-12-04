@@ -235,37 +235,3 @@
   outline: var(--qti-focus-border-width) solid var(--qti-focus-color);
   outline-offset: var(--qti-focus-offset-inset);
 }
-
-/* ── Verdicts and the answer key ─────────────────────────────────────────────────────────────── */
-
-/* A verdict on a role: repaints its slots in the verdict colour, and the grip with it. */
-@define-mixin candidate $role, $color, $background {
-  --$(role)-background-color: $background;
-  --$(role)-color: $color;
-  --$(role)-border-color: $color;
-  --$(role)-box-shadow: none;
-  --qti-grip-color: $color;
-}
-
-/* A verdict on an element that has no role slots: the same tint, as properties. */
-@define-mixin candidate-tint $color, $background {
-  background-color: $background;
-  color: $color;
-  border-color: $color;
-  box-shadow: none;
-}
-
-/* The answer key: blue text on a faint blue fill. */
-@define-mixin answer {
-  background-color: var(--qti-answer-bg);
-  color: var(--qti-answer-fg);
-  border-color: var(--qti-answer-border);
-}
-
-/* The answer key's tick glyph, in the answer-key colour. */
-@define-mixin answer-check {
-  content: '';
-  background-color: var(--qti-answer-fg);
-  mask: var(--qti-check-mask) no-repeat center / contain;
-  -webkit-mask: var(--qti-check-mask) no-repeat center / contain;
-}

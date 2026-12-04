@@ -189,6 +189,14 @@ export default [
       'no-restricted-imports': 'off'
     }
   },
+  // The corrections package's sheet has the same shim, for the same reason: src/corrections-css.ts
+  // is the dev-side counterpart of the generated dist/corrections-css.js, excluded from its tsc build.
+  {
+    files: ['packages/qti-corrections/src/corrections-css.ts'],
+    rules: {
+      'no-restricted-imports': 'off'
+    }
+  },
 
   // `@qti-components/delivery` runs in the browser and under Node from the same code, so it never
   // touches a browser global. Its tsconfig has no DOM lib; this catches what slips past a `declare`.
