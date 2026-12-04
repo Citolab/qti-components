@@ -102,6 +102,19 @@ list of what it uses (the import checker, [qti-import.md](qti-import.md); the su
 5 phase 17). Treating a simultaneous part as individual, or skipping a `qti-selection`, would be a
 silent deviation from QTI. `qti-ordering shuffle="false"` changes nothing and is accepted.
 
+Two places, proposed 2026-12-04 ([qti-import.md](qti-import.md) → Profiles: lite and full):
+
+- **Before delivery, the full report:** `qti-import` with `profile: 'lite'`, in QTI-Editor on save,
+  in a host's upload step, and in CI over our fixtures. Every finding, with where and why.
+- **At runtime, only a missing module:** the scan that decides which modules load (above) fails
+  with one error when the test needs a module that is not plugged in ("this test needs
+  time-limits, selection"). Not a content check, so it need not reverse "the player does not check
+  content at runtime" (2026-12-01); whether it does is open (qti-import.md, Q7).
+
+For that, each module declares what it covers: its tags, and the attribute values it adds
+(`submission-mode="simultaneous"`, `allow-review="false"`). The runtime scan and the `qti-import`
+profile read the same declarations, so they cannot disagree (qti-import.md, Q2).
+
 ### Simultaneous submission is out
 
 The user's reason: simultaneous submission comes from delivering the items once, as one paper
