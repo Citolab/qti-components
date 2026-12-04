@@ -829,8 +829,9 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   attributes for order (info model §5.97), replacing the non-QTI `min-associations` and
   `max-associations`, with no alias (an alias would be a non-QTI switch). Hosts with
   hand-authored items that put the association attributes on order get a host-migration entry.
-  Ships in a 10.x minor (2026-11-30). It is a change towards QTI, so it counts as a fix, not a
-  break ([ROADMAP.md](ROADMAP.md) → Releases).
+  Ships in 10.0, roadmap 5 phase 18 (moved to a 10.x minor on 2026-11-30, back to 10.0 on
+  2026-12-04: everything 10.0 supports works as QTI says). It is a change towards QTI, so it counts
+  as a fix, not a break ([ROADMAP.md](ROADMAP.md) → Releases).
   - Checked: TAO's runner, QTI.JS and Amp-up read only `min-choices` and `max-choices` on order
     and silently ignore the association attributes (their source, not run). QTI-Editor writes
     neither pair on order and drops both on import, and no fixture here carries them, so no
@@ -1129,7 +1130,8 @@ Decided before this plan, in the public-API survey, and still in force:
 
 The order in which this plan is built, and what depends on what, is in [ROADMAP.md](ROADMAP.md).
 
-- **The order response while a gap is open** (roadmap 6 F-11; moved to 11 on 2026-11-18, to discuss
+- **The order response while a gap is open** (roadmap 6 F-11; moved to 11 on 2026-11-18, into 10.0 on
+  2026-12-04 as roadmap 5 phase 18, so it must be decided before 10.0; to discuss
   with colleagues, also because it touches the corrections package). Until then the response stays
   as it is: one entry per slot, `''` for an empty slot (`['', '', 'A']`), free placement and
   gaps allowed. This replaces "NULL while a gap is open" (decided 2026-11-12 in PR #359). The

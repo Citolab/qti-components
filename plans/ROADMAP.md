@@ -7,22 +7,22 @@ sub-roadmaps share: the guardrails, the rules for every phase and what was found
 
 ## The sub-roadmaps, in order
 
-| #   | Roadmap                                                                     | Starts                     | Release            | Status |
-| --- | --------------------------------------------------------------------------- | -------------------------- | ------------------ | ------ |
-| 1   | [QTI test navigation](roadmap-qti-navigation.md) (T0–T8)                    | after G1; now              | 10.0 (T0–T8)       | doing  |
-| 5   | [The host API major](roadmap-host-api.md) (phases 2–16)                     | now, next to 1             | 10.0 (phases 2–16) | todo   |
-| 6   | [Behaviour spec and accessibility](roadmap-behaviour-spec.md)               | now, next to 1 and 5       | 10.x; F-11 in 11   | todo   |
-| 2   | CitoTestUit server pilot (below)                                            | after 10.0, when 1 is done | 10.x               | slot   |
-| 3   | [Response processing as pure functions](roadmap-pure-processing.md) (P1–P3) | after 10.0, next to 2      | 10.x               | todo   |
-| 4   | [Adaptive selection (CAT)](roadmap-adaptive-selection.md) (A1–A4)           | when roadmap 2 is done     | 10.x               | todo   |
+| #   | Roadmap                                                                     | Starts                     | Release                                               | Status |
+| --- | --------------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------- | ------ |
+| 1   | [QTI test navigation](roadmap-qti-navigation.md) (T0–T8)                    | after G1; now              | 10.0 (T0–T6, T8); T7 in 10.x                          | doing  |
+| 5   | [The host API major](roadmap-host-api.md) (phases 2–18)                     | now, next to 1             | 10.0 (2, 3, 5, 6, 10–15, 17, 18); 4, 8, 9, 16 in 10.x | doing  |
+| 6   | [Behaviour spec and accessibility](roadmap-behaviour-spec.md)               | now, next to 1 and 5       | 10.x; F-10 and F-11 in 10.0                           | todo   |
+| 2   | CitoTestUit server pilot (below)                                            | after 10.0, when 1 is done | 10.x                                                  | slot   |
+| 3   | [Response processing as pure functions](roadmap-pure-processing.md) (P1–P3) | after 10.0, next to 2      | 10.x                                                  | todo   |
+| 4   | [Adaptive selection (CAT)](roadmap-adaptive-selection.md) (A1–A4)           | when roadmap 2 is done     | 10.x                                                  | todo   |
 
 The numbers stay as they were (the plans and code comments name them); the order of the rows is
 the order of the work. See "Releases" below.
 
 ```mermaid
 graph LR
-  G[G Guardrails] --> R1a[1: T0-T8]
-  G --> R5[5 Host API, phases 2-16]
+  G[G Guardrails] --> R1a[1: T0-T6, T8]
+  G --> R5[5 Host API, 10.0 phases]
   R1a --> V10{{10.0}}
   R5 --> V10
   V10 --> R2[2 CitoTestUit server pilot]
@@ -50,7 +50,8 @@ graph LR
 - **4** adds `qti-adaptive-selection`: a section whose items an external CAT engine chooses (IMS
   CAT 1.0), on 1's model and lifecycle.
 - **5** builds the host API in [host-api.md](host-api.md) and ships the major, 10.0, together with all of
-  roadmap 1 (T0–T8) instead of after roadmap 4 (decided 2026-11-18, widened 2026-11-30).
+  roadmap 1 (T0–T6, T8) instead of after roadmap 4 (decided 2026-11-18, widened 2026-11-30,
+  narrowed 2026-12-04).
 - **6** is the behaviour spec: how a candidate operates each interaction (keys, focus, roles,
   announcements), and the accessibility guidelines that go with it. Its plan is
   [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) (PR #359, merged 2026-11-18). Its S2
@@ -76,24 +77,42 @@ CitoTestUit, QTI-Editor and Examenkompas run the `10.0.0-next.x` prereleases whi
 and must run 10.0 on the day it is released (roadmap 5, phase 11). PeilingLezen is not updated
 to 10.0.
 
+Narrowed on 2026-12-04, with the user: 10.0 is **what the day-one hosts need, every break, and
+everything we support working as QTI says**. It does not have to cover every QTI feature.
+
+- What the hosts need (survey 2026-12-04 of `plans/host-migration/*.md` and of the hosts' source and
+  fixtures in PrototypesQTI, not of production content; QTI-Editor's app repo not read): one test
+  part, nonlinear and simultaneous; no time limits, branch rules, pre-conditions, test feedback,
+  PCI or adaptive items. QTI-Editor uses the item level only.
+- Every break stays in 10.0, used by a host or not, because 10.x is additive only.
+- Additive work moves to 10.x: roadmap 1 T7 (test-part boundaries), roadmap 5 phases 4, 8, 9 and
+  16, G3 and the rest of G5. This takes back part of the 2026-11-30 widening (phases 9 and 16, G5's
+  JSDoc check), at little cost to third-party implementors, since 10.x only adds.
+- Every deviation from QTI in a feature we support is fixed in 10.0 (roadmap 5 phase 18), F-10 and
+  F-11 included: a change we would otherwise ship as a fix in 10.x is pulled forward.
+- A QTI support matrix ships with 10.0 (roadmap 5 phase 17): generated from the XSD, the CEM and
+  the conformance stories, so every supported and every unsupported element and attribute is
+  listed and CI fails when it drifts. Multi-part tests are listed as partial until T7.
+
 - **Until 10.0**, QTI-Editor and test hosts follow the `10.0.0-next.x` prereleases (`@next` on npm)
   or the pkg.pr.new build of a PR.
-- **10.0: QTI 3 navigation complete, the surface final.** Everything that renames, removes or
-  reshapes a member, changes what is stored, or adds a required import, and the navigation and
-  host API that third-party implementors build on:
+- **10.0: the surface final, what we support as QTI says.** Everything that renames, removes or
+  reshapes a member, changes what is stored, or adds a required import; what the day-one hosts
+  need; and no deviation from QTI in what we support:
 
-  - roadmap 1: T0–T8. T0–T6 are done; T7 (test-part boundaries) and T8 (the processing order)
-    are left;
-  - roadmap 5: phases 2–16, hooks (9) and the docs on the Astro site (16) included;
-  - guardrails: G3, which phase 15 needs, and G5's check that every host-api member has JSDoc.
+  - roadmap 1: T0–T6 (done) and T8 (the processing order, outcome processing after each
+    submission included);
+  - roadmap 5: phases 2, 3, 5 and 12 (done), 6, 10, 11, 13, 14, 15, 17 (the support matrix) and 18
+    (the deviations fixed);
+  - guardrails: the part of G5 that phase 17 needs (every registered element in the CEM).
 
   A renamed member keeps its old name as a deprecated alias for one major.
 
-- **10.x: minors, no breaks.** Roadmaps 2, 3 and 4; roadmap 6 except F-11 (keyboard,
-  announcements, focus, select-then-place, F-10 and C2); browser compatibility (B); guardrails G2,
-  G4 and the rest of G5. F-10 (order reads QTI's `min-choices` and `max-choices`) and C2 (the PCI frame keeps
-  its native role) are changes towards QTI and the accessibility guidance, so they are fixes (next
-  bullet), each with its host-migration entries.
+- **10.x: minors, no breaks.** Roadmap 1 T7; roadmap 5 phases 4, 8 (additive only; removing
+  `item-container` members waits for 11), 9 and 16; roadmaps 2, 3 and 4; roadmap 6 except F-10 and
+  F-11 (keyboard, announcements, focus, select-then-place, C2); browser compatibility (B);
+  guardrails G2, G3, G4 and the rest of G5. C2 (the PCI frame keeps its native role) is a change
+  towards the accessibility guidance, so it is a fix (next bullet), with its host-migration entries.
   `@qti-components/delivery` stays 0.x on its own version line, so its state and commands may
   still change.
 - **A change towards QTI behaviour is a fix, not a break** (decided 2026-11-18): `allow-review` or
@@ -101,12 +120,11 @@ to 10.0.
   order. We never promised the non-QTI behaviour, so such a change is a minor in 10.x, with a
   host-migration entry for every host it touches.
 - **11** removes the deprecated aliases (the `cito-` names, the old element names, `test-url`,
-  `testContext`, `sessionContext`, `stampContext`, …), and takes roadmap 6's F-11 (the order
-  response while a gap is open), once it is decided with colleagues
-  ([host-api.md](host-api.md) → Open decisions). Until then the order response stays as in 9.x.
+  `testContext`, `sessionContext`, `stampContext`, …).
 
-F-10, open until 2026-11-18, is decided ([host-api.md](host-api.md) → Decided) and ships in 10.x
-(2026-11-30); F-11 moved to 11.
+F-10 is decided ([host-api.md](host-api.md) → Decided) and ships in 10.0 (2026-12-04). F-11 (the
+order response while a gap is open) moved from 11 into 10.0 on 2026-12-04; it is still open with
+colleagues ([host-api.md](host-api.md) → Open decisions) and must be decided before phase 18 ends.
 
 ## Not yet in a sub-roadmap
 
@@ -267,6 +285,17 @@ Done when: the baseline passes the essential test-taking flows, the known limita
 documented, and the banner reports readiness against what the test actually needs.
 
 ## Found
+
+- 2026-12-04: 10.0 narrowed with the user (Releases → "Narrowed on 2026-12-04"). The host survey
+  found, for roadmap 5: CitoTestUit's and Examenkompas's T8d entries say "nothing breaks" and
+  "recommended", but assigning `testContext` restores nothing in 10.0, so both are breaking;
+  phase 10 would strip members hosts import that `host-api.md` does not list (CitoTestUit:
+  `QtiAssessmentItemRef`, `asSeed`, `transformItemApi`, `transformTestApi`, `CustomElements`,
+  `QtiPositionObjectInteraction`; QTI-Editor: the `menu-auto-size` mixin and the interactions'
+  `/styles`); phase 14 renames the `qti-shared-stimulus` hook with no alias, and CitoTestUit's
+  authored items carry it; phase 6 turns on Examenkompas options that are ignored today. The
+  conformance audit found no QTI support statement anywhere, unsupported features silently
+  ignored, and the deviations phase 18 lists. Read from source and fixtures, not run.
 
 Things a phase found that changed the plan, in either roadmap. Newest first.
 
