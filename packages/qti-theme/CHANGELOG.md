@@ -1,5 +1,21 @@
 # @qti-components/theme
 
+## 3.0.0-next.8
+
+### Major Changes
+
+- [#407](https://github.com/Citolab/qti-components/pull/407) [`3566abb`](https://github.com/Citolab/qti-components/commit/3566abb15e659a06a6eb460ac7f6165a8c1d6740) Thanks [@herrKlein](https://github.com/herrKlein)! - The correction paint leaves the theme (roadmap 5 phase 3, [#245](https://github.com/Citolab/qti-components/issues/245)). `item.css` no longer paints the
+  candidate's verdicts, the answer key or the correction badges; the corrections package ships them
+  as its own sheet, `@qti-components/corrections/corrections-css` (a string) and `/corrections.css`
+  (a file), also exported by the umbrella as `@citolab/qti-components/corrections-css` and
+  `/corrections.css`. The theme still declares the `qti-components.interactions.corrections` layer,
+  so the sheet ranks where the paint did.
+
+  A host that shows corrections loads the sheet in the container's `<template><style>`, next to its
+  own CSS; without it corrections work but are not painted. The rules are the same as before, rule
+  for rule. Host migration: `plans/host-migration/kennisnet.md`, `citotestuit.md`, `examenkompas.md`
+  (→ "The correction paint is the corrections package's own sheet").
+
 ## 3.0.0-next.7
 
 ### Minor Changes
