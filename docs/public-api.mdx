@@ -31,7 +31,7 @@ Everything you call on, listen to or configure around a `<qti-test>`.
 | `cito-test-state-changed`                  | **Deprecated** | Use `qc-test-state-changed`. Same `detail`; still sent for one major.                                       |
 | `qtiTest.updateItemVariables(ref, values)` | **Supported**  | Write a value you computed elsewhere, such as a backend score. It reaches `state`.                          |
 | `qti-test-context-updated`                 | **Deprecated** | Use `qc-test-state-changed`. The payload includes the answer key.                                           |
-| Assigning `qtiTest.testContext`            | **Deprecated** | Use `state`.                                                                                                |
+| Assigning `qtiTest.testContext`            | **Removed**    | Ignored with a warning from 10.0. Use `state`, with `stateFromContexts` for a stored 9.x context.           |
 
 ### Navigating
 

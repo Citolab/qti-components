@@ -1,6 +1,6 @@
 import { expect, describe, it, beforeEach, afterEach } from 'vitest';
 
-import '../../register';
+import '@citolab/qti-components';
 
 import type { QtiTest } from '../qti-test/qti-test';
 import type { QtiTestFeedback } from './qti-test-feedback';
@@ -53,18 +53,21 @@ describe('qti-test-feedback', () => {
     const mountTest = async (value: string): Promise<QtiTest> => {
       container.innerHTML = `
         <qti-test>
-          <qti-test-feedback identifier="PASSED" outcome-identifier="FEEDBACK" show-hide="show" access="atEnd"></qti-test-feedback>
-          <qti-test-feedback identifier="FAILED" outcome-identifier="FEEDBACK" show-hide="show" access="atEnd"></qti-test-feedback>
-          <qti-test-feedback identifier="PASSED" outcome-identifier="FEEDBACK" show-hide="show" access="during"></qti-test-feedback>
+          <test-container>
+            <qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="T1" title="Feedback">
+              <qti-outcome-declaration identifier="FEEDBACK" cardinality="single" base-type="identifier"></qti-outcome-declaration>
+              <qti-test-part identifier="P1" navigation-mode="nonlinear" submission-mode="simultaneous">
+                <qti-assessment-section identifier="S1" title="S1" visible="true"></qti-assessment-section>
+              </qti-test-part>
+              <qti-test-feedback identifier="PASSED" outcome-identifier="FEEDBACK" show-hide="show" access="atEnd"></qti-test-feedback>
+              <qti-test-feedback identifier="FAILED" outcome-identifier="FEEDBACK" show-hide="show" access="atEnd"></qti-test-feedback>
+              <qti-test-feedback identifier="PASSED" outcome-identifier="FEEDBACK" show-hide="show" access="during"></qti-test-feedback>
+            </qti-assessment-test>
+          </test-container>
         </qti-test>`;
       const test = container.querySelector('qti-test') as QtiTest;
-      test.testContext = {
-        items: [],
-        testOutcomeVariables: [
-          { identifier: 'FEEDBACK', value, cardinality: 'single', baseType: 'identifier', type: 'outcome' }
-        ]
-      };
-      await test.updateComplete;
+      await expect.poll(() => test.getOutcome('FEEDBACK')).toBeTruthy();
+      test.updateOutcomeVariable('FEEDBACK', value);
       return test;
     };
 

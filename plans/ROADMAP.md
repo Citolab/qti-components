@@ -286,6 +286,12 @@ documented, and the banner reports readiness against what the test actually need
 
 ## Found
 
+- 2026-12-04: roadmap 1 T8d2 (#414) keeps only the values on a live `DeliveryState` (T8 decision 7):
+  the lifecycle, the time and the position stay where they are, and the state's fields for them are
+  placeholders. Moving them is internal and breaks nothing, so 10.x. Its characterization spec
+  (`apps/e2e/src/tests/qti-test-state-json.spec.ts`) answers items through the shadow root and an
+  `@internal` member, against `tests.md`, until a public way to answer an item exists; rewrite it
+  then, 10.x.
 - 2026-12-04: roadmap 5 phase 3 (PR 4) found, for 10.x: `test-show-correct-response` does not show
   what a host asked with `qtiTest.showCorrectResponse(true)` (it still reads "Show"), and on a
   `qti-item` with `showCandidateCorrection(true)` in force, verdicts a changed answer cleared come

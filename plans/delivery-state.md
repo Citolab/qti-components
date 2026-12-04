@@ -87,17 +87,21 @@ restoring on `next` (decided 2026-11-18):
   host can convert what it stored before `testContext` and `sessionContext` are removed (roadmap 5).
 - A state that cannot be read is not dropped silently: `qtiTest.state` reports it with
   `qc-test-state-refused` (T1e, decided 2026-11-27).
-- `QtiTestState` converts to and from `DeliveryState` (T1e) with internal functions that nothing
-  calls at runtime yet: `qti-test` keeps its state in its contexts until T2 and T3 derive from a
-  `DeliveryState`. A version 1 state has no seed, order or start time, so the conversion takes them
+- `QtiTestState` converts to and from `DeliveryState` (T1e) with internal functions. Since T8d2
+  `qti-test` keeps the values (each item's variables, interaction state and comment, and the test
+  outcomes) in a live `DeliveryState`, derives `testContext` from it after every write, and reads
+  `state.test` through the conversion; the position and plugins still come from `sessionContext`,
+  and the lifecycle and time from their own places, until a later phase moves them. A version 1 state has no seed, order or start time, so the conversion takes them
   as inputs (the order from the rendered test, shuffled with the host's seed). The values go both
   ways (T8d1); a version 1 state has no submitted values, so an item with an ended attempt counts its
   stored values as submitted (decided 2026-12-03). A position of only a section or a part (`navigate="section"`)
   does not survive the conversion, since `current` is an item instance (decided 2026-11-27).
 - A spec restores real saved states from each host, anonymised, and runs in every phase:
   `apps/e2e/src/tests/stored-states.spec.ts`, over CitoTestUit's, the only host that stores state
-  today (2026-11-27). It restores them the 9.x way (assign `testContext`, then `navigateTo`) and
-  through `stateFromContexts`.
+  today (2026-11-27). It restores them through `stateFromContexts`, assigned before or after the test
+  loads; the 9.x way (assign `testContext`, then `navigateTo`) is ignored with a warning since T8d2,
+  and the spec checks that it is. `qti-test-state-json.spec.ts` holds the JSON of `state` and
+  `testContext` through a session to what it was before T8d2.
 
 ## The item session lifecycle
 

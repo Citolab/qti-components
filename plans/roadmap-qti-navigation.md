@@ -586,8 +586,9 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
 - [x] Sequencing reads the T1 model and test variables, not the live DOM: `nextItem` and
       `firstItem` in `@qti-components/delivery` (T8b), with JSON vectors; only the rules'
       expressions are evaluated by their elements, until roadmap 3.
-- [ ] Response, outcome and template values and the interaction state move into `DeliveryState`;
-      `testContext` no longer holds state.
+- [x] Response, outcome and template values and the interaction state move into `DeliveryState`;
+      `testContext` no longer holds state. T8d2: a live `DeliveryState` in `qti-test`, `testContext`
+      derived from it; assigning `testContext` is ignored with a warning.
 - [ ] The built-in `duration` variables (found in T5): an item's `duration` in its response
       processing and `PART.duration`, `SECTION.duration` and the test's in outcome processing (info
       model §2.2.2.2, §2.8.5), read from `session.timing` in seconds. T5 measures and saves them;

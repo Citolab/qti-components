@@ -3,6 +3,8 @@ import '@citolab/qti-components';
 import { html, nothing, render } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { stateFromContexts } from '../../state-from-contexts';
+
 import type { TemplateResult } from 'lit';
 import type { QtiAssessmentItem } from '@qti-components/elements';
 import type { QtiTest } from '../qti-test/qti-test';
@@ -161,20 +163,23 @@ describe('test-navigation reads the item session rules', () => {
     expect(storedAttempts('ITEM-1')).toBe('2');
   });
 
-  it('ends no attempt when a host assigns testContext and then navigates on (the 9.x restore)', async () => {
+  it('ends no attempt when a host resumes a 9.x test context and then navigates on', async () => {
     await mount(testMarkup({ maxAttempts: 3 }));
-    qtiTest.testContext = {
-      ...qtiTest.testContext,
-      items: [
-        {
-          identifier: 'ITEM-1',
-          variables: [
-            { identifier: 'numAttempts', type: 'response', value: '2' },
-            { identifier: 'RESPONSE', type: 'response', value: 'B' }
-          ]
-        }
-      ]
-    } as typeof qtiTest.testContext;
+    // 9.x assigned the stored `testContext`; from 10.0 it goes through `stateFromContexts`.
+    qtiTest.state = stateFromContexts(
+      {
+        items: [
+          {
+            identifier: 'ITEM-1',
+            variables: [
+              { identifier: 'numAttempts', type: 'response', value: '2' },
+              { identifier: 'RESPONSE', type: 'response', value: 'B' }
+            ]
+          }
+        ]
+      },
+      { navItemRefId: 'ITEM-1' }
+    );
     await settle();
 
     qtiTest.navigateTo('item', 'ITEM-2');

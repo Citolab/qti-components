@@ -44,6 +44,7 @@ Do:
   `qti-assessment-test-connected` plus `navigateTo` (`store/events.ts:117-148`).
 - Delete the by-hand store rebuild (`mutators.ts:128-161`); it existed because assigning
   `testContext` emitted nothing.
+- From 10.0 assigning `testContext` restores nothing: see "`testContext` is read only" below.
   Evidence: read, not run
 
 ### `updateItemVariables` fires and updates immutably (PR #225)
@@ -575,6 +576,21 @@ and drop the `testContext` assignment and `restoreNavigationTarget`. The test wa
 and opens the saved item, with one navigation. The deep link from `[navigateTo]`
 (`qti-test.ts:42-47`) becomes `start-at`.
 Evidence: read from qti-components source and `projects/shared/src/lib`, not run
+
+### `testContext` is read only: assigning it is ignored (roadmap 1, T8d2)
+
+Status: breaking (10.0); required
+Members: `testContext` (assigning it is ignored), `state`, `stateFromContexts`, `updateItemVariables`
+Do: `handleQtiAssessmentTestConnected` assigns the stored context (`store/events.ts:144`); from
+10.0 that restores nothing and logs a warning, while `restoreNavigationTarget` still navigates, so
+the candidate lands on the saved item with empty answers. Assign `qtiTest.state` from the request
+instead, as the entry above says. `updateItemVariables` (`actions/check-item.ts:29, 81`) keeps
+working; values come back as strings, as you already pass them. The older tree
+`frontend/scripts/player` does the same in `state/loadState.ts:20`, and reads
+`qtiTest.testContext.items` straight back (`:24`), which then still holds the old items: restore
+there with `state` too, and store `qtiTest.state` (`storeState.ts:14` stores the whole context).
+Evidence: read from qti-components source, `projects/shared/src/lib/player/store` and
+`frontend/scripts/player`, not run
 
 ### Time limits are measured; `state` holds the time spent (roadmap 1, T5b)
 
