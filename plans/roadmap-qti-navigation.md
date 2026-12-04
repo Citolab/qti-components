@@ -73,7 +73,7 @@ T1; T5, T6 and T8 after T3; T7 and T9 after T8.
 | T5  | `qti-time-limits`                      | T3    | done   |
 | T6  | Scoring that follows `submission-mode` | T3    | done   |
 | T7  | Test-part boundaries                   | T8    | todo   |
-| T8  | The processing order between items     | T3    | todo   |
+| T8  | The processing order between items     | T3    | done   |
 | T9  | The built-in `duration` variables      | T8    | todo   |
 
 ## QTI test support
@@ -591,9 +591,16 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
 - [x] Test outcome processing runs after every submission: per item in an individual part (T8a),
       per part in a simultaneous one (`submit()`, and a time-up since T8d3); leaving a part is T7's.
 - [x] Expressions read submitted responses only (§7.47, decision 6): T8d3.
-- [ ] Leaving an item runs, in order: response and outcome processing, branch rules (item, then
+- [x] Leaving an item runs, in order: response and outcome processing, branch rules (item, then
       sections from the inside out, then the test part), pre-conditions on the target, then
-      template processing of the next item (implementation guide §4.5.3).
+      template processing of the next item (implementation guide §4.5.3). Checked 2026-12-04:
+      (1) `QTI behaviour/Processing order between items` (T8a); (2) and (3) the `nextItem` vectors
+      ("the item branch rule comes before the section one", "sections ending together: the inner
+      section rule comes first", "pre-conditions are evaluated on the branch target, then on the
+      items after it") and `QTI behaviour/Branch rules and pre-conditions` (T8b); (4) the item
+      stories there now assert that an item passed over is never presented, so its template
+      processing never runs, and `test-template-restore.spec.ts` that a resumed item keeps its drawn
+      values.
 - [x] Pre-conditions and branch rules on a test part are always considered, also when the part is
       nonlinear; on items and sections only in linear parts.
 - [x] Sequencing reads the T1 model and test variables, not the live DOM: `nextItem` and
@@ -606,8 +613,8 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
 - [x] Conformance: `spec/` stories for branch rules and pre-conditions on item, section and part,
       each quoting implementation guide §4.5.3; the suite has none.
 
-Done when: a branch rule on a test outcome set by the previous item fires, and a part-level
-pre-condition skips a part after a nonlinear one.
+Done when (met 2026-12-04): a branch rule on a test outcome set by the previous item fires, and a
+part-level pre-condition skips a part after a nonlinear one.
 
 ### T9. The built-in `duration` variables
 
