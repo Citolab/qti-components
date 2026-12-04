@@ -343,8 +343,8 @@ Slices, one PR each into `next`:
         responses as they stand, §2.2.2.2 "attempt ended due to … running out of time") and
         `endItemSession` on every session in scope; a part or the test does the same for all its
         items; the test is not submitted (decision 8: the host's, or `<test-time-up>`'s). Leaving
-        the part itself is T7's; submitting a simultaneous part at time-up is not done yet
-        (T6's `submitTestPart` exists; a follow-up);
+        the part itself is T7's. In a simultaneous part the items under the limit are
+        submitted at time-up through T6's `submitTestPart` (follow-up, 2026-12-04);
   - [x] T5b1: `computedContext.time` (`ComputedTimeLimit`: limits, `spent`, `remaining`, `expired`,
         `timeUp`, `late`, `minTimeMet`) on the test and each part, section and item with a limit;
   - [x] T5b1: persistence: `QtiTestState` gains an optional `session.timing` (test, part and

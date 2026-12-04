@@ -63,6 +63,12 @@ Without `allow-late-submission`, when `max-time` runs out, `<qti-test>`:
 3. sends `qc-test-time-up` with `{ scope, identifier }` (`scope`: `test`, `testPart`, `section` or
    `item`).
 
+In a part with `submission-mode="simultaneous"` nothing is scored at step 1: the answers there were
+scored as they changed. Instead the items under the limit are submitted before they close, each
+opened item with its one attempt counted (`numAttempts` 1), as when the candidate hands in the part.
+A limit on the test or on that part submits the whole part and sends `qc-test-part-submitted`; one on
+a section or an item submits only its items, and the rest of the part goes on.
+
 It does not submit the test or cover the screen: that is yours.
 
 ```js
