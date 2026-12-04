@@ -1200,6 +1200,15 @@ The order in which this plan is built, and what depends on what, is in [ROADMAP.
     keep it on the full profile or the server.
   - **The refusal:** which error or event a host gets when lite refuses a test, and what it lists.
   - **Adaptive items** in lite or not.
+  - **Time is a module** (user, 2026-12-04; [feature-modules.md](feature-modules.md) → Time): limits
+    and measuring both leave lite, so `clock`, `timing-save-interval`, `pause-when-hidden`, the
+    time-limit fields of `computedContext`, `test-timer` and `test-time-up` become the module's.
+    Under (a) that removes them from `qti-test` in 10.0, with host-migration entries for every host
+    that uses them. Open: whether measuring (`duration`) goes too (proposed: yes, lite has no clock),
+    and whether lite keeps a stored `timing` unread (proposed) or refuses it.
+  - **"End this now":** a host command that ends the test, the test part or an item, and what lite
+    does then (close, submit what it has, an event). Not about time: the server's time-up and a
+    proctor's stop both use it. Name and shape open.
 
 - **PeilingLezen** is surveyed by imports only; survey its 7.14 → 9.x gap before it upgrades.
 - **The `--button-*` slots.** The `test-*` controls paint from `--button-*` (old name
