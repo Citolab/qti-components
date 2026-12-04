@@ -735,3 +735,15 @@ and render `<style>${correctionsCss}</style>` there. A sheet in the page does no
 Without it, corrections work but show no colour. The rules themselves are unchanged, so any own CSS
 on `::part(correction …)` and `:state(answer-key)` keeps working.
 Evidence: read from the host's `Qti*InteractionCorrection` subclasses and `::part(correction …)` CSS, not run
+
+### `showCorrectResponse(show)` and `showCandidateCorrection(show)` on `qti-test` and `qti-item` (roadmap 5, phase 3)
+
+Status: recommended
+Members: `showCorrectResponse`, `showCandidateCorrection`
+Do: call `qtiTest.showCorrectResponse(show)` instead of dispatching `test-show-correct-response` and
+walking `test-container`'s shadow root for every `qti-assessment-item-ref`: the method reaches every
+rendered item, and an item rendered later (vertical mode, navigation) arrives with the key until you
+call it with `false`. In the item preview, wrap the `item-container` in a `<qti-item>` and call
+`qtiItem.showCorrectResponse(show)` instead of the deep query. Both need the corrections build
+(`@citolab/qti-components/corrections`); the shadow walk keeps working.
+Evidence: read from `frontend/packages/ui/src/assessment-player/AssessmentPlayerView.tsx:270-310` and `frontend/packages/ui/src/ScalingItemPreview.tsx:360-405`, not run
