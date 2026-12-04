@@ -191,7 +191,7 @@ describe('navigation-mode', () => {
       await expect.poll(() => nextBtn, { timeout: 5000 }).toBeEnabled();
 
       // answer the question
-      qtiTest.testContext.items[1].variables['RESPONSE'] = 'York';
+      qtiTest.updateItemVariables('ITM-text_entry', [{ identifier: 'RESPONSE', value: 'York' }]);
       await endAttempt(qtiTest, endAttemptBtn);
 
       expect(prevBtn).toBeDisabled();

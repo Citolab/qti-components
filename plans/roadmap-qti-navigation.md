@@ -582,8 +582,9 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
 - [x] Sequencing reads the T1 model and test variables, not the live DOM: `nextItem` and
       `firstItem` in `@qti-components/delivery` (T8b), with JSON vectors; only the rules'
       expressions are evaluated by their elements, until roadmap 3.
-- [ ] Response, outcome and template values and the interaction state move into `DeliveryState`;
-      `testContext` no longer holds state.
+- [x] Response, outcome and template values and the interaction state move into `DeliveryState`;
+      `testContext` no longer holds state. T8d2: a live `DeliveryState` in `qti-test`, `testContext`
+      derived from it; assigning `testContext` is ignored with a warning.
 - [x] Conformance: `spec/` stories for branch rules and pre-conditions on item, section and part,
       each quoting implementation guide §4.5.3; the suite has none.
 

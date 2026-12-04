@@ -433,6 +433,26 @@ when the element is created (the context is fetched before mount, `examen.tsx:56
 `navigateTo` calls in `testConnected`; the test opens the saved item or the first one itself.
 Evidence: read from qti-components source and `assessment.tsx`, not run
 
+### `testContext` is read only: assigning it is ignored (roadmap 1, T8d2)
+
+Status: breaking (10.0); required
+Members: `testContext` (assigning it is ignored, writing into it is lost), `state`,
+`stateFromContexts`, `updateItemVariables`
+Do:
+
+- `testConnected` assigns the stored context (`assessment.tsx:282`); from 10.0 that restores nothing
+  and logs a warning. Restore with `state`, as the entry above says.
+- `digitaal.tsx` writes its own fields onto the items of `testRef.current.testContext`
+  (`scoreType`, `aiSuggestion`, `aiReviewedResponseSignature`, `hasAssignedScore`, at `:401-409`,
+  `:447-455` and `:542-544`). The test context is derived again after every change, so they are
+  gone the next time the item changes, and `persistCurrentTestContext` (`:258-275`) no longer finds
+  them; `aiSuggestion` has no fallback in the host state there. Keep these fields in the host's own
+  state keyed by item identifier (next to the `scoreTypes` and `aiSuggestions` maps), or pass them
+  as `itemData`, and save `qtiTest.state` with them instead of the whole context.
+- `updateItemVariables` for the manual `SCORE` (`digitaal.tsx:241`) keeps working.
+
+Evidence: read from qti-components source, `assessment.tsx` and `digitaal.tsx`, not run
+
 ### Options against QTI: `auto-score-items` and `reportValidityAfterScoring` deprecated (roadmap 5, phase 5)
 
 Status: deprecated in 10.0 (both still work and warn once), removed in 11

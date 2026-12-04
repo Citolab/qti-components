@@ -1,7 +1,7 @@
 import '@citolab/qti-components';
 
 import { html, render } from 'lit';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { stateFromContexts } from '@qti-components/test';
 
@@ -17,8 +17,9 @@ import type { QtiTest } from '@qti-components/test';
  * later phase keeps this passing.
  *
  * Host: CitoTestUit (Checkmate). It stores `{ id, navItemId, items }` (its `ExtendedTestContext`).
- * In 9.x it restores by assigning `testContext` once the test has loaded, then `navigateTo` the
- * stored item; on `next` it can resume with `state = stateFromContexts(…)` instead. Both are covered.
+ * In 9.x it restored by assigning `testContext` once the test had loaded, then `navigateTo` the
+ * stored item. From 10.0 that assignment is ignored with a warning (roadmap 1 T8d2): it resumes with
+ * `state = stateFromContexts(…)`, assigned once the test has loaded (as it did) or before.
  * The states are real exports of its demo delivery; see the fixture folder's README.
  */
 
@@ -68,11 +69,10 @@ describe('stored 9.x states restore (CitoTestUit)', () => {
     describe(name, () => {
       const stored = record.testContext;
 
-      it('restores the answers, scores, attempts and position', async () => {
+      it('restores the answers, scores, attempts and position, assigned once the test has loaded', async () => {
         const qtiTest = await mount();
 
-        qtiTest.testContext = { ...qtiTest.testContext, items: stored.items as never };
-        qtiTest.navigateTo('item', stored.navItemId);
+        qtiTest.state = stateFromContexts(stored, { navItemRefId: stored.navItemId });
 
         await expect.poll(() => qtiTest.sessionContext.navItemRefId, { timeout: 5000 }).toBe(stored.navItemId);
 
@@ -109,8 +109,7 @@ describe('stored 9.x states restore (CitoTestUit)', () => {
       it('saves the restored state as a version 1 QtiTestState with the same answers and position', async () => {
         const qtiTest = await mount();
 
-        qtiTest.testContext = { ...qtiTest.testContext, items: stored.items as never };
-        qtiTest.navigateTo('item', stored.navItemId);
+        qtiTest.state = stateFromContexts(stored, { navItemRefId: stored.navItemId });
         await expect.poll(() => qtiTest.sessionContext.navItemRefId, { timeout: 5000 }).toBe(stored.navItemId);
 
         const state = qtiTest.state;
@@ -127,6 +126,18 @@ describe('stored 9.x states restore (CitoTestUit)', () => {
         }
         // Derived values are never stored (plans/delivery-state.md).
         expect(JSON.stringify(state)).not.toMatch(/"sessionControl"|"done"/);
+      });
+
+      it('ignores an assigned testContext with a warning that names stateFromContexts', async () => {
+        const qtiTest = await mount();
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const before = JSON.stringify(qtiTest.state.test);
+
+        qtiTest.testContext = { ...qtiTest.testContext, items: stored.items as never };
+
+        expect(warn).toHaveBeenCalledWith(expect.stringMatching(/testContext is ignored.*stateFromContexts/));
+        warn.mockRestore();
+        expect(JSON.stringify(qtiTest.state.test)).toBe(before);
       });
     });
   }

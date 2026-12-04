@@ -930,6 +930,16 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   `.` resolve. A plain lookup on an item selected more than once is NULL with a console warning in
   every part: §7.47 makes it "undefined" in an individual part (T8 decision 4), and the last
   submitted instance a simultaneous part needs is known only once T8d tracks submitted values.
+- **`testContext` is read only: assigning it is ignored with a warning** (2026-12-01 and 2026-12-03,
+  user, roadmap 1 T8 decisions 2 and 8; built in T8d2): the candidate's values (each item's
+  variables, interaction state and comment, and the test outcomes) live in one `DeliveryState`
+  inside `qti-test`, and `testContext` is derived from it after every write, at once, so the next
+  rule of an outcome processing run reads the write before it. Assigning `testContext` restores
+  nothing and logs a warning that names `stateFromContexts` and `state`; changing it in place
+  changes nothing. Its values are QTI's strings, as `state` always had them (a number passed to
+  `updateItemVariables` reads back as `'3'`). `updateItemVariables` and `updateOutcomeVariable` are
+  commands on that state and keep working. This reverses "both keep restoring" of 2026-11-18 for the
+  assignment only; `stateFromContexts` stays.
 - **Stored answers for items a selection leaves out are dropped, with a warning** (2026-11-27,
   roadmap 1 T4): 9.x ignored `qti-selection` and showed every item, so a resumed 9.x state can hold
   answers for items the seeded selection now leaves out. They are not restored, the next state
@@ -937,7 +947,8 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   `qti-selection` with a stored state; hosts' content was not checked.
 - **`stateFromContexts` is the converter, on `next` only** (2026-11-27, roadmap 1 T1e):
   `stateFromContexts(testContext, sessionContext?)` from `@qti-components/test` turns stored
-  contexts into a `QtiTestState`; `qtiTest.state` reads the live contexts the same way. It reads
+  contexts into a `QtiTestState`; `qtiTest.state` reads the same JSON (from the live
+  `DeliveryState` since roadmap 1 T8d2). It reads
   plain JSON as hosts stored it (no `type`, numbers as JSON numbers) and writes QTI's strings. Not
   on `main`: only CitoTestUit stores contexts, and it moves to `state` with the major.
 - **A state that cannot be read is reported with `qc-test-state-refused`** (2026-11-27, roadmap 1
@@ -946,7 +957,8 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   reported once it has, where a listener on the page hears it. The event is new in 10.0, so it has
   no `cito-` alias.
 - **Stored 9.x states keep restoring** (2026-11-18): a version 1 `QtiTestState`, and the
-  `testContext` + `sessionContext` that 9.x hosts stored, restore on `next`. A public converter
+  `testContext` + `sessionContext` that 9.x hosts stored, restore on `next` (through
+  `stateFromContexts` from 10.0: assigning `testContext` is ignored, see above). A public converter
   turns stored contexts into a `QtiTestState` (roadmap 1, T1e);
   [delivery-state.md](delivery-state.md) → Old states.
 - **Session control inherits per attribute** (2026-11-02, roadmap 1 T1a): each

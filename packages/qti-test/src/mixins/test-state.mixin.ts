@@ -4,6 +4,7 @@ import { qtiTestTiming, storedTiming } from '../internal/test-timing';
 import { QTI_TEST_STATE_VERSION } from '../types/qti-test-state';
 import { dispatchPublic, listenPublic } from '../public-events';
 import { stateFromContexts } from '../state-from-contexts';
+import { qtiTestStateFromDeliveryState } from '../internal/delivery-state-conversion';
 
 import type { PropertyValues } from 'lit';
 import type { StateRefusal } from '../public-events';
@@ -12,7 +13,6 @@ import type { QtiTestState, QtiTestStateSession, QtiTestTiming } from '../types/
 import type { TestBaseInterface } from './test-base';
 
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
-type Value = string | string[] | null;
 
 export interface ITestStateMixin {
   /**
@@ -66,9 +66,6 @@ export interface ITestStateMixin {
 
 /** The browser's clock, monotonic: setting the system time back gains the candidate nothing. */
 const browserClock: Clock = { now: () => performance.timeOrigin + performance.now() };
-
-const copy = (value: Readonly<Value> | undefined): Value =>
-  Array.isArray(value) ? [...value] : ((value as string | null | undefined) ?? null);
 
 const isQtiTestState = (value: unknown): value is QtiTestState => {
   const state = value as QtiTestState | null;
@@ -195,7 +192,12 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
     }
 
     get state(): QtiTestState {
-      const state = stateFromContexts(this.testContext, this.sessionContext);
+      // The values come from the live delivery state; the position and plugins are not live yet
+      // (roadmap 1 T8 decision 7) and are read from the session context, as `stateFromContexts` does.
+      const state: QtiTestState = {
+        ...stateFromContexts(null, this.sessionContext),
+        test: qtiTestStateFromDeliveryState(this.deliveryState).test
+      };
       if (!this.#timing) return state;
       // Read now: the running stretches counted up to this moment, so a stored state loses nothing.
       const timing = qtiTestTiming(checkpointTiming(storedTiming(this.#timing), this.clock.now()));
@@ -292,13 +294,7 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
       }
       this.#warnLeftOut(state);
 
-      const savedOutcomes = new Map(state.test.outcomes.map(outcome => [outcome.identifier, outcome.value]));
-      this.testContext = {
-        ...this.testContext,
-        testOutcomeVariables: this.testContext.testOutcomeVariables?.map(v =>
-          savedOutcomes.has(v.identifier) ? { ...v, value: copy(savedOutcomes.get(v.identifier)) } : v
-        )
-      };
+      this.setTestOutcomeValues(state.test.outcomes);
 
       // The time the test was closed does not count: each running stretch ends where it was saved.
       // A state without timing (saved when the test had no limits, or by 9.x) keeps the time this

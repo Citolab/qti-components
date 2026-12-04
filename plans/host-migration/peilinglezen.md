@@ -384,6 +384,17 @@ readiness check, before or after the test loads; with the saved `navSectionId` t
 candidate's section.
 Evidence: read from qti-components source and `player/src/main.ts`, not run (this host is on 7.x)
 
+### `testContext` is read only: assigning it is ignored (roadmap 1, T8d2)
+
+Status: breaking (10.0); required
+Members: `testContext` (assigning it is ignored), `state`, `stateFromContexts`
+Do: `applyTestContextIfReady` assigns the context that arrives by `postMessage`
+(`player/src/main.ts:55`); from 10.0 that restores nothing and logs a warning. Assign
+`player.state = stateFromContexts(testContext)` when the message arrives, as the entry above says;
+then the readiness check can go. `qti-player.ts:34-37` reacts in `updated()` to the context it
+consumes, which still changes after a restore through `state`.
+Evidence: read from qti-components source and `player/src/main.ts`, not run
+
 ### Options against QTI: `auto-score-items` and `reportValidityAfterScoring` deprecated (roadmap 5, phase 5)
 
 Status: deprecated in 10.0 (both still work and warn once), removed in 11

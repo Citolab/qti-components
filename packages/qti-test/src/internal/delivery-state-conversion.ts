@@ -16,9 +16,9 @@ import type { QtiTestState } from '../types/qti-test-state';
 
 /**
  * Converts between `QtiTestState`, the host's persistence format, and `DeliveryState`, the one source
- * of truth to come (`plans/delivery-state.md`). Roadmap 1 T1e: pure functions, called by nothing at
- * runtime yet; `qti-test` keeps its state in `testContext` and `sessionContext` until roadmap 1 T8d2
- * runs it on a `DeliveryState`.
+ * of truth (`plans/delivery-state.md`). Roadmap 1 T1e: pure functions. Since roadmap 1 T8d2
+ * `qti-test` keeps the values in a live `DeliveryState` and reads `state.test` through
+ * `qtiTestStateFromDeliveryState`; the position and plugins still come from `sessionContext`.
  *
  * The values (each item's variables, interaction state and comment, and the test outcomes) go both
  * ways as they are, in their order (T8d1). Lossy on purpose, until the fields exist on both sides:

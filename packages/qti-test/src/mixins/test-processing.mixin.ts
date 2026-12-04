@@ -20,10 +20,7 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
     constructor(...args: any[]) {
       super(...args);
       this.addEventListener('qti-register-variable', (e: CustomEvent<{ variable: any }>) => {
-        this.testContext = {
-          ...this.testContext,
-          testOutcomeVariables: [...(this.testContext.testOutcomeVariables || []), e.detail.variable]
-        };
+        this.registerTestOutcome(e.detail.variable);
         e.stopPropagation();
       });
       listenPublic(this, 'qc-test-submit', () => this.submit());
@@ -77,13 +74,12 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
       if (!outcomeProcessor) return false;
       // QTI starts every run of the test's outcome processing from the declared defaults, so an
       // accumulating rule (`SCORE_TOTAL = sum + SCORE_TOTAL`) gives the same total on every run.
-      this.testContext = {
-        ...this.testContext,
-        testOutcomeVariables: this.testContext.testOutcomeVariables?.map(v => ({
-          ...v,
+      this.setTestOutcomeValues(
+        (this.testContext.testOutcomeVariables ?? []).map(v => ({
+          identifier: v.identifier,
           value: v.defaultValue ?? null
         }))
-      };
+      );
       outcomeProcessor.process();
       return true;
     }
@@ -123,18 +119,12 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
         console.warn(`Can not set qti-outcome-identifier: ${identifier}, it is not available`);
         return;
       }
-      this.testContext = {
-        ...this.testContext,
-        testOutcomeVariables: this.testContext.testOutcomeVariables?.map(v => {
-          if (v.identifier !== identifier) {
-            return v;
-          }
-          return {
-            ...v,
-            value: outcomeVariable.cardinality === 'single' ? value : [...v.value, value as string]
-          };
-        })
-      };
+      this.setTestOutcomeValues([
+        {
+          identifier,
+          value: outcomeVariable.cardinality === 'single' ? value : [...outcomeVariable.value, value as string]
+        }
+      ]);
     }
 
     public getOutcome(identifier: string): Readonly<OutcomeVariable> {

@@ -60,7 +60,8 @@ Do:
 - `test-navigation.qtiContext` with `asSeed` (`:1481-1490`) keeps working. The seed is not in
   `state`: pass it on every load or the restored order changes.
 - Bookmarks (`marked` on context items, `assessmentStore.ts:342-372`) are not in `state` yet. Keep
-  `testContext` for them until `state.session` carries bookmarks (`feat/test-item-bookmark`).
+  `testContext` for them until `state.session` carries bookmarks (`feat/test-item-bookmark`). From
+  10.0 this no longer works: see "`testContext` is read only" below.
   Evidence: read, not run
 
 ### Restored template values are kept (PR #226)
@@ -678,6 +679,21 @@ first, and in a linear part the jump to the saved item is refused unless it is i
 
 Evidence: read from qti-components source, `AssessmentPlayerView.tsx` and
 `apps/student/src/features/assessment/utils/assessmentLoader.ts`, not run
+
+### `testContext` is read only: assigning it is ignored (roadmap 1, T8d2)
+
+Status: breaking (10.0); required
+Members: `testContext` (assigning it is ignored), `state`, `stateFromContexts`
+Do: the effect that assigns `testRef.current.testContext = { ...testContext }`
+(`AssessmentPlayerView.tsx:1508`, in `:1501-1510`) now restores nothing and logs a warning: the
+test context is derived from the test's state after every change. Restore with
+`qtiTest.state = stateFromContexts(testContext, { navItemRefId: testContext.navItemId })`, as the
+entry above says. Reading `testContext` keeps working, and its values are strings, which
+`hasRecordedWork.ts` and `interactionReplayBuffer.ts` already expect. The bookmarks (`marked`,
+`assessmentStore.ts:340-372`) can no longer ride on `testContext`: keep them in the host's store,
+or in `state.session.plugins` through the bookmark plugin. The stale copy under
+`Prototypes/CitoTestUit` assigns it too (`AssessmentPlayerView.tsx:714`).
+Evidence: read from qti-components source and `AssessmentPlayerView.tsx`, not run
 
 ### Time limits are measured; `state` holds the time spent (roadmap 1, T5b)
 
