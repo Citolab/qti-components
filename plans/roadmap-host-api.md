@@ -327,9 +327,10 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
 `plans/qti-decisions.md` and a "partial" row in phase 17, never silent.
 
 - [ ] F-10: order reads only `min-choices` and `max-choices`, no alias (host-api.md → Decided).
-- [ ] F-11: the order response while a gap is open (an ordered container holds no NULL, info model
-      §2.11.3.9). Still open with colleagues (host-api.md → Open decisions); decided before this
-      phase ends. Touches the corrections package.
+- [ ] F-11: decided 2026-12-04 (user): gaps are the order's interaction state (`interactionState`),
+      and the response is QTI's, without gaps (qti-decisions.md Q-1). To build: the order's state,
+      `getResponse`, 9.x restore with gaps, Q15-L1-D6, the corrections package, and host-migration
+      entries for hosts that read it. Not built yet.
 - [ ] Simultaneous part: the background processing before the part is complete, documented as a
       deviation in T6 (host-api.md → Decided, §2.8.2, §4.6), fixed or re-decided with the user.
 - [ ] Q13_L2_D106 (match, `qti-header-hidden`) passes; it is xfail today, which `stories.md` does not

@@ -1159,12 +1159,11 @@ Decided before this plan, in the public-API survey, and still in force:
 
 The order in which this plan is built, and what depends on what, is in [ROADMAP.md](ROADMAP.md).
 
-- **The order response while a gap is open** (roadmap 6 F-11; moved to 11 on 2026-11-18, into 10.0 on
-  2026-12-04 as roadmap 5 phase 18, so it must be decided before 10.0; to discuss
-  with colleagues, also because it touches the corrections package). Until then the response stays
-  as it is: one entry per slot, `''` for an empty slot (`['', '', 'A']`), free placement and
-  gaps allowed. This replaces "NULL while a gap is open" (decided 2026-11-12 in PR #359). The
-  options:
+- **The order response while a gap is open: decided 2026-12-04, user** (roadmap 6 F-11; roadmap 5 phase
+  18). Gaps are the order's interaction state; the response is QTI's, with no gaps, as in
+  `plans/qti-decisions.md` Q-1. Hosts reading `getResponse` on an order see the compacted response
+  (a fix in 10.0; host-migration entries to write). 9.x states restore with their gaps. The options
+  below are the discussion that led here:
 
   - (a) Amp-up exactly: `[null, null, 'A']`. A recorded deviation from QTI, since an ordered
     container cannot hold NULL (info model §2.11.3.9).

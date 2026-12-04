@@ -41,25 +41,30 @@ vocab = shared vocabulary.
 
 ## Decisions
 
-### Q-1: Ordered response while a slot is empty
+### Q-1: Ordered response: gaps are interaction state, the response is QTI's
 
-- **Kind:** ambiguous
-- **Decided:** **Open** (moved to 10.0 on 2026-12-04, roadmap 5 phase 18). Until decided, the
-  response stays as it is. Withdraws the 2026-11-12 decision (NULL while a gap is open, PR #359).
+- **Kind:** silent
+- **Decided:** 2026-12-04, user (roadmap 5 phase 18; [host-api.md](host-api.md) → Open decisions). Withdraws
+  the 2026-11-12 decision (NULL while a gap is open, PR #359).
 - **QTI:** impl §3.2.10 (ordered response); info §2.11.3.9 (the `ordered` operator never results in
   an empty container); info §2.11.3.34 (an empty container and an empty string are both NULL); info
   §5.97 (order's `min-choices`).
-- **Open in QTI:** QTI does not say how a response with an empty slot is represented. `min-choices`
-  decides validity. Both an empty container and an empty string are NULL, so the open question is
-  which form a slot's placeholder takes.
-- **We do:** `getResponse` returns one string per slot, so an empty slot is `''`
-  (`['', '', 'A']`), with free placement. Story `Q15-L1-D6` asserts this.
-- **Rejected (options under discussion):** (a) `[null, null, 'A']` as Amp-up does, a recorded
-  deviation since an ordered container cannot hold NULL; (b) Amp-up's form stored, compacted only
-  where the response leaves as QTI; (c) no gaps in the UI, as QTI.JS and TAO do, which reverses the
-  2026-11-12 rejection. Compacting would lose positions in stored `['', '', 'A']` states.
-- **Recorded also in:** [host-api.md](host-api.md) → Open decisions; [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) F-11
-  (also touches the corrections package).
+- **Open in QTI:** nothing that decides this. QTI has no interaction state; the response form is QTI's
+  (no gaps, `min-choices` decides validity).
+- **We do:** the response, which `getResponse` returns and response processing sees, holds the placed
+  identifiers in slot order with no gaps, as QTI says. The order keeps its slot positions, gaps
+  included, as its interaction state (`interactionState` in `DeliveryState`, as a PCI keeps its own
+  `getState()`). A restore reads the positions from that state. A 9.x state has no interaction state,
+  so its positions are read from its stored response (`['', '', 'A']`), and 9.x states keep restoring
+  with their gaps. Free placement stays.
+- **Rejected:** `[null, null, 'A']` (an ordered container cannot hold NULL, so it is not QTI); no gaps
+  in the UI (drops what the user wants); compacting the stored state (loses the positions a candidate
+  left).
+- **Change for hosts:** `getResponse` returns compacted arrays, so a host reading `['', '', 'A']` now
+  reads `['A']`. That moves toward QTI, so it is a fix in 10.0 with host-migration entries (not yet
+  written: which hosts read an order's `getResponse` is to survey). Story `Q15-L1-D6` changes with it.
+- **Recorded also in:** [host-api.md](host-api.md) → Open decisions (F-11); [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md)
+  F-11; roadmap 5 phase 18 (F-11 step); the corrections package is affected (to check).
 
 ### Q-2: Order reads only `min-choices` and `max-choices`
 
@@ -573,7 +578,9 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 ### Q-39: `auto-score-items` lifts the `max-attempts` limit
 
 - **Kind:** deviation
-- **Decided:** undated in [host-api.md](host-api.md) (its attempts section); **to confirm** with the user.
+- **Decided:** undated in [host-api.md](host-api.md) (its attempts section). Recommended 2026-12-04
+  (question from the user, **to confirm**): not needed once an individual part ends attempts inline,
+  which it already does; see [navigation-submission-matrix.md](navigation-submission-matrix.md).
 - **QTI:** impl §4.4.2.1 (`max-attempts` limits the attempts).
 - **Open in QTI:** nothing; QTI gives the limit.
 - **We do:** with `auto-score-items`, the limit is lifted. Deviation, documented; removed with
