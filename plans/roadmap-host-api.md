@@ -1,8 +1,9 @@
 # Roadmap 5: the host API major
 
 The fifth sub-roadmap (see [ROADMAP.md](ROADMAP.md)): the order in which [host-api.md](host-api.md)
-is built. It runs now, next to roadmap 1, and ships 10.0 (phase 11), phases 9 and 16 included
-(ROADMAP.md → Releases; decided 2026-11-18, widened 2026-11-30). It no longer waits for
+is built. It runs now, next to roadmap 1, and ships 10.0 (phase 11). Phases 4, 8, 9 and 16 follow
+in 10.x minors (ROADMAP.md → Releases; decided 2026-11-18, widened 2026-11-30, narrowed
+2026-12-04). It no longer waits for
 roadmap 4: later roadmaps only add members and fields to the surface built here. `host-api.md`
 says what the API is and holds every decision; this file says what is built when. The rules in
 [ROADMAP.md](ROADMAP.md) → "In every phase" apply.
@@ -29,37 +30,41 @@ graph LR
   P6 --> P8
   P2 --> P9[9 Hooks, loading, reset]
   P3 --> P9
-  P4 --> P10[10 Enforcement]
-  P8 --> P10
+  P6 --> P10[10 Enforcement]
   P10 --> P11[11 Ship the major]
   P12[12 Design tokens]
   P12 --> P11
+  P17[17 QTI support matrix] --> P11
+  P18[18 Deviations fixed] --> P11
 ```
 
-Critical path: 5 → 6 → 8 → 10 → 11. Side by side, in separate worktrees: 2, 3, 5 and 12 from the
-start; 4, 8 and 9 once their needs are done; 13–16 next to everything.
+Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, in separate worktrees:
+6, 13, 14, 15, 17 and 18 now; 4, 8, 9 and 16 are 10.x (narrowed 2026-12-04).
 
 ## Status
 
-| #   | Phase                                            | Needs    | Status |
-| --- | ------------------------------------------------ | -------- | ------ |
-| 2   | `src` on `qti-test` and start-up                 | none     | done   |
-| 3   | Corrections out of the core                      | none     | todo   |
-| 4   | Core stories in the plain markup                 | 2, 3     | todo   |
-| 5   | Options against QTI: research and docs page      | none     | done   |
-| 6   | Options as attributes, `configContext` as a view | 5        | todo   |
-| 8   | `<qti-item>` has the shape of `<qti-test>`       | 2, 6     | todo   |
-| 9   | Hooks, `:state(loading)`, `reset`                | 2, 3     | todo   |
-| 10  | Enforcement                                      | 4, 8, 14 | todo   |
-| 11  | Ship the major                                   | 10, 12   | todo   |
-| 12  | Design tokens: one source for the tier-1 inputs  | none     | done   |
-| 13  | Side-effect-free registration                    | G1       | todo   |
-| 14  | `qc-` names for our own elements                 | G1       | todo   |
-| 15  | QTI 3 only                                       | G3       | todo   |
-| 16  | Docs prose on the Astro site                     | G1       | todo   |
+| #   | Phase                                             | Needs          | Status |
+| --- | ------------------------------------------------- | -------------- | ------ |
+| 2   | `src` on `qti-test` and start-up                  | none           | done   |
+| 3   | Corrections out of the core                       | none           | todo   |
+| 4   | Core stories in the plain markup (10.x)           | 2, 3           | todo   |
+| 5   | Options against QTI: research and docs page       | none           | done   |
+| 6   | Options as attributes, `configContext` as a view  | 5              | todo   |
+| 8   | `<qti-item>` has the shape of `<qti-test>` (10.x) | 2, 6           | todo   |
+| 9   | Hooks, `:state(loading)`, `reset` (10.x)          | 2, 3           | todo   |
+| 10  | Enforcement                                       | 6, 14          | todo   |
+| 11  | Ship the major                                    | 10, 12, 17, 18 | todo   |
+| 12  | Design tokens: one source for the tier-1 inputs   | none           | done   |
+| 13  | Side-effect-free registration                     | G1             | todo   |
+| 14  | `qc-` names for our own elements                  | G1             | todo   |
+| 15  | QTI 3 only                                        | none           | todo   |
+| 16  | Docs prose on the Astro site (10.x)               | G1             | todo   |
+| 17  | QTI support matrix, generated                     | none           | todo   |
+| 18  | Every deviation in what we support fixed          | T8             | todo   |
 
-"none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs phases 9 and 16, all
-of roadmap 1 (T0–T8) and G5's JSDoc check. Roadmap 6, F-10 and C2 included, ships in 10.x and does
+"none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
+part of G5 that phase 17 needs; phases 4, 8, 9 and 16 and roadmap 1's T7 ship in 10.x (narrowed
+2026-12-04). Roadmap 6, F-10 and C2 included, ships in 10.x and does
 not hold up phase 11 (decided 2026-11-30).
 
 ## Phases
@@ -122,7 +127,7 @@ tests without `@qti-components/corrections` installed.
 
 ### 4. Core stories in the plain markup
 
-Plan: this file. Scope: core stories in `packages/qti-test`, `qti-elements`, `interactions/*`.
+10.x (moved out of 10.0 on 2026-12-04). Plan: this file. Scope: core stories in `packages/qti-test`, `qti-elements`, `interactions/*`.
 
 - [ ] Every core test story uses
       `<qti-test src="…"><test-container></test-container><nav><test-prev></test-prev><test-next></test-next></nav></qti-test>`,
@@ -174,7 +179,7 @@ Done when: each option works set as an attribute and through `configContext`, an
 
 ### 8. `<qti-item>` has the shape of `<qti-test>`
 
-Plan: [host-api.md](host-api.md) → `<qti-item>`, Decided "`<qti-item>` has the shape of `<qti-test>`" (#236).
+10.x (moved out of 10.0 on 2026-12-04: only additive; removing `item-container` members waits for 11). Plan: [host-api.md](host-api.md) → `<qti-item>`, Decided "`<qti-item>` has the shape of `<qti-test>`" (#236).
 Scope: `packages/qti-item`.
 
 - [ ] `src`, `xml`, `state`, `view`, `configContext`, `qtiContext`, `disabled`, `readonly`, the transform
@@ -185,7 +190,7 @@ Done when: an item state saved in a test restores into a `qti-item` and back.
 
 ### 9. Hooks, `:state(loading)`, `reset`
 
-Plan: [host-api.md](host-api.md) → Hooks, Styling (#243), `<qti-test>` methods (#244).
+10.x (moved out of 10.0 on 2026-12-04). Plan: [host-api.md](host-api.md) → Hooks, Styling (#243), `<qti-test>` methods (#244).
 
 - [ ] `qc-item-answer-key-shown` and `qc-item-correction-shown` (sent by the corrections package).
 - [ ] `:state(loading)` on `qti-test` and `qti-item`.
@@ -202,6 +207,11 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
 - [ ] `sessionContext` and `testContext` deprecated in 10.0 and removed in 11; `view` an input only;
       whether `computedContext` is renamed decided ([delivery-state.md](delivery-state.md)).
 - [ ] Contract stories for every member; host-shaped tests (Kennisnet first).
+- [ ] Before stripping: `host-api.md` lists (or replaces, with host-migration entries) what the
+      day-one hosts import today (found 2026-12-04, from source): CitoTestUit's
+      `QtiAssessmentItemRef`, `asSeed`, `transformItemApi`, `transformTestApi`, `CustomElements`
+      and `QtiPositionObjectInteraction`; QTI-Editor's `interactions-core/mixins/menu-auto-size`
+      and the interactions' `/styles` exports.
 
 Done when: CI fails on any change to the public surface that `host-api.md` does not list.
 
@@ -209,7 +219,8 @@ Done when: CI fails on any change to the public surface that `host-api.md` does 
 
 Plan: CLAUDE.md → Releasing.
 
-- [ ] Every host-migration file complete for the major.
+- [ ] Every host-migration file complete for the major. CitoTestUit's and Examenkompas's T8d
+      entries ("state replaces `testContext`") become breaking (found 2026-12-04).
 - [ ] CitoTestUit, QTI-Editor and Examenkompas run a `10.0.0-next.x` prerelease before the release,
       so they can run 10.0 on the day it is released (decided 2026-11-30). For CitoTestUit and
       Examenkompas, check their host-migration entries against it. QTI-Editor has no
@@ -252,7 +263,9 @@ Plan: [host-api.md](host-api.md) → Decided "Our elements are `qc-`". Scope: `t
 - [ ] Every element that is ours, not 1EdTech's, takes `qc-`, except the host elements `qti-test` and
       `qti-item`; the old name is a deprecated alias for one major that warns once.
 - [ ] The remaining `qti-` theme hooks (`qti-dialog`, `qti-theme-kennisnet`,
-      `qti-graphic-order-marker`, `qti-base-stimulus`, `qti-shared-stimulus`) are renamed.
+      `qti-graphic-order-marker`, `qti-base-stimulus`, `qti-shared-stimulus`) are renamed, each
+      with the old name kept for one major: CitoTestUit's authored items and JSX carry
+      `qti-shared-stimulus` (found 2026-12-04).
 - [ ] The events that still carry `qti-`, such as `qti-computed-context-updated` from
       `test-navigation`, take a `qc-` name with the old one as an alias. Found in roadmap 1 T2
       (`qti-stamp-context-updated` was renamed there, in T2a: `qc-stamp-context-updated`).
@@ -272,7 +285,7 @@ Done when: nothing in the published packages or the docs mentions QTI 2.x as sup
 
 ### 16. Docs prose on the Astro site
 
-Plan: `.claude/rules/docs.md`. Scope: `docs/*.mdx`, `apps/site`.
+10.x (moved out of 10.0 on 2026-12-04). Plan: `.claude/rules/docs.md`. Scope: `docs/*.mdx`, `apps/site`.
 
 - [ ] Every prose page lives in `apps/site`; Storybook keeps autodocs and live examples and links
       to the site. No page exists in both.
@@ -280,3 +293,45 @@ Plan: `.claude/rules/docs.md`. Scope: `docs/*.mdx`, `apps/site`.
 
 Done when: `docs/` holds no prose page that the site also has, and every Storybook docs page that
 remains is a live example.
+
+### 17. QTI support matrix, generated
+
+Decided 2026-12-04 with the user: 10.0 says exactly what it supports, and it is generated, not
+written. Plan: to write before the phase starts. Scope: `tools/`, `cem.config.mjs`, the docs site.
+
+- [ ] A generator joins three sources into one table per QTI element and attribute: - the QTI 3 XSD, pinned to the conformance suite's version: what exists in QTI; - the custom-elements manifest: which `qti-*` elements and attributes we implement; - the conformance stories by criterion id (pass, todo, xfail from the vitest run): which
+      behave as QTI says.
+- [ ] Every XSD element or attribute absent from the CEM is an explicit "not supported" row; partial
+      support links to its `Q-` entry in `plans/qti-decisions.md`. Multi-part tests are partial until
+      roadmap 1 T7.
+- [ ] The CEM is complete: a check fails when an element registered in a `register.ts` is missing
+      from it (the CEM reads only JSDoc `@customElement` and `@attr`; the part of G5 10.0 needs).
+- [ ] Attributes read by another element than the one that carries them (a response declaration's,
+      read by processing) are annotated in one explicit list, so they do not show as unsupported.
+- [ ] The generated page is checked in and on the site; CI fails when it differs from a fresh run.
+
+Done when: every QTI 3 element and attribute has a row that says supported, partial (with its `Q-`
+entry) or not supported, and nothing in it is written by hand.
+
+### 18. Every deviation in what we support fixed
+
+Decided 2026-12-04 with the user: what 10.0 supports works as QTI says. Each item gets a story or
+spec that fails before the fix; a deviation that stays after all is a `Q-` entry in
+`plans/qti-decisions.md` and a "partial" row in phase 17, never silent.
+
+- [ ] F-10: order reads only `min-choices` and `max-choices`, no alias (host-api.md → Decided).
+- [ ] F-11: the order response while a gap is open (an ordered container holds no NULL, info model
+      §2.11.3.9). Still open with colleagues (host-api.md → Open decisions); decided before this
+      phase ends. Touches the corrections package.
+- [ ] Simultaneous part: the background processing before the part is complete, documented as a
+      deviation in T6 (host-api.md → Decided, §2.8.2, §4.6), fixed or re-decided with the user.
+- [ ] Q13_L2_D106 (match, `qti-header-hidden`) passes; it is xfail today, which `stories.md` does not
+      allow for conformance.
+- [ ] The outcome-processing suite (`apps/e2e/src/tests/outcome-processing-lit.spec.ts`) runs again
+      instead of `describe.skip`, and passes.
+- [ ] The text-entry xfail stories (validation, pattern mask) pass, or the feature is "not
+      supported" in phase 17; text entry's form data is not null.
+- [ ] Test outcome processing after each submission, not only on `submit()`: roadmap 1 T8.
+
+Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
+remaining deviation has a `Q-` entry.
