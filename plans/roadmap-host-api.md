@@ -45,7 +45,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 
 | #   | Phase                                             | Needs          | Status |
 | --- | ------------------------------------------------- | -------------- | ------ |
-| 2   | `src` on `qti-test` and start-up                  | none           | done   |
+| 2   | `src` on `qti-test` and start-up                  | none           | doing  |
 | 3   | Corrections out of the core                       | none           | todo   |
 | 4   | Core stories in the plain markup (10.x)           | 2, 3           | todo   |
 | 5   | Options against QTI: research and docs page       | none           | done   |
@@ -77,8 +77,10 @@ Scope: `qti-test`, `test-container`, the state mixin.
 - [x] `src` on `qti-test`; `test-url` on `test-container` a deprecated alias.
 - [x] `state` may be a promise; the seed in `session.seed`; `start-at`; `navigate` defaults to `item`.
 
-- [x] Host-migration entries from #328: Kennisnet (no change), CitoTestUit (`state = fetchState()`
-      instead of its own first `navigateTo`), qti-player (`start-at` instead of `navigateTo` on load).
+- [x] Host-migration entries from #328: CitoTestUit and Examenkompas (`state = fetchState()`
+      instead of their own first `navigateTo`, required), Kennisnet and qti-player (recommended).
+- [ ] CitoTestUit's and Examenkompas's start-up run against the new contract: the entries were read
+      from their source, not run (10.0).
 
 The `item` default ships only together with the promise `state` and `start-at`. On its own it was
 tried and reverted: CitoTestUit leaves `navigate` unset and navigates itself once its state is in, so
