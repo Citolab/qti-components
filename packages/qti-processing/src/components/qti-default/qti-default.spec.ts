@@ -5,7 +5,7 @@ import { provide } from '@lit/context';
 import { LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
-import { itemContext, testContext, type ItemContext } from '@qti-components/base';
+import { itemContext, submittedTestContext, type ItemContext } from '@qti-components/base';
 
 import type { OutcomeVariable, VariableDeclaration, TestContext } from '@qti-components/base';
 import type { QtiDefault } from './qti-default';
@@ -26,7 +26,7 @@ class MockItemProvider extends LitElement {
 // Mock test context provider
 @customElement('mock-test-provider')
 class MockTestProvider extends LitElement {
-  @provide({ context: testContext })
+  @provide({ context: submittedTestContext })
   testContext: TestContext = {
     items: []
   };
@@ -231,7 +231,7 @@ describe('qti-default', () => {
     it('should return default value from specific item in test context', async () => {
       @customElement('test-context-provider-1')
       class TestContextProvider1 extends LitElement {
-        @provide({ context: testContext })
+        @provide({ context: submittedTestContext })
         testContext: TestContext = {
           items: [
             {
@@ -284,7 +284,7 @@ describe('qti-default', () => {
     it('should return different default values for different items', async () => {
       @customElement('test-context-provider-2')
       class TestContextProvider2 extends LitElement {
-        @provide({ context: testContext })
+        @provide({ context: submittedTestContext })
         testContext: TestContext = {
           items: [
             {
@@ -337,7 +337,7 @@ describe('qti-default', () => {
     it('should return null when item is not found in test context', async () => {
       @customElement('test-context-provider-3')
       class TestContextProvider3 extends LitElement {
-        @provide({ context: testContext })
+        @provide({ context: submittedTestContext })
         testContext: TestContext = {
           items: [
             {
@@ -368,7 +368,7 @@ describe('qti-default', () => {
     it('should return null when variable is not found in specified item', async () => {
       @customElement('test-context-provider-4')
       class TestContextProvider4 extends LitElement {
-        @provide({ context: testContext })
+        @provide({ context: submittedTestContext })
         testContext: TestContext = {
           items: [
             {

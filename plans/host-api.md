@@ -937,8 +937,21 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   user, roadmap 1 T8c): `qti-variable` maps `ITEMREF.n.VAR` onto the instance `ITEMREF#n` (`.1.` is
   the item-ref itself), and the item-ref is the longest prefix that names one, so identifiers with a
   `.` resolve. A plain lookup on an item selected more than once is NULL with a console warning in
-  every part: §7.47 makes it "undefined" in an individual part (T8 decision 4), and the last
-  submitted instance a simultaneous part needs is known only once T8d tracks submitted values.
+  an individual part: §7.47 makes it "undefined" there (T8 decision 4). In a simultaneous part it
+  is the last submitted instance since T8d3 (below); before that it was NULL there too.
+- **Expressions read submitted responses; `testContext` and `state` keep the current ones**
+  (2026-12-03 and 2026-12-04, user, roadmap 1 T8 decision 6 and the T8d3 questions; built in T8d3):
+  an expression in the test (outcome processing, branch rules, pre-conditions, `qti-test-variables`,
+  `qti-default`) reads each item's response variables as the candidate last submitted them, NULL
+  before the first submission (info model §7.47). Responses only: outcome and template values and
+  the test outcomes are the current ones, and so are the built-in `numAttempts` and `duration`.
+  Submitted means an ended attempt in an individual part, and the part's submission (`submit()`
+  or a time-up) in a simultaneous one; a restored `state` counts an item with `numAttempts` above 0
+  as submitted. A plain `Q01.SCORE` on an item selected more than once in a simultaneous part is
+  the instance submitted last, the later one in the test's order when they were submitted
+  together. The values live in an internal context next to `testContext`; hosts see no new member.
+  After a time-up submits items of a simultaneous part, the test's outcome processing runs (§2.9),
+  as `submit()` runs it.
 - **`testContext` is read only: assigning it is ignored with a warning** (2026-12-01 and 2026-12-03,
   user, roadmap 1 T8 decisions 2 and 8; built in T8d2): the candidate's values (each item's
   variables, interaction state and comment, and the test outcomes) live in one `DeliveryState`

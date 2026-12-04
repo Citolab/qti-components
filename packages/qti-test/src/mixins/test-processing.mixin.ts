@@ -34,6 +34,8 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
         (e: CustomEvent<{ itemContext: { identifier: string }; responseProcessed?: boolean }>) => {
           if (!e.detail?.responseProcessed) return;
           if (this.#submissionModeOf(e.detail.itemContext?.identifier) !== 'individual') return;
+          // The ended attempt submits the responses (§7.47): from now on expressions read them.
+          this.submitItems([e.detail.itemContext.identifier]);
           this.outcomeProcessing();
         }
       );

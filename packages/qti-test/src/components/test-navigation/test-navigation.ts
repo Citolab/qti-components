@@ -246,9 +246,9 @@ export class TestNavigation extends LitElement {
    * candidate hands it in, or the items whose time ran out (QTI 3 info model §7.40). Sends
    * `qc-test-part-submitted` only for the whole part.
    */
-  #submitSimultaneous(testPart: string, itemRefIds: readonly string[], wholePart: boolean): void {
+  #submitSimultaneous(testPart: string, itemRefIds: readonly string[], wholePart: boolean): string[] {
     const host = this.#testHost.value;
-    if (!host) return;
+    if (!host) return [];
     const facts = this.#sessionFacts();
     const items = itemRefIds.flatMap(identifier => {
       const itemFacts = facts.get(identifier);
@@ -257,7 +257,7 @@ export class TestNavigation extends LitElement {
         : [];
     });
     const submission = submitTestPart(items);
-    if (!submission) return;
+    if (!submission) return [];
     const submitted: string[] = [];
     for (const { item, session } of submission.sessions) {
       const before = facts.get(item)!;
@@ -269,8 +269,11 @@ export class TestNavigation extends LitElement {
         ...(session.adaptive ? [] : [{ identifier: 'completionStatus', value: 'completed' }])
       ]);
     }
+    // Submitted together (§7.47): expressions read these responses from now on.
+    if (submitted.length > 0) host.submitItems(submitted);
     if (wholePart && submitted.length > 0)
       dispatchPublic(host, 'qc-test-part-submitted', { testPart, items: submitted });
+    return submitted;
   }
 
   /**
@@ -750,11 +753,13 @@ export class TestNavigation extends LitElement {
    * scores nothing: the items whose time ran out are submitted, each opened one with its one attempt
    * counted, before their sessions close (`submitTestPart` leaves a closed session as it is). A
    * limit on the test or the part submits the part (`qc-test-part-submitted`); one on a section or
-   * an item submits only its items, and the rest of the part goes on.
+   * an item submits only its items, and the rest of the part goes on. The test's outcome processing
+   * runs after it, as after every submission (info model §2.9: "each time the candidate submits").
    */
   #submitTimedUpSimultaneous(closed: readonly string[], ups: readonly TimeUp[]): void {
     if (!this.#model || closed.length === 0) return;
     const ending = new Set(closed);
+    let submitted = 0;
     for (const testPart of this.#model.testParts) {
       if (testPart.submissionMode !== 'simultaneous') continue;
       const items = itemRefsInOrder(testPart.sections)
@@ -764,8 +769,9 @@ export class TestNavigation extends LitElement {
       const wholePart = ups.some(
         up => up.scope === 'test' || (up.scope === 'testPart' && up.identifier === testPart.identifier)
       );
-      this.#submitSimultaneous(testPart.identifier, items, wholePart);
+      submitted += this.#submitSimultaneous(testPart.identifier, items, wholePart).length;
     }
+    if (submitted > 0) this.#testHost.value?.outcomeProcessing();
   }
 
   /** Whether the attempt of an item whose time ran out is scored: on screen, interacting, in an individual part, not scored as it stands. */

@@ -439,7 +439,8 @@ Plan: to write before the phase starts. Scope: the navigation mixin, the T3 mach
       `navigationRules`.
 - [ ] Test parts follow each other: navigation stays inside the current part, leaving it ends the
       part (its item sessions close, a simultaneous part is submitted through
-      `TestHost.submitTestParts`, as `submit()` and a time-up already do) and an earlier part cannot
+      `TestHost.submitTestParts`, as `submit()` and a time-up already do, followed by the test's
+      outcome processing, info model §2.9) and an earlier part cannot
       be entered again (info model §2.8.2).
 - [ ] At the end of a nonlinear part with individual submission, unsubmitted responses are
       signalled, so a host can ask the candidate to submit or discard them.
@@ -542,7 +543,14 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
      part is submitted (decision 6); `testContext` and `state` keep the current ones. Plain
      `Q01.SCORE` in a simultaneous part becomes the last submitted instance. Roadmap T8 ticked, after
      checking that leaving a simultaneous part runs test outcome processing (only `submit()` does
-     today).
+     today). Decided by the user 2026-12-04: responses only (outcome and template values stay
+     current), in an internal context next to `testContext` that `qti-expression`,
+     `qti-test-variables` and `qti-default` read; hosts see no new member. Built: `submitted`
+     is taken in `qti-test` before the test's outcome processing after an ended attempt, by
+     `test-navigation` when a simultaneous part is submitted, and on restore for items with
+     `numAttempts` above 0. The check: a time-up in a simultaneous part ran no outcome processing;
+     it does now (§2.9). Leaving a simultaneous part is T7's (10.x), which submits through
+     `submitTestParts` and must run outcome processing after it, as `submit()` does.
 
 **Decided** (user, 2026-12-01; into `host-api.md` → Decided with the PR that builds each):
 
@@ -574,10 +582,11 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
 - [x] A `with-replacement` instance's variables are looked up as `Q01.2.SCORE` (info model §7.47),
       onto the clone `Q01#2`. Found in T4. T8c: plain `Q01.SCORE` on a repeated item is NULL with a
       warning, in every part.
-- [ ] Plain `Q01.SCORE` on a repeated item in a simultaneous part is the last submitted instance
-      (§7.47); needs the submitted state of T8d.
-- [ ] Test outcome processing runs after every submission: per item in an individual part, per
-      part in a simultaneous one (info model §2.9).
+- [x] Plain `Q01.SCORE` on a repeated item in a simultaneous part is the last submitted instance
+      (§7.47); T8d3.
+- [x] Test outcome processing runs after every submission: per item in an individual part (T8a),
+      per part in a simultaneous one (`submit()`, and a time-up since T8d3); leaving a part is T7's.
+- [x] Expressions read submitted responses only (§7.47, decision 6): T8d3.
 - [ ] Leaving an item runs, in order: response and outcome processing, branch rules (item, then
       sections from the inside out, then the test part), pre-conditions on the target, then
       template processing of the next item (implementation guide §4.5.3).

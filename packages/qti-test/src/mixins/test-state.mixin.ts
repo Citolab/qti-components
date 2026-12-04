@@ -293,6 +293,9 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
         this.updateItemComment(saved.identifier, typeof saved.comment === 'string' ? saved.comment : null);
       }
       this.#warnLeftOut(state);
+      // A stored state does not say what was submitted (roadmap 1 T8 decision 6): an item with an
+      // attempt counted gets its stored values as submitted, so expressions read them (§7.47).
+      this.submitAttemptedItems();
 
       this.setTestOutcomeValues(state.test.outcomes);
 

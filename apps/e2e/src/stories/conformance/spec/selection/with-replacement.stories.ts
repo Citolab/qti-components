@@ -3,7 +3,11 @@ import { expect, waitFor } from 'storybook/test';
 import { within } from 'shadow-dom-testing-library';
 
 import { candidateIn } from '../../conformance-candidate';
-import { WITH_REPLACEMENT_LOOKUPS_TEST, WITH_REPLACEMENT_TEST } from './selection.fixtures';
+import {
+  WITH_REPLACEMENT_LOOKUPS_TEST,
+  WITH_REPLACEMENT_SIMULTANEOUS_TEST,
+  WITH_REPLACEMENT_TEST
+} from './selection.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import type { QtiTest } from '@qti-components/test';
@@ -97,8 +101,10 @@ export const AnItemSelectedTwiceIsTwoItemSessions: Story = {
 };
 
 /**
- * Info model §7.47: "Q01.2.SCORE" is the SCORE of the second instantiation of Q01, and a plain
- * "Q01.SCORE" on an item instantiated more than once "is undefined" in an individual part, so NULL.
+ * Info model §7.47: "Q01.2.SCORE" is the SCORE of the second instantiation of Q01, a plain
+ * "Q01.SCORE" on an item instantiated more than once "is undefined" in an individual part, so NULL,
+ * and "unsubmitted responses are not available during expression evaluation": an answer counts for
+ * outcome processing once its attempt ends (roadmap 1 T8d3).
  */
 export const OutcomeProcessingReadsEachInstance: Story = {
   parameters: { testTimeout: 60000 },
@@ -108,13 +114,71 @@ export const OutcomeProcessingReadsEachInstance: Story = {
         <test-container test-url=${WITH_REPLACEMENT_LOOKUPS_TEST}></test-container>
         <test-prev>Previous</test-prev>
         <test-next>Next</test-next>
+        <test-end-attempt>End attempt</test-end-attempt>
       </test-navigation>
     </qti-test>
   `,
   play: async ({ canvasElement, step }) => {
     const candidate = candidateIn(canvasElement);
+    const outcome = (identifier: string) => candidate.test().getOutcome(identifier).value;
 
-    await step(`Candidate answers the luggage question "${STAY}", and its clone "${LOOK_AFTER}"`, async () => {
+    await step(
+      `Candidate answers the luggage question "${STAY}": not submitted, outcome processing reads NULL`,
+      async () => {
+        await seesLuggageQuestion(canvasElement);
+        await candidate.choose(STAY);
+        await waitFor(() => expect(storedResponse(candidate.test(), 'ITM-choice')).toBe('ChoiceA'));
+        expect(candidate.test().outcomeProcessing()).toBe(true);
+        expect(outcome('FIRST_RESPONSE')).toBeNull();
+      }
+    );
+
+    await step('Candidate ends the attempt: the answer is submitted, outcome processing reads it', async () => {
+      await candidate.press('End attempt');
+      await waitFor(() => expect(outcome('FIRST_RESPONSE')).toBe('ChoiceA'));
+    });
+
+    await step(`Candidate answers the clone "${LOOK_AFTER}" and ends its attempt`, async () => {
+      await candidate.press('Next');
+      await waitFor(() => expect(candidate.itemRef()).toBe('ITM-choice#2'));
+      await seesLuggageQuestion(canvasElement);
+      await candidate.choose(LOOK_AFTER);
+      await waitFor(() => expect(storedResponse(candidate.test(), 'ITM-choice#2')).toBe('ChoiceB'));
+      await candidate.press('End attempt');
+      await waitFor(() => expect(outcome('CLONE_RESPONSE')).toBe('ChoiceB'));
+    });
+
+    await step('Outcome processing reads ITM-choice.1 and ITM-choice.2 apart; plain ITM-choice is NULL', async () => {
+      expect(candidate.test().submit()).toBe(true);
+      expect(outcome('FIRST_RESPONSE')).toBe('ChoiceA');
+      expect(outcome('CLONE_RESPONSE')).toBe('ChoiceB');
+      expect(outcome('PLAIN_IS_NULL')).toBe('true');
+    });
+  }
+};
+
+/**
+ * Info model §7.47: in a part with simultaneous submission a plain "Q01.SCORE" on an item
+ * instantiated more than once is taken "from the last instance submitted". All instances are
+ * submitted together, so it is the last one in the test's order: the clone (roadmap 1 T8d3).
+ * Before the part is submitted no response is available to outcome processing.
+ */
+export const SimultaneousPlainLookupReadsTheLastInstance: Story = {
+  parameters: { testTimeout: 60000 },
+  render: () => html`
+    <qti-test navigate="item" .qtiContext=${{ QTI_CONTEXT: { seed: 'with-replacement' } }}>
+      <test-navigation>
+        <test-container test-url=${WITH_REPLACEMENT_SIMULTANEOUS_TEST}></test-container>
+        <test-prev>Previous</test-prev>
+        <test-next>Next</test-next>
+      </test-navigation>
+    </qti-test>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const candidate = candidateIn(canvasElement);
+    const outcome = (identifier: string) => candidate.test().getOutcome(identifier).value;
+
+    await step(`Candidate answers "${STAY}", then the clone "${LOOK_AFTER}"`, async () => {
       await seesLuggageQuestion(canvasElement);
       await candidate.choose(STAY);
       await waitFor(() => expect(storedResponse(candidate.test(), 'ITM-choice')).toBe('ChoiceA'));
@@ -125,11 +189,16 @@ export const OutcomeProcessingReadsEachInstance: Story = {
       await waitFor(() => expect(storedResponse(candidate.test(), 'ITM-choice#2')).toBe('ChoiceB'));
     });
 
-    await step('Outcome processing reads ITM-choice.1 and ITM-choice.2 apart; plain ITM-choice is NULL', async () => {
+    await step('Before the part is submitted, outcome processing reads no response', async () => {
+      expect(candidate.test().outcomeProcessing()).toBe(true);
+      expect(outcome('FIRST_RESPONSE')).toBeNull();
+      expect(outcome('LAST_RESPONSE')).toBeNull();
+    });
+
+    await step('The part is submitted: plain ITM-choice.RESPONSE is the last instance, the clone', async () => {
       expect(candidate.test().submit()).toBe(true);
-      expect(candidate.test().getOutcome('FIRST_RESPONSE').value).toBe('ChoiceA');
-      expect(candidate.test().getOutcome('CLONE_RESPONSE').value).toBe('ChoiceB');
-      expect(candidate.test().getOutcome('PLAIN_IS_NULL').value).toBe('true');
+      expect(outcome('FIRST_RESPONSE')).toBe('ChoiceA');
+      expect(outcome('LAST_RESPONSE')).toBe('ChoiceB');
     });
   }
 };

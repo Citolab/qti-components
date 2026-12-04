@@ -1,7 +1,7 @@
 import { createDeliveryState } from '@qti-components/delivery';
 
 import type { DeliveryState, DeliveryValue, DeliveryVariable } from '@qti-components/delivery';
-import type { TestContext, VariableDeclaration } from '@qti-components/base';
+import type { SubmittedTestContext, TestContext, VariableDeclaration } from '@qti-components/base';
 
 /** A variable as the test context shows it: its declaration, with the value from the delivery state. */
 export type Declaration = VariableDeclaration<string | string[] | null>;
@@ -11,6 +11,8 @@ export interface ItemRefFacts {
   identifier: string;
   href?: string;
   category?: string;
+  /** In a test part with simultaneous submission. */
+  simultaneous?: boolean;
 }
 
 type ItemView = TestContext['items'][number];
@@ -27,6 +29,12 @@ export interface ItemWrite {
 }
 
 const KINDS = ['response', 'outcome', 'template', 'context'] as const;
+
+/**
+ * Response variables the delivery sets, not the candidate (info model §2.2.2): they change only as
+ * an attempt ends, so expressions read them as they are.
+ */
+const BUILT_IN = new Set(['numAttempts', 'duration']);
 
 /**
  * A QTI value as the delivery state keeps it, as `stateFromContexts` reads one: strings, a list of
@@ -52,10 +60,11 @@ const viewValue = (value: DeliveryValue): DeliveryValue => (Array.isArray(value)
  * interaction state and comment, and the test outcomes. Every write is a command here; the test
  * context `qti-test` provides is a view, derived again after each one, of these values on the
  * declarations (base type, cardinality, defaults: what expressions read) that the items and the
- * test document register. The lifecycle, the time and the position are not live yet (decided
- * 2026-12-03, roadmap 1 T8 decision 7): each item's `lifecycle`, `numAttempts`,
- * `completionStatus`, `duration` and `submitted`, and the state's `timing`, `current`, `startedAt`
- * and `plugins`, are `createDeliveryState`'s placeholders. Read `numAttempts` and
+ * test document register. Each item's `submitted` holds its variables as the candidate last
+ * submitted them (T8d3); `submittedView()` gives expressions the responses from it. The lifecycle, the time
+ * and the position are not live yet (decided 2026-12-03, roadmap 1 T8 decision 7): each item's
+ * `lifecycle`, `numAttempts`, `completionStatus` and `duration`, and the state's `timing`,
+ * `current`, `startedAt` and `plugins`, are `createDeliveryState`'s placeholders. Read `numAttempts` and
  * `completionStatus` from the item's variables, their one source until the lifecycle moves.
  *
  * @internal
@@ -68,6 +77,10 @@ export class LiveValues {
   /** The test outcome declarations, in the order they registered; `outcomes` keeps the same order. */
   #outcomes: Declaration[] = [];
   #views = new Map<string, ItemView>();
+  #submittedViews = new Map<string, ItemView>();
+  /** Per item instance: when it was last submitted, as a count of submissions. */
+  #submittedAt = new Map<string, number>();
+  #submissions = 0;
 
   constructor(seed: string | null = null) {
     // The start time is not live yet (decision 7); a state stored from here never carries it.
@@ -105,6 +118,8 @@ export class LiveValues {
       ])
     );
     this.#views.clear();
+    this.#submittedViews.clear();
+    this.#submittedAt.clear();
   }
 
   /** A test-level outcome declaration, with its value. */
@@ -151,7 +166,44 @@ export class LiveValues {
     if (write.valid !== undefined) facts.valid = write.valid;
     this.#delivery = { ...this.#delivery, items: { ...this.#delivery.items, [id]: next } };
     this.#views.delete(id);
+    this.#submittedViews.delete(id);
     return true;
+  }
+
+  /**
+   * The candidate submits these item instances (QTI 3 info model §7.47): each one's variables as
+   * they are now become what expressions read of its responses. All are kept, not only the ones
+   * known as responses: a restored state may not say which are, and the item tells once it reports. Instances submitted together share one
+   * submission; an id the test does not have is ignored.
+   */
+  submit(ids: readonly string[]): void {
+    const known = ids.filter(id => this.#delivery.items[id]);
+    if (known.length === 0) return;
+    this.#submissions += 1;
+    const items = { ...this.#delivery.items };
+    for (const id of known) {
+      items[id] = {
+        ...items[id],
+        submitted: items[id].variables.map(v => ({ ...v, value: viewValue(v.value) }))
+      };
+      this.#submittedAt.set(id, this.#submissions);
+      this.#submittedViews.delete(id);
+    }
+    this.#delivery = { ...this.#delivery, items };
+  }
+
+  /**
+   * A restored state does not say what was submitted (T8 decision 6): every item instance with an
+   * attempt counted (`numAttempts` above 0) and nothing submitted yet gets its values as submitted.
+   */
+  submitAttempted(): void {
+    this.submit(
+      this.#delivery.order.filter(id => {
+        const session = this.#delivery.items[id];
+        const numAttempts = session.variables.find(v => v.identifier === 'numAttempts')?.value;
+        return session.submitted === null && Number(numAttempts) > 0;
+      })
+    );
   }
 
   /** The test context: every item-ref's facts and declarations with the live values. */
@@ -163,6 +215,65 @@ export class LiveValues {
         value: viewValue(this.#delivery.outcomes[index].value)
       }))
     };
+  }
+
+  /**
+   * The test context expressions read: `view()` with each item's response variables as last
+   * submitted, NULL before its first submission (§7.47: "unsubmitted responses are not available
+   * during expression evaluation"). Outcome, template and test outcome values are the current ones.
+   */
+  submittedView(): SubmittedTestContext {
+    const live = this.view();
+    const lastSubmitted = this.#lastSubmitted();
+    return {
+      ...live,
+      items: this.#refs.map((ref, index) => this.#submittedItemView(ref, live.items[index])),
+      ...(Object.keys(lastSubmitted).length ? { lastSubmitted } : {})
+    };
+  }
+
+  #submittedItemView(ref: ItemRefFacts, live: ItemView): ItemView {
+    const cached = this.#submittedViews.get(ref.identifier);
+    if (cached) return cached;
+    const submitted = new Map(
+      (this.#delivery.items[ref.identifier]?.submitted ?? []).map(v => [v.identifier, v.value] as const)
+    );
+    const view: ItemView = {
+      ...live,
+      variables: live.variables.map(variable =>
+        variable.type === 'response' && !BUILT_IN.has(variable.identifier)
+          ? ({ ...variable, value: viewValue(submitted.get(variable.identifier) ?? null) } as Declaration)
+          : variable
+      )
+    };
+    this.#submittedViews.set(ref.identifier, view);
+    return view;
+  }
+
+  /**
+   * Per item-ref selected more than once in a part with simultaneous submission, the instance
+   * submitted last (§7.47), or null before any is. Instances submitted together go by the test's
+   * order: the later one is the last.
+   */
+  #lastSubmitted(): Record<string, string | null> {
+    const instances = new Map<string, string[]>();
+    for (const ref of this.#refs) {
+      if (!ref.simultaneous) continue;
+      const itemRef = ref.identifier.split('#')[0];
+      instances.set(itemRef, [...(instances.get(itemRef) ?? []), ref.identifier]);
+    }
+    const last: Record<string, string | null> = {};
+    for (const [itemRef, ids] of instances) {
+      if (ids.length < 2) continue;
+      last[itemRef] = ids.reduce<string | null>(
+        (best, id) =>
+          this.#submittedAt.has(id) && (best === null || this.#submittedAt.get(id)! >= this.#submittedAt.get(best)!)
+            ? id
+            : best,
+        null
+      );
+    }
+    return last;
   }
 
   #itemView(ref: ItemRefFacts): ItemView {

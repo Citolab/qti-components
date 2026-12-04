@@ -138,6 +138,8 @@ describe('qti-test state and testContext JSON', () => {
     );
     expect({ state: stateJson(qtiTest), context: contextJson(qtiTest) }).toMatchSnapshot('set by the host');
 
+    // Outcome processing reads submitted responses only (§7.47, T8d3): the clone's RESPONSE was set
+    // by the host, never submitted, so CLONE_RESPONSE is NULL; T8d2's snapshot had ChoiceB.
     qtiTest.submit();
     expect({ state: stateJson(qtiTest), context: contextJson(qtiTest) }).toMatchSnapshot('submitted');
 

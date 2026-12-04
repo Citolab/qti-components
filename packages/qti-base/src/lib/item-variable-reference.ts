@@ -14,16 +14,20 @@ const INSTANCE = /^([1-9]\d*)\.(.+)$/;
  * An identifier may contain `.`, so the item-ref is the longest prefix that names one in `items`,
  * and everything after it (and after an instance number) is the variable identifier.
  *
- * NULL for an item-ref or instance that is not in the test, a variable the item does not declare,
- * and a plain `Q01.SCORE` on an item selected more than once, with a warning: §7.47 makes that the
- * last submitted instance in a simultaneous part and "undefined" otherwise, and which instances are
- * submitted is not known yet (roadmap 1 T8d).
+ * A plain `Q01.SCORE` on an item selected more than once is taken "from the last instance submitted
+ * if submission is simultaneous, otherwise it is undefined" (§7.47). `lastSubmitted` names, per
+ * repeated item-ref in a simultaneous part, the instance submitted last, or null before any is
+ * (roadmap 1 T8d3). An item-ref it does not name is in an individual part: NULL, with a warning.
+ *
+ * NULL also for an item-ref or instance that is not in the test and a variable the item does not
+ * declare.
  *
  * @internal
  */
 export function findItemVariable(
   items: readonly ItemContext[],
-  identifier: string
+  identifier: string,
+  lastSubmitted?: Readonly<Record<string, string | null>>
 ): VariableDeclaration<string | string[] | null> | null {
   const known = new Set(items.map(item => item.identifier));
 
@@ -40,6 +44,14 @@ export function findItemVariable(
       variable = instance[2];
     } else if (items.some(item => item.identifier?.startsWith(`${itemRef}#`))) {
       // `#` cannot occur in a QTI identifier, so only an instance id starts like this.
+      if (lastSubmitted && Object.hasOwn(lastSubmitted, itemRef)) {
+        const last = lastSubmitted[itemRef];
+        if (last === null) return null;
+        instanceId = last;
+        return (
+          items.find(item => item.identifier === instanceId)?.variables?.find(v => v.identifier === variable) ?? null
+        );
+      }
       console.warn(
         `[qti-variable] "${identifier}" is NULL: item-ref "${itemRef}" is selected more than once; name the instance, as in "${itemRef}.2.${rest}" (QTI 3 §7.47).`
       );

@@ -3,7 +3,7 @@ import { css, html, LitElement } from 'lit';
 
 import { itemContext } from '../context/item.context';
 import { qtiContext } from '../context/qti.context';
-import { testContext } from '../context/test.context';
+import { submittedTestContext } from '../context/test.context';
 import { findItemVariable } from '../lib/item-variable-reference';
 
 import type { ItemContext } from '../context/types/item.types';
@@ -11,7 +11,7 @@ import type { QtiContext, QtiContextType } from '../context/qti.context';
 import type { Calculate } from '../lib/expression-result';
 import type { BaseType } from '../lib/expression-result';
 import type { ResponseVariable, VariableDeclaration } from '../lib/variables';
-import type { TestContext } from '../context/test.context';
+import type { SubmittedTestContext } from '../context/test.context';
 
 type ExpressionVariable = ResponseVariable | VariableDeclaration<QtiContextType>;
 
@@ -210,8 +210,9 @@ export abstract class QtiExpression<T> extends LitElement implements QtiExpressi
   @consume({ context: qtiContext, subscribe: true })
   protected qtiContext?: QtiContext;
 
-  @consume({ context: testContext, subscribe: true })
-  protected _testContext?: TestContext;
+  /** The test as expressions see it: submitted responses only (QTI 3 info model §7.47). */
+  @consume({ context: submittedTestContext, subscribe: true })
+  protected _testContext?: SubmittedTestContext;
 
   /**
    * Resolve a declared variable from the closest available scope: item-level
@@ -231,7 +232,7 @@ export abstract class QtiExpression<T> extends LitElement implements QtiExpressi
 
   /** `ITEMREF.VAR` and `ITEMREF.n.VAR`, a variable of an item session in the test (§7.47). */
   private resolveItemVariable(identifier: string): VariableDeclaration<string | string[] | null> | null {
-    return findItemVariable(this._testContext?.items ?? [], identifier);
+    return findItemVariable(this._testContext?.items ?? [], identifier, this._testContext?.lastSubmitted);
   }
 
   getVariables = (): ExpressionVariable[] => {
