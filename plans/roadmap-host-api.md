@@ -168,6 +168,8 @@ option", "Names". Scope: `qti-base` config, `qti-test`, interactions core.
 
 - [ ] Every option that survives phase 5 is an attribute with a reflecting property; `pciIframe`
       becomes `pci-sandbox` and `pci-allow`, with `configContext.pciIframe` the object over both.
+      Also T5b's `timing-save-interval` and `pause-when-hidden`: documented as attributes, set only
+      through `configContext` today.
 - [ ] `auto-score-items` (on `test-navigation` only), `reportValidityAfterScoring` and
       `test-end-attempt` `require-answer` still work and warn once; none becomes an attribute on
       `qti-test` or `qti-item`.
@@ -332,6 +334,9 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
 - [ ] The text-entry xfail stories (validation, pattern mask) pass, or the feature is "not
       supported" in phase 17; text entry's form data is not null.
 - [ ] Test outcome processing after each submission, not only on `submit()`: roadmap 1 T8.
+- [ ] Adaptive items in a part with simultaneous submission are invalid (info model §5.159; found
+      in T6). Today they run once, without their loop: rejected with a story that asserts it, or a
+      `Q-` entry and a "partial" row in phase 17.
 
 Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
 remaining deviation has a `Q-` entry.
