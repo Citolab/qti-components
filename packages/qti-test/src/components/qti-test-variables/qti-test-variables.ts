@@ -1,18 +1,15 @@
-import { consume } from '@lit/context';
-
-import { testContext } from '@qti-components/base';
 import { QtiExpression } from '@qti-components/base';
 
 import { selectItemRefs, selectionFrom } from '../../internal/item-ref-selection';
 import { listenPublic } from '../../public-events';
 
 import type { QtiAssessmentTest } from '../qti-assessment-test/qti-assessment-test';
-import type { TestContext } from '@qti-components/base';
+import type { SubmittedTestContext, TestContext } from '@qti-components/base';
 import type { QtiExpressionBase } from '@qti-components/base';
 
 export class QtiTestVariables extends QtiExpression<number> {
-  @consume({ context: testContext, subscribe: true })
-  public _testContext?: TestContext;
+  /** The test context of expressions, inherited: each item's submitted responses (§7.47, T8d3). */
+  declare public _testContext?: SubmittedTestContext;
 
   #connectedTest: QtiAssessmentTest | null = null;
 

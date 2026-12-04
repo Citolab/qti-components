@@ -346,6 +346,21 @@ In a part with `submission-mode="simultaneous"` (QTI 3 info model §2.8.2, §5.1
 
 Evidence: from the library change; the Kennisnet packages in this repo have no simultaneous part
 
+### Test outcome processing reads submitted responses only (roadmap 1, T8d3)
+
+Status: behaviour change towards QTI (minor)
+Members: the test's outcome processing (`submit()`, `outcomeProcessing()`, `getOutcome()`), branch
+rules and pre-conditions; `testContext` and `state` are unchanged
+Do: nothing, unless a test's outcome processing, branch rule or pre-condition reads an item's
+response variable (`Q01.RESPONSE`, or `qti-test-variables` over one). That now reads the response
+as the candidate last submitted it, NULL before the first submission (info model §7.47:
+"unsubmitted responses are not available during expression evaluation"). An item's responses are
+submitted when its attempt ends (end attempt, Next in a linear part, `auto-score-items` on every
+change) or when its simultaneous part is submitted. A resumed `state` counts an item with
+`numAttempts` above 0 as submitted. Outcomes such as `SCORE` read as before. A plain `Q01.RESPONSE`
+on an item selected twice in a simultaneous part now reads the last instance, not NULL.
+Evidence: read from qti-components source; the host's tests were not checked for response lookups, not run
+
 ## Not in the library, still in the host
 
 - `cache-transform` no longer exists; Kennisnet still sets it, which does nothing. Remove it.

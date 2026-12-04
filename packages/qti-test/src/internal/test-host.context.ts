@@ -52,6 +52,13 @@ export interface TestHost extends HTMLElement {
     itemRefId: string,
     values: readonly { identifier: string; value: string | string[] | null }[]
   ): void;
+  /**
+   * The candidate submits these item-refs (QTI 3 info model §7.47): expressions read their
+   * responses as they are now, until the next submission (`qti-test`'s method, roadmap 1 T8d3).
+   */
+  submitItems(itemRefIds: readonly string[]): void;
+  /** Runs the test's outcome processing (`qti-test`'s method); false when the test has none. */
+  outcomeProcessing(): boolean;
   /** Sets the candidate's comment on an item-ref; null clears it. `test-navigation` checks `rules.mayComment` first. */
   updateItemComment(itemRefId: string, comment: string | null): void;
   /** `qtiTest.clock`: where the time limits read the time (roadmap 1 T5). */

@@ -2923,7 +2923,7 @@ exports[`qti-test state and testContext JSON > reads the same through an individ
         "defaultValue": null,
         "identifier": "CLONE_RESPONSE",
         "type": "outcome",
-        "value": "ChoiceB",
+        "value": null,
       },
       {
         "baseType": "boolean",
@@ -3022,7 +3022,7 @@ exports[`qti-test state and testContext JSON > reads the same through an individ
         },
         {
           "identifier": "CLONE_RESPONSE",
-          "value": "ChoiceB",
+          "value": null,
         },
         {
           "identifier": "PLAIN_IS_NULL",
@@ -3314,7 +3314,7 @@ exports[`qti-test state and testContext JSON > reads the same through an individ
         "defaultValue": null,
         "identifier": "CLONE_RESPONSE",
         "type": "outcome",
-        "value": "ChoiceB",
+        "value": null,
       },
       {
         "baseType": "boolean",
@@ -3413,7 +3413,7 @@ exports[`qti-test state and testContext JSON > reads the same through an individ
         },
         {
           "identifier": "CLONE_RESPONSE",
-          "value": "ChoiceB",
+          "value": null,
         },
         {
           "identifier": "PLAIN_IS_NULL",
@@ -3741,7 +3741,7 @@ exports[`qti-test state and testContext JSON > reads the same through an individ
         "defaultValue": null,
         "identifier": "CLONE_RESPONSE",
         "type": "outcome",
-        "value": "ChoiceB",
+        "value": null,
       },
       {
         "baseType": "boolean",
@@ -3841,7 +3841,7 @@ exports[`qti-test state and testContext JSON > reads the same through an individ
         },
         {
           "identifier": "CLONE_RESPONSE",
-          "value": "ChoiceB",
+          "value": null,
         },
         {
           "identifier": "PLAIN_IS_NULL",

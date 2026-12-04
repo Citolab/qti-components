@@ -285,3 +285,53 @@ export const RestoreMidPart: StoryObj = {
     });
   }
 };
+
+/** The test's clock, moved by the story: a minute passes in an instant. */
+let now = 0;
+const clock = { now: () => now };
+
+/** The part gets a one-minute `qti-time-limits` as the test loads, where the XSD puts it. */
+const oneMinutePart: QtiTest['postLoadTestTransformCallback'] = async transformer =>
+  transformer.fn(xml => {
+    const part = xml.getElementsByTagName('qti-test-part')[0];
+    const limits = xml.createElementNS(part.namespaceURI, 'qti-time-limits');
+    limits.setAttribute('max-time', '60');
+    part.insertBefore(limits, part.firstElementChild);
+  });
+
+/**
+ * When the part's time runs out, the part is submitted as with Submit (`plans/qti-decisions.md`
+ * Q-8), and the test's outcome processing runs after it: it runs "each time the candidate submits"
+ * (QTI 3 info model §2.9; roadmap 1 T8d3).
+ */
+export const TimeUpSubmitsAndScoresThePart: StoryObj = {
+  name: "When the part's time runs out, my answers count and the test is scored",
+  render: () => {
+    now = 1_000_000;
+    return html`
+      <qti-test navigate="item" .clock=${clock} .postLoadTestTransformCallback=${oneMinutePart}>
+        <test-navigation>
+          <test-container test-url=${SIMULTANEOUS_TEST}></test-container>
+          <test-end-attempt>End Attempt</test-end-attempt>
+          <test-submit>Submit</test-submit>
+        </test-navigation>
+      </qti-test>
+    `;
+  },
+  play: async ({ canvasElement, step }) => {
+    const { open, choose, variableOf, testOutcome } = await candidate(canvasElement);
+
+    await step('Answer question 1 right; the test is not scored yet', async () => {
+      await open('ITM-choice');
+      await choose(RIGHT);
+      await waitFor(() => expect(Number(variableOf('ITM-choice', 'SCORE'))).toBe(1));
+      expect(Number(testOutcome('TEST_SCORE'))).toBe(0);
+    });
+
+    await step('A minute passes: the answer counts its one attempt, and the test outcome has it', async () => {
+      now += 61_000;
+      await waitFor(() => expect(variableOf('ITM-choice', 'numAttempts')).toBe('1'), { timeout: 5000 });
+      await waitFor(() => expect(Number(testOutcome('TEST_SCORE'))).toBe(1));
+    });
+  }
+};

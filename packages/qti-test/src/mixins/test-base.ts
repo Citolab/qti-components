@@ -2,7 +2,7 @@ import { ContextProvider, provide } from '@lit/context';
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import { INITIAL_TEST_CONTEXT, testContext } from '@qti-components/base';
+import { INITIAL_TEST_CONTEXT, submittedTestContext, testContext } from '@qti-components/base';
 import { INITIAL_SESSION_CONTEXT, type SessionContext, sessionContext } from '@qti-components/base';
 
 import { LiveValues } from '../internal/live-values';
@@ -37,6 +37,10 @@ export interface TestBaseInterface extends LitElement {
   registerTestOutcome(declaration: VariableDeclaration<string | string[] | null>): void;
   /** @internal Sets test outcomes by identifier; one the test does not declare is ignored. */
   setTestOutcomeValues(values: readonly { identifier: string; value: unknown }[]): void;
+  /** @internal The candidate submits these item instances: expressions read their responses from now on. */
+  submitItems(itemRefIds: readonly string[]): void;
+  /** @internal After a restore: every item instance with an attempt counted gets its values as submitted. */
+  submitAttemptedItems(): void;
 }
 
 /** A value to set on an item; `type` is only needed for a variable the item does not declare. */
@@ -50,6 +54,11 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
     #testContext: Readonly<TestContext> = INITIAL_TEST_CONTEXT;
     #warnedAssign = false;
     #provider = new ContextProvider(this, { context: testContext, initialValue: INITIAL_TEST_CONTEXT });
+    /** What expressions read: the test context with the submitted responses (roadmap 1 T8d3). */
+    #submittedProvider = new ContextProvider(this, {
+      context: submittedTestContext,
+      initialValue: INITIAL_TEST_CONTEXT
+    });
 
     /**
      * The test as its items and expressions see it: every item-ref with its variables (declaration
@@ -90,6 +99,18 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
       this.#commit();
     }
 
+    /** @internal */
+    submitItems(itemRefIds: readonly string[]): void {
+      this.#values.submit(itemRefIds);
+      this.#commit();
+    }
+
+    /** @internal */
+    submitAttemptedItems(): void {
+      this.#values.submitAttempted();
+      this.#commit();
+    }
+
     /**
      * Derives the test context again, at once, so the next read (the next rule of an outcome
      * processing run) sees this write; then provides it and lets `updated()` see the change.
@@ -98,6 +119,7 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
       const previous = this.#testContext;
       this.#testContext = this.#values.view();
       this.#provider.setValue(this.#testContext);
+      this.#submittedProvider.setValue(this.#values.submittedView());
       this.requestUpdate('testContext', previous);
     }
 
@@ -191,7 +213,8 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
         const refs = Array.from(this._testElement.querySelectorAll('qti-assessment-item-ref')).map(itemRef => ({
           href: itemRef.href,
           identifier: itemRef.identifier,
-          category: itemRef.category
+          category: itemRef.category,
+          simultaneous: itemRef.closest('qti-test-part')?.getAttribute('submission-mode') === 'simultaneous'
         }));
         // Each item is `not_attempted` until it is presented.
         this.#values.start(refs);

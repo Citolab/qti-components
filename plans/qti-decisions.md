@@ -172,11 +172,14 @@ vocab = shared vocabulary.
   (`submitTestPart`), and `qc-test-part-submitted` is sent. Time-up in a simultaneous part scores
   nothing on its own, since answers were scored as they changed. Outside simultaneous parts, time-up
   scores the item on screen as it stands and closes the sessions in scope; it does not submit the
-  test, which is the host's call (`qc-test-time-up`).
+  test, which is the host's call (`qc-test-time-up`). After a time-up submits items of a
+  simultaneous part, the test's outcome processing runs (info §2.9, "each time the candidate
+  submits"; roadmap 1 T8d3).
 - **Rejected:** scoring at time-up (answers are already scored); leaving the items open after the
   limit.
 - **Recorded also in:** [host-api.md](host-api.md) → Decided ("Time-up is an event");
-  PR #415 candidate list.
+  PR #415 candidate list; story `QTI behaviour/Simultaneous submission` → "When the part's time runs
+  out, my answers count and the test is scored".
 
 ### Q-9: Next in a linear individual part ends the attempt
 
@@ -261,35 +264,52 @@ vocab = shared vocabulary.
 - **Recorded also in:** [host-api.md](host-api.md) → Decided ("A `with-replacement` clone is its own
   item-ref"); `apps/e2e/src/tests/with-replacement-resume.spec.ts`.
 
-### Q-15: A plain `Q01.SCORE` on a repeated item in a simultaneous part is NULL (deviation)
+### Q-15: A plain `Q01.SCORE` on a repeated item in a simultaneous part is the last submitted instance
 
-- **Kind:** deviation
-- **Decided:** 2026-12-03, user (roadmap 1 T8 decision 4; host-api Decided).
+- **Kind:** ambiguous (a deviation until T8d3)
+- **Decided:** 2026-12-03, user (roadmap 1 T8 decision 4; host-api Decided); resolved 2026-12-04
+  in T8d3.
 - **QTI:** info §7.47: plain `Q01.SCORE` on a multiply instantiated item in a simultaneous part is
   the last submitted instance.
-- **Open in QTI:** nothing; QTI names the value.
-- **We do:** in a simultaneous part, plain `Q01.SCORE` on an item with several instances resolves
-  to NULL with a console warning, until T8d3 tracks submitted values. This is a deviation: QTI
-  names the last submitted instance. `Q01.2.SCORE` reads the second instance; an instance is
-  addressed as `ITEMREF#n`.
+- **Open in QTI:** which instance is "last" when the instances are submitted together, as a
+  simultaneous part submits them.
+- **We do:** in a simultaneous part, plain `Q01.SCORE` on an item with several instances reads the
+  instance submitted last; instances submitted together (the part's submission, a time-up) go by
+  the test's order, so the later one. NULL, without a warning, before any instance is submitted.
+  `Q01.2.SCORE` reads the second instance; an instance is addressed as `ITEMREF#n`. Until T8d3 it
+  was NULL with a warning, a deviation.
 - **Rejected:** the first instance (guesses which one the author meant); an error (would stop
-  processing).
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("`Q01.2.SCORE` reads one instance");
-  [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T8 decision 4.
+  processing); NULL for instances submitted together (QTI names a value).
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("`Q01.2.SCORE` reads one instance",
+  "Expressions read submitted responses"); [roadmap-qti-navigation.md](roadmap-qti-navigation.md)
+  T8 decision 4; story `QTI behaviour/Selection with replacement` → "Simultaneous plain lookup
+  reads the last instance".
 
 ### Q-16: Unsubmitted responses are not visible to expressions; submitted values are
 
 - **Kind:** ambiguous
-- **Decided:** 2026-12-03, user (roadmap 1 T8 decision 6). Step T8d.
+- **Decided:** 2026-12-03, user (roadmap 1 T8 decision 6); 2026-12-04, user (responses only;
+  built in T8d3).
 - **QTI:** info §7.47 ("unsubmitted responses are not available during expression evaluation").
 - **Open in QTI:** what "submitted" means in an individual part, where an attempt ends rather than
-  the part being submitted.
+  the part being submitted; whether outcomes and template values are held back too; what a resumed
+  session counts as submitted.
 - **We do:** `testContext`, `state` and navigation keep the current answers, so a resumed test keeps
-  unsubmitted answers. Expressions see the submitted values, taken at each submission. A version 1
-  state has none: an item with `numAttempts` above 0 gets its stored values as submitted.
-- **Rejected:** expressions seeing the current answers (QTI says they are not available).
+  unsubmitted answers. Expressions in the test read each item's response variables as last
+  submitted, NULL before the first submission. Submitted: an ended attempt in an individual part
+  (end attempt, Next in a linear part, `auto-score-items` on a change), the part's submission in a
+  simultaneous one (`submit()`, a time-up). Responses only: outcome and template values, the test
+  outcomes and the built-in `numAttempts` and `duration` are read as they are (a simultaneous
+  part's background scores included). A version 1 state has none: an item with `numAttempts` above
+  0 gets its stored values as submitted. Known gap: a stored variable without `type` is known as a
+  response only once its item reports its values, so until that item is shown, expressions read
+  such a variable of an unsubmitted item as it is stored.
+- **Rejected:** expressions seeing the current answers (QTI says they are not available); holding
+  back outcomes and template values too (§7.47 names responses; outcomes change only through
+  processing).
 - **Recorded also in:** [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T8 decisions 6–8;
-  [delivery-state.md](delivery-state.md) (the `submitted` key).
+  [delivery-state.md](delivery-state.md) (the `submitted` key); story `QTI behaviour/Selection with
+replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/submitted-values.spec.ts`.
 
 ### Q-17: (withdrawn: QTI decides, info §2.9 and impl §4.5.3)
 
@@ -532,8 +552,8 @@ vocab = shared vocabulary.
 - **QTI:** info §7.47: plain `Q01.SCORE` on a multiply instantiated item is "undefined" in an
   individual part.
 - **Open in QTI:** what an individual part returns for a plain lookup on a repeated item.
-- **We do:** in an individual part, plain `Q01.SCORE` resolves to NULL with a console warning, the
-  same as in a simultaneous part until T8d3.
+- **We do:** in an individual part, plain `Q01.SCORE` resolves to NULL with a console warning. A
+  simultaneous part reads the last submitted instance (Q-15).
 - **Rejected:** the first instance (guesses which one the author meant); an error (would stop
   processing).
 - **Recorded also in:** [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T8 decision 4.

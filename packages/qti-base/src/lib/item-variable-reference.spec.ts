@@ -40,14 +40,28 @@ describe('findItemVariable', () => {
     expect(findItemVariable([item('Q01', '1')], 'Q01.2.SCORE')).toBeNull();
   });
 
-  // "Otherwise it is undefined" (§7.47) in an individual part (roadmap 1 T8, decision 4); the last
-  // submitted instance of a simultaneous part needs the submitted state of T8d, so until then a
-  // plain lookup on a repeated item is NULL in every part (decided 2026-12-03, host-api.md).
+  // "Otherwise it is undefined" (§7.47): in an individual part (roadmap 1 T8, decision 4).
   it('is NULL, with a warning, for a plain lookup on an item selected more than once', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     expect(findItemVariable([item('Q01', '1'), item('Q01#2', '0.5')], 'Q01.SCORE')).toBeNull();
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('Q01.2.SCORE'));
+  });
+
+  // "Taken from the last instance submitted if submission is simultaneous" (§7.47, roadmap 1 T8d3).
+  it('reads the last submitted instance for a plain lookup in a simultaneous part', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const items = [item('Q01', '1'), item('Q01#2', '0.5'), item('Q01#3', '0')];
+
+    expect(findItemVariable(items, 'Q01.SCORE', { Q01: 'Q01#2' })?.value).toBe('0.5');
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it('is NULL, without a warning, in a simultaneous part before any instance is submitted', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    expect(findItemVariable([item('Q01', '1'), item('Q01#2', '0.5')], 'Q01.SCORE', { Q01: null })).toBeNull();
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('reads an item-ref identifier with a dot in it as one identifier', () => {
