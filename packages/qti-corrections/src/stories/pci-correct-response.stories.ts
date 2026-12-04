@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, waitFor } from 'storybook/test';
 
-import { withCorrection } from '../kennisnet/with-correction';
+import { withCorrection } from './kennisnet/with-correction';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
