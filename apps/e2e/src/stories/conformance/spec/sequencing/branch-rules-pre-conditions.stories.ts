@@ -15,6 +15,7 @@ import {
 } from './rules.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
+import type { QtiTest } from '@qti-components/test';
 
 /**
  * Branch rules and pre-conditions on items, sections and test parts, checked against QTI 3
@@ -76,6 +77,20 @@ const answerAndGoOn = async (canvasElement: HTMLElement, answer: string, moveOn 
   await userEvent.click(next);
 };
 
+/**
+ * §4.5.3 step 4: template processing and presentation come only after the branch rules and
+ * pre-conditions settled on the target, so an item passed over is never rendered, and its template
+ * processing never runs. An item that was presented is no longer `not_attempted`.
+ */
+const neverPresented = (canvasElement: HTMLElement, itemRef: string) => {
+  // query-exception: the host element whose public `testContext` holds each item's completion status.
+  const test = canvasElement.querySelector<QtiTest>('qti-test')!;
+  const status = test.testContext.items
+    .find(item => item.identifier === itemRef)
+    ?.variables.find(variable => variable.identifier === 'completionStatus')?.value;
+  expect(status).toBe('not_attempted');
+};
+
 const shows = async (canvasElement: HTMLElement, title: string): Promise<void> => {
   await waitFor(() => getAssessmentItemFromTestContainerByDataTitle(canvasElement, title), { timeout: 15000 });
 };
@@ -88,6 +103,9 @@ export const ItemBranchRule: StoryObj = {
     await step('The branch rule fires: the third item is shown, the second is passed over', () =>
       shows(canvasElement, THIRD)
     );
+    await step('The second item was never shown, so its template processing never ran', () =>
+      neverPresented(canvasElement, 'ITM-text_entry')
+    );
   }
 };
 
@@ -97,6 +115,9 @@ export const ItemPreCondition: StoryObj = {
   play: async ({ canvasElement, step }) => {
     await step('Candidate answers right and presses Next', () => answerAndGoOn(canvasElement, RIGHT));
     await step('The second item is only for a wrong answer: the third is shown', () => shows(canvasElement, THIRD));
+    await step('The second item was never shown, so its template processing never ran', () =>
+      neverPresented(canvasElement, 'ITM-text_entry')
+    );
   }
 };
 

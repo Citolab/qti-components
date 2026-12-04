@@ -102,7 +102,7 @@ everything we support working as QTI says**. It does not have to cover every QTI
   reshapes a member, changes what is stored, or adds a required import; what the day-one hosts
   need; and no deviation from QTI in what we support:
 
-  - roadmap 1: T0–T6 (done) and T8 (the processing order, outcome processing after each
+  - roadmap 1: T0–T6 and T8 (done; T8 is the processing order, outcome processing after each
     submission included);
   - roadmap 5: phases 2, 3, 5 and 12 (done), 6, 10, 11, 13, 14, 15, 17 (the support matrix) and 18
     (the deviations fixed);
