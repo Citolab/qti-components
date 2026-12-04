@@ -6,7 +6,7 @@ import { commands, page, server } from 'vitest/browser';
 
 // The correction variants registered globally, as a host would: nothing else in this file
 // registers elements first, so no scoped registry is needed — Chrome 120 has none.
-import '../../../../../packages/qti-components/src/corrections';
+import './register-globally';
 
 import correctionsCss from '@qti-components/corrections/corrections-css';
 import itemCss from '@qti-components/theme/item-css';
@@ -29,7 +29,7 @@ import { KENNISNET_STORY_WIDTH } from './story-width';
  * is why the decorator is not applied.
  */
 
-const SCREENSHOT_DIR = 'apps/e2e/src/stories/kennisnet/__screenshots__/kennisnet.stories.ts';
+const SCREENSHOT_DIR = 'packages/qti-corrections/src/stories/kennisnet/__screenshots__/kennisnet.stories.ts';
 const sanitizeStoryId = (id: string) => id.replace(/[^a-z0-9]+/gi, '-');
 
 const sheet = (css: string) => {

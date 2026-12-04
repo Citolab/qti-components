@@ -6,7 +6,7 @@ import type { Decorator, Preview } from '@storybook/web-components-vite';
  * Lays the committed reference screenshot over the live story for onion-skin review,
  * driven by the `baseline` (off / overlay / diff) and `baselineOpacity` toolbar controls.
  *
- * Baselines are served from apps/e2e/src/stories/kennisnet/__screenshots__ at /baselines (see
+ * Baselines are served from packages/qti-corrections/src/stories/kennisnet/__screenshots__ at /baselines (see
  * main.ts `staticDirs`). Vitest names each file `<sanitized-story-id>-<browser>-<platform>.png`,
  * where the story id has every non-alphanumeric run collapsed to a single '-'. The overlay
  * targets the same element the VRT setup captures (qti-item-body). Vitest's Playwright

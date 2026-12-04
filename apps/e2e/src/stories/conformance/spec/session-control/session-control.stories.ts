@@ -3,9 +3,9 @@ import { expect, userEvent, waitFor, within as withinLight } from 'storybook/tes
 import { within } from 'shadow-dom-testing-library';
 
 import { itemsInOrder } from '@qti-components/test/plugin-api';
+import { mountWithCorrections } from '@qti-components/corrections/stories/mount-with-corrections';
 
 import { getAssessmentItemsFromTestContainer } from '../../../../../../../tools/testing/test-utils';
-import { mountWithCorrections } from '../../../corrections/mount-with-corrections';
 import { SESSION_CONTROL_RULES_TEST, SHOW_SOLUTION_TEST } from './session-control.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';

@@ -45,7 +45,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 
 | #   | Phase                                             | Needs          | Status |
 | --- | ------------------------------------------------- | -------------- | ------ |
-| 2   | `src` on `qti-test` and start-up                  | none           | done   |
+| 2   | `src` on `qti-test` and start-up                  | none           | doing  |
 | 3   | Corrections out of the core                       | none           | todo   |
 | 4   | Core stories in the plain markup (10.x)           | 2, 3           | todo   |
 | 5   | Options against QTI: research and docs page       | none           | done   |
@@ -77,8 +77,10 @@ Scope: `qti-test`, `test-container`, the state mixin.
 - [x] `src` on `qti-test`; `test-url` on `test-container` a deprecated alias.
 - [x] `state` may be a promise; the seed in `session.seed`; `start-at`; `navigate` defaults to `item`.
 
-- [x] Host-migration entries from #328: Kennisnet (no change), CitoTestUit (`state = fetchState()`
-      instead of its own first `navigateTo`), qti-player (`start-at` instead of `navigateTo` on load).
+- [x] Host-migration entries from #328: CitoTestUit and Examenkompas (`state = fetchState()`
+      instead of their own first `navigateTo`, required), Kennisnet and qti-player (recommended).
+- [ ] CitoTestUit's and Examenkompas's start-up run against the new contract: the entries were read
+      from their source, not run (10.0).
 
 The `item` default ships only together with the promise `state` and `start-at`. On its own it was
 tried and reverted: CitoTestUit leaves `navigate` unset and navigates itself once its state is in, so
@@ -110,12 +112,11 @@ Scope: `packages/qti-corrections`, the four interaction `*.styles.ts` with `full
 - [ ] Every correction method, property, attribute and option lives on the corrections package's
       extended elements; `correctResponseMode` and `fullCorrectResponseOnlyWhenIncorrect` leave the
       core `ConfigContext`.
-- [ ] Correction stories, specs and VRT baselines move into the corrections package.
-- [ ] The core names no corrections package (the #245 list, and `qti-test.host.api.stories.ts`).
-- [ ] The correction paint leaves `qti-theme` for a stylesheet of the corrections package, which a
-      host loads itself (decided 2026-12-01); the Kennisnet corrections VRT moves with it, and
-      `tests.md` says where VRT lives. The paint is out (PR 2, in the container's
-      `<template><style>`); the VRT moves in PR 3.
+- [x] Correction stories, specs and VRT baselines move into the corrections package.
+- [x] The core names no corrections package (the #245 list, and `qti-test.host.api.stories.ts`); `core-boundary.spec.ts` holds it.
+- [x] The correction paint leaves `qti-theme` for a stylesheet of the corrections package, which a
+      host loads itself (decided 2026-12-01), in the container's `<template><style>`; the Kennisnet
+      corrections VRT moves with it, and `tests.md` says where VRT lives.
 - [ ] `showCorrectResponse(show)` and `showCandidateCorrection(show)` on the package's `qti-test`
       and `qti-item`. Its two options become attributes in phase 6, with the others.
 
@@ -168,6 +169,8 @@ option", "Names". Scope: `qti-base` config, `qti-test`, interactions core.
 
 - [ ] Every option that survives phase 5 is an attribute with a reflecting property; `pciIframe`
       becomes `pci-sandbox` and `pci-allow`, with `configContext.pciIframe` the object over both.
+      Also T5b's `timing-save-interval` and `pause-when-hidden`: documented as attributes, set only
+      through `configContext` today.
 - [ ] `auto-score-items` (on `test-navigation` only), `reportValidityAfterScoring` and
       `test-end-attempt` `require-answer` still work and warn once; none becomes an attribute on
       `qti-test` or `qti-item`.
@@ -338,6 +341,9 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
 - [ ] A test-level `qti-set-outcome-value` on a `multiple` or `ordered` outcome sets the value (info
       model, setOutcomeValue): `updateOutcomeVariable` appends to it instead, so a container nests
       and a NULL outcome throws. Found 2026-12-04 in T8d2, read from source, not run.
+- [ ] Adaptive items in a part with simultaneous submission are invalid (info model §5.159; found
+      in T6). Today they run once, without their loop: rejected with a story that asserts it, or a
+      `Q-` entry and a "partial" row in phase 17.
 
 Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
 remaining deviation has a `Q-` entry.

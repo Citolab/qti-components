@@ -438,8 +438,9 @@ Plan: to write before the phase starts. Scope: the navigation mixin, the T3 mach
       story in `spec/session-control`), and the navigation mixin's linear check reading
       `navigationRules`.
 - [ ] Test parts follow each other: navigation stays inside the current part, leaving it ends the
-      part (its item sessions close, a simultaneous part is submitted) and an earlier part cannot be
-      entered again (info model §2.8.2).
+      part (its item sessions close, a simultaneous part is submitted through
+      `TestHost.submitTestParts`, as `submit()` and a time-up already do) and an earlier part cannot
+      be entered again (info model §2.8.2).
 - [ ] At the end of a nonlinear part with individual submission, unsubmitted responses are
       signalled, so a host can ask the candidate to submit or discard them.
 - [ ] Test feedback per `access` and per scope, with "feedback" as a navigation target next to item
@@ -580,10 +581,6 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
 - [ ] Leaving an item runs, in order: response and outcome processing, branch rules (item, then
       sections from the inside out, then the test part), pre-conditions on the target, then
       template processing of the next item (implementation guide §4.5.3).
-- [ ] The built-in `duration` variables (info model §2.2.2.2): each item's for its response
-      processing, and `PART.duration` and `SECTION.duration` in outcome processing, read from the
-      time T5 measures. T5 handed them to T8 (decisions 5 and 8) and T8's plan did not list them.
-      Found 2026-12-04, 10.0.
 - [x] Pre-conditions and branch rules on a test part are always considered, also when the part is
       nonlinear; on items and sections only in linear parts.
 - [x] Sequencing reads the T1 model and test variables, not the live DOM: `nextItem` and
@@ -592,6 +589,10 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
 - [x] Response, outcome and template values and the interaction state move into `DeliveryState`;
       `testContext` no longer holds state. T8d2: a live `DeliveryState` in `qti-test`, `testContext`
       derived from it; assigning `testContext` is ignored with a warning.
+- [ ] The built-in `duration` variables (found in T5): an item's `duration` in its response
+      processing and `PART.duration`, `SECTION.duration` and the test's in outcome processing (info
+      model §2.2.2.2, §2.8.5), read from `session.timing` in seconds. T5 measures and saves them;
+      nothing reads them yet.
 - [x] Conformance: `spec/` stories for branch rules and pre-conditions on item, section and part,
       each quoting implementation guide §4.5.3; the suite has none.
 

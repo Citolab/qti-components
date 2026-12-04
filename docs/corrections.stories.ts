@@ -1,6 +1,6 @@
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { mountWithCorrections } from '../apps/e2e/src/stories/corrections/mount-with-corrections';
+import { mountWithCorrections } from '../packages/qti-corrections/src/stories/mount-with-corrections';
 import { GETTING_STARTED_TEST } from '../packages/qti-test/src/components/qti-test/getting-started.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
