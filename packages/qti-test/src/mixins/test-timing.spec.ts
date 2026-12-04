@@ -21,6 +21,8 @@ interface Limit {
   at: 'test' | 'section' | 'item';
   maxTime: number;
   late?: boolean;
+  /** The part's `submission-mode`; individual by default. */
+  submission?: 'individual' | 'simultaneous';
 }
 
 const limitAt = (limit: Limit | undefined, at: Limit['at']) =>
@@ -40,7 +42,11 @@ const timedTest = (limits: 'test' | 'none' | Limit) => {
         <test-container>
           <qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="T1" title="Timed">
             ${limitAt(limit, 'test')}
-            <qti-test-part identifier="P1" navigation-mode="nonlinear" submission-mode="individual">
+            <qti-test-part
+              identifier="P1"
+              navigation-mode="nonlinear"
+              submission-mode=${limit?.submission ?? 'individual'}
+            >
               <qti-assessment-section identifier="S1" title="S1" visible="true">
                 ${limitAt(limit, 'section')}
                 <qti-assessment-item-ref identifier="ITEM-1" href="items/item-1.xml">
@@ -82,6 +88,7 @@ describe('qti-test time limits', () => {
   let now: number;
 
   let timeUps: Mock;
+  let partsSubmitted: Mock;
 
   const mount = async (
     limits: 'test' | 'none' | Limit,
@@ -93,6 +100,8 @@ describe('qti-test time limits', () => {
     qtiTest = host.querySelector('qti-test') as QtiTest;
     timeUps = vi.fn();
     qtiTest.addEventListener('qc-test-time-up', e => timeUps((e as CustomEvent).detail));
+    partsSubmitted = vi.fn();
+    qtiTest.addEventListener('qc-test-part-submitted', e => partsSubmitted((e as CustomEvent).detail));
     qtiTest.clock = { now: () => now };
     qtiTest.configContext = config;
     // Stopped at the target: the real handler would fetch the item's href.
@@ -347,6 +356,37 @@ describe('qti-test time limits', () => {
       expect(timeUps.mock.calls).toEqual([[{ scope: 'section', identifier: 'S1' }]]);
       await open('ITEM-3');
       expect(['ITEM-1', 'ITEM-2', 'ITEM-3'].map(lifecycle)).toEqual(['closed', 'closed', 'interacting']);
+    });
+
+    describe('in a part with simultaneous submission', () => {
+      it("submits the part at the test's max-time: each opened item gets its one attempt", async () => {
+        await mount({ at: 'test', maxTime: 60, submission: 'simultaneous' });
+        await open('ITEM-1');
+        await open('ITEM-2');
+        now += 60_000;
+        await tick();
+        expect(timeUps.mock.calls).toEqual([[{ scope: 'test', identifier: 'T1' }]]);
+        expect(['ITEM-1', 'ITEM-2', 'ITEM-3'].map(attempts)).toEqual([1, 1, 0]);
+        expect(['ITEM-1', 'ITEM-2', 'ITEM-3'].map(lifecycle)).toEqual(['closed', 'closed', 'closed']);
+        expect(partsSubmitted.mock.calls).toEqual([[{ testPart: 'P1', items: ['ITEM-1', 'ITEM-2'] }]]);
+      });
+
+      it("a section's max-time counts the attempts of its opened items; the rest of the part goes on", async () => {
+        await mount({ at: 'section', maxTime: 10, submission: 'simultaneous' });
+        await open('ITEM-1');
+        now += 10_000;
+        await tick();
+        expect(timeUps.mock.calls).toEqual([[{ scope: 'section', identifier: 'S1' }]]);
+        expect(['ITEM-1', 'ITEM-2'].map(attempts)).toEqual([1, 0]);
+        expect(partsSubmitted).not.toHaveBeenCalled();
+        await open('ITEM-3');
+        expect(['ITEM-1', 'ITEM-2', 'ITEM-3'].map(lifecycle)).toEqual(['closed', 'closed', 'interacting']);
+
+        qtiTest.submit();
+        await settle();
+        expect(attempts('ITEM-3')).toBe(1);
+        expect(partsSubmitted.mock.calls).toEqual([[{ testPart: 'P1', items: ['ITEM-3'] }]]);
+      });
     });
 
     it('with allow-late-submission nothing closes: the time is reported late', async () => {

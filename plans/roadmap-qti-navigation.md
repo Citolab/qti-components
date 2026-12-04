@@ -52,8 +52,9 @@ graph LR
 
 The hexagons are not phases: they mark when a QTI test feature is complete (see QTI test support).
 
-All of T0–T8 ships in 10.0, so 10.0 is QTI 3 test navigation complete (widened 2026-11-30;
-ROADMAP.md → Releases).
+T0–T6 and T8 ship in 10.0; T7 (test-part boundaries) follows in a 10.x minor, and until then the
+support matrix lists multi-part tests as partial (narrowed 2026-12-04; ROADMAP.md → Releases).
+The day-one hosts use one test part.
 
 Critical path: G1 → T0 → T1 → T3 → T8 → T7. Side by side, in separate worktrees: T2, T3 and T4 after
 T1; T5, T6 and T8 after T3; T7 after T8.
@@ -343,8 +344,8 @@ Slices, one PR each into `next`:
         responses as they stand, §2.2.2.2 "attempt ended due to … running out of time") and
         `endItemSession` on every session in scope; a part or the test does the same for all its
         items; the test is not submitted (decision 8: the host's, or `<test-time-up>`'s). Leaving
-        the part itself is T7's; submitting a simultaneous part at time-up is not done yet
-        (T6's `submitTestPart` exists; a follow-up);
+        the part itself is T7's. In a simultaneous part the items under the limit are
+        submitted at time-up through T6's `submitTestPart` (follow-up, 2026-12-04);
   - [x] T5b1: `computedContext.time` (`ComputedTimeLimit`: limits, `spent`, `remaining`, `expired`,
         `timeUp`, `late`, `minTimeMet`) on the test and each part, section and item with a limit;
   - [x] T5b1: persistence: `QtiTestState` gains an optional `session.timing` (test, part and
@@ -427,6 +428,8 @@ shows before the part is submitted; after it, every opened item has its outcomes
 a closed session; a `spec/` story asserts both, and one restores mid-part and finds the scores.
 
 ### T7. Test-part boundaries
+
+10.x (moved out of 10.0 on 2026-12-04; a change towards QTI, so a minor).
 
 Plan: to write before the phase starts. Scope: the navigation mixin, the T3 machine,
 `test-processing.mixin.ts`.

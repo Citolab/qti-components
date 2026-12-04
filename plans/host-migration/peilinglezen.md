@@ -461,9 +461,12 @@ Evidence: no `qti-time-limits` in the host's source or packages (grep), not run
 ### When a time limit runs out, its items close and `qc-test-time-up` is sent (roadmap 1, T5b)
 
 Status: behaviour change; nothing required
-Members: `qc-test-time-up`, `computedContext`
+Members: `qc-test-time-up`, `qc-test-part-submitted`, `computedContext`
 Do: nothing. In a test with `qti-time-limits`, when a `max-time` runs out (without
 `allow-late-submission`) the item on screen is scored as it stood and every item under the limit is
 closed and disabled; `qc-test-time-up` (`{ scope, identifier }`) is sent. The test is not submitted:
 listen for the event and call `submit()`, or place `<test-time-up>`, if you want that.
+In a part with simultaneous submission nothing is scored at time-up (its answers were scored as
+they changed): the items under the limit are submitted, each opened item's attempt counted, and a
+limit on the test or the part sends `qc-test-part-submitted` (roadmap 1, T5 follow-up).
 Evidence: no `qti-time-limits` in the host's source or packages (grep), not run
