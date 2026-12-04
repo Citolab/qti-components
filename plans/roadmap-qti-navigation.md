@@ -30,6 +30,7 @@ graph LR
   PT3 --> PT6[T6 Submission-mode scoring]
   PT3 --> PT8[T8 Processing order between items]
   PT8 --> PT7[T7 Test-part boundaries]
+  PT8 --> PT9[T9 Built-in duration variables]
   PT8 --> QSeq{{"QTI: sequencing between items"}}
   PT7 --> QBound{{"QTI: test-part boundaries"}}
   PT3 --> QNav{{"QTI: linear and nonlinear"}}
@@ -52,12 +53,13 @@ graph LR
 
 The hexagons are not phases: they mark when a QTI test feature is complete (see QTI test support).
 
-T0–T6 and T8 ship in 10.0; T7 (test-part boundaries) follows in a 10.x minor, and until then the
-support matrix lists multi-part tests as partial (narrowed 2026-12-04; ROADMAP.md → Releases).
+T0–T6 and T8 ship in 10.0; T7 (test-part boundaries) and T9 (the built-in `duration` variables)
+follow in 10.x minors, and until then the support matrix lists multi-part tests and `duration` as
+partial (narrowed 2026-12-04, T9 moved 2026-12-04; ROADMAP.md → Releases).
 The day-one hosts use one test part.
 
 Critical path: G1 → T0 → T1 → T3 → T8 → T7. Side by side, in separate worktrees: T2, T3 and T4 after
-T1; T5, T6 and T8 after T3; T7 after T8.
+T1; T5, T6 and T8 after T3; T7 and T9 after T8.
 
 ## Status
 
@@ -72,6 +74,7 @@ T1; T5, T6 and T8 after T3; T7 after T8.
 | T6  | Scoring that follows `submission-mode` | T3    | done   |
 | T7  | Test-part boundaries                   | T8    | todo   |
 | T8  | The processing order between items     | T3    | todo   |
+| T9  | The built-in `duration` variables      | T8    | todo   |
 
 ## QTI test support
 
@@ -100,7 +103,7 @@ What a test part supports from QTI 3, today and after which phase. Today is read
 | `qti-test-feedback` on a test part (`atEnd` of the part)                                           | `getTestFeedback()` knows the whole test only                              | T7             |
 | `qti-ordering`                                                                                     | works (impl. guide §4.5.2)                                                 | T4             |
 | `qti-selection`                                                                                    | works (impl. guide §4.5.1); `Q01.2.SCORE` lookups are T8                   | T4             |
-| `qti-time-limits`                                                                                  | works (T5); `duration` as a variable is T8                                 | T5             |
+| `qti-time-limits`                                                                                  | works (T5); `duration` as a variable is T9 (10.x)                          | T5             |
 | `qti-adaptive-selection` (CAT)                                                                     | not supported                                                              | roadmap 4      |
 
 This roadmap is done when every row up to adaptive selection is complete: the whole test part is QTI.
@@ -350,7 +353,7 @@ Slices, one PR each into `next`:
         `timeUp`, `late`, `minTimeMet`) on the test and each part, section and item with a limit;
   - [x] T5b1: persistence: `QtiTestState` gains an optional `session.timing` (test, part and
         section time, which item durations cannot rebuild since they include navigation time, and
-        each item's `duration`; the built-in variable waits for T8, decision 8);
+        each item's `duration`; the built-in variable waits for T9, decision 8);
         `stored-states.spec.ts` stays green;
   - [x] T5b1: delivery options `timing-save-interval` and `pause-when-hidden` (decision 8);
   - [x] T5b2: `qc-test-time-up` (`closedByTimeUp` and `timeUps` in `delivery`; the `timeUp` fact
@@ -378,7 +381,8 @@ Decided (user, 2026-12-01; in `host-api.md` → Decided since T5c):
 4. Test, part and section time pause while the candidate session is ended (window closed, resumed
    later); a host that wants a wall-clock deadline enforces it on its server.
 5. Out of scope: extra time from the PNP (impl. guide §5.2.4); `PART.duration` and
-   `SECTION.duration` in outcome processing go to T8, with the other variables.
+   `SECTION.duration` in outcome processing go to T8, with the other variables (moved to T9,
+   10.x, on 2026-12-04).
 6. The remaining time is shown both ways: in `computedContext` for a host to render, and by a new
    element in `qti-extended` next to `<test-stamp>` (its name decided in T5c).
 7. Changed 2026-12-03 (user): the clock is public in T5b. `qtiTest.clock` is a property
@@ -389,7 +393,7 @@ Decided (user, 2026-12-01; in `host-api.md` → Decided since T5c):
    `qtiTest.state`; `qc-test-time-up` tells the host the moment a limit runs out.
 8. Decided 2026-12-03 (user): the time is saved as one optional `QtiTestState.session.timing`
    (test, parts, sections and each item's `duration`); the item's built-in `duration` variable for
-   response processing waits for T8. The host decides how often it is saved and whether a hidden
+   response processing waits for T8 (T9 since 2026-12-04). The host decides how often it is saved and whether a hidden
    page counts: delivery options `timing-save-interval` (seconds, default 10; `0` only on page hide)
    and `pause-when-hidden` (default off), on `<qti-test>`, not on `qti-time-limits`. At time-up
    `<qti-test>` sends `qc-test-time-up` and does only what QTI requires (the item on screen scored
@@ -598,12 +602,33 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
 - [x] Response, outcome and template values and the interaction state move into `DeliveryState`;
       `testContext` no longer holds state. T8d2: a live `DeliveryState` in `qti-test`, `testContext`
       derived from it; assigning `testContext` is ignored with a warning.
-- [ ] The built-in `duration` variables (found in T5): an item's `duration` in its response
-      processing and `PART.duration`, `SECTION.duration` and the test's in outcome processing (info
-      model §2.2.2.2, §2.8.5), read from `session.timing` in seconds. T5 measures and saves them;
-      nothing reads them yet.
+- The built-in `duration` variables (found in T5) moved to T9, 10.x (user, 2026-12-04).
 - [x] Conformance: `spec/` stories for branch rules and pre-conditions on item, section and part,
       each quoting implementation guide §4.5.3; the suite has none.
 
 Done when: a branch rule on a test outcome set by the previous item fires, and a part-level
 pre-condition skips a part after a nonlinear one.
+
+### T9. The built-in `duration` variables
+
+10.x (moved out of T8 and 10.0 on 2026-12-04 by the user; a change towards QTI, so a minor). No
+day-one host uses time limits or reads `duration`; until T9 the support matrix lists `duration`
+as partial (`plans/qti-decisions.md` Q-50).
+
+Plan: to write before the phase starts. Scope: `qti-test` (the expressions' test context),
+`qti-elements` (an item's response processing), `@qti-components/delivery` (`session.timing`).
+
+- [ ] An item's `duration` in its response processing, and `PART.duration`, `SECTION.duration` and
+      the test's `duration` in outcome processing (info model §2.2.2.2, §2.8.5), read from the time
+      T5 measures and saves in `session.timing`, in seconds, as a `duration` base type. An item's
+      counts only while its session is interacting (Q-5).
+- [ ] The stored state stays as it is: `duration` is given to expressions, the way T8d3 gives them
+      submitted responses, not written into `state.test.items[].variables`. Changing what is stored
+      would be a break, which 10.x does not take.
+- [ ] A test or item without `qti-time-limits` measures nothing today (time runs in
+      `<test-navigation>`); decide with the user whether T9 measures `duration` for every test.
+- [ ] `spec/` stories: an item's response processing and the test's outcome processing read the
+      time spent, with a clock the story moves.
+
+Done when: a response or outcome processing rule on `duration` reads the time spent, and the saved
+state is the same as before T9.

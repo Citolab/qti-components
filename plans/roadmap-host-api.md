@@ -310,7 +310,7 @@ written. Plan: to write before the phase starts. Scope: `tools/`, `cem.config.mj
       behave as QTI says.
 - [ ] Every XSD element or attribute absent from the CEM is an explicit "not supported" row; partial
       support links to its `Q-` entry in `plans/qti-decisions.md`. Multi-part tests are partial until
-      roadmap 1 T7.
+      roadmap 1 T7, the built-in `duration` variables until roadmap 1 T9 (Q-50).
 - [ ] The CEM is complete: a check fails when an element registered in a `register.ts` is missing
       from it (the CEM reads only JSDoc `@customElement` and `@attr`; the part of G5 10.0 needs).
 - [ ] Attributes read by another element than the one that carries them (a response declaration's,

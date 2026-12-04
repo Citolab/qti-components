@@ -9,7 +9,7 @@ sub-roadmaps share: the guardrails, the rules for every phase and what was found
 
 | #   | Roadmap                                                                     | Starts                     | Release                                               | Status |
 | --- | --------------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------- | ------ |
-| 1   | [QTI test navigation](roadmap-qti-navigation.md) (T0–T8)                    | after G1; now              | 10.0 (T0–T6, T8); T7 in 10.x                          | doing  |
+| 1   | [QTI test navigation](roadmap-qti-navigation.md) (T0–T9)                    | after G1; now              | 10.0 (T0–T6, T8); T7, T9 in 10.x                      | doing  |
 | 5   | [The host API major](roadmap-host-api.md) (phases 2–18)                     | now, next to 1             | 10.0 (2, 3, 5, 6, 10–15, 17, 18); 4, 8, 9, 16 in 10.x | doing  |
 | 6   | [Behaviour spec and accessibility](roadmap-behaviour-spec.md)               | now, next to 1 and 5       | 10.x; F-10 and F-11 in 10.0                           | todo   |
 | 2   | CitoTestUit server pilot (below)                                            | after 10.0, when 1 is done | 10.x                                                  | slot   |
@@ -85,14 +85,16 @@ everything we support working as QTI says**. It does not have to cover every QTI
   part, nonlinear and simultaneous; no time limits, branch rules, pre-conditions, test feedback,
   PCI or adaptive items. QTI-Editor uses the item level only.
 - Every break stays in 10.0, used by a host or not, because 10.x is additive only.
-- Additive work moves to 10.x: roadmap 1 T7 (test-part boundaries), roadmap 5 phases 4, 8, 9 and
+- Additive work moves to 10.x: roadmap 1 T7 (test-part boundaries) and T9 (the built-in
+  `duration` variables, moved 2026-12-04), roadmap 5 phases 4, 8, 9 and
   16, G3 and the rest of G5. This takes back part of the 2026-11-30 widening (phases 9 and 16, G5's
   JSDoc check), at little cost to third-party implementors, since 10.x only adds.
 - Every deviation from QTI in a feature we support is fixed in 10.0 (roadmap 5 phase 18), F-10 and
   F-11 included: a change we would otherwise ship as a fix in 10.x is pulled forward.
 - A QTI support matrix ships with 10.0 (roadmap 5 phase 17): generated from the XSD, the CEM and
   the conformance stories, so every supported and every unsupported element and attribute is
-  listed and CI fails when it drifts. Multi-part tests are listed as partial until T7.
+  listed and CI fails when it drifts. Multi-part tests are listed as partial until T7, the built-in
+  `duration` variables until T9.
 
 - **Until 10.0**, QTI-Editor and test hosts follow the `10.0.0-next.x` prereleases (`@next` on npm)
   or the pkg.pr.new build of a PR.
@@ -108,7 +110,7 @@ everything we support working as QTI says**. It does not have to cover every QTI
 
   A renamed member keeps its old name as a deprecated alias for one major.
 
-- **10.x: minors, no breaks.** Roadmap 1 T7; roadmap 5 phases 4, 8 (additive only; removing
+- **10.x: minors, no breaks.** Roadmap 1 T7 and T9; roadmap 5 phases 4, 8 (additive only; removing
   `item-container` members waits for 11), 9 and 16; roadmaps 2, 3 and 4; roadmap 6 except F-10 and
   F-11 (keyboard, announcements, focus, select-then-place, C2); browser compatibility (B);
   guardrails G2, G3, G4 and the rest of G5. C2 (the PCI frame keeps its native role) is a change
@@ -286,6 +288,10 @@ documented, and the banner reports readiness against what the test actually need
 
 ## Found
 
+- 2026-12-04: the built-in `duration` variables (info model §2.2.2.2), found in roadmap 1 T5 and
+  handed to T8, move to a new phase T9 in 10.x (user): no day-one host reads them, giving them a
+  value is a change towards QTI (a minor), and they can reach expressions without changing what is
+  stored. Until then a deviation, Q-50, listed as partial in the support matrix (phase 17).
 - 2026-12-04: roadmap 1 T8d2 (#414) keeps only the values on a live `DeliveryState` (T8 decision 7):
   the lifecycle, the time and the position stay where they are, and the state's fields for them are
   placeholders. Moving them is internal and breaks nothing, so 10.x. Its characterization spec
