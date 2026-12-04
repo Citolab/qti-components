@@ -1,47 +1,52 @@
 # The main roadmap
 
-Everything we plan to build on `next`, and everything QTI 3 has that we do not support yet, in one
-place. Work that is ready to build is a sub-roadmap with phases; the rest has a slot here (see
-"Not yet in a sub-roadmap"), so nothing we miss is out of sight. This file also holds what the
-sub-roadmaps share: the guardrails, the rules for every phase and what was found.
+What we build, in which release, and what is still to decide. The sub-roadmaps hold the phases; this
+file holds the overview, the release rules, what every phase follows, and what was found. Updated
+2026-12-04.
 
-## The sub-roadmaps, in order
+## At a glance
 
-| #   | Roadmap                                                                     | Starts                     | Release                                               | Status |
-| --- | --------------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------- | ------ |
-| 1   | [QTI test navigation](roadmap-qti-navigation.md) (T0–T9)                    | after G1; now              | 10.0 (T0–T6, T8); T7, T9 in 10.x                      | doing  |
-| 5   | [The host API major](roadmap-host-api.md) (phases 2–18)                     | now, next to 1             | 10.0 (2, 3, 5, 6, 10–15, 17, 18); 4, 8, 9, 16 in 10.x | doing  |
-| 6   | [Behaviour spec and accessibility](roadmap-behaviour-spec.md)               | now, next to 1 and 5       | 10.x; F-10 and F-11 in 10.0                           | todo   |
-| 2   | CitoTestUit server pilot (below)                                            | after 10.0, when 1 is done | 10.x                                                  | slot   |
-| 3   | [Response processing as pure functions](roadmap-pure-processing.md) (P1–P3) | after 10.0, next to 2      | 10.x                                                  | todo   |
-| 4   | [Adaptive selection (CAT)](roadmap-adaptive-selection.md) (A1–A4)           | when roadmap 2 is done     | 10.x                                                  | todo   |
-| 7   | [The server harness, `apps/server`](server-harness.md) (N1–N5)              | not decided (Q2 there)     | none: a private app; N5 after roadmap 3               | todo   |
-
-The numbers stay as they were (the plans and code comments name them); the order of the rows is
-the order of the work. See "Releases" below.
+| Release              | Lane                                   | What it is                                                                                                     | Status                      |
+| -------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| **9.x**              | `main`                                 | fixes and non-breaking features for today's hosts, until 10.0 ships                                            | released as it goes         |
+| **10.0** (the major) | `next`, as `10.0.0-next.x` prereleases | the host API final, every break, what the day-one hosts need, and what we support working as QTI says          | building; see "Before 10.0" |
+| **10.x** (minors)    | `main`, once 10.0 ships                | additive only: the rest of test navigation, the server work, pure processing, CAT, behaviour and accessibility | planned; see "10.x"         |
+| **11**               | `next`, once 10.0 ships                | removes the names 10.0 deprecated                                                                              | planned; see "11"           |
 
 ```mermaid
-graph LR
-  G[G Guardrails] --> R1a[1: T0-T6, T8]
-  G --> R5[5 Host API, 10.0 phases]
-  R1a --> V10{{10.0}}
-  R5 --> V10
-  V10 --> R2[2 CitoTestUit server pilot]
-  V10 --> R3[3 Pure processing]
-  R2 --> R4[4 Adaptive selection]
-  V10 --> R6[6 Behaviour spec and accessibility]
-  G -. G4 accessibility gate .-> R6
-  R1a -. delivery package .-> R2
-  R3 -. scoring under Node .-> R2
-  R1a -. delivery package .-> R7[7 Server harness]
-  R3 -. pure processing, N5 .-> R7
-  R7 -. blueprint .-> R2
+flowchart LR
+  V9["9.x on main"] --> PRE["10.0.0-next.x on next<br/>(CitoTestUit, QTI-Editor and Examenkompas test it)"]
+  PRE --> V10{{"10.0"}}
+  V10 --> V10x["10.x minors on main"]
+  V10 --> V11["11 on next"]
+  V10x -. "every push to main merges into next" .-> V11
 ```
+
+## The sub-roadmaps
+
+| #   | Roadmap                                                             | Phases | In 10.0                                  | In 10.x                                   | Status |
+| --- | ------------------------------------------------------------------- | ------ | ---------------------------------------- | ----------------------------------------- | ------ |
+| 1   | [QTI test navigation](roadmap-qti-navigation.md)                    | T0–T9  | T0–T6, T8 (all done)                     | T7, T9                                    | doing  |
+| 5   | [The host API major](roadmap-host-api.md)                           | 2–18   | 2, 3, 5, 6, 10–15, 17, 18                | 4, 8, 9, 16                               | doing  |
+| 6   | [Behaviour spec and accessibility](roadmap-behaviour-spec.md)       | S0–S4  | F-10 and F-11, through phase 18          | S0–S4, C2                                 | doing  |
+| 2   | CitoTestUit server pilot (a slot, below)                            | none   | none                                     | all, after 10.0                           | slot   |
+| 3   | [Response processing as pure functions](roadmap-pure-processing.md) | P1–P3  | none                                     | all, next to 2                            | todo   |
+| 4   | [Adaptive selection (CAT)](roadmap-adaptive-selection.md)           | A1–A4  | none                                     | all, after 2                              | todo   |
+| 7   | [The server harness, `apps/server`](server-harness.md)              | N1–N5  | none: a private app, never released      | not tied to a release; N5 after roadmap 3 | todo   |
+| G   | Guardrails (below)                                                  | G1–G5  | G1 (done), the part of G5 phase 17 needs | G2, G3, G4, the rest of G5                | doing  |
+| B   | Browser compatibility (below)                                       | B1–B3  | none                                     | all                                       | todo   |
+
+The numbers stay as they were (the plans and code comments name them). What each roadmap does:
 
 - **1** makes QTI 3 test parts complete: navigation and submission mode, item session control, the
   processing order between items, test-part boundaries, selection, ordering and time limits. Its
   rules live in `@qti-components/delivery`, a public package (0.x) with no browser globals, so
   they can run on a server.
+- **5** builds the host API in [host-api.md](host-api.md) and ships the major, 10.0 (phase 11).
+- **6** is the behaviour spec: how a candidate operates each interaction (keys, focus, roles,
+  announcements), and the accessibility guidelines that go with it. Its S2 needs the accessibility
+  gate (G4); its docs go to the Astro site, its names are `qc-`, and what hosts see of its message
+  catalogue is decided in `host-api.md`.
 - **2** tries server delivery with CitoTestUit: the same `delivery` code on a Node server, the
   browser sending commands and showing what the server answers. Scoring is the .NET
   [qti-scoring-engine](https://github.com/Citolab/qti-scoring-engine): the client sends only the
@@ -50,93 +55,205 @@ graph LR
   session state to that envelope and back (or the engine gets a JSON endpoint). A slot until it
   gets a plan.
 - **3** makes response, outcome and template processing pure functions, the same code in the
-  custom elements and under Node. Not needed by 2, which scores in .NET; it runs next to it.
+  custom elements and under Node, checked by scoring vectors every engine runs (the .NET one too).
 - **4** adds `qti-adaptive-selection`: a section whose items an external CAT engine chooses (IMS
   CAT 1.0), on 1's model and lifecycle.
-- **5** builds the host API in [host-api.md](host-api.md) and ships the major, 10.0, together with all of
-  roadmap 1 (T0–T6, T8) instead of after roadmap 4 (decided 2026-11-18, widened 2026-11-30,
-  narrowed 2026-12-04).
-- **6** is the behaviour spec: how a candidate operates each interaction (keys, focus, roles,
-  announcements), and the accessibility guidelines that go with it. Its plan is
-  [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) (PR #359, merged 2026-11-18). Its S2
-  needs the accessibility gate (G4); its docs go to the Astro site, its names are `qc-`, and what
-  hosts see of its message catalogue is decided in `host-api.md`. It ships in 10.x minors, F-10
-  and C2 included, and does not hold up 10.0 (decided 2026-11-30).
 - **7** is the server harness (added 2026-12-04, with the user): `apps/server`, a private reference
   server in the monorepo that runs `delivery` behind HTTP and scores with today's processing in
   JSDOM, later with roadmap 3's pure processing, checked against the same scoring vectors that
-  decide whether the .NET qti-scoring-engine can be a backend. JavaScript first. Its plan is
-  [server-harness.md](server-harness.md); it is the blueprint for roadmap 2's server, which stays
-  in its own repo, and qti-express stays outside as an archive.
+  decide whether the .NET qti-scoring-engine can be a backend. JavaScript first. It is the
+  blueprint for roadmap 2's server, which stays in its own repo; qti-express stays outside as an
+  archive.
 
-The guardrails (G) and browser compatibility (B) run next to all of them. The licence stays GPL-3.0 (decided 2026-10-30).
-Results Reporting is out of scope (decided 2026-10-30); it has a row below.
+The licence stays GPL-3.0 (decided 2026-10-30). Results Reporting is out of scope (decided
+2026-10-30); it has a row in "Not yet in a sub-roadmap".
+
+## Before 10.0
+
+What is left before the major ships, and what waits for what. Green is done, yellow is in progress,
+grey is to do, and the dashed diamond is a decision that is still open.
+
+```mermaid
+flowchart LR
+  classDef done fill:#d4edda,stroke:#2e7d32,color:#1b4d20
+  classDef doing fill:#fff3cd,stroke:#b8860b,color:#5c4400
+  classDef todo fill:#eceff1,stroke:#607d8b,color:#263238
+  classDef open fill:#ffffff,stroke:#c62828,stroke-dasharray:5 5,color:#7f1d1d
+
+  R1["Roadmap 1: T0–T6, T8<br/>test navigation"]:::done
+  P3["5·3 corrections out of the core"]:::done
+  P5["5·5 options against QTI"]:::done
+  P12["5·12 design tokens"]:::done
+
+  P2["5·2 src on qti-test, start-up"]:::doing
+  P6["5·6 options as attributes"]:::todo
+  P13["5·13 side-effect-free registration"]:::todo
+  P14["5·14 qc- names for our elements"]:::todo
+  P15["5·15 QTI 3 only"]:::todo
+  G5a["G5, part: every element in the CEM"]:::todo
+  P17["5·17 QTI support matrix"]:::todo
+  P18["5·18 every deviation fixed<br/>F-10, F-11, show-solution"]:::todo
+  P10["5·10 enforcement<br/>(@internal stripped)"]:::todo
+  P11{{"5·11 ship 10.0"}}:::todo
+  LITE{"Lite profile in 10.0?"}:::open
+
+  P5 --> P6
+  P6 --> P10
+  P14 --> P10
+  G5a --> P17
+  R1 --> P18
+  P10 --> P11
+  P12 --> P11
+  P17 --> P11
+  P18 --> P11
+  P2 --> P11
+  P13 --> P11
+  P15 --> P11
+  P3 --> P11
+  LITE -. "if yes: entry points, prepare hook,<br/>time module out of qti-test" .-> P11
+```
+
+**The critical path** is 5·6 → 5·10 → 5·11, with 5·17 and 5·18 next to it. 5·2, 5·6, 5·13, 5·14,
+5·15, 5·17 and 5·18 can run side by side, each in its own worktree.
+
+**Decided for 10.0:**
+
+- F-10: order reads only `min-choices` and `max-choices`, no alias ([host-api.md](host-api.md) →
+  Decided).
+- F-11: gaps in an order are the interaction's state; the response is QTI's, with no gaps (decided
+  2026-12-04; `host-api.md` → Open decisions, the order-response entry).
+- Every break ships in 10.0, used by a host or not, because 10.x only adds.
+- A renamed member keeps its old name as a deprecated alias for one major.
+
+**Open, and decided before 10.0 ships:**
+
+- **The lite profile** ([feature-modules.md](feature-modules.md) → The lite profile;
+  [host-api.md](host-api.md) → Open decisions): (a) 10.0's `qti-test` is lite and the rest is
+  opt-in modules or the server, or (b) lite is an extra entry point in 10.x. Already settled for
+  lite with the user: no simultaneous submission, no time (limits and measuring are one module),
+  selection and ordering as a pluggable "prepare" step. Under (a) these leave `qti-test` in 10.0.
+- **The `--button-*` slots** and the **message catalogue's host surface** ([host-api.md](host-api.md)
+  → Open decisions), before phase 10.
+
+## 10.x: minors, no breaks
+
+After 10.0, `main` holds 10.x. Everything here only adds, or changes behaviour towards QTI (a fix,
+with host-migration entries, see "Releases").
+
+```mermaid
+flowchart LR
+  classDef todo fill:#eceff1,stroke:#607d8b,color:#263238
+  classDef doing fill:#fff3cd,stroke:#b8860b,color:#5c4400
+  classDef ext fill:#e3f2fd,stroke:#1565c0,color:#0d3c61
+
+  V10{{"10.0"}}
+
+  subgraph NAV["Roadmap 1: test navigation"]
+    T7["T7 test-part boundaries"]:::todo
+    T9["T9 built-in duration"]:::todo
+  end
+
+  subgraph API["Roadmap 5: host API"]
+    P4["4 core stories in plain markup"]:::todo
+    P8["8 qti-item shaped like qti-test"]:::todo
+    P9["9 hooks, :state(loading), reset"]:::todo
+    P16["16 docs prose on the Astro site"]:::todo
+  end
+
+  subgraph SPEC["Roadmap 6: behaviour and accessibility"]
+    S01["S0, S1 review and read<br/>(in progress)"]:::doing --> S2["S2 select, end to end"]:::todo
+    S2 --> S3["S3 the other patterns"]:::todo --> S3b["S3b auto-scroll"]:::todo
+    S2 --> S4["S4 rendered docs, Figma"]:::todo
+  end
+
+  subgraph SRV["Server and processing"]
+    N13["7: N1–N3 apps/server,<br/>delivery over HTTP, JSDOM scoring"]:::todo --> N4["7: N4 lite against the server"]:::todo
+    P1["3: P1 match_correct slice,<br/>scoring vectors"]:::todo --> P2x["3: P2 every operator"]:::todo --> P3x["3: P3 templates"]:::todo
+    P3x --> N5["7: N5 pure processing<br/>replaces JSDOM"]:::todo
+    R2["2: CitoTestUit pilot"]:::ext --> R4["4: A1–A4 adaptive selection (CAT)"]:::todo
+    N13 -. blueprint .-> R2
+    P3x -. "scoring under Node" .-> R2
+  end
+
+  subgraph GB["Guardrails and browsers"]
+    G4["G4 CI gates, axe gate"]:::todo
+    G23["G2 rule checks, G3 fixtures vs XSD"]:::todo
+    G5r["G5 the rest: design-system contract"]:::todo
+    B["B1–B3 browser baseline, readiness banner"]:::todo
+  end
+
+  V10 --> NAV
+  V10 --> API
+  V10 --> SPEC
+  V10 --> SRV
+  V10 --> GB
+  G4 --> S2
+```
+
+Roadmap 7 is drawn here but is not tied to a release: `apps/server` is private, so N1–N3 can start
+before 10.0 (its Q2). N4 needs the lite profile decided.
+
+**Also in 10.x, from "Found":**
+
+- the lifecycle, time and position move onto the live `DeliveryState` (T8d2), and the
+  characterization spec `qti-test-state-json.spec.ts` is rewritten once a public way to answer an
+  item exists;
+- `test-show-correct-response` reads what a host asked with `showCorrectResponse(true)`, and a
+  cleared verdict stays cleared on `qti-item` with `showCandidateCorrection(true)`;
+- the CEM gets `qti-test`'s mixin properties (`clock`, `state`, `requestTimeout`), with the rest of
+  G5;
+- `tsc` runs in CI and passes locally (G4).
+
+**Not in a release yet, to place:** feature modules ([feature-modules.md](feature-modules.md), part
+of it 10.0 if the lite profile goes in), the import checker ([qti-import.md](qti-import.md), I1–I4,
+with a lite profile), and the rows under "Not yet in a sub-roadmap".
+
+## 11: the removals
+
+Once 10.0 ships, `next` holds 11. 11 only removes what 10.0 kept as a deprecated alias for one
+major, so it can be far away.
+
+```mermaid
+flowchart LR
+  classDef gone fill:#fdecea,stroke:#c62828,color:#7f1d1d
+  V10{{"10.0 deprecates"}} --> V11{{"11 removes"}}
+  V11 --> A["cito- tokens and events<br/>(qc- since 10.0)"]:::gone
+  V11 --> B["old element names<br/>(qc- since 10.0, phase 14)"]:::gone
+  V11 --> C["test-url<br/>(src, phase 2)"]:::gone
+  V11 --> D["testContext, sessionContext,<br/>stampContext"]:::gone
+  V11 --> E["auto-score-items<br/>(Q-25)"]:::gone
+  V11 --> F["item-container members<br/>(phase 8)"]:::gone
+```
+
+The full list of deprecated names is in [host-api.md](host-api.md) → Deprecated names.
 
 ## Releases: 10.0, 10.x, 11
 
-Decided with the user on 2026-11-18. 10.0 ships as soon as the public surface is final, so hosts
-and QTI-Editor can run it in production and find problems early; the work that does not change the
-surface follows in 10.x minors.
+The rules that decide where a change goes. Decided with the user on 2026-11-18, widened on
+2026-11-30 and narrowed on 2026-12-04 (each under "Found").
 
-Widened on 2026-11-30: 10.0 is **QTI 3 test navigation complete, with a stable host API** for
-third-party implementors (Stampino templates, the `qc-` events, the elements' API, plugins).
-So all of roadmap 1 (T0–T8) and all of roadmap 5 (phases 2–16) ship in 10.0, with the
-JSDoc check from G5. This replaces "T3–T8, phases 9 and 16 in 10.x". It also settles T8's last
-step: `testContext` stops holding state in the major, not in a minor. Roadmap 6 is out of 10.0.
-CitoTestUit, QTI-Editor and Examenkompas run the `10.0.0-next.x` prereleases while this is built
-and must run 10.0 on the day it is released (roadmap 5, phase 11). PeilingLezen is not updated
-to 10.0.
-
-Narrowed on 2026-12-04, with the user: 10.0 is **what the day-one hosts need, every break, and
-everything we support working as QTI says**. It does not have to cover every QTI feature.
-
-- What the hosts need (survey 2026-12-04 of `plans/host-migration/*.md` and of the hosts' source and
-  fixtures in PrototypesQTI, not of production content; QTI-Editor's app repo not read): one test
-  part, nonlinear and simultaneous; no time limits, branch rules, pre-conditions, test feedback,
-  PCI or adaptive items. QTI-Editor uses the item level only.
-- Every break stays in 10.0, used by a host or not, because 10.x is additive only.
-- Additive work moves to 10.x: roadmap 1 T7 (test-part boundaries) and T9 (the built-in
-  `duration` variables, moved 2026-12-04), roadmap 5 phases 4, 8, 9 and
-  16, G3 and the rest of G5. This takes back part of the 2026-11-30 widening (phases 9 and 16, G5's
-  JSDoc check), at little cost to third-party implementors, since 10.x only adds.
-- Every deviation from QTI in a feature we support is fixed in 10.0 (roadmap 5 phase 18), F-10 and
-  F-11 included: a change we would otherwise ship as a fix in 10.x is pulled forward.
-- A QTI support matrix ships with 10.0 (roadmap 5 phase 17): generated from the XSD, the CEM and
-  the conformance stories, so every supported and every unsupported element and attribute is
-  listed and CI fails when it drifts. Multi-part tests are listed as partial until T7, the built-in
-  `duration` variables until T9.
-
-- **Until 10.0**, QTI-Editor and test hosts follow the `10.0.0-next.x` prereleases (`@next` on npm)
-  or the pkg.pr.new build of a PR.
-- **10.0: the surface final, what we support as QTI says.** Everything that renames, removes or
-  reshapes a member, changes what is stored, or adds a required import; what the day-one hosts
-  need; and no deviation from QTI in what we support:
-
-  - roadmap 1: T0–T6 and T8 (done; T8 is the processing order, outcome processing after each
-    submission included);
-  - roadmap 5: phases 2, 3, 5 and 12 (done), 6, 10, 11, 13, 14, 15, 17 (the support matrix) and 18
-    (the deviations fixed);
-  - guardrails: the part of G5 that phase 17 needs (every registered element in the CEM).
-
-  A renamed member keeps its old name as a deprecated alias for one major.
-
-- **10.x: minors, no breaks.** Roadmap 1 T7 and T9; roadmap 5 phases 4, 8 (additive only; removing
-  `item-container` members waits for 11), 9 and 16; roadmaps 2, 3 and 4; roadmap 6 except F-10 and
-  F-11 (keyboard, announcements, focus, select-then-place, C2); browser compatibility (B);
-  guardrails G2, G3, G4 and the rest of G5. C2 (the PCI frame keeps its native role) is a change
-  towards the accessibility guidance, so it is a fix (next bullet), with its host-migration entries.
-  `@qti-components/delivery` stays 0.x on its own version line, so its state and commands may
-  still change.
-- **A change towards QTI behaviour is a fix, not a break** (decided 2026-11-18): `allow-review` or
+- **10.0 is what the day-one hosts need, every break, and everything we support working as QTI
+  says** (2026-12-04). It does not have to cover every QTI feature.
+  - The day-one hosts are CitoTestUit, QTI-Editor and Examenkompas. They run the
+    `10.0.0-next.x` prereleases (`@next` on npm) or a PR's pkg.pr.new build while it is built, and
+    must run 10.0 on the day it ships (phase 11). PeilingLezen is not updated to 10.0.
+  - What they need (survey 2026-12-04 of `plans/host-migration/*.md` and the hosts' source and
+    fixtures in PrototypesQTI, not of production content; QTI-Editor's app repo not read): one test
+    part, nonlinear and simultaneous; no time limits, branch rules, pre-conditions, test feedback,
+    PCI or adaptive items. QTI-Editor uses the item level only.
+  - Every break, used by a host or not: anything that renames, removes or reshapes a member,
+    changes what is stored, or adds a required import.
+  - Every deviation from QTI in a feature we support is fixed (phase 18), F-10 and F-11 included.
+  - A QTI support matrix ships with it (phase 17), generated from the XSD, the CEM and the
+    conformance stories; CI fails when it drifts. Multi-part tests are partial until T7, the
+    built-in `duration` until T9.
+- **10.x is minors, no breaks.** `@qti-components/delivery` stays 0.x on its own version line, so
+  its state and commands may still change.
+- **A change towards QTI behaviour is a fix, not a break** (2026-11-18): `allow-review` or
   `validate-responses` taking effect, no return to an earlier test part, branch rules in QTI's
-  order. We never promised the non-QTI behaviour, so such a change is a minor in 10.x, with a
-  host-migration entry for every host it touches.
-- **11** removes the deprecated aliases (the `cito-` names, the old element names, `test-url`,
-  `testContext`, `sessionContext`, `stampContext`, …).
-
-F-10 is decided ([host-api.md](host-api.md) → Decided) and ships in 10.0 (2026-12-04). F-11 (the
-order response while a gap is open) moved from 11 into 10.0 on 2026-12-04; it is still open with
-colleagues ([host-api.md](host-api.md) → Open decisions) and must be decided before phase 18 ends.
+  order. We never promised the non-QTI behaviour, so it is a minor in 10.x, with a host-migration
+  entry for every host it touches. C2 (the PCI frame keeps its native role) is such a fix.
+- **11 removes the deprecated aliases**, nothing else planned.
 
 ## Not yet in a sub-roadmap
 
