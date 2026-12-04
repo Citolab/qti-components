@@ -56,9 +56,48 @@ export class TestNavigationCorrection extends TestNavigation {
   }
 }
 
-/** Test host extension that shows correct responses in scorer view. */
+/**
+ * `qti-test` with corrections: adds `showCorrectResponse(show)` and `showCandidateCorrection(show)`
+ * for every rendered item, and shows the answer key in scorer view.
+ *
+ * @customElement qti-test
+ */
 export class QtiTestCorrection extends QtiTest {
+  #correctResponseShown = false;
+  #candidateCorrectionShown = false;
+
+  /**
+   * Shows the answer key in every rendered item, or takes it away. It holds until the next call:
+   * navigation keeps it, and an item rendered later arrives with it. Scorer view shows the key
+   * whatever was asked.
+   */
+  public showCorrectResponse(show: boolean): void {
+    this.#correctResponseShown = show;
+    const shown = this.sessionContext.view === 'scorer' || show;
+    for (const item of this.#renderedItems()) item.showCorrectResponse?.(shown);
+  }
+
+  /**
+   * Marks the candidate's answers right or wrong in every rendered item, or takes the marks away.
+   * It holds until the next call, also for an item rendered later.
+   */
+  public showCandidateCorrection(show: boolean): void {
+    this.#candidateCorrectionShown = show;
+    for (const item of this.#renderedItems()) item.showCandidateCorrection?.(show);
+  }
+
   public override updateAssessmentItemView(assessmentItem: QtiAssessmentItem, view: View): void {
-    (assessmentItem as Partial<CorrectionAssessmentItem>).showCorrectResponse?.(view === 'scorer');
+    const correctable = assessmentItem as Partial<CorrectionAssessmentItem>;
+    correctable.showCorrectResponse?.(view === 'scorer' || this.#correctResponseShown);
+    if (this.#candidateCorrectionShown) correctable.showCandidateCorrection?.(true);
+  }
+
+  #renderedItems(): Partial<CorrectionAssessmentItem>[] {
+    const refs = this._testElement?.querySelectorAll<HTMLElement & { assessmentItem?: QtiAssessmentItem | null }>(
+      'qti-assessment-item-ref'
+    );
+    return Array.from(refs ?? [], ref => ref.assessmentItem as Partial<CorrectionAssessmentItem> | null).filter(
+      (item): item is Partial<CorrectionAssessmentItem> => !!item
+    );
   }
 }

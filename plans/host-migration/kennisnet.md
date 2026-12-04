@@ -615,3 +615,14 @@ and render `<style>${correctionsCss}</style>` there. A sheet in the page does no
 Without it, corrections work but show no colour. The rules themselves are unchanged, so any own CSS
 on `::part(correction …)` and `:state(answer-key)` keeps working.
 Evidence: read from the host's `projects/shared/src/lib/qti` (it registers `/corrections` and shows the verdicts and the answer key), not run
+
+### `showCorrectResponse(show)` and `showCandidateCorrection(show)` on `qti-test` and `qti-item` (roadmap 5, phase 3)
+
+Status: recommended
+Members: `showCandidateCorrection`, `showCorrectResponse`
+Do: call `qtiTest.showCandidateCorrection(true)` instead of keeping the item element from
+`qti-assessment-item-connected` and calling it there, or dispatching `test-show-candidate-correction`
+on the navigation. The test method marks every rendered item, and an item rendered later arrives
+marked until you call it with `false`; a changed answer still clears its item's marks. Needs the
+corrections build (`@kennisnet/qti-components/corrections`), which the host already registers.
+Evidence: read from `projects/shared/src/lib/player/store/state.ts:22-30`, `store/events.ts:45`, `store/actions/check-item.ts:84` and `store/actions/submit.ts:148`, not run

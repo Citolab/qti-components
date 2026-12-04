@@ -9,22 +9,27 @@ type CorrectionAssessmentItem = {
   showCandidateCorrection(show: boolean): void;
 };
 
-/** Item host extension that handles correction controls and mode changes. */
+/**
+ * `qti-item` with corrections: adds `showCorrectResponse(show)` and `showCandidateCorrection(show)`,
+ * and answers the item controls (`item-show-correct-response`, `item-show-candidate-correction`,
+ * `item-correct-response-mode`) placed inside it.
+ *
+ * @customElement qti-item
+ */
 export class QtiItemCorrection extends QtiItem {
+  #correctResponseShown = false;
+  #candidateCorrectionShown = false;
+
   readonly #onShowCorrectResponse = (event: Event) => {
-    const show = (event as CustomEvent<boolean>).detail;
-    (this.assessmentItem as unknown as Partial<CorrectionAssessmentItem>)?.showCorrectResponse?.(show);
-    this.updateControlState('item-show-correct-response', show);
+    this.showCorrectResponse((event as CustomEvent<boolean>).detail);
   };
 
   readonly #onShowCandidateCorrection = (event: Event) => {
-    const show = (event as CustomEvent<boolean>).detail;
-    (this.assessmentItem as unknown as Partial<CorrectionAssessmentItem>)?.showCandidateCorrection?.(show);
-    this.updateControlState('item-show-candidate-correction', show);
+    this.showCandidateCorrection((event as CustomEvent<boolean>).detail);
   };
 
   readonly #onSwitchCorrectResponseMode = (event: Event) => {
-    (this.assessmentItem as unknown as Partial<CorrectionAssessmentItem>)?.showCorrectResponse?.(false);
+    this.showCorrectResponse(false);
     this.configContext = {
       ...this.configContext,
       correctResponseMode: (event as CustomEvent<CorrectResponseMode>).detail
@@ -32,9 +37,35 @@ export class QtiItemCorrection extends QtiItem {
   };
 
   /**
+   * Shows the answer key in the item, or takes it away. It holds until the next call: a view
+   * change keeps it, and the item arrives with it when it loads again. Scorer view shows the key
+   * whatever was asked.
+   */
+  public showCorrectResponse(show: boolean): void {
+    this.#correctResponseShown = show;
+    this.#applyCorrectResponse(this.view === 'scorer' || show);
+  }
+
+  /**
+   * Marks the candidate's answers right or wrong, or takes the marks away. It holds until the next
+   * call, also when the item loads again.
+   */
+  public showCandidateCorrection(show: boolean): void {
+    this.#candidateCorrectionShown = show;
+    (this.assessmentItem as unknown as Partial<CorrectionAssessmentItem>)?.showCandidateCorrection?.(show);
+    this.updateControlState('item-show-candidate-correction', show);
+  }
+
+  #applyCorrectResponse(show: boolean, assessmentItem = this.assessmentItem): void {
+    (assessmentItem as unknown as Partial<CorrectionAssessmentItem>)?.showCorrectResponse?.(show);
+    this.updateControlState('item-show-correct-response', show);
+  }
+
+  /**
    * Scorer view IS the answer key, the same pairing `QtiTestCorrection` makes at test level.
    * A marker switching to `scorer` to read the rubric would otherwise have to ask for the key
-   * separately, and the two would drift apart.
+   * separately, and the two would drift apart. Outside scorer view the key is what the host asked
+   * for with `showCorrectResponse`.
    *
    * `scorer` alone because that is what the test side does — not because no other audience has
    * a use for a key. An author reviewing their own item plainly wants one, and arguably a tutor
@@ -42,8 +73,10 @@ export class QtiItemCorrection extends QtiItem {
    * item answers differently depending on whether it is delivered inside a test.
    */
   override updateAssessmentItemView(assessmentItem: QtiAssessmentItem, view: View): void {
-    (assessmentItem as unknown as Partial<CorrectionAssessmentItem>)?.showCorrectResponse?.(view === 'scorer');
-    this.updateControlState('item-show-correct-response', view === 'scorer');
+    this.#applyCorrectResponse(view === 'scorer' || this.#correctResponseShown, assessmentItem);
+    if (this.#candidateCorrectionShown) {
+      (assessmentItem as unknown as Partial<CorrectionAssessmentItem>)?.showCandidateCorrection?.(true);
+    }
   }
 
   constructor() {

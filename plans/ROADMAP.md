@@ -286,6 +286,10 @@ documented, and the banner reports readiness against what the test actually need
 
 ## Found
 
+- 2026-12-04: roadmap 5 phase 3 (PR 4) found, for 10.x: `test-show-correct-response` does not show
+  what a host asked with `qtiTest.showCorrectResponse(true)` (it still reads "Show"), and on a
+  `qti-item` with `showCandidateCorrection(true)` in force, verdicts a changed answer cleared come
+  back on the next view change. The `show-solution` gap it found is a phase 18 step (10.0).
 - 2026-12-04: roadmap 1 T5 and T6 left, besides the steps now in T7, T8 and phases 6 and 18:
   time limits run in `<test-navigation>`, so a `<qti-test>` without one measures nothing and ends
   nothing; the test's stopwatch runs only while an item is current, so time before the first item
