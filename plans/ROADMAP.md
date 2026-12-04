@@ -299,6 +299,11 @@ documented, and the banner reports readiness against what the test actually need
 
 Things a phase found that changed the plan, in either roadmap. Newest first.
 
+- 2026-12-04: roadmap 5 phase 2 left two tooling gaps. `pnpm run tsc` fails locally on Starlight's
+  own `rehype-file-tree.ts` (TS7030, in `node_modules`), and CI runs no `tsc` at all, so a type
+  error outside a built package goes unseen. A CI test shard was cancelled at its 15-minute timeout
+  because "Install Playwright" (`--with-deps`, apt) stalled about 13 minutes; a rerun passed.
+  Neither is release scope; both slow a release.
 - 2026-12-03: roadmap 5 phase 3 found that "hosts load the correction paint themselves" cannot mean a
   page stylesheet: the theme lives in the container's shadow root. With the user: the sheet goes in
   the container's `<template><style>`, published as `corrections-css` (a string) and
