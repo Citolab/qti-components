@@ -105,12 +105,11 @@ Scope: `packages/qti-corrections`, the four interaction `*.styles.ts` with `full
 - [ ] Every correction method, property, attribute and option lives on the corrections package's
       extended elements; `correctResponseMode` and `fullCorrectResponseOnlyWhenIncorrect` leave the
       core `ConfigContext`.
-- [ ] Correction stories, specs and VRT baselines move into the corrections package.
-- [ ] The core names no corrections package (the #245 list, and `qti-test.host.api.stories.ts`).
-- [ ] The correction paint leaves `qti-theme` for a stylesheet of the corrections package, which a
-      host loads itself (decided 2026-12-01); the Kennisnet corrections VRT moves with it, and
-      `tests.md` says where VRT lives. The paint is out (PR 2, in the container's
-      `<template><style>`); the VRT moves in PR 3.
+- [x] Correction stories, specs and VRT baselines move into the corrections package.
+- [x] The core names no corrections package (the #245 list, and `qti-test.host.api.stories.ts`); `core-boundary.spec.ts` holds it.
+- [x] The correction paint leaves `qti-theme` for a stylesheet of the corrections package, which a
+      host loads itself (decided 2026-12-01), in the container's `<template><style>`; the Kennisnet
+      corrections VRT moves with it, and `tests.md` says where VRT lives.
 - [ ] `showCorrectResponse(show)` and `showCandidateCorrection(show)` on the package's `qti-test`
       and `qti-item`. Its two options become attributes in phase 6, with the others.
 

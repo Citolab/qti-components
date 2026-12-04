@@ -52,6 +52,7 @@ paths:
 
 ## VRT
 
-- Only `apps/e2e/src/stories/kennisnet/kennisnet.stories.ts`, compared by
-  `.storybook/vitest.vrt.setup.ts`, run in the pre-commit hook. Re-blessing
+- Only `packages/qti-corrections/src/stories/kennisnet/kennisnet.stories.ts`, compared by
+  `.storybook/vitest.vrt.setup.ts`, run in the pre-commit hook. Every story in it shows corrections,
+  so it lives in the corrections package with its baselines. Re-blessing
   (`pnpm run test:vrt:update`) is a claim: open every changed PNG and say what changed and why.

@@ -197,6 +197,15 @@ export default [
       'no-restricted-imports': 'off'
     }
   },
+  // The corrections package's story helpers (the Kennisnet VRT decorator, mountWithCorrections) are
+  // excluded from its tsc build like the stories they serve, so a `?inline` sheet cannot reach dist.
+  {
+    files: ['packages/qti-corrections/src/stories/**/*.ts'],
+    rules: {
+      'no-restricted-imports': 'off',
+      'import/no-relative-packages': 'off'
+    }
+  },
 
   // `@qti-components/delivery` runs in the browser and under Node from the same code, so it never
   // touches a browser global. Its tsconfig has no DOM lib; this catches what slips past a `declare`.

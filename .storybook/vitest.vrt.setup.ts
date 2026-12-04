@@ -14,7 +14,7 @@ import { commands, page, server } from 'vitest/browser';
  */
 
 const CAPTURE_TARGET = 'qti-item-body';
-const SCREENSHOT_DIR = 'apps/e2e/src/stories/kennisnet/__screenshots__/kennisnet.stories.ts';
+const SCREENSHOT_DIR = 'packages/qti-corrections/src/stories/kennisnet/__screenshots__/kennisnet.stories.ts';
 const PIXEL_CHANNEL_THRESHOLD = 51; // roughly pixelmatch threshold 0.2 on an 8-bit channel
 // The fraction of pixels allowed to differ (above the channel threshold) before a capture fails.
 // This is the ONE effective VRT tolerance — the comparatorOptions in vitest.config.ts are inert
