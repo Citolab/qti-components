@@ -147,12 +147,13 @@ checked when it gets a phase.
 
 Not QTI features, but slots of their own:
 
-| What                                                                          | Today                              | Slot                    |
-| ----------------------------------------------------------------------------- | ---------------------------------- | ----------------------- |
-| A processor for response, outcome and template processing without the DOM     | processing runs as custom elements | roadmap 3               |
-| `test-container` holding only the current item, not the whole test            | the whole test is in the DOM       | roadmap 2 (CitoTestUit) |
-| A .NET port of `delivery`, checked against roadmap 1's test vectors           | none                               | after roadmap 2         |
-| The import checker, `@qti-components/import` ([qti-import.md](qti-import.md)) | none: the player checks nothing    | not decided; needs T6   |
+| What                                                                                              | Today                              | Slot                       |
+| ------------------------------------------------------------------------------------------------- | ---------------------------------- | -------------------------- |
+| A processor for response, outcome and template processing without the DOM                         | processing runs as custom elements | roadmap 3                  |
+| `test-container` holding only the current item, not the whole test                                | the whole test is in the DOM       | roadmap 2 (CitoTestUit)    |
+| A .NET port of `delivery`, checked against roadmap 1's test vectors                               | none                               | after roadmap 2            |
+| [Feature modules](feature-modules.md): load only the QTI a test uses; to investigate, API-neutral | every feature always bundled       | decide with T8; after 10.0 |
+| The import checker, `@qti-components/import` ([qti-import.md](qti-import.md))                     | none: the player checks nothing    | not decided; needs T6      |
 
 Test navigation (everything about moving through a `qti-assessment-test`) is in roadmap 1's "QTI
 test support" table; adaptive selection is roadmap 4.
