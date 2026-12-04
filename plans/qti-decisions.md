@@ -130,7 +130,7 @@ vocab = shared vocabulary.
   The built-in `duration` variables (response and outcome processing) are measured but read nowhere
   yet (T8).
 - **Rejected:** counting all time while the item is on screen (feedback and suspension would count).
-- **To confirm with the user:** adopt QTI's item and test readings, or keep this as a deviation.
+- **Confirmed 2026-12-04, user:** kept as a deviation, as written above.
 - **Recorded also in:** [host-api.md](host-api.md) → Decided ("What a time limit measures and
   ends"); PR #415 candidate list. A `spec/` story for the rule to be confirmed (to verify).
 
@@ -218,7 +218,7 @@ vocab = shared vocabulary.
   `qti-assessment-section` `visible`, `keep-together`.
 - **Open in QTI:** what happens to a subsection that is hidden and not kept together when its
   section is shuffled. Whether a subsection's own `shuffle` applies: impl §4.5.2 says subsections
-  "should be shuffled" (to confirm with the user).
+  "should be shuffled". Confirmed 2026-12-04, user: a subsection's own `shuffle` applies.
 - **We do:** a subsection moves as one block and stays in the test, with its rubric blocks and
   session control. Only when it is both `visible="false"` and `keep-together="false"` do its
   children merge into the parent, carrying its `qti-item-session-control`. A `qti-ordering` with
@@ -338,10 +338,10 @@ vocab = shared vocabulary.
 ### Q-21: Start-at stays in the candidate's current test part
 
 - **Kind:** ambiguous
-- **Decided:** **to confirm**, registered 2026-12-04 by roadmap 5 phase 2 (side session).
+- **Decided:** 2026-12-04, roadmap 5 phase 2 (side session); confirmed 2026-12-04, user.
 - **QTI:** `start-at` is not a QTI option; it is the delivery's. Impl §4.5.3 says test-part branch
-  targets go to "later" parts, while info §2.8.3.2 says "another" test part. The sources disagree
-  (to confirm with the user).
+  targets go to "later" parts, while info §2.8.3.2 says "another" test part. The sources disagree;
+  the user confirmed the reading in "We do".
 - **Open in QTI:** what a delivery should do when a start point lies in a part the candidate is not in.
 - **We do:** `start-at` stays in the candidate's current test part. In a linear part it is ignored
   unless it names the item the candidate may be on. With `navigate="section"` it opens the item's
@@ -353,7 +353,7 @@ vocab = shared vocabulary.
 ### Q-22: The scorer view shows the answer key
 
 - **Kind:** silent
-- **Decided:** **to confirm**, registered 2026-12-04 by roadmap 5 phase 3 (side session).
+- **Decided:** 2026-12-04, roadmap 5 phase 3 (side session); confirmed 2026-12-04, user.
 - **QTI:** info §5.159 (the test-part child list) gives a rubric view with actor scorer. Answer-key
   visibility is not described anywhere in QTI.
 - **Open in QTI:** who sees the correct response, and when.
@@ -418,7 +418,7 @@ vocab = shared vocabulary.
 
 - **Note:** the candidate may go over `max-choices`, and the violation message is vocab §1.2.1.8, so
   the default matches QTI. The non-QTI option (`disable-at-max-choices`) stays in
-  [host-api.md](host-api.md) only. To confirm with the user, because the vocabulary says "violation".
+  [host-api.md](host-api.md) only. Confirmed 2026-12-04, user, despite the vocabulary's "violation" wording.
 
 ### Q-28: Inline choice default prompt text when an item has no `data-prompt`
 
