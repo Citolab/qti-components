@@ -332,6 +332,11 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
 - [ ] The text-entry xfail stories (validation, pattern mask) pass, or the feature is "not
       supported" in phase 17; text entry's form data is not null.
 - [ ] Test outcome processing after each submission, not only on `submit()`: roadmap 1 T8.
+- [ ] `show-solution` (QTI 3 `qti-item-session-control`): the correct response the corrections
+      package shows once an item session is closed is taken away again when the candidate leaves the
+      item and comes back, because the view hook re-applies "scorer view or the host's
+      `showCorrectResponse`" to the item it renders. Found in phase 3, not run; first a story that
+      fails, then the fix or a `Q-` entry. Touches the corrections package.
 
 Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
 remaining deviation has a `Q-` entry.

@@ -107,7 +107,7 @@ relates to them, is under Delivery options.
 `setOutcomes` takes `[{ identifier, value }]`, the shape `qc-item-outcomes-changed` sends, so a
 backend result goes back in unchanged.
 
-`showCorrectResponse` and `showCandidateCorrection` hold until the next call:
+`showCorrectResponse` and `showCandidateCorrection` hold until the next call (decided 2026-12-04):
 navigation and a view change keep them, and an item rendered later arrives with them. Scorer view
 shows the answer key whatever was asked; a changed answer clears its item's verdicts.
 

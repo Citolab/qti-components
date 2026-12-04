@@ -286,6 +286,10 @@ documented, and the banner reports readiness against what the test actually need
 
 ## Found
 
+- 2026-12-04: roadmap 5 phase 3 (PR 4) found, for 10.x: `test-show-correct-response` does not show
+  what a host asked with `qtiTest.showCorrectResponse(true)` (it still reads "Show"), and on a
+  `qti-item` with `showCandidateCorrection(true)` in force, verdicts a changed answer cleared come
+  back on the next view change. The `show-solution` gap it found is a phase 18 step (10.0).
 - 2026-12-04: 10.0 narrowed with the user (Releases → "Narrowed on 2026-12-04"). The host survey
   found, for roadmap 5: CitoTestUit's and Examenkompas's T8d entries say "nothing breaks" and
   "recommended", but assigning `testContext` restores nothing in 10.0, so both are breaking;
