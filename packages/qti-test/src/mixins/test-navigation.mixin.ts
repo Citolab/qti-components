@@ -1,7 +1,10 @@
-import { property } from 'lit/decorators.js';
+import { provide } from '@lit/context';
+import { property, state } from 'lit/decorators.js';
 
+import { readItemFacts } from '@qti-components/delivery';
 import { qtiTransformItem } from '@qti-components/transformers';
 
+import { itemFactsContext } from '../internal/item-facts.context';
 import { idOf, resolveFirstItem, resolveNextItem } from '../internal/item-sequencing';
 import { dispatchPublic, listenPublic } from '../public-events';
 
@@ -10,10 +13,10 @@ import type { QtiAssessmentItem } from '@qti-components/elements';
 import type { transformItemApi, transformTestApi } from '@qti-components/transformers';
 import type { QtiAssessmentItemRef } from '../components/qti-assessment-item-ref/qti-assessment-item-ref';
 import type { QtiAssessmentSection } from '../components/qti-assessment-section/qti-assessment-section';
-import type { QtiTestPart } from '../components/qti-test-part/qti-test-part';
 import type { QtiAssessmentTest } from '../components/qti-assessment-test/qti-assessment-test';
 import type { TestContainer } from '../components/test-container/test-container';
-import type { PostLoadTestTransformCallback } from '../internal/test-host.context';
+import type { LinearNextRefusal, PostLoadTestTransformCallback } from '../internal/test-host.context';
+import type { ItemFactsByRef } from '../internal/item-facts.context';
 import type { TestBaseInterface } from './test-base';
 
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
@@ -49,6 +52,7 @@ export interface NavigationError {
  */
 export interface ITestNavigationMixin {
   navigate: 'item' | 'section' | null;
+  startAt: string | null;
   requestTimeout: number;
   postLoadTransformCallback: PostLoadTransformCallback | null;
   postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
@@ -73,17 +77,50 @@ export interface ITestNavigationMixin {
  */
 export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(superClass: T) => {
   abstract class TestNavigationClass extends superClass implements ITestNavigationMixin {
-    @property({ type: String }) navigate: 'item' | 'section' | null = null;
+    /**
+     * The unit the test pages by: one `item` at a time (the default) or a whole `section`. The test
+     * starts by itself once it has loaded and its `state` has settled, on `start-at`, else on the
+     * saved position, else on the first item the candidate can reach.
+     *
+     * `null` is deprecated and removed in 11: it keeps the test from starting, for hosts that still
+     * navigate on load themselves. Assign `state` (a promise is fine) instead.
+     */
+    @property({ type: String }) navigate: 'item' | 'section' | null = 'item';
+
+    /**
+     * The item-ref to start on, a deep link: it wins over the position in `state`. With
+     * `navigate="section"` the test opens the section that holds it. In a linear part the candidate
+     * cannot jump, so it is used only when it is where they may be anyway; otherwise the test warns
+     * and starts as without it. Read once, when the test starts.
+     */
+    @property({ type: String, attribute: 'start-at' }) startAt: string | null = null;
+
+    #warnedNavigateNull = false;
     @property({ type: Number }) requestTimeout: number = 30000;
     @property({ attribute: false }) postLoadTransformCallback: PostLoadTransformCallback | null = null;
     @property({ attribute: false }) postLoadTestTransformCallback: PostLoadTestTransformCallback | null = null;
 
     public _testElement: QtiAssessmentTest;
 
+    /**
+     * The facts of every item fetched so far, by item-ref identifier, read from the item XML in
+     * `_loadSingleItem`. Kept across navigation; a new test starts empty. @internal
+     */
+    @state()
+    @provide({ context: itemFactsContext })
+    protected itemFacts: ItemFactsByRef = new Map();
+
     // Navigation state tracking
     private _activeController: AbortController | null = null;
     private _loadResults: any[] = [];
     private _navigationId = 0;
+
+    /**
+     * Set by `test-navigation` (`TestHost.beforeLinearNext`): ends the attempt of the item a linear
+     * Next leaves, or says why it may not be left yet. Internal; not host API.
+     * @internal
+     */
+    declare beforeLinearNext?: ((itemRefId: string) => LinearNextRefusal | null) | null;
 
     // Simple loading progress tracking
     private _loadingState = {
@@ -116,7 +153,7 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
       const targetId = id || this._getDefaultNavigationId(type);
 
       if (targetId) {
-        dispatchPublic(this, 'cito-test-navigate', { type, id: targetId });
+        dispatchPublic(this, 'qc-test-navigate', { type, id: targetId });
       }
     }
 
@@ -125,14 +162,15 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     // ===========================================
 
     private _bindEventHandlers(): void {
-      listenPublic(this, 'cito-test-navigate', this._handleNavigationRequest.bind(this));
-      listenPublic(this, 'cito-test-loaded', this._handleTestConnected.bind(this));
+      listenPublic(this, 'qc-test-navigate', this._handleNavigationRequest.bind(this));
+      listenPublic(this, 'qc-test-loaded', this._handleTestConnected.bind(this));
       this.addEventListener('qti-assessment-item-connected', this._handleItemConnected.bind(this));
       this.addEventListener('qti-assessment-stimulus-ref-connected', this._handleStimulusRefConnected.bind(this));
     }
 
     private _handleTestConnected(e: CustomEvent<QtiAssessmentTest>): void {
       this._testElement = e.detail;
+      this.itemFacts = new Map();
       this._initializeNavigation();
     }
 
@@ -220,26 +258,94 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
       );
     }
 
+    /**
+     * The one start of a loaded test. `test-container` waits for a promised `state` before it
+     * transforms, and the state mixin applies a held state before this runs, so the saved position
+     * is known here and the test navigates once.
+     */
     private _initializeNavigation(): void {
-      if (!this.navigate) return;
+      if (!this.navigate) {
+        if (this.navigate === null && !this.#warnedNavigateNull) {
+          this.#warnedNavigateNull = true;
+          console.warn(
+            '[qti-test] `navigate = null` (do not start) is deprecated and will be removed in 11. ' +
+              'Assign `state` (a promise is fine) and let the test start.'
+          );
+        }
+        return;
+      }
 
       let id = this._getDefaultNavigationId(this.navigate);
       if (this.navigate === 'item' && this._testElement && !this.sessionContext?.navItemRefId) {
-        // a fresh start: the first item of a linear part may itself have a false pre-condition
-        const refs = [...this._testElement.querySelectorAll('qti-assessment-item-ref')];
-        if (refs[0]?.closest('qti-test-part')?.getAttribute('navigation-mode') === 'linear') {
-          const first = resolveFirstItem(refs);
-          if (first.skipped.length) dispatchPublic(this, 'cito-test-items-skipped', { ids: first.skipped });
-          if (first.id === null) {
-            dispatchPublic(this, 'cito-test-end-reached', {});
-            return;
-          }
+        // A fresh start: the first test part's pre-conditions always count, and in a linear part
+        // those of its first sections and item too (impl. guide §4.5.3).
+        const first = resolveFirstItem(this._testElement);
+        if (first.skipped.length) dispatchPublic(this, 'qc-test-items-skipped', { ids: first.skipped });
+        if (first.id !== null) {
           id = first.id;
+        } else if (first.skipped.length) {
+          // Every item was skipped by its pre-conditions.
+          dispatchPublic(this, 'qc-test-end-reached', {});
+          return;
         }
+        // Nothing to sequence: item-refs outside a qti-test-part keep the first one in the document.
       }
+      id = this.#startAtTarget(this.navigate, id) ?? id;
       if (id) {
         this.navigateTo(this.navigate, id);
       }
+    }
+
+    /**
+     * What `start-at` opens instead of `fallback`, or undefined to keep it: the item, or with
+     * `navigate="section"` its section. Only within the test part the candidate is in or starts in,
+     * since test parts are taken in order; in a linear part only the item the candidate is on or may
+     * start on, since a candidate there cannot jump (host-api.md → Decided).
+     */
+    #startAtTarget(type: 'item' | 'section', fallback: string | undefined): string | undefined {
+      const startAt = this.startAt;
+      if (!startAt || !this._testElement) return undefined;
+      const ref = this._testElement.querySelector<QtiAssessmentItemRef>(
+        `qti-assessment-item-ref[identifier="${CSS.escape(startAt)}"]`
+      );
+      if (!ref) {
+        console.warn(`[qti-test] start-at="${startAt}" names no item-ref in this test; starting as without it.`);
+        return undefined;
+      }
+      const mayBeOn =
+        type === 'item' ? fallback : (this.sessionContext?.navItemRefId ?? this._getDefaultNavigationId('item'));
+      const part = ref.closest('qti-test-part');
+      const currentPart = mayBeOn
+        ? this._testElement
+            .querySelector(`qti-assessment-item-ref[identifier="${CSS.escape(mayBeOn)}"]`)
+            ?.closest('qti-test-part')
+        : null;
+      if (currentPart && part !== currentPart) {
+        console.warn(
+          `[qti-test] start-at="${startAt}" is in another test part than the candidate's, and test parts are taken in order; starting as without it.`
+        );
+        return undefined;
+      }
+      if (part?.getAttribute('navigation-mode') === 'linear') {
+        if (startAt !== mayBeOn) {
+          console.warn(
+            `[qti-test] start-at="${startAt}" is in a linear test part, where the candidate cannot jump; starting as without it.`
+          );
+          return undefined;
+        }
+      }
+      if (type === 'item') return startAt;
+      return ref.closest<QtiAssessmentSection>('qti-assessment-section')?.identifier ?? undefined;
+    }
+
+    /** The current item, when this request is a Next step from it in a linear part; else undefined. */
+    private _linearNextLeaves(type: 'item' | 'section', id: string): string | undefined {
+      if (type !== 'item' || !this._testElement) return undefined;
+      const refs = [...this._testElement.querySelectorAll('qti-assessment-item-ref')];
+      const current = refs.findIndex(ref => idOf(ref) === this.sessionContext?.navItemRefId);
+      if (current < 0 || !refs[current + 1] || idOf(refs[current + 1]) !== id) return undefined;
+      if (refs[current].closest('qti-test-part')?.getAttribute('navigation-mode') !== 'linear') return undefined;
+      return idOf(refs[current]);
     }
 
     private _isLinearNavigationRestricted(type: 'item' | 'section', targetId: string): boolean {
@@ -252,16 +358,8 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
       const currentItemRef = this._testElement?.querySelector(`qti-assessment-item-ref[identifier="${currentItemId}"]`);
       if (!currentItemRef) return false;
 
-      const section = currentItemRef.closest('qti-assessment-section') as QtiAssessmentSection;
-      const testPart = currentItemRef.closest('qti-test-part') as QtiTestPart;
-
-      const navigationMode = (section?.navigationMode ||
-        section?.getAttribute('navigation-mode') ||
-        testPart?.navigationMode ||
-        testPart?.getAttribute('navigation-mode') ||
-        'nonlinear') as string;
-
-      if (navigationMode !== 'linear') return false;
+      // QTI defines navigation-mode on the test part only.
+      if (currentItemRef.closest('qti-test-part')?.getAttribute('navigation-mode') !== 'linear') return false;
 
       const allItemRefs = Array.from(
         this._testElement?.querySelectorAll('qti-assessment-item-ref') || []
@@ -281,25 +379,29 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     }
 
     /**
-     * A "next" step in a linear test part (a request for item i+1 while item i is active) goes
-     * through the branch rules and pre-conditions. Deep links, item links and nonlinear parts are
-     * left alone: the spec ignores both in nonlinear mode.
+     * A "next" step (a request for item i+1 while item i is active) goes through the branch rules
+     * and pre-conditions (impl. guide §4.5.3) in a linear part, and when it leaves a test part,
+     * whatever its mode: rules on test parts are always considered. Deep links, item links and steps
+     * inside a nonlinear part are left alone: there the spec ignores item and section rules.
      *
      * @returns the item to present instead, `null` when the test has no eligible item left, or
-     *   `undefined` when the request is not a "next" step.
+     *   `undefined` when the request is not such a step or lands where it asked.
      */
-    private _resolveLinearNext(
-      type: 'item' | 'section',
-      id: string
-    ): { id: string | null; skipped: string[] } | undefined {
+    private _resolveNext(type: 'item' | 'section', id: string): { id: string | null; skipped: string[] } | undefined {
       if (type !== 'item' || !this._testElement) return undefined;
 
       const refs = [...this._testElement.querySelectorAll('qti-assessment-item-ref')];
-      const current = refs.findIndex(ref => idOf(ref) === this.sessionContext?.navItemRefId);
-      if (current < 0 || !refs[current + 1] || idOf(refs[current + 1]) !== id) return undefined;
-      if (refs[current].closest('qti-test-part')?.getAttribute('navigation-mode') !== 'linear') return undefined;
+      let from = refs.findIndex(ref => idOf(ref) === this.sessionContext?.navItemRefId);
+      if (from < 0) return undefined;
+      const part = refs[from].closest('qti-test-part');
+      if (part?.getAttribute('navigation-mode') !== 'linear') {
+        // From anywhere in a nonlinear part, the first item after it means leaving the part: the
+        // walk starts at its last item, whose part rules count (the item and section ones do not).
+        from = refs.findLastIndex(ref => ref.closest('qti-test-part') === part);
+      }
+      if (!refs[from + 1] || idOf(refs[from + 1]) !== id) return undefined;
 
-      const next = resolveNextItem(refs, current);
+      const next = resolveNextItem(this._testElement, idOf(refs[from]));
       if (next.id === id) return undefined;
 
       return next;
@@ -311,10 +413,24 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     private async _handleNavigationRequest({ detail }: CustomEvent<{ type: 'item' | 'section'; id: string }>) {
       if (!detail?.id) return;
 
-      const resolved = this._resolveLinearNext(detail.type, detail.id);
+      // A Next in a linear part leaves the current item for good: its attempt ends now, while it is
+      // rendered, or the navigation is refused (roadmap 1, T3b2b). Before the end-of-test check, so
+      // the last item is submitted too.
+      const leaving = this._linearNextLeaves(detail.type, detail.id);
+      const refusal = leaving ? (this.beforeLinearNext?.(leaving) ?? null) : null;
+      if (refusal) {
+        const error = Object.assign(
+          new Error(`Item ${refusal.itemId} may not be left yet: ${refusal.reason}`),
+          refusal
+        );
+        this._handleNavigationError(error, detail.type, detail.id);
+        return;
+      }
+
+      const resolved = this._resolveNext(detail.type, detail.id);
       if (resolved?.id === null) {
-        if (resolved.skipped.length) dispatchPublic(this, 'cito-test-items-skipped', { ids: resolved.skipped });
-        dispatchPublic(this, 'cito-test-end-reached', {});
+        if (resolved.skipped.length) dispatchPublic(this, 'qc-test-items-skipped', { ids: resolved.skipped });
+        dispatchPublic(this, 'qc-test-end-reached', {});
         return;
       }
       const target = resolved?.id ?? detail.id;
@@ -335,7 +451,7 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
         await this._executeNavigation(detail.type, target, navigationId, controller);
         // only tell hosts about skipped items once the jump went through
         if (resolved?.skipped.length && navigationId === this._navigationId && !controller.signal.aborted) {
-          dispatchPublic(this, 'cito-test-items-skipped', { ids: resolved.skipped });
+          dispatchPublic(this, 'qc-test-items-skipped', { ids: resolved.skipped });
         }
       } catch (error) {
         this._handleNavigationError(error, detail.type, target);
@@ -569,9 +685,12 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
 
       if (this._isStaleNavigation(navigationId, controller)) return;
 
-      validResults.forEach(({ itemRef, doc }) => {
+      const itemFacts = new Map(this.itemFacts);
+      validResults.forEach(({ itemRef, doc, facts }) => {
         if (itemRef && doc) itemRef.xmlDoc = doc;
+        if (itemRef && facts) itemFacts.set(itemRef.identifier, facts);
       });
+      this.itemFacts = itemFacts;
 
       // Restore per-item state as early as possible (before iframe-based interactions initialize).
       // Some PCIs (including IMS conformance examples) only support restoration via getInstance(state),
@@ -595,8 +714,9 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
 
     private async _loadSingleItem(itemRef: QtiAssessmentItemRef, navigationId: number, controller: AbortController) {
       try {
-        // The same seed `test-container` shuffled the item order with.
-        const seed = this.qtiContext?.QTI_CONTEXT?.seed;
+        // The seed `test-container` selected and shuffled the test with, kept in the state, so a
+        // resume shuffles each item's choices the same way.
+        const seed = this.sessionContext?.seed ?? this.qtiContext?.QTI_CONTEXT?.seed;
         let transformer = (await qtiTransformItem().load(itemRef.href, controller.signal)).shuffleInteractions(seed);
 
         if (this.postLoadTransformCallback) {
@@ -607,7 +727,10 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
           return null;
         }
 
-        return { itemRef, doc: transformer.htmlDoc(this._customElementRegistry()) };
+        // The facts come from the XML as it will be rendered: after the host's transform.
+        const item = transformer.xmlDoc().documentElement;
+        const facts = item?.localName === 'qti-assessment-item' ? readItemFacts(item) : null;
+        return { itemRef, doc: transformer.htmlDoc(this._customElementRegistry()), facts };
       } catch (error) {
         if (error.name === 'AbortError') {
           console.info(`Item load for ${itemRef.identifier} was aborted`);
@@ -703,7 +826,7 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     // ===========================================
 
     private _dispatchLoadingStarted(type: string, id: string): void {
-      dispatchPublic(this, 'cito-test-navigation-started', { type: type as 'item' | 'section', id });
+      dispatchPublic(this, 'qc-test-navigation-started', { type: type as 'item' | 'section', id });
     }
 
     private _dispatchLoadingEnded(type: string, id: string): void {
@@ -717,21 +840,21 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     }
 
     private _dispatchError(error: NavigationError): void {
-      dispatchPublic(this, 'cito-test-navigation-failed', error);
+      dispatchPublic(this, 'qc-test-navigation-failed', error);
     }
 
-    /** The items are in the DOM: tell hosts the new position rendered (`cito-test-navigated`) and which items it holds. */
+    /** The items are in the DOM: tell hosts the new position rendered (`qc-test-navigated`) and which items it holds. */
     private _dispatchTestLoaded(results: any[], type: 'item' | 'section', id: string): void {
       requestAnimationFrame(() => {
         dispatchPublic(
           this,
-          'cito-test-rendered',
+          'qc-test-rendered',
           results.map(({ itemRef }) => ({
             identifier: itemRef?.identifier,
             element: itemRef
           }))
         );
-        dispatchPublic(this, 'cito-test-navigated', { type, id });
+        dispatchPublic(this, 'qc-test-navigated', { type, id });
       });
     }
   }

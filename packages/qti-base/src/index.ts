@@ -30,7 +30,9 @@ export * from './lib/variables';
 export * from './lib/record';
 export * from './lib/qti-rule-base';
 export * from './lib/custom-operators';
+export * from './lib/item-variable-reference';
 
 export * from './utils/custom-state-set';
+export * from './utils/state-aliases';
 export * from './utils/scoring-helper';
 export * from './utils/utils';

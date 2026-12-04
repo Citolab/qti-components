@@ -3,14 +3,15 @@ import { css, html, LitElement } from 'lit';
 
 import { itemContext } from '../context/item.context';
 import { qtiContext } from '../context/qti.context';
-import { testContext } from '../context/test.context';
+import { submittedTestContext } from '../context/test.context';
+import { findItemVariable } from '../lib/item-variable-reference';
 
 import type { ItemContext } from '../context/types/item.types';
 import type { QtiContext, QtiContextType } from '../context/qti.context';
 import type { Calculate } from '../lib/expression-result';
 import type { BaseType } from '../lib/expression-result';
 import type { ResponseVariable, VariableDeclaration } from '../lib/variables';
-import type { TestContext } from '../context/test.context';
+import type { SubmittedTestContext } from '../context/test.context';
 
 type ExpressionVariable = ResponseVariable | VariableDeclaration<QtiContextType>;
 
@@ -209,8 +210,9 @@ export abstract class QtiExpression<T> extends LitElement implements QtiExpressi
   @consume({ context: qtiContext, subscribe: true })
   protected qtiContext?: QtiContext;
 
-  @consume({ context: testContext, subscribe: true })
-  protected _testContext?: TestContext;
+  /** The test as expressions see it: submitted responses only (QTI 3 info model §7.47). */
+  @consume({ context: submittedTestContext, subscribe: true })
+  protected _testContext?: SubmittedTestContext;
 
   /**
    * Resolve a declared variable from the closest available scope: item-level
@@ -228,17 +230,9 @@ export abstract class QtiExpression<T> extends LitElement implements QtiExpressi
     );
   }
 
-  /**
-   * `ITEMREF.VAR`: a variable of an individual item session, looked up by prefixing the variable
-   * with the identifier the item ref gave the item (QTI 3 `qti-variable`), e.g. `Q01.SCORE`. An
-   * item that was never presented has no variables, which resolves to NULL. Instances of a cloned
-   * item (`Q01.2.SCORE`) are not supported: the item itself is used.
-   */
+  /** `ITEMREF.VAR` and `ITEMREF.n.VAR`, a variable of an item session in the test (§7.47). */
   private resolveItemVariable(identifier: string): VariableDeclaration<string | string[] | null> | null {
-    if (!identifier?.includes('.')) return null;
-    const parts = identifier.split('.');
-    const item = this._testContext?.items?.find(i => i.identifier === parts[0]);
-    return item?.variables?.find(v => v.identifier === parts[parts.length - 1]) ?? null;
+    return findItemVariable(this._testContext?.items ?? [], identifier, this._testContext?.lastSubmitted);
   }
 
   getVariables = (): ExpressionVariable[] => {

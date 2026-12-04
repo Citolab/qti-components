@@ -9,6 +9,11 @@ export interface ItemContext {
    * Used for interactions that support state save/restore (e.g. PCI).
    */
   state?: Record<string, string | null>;
+  /**
+   * The candidate's comment on the item (QTI 3 `allow-comment`), kept by `qti-test`; not assessed.
+   * Set it with `qc-test-update-comment`.
+   */
+  comment?: string;
   /** The item is shown for reading only. Interactions follow it; see `qti-assessment-item`'s `readonly`. */
   readonly?: boolean;
   /** The item is locked, for example after it was submitted. Interactions follow it; see `qti-assessment-item`'s `disabled`. */
@@ -26,7 +31,8 @@ export const itemContextVariables = [
     identifier: 'completionStatus',
     cardinality: 'single',
     baseType: 'string',
-    value: 'unknown',
+    // QTI info model §2.2.2; the item makes it `unknown` once it is presented.
+    value: 'not_attempted',
     type: 'outcome'
   },
   {

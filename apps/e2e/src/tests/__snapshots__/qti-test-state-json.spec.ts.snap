@@ -1,0 +1,4269 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`qti-test state and testContext JSON > reads the same after resuming checkmate-1 > checkmate-1 1`] = `
+{
+  "context": {
+    "items": [
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-1.xml",
+        "identifier": "item-1",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "2",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "D",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-2.xml",
+        "identifier": "item-2",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "1",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "A",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "1",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-3.xml",
+        "identifier": "item-3",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "1",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "B",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "1",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-4.xml",
+        "identifier": "item-4",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "8",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "blaadjes",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-5.xml",
+        "identifier": "item-5",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "42",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "water zonlicht en kooldioxide",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-6.xml",
+        "identifier": "item-6",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "1",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "A",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "1",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-7.xml",
+        "identifier": "item-7",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "14",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "zonlicht water",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "2",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-8.xml",
+        "identifier": "item-8",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "32",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "co2",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-9.xml",
+        "identifier": "item-9",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "3",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "B",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-10.xml",
+        "identifier": "item-10",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "3",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "A",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-11.xml",
+        "identifier": "item-11",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "65",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "want ze kunnen opgegeten worden door de dieren die planten eten",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-12.xml",
+        "identifier": "item-12",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "11",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "Kooldioxide",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-13.xml",
+        "identifier": "item-13",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "11",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "Kooldioxide",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "3",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-14.xml",
+        "identifier": "item-14",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "39",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "1= bloem
+2=
+3=
+4= bladgroenkorrel",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "2",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-15.xml",
+        "identifier": "item-15",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "9",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "co2",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-16.xml",
+        "identifier": "item-16",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "154",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "want ze hebben water nodig maar als er teveeeeeeeeel water in zit dan gaan ze dood maar beetje maakt niks uit maar niet te lang regenen",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+    ],
+    "testOutcomeVariables": [],
+  },
+  "state": {
+    "session": {
+      "navItemRefId": "item-16",
+      "navPartId": "test-part-1",
+      "navSectionId": "TEST-PART-1-SEC-15",
+      "seed": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/assessment-test.xml",
+    },
+    "test": {
+      "items": [
+        {
+          "identifier": "item-1",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "2",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "D",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-2",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "A",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "1",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-3",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "B",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "1",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-4",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "8",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "blaadjes",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-5",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "42",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "water zonlicht en kooldioxide",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-6",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "A",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "1",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-7",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "14",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "zonlicht water",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "2",
+            },
+          ],
+        },
+        {
+          "identifier": "item-8",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "32",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "co2",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-9",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "3",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "B",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-10",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "3",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "A",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-11",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "65",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "want ze kunnen opgegeten worden door de dieren die planten eten",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-12",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "11",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "Kooldioxide",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-13",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "11",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "Kooldioxide",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "3",
+            },
+          ],
+        },
+        {
+          "identifier": "item-14",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "39",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "1= bloem
+2=
+3=
+4= bladgroenkorrel",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "2",
+            },
+          ],
+        },
+        {
+          "identifier": "item-15",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "9",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "co2",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-16",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "154",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "want ze hebben water nodig maar als er teveeeeeeeeel water in zit dan gaan ze dood maar beetje maakt niks uit maar niet te lang regenen",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+      ],
+      "outcomes": [],
+    },
+    "version": 1,
+  },
+}
+`;
+
+exports[`qti-test state and testContext JSON > reads the same after resuming checkmate-2 > checkmate-2 1`] = `
+{
+  "context": {
+    "items": [
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-1.xml",
+        "identifier": "item-1",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "1",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "B",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-2.xml",
+        "identifier": "item-2",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "1",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "B",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-3.xml",
+        "identifier": "item-3",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "1",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "D",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-4.xml",
+        "identifier": "item-4",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "11",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "bladereb",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-5.xml",
+        "identifier": "item-5",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "17",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "licht en zuurstof
+",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-6.xml",
+        "identifier": "item-6",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "1",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "A",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "1",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-7.xml",
+        "identifier": "item-7",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "9",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "licht",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "2",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-8.xml",
+        "identifier": "item-8",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "8",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "zuurstof
+",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-9.xml",
+        "identifier": "item-9",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "1",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "B",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-10.xml",
+        "identifier": "item-10",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "1",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "C",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-11.xml",
+        "identifier": "item-11",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "30",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "omdat ze licht nodig hebben
+",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-12.xml",
+        "identifier": "item-12",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "1",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "
+",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-13.xml",
+        "identifier": "item-13",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "16",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "glucose
+",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "3",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-14.xml",
+        "identifier": "item-14",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "1",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "
+",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "2",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-15.xml",
+        "identifier": "item-15",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "1",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "
+",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-16.xml",
+        "identifier": "item-16",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "46",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "omdat ze het nodig hebben om te groeien
+",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+    ],
+    "testOutcomeVariables": [],
+  },
+  "state": {
+    "session": {
+      "navItemRefId": "item-8",
+      "navPartId": "test-part-1",
+      "navSectionId": "TEST-PART-1-SEC-7",
+      "seed": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/assessment-test.xml",
+    },
+    "test": {
+      "items": [
+        {
+          "identifier": "item-1",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "B",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-2",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "B",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-3",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "D",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-4",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "11",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "bladereb",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-5",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "17",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "licht en zuurstof
+",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-6",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "A",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "1",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-7",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "9",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "licht",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "2",
+            },
+          ],
+        },
+        {
+          "identifier": "item-8",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "8",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "zuurstof
+",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-9",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "B",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-10",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "C",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-11",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "30",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "omdat ze licht nodig hebben
+",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-12",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "
+",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-13",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "16",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "glucose
+",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "3",
+            },
+          ],
+        },
+        {
+          "identifier": "item-14",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "
+",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "2",
+            },
+          ],
+        },
+        {
+          "identifier": "item-15",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "
+",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-16",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "46",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "omdat ze het nodig hebben om te groeien
+",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+      ],
+      "outcomes": [],
+    },
+    "version": 1,
+  },
+}
+`;
+
+exports[`qti-test state and testContext JSON > reads the same after resuming checkmate-3 > checkmate-3 1`] = `
+{
+  "context": {
+    "items": [
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-1.xml",
+        "identifier": "item-1",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "1",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "B",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-2.xml",
+        "identifier": "item-2",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "1",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "A",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "1",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-3.xml",
+        "identifier": "item-3",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "1",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "B",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "1",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-4.xml",
+        "identifier": "item-4",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "27",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "De eerste blaadjes
+",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-5.xml",
+        "identifier": "item-5",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "20",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "water en zonlicht
+",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-6.xml",
+        "identifier": "item-6",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "1",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "A",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "1",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-7.xml",
+        "identifier": "item-7",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "21",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "water en zuurstof
+",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "2",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-8.xml",
+        "identifier": "item-8",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "7",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "Co2",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-9.xml",
+        "identifier": "item-9",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "3",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "B",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-10.xml",
+        "identifier": "item-10",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "2",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "D",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "1",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-11.xml",
+        "identifier": "item-11",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "23",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "het heeft zonlicht nodig",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-12.xml",
+        "identifier": "item-12",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "unknown",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "0",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": null,
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-13.xml",
+        "identifier": "item-13",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "8",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "Zuurstof",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "3",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-14.xml",
+        "identifier": "item-14",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "unknown",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "0",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": null,
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "2",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-15.xml",
+        "identifier": "item-15",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "unknown",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "0",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": null,
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-16.xml",
+        "identifier": "item-16",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "identifier": "numAttempts",
+            "value": "56",
+          },
+          {
+            "identifier": "RESPONSE",
+            "value": "omdat ze water nodig hebben om te leven",
+          },
+          {
+            "identifier": "SCORE",
+            "value": "0",
+          },
+          {
+            "identifier": "MAXSCORE",
+            "value": "1",
+          },
+        ],
+      },
+    ],
+    "testOutcomeVariables": [],
+  },
+  "state": {
+    "session": {
+      "navItemRefId": "item-1",
+      "navPartId": "test-part-1",
+      "navSectionId": "TEST-PART-1-SEC-1",
+      "seed": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/assessment-test.xml",
+    },
+    "test": {
+      "items": [
+        {
+          "identifier": "item-1",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "B",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-2",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "A",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "1",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-3",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "B",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "1",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-4",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "27",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "De eerste blaadjes
+",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-5",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "20",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "water en zonlicht
+",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-6",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "A",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "1",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-7",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "21",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "water en zuurstof
+",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "2",
+            },
+          ],
+        },
+        {
+          "identifier": "item-8",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "7",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "Co2",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-9",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "3",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "B",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-10",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "2",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "D",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "1",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-11",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "23",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "het heeft zonlicht nodig",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-12",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "unknown",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "0",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": null,
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-13",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "8",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "Zuurstof",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "3",
+            },
+          ],
+        },
+        {
+          "identifier": "item-14",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "unknown",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "0",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": null,
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "2",
+            },
+          ],
+        },
+        {
+          "identifier": "item-15",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "unknown",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "0",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": null,
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-16",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "value": "56",
+            },
+            {
+              "identifier": "RESPONSE",
+              "value": "omdat ze water nodig hebben om te leven",
+            },
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
+        },
+      ],
+      "outcomes": [],
+    },
+    "version": 1,
+  },
+}
+`;
+
+exports[`qti-test state and testContext JSON > reads the same through an individual part with clones, answers and outcome processing > answered and processed 1`] = `
+{
+  "context": {
+    "items": [
+      {
+        "href": "/assets/qti-test-package/items/choice.xml",
+        "identifier": "ITM-choice",
+        "valid": true,
+        "variables": [
+          {
+            "baseType": "string",
+            "cardinality": "single",
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "baseType": "integer",
+            "cardinality": "single",
+            "identifier": "numAttempts",
+            "type": "response",
+            "value": "1",
+          },
+          {
+            "baseType": "identifier",
+            "cardinality": "single",
+            "defaultValue": null,
+            "identifier": "RESPONSE",
+            "type": "response",
+            "value": "ChoiceA",
+          },
+          {
+            "baseType": "float",
+            "cardinality": "single",
+            "defaultValue": "0",
+            "identifier": "SCORE",
+            "type": "outcome",
+            "value": "1",
+          },
+          {
+            "baseType": "float",
+            "cardinality": "single",
+            "defaultValue": "1",
+            "identifier": "MAXSCORE",
+            "type": "outcome",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/assets/qti-test-package/items/choice.xml",
+        "identifier": "ITM-choice#2",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+      {
+        "href": "/assets/qti-test-package/items/text_entry.xml",
+        "identifier": "ITM-text",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+    ],
+    "testOutcomeVariables": [
+      {
+        "baseType": "identifier",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "FIRST_RESPONSE",
+        "type": "outcome",
+        "value": "ChoiceA",
+      },
+      {
+        "baseType": "identifier",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "CLONE_RESPONSE",
+        "type": "outcome",
+        "value": null,
+      },
+      {
+        "baseType": "boolean",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "PLAIN_IS_NULL",
+        "type": "outcome",
+        "value": "true",
+      },
+    ],
+  },
+  "state": {
+    "session": {
+      "navItemRefId": "ITM-choice",
+      "navPartId": "test-part-1",
+      "navSectionId": "section-with-replacement",
+      "seed": "with-replacement",
+    },
+    "test": {
+      "items": [
+        {
+          "identifier": "ITM-choice",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "type": "response",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "type": "response",
+              "value": "ChoiceA",
+            },
+            {
+              "identifier": "SCORE",
+              "type": "outcome",
+              "value": "1",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "type": "outcome",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "ITM-choice#2",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+        {
+          "identifier": "ITM-text",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+      ],
+      "outcomes": [
+        {
+          "identifier": "FIRST_RESPONSE",
+          "value": "ChoiceA",
+        },
+        {
+          "identifier": "CLONE_RESPONSE",
+          "value": null,
+        },
+        {
+          "identifier": "PLAIN_IS_NULL",
+          "value": "true",
+        },
+      ],
+    },
+    "version": 1,
+  },
+}
+`;
+
+exports[`qti-test state and testContext JSON > reads the same through an individual part with clones, answers and outcome processing > clone on screen 1`] = `
+{
+  "context": {
+    "items": [
+      {
+        "href": "/assets/qti-test-package/items/choice.xml",
+        "identifier": "ITM-choice",
+        "state": {
+          "RESPONSE": "opaque",
+        },
+        "valid": true,
+        "variables": [
+          {
+            "baseType": "string",
+            "cardinality": "single",
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "baseType": "integer",
+            "cardinality": "single",
+            "identifier": "numAttempts",
+            "type": "response",
+            "value": "1",
+          },
+          {
+            "baseType": "identifier",
+            "cardinality": "single",
+            "defaultValue": null,
+            "identifier": "RESPONSE",
+            "type": "response",
+            "value": "ChoiceA",
+          },
+          {
+            "baseType": "float",
+            "cardinality": "single",
+            "defaultValue": "0",
+            "identifier": "SCORE",
+            "type": "outcome",
+            "value": "1",
+          },
+          {
+            "baseType": "float",
+            "cardinality": "single",
+            "defaultValue": "1",
+            "identifier": "MAXSCORE",
+            "type": "outcome",
+            "value": "1",
+          },
+          {
+            "identifier": "MANUAL",
+            "type": "outcome",
+            "value": "3",
+          },
+        ],
+      },
+      {
+        "href": "/assets/qti-test-package/items/choice.xml",
+        "identifier": "ITM-choice#2",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "unknown",
+          },
+          {
+            "identifier": "RESPONSE",
+            "type": "response",
+            "value": "ChoiceB",
+          },
+        ],
+      },
+      {
+        "href": "/assets/qti-test-package/items/text_entry.xml",
+        "identifier": "ITM-text",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+    ],
+    "testOutcomeVariables": [
+      {
+        "baseType": "identifier",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "FIRST_RESPONSE",
+        "type": "outcome",
+        "value": "ChoiceA",
+      },
+      {
+        "baseType": "identifier",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "CLONE_RESPONSE",
+        "type": "outcome",
+        "value": null,
+      },
+      {
+        "baseType": "boolean",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "PLAIN_IS_NULL",
+        "type": "outcome",
+        "value": "false",
+      },
+    ],
+  },
+  "state": {
+    "session": {
+      "navItemRefId": "ITM-choice#2",
+      "navPartId": "test-part-1",
+      "navSectionId": "section-with-replacement",
+      "plugins": {
+        "bookmark": {
+          "marked": [
+            "ITM-text",
+          ],
+        },
+      },
+      "seed": "with-replacement",
+    },
+    "test": {
+      "items": [
+        {
+          "identifier": "ITM-choice",
+          "state": {
+            "RESPONSE": "opaque",
+          },
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "type": "response",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "type": "response",
+              "value": "ChoiceA",
+            },
+            {
+              "identifier": "SCORE",
+              "type": "outcome",
+              "value": "1",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "type": "outcome",
+              "value": "1",
+            },
+            {
+              "identifier": "MANUAL",
+              "type": "outcome",
+              "value": "3",
+            },
+          ],
+        },
+        {
+          "identifier": "ITM-choice#2",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "unknown",
+            },
+            {
+              "identifier": "RESPONSE",
+              "type": "response",
+              "value": "ChoiceB",
+            },
+          ],
+        },
+        {
+          "identifier": "ITM-text",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+      ],
+      "outcomes": [
+        {
+          "identifier": "FIRST_RESPONSE",
+          "value": "ChoiceA",
+        },
+        {
+          "identifier": "CLONE_RESPONSE",
+          "value": null,
+        },
+        {
+          "identifier": "PLAIN_IS_NULL",
+          "value": "false",
+        },
+      ],
+    },
+    "version": 1,
+  },
+}
+`;
+
+exports[`qti-test state and testContext JSON > reads the same through an individual part with clones, answers and outcome processing > first item on screen 1`] = `
+{
+  "context": {
+    "items": [
+      {
+        "href": "/assets/qti-test-package/items/choice.xml",
+        "identifier": "ITM-choice",
+        "valid": true,
+        "variables": [
+          {
+            "baseType": "string",
+            "cardinality": "single",
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "unknown",
+          },
+          {
+            "baseType": "integer",
+            "cardinality": "single",
+            "identifier": "numAttempts",
+            "type": "response",
+            "value": "0",
+          },
+          {
+            "baseType": "identifier",
+            "cardinality": "single",
+            "defaultValue": null,
+            "identifier": "RESPONSE",
+            "type": "response",
+            "value": null,
+          },
+          {
+            "baseType": "float",
+            "cardinality": "single",
+            "defaultValue": "0",
+            "identifier": "SCORE",
+            "type": "outcome",
+            "value": "0",
+          },
+          {
+            "baseType": "float",
+            "cardinality": "single",
+            "defaultValue": "1",
+            "identifier": "MAXSCORE",
+            "type": "outcome",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/assets/qti-test-package/items/choice.xml",
+        "identifier": "ITM-choice#2",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+      {
+        "href": "/assets/qti-test-package/items/text_entry.xml",
+        "identifier": "ITM-text",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+    ],
+    "testOutcomeVariables": [
+      {
+        "baseType": "identifier",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "FIRST_RESPONSE",
+        "type": "outcome",
+        "value": null,
+      },
+      {
+        "baseType": "identifier",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "CLONE_RESPONSE",
+        "type": "outcome",
+        "value": null,
+      },
+      {
+        "baseType": "boolean",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "PLAIN_IS_NULL",
+        "type": "outcome",
+        "value": null,
+      },
+    ],
+  },
+  "state": {
+    "session": {
+      "navItemRefId": "ITM-choice",
+      "navPartId": "test-part-1",
+      "navSectionId": "section-with-replacement",
+      "seed": "with-replacement",
+    },
+    "test": {
+      "items": [
+        {
+          "identifier": "ITM-choice",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "unknown",
+            },
+            {
+              "identifier": "numAttempts",
+              "type": "response",
+              "value": "0",
+            },
+            {
+              "identifier": "RESPONSE",
+              "type": "response",
+              "value": null,
+            },
+            {
+              "identifier": "SCORE",
+              "type": "outcome",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "type": "outcome",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "ITM-choice#2",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+        {
+          "identifier": "ITM-text",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+      ],
+      "outcomes": [
+        {
+          "identifier": "FIRST_RESPONSE",
+          "value": null,
+        },
+        {
+          "identifier": "CLONE_RESPONSE",
+          "value": null,
+        },
+        {
+          "identifier": "PLAIN_IS_NULL",
+          "value": null,
+        },
+      ],
+    },
+    "version": 1,
+  },
+}
+`;
+
+exports[`qti-test state and testContext JSON > reads the same through an individual part with clones, answers and outcome processing > outcome set, comment cleared 1`] = `
+{
+  "context": {
+    "items": [
+      {
+        "href": "/assets/qti-test-package/items/choice.xml",
+        "identifier": "ITM-choice",
+        "state": {
+          "RESPONSE": "opaque",
+        },
+        "valid": true,
+        "variables": [
+          {
+            "baseType": "string",
+            "cardinality": "single",
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "baseType": "integer",
+            "cardinality": "single",
+            "identifier": "numAttempts",
+            "type": "response",
+            "value": "1",
+          },
+          {
+            "baseType": "identifier",
+            "cardinality": "single",
+            "defaultValue": null,
+            "identifier": "RESPONSE",
+            "type": "response",
+            "value": "ChoiceA",
+          },
+          {
+            "baseType": "float",
+            "cardinality": "single",
+            "defaultValue": "0",
+            "identifier": "SCORE",
+            "type": "outcome",
+            "value": "1",
+          },
+          {
+            "baseType": "float",
+            "cardinality": "single",
+            "defaultValue": "1",
+            "identifier": "MAXSCORE",
+            "type": "outcome",
+            "value": "1",
+          },
+          {
+            "identifier": "MANUAL",
+            "type": "outcome",
+            "value": "3",
+          },
+        ],
+      },
+      {
+        "href": "/assets/qti-test-package/items/choice.xml",
+        "identifier": "ITM-choice#2",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+          {
+            "identifier": "RESPONSE",
+            "type": "response",
+            "value": "ChoiceB",
+          },
+        ],
+      },
+      {
+        "href": "/assets/qti-test-package/items/text_entry.xml",
+        "identifier": "ITM-text",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+    ],
+    "testOutcomeVariables": [
+      {
+        "baseType": "identifier",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "FIRST_RESPONSE",
+        "type": "outcome",
+        "value": "ChoiceA",
+      },
+      {
+        "baseType": "identifier",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "CLONE_RESPONSE",
+        "type": "outcome",
+        "value": null,
+      },
+      {
+        "baseType": "boolean",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "PLAIN_IS_NULL",
+        "type": "outcome",
+        "value": "false",
+      },
+    ],
+  },
+  "state": {
+    "session": {
+      "navItemRefId": "ITM-choice",
+      "navPartId": "test-part-1",
+      "navSectionId": "section-with-replacement",
+      "plugins": {
+        "bookmark": {
+          "marked": [
+            "ITM-text",
+          ],
+        },
+      },
+      "seed": "with-replacement",
+    },
+    "test": {
+      "items": [
+        {
+          "identifier": "ITM-choice",
+          "state": {
+            "RESPONSE": "opaque",
+          },
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "type": "response",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "type": "response",
+              "value": "ChoiceA",
+            },
+            {
+              "identifier": "SCORE",
+              "type": "outcome",
+              "value": "1",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "type": "outcome",
+              "value": "1",
+            },
+            {
+              "identifier": "MANUAL",
+              "type": "outcome",
+              "value": "3",
+            },
+          ],
+        },
+        {
+          "identifier": "ITM-choice#2",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+            {
+              "identifier": "RESPONSE",
+              "type": "response",
+              "value": "ChoiceB",
+            },
+          ],
+        },
+        {
+          "identifier": "ITM-text",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+      ],
+      "outcomes": [
+        {
+          "identifier": "FIRST_RESPONSE",
+          "value": "ChoiceA",
+        },
+        {
+          "identifier": "CLONE_RESPONSE",
+          "value": null,
+        },
+        {
+          "identifier": "PLAIN_IS_NULL",
+          "value": "false",
+        },
+      ],
+    },
+    "version": 1,
+  },
+}
+`;
+
+exports[`qti-test state and testContext JSON > reads the same through an individual part with clones, answers and outcome processing > set by the host 1`] = `
+{
+  "context": {
+    "items": [
+      {
+        "href": "/assets/qti-test-package/items/choice.xml",
+        "identifier": "ITM-choice",
+        "state": {
+          "RESPONSE": "opaque",
+        },
+        "valid": true,
+        "variables": [
+          {
+            "baseType": "string",
+            "cardinality": "single",
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "baseType": "integer",
+            "cardinality": "single",
+            "identifier": "numAttempts",
+            "type": "response",
+            "value": "1",
+          },
+          {
+            "baseType": "identifier",
+            "cardinality": "single",
+            "defaultValue": null,
+            "identifier": "RESPONSE",
+            "type": "response",
+            "value": "ChoiceA",
+          },
+          {
+            "baseType": "float",
+            "cardinality": "single",
+            "defaultValue": "0",
+            "identifier": "SCORE",
+            "type": "outcome",
+            "value": "1",
+          },
+          {
+            "baseType": "float",
+            "cardinality": "single",
+            "defaultValue": "1",
+            "identifier": "MAXSCORE",
+            "type": "outcome",
+            "value": "1",
+          },
+          {
+            "identifier": "MANUAL",
+            "type": "outcome",
+            "value": "3",
+          },
+        ],
+      },
+      {
+        "href": "/assets/qti-test-package/items/choice.xml",
+        "identifier": "ITM-choice#2",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+          {
+            "identifier": "RESPONSE",
+            "type": "response",
+            "value": "ChoiceB",
+          },
+        ],
+      },
+      {
+        "comment": "a comment",
+        "href": "/assets/qti-test-package/items/text_entry.xml",
+        "identifier": "ITM-text",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+    ],
+    "testOutcomeVariables": [
+      {
+        "baseType": "identifier",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "FIRST_RESPONSE",
+        "type": "outcome",
+        "value": "ChoiceA",
+      },
+      {
+        "baseType": "identifier",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "CLONE_RESPONSE",
+        "type": "outcome",
+        "value": null,
+      },
+      {
+        "baseType": "boolean",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "PLAIN_IS_NULL",
+        "type": "outcome",
+        "value": "true",
+      },
+    ],
+  },
+  "state": {
+    "session": {
+      "navItemRefId": "ITM-choice",
+      "navPartId": "test-part-1",
+      "navSectionId": "section-with-replacement",
+      "plugins": {
+        "bookmark": {
+          "marked": [
+            "ITM-text",
+          ],
+        },
+      },
+      "seed": "with-replacement",
+    },
+    "test": {
+      "items": [
+        {
+          "identifier": "ITM-choice",
+          "state": {
+            "RESPONSE": "opaque",
+          },
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "type": "response",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "type": "response",
+              "value": "ChoiceA",
+            },
+            {
+              "identifier": "SCORE",
+              "type": "outcome",
+              "value": "1",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "type": "outcome",
+              "value": "1",
+            },
+            {
+              "identifier": "MANUAL",
+              "type": "outcome",
+              "value": "3",
+            },
+          ],
+        },
+        {
+          "identifier": "ITM-choice#2",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+            {
+              "identifier": "RESPONSE",
+              "type": "response",
+              "value": "ChoiceB",
+            },
+          ],
+        },
+        {
+          "comment": "a comment",
+          "identifier": "ITM-text",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+      ],
+      "outcomes": [
+        {
+          "identifier": "FIRST_RESPONSE",
+          "value": "ChoiceA",
+        },
+        {
+          "identifier": "CLONE_RESPONSE",
+          "value": null,
+        },
+        {
+          "identifier": "PLAIN_IS_NULL",
+          "value": "true",
+        },
+      ],
+    },
+    "version": 1,
+  },
+}
+`;
+
+exports[`qti-test state and testContext JSON > reads the same through an individual part with clones, answers and outcome processing > submitted 1`] = `
+{
+  "context": {
+    "items": [
+      {
+        "href": "/assets/qti-test-package/items/choice.xml",
+        "identifier": "ITM-choice",
+        "state": {
+          "RESPONSE": "opaque",
+        },
+        "valid": true,
+        "variables": [
+          {
+            "baseType": "string",
+            "cardinality": "single",
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "completed",
+          },
+          {
+            "baseType": "integer",
+            "cardinality": "single",
+            "identifier": "numAttempts",
+            "type": "response",
+            "value": "1",
+          },
+          {
+            "baseType": "identifier",
+            "cardinality": "single",
+            "defaultValue": null,
+            "identifier": "RESPONSE",
+            "type": "response",
+            "value": "ChoiceA",
+          },
+          {
+            "baseType": "float",
+            "cardinality": "single",
+            "defaultValue": "0",
+            "identifier": "SCORE",
+            "type": "outcome",
+            "value": "1",
+          },
+          {
+            "baseType": "float",
+            "cardinality": "single",
+            "defaultValue": "1",
+            "identifier": "MAXSCORE",
+            "type": "outcome",
+            "value": "1",
+          },
+          {
+            "identifier": "MANUAL",
+            "type": "outcome",
+            "value": "3",
+          },
+        ],
+      },
+      {
+        "href": "/assets/qti-test-package/items/choice.xml",
+        "identifier": "ITM-choice#2",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+          {
+            "identifier": "RESPONSE",
+            "type": "response",
+            "value": "ChoiceB",
+          },
+        ],
+      },
+      {
+        "comment": "a comment",
+        "href": "/assets/qti-test-package/items/text_entry.xml",
+        "identifier": "ITM-text",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+    ],
+    "testOutcomeVariables": [
+      {
+        "baseType": "identifier",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "FIRST_RESPONSE",
+        "type": "outcome",
+        "value": "ChoiceA",
+      },
+      {
+        "baseType": "identifier",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "CLONE_RESPONSE",
+        "type": "outcome",
+        "value": null,
+      },
+      {
+        "baseType": "boolean",
+        "cardinality": "single",
+        "defaultValue": null,
+        "identifier": "PLAIN_IS_NULL",
+        "type": "outcome",
+        "value": "true",
+      },
+    ],
+  },
+  "state": {
+    "session": {
+      "navItemRefId": "ITM-choice",
+      "navPartId": "test-part-1",
+      "navSectionId": "section-with-replacement",
+      "plugins": {
+        "bookmark": {
+          "marked": [
+            "ITM-text",
+          ],
+        },
+      },
+      "seed": "with-replacement",
+    },
+    "test": {
+      "items": [
+        {
+          "identifier": "ITM-choice",
+          "state": {
+            "RESPONSE": "opaque",
+          },
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "completed",
+            },
+            {
+              "identifier": "numAttempts",
+              "type": "response",
+              "value": "1",
+            },
+            {
+              "identifier": "RESPONSE",
+              "type": "response",
+              "value": "ChoiceA",
+            },
+            {
+              "identifier": "SCORE",
+              "type": "outcome",
+              "value": "1",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "type": "outcome",
+              "value": "1",
+            },
+            {
+              "identifier": "MANUAL",
+              "type": "outcome",
+              "value": "3",
+            },
+          ],
+        },
+        {
+          "identifier": "ITM-choice#2",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+            {
+              "identifier": "RESPONSE",
+              "type": "response",
+              "value": "ChoiceB",
+            },
+          ],
+        },
+        {
+          "comment": "a comment",
+          "identifier": "ITM-text",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+      ],
+      "outcomes": [
+        {
+          "identifier": "FIRST_RESPONSE",
+          "value": "ChoiceA",
+        },
+        {
+          "identifier": "CLONE_RESPONSE",
+          "value": null,
+        },
+        {
+          "identifier": "PLAIN_IS_NULL",
+          "value": "true",
+        },
+      ],
+    },
+    "version": 1,
+  },
+}
+`;
+
+exports[`qti-test state and testContext JSON > reads the same with a section on screen > section 1`] = `
+{
+  "context": {
+    "items": [
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-1.xml",
+        "identifier": "item-1",
+        "valid": true,
+        "variables": [
+          {
+            "baseType": "string",
+            "cardinality": "single",
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "unknown",
+          },
+          {
+            "baseType": "integer",
+            "cardinality": "single",
+            "identifier": "numAttempts",
+            "type": "response",
+            "value": "0",
+          },
+          {
+            "baseType": "identifier",
+            "cardinality": "single",
+            "defaultValue": null,
+            "identifier": "RESPONSE",
+            "type": "response",
+            "value": null,
+          },
+          {
+            "baseType": "float",
+            "cardinality": "single",
+            "defaultValue": "0",
+            "identifier": "SCORE",
+            "type": "outcome",
+            "value": "0",
+          },
+          {
+            "baseType": "float",
+            "cardinality": "single",
+            "defaultValue": "1",
+            "identifier": "MAXSCORE",
+            "type": "outcome",
+            "value": "1",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-2.xml",
+        "identifier": "item-2",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-3.xml",
+        "identifier": "item-3",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-4.xml",
+        "identifier": "item-4",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-5.xml",
+        "identifier": "item-5",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-6.xml",
+        "identifier": "item-6",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-7.xml",
+        "identifier": "item-7",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-8.xml",
+        "identifier": "item-8",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-9.xml",
+        "identifier": "item-9",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-10.xml",
+        "identifier": "item-10",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-11.xml",
+        "identifier": "item-11",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-12.xml",
+        "identifier": "item-12",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-13.xml",
+        "identifier": "item-13",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-14.xml",
+        "identifier": "item-14",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-15.xml",
+        "identifier": "item-15",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+      {
+        "href": "/apps/e2e/src/tests/fixtures/stored-states/demo-package/items/item-16.xml",
+        "identifier": "item-16",
+        "variables": [
+          {
+            "identifier": "completionStatus",
+            "type": "outcome",
+            "value": "not_attempted",
+          },
+        ],
+      },
+    ],
+    "testOutcomeVariables": [],
+  },
+  "state": {
+    "session": {
+      "navItemRefId": null,
+      "navPartId": "test-part-1",
+      "navSectionId": "TEST-PART-1-SEC-1",
+      "seed": "demo",
+    },
+    "test": {
+      "items": [
+        {
+          "identifier": "item-1",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "unknown",
+            },
+            {
+              "identifier": "numAttempts",
+              "type": "response",
+              "value": "0",
+            },
+            {
+              "identifier": "RESPONSE",
+              "type": "response",
+              "value": null,
+            },
+            {
+              "identifier": "SCORE",
+              "type": "outcome",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "type": "outcome",
+              "value": "1",
+            },
+          ],
+        },
+        {
+          "identifier": "item-2",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+        {
+          "identifier": "item-3",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+        {
+          "identifier": "item-4",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+        {
+          "identifier": "item-5",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+        {
+          "identifier": "item-6",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+        {
+          "identifier": "item-7",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+        {
+          "identifier": "item-8",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+        {
+          "identifier": "item-9",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+        {
+          "identifier": "item-10",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+        {
+          "identifier": "item-11",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+        {
+          "identifier": "item-12",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+        {
+          "identifier": "item-13",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+        {
+          "identifier": "item-14",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+        {
+          "identifier": "item-15",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+        {
+          "identifier": "item-16",
+          "variables": [
+            {
+              "identifier": "completionStatus",
+              "type": "outcome",
+              "value": "not_attempted",
+            },
+          ],
+        },
+      ],
+      "outcomes": [],
+    },
+    "version": 1,
+  },
+}
+`;

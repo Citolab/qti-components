@@ -1,12 +1,14 @@
-import { css, html, LitElement } from 'lit';
+import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { consume } from '@lit/context';
 
 import { watch } from '@qti-components/utilities';
 import { computedContext } from '@qti-components/base';
+import { navigationRules } from '@qti-components/delivery';
 
 import * as styles from '../styles';
 import { dispatchPublic } from '../../public-events';
+import { activeTestPart, itemsInOrder } from '../../computed-tree';
 
 import type { ComputedContext, ComputedItem } from '@qti-components/base';
 
@@ -39,54 +41,45 @@ export class TestPrev extends LitElement {
     }
   }
 
-  static override styles = css`
-    :host {
-      ${styles.btn};
-    }
-    :host(:hover:not([disabled])) {
-      ${styles.btnInteractive};
-    }
-    :host(:focus-visible) {
-      ${styles.focusRing};
-    }
-    :host([disabled]) {
-      ${styles.dis};
-    }
-  `;
+  static override styles = styles.button;
 
   constructor() {
     super();
 
     this.addEventListener('click', e => {
       e.preventDefault();
-      if (!this._internalDisabled) this._requestItem(this.sectionItems[this.itemIndex - 1].identifier);
+      if (!this._internalDisabled) this._requestItem(this.sectionItems[this.itemIndex - 1].instance);
     });
   }
 
   override willUpdate(_changedProperties: Map<string | number | symbol, unknown>) {
     if (!this.computedContext) return;
-    const testPart = this.computedContext?.testParts.find(testPart => testPart.active);
+    const testPart = activeTestPart(this.computedContext);
     if (!testPart) return;
-    this.sectionItems = testPart.sections.flatMap(section => section.items);
+    this.sectionItems = itemsInOrder(testPart);
     this.itemIndex = this.sectionItems.findIndex(item => item.active);
     this.checkDisabled();
   }
 
   checkDisabled() {
-    const testPart = this.computedContext?.testParts.find(testPart => testPart.active);
-    const activeSection = testPart?.sections.find(s => s.active);
-    const navigationMode = activeSection?.navigationMode || testPart?.navigationMode || 'nonlinear';
-
-    this._internalDisabled =
-      navigationMode === 'linear' || !this.computedContext || this.itemIndex === 0 || this.itemIndex === -1;
+    const testPart = activeTestPart(this.computedContext);
+    // A linear part never goes back (implementation guide §4.1).
+    const { mayGoPrevious } = navigationRules({
+      navigationMode: testPart?.navigationMode ?? 'nonlinear',
+      submissionMode: testPart?.submissionMode ?? 'individual',
+      index: this.itemIndex ?? -1,
+      count: this.sectionItems?.length ?? 0,
+      current: { maySubmit: true, interactive: false }
+    });
+    this._internalDisabled = !this.computedContext || !mayGoPrevious;
   }
 
   protected _requestItem(identifier: string): void {
-    dispatchPublic(this, 'cito-test-navigate', { type: 'item', id: identifier });
+    dispatchPublic(this, 'qc-test-navigate', { type: 'item', id: identifier });
   }
 
   override render() {
-    return html`<slot></slot>`;
+    return styles.control;
   }
 }
 

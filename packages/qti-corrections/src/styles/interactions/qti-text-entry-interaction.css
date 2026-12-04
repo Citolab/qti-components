@@ -1,0 +1,28 @@
+qti-text-entry-interaction {
+  &:state(candidate-partial) {
+    @mixin candidate text, var(--qti-partially-correct), var(--qti-partially-correct-light);
+  }
+
+  &:state(candidate-correct) {
+    @mixin candidate text, var(--qti-correct), var(--qti-correct-light);
+  }
+
+  &:state(candidate-incorrect) {
+    @mixin candidate text, var(--qti-incorrect), var(--qti-incorrect-light);
+  }
+}
+
+/* The answer key, moved here from the shared qti-corrections.css: it names this interaction, so
+   this file owns it. Keyed on `answer-key` on the cloned host (CorrectResponseMixin), where the
+   `.full-correct-response` wrapper class used to be read. */
+qti-text-entry-interaction:state(answer-key) {
+  @mixin answer;
+
+  &::part(input) {
+    color: var(--qti-answer-fg);
+  }
+
+  &::part(answer-key) {
+    @mixin answer-check;
+  }
+}

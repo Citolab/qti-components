@@ -1,0 +1,41 @@
+# qti-player
+
+Baseline: the examples in `/Users/patrickklein/Projects/Edtech/QTI/qti-player/examples`, on
+`@next` / pkg.pr.new builds of `@citolab/qti-components`. Plain HTML pages, one per example.
+
+### `src` on `qti-test`; `test-url` on `test-container` deprecated (roadmap 5 phase 2)
+
+Status: recommended (deprecated alias until 11)
+Members: `test-container` `test-url`
+Do: in each example, move `test-url="…"` from `<test-container>` to `<qti-test src="…">`
+(`examples/adaptief-item/index.html:92, 101`, `examples/rekenen/index.html:92` and the others with
+the same markup). `test-url` keeps loading the test until 11, with one console warning per
+container. When both are set, `src` wins.
+Evidence: read from qti-components source and the example pages, not run
+
+### The test starts by itself: `state` may be a promise, `start-at`, `navigate` defaults to `item` (roadmap 5 phase 2)
+
+Status: recommended
+Members: `start-at` (new), `navigateTo`
+Do: the examples already restore with `state` before load and set `navigate`, so they start as
+before. The `#/<id>` deep link that navigates on the first `qc-test-navigated`
+(`examples/adaptief-item/index.html:74-80` and the same in the other examples) opens the saved item
+first and then jumps; set `start-at` from the hash before the test loads instead:
+`if (location.hash) test.startAt = location.hash.slice(2)`. In a linear part `start-at` is ignored
+with a warning, as the jump was refused before.
+Evidence: read from qti-components source and the example pages, not run
+
+### Time limits are measured and end what they limit (roadmap 1, T5b)
+
+Status: behaviour change; nothing required
+Members: `state`, `qc-test-state-changed`, `clock`, `computedContext`, `qc-test-time-up`,
+`qc-test-part-submitted`, `timing-save-interval`, `pause-when-hidden`, `<test-time-up>`
+Do: nothing. A test with `qti-time-limits` now saves the time spent in `state.session.timing` and,
+while a limit is in force, sends `qc-test-state-changed` every 10 seconds and when the page is
+hidden. When a `max-time` runs out the item on screen is scored as it stood, the items under the
+limit close, and `qc-test-time-up` is sent; the test is not submitted. An example that wants the
+player blocked places `<test-time-up submit>` inside `<test-navigation>`.
+In a part with simultaneous submission nothing is scored at time-up (its answers were scored as
+they changed): the items under the limit are submitted, each opened item's attempt counted, and a
+limit on the test or the part sends `qc-test-part-submitted` (roadmap 1, T5 follow-up).
+Evidence: no `qti-time-limits` in the example pages (grep), not run

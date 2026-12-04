@@ -1,6 +1,243 @@
 # @qti-components/base
 
-## 2.5.0
+## 3.0.0-next.21
+
+### Minor Changes
+
+- [#421](https://github.com/Citolab/qti-components/pull/421) [`3888a9e`](https://github.com/Citolab/qti-components/commit/3888a9e684621af173fb6d039ccb67b54eb28a93) Thanks [@herrKlein](https://github.com/herrKlein)! - Expressions in a test read submitted responses only (QTI 3 info model §7.47: "unsubmitted
+  responses are not available during expression evaluation"; roadmap 1 T8d3). The test's outcome
+  processing, branch rules, pre-conditions, `qti-test-variables` and `qti-default` read each item's
+  response variables as the candidate last submitted them, NULL before the first submission: when its
+  attempt ends in an individual part, when its simultaneous part is submitted. Outcome and template
+  values are read as they are; `testContext` and `state` keep the current answers. A resumed `state`
+  counts an item with `numAttempts` above 0 as submitted.
+
+  A plain `Q01.SCORE` on an item selected more than once in a simultaneous part now reads the instance
+  submitted last instead of NULL. A time-up that submits items of a simultaneous part now runs the
+  test's outcome processing after it (§2.9), as `submit()` does.
+
+  Host entries: "Test outcome processing reads submitted responses only (roadmap 1, T8d3)" in
+  `plans/host-migration/citotestuit.md`, `kennisnet.md`, `examenkompas.md` and `peilinglezen.md`.
+
+## 3.0.0-next.20
+
+### Patch Changes
+
+- [#410](https://github.com/Citolab/qti-components/pull/410) [`603f2a1`](https://github.com/Citolab/qti-components/commit/603f2a180e86e4eacb61062afc880bc3520c5b37) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-default` reads an item variable the way `qti-variable` does (QTI 3 info model §7.47):
+  `Q01.2.SCORE` is the default of the second instance of a `with-replacement` item, and an item-ref
+  or variable identifier with a `.` in it resolves. Before, it split on `.` and gave NULL for both.
+
+## 3.0.0-next.19
+
+### Minor Changes
+
+- [#408](https://github.com/Citolab/qti-components/pull/408) [`7542c1a`](https://github.com/Citolab/qti-components/commit/7542c1abf8ad9a402a4e6cb38e8b353f893ad5a8) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-test` starts by itself. `navigate` defaults to `item`: once the test has loaded and its
+  `state` has settled, it opens `start-at` (a new attribute, a deep link), else the saved position,
+  else the first item the candidate can reach, with one navigation. `state` may be a promise: the
+  test waits for it before it selects and shuffles, so item 1 never shows before the saved item; a
+  promise resolving to `null` is a first start, one that rejects starts fresh and sends
+  `qc-test-state-refused`. The state keeps the seed the test was shuffled with (`session.seed`, the
+  host's or one from the test's URL), and on resume it wins over `qtiContext`; items shuffle their
+  choices with it too, so a session started without a seed sees another choice order once after the
+  upgrade. In a linear part `start-at` is used only where the candidate may be anyway.
+  `navigate = null`, "do not start", is deprecated and warns once.
+
+  Breaking for hosts that navigate on load themselves with `navigate` unset: assign `state` instead.
+  Host migration:
+  [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md),
+  [Examenkompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md),
+  [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md),
+  [PeilingLezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md),
+  [qti-player](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/qti-player.md).
+
+## 3.0.0-next.18
+
+### Minor Changes
+
+- [#406](https://github.com/Citolab/qti-components/pull/406) [`defe374`](https://github.com/Citolab/qti-components/commit/defe37405179a7af94f7baad968711fc1b7ffa53) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-test` measures the time spent under `qti-time-limits` (roadmap 1, T5b). A test with time limits saves a stopwatch for the test, each part and section entered, and each item (counting only while its session is interacting) in `state.session.timing`, folded in up to the moment `state` is read; it is saved when the page is hidden and every 10 seconds, which the new `timingSaveInterval` option changes (`0`: only when hidden), and the time the test was closed never counts after a restore. Time keeps running in a hidden tab unless the new `pauseWhenHidden` option is set (both in `ConfigContext`, `qti-test` only). A test without time limits saves no timing. `computedContext.time`, and `time` on each part, section and item, gives the time spent and left in seconds, whether it expired, and whether `min-time` is met (`ComputedTimeLimit` in `@qti-components/base`). The new `clock` property (`{ now(): number }`, the browser's monotonic clock by default) is where the time is read from; `syncedClock(serverNow)` from `@qti-components/delivery` keeps to a server's time. The delivery timing functions now take any record with the timing fields (`TimingState`, `StoredTiming`), so a runtime's own state works with them. Running out of time does not end anything yet (T5b2). Host migration: [kennisnet](../plans/host-migration/kennisnet.md), [citotestuit](../plans/host-migration/citotestuit.md), [peilinglezen](../plans/host-migration/peilinglezen.md), [examenkompas](../plans/host-migration/examenkompas.md), [qti-player](../plans/host-migration/qti-player.md), all "nothing required".
+
+## 3.0.0-next.17
+
+### Patch Changes
+
+- [#404](https://github.com/Citolab/qti-components/pull/404) [`1ef4806`](https://github.com/Citolab/qti-components/commit/1ef48067b939c5c2eeca44e0e37d81ba9af79921) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-variable` looks up a variable of one instance of an item selected more than once
+  (`with-replacement`) as `ITEMREF.n.VAR`, e.g. `Q01.2.SCORE` for the clone `Q01#2` (QTI 3 info model
+  §7.47). A plain `Q01.SCORE` on such an item is NULL, with a console warning, instead of the first
+  instance's value. An item-ref or variable identifier with a `.` in it now resolves too: the item-ref
+  is the longest prefix that names one, and the rest is the variable (roadmap 1 T8c).
+
+## 3.0.0-next.16
+
+### Major Changes
+
+- [#385](https://github.com/Citolab/qti-components/pull/385) [`25d613b`](https://github.com/Citolab/qti-components/commit/25d613b655545abcf6e884711411b6ffcfbb925c) Thanks [@herrKlein](https://github.com/herrKlein)! - `computedContext` is the tree of the test (roadmap 1, T2d). `testParts[].sections` nest as the test nests them, and each section's `content` holds its item-refs and subsections in document order (`kind: 'section' | 'item'`); a section has `visible`, and no `items` of its own any more. Each item gains `kind: 'item'` and `instance`, which is what the candidate's state, `navItemRefId`, `navigateTo` and `itemElement` name it by: the item-ref identifier, or `item-3#2` for a `with-replacement` clone, whose `identifier` is now the item-ref it copies (`item-3`). `itemOrder` and `allowSkipping` on parts and sections are removed (an item's `sessionControl.allowSkipping` is the one that applies), and the types (`ComputedContext`, `ComputedTestPart`, `ComputedSection`, `ComputedItem`) are read-only. A context a host builds by hand (in its tests) nests its sections the same way and gives each item `kind: 'item'`, `instance`, `index`, `active` and `categories`, now required: without `kind` the helpers below find no items. For flat reading, `@qti-components/test` and its `plugin-api` export `itemsInOrder(testPart)`, `sectionsInOrder(testPart)`, `activeTestPart`, `activeSection` and `activeItem`; a reader of `part.sections.flatMap(section => section.items)` calls `itemsInOrder(part)`. The plugins and controls read the tree through them. `<test-stamp>` keeps its template names, and `activeTestpart.items` now follows document order. `<test-scoring-feedback>` shows its `data-informational` text for an item in `config.infoItemCategory`, no longer for a `category` field only host data set, and nothing for such an item when `data-informational` is not set (host migration: [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md), [PeilingLezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md), [ExamenKompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md)).
+
+## 3.0.0-next.15
+
+### Minor Changes
+
+- [#386](https://github.com/Citolab/qti-components/pull/386) [`bf60867`](https://github.com/Citolab/qti-components/commit/bf60867e121551d107d161b03f88ea4a3437ef4f) Thanks [@herrKlein](https://github.com/herrKlein)! - `allow-comment` is carried (roadmap 1, T3c): a host or plugin sends `qc-test-update-comment` `{ itemId, comment }` from inside `<test-navigation>` (`null` clears it); the comment is kept in the item's state, in `QtiTestState` (`test.items[].comment`, also read by `stateFromContexts`) and on the `computedContext` item (`comment`). It is refused, with a warning, unless the item's `allow-comment` allows it and its session is interacting: the new `rules.mayComment` (`itemRules` in `@qti-components/delivery`, with vectors). New spec stories show `validate-responses`, `allow-skipping="false"` and `allow-comment` in a test.
+
+  Host migration: "The candidate's comment under `allow-comment`" (recommended) in `plans/host-migration/{citotestuit,examenkompas,kennisnet,peilinglezen}.md`.
+
+## 3.0.0-next.14
+
+### Minor Changes
+
+- [#384](https://github.com/Citolab/qti-components/pull/384) [`05bb7d1`](https://github.com/Citolab/qti-components/commit/05bb7d1946a166210a9000d03e74da05fa19335c) Thanks [@herrKlein](https://github.com/herrKlein)! - Item session control follows QTI 3 only (roadmap 1, T3b2b). `<test-end-attempt>`, `<test-next>`, `<test-prev>`, `qti-feedback-*`, the attempts lock and the corrections overlay read each item's `rules` instead of working the rules out themselves; the score decides nothing:
+
+  - `computedContext` items' `done` means the item session is over (attempts used, a completed adaptive item); a right answer with attempts left keeps End Attempt enabled.
+  - Next in a linear part with individual submission ends the attempt the candidate did not end and leaves the item; it waits only while `allow-skipping="false"` has no answer or `validate-responses` an invalid one, and `navigateTo` is refused the same way (`qc-test-navigation-failed`, `details: { reason, itemId }`).
+  - `allow-skipping="false"` refuses only a skipped item; an invalid answer is `validate-responses`'.
+  - A completed adaptive item is locked; with `show-solution` the correct response shows once the attempts are used.
+  - Feedback after the last attempt follows `show-feedback` from the item's session, without showing for a moment while the context catches up.
+
+  `@qti-components/delivery` (0.x, breaking): `ItemSession` gains a required `adaptive`, so `followItemSession` re-seeds a session whose item turns out adaptive; the `follow` and `endAttempt` vectors carry it. Host migration: "Item session control follows QTI: no "optimal" stop, linear Next ends the attempt" in `plans/host-migration/{citotestuit,examenkompas,kennisnet,peilinglezen}.md`.
+
+## 3.0.0-next.13
+
+### Major Changes
+
+- [#382](https://github.com/Citolab/qti-components/pull/382) [`5928092`](https://github.com/Citolab/qti-components/commit/5928092db7355c9f27e5eb3ea91c0c950f78ed4b) Thanks [@herrKlein](https://github.com/herrKlein)! - Host fields no longer override computed fields (roadmap 1, T2b). The fields a host passes per item through `initContext` on `test-navigation` now arrive under `data` on each `computedContext` item (`{}` when there are none), never at the item's top level, so a host field can no longer replace `sessionControl`, `adaptive`, `variables`, `externalScored` or any other field the test, the item or the candidate's state gives. A `<test-stamp>` template reads `activeItem.data.<field>`. A restored `testContext` item likewise contributes only the fields an item context holds. `externalScored` comes only from `external-scored` on the item's `SCORE` outcome declaration, and `<test-scoring-feedback>` and `<test-scoring-buttons>` both read that one typed field; a host that scores items by hand sets the attribute in `postLoadTransformCallback`. `ComputedItem` gains `data` and `externalScored` and loses `type`, which nothing set (host migration: [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md), [PeilingLezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md), [ExamenKompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md)).
+
+## 3.0.0-next.12
+
+### Minor Changes
+
+- [#383](https://github.com/Citolab/qti-components/pull/383) [`86a7fcf`](https://github.com/Citolab/qti-components/commit/86a7fcfab4cb3b02a3eee1aaa976762e05dfa71e) Thanks [@herrKlein](https://github.com/herrKlein)! - Every item in `computedContext` carries `lifecycle`, its session's state in QTI's item session lifecycle, and `rules`, what the session may do now (`attemptsLeft`, `mayEndAttempt`, `maySubmit`, `maySkip`, `mayShowFeedback`, `mayBeginReview`, `mayBeginSolution`, …), following `qti-item-session-control` only. `test-navigation` moves each session through the lifecycle table as items come on screen, attempts end and the candidate moves on; host data never overrides either field. Nothing reads them yet: `done` and the attempts lock keep their rules (roadmap 1, T3b2a). `@qti-components/delivery` adds `followItemSession`, `endItemAttempt` and `seedItemLifecycle`, with vectors.
+
+  Host migration: "Each item's `lifecycle` and `rules` in `computedContext`" (recommended) in `plans/host-migration/{citotestuit,examenkompas,kennisnet,peilinglezen}.md`.
+
+## 3.0.0-next.11
+
+### Patch Changes
+
+- [#375](https://github.com/Citolab/qti-components/pull/375) [`575b22a`](https://github.com/Citolab/qti-components/commit/575b22a105d12ed72e0c6058dce68cc593f4897f) Thanks [@herrKlein](https://github.com/herrKlein)! - `computedContext` is derived anew on every update by one function, from the test, the item facts, the candidate's state and `initContext`, never from the previous context (roadmap 1, T2c). A field taken out of `initContext` is gone at the next update, and an item's `maxScore` follows its current `MAXSCORE` instead of lagging one update behind (host migration: [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md), [PeilingLezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md), [ExamenKompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md)).
+
+## 3.0.0-next.10
+
+### Minor Changes
+
+- [#373](https://github.com/Citolab/qti-components/pull/373) [`ffd4e9a`](https://github.com/Citolab/qti-components/commit/ffd4e9a581f59bc790b442b4ab28876c8176a378) Thanks [@herrKlein](https://github.com/herrKlein)! - A test loaded by URL includes every `qti-assessment-section-ref`: the referenced section replaces the reference before ordering and the transform callback, under the reference's `identifier`, with its URLs still pointing at its own files (QTI 3 info model §7.5). A test given as a string keeps the reference, with a warning.
+
+  Next and Previous follow the test's document order in nested sections; in a linear part where a section's item-refs and subsections interleave, Next could get stuck. Each `computedContext.testParts[]` carries `itemOrder`, and `itemsInOrder(testPart)` from `@qti-components/test` reads a part's items in that order (host migration: [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md), [PeilingLezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md), [ExamenKompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md)).
+
+## 3.0.0-next.9
+
+### Major Changes
+
+- [#368](https://github.com/Citolab/qti-components/pull/368) [`584ea3d`](https://github.com/Citolab/qti-components/commit/584ea3dc567afb8b5a9a8b94e84dbf583f257f7d) Thanks [@herrKlein](https://github.com/herrKlein)! - `navigation-mode` and `submission-mode` come from the test part only, as the QTI 3 XSD defines them: a section that declares either is now ignored, so the part's mode decides Prev and Next, jumps between items and the attempts lock.
+
+  Breaking: `navigationMode` and `submissionMode` are gone from `computedContext.testParts[].sections[]` and from `QtiAssessmentSection`; read them from `computedContext.testParts[]` (host migration: [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md), [PeilingLezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md), [ExamenKompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md)).
+
+## 3.0.0-next.8
+
+### Major Changes
+
+- [#364](https://github.com/Citolab/qti-components/pull/364) [`2efa756`](https://github.com/Citolab/qti-components/commit/2efa7567eed99e5a6f2203b9003d9387d1f206c8) Thanks [@herrKlein](https://github.com/herrKlein)! - Each item in `computedContext` carries its resolved `qti-item-session-control` as `sessionControl`: all seven attributes (`maxAttempts`, `showFeedback`, `allowReview`, `showSolution`, `allowComment`, `allowSkipping`, `validateResponses`), each from the closest level that declares it, else its QTI default. The type is `SessionControl` from `@qti-components/base`.
+
+  Breaking: the flat `maxAttempts`, `showFeedback`, `showSolution` and `allowSkipping` on the computed item are gone; read `item.sessionControl.<name>` (host migration: [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md), [PeilingLezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md), [ExamenKompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md)). `allow-review`, `allow-comment` and `validate-responses` are carried, with no effect in the player yet (roadmap 1, T3).
+
+## 3.0.0-next.7
+
+### Minor Changes
+
+- [#356](https://github.com/Citolab/qti-components/pull/356) [`7f5175a`](https://github.com/Citolab/qti-components/commit/7f5175a47b0024b1f1119915ea75fd29c819c264) Thanks [@herrKlein](https://github.com/herrKlein)! - `ConfigContext.pciIframe` sets the `sandbox` and `allow` attributes of the iframe every portable custom interaction runs in, so a delivery environment decides it once: on `qti-test` for every item of the test (`test.configContext = { pciIframe: { sandbox: 'allow-scripts' } }`), or on `qti-item` for one item. `sandbox: 'allow-scripts'` gives PCIs an opaque origin, away from the host page's DOM, storage and login (for PCIs from a source the host does not trust); `allow` delegates permissions such as `autoplay` or, without a sandbox, `microphone`. An opaque origin never gets the microphone or camera, so a host that sandboxes cannot run a recording PCI. Without the setting nothing changes: the frame is same-origin with the page and has no `allow`.
+
+## 3.0.0-next.6
+
+### Major Changes
+
+- [#347](https://github.com/Citolab/qti-components/pull/347) [`0f2339a`](https://github.com/Citolab/qti-components/commit/0f2339a8f4a24c0c00dc3a8cbe63dd79018703aa) Thanks [@herrKlein](https://github.com/herrKlein)! - A validity message is timed like a native form. Too many shows at once on the change that caused it;
+  too few (below `min-choices`, `min-associations`, `min-strings`, or `required`) shows only after a
+  submit, the item's end attempt or a form's submit, and from then on every change reports in full. A
+  reset forgets the submit. The validity itself is set on every change as before, so a form with a
+  below-minimum interaction still does not submit.
+
+  Validity is now also set before the first change and whenever a response is restored or written by a
+  host, so an untouched interaction below its minimum makes a form's submit fail (breaking: such a form
+  used to submit). Fixed along the way: a choice interaction parsed together with its choices (innerHTML,
+  a restored item) lost its `response` attribute; a drag-drop reset left targets that held a chip
+  refusing drops.
+
+  Before, dragging a chip into a target and back showed "Please select at least 1 association." at
+  once. `reportValidity()` takes an optional `{ trigger: 'change' | 'submit' }` (default `submit`);
+  `ValidityKind` and `ValidityTrigger` are exported from `@qti-components/base`.
+
+  Host notes: `plans/host-migration/citotestuit.md`, `examenkompas.md`, `peilinglezen.md`.
+
+### Minor Changes
+
+- [#347](https://github.com/Citolab/qti-components/pull/347) [`0f2339a`](https://github.com/Citolab/qti-components/commit/0f2339a8f4a24c0c00dc3a8cbe63dd79018703aa) Thanks [@herrKlein](https://github.com/herrKlein)! - One vocabulary for parts and states (qti-theme `CONTRACT.md` §3). Every part is a role and a noun;
+  every state is an adjective and a `:state()`; a state on a part is a second token with the state's
+  name; verdicts and the answer key have one word each. The old names are still set next to the new
+  ones for this major, so nothing breaks until the next one; the theme reads only the new names.
+
+  Renames (old → new):
+
+  - Chips and targets: `:state(drag)` → `:state(chip)`, `::part(drag)` → `::part(chip)`,
+    `::part(drag-text)` → `::part(chip text)`, `::part(drags)` → `::part(bank)`,
+    `:state(droppable)` → `:state(drop)`, `:state(dragging)` → `:state(lifted)`,
+    `:state(placeholder)` → `:state(used)`, `:state(return-anchor)` → `:state(return-target)`.
+  - A drag in progress: host `dragzone-active` + `dragzone-enabled` and target `active` + `enabled`
+    → `drag-active`; target `hover` → `drag-over`; a full target gets `full` (the `disabled` attribute
+    on a target stays for this major). A placed chip exports its handle and text as `chip-control` and
+    `chip-label` (`drag-control`, `drag-label` still exported).
+  - Keyboard drags now set the same states as pointer drags (`lifted`, `drag-active`, `drag-over`).
+  - The bank is `drag-active` (`::part(bank drag-active)`) only while a chip lifted out of a target is
+    in flight, when it can take the chip back; a chip lifted out of the bank leaves it unlit.
+  - Verdicts: `candidate-partially-correct` → `candidate-partial`; the badge is
+    `::part(correction candidate-correct|candidate-incorrect|candidate-partial)` (was
+    `correction-correct` …); select-point `::part(point correct)` → `::part(point candidate-correct)`;
+    match cells likewise. `:state(incorrect-response)` is gone (never styled).
+  - Answer key: `:state(correct-response)` → `:state(answer-key)` (a choice in the key, the full-mode
+    clone); `:state(show-correct-response)` → `:state(answer-key-shown)` (the host in internal mode);
+    `::part(answer)` → `::part(answer-key)`; `::part(correct-line)` → `::part(line answer-key)`;
+    `::part(knob-correct)` → `::part(knob answer-key)`. The theme no longer reads the
+    `correct-response` attribute or the `.full-correct-response` class.
+  - Other parts: choice `slot` → `choices`; inline-choice `option-selected|option-prompt|option-clear`
+    → `option selected|prompt|clear`, `dropdown-icon(-open)` → `icon (open)`; match `c-header`,
+    `r-header`, `cols-wrap`, `rows-wrap`, `checkbox-grid`, `input-cell` → `column-header`,
+    `row-header`, `columns`, `rows`, `cells`, `cell`; associate `drop-row` → `row`; item-body
+    `qti-rubric-blocks` → `rubrics`; graphic order `aria-ordervalue` / `aria-ordercorrectvalue` →
+    `data-order` / `data-order-correct`; the sortable preview `data-drop-placeholder` →
+    `data-drop-preview`.
+  - `@qti-components/base` exports `setState` / `hasState` / `STATE_ALIASES`.
+
+  Host notes: `plans/host-migration/kennisnet.md`, `citotestuit.md`, `examenkompas.md`, `peilinglezen.md`.
+
+## 3.0.0-next.5
+
+### Minor Changes
+
+- [#346](https://github.com/Citolab/qti-components/pull/346) [`d37349b`](https://github.com/Citolab/qti-components/commit/d37349b2144112ae61cd0ff2dae7c1166089cbf3) Thanks [@herrKlein](https://github.com/herrKlein)! - Feedback asks the host before it shows or hides: `cito-feedback-show` and `cito-feedback-hide`, both cancelable, so a host can show feedback its own way (a toast, a dialog, an animation).
+
+  Both are sent by `qti-feedback-block`, `qti-feedback-inline` and `qti-modal-feedback`, just before `showStatus` changes, bubble and are composed. `detail` is `{ kind: 'block' | 'inline' | 'modal', identifier, outcomeIdentifier, element, itemIdentifier? }`. Calling `preventDefault()` on `cito-feedback-show` keeps the element hidden (a modal does not open), with its content still in the DOM for the host to read or clone; the host is not asked again until the condition has gone. Cancelling `cito-feedback-hide` keeps it showing. A feedback the host took over sends no hide event. A repeat attempt that ends in the same outcome sends nothing: the item publishes the final values once, so the feedback never passes through the reset to its default. Without a listener that cancels, nothing changes.
+
+### Patch Changes
+
+- [#345](https://github.com/Citolab/qti-components/pull/345) [`f450725`](https://github.com/Citolab/qti-components/commit/f450725ce5d9223345b33a52654a9d85dc5b9ce8) Thanks [@herrKlein](https://github.com/herrKlein)! - Drag-and-drop interactions (match, gap match, graphic gap match, associate, order) no longer disable their drop targets once `max-associations` is reached, unless the host sets `configContext.disableAfterMaxReached: true`. The candidate can go over the maximum and the max-selections message reports it, as QTI describes ("upon violation of the max-associations constraint", vocabulary §1.2.8.3) and as choice interactions already did. Per-choice `match-max` still refuses a full target. Conformance: Q13-L2-D2, D108, D110. Host notes: `plans/host-migration/kennisnet.md`, `plans/host-migration/citotestuit.md`, `plans/host-migration/examenkompas.md`.
+
+## 3.0.0-next.4
+
+### Major Changes
+
+- [#344](https://github.com/Citolab/qti-components/pull/344) [`f99bbd0`](https://github.com/Citolab/qti-components/commit/f99bbd07c2dd1919f292806e520ddcc6cc0ac320) Thanks [@herrKlein](https://github.com/herrKlein)! - `completionStatus` follows QTI 3 (info model §2.2.2, §2.5) and the 1EdTech conformance suite's Results Reporting reference results.
+
+  - **completionStatus is no longer derived from validity.** Before, a non-adaptive item set `completed` or `incomplete` on every answer, from whether its interactions were valid. Now it is `not_attempted` until the item is presented, `unknown` from then on, and `completed` once an attempt of a non-adaptive item ends (after `processResponse()`), unless response processing set a value itself. An adaptive item is completed only by its response processing, as before. Whether the answers are valid is `valid` in the item context and in the computed context; to know whether an item is answered, read `valid && !isDefaultResponse` per item instead of `completionStatus === 'completed'`.
+  - An item that is presented is never `not_attempted`: after a reset or a restore that says so, it is `unknown`. The test context still holds `not_attempted` for items that were never presented.
+  - Response processing no longer resets `completionStatus` before a run of a non-adaptive item: it is built in and has no default.
+  - `test-scoring-feedback` shows its "no response" text from the item's validity and default response, not from completionStatus.
+
+  Host migration: [Kennisnet](../plans/host-migration/kennisnet.md#next-major), [CitoTestUit](../plans/host-migration/citotestuit.md#next-major), [PeilingLezen](../plans/host-migration/peilinglezen.md#next-major), [Examenkompas](../plans/host-migration/examenkompas.md#next-major).
+
+## 3.0.0-next.3
+
+### Major Changes
+
+- [#339](https://github.com/Citolab/qti-components/pull/339) [`9e22536`](https://github.com/Citolab/qti-components/commit/9e225363df4072db7c9a7a7d680528611d5302b6) Thanks [@herrKlein](https://github.com/herrKlein)! - `inlineChoiceAutosize` is on by default. An inline choice is as wide as its widest option from the start, so choosing an option no longer widens the field and reflows the sentence around it. A `qti-input-width-*` class still wins; set `configContext.inlineChoiceAutosize: false` for the old behaviour, where the field sizes to the option shown. Host notes: `plans/host-migration/kennisnet.md`, `plans/host-migration/citotestuit.md`.
+
+## 2.5.0-next.2
 
 ### Minor Changes
 
@@ -10,7 +247,22 @@
 
   The PCI iframe takes the language of the interaction (the nearest `lang` or `xml:lang`, else the page's `lang`) instead of always `lang="en"`, so a PCI that follows `lang` shows its own texts in the item's language.
 
-## 2.4.1
+## 2.5.0-next.1
+
+### Minor Changes
+
+- [#261](https://github.com/Citolab/qti-components/pull/261) [`ea9e3c1`](https://github.com/Citolab/qti-components/commit/ea9e3c156cb477b20a23918a47ef3fbe83fdedbd) Thanks [@herrKlein](https://github.com/herrKlein)! - Test plugins can keep state that survives a reload. `QtiTestState.session.plugins` holds one JSON entry per plugin name; a plugin writes it with the request `cito-test-update-plugin-state` (`{ plugin, value }`, `null` removes the entry) and reads it from `computedContext.plugins` (or `pluginState(computedContext, name)`, typed by augmenting `QtiTestPluginState`). A host that already stores `state` stores it, because a change fires `cito-test-state-changed`. Entries of plugins that are not loaded are kept on a round trip. No `version` bump: the field is optional.
+
+- [#261](https://github.com/Citolab/qti-components/pull/261) [`ea9e3c1`](https://github.com/Citolab/qti-components/commit/ea9e3c156cb477b20a23918a47ef3fbe83fdedbd) Thanks [@herrKlein](https://github.com/herrKlein)! - The optional pieces of `qti-test` become plugins (`print`, `scoring`, `stamp`, `tts`, `view`): sets of files that use only the test's public API, with nothing in the core referring to them. Text-to-speech has its own folder; the others stay in `components/`. `@qti-components/test` still registers them, and the package root still exports them. The new entry `@qti-components/test/plugins/elements` lists every plugin's `{ tag, ctor }` entries for a scoped registry. A boundary spec (`plugin-boundary.spec.ts`) fails on a reference to a plugin from outside its folder and on an import of test internals; guide: Storybook "Guides / Test plugins".
+
+  - **`computedContext.itemElement(identifier)`** (`@qti-components/base` type, set by `test-navigation`): the rendered `qti-assessment-item` for an item-ref identifier, looked up when called. Text-to-speech now reads only `computedContext`; it no longer uses the session context, reaches into `test-container`'s shadow root, or uses the test's internal context. A player that follows navigation must sit inside `<test-navigation>` (CitoTestUit and qti-player already place it there).
+
+  Breaking:
+
+  - A text-to-speech player that follows navigation must sit inside `<test-navigation>`, where `computedContext` is provided. Before, it found the item from anywhere on the page; outside `<test-navigation>` it now reads nothing. CitoTestUit and qti-player already place it inside.
+  - Deep imports of the plugin files change: `components/test-item-to-speech/test-item-to-speech.js` is now `tts/test-item-to-speech.js`, and `components/index.js` no longer exports the plugins. Import from the package root or `@qti-components/test/plugins/elements`.
+
+## 2.4.1-next.0
 
 ### Patch Changes
 

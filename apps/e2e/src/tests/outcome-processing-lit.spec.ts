@@ -356,28 +356,7 @@ describe.skip('outcome-processing lit', () => {
   });
   test('real assessment doc in lit', async () => {
     const qtiTestElement = document.body.querySelector('qti-test') as QtiTest;
-    const contextAfterResponseProcessing = {
-      ...qtiTestElement.testContext,
-      items: qtiTestElement.testContext.items.map(itemContext => {
-        if (itemContext.identifier !== 'ITM-32dal2') {
-          return itemContext;
-        }
-        return {
-          ...itemContext,
-          variables: itemContext.variables
-            .filter(s => s.identifier !== 'SCORE')
-            .concat([
-              {
-                type: 'outcome',
-                identifier: 'SCORE',
-                value: '1'
-              }
-            ])
-        };
-      })
-    };
-
-    qtiTestElement.testContext = contextAfterResponseProcessing;
+    qtiTestElement.updateItemVariables('ITM-32dal2', [{ type: 'outcome', identifier: 'SCORE', value: '1' }]);
     qtiTestElement.outcomeProcessing();
 
     const leesvaardigheden_k3 = qtiTestElement.testContext.testOutcomeVariables.find(

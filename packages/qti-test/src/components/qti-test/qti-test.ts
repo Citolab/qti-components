@@ -1,6 +1,6 @@
 import { ContextProvider, provide } from '@lit/context';
 import { html, LitElement } from 'lit';
-import { state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 
 import { configContext, qtiContext } from '@qti-components/base';
 
@@ -10,6 +10,7 @@ import { TestBaseMixin } from '../../mixins/test-base';
 import { TestProcessingMixin } from '../../mixins/test-processing.mixin';
 import { TestStateMixin } from '../../mixins/test-state.mixin';
 
+import type { PropertyValues } from 'lit';
 import type { ConfigContext, QtiContext } from '@qti-components/base';
 import type { IQtiTest } from '../../types/iqti-test';
 
@@ -23,9 +24,9 @@ import type { IQtiTest } from '../../types/iqti-test';
  * Minimal example including navigation:
  *
  * ```html
- * <qti-test>
+ * <qti-test src="./path/to/assessment.xml">
  *  <test-navigation>
- *    <test-container test-url="./path/to/assessment.xml"></test-container>
+ *    <test-container></test-container>
  *    <nav class="flex">
  *      <test-prev></test-prev>
  *      <test-next></test-next>
@@ -60,8 +61,15 @@ import type { IQtiTest } from '../../types/iqti-test';
  * You can use normal class names to style the elements.
  * And you can use the `test-prev` and `test-next` elements to navigate through the test.
  *
- * @event qti-state-changed - The candidate's persistable state changed. `detail` is a `QtiTestState`; assign it back to `state` to resume.
- * @event qti-test-context-updated - Deprecated: listen to `qti-state-changed` to persist a session. `detail` is the full test context, including declaration metadata and the answer key. Removed in the next major.
+ * The test starts by itself once it has loaded and its `state` has settled: on `start-at`, else on
+ * the saved position, else on the first item the candidate can reach. Do not navigate on load.
+ *
+ * @attr navigate - The unit the test pages by: `item` (default) or `section`. `null` (do not start) is deprecated.
+ * @attr start-at - The item-ref to start on, a deep link; wins over the saved position, except in a linear test part.
+ * @event qc-test-state-changed - The candidate's persistable state changed. `detail` is a `QtiTestState`; assign it back to `state` to resume.
+ * @event qc-test-part-submitted - A test part with simultaneous submission was submitted by `submit()`: each item the candidate opened has its one attempt and a closed session. `detail` is `{ testPart, items }` (the item-refs whose attempt ended). Sent before the test's outcome processing.
+ * @event qc-test-state-refused - A value assigned to `state` is not a version 1 `QtiTestState`, or a promised state rejected, and was ignored; the test goes on without it. `detail` is `{ message, state }`. Sent once the test has loaded.
+ * @event qti-test-context-updated - Deprecated: listen to `qc-test-state-changed` to persist a session. `detail` is the full test context, including declaration metadata and the answer key. Removed in the next major.
  */
 
 export class QtiTest extends TestNavigationMixin(
@@ -70,10 +78,29 @@ export class QtiTest extends TestNavigationMixin(
   // TODO: Properly implement IQtiTest interface
   // export class QtiTest extends TestLoaderMixin(TestNavigationMixin(TestViewMixin(TestBase))) {
 
+  /** Tells the components inside that something they read from the test changed (see `src`). */
+  #hostProvider: ContextProvider<typeof testHostContext>;
+
   constructor() {
     super();
     // The components inside find their test through this, across shadow roots (see TestHost).
-    new ContextProvider(this, { context: testHostContext, initialValue: this });
+    this.#hostProvider = new ContextProvider(this, { context: testHostContext, initialValue: this });
+  }
+
+  /**
+   * URL of the `assessmentTest` XML. Changing it loads another test into the `test-container`
+   * inside. Relative URLs resolve against the page, and the items' `href`s against the test.
+   *
+   * `test-url` on `test-container` is the deprecated name for this, kept until 11; when both are
+   * set, `src` wins.
+   */
+  @property({ type: String })
+  public src: string | null = null;
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    // The provided value is this element, whose identity never changes: force the notification.
+    if (changed.has('src')) this.#hostProvider.setValue(this, true);
   }
 
   @state()

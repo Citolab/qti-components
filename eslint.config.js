@@ -189,6 +189,37 @@ export default [
       'no-restricted-imports': 'off'
     }
   },
+  // The corrections package's sheet has the same shim, for the same reason: src/corrections-css.ts
+  // is the dev-side counterpart of the generated dist/corrections-css.js, excluded from its tsc build.
+  {
+    files: ['packages/qti-corrections/src/corrections-css.ts'],
+    rules: {
+      'no-restricted-imports': 'off'
+    }
+  },
+  // The corrections package's story helpers (the Kennisnet VRT decorator, mountWithCorrections) are
+  // excluded from its tsc build like the stories they serve, so a `?inline` sheet cannot reach dist.
+  {
+    files: ['packages/qti-corrections/src/stories/**/*.ts'],
+    rules: {
+      'no-restricted-imports': 'off',
+      'import/no-relative-packages': 'off'
+    }
+  },
+
+  // `@qti-components/delivery` runs in the browser and under Node from the same code, so it never
+  // touches a browser global. Its tsconfig has no DOM lib; this catches what slips past a `declare`.
+  {
+    files: ['packages/qti-delivery/src/**/*.ts'],
+    rules: {
+      'no-restricted-globals': [
+        'error',
+        ...['window', 'document', 'customElements', 'HTMLElement', 'Element', 'Node', 'DOMParser', 'localStorage'].map(
+          name => ({ name, message: '`@qti-components/delivery` runs under Node: no browser globals.' })
+        )
+      ]
+    }
+  },
 
   // apps/* are private and never published, so nothing here can reach a consumer's bundler and
   // `?inline` is free to use — Vite resolves it. The `packages/*` path ban still applies, so this

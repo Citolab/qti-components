@@ -1,3 +1,5 @@
+import { dispatchPublic, listenPublic } from '../public-events';
+
 import type { QtiOutcomeProcessing } from '../components/qti-outcome-processing/qti-outcome-processing';
 import type { QtiTestFeedback } from '../components/qti-test-feedback/qti-test-feedback';
 import type { OutcomeVariable, VariableDeclaration } from '@qti-components/base';
@@ -10,6 +12,7 @@ declare class TestProcessingInterface {
   getOutcome(identifier: string): Readonly<OutcomeVariable>;
   getVariable(identifier: string): Readonly<VariableDeclaration<string | string[] | null>>;
   outcomeProcessing(): boolean;
+  submit(): boolean;
   getTestFeedback(access?: 'atEnd' | 'during'): QtiTestFeedback[];
 }
 export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(superClass: T) => {
@@ -17,12 +20,25 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
     constructor(...args: any[]) {
       super(...args);
       this.addEventListener('qti-register-variable', (e: CustomEvent<{ variable: any }>) => {
-        this.testContext = {
-          ...this.testContext,
-          testOutcomeVariables: [...(this.testContext.testOutcomeVariables || []), e.detail.variable]
-        };
+        this.registerTestOutcome(e.detail.variable);
         e.stopPropagation();
       });
+      listenPublic(this, 'qc-test-submit', () => this.submit());
+      // QTI 3 info model §2.9: the test's outcome processing runs each time the candidate submits an
+      // item in an individual part, after the item's response processing, so branch rules and
+      // pre-conditions read test outcomes that include it (impl. guide §4.5.3, step 1). Registered
+      // after the base mixin's listener, so the test context already holds the item's new values.
+      // A simultaneous part is processed when the part is submitted (roadmap 1, T6).
+      this.addEventListener(
+        'qti-item-context-updated',
+        (e: CustomEvent<{ itemContext: { identifier: string }; responseProcessed?: boolean }>) => {
+          if (!e.detail?.responseProcessed) return;
+          if (this.#submissionModeOf(e.detail.itemContext?.identifier) !== 'individual') return;
+          // The ended attempt submits the responses (§7.47): from now on expressions read them.
+          this.submitItems([e.detail.itemContext.identifier]);
+          this.outcomeProcessing();
+        }
+      );
       // wordt aangeroepen vanuit de processingtemplate
       this.addEventListener(
         'qti-set-outcome-value',
@@ -34,6 +50,23 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
       );
     }
 
+    /**
+     * Set by `test-navigation` (`TestHost.submitTestParts`): submits every test part with
+     * simultaneous submission that is not submitted yet. `submit()` calls it first.
+     * @internal
+     */
+    declare submitTestParts?: (() => void) | null;
+
+    /** The `submission-mode` of the test part that holds this item-ref; null when it is not in the test. */
+    #submissionModeOf(itemRefIdentifier: string | undefined): 'individual' | 'simultaneous' | null {
+      if (!itemRefIdentifier || !this._testElement) return null;
+      const part = this._testElement
+        .querySelector(`qti-assessment-item-ref[identifier="${CSS.escape(itemRefIdentifier)}"]`)
+        ?.closest('qti-test-part');
+      if (!part) return null;
+      return part.getAttribute('submission-mode') === 'simultaneous' ? 'simultaneous' : 'individual';
+    }
+
     outcomeProcessing(): boolean {
       // Inside the loaded test: `test-container` renders it into its own shadow root, which a
       // `querySelector` on this element does not reach. Without a loaded test, look in the light DOM.
@@ -41,7 +74,28 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
         'qti-outcome-processing'
       ) as unknown as QtiOutcomeProcessing;
       if (!outcomeProcessor) return false;
-      outcomeProcessor?.process();
+      // QTI starts every run of the test's outcome processing from the declared defaults, so an
+      // accumulating rule (`SCORE_TOTAL = sum + SCORE_TOTAL`) gives the same total on every run.
+      this.setTestOutcomeValues(
+        (this.testContext.testOutcomeVariables ?? []).map(v => ({
+          identifier: v.identifier,
+          value: v.defaultValue ?? null
+        }))
+      );
+      outcomeProcessor.process();
+      return true;
+    }
+
+    /**
+     * Ends the test for scoring: submits every test part with simultaneous submission (each sends
+     * `qc-test-part-submitted`), runs `outcomeProcessing()`, then tells the host with
+     * `qc-test-submitted`. Returns false, and sends no `qc-test-submitted`, when the test has no
+     * outcome processing.
+     */
+    submit(): boolean {
+      this.submitTestParts?.();
+      if (!this.outcomeProcessing()) return false;
+      dispatchPublic(this, 'qc-test-submitted', {});
       return true;
     }
 
@@ -67,18 +121,12 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
         console.warn(`Can not set qti-outcome-identifier: ${identifier}, it is not available`);
         return;
       }
-      this.testContext = {
-        ...this.testContext,
-        testOutcomeVariables: this.testContext.testOutcomeVariables?.map(v => {
-          if (v.identifier !== identifier) {
-            return v;
-          }
-          return {
-            ...v,
-            value: outcomeVariable.cardinality === 'single' ? value : [...v.value, value as string]
-          };
-        })
-      };
+      this.setTestOutcomeValues([
+        {
+          identifier,
+          value: outcomeVariable.cardinality === 'single' ? value : [...outcomeVariable.value, value as string]
+        }
+      ]);
     }
 
     public getOutcome(identifier: string): Readonly<OutcomeVariable> {

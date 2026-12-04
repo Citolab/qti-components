@@ -7,6 +7,7 @@ import { computedContext } from '@qti-components/base';
 
 import { testHostContext } from '../../internal/test-host.context';
 import { dispatchPublic } from '../../public-events';
+import { itemsInOrder } from '../../computed-tree';
 
 import type { ComputedContext, ComputedItem } from '@qti-components/base';
 import type { QtiAssessmentItem } from '@qti-components/elements';
@@ -137,7 +138,7 @@ export class QtiAssessmentItemRef extends LitElement {
 
     await this.updateComplete;
 
-    dispatchPublic(this, 'cito-item-ref-connected', {
+    dispatchPublic(this, 'qc-item-ref-connected', {
       identifier: this.identifier,
       href: this.href,
       category: this.category
@@ -145,13 +146,8 @@ export class QtiAssessmentItemRef extends LitElement {
   }
 
   #computedItem(): ComputedItem | undefined {
-    for (const testPart of this.computedContext?.testParts ?? []) {
-      for (const section of testPart.sections) {
-        const item = section.items.find(i => i.identifier === this.identifier);
-        if (item) return item;
-      }
-    }
-    return undefined;
+    // This element's identifier is the item instance: a clone's is `item-3#2`.
+    return this.computedContext?.testParts.flatMap(itemsInOrder).find(i => i.instance === this.identifier);
   }
 
   /**

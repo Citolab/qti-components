@@ -1,7 +1,7 @@
 {
   "name": "@qti-components/corrections",
   "description": "Formative-assessment correction overlays for QTI interactions",
-  "version": "0.4.0",
+  "version": "1.0.0-next.17",
   "author": "",
   "dependencies": {
     "@qti-components/associate-interaction": "workspace:^",
@@ -50,7 +50,7 @@
   },
   "scripts": {
     "attw": "attw --profile esm-only --pack",
-    "build": "pnpm run clean && tsc --paths null --noEmit false",
+    "build": "pnpm run clean && tsc --paths null --noEmit false && postcss ./src/styles/corrections.css -d dist -m && node ../../tools/build/css-text-module.mjs dist/corrections.css dist/corrections-css",
     "clean": "rm -rf dist",
     "yalc": "yalc publish",
     "yalc:push": "yalc push"
@@ -69,6 +69,11 @@
     "./elements": {
       "types": "./dist/elements.d.ts",
       "import": "./dist/elements.js"
+    },
+    "./corrections.css": "./dist/corrections.css",
+    "./corrections-css": {
+      "types": "./dist/corrections-css.d.ts",
+      "import": "./dist/corrections-css.js"
     }
   },
   "repository": {

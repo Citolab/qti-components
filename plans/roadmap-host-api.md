@@ -1,0 +1,356 @@
+# Roadmap 5: the host API major
+
+The fifth sub-roadmap (see [ROADMAP.md](ROADMAP.md)): the order in which [host-api.md](host-api.md)
+is built. It runs now, next to roadmap 1, and ships 10.0 (phase 11). Phases 4, 8, 9 and 16 follow
+in 10.x minors (ROADMAP.md → Releases; decided 2026-11-18, widened 2026-11-30, narrowed
+2026-12-04). It no longer waits for
+roadmap 4: later roadmaps only add members and fields to the surface built here. `host-api.md`
+says what the API is and holds every decision; this file says what is built when. The rules in
+[ROADMAP.md](ROADMAP.md) → "In every phase" apply.
+
+Phase numbers are kept from the single roadmap they came from (phases 0, 1 and 7 left it), because
+the rules, plans and code comments name them.
+
+## Dependencies
+
+```mermaid
+graph LR
+  PG[G Guardrails] --> P13[13 Side-effect-free registration]
+  PG --> P15[15 QTI 3 only]
+  PG --> P16[16 Docs prose on the site]
+  PG --> P14[14 qc- names for our elements]
+  P14 --> P10
+  P2[2 src and start-up]
+  P3[3 Corrections out]
+  P5[5 Options research]
+  P2 --> P4[4 Core stories plain]
+  P3 --> P4
+  P5 --> P6[6 Options as attributes]
+  P2 --> P8[8 qti-item shape]
+  P6 --> P8
+  P2 --> P9[9 Hooks, loading, reset]
+  P3 --> P9
+  P6 --> P10[10 Enforcement]
+  P10 --> P11[11 Ship the major]
+  P12[12 Design tokens]
+  P12 --> P11
+  P17[17 QTI support matrix] --> P11
+  P18[18 Deviations fixed] --> P11
+```
+
+Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, in separate worktrees:
+6, 13, 14, 15, 17 and 18 now; 4, 8, 9 and 16 are 10.x (narrowed 2026-12-04).
+
+## Status
+
+| #   | Phase                                             | Needs          | Status |
+| --- | ------------------------------------------------- | -------------- | ------ |
+| 2   | `src` on `qti-test` and start-up                  | none           | doing  |
+| 3   | Corrections out of the core                       | none           | done   |
+| 4   | Core stories in the plain markup (10.x)           | 2, 3           | todo   |
+| 5   | Options against QTI: research and docs page       | none           | done   |
+| 6   | Options as attributes, `configContext` as a view  | 5              | todo   |
+| 8   | `<qti-item>` has the shape of `<qti-test>` (10.x) | 2, 6           | todo   |
+| 9   | Hooks, `:state(loading)`, `reset` (10.x)          | 2, 3           | todo   |
+| 10  | Enforcement                                       | 6, 14          | todo   |
+| 11  | Ship the major                                    | 10, 12, 17, 18 | todo   |
+| 12  | Design tokens: one source for the tier-1 inputs   | none           | done   |
+| 13  | Side-effect-free registration                     | G1             | todo   |
+| 14  | `qc-` names for our own elements                  | G1             | todo   |
+| 15  | QTI 3 only                                        | none           | todo   |
+| 16  | Docs prose on the Astro site (10.x)               | G1             | todo   |
+| 17  | QTI support matrix, generated                     | none           | todo   |
+| 18  | Every deviation in what we support fixed          | T8             | todo   |
+
+"none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
+part of G5 that phase 17 needs; phases 4, 8, 9 and 16 and roadmap 1's T7 ship in 10.x (narrowed
+2026-12-04). Roadmap 6, F-10 and C2 included, ships in 10.x and does
+not hold up phase 11 (decided 2026-11-30).
+
+## Phases
+
+### 2. `src` on `qti-test` and start-up
+
+Plan: [host-api.md](host-api.md) → `<qti-test>` properties, Decided "Start-up is explicit" (#328).
+Scope: `qti-test`, `test-container`, the state mixin.
+
+- [x] `src` on `qti-test`; `test-url` on `test-container` a deprecated alias.
+- [x] `state` may be a promise; the seed in `session.seed`; `start-at`; `navigate` defaults to `item`.
+
+- [x] Host-migration entries from #328: CitoTestUit and Examenkompas (`state = fetchState()`
+      instead of their own first `navigateTo`, required), Kennisnet and qti-player (recommended).
+- [ ] CitoTestUit's and Examenkompas's start-up run against the new contract: the entries were read
+      from their source, not run (10.0).
+
+The `item` default ships only together with the promise `state` and `start-at`. On its own it was
+tried and reverted: CitoTestUit leaves `navigate` unset and navigates itself once its state is in, so
+a default start would show item 1 first.
+
+Done when: `<qti-test src="…"><test-container></test-container></qti-test>` loads and starts, the
+#328 play functions pass (a sync state opens the saved item with one navigation; a promise state
+resolving after load never shows item 1; `null` opens item 1; `start-at` wins; `section` restores
+the section), and CitoTestUit's start-up is checked against the new contract.
+
+Found (2026-12-01): selection and ordering run when the test loads, with the seed, so a promised
+`state` that carries `session.seed` holds back the transform (not the fetch) until it settles.
+Examenkompas starts itself with `navigateTo` like CitoTestUit and gets the same migration entry.
+qti-player has its own host-migration file. `src` wins over `test-url`.
+
+Found (2026-12-03): no host used `state` or the test's own start: all four restore `testContext` on
+`qti-assessment-test-connected` and navigate themselves. CitoTestUit and Examenkompas leave
+`navigate` unset, so the start is breaking for them (required entries); Kennisnet sets `navigate`
+and gets a recommended entry (a promise fixes its dropped late state), not "no change". Items now
+shuffle their choices with the state's seed. `start-at` respects linear mode and, with
+`navigate="section"`, opens the item's section; it stays in the candidate's test part (host-api.md → Decided).
+
+### 3. Corrections out of the core
+
+Plan: [host-api.md](host-api.md) → Decided "The core does not know the corrections package" (#245).
+Scope: `packages/qti-corrections`, the four interaction `*.styles.ts` with `full-correct-response`
+(match, gap-match, associate, order), `qti-base` config, the item and interaction docs.
+
+- [x] Every correction method, property, attribute and option lives on the corrections package's
+      extended elements; `correctResponseMode` and `fullCorrectResponseOnlyWhenIncorrect` leave the
+      core `ConfigContext` (`CorrectionConfig` in the package).
+- [x] Correction stories, specs and VRT baselines move into the corrections package.
+- [x] The core names no corrections package (the #245 list, and `qti-test.host.api.stories.ts`); `core-boundary.spec.ts` holds it.
+- [x] The correction paint leaves `qti-theme` for a stylesheet of the corrections package, which a
+      host loads itself (decided 2026-12-01), in the container's `<template><style>`; the Kennisnet
+      corrections VRT moves with it, and `tests.md` says where VRT lives.
+- [x] `showCorrectResponse(show)` and `showCandidateCorrection(show)` on the package's `qti-test`
+      and `qti-item`; they hold until the next call. Its two options become attributes in
+      phase 6, with the others.
+
+PRs: (1) core cleanup and `core-boundary.spec.ts`; (2) the paint out of `qti-theme`; (3) stories,
+specs and VRT into the package; (4) the methods, which ticks this phase.
+
+Done when: `grep` finds no correction member or package name in the core, and the core builds and
+tests without `@qti-components/corrections` installed.
+
+### 4. Core stories in the plain markup
+
+10.x (moved out of 10.0 on 2026-12-04). Plan: this file. Scope: core stories in `packages/qti-test`, `qti-elements`, `interactions/*`.
+
+- [ ] Every core test story uses
+      `<qti-test src="…"><test-container></test-container><nav><test-prev></test-prev><test-next></test-next></nav></qti-test>`,
+      with no delivery option set.
+- [ ] A story that needs an option moves to the options docs page (phase 5).
+
+Done when: no core story sets an option; any failure is a departure from QTI and gets a line under
+Found, to be fixed or turned into an option.
+
+### 5. Options against QTI: research and docs page
+
+Decisions: [host-api.md](host-api.md) → Decided, "Options against QTI" (2026-12-01). Docs page:
+`apps/site/src/content/docs/qti-test/delivery-options.mdx`. Docs only.
+
+- [x] Per option: which hosts set it and why (read from host source, not run).
+- [x] Per option: the QTI rule it departs from, with the spec section.
+- [x] Keep, change the default or drop, recorded in `host-api.md`; host-migration entries for CTU,
+      EK and PL.
+- [x] The site page "Delivery options".
+
+Done when: every option has a decision in `host-api.md` and a section on the docs page. That the
+core stories set no option and pass is phase 4's "Done when".
+
+Found:
+
+- EK and PL set `configContext` on `test-navigation` (PL also on `test-container`), which consume
+  the config and do not provide it, so the interactions never see those values (read, not run).
+  Kennisnet's older player (`scripts/player/test/initTest.ts`) does the same; its current one
+  (`projects/shared/src/lib/qti/qti-test.ts`, surveyed in `kennisnet.md`) sets it on `qti-test`.
+  Phase 6's `configContext` on `qti-test` is the fix; the host files say so.
+- `configContext` keeps its name (user, 2026-12-03): the 2026-10-27 rename to `config` is reversed,
+  so no host changes it. `host-api.md` → Decided.
+
+### 6. Options as attributes, `configContext` as a view
+
+Plan: [host-api.md](host-api.md) → Delivery options, Decided "Options are attributes", "One disable
+option", "Names". Scope: `qti-base` config, `qti-test`, interactions core.
+
+- [ ] Every option that survives phase 5 is an attribute with a reflecting property; `pciIframe`
+      becomes `pci-sandbox` and `pci-allow`, with `configContext.pciIframe` the object over both.
+      Also T5b's `timing-save-interval` and `pause-when-hidden`: documented as attributes, set only
+      through `configContext` today.
+- [ ] `auto-score-items` (on `test-navigation` only), `reportValidityAfterScoring` and
+      `test-end-attempt` `require-answer` still work and warn once; none becomes an attribute on
+      `qti-test` or `qti-item`.
+- [ ] `configContext` reads and merges; it keeps its name, no `config` (decided 2026-12-03).
+- [ ] `disableAtMaxChoices` replaces both disable options.
+- [ ] `itemData` and `setOutcomes`; the old names deprecated aliases.
+
+Done when: each option works set as an attribute and through `configContext`, and the deprecated names warn once.
+
+### 8. `<qti-item>` has the shape of `<qti-test>`
+
+10.x (moved out of 10.0 on 2026-12-04: only additive; removing `item-container` members waits for 11). Plan: [host-api.md](host-api.md) → `<qti-item>`, Decided "`<qti-item>` has the shape of `<qti-test>`" (#236).
+Scope: `packages/qti-item`.
+
+- [ ] `src`, `xml`, `state`, `view`, `configContext`, `qtiContext`, `disabled`, `readonly`, the transform
+      callback on `qti-item`; `item-container` keeps only the registry and the `<template><style>`.
+- [ ] `QtiItemState` round-trips between a test and a standalone item; `qc-item-state-changed`.
+
+Done when: an item state saved in a test restores into a `qti-item` and back.
+
+### 9. Hooks, `:state(loading)`, `reset`
+
+10.x (moved out of 10.0 on 2026-12-04). Plan: [host-api.md](host-api.md) → Hooks, Styling (#243), `<qti-test>` methods (#244).
+
+- [ ] `qc-item-answer-key-shown` and `qc-item-correction-shown` (sent by the corrections package).
+- [ ] `:state(loading)` on `qti-test` and `qti-item`.
+- [ ] `reset(itemId?)` on `qti-test`, `reset()` on `qti-item`.
+
+Done when: the Kennisnet table in Hooks has a story per row.
+
+### 10. Enforcement
+
+Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
+
+- [ ] Members not in `host-api.md` are `@internal` and stripped from the `.d.ts`; an API report in CI.
+- [ ] The custom-elements manifest lists only the public members.
+- [ ] `sessionContext` and `testContext` deprecated in 10.0 and removed in 11; `view` an input only;
+      whether `computedContext` is renamed decided ([delivery-state.md](delivery-state.md)).
+- [ ] Contract stories for every member; host-shaped tests (Kennisnet first).
+- [ ] Before stripping: `host-api.md` lists (or replaces, with host-migration entries) what the
+      day-one hosts import today (found 2026-12-04, from source): CitoTestUit's
+      `QtiAssessmentItemRef`, `asSeed`, `transformItemApi`, `transformTestApi`, `CustomElements`
+      and `QtiPositionObjectInteraction`; QTI-Editor's `interactions-core/mixins/menu-auto-size`
+      and the interactions' `/styles` exports.
+
+Done when: CI fails on any change to the public surface that `host-api.md` does not list.
+
+### 11. Ship the major
+
+Plan: CLAUDE.md → Releasing.
+
+- [ ] Every host-migration file complete for the major. CitoTestUit's and Examenkompas's T8d
+      entries ("state replaces `testContext`") become breaking (found 2026-12-04): T8d2 (#414) adds
+      a breaking "`testContext` is read only" entry for CitoTestUit, Kennisnet, Examenkompas and
+      Peilinglezen, and the 9.x entries point to it. In `citotestuit.md` and `kennisnet.md` the 10.0
+      entries sit under "Not in the library, still in the host", not under "Next major".
+- [ ] CitoTestUit, QTI-Editor and Examenkompas run a `10.0.0-next.x` prerelease before the release,
+      so they can run 10.0 on the day it is released (decided 2026-11-30). For CitoTestUit and
+      Examenkompas, check their host-migration entries against it. QTI-Editor has no
+      host-migration file.
+- [ ] Leave pre mode, merge `next` into `main`, release 10.0; cut `9.x` first. `next` becomes 11.
+
+### 12. Design tokens: one source for the tier-1 inputs
+
+Done (2026-12-01). The decisions are in qti-theme `CONTRACT.md` §8, "One source: `qc.tokens.json`".
+
+- [x] `packages/qti-theme/src/tokens/qc.tokens.json` (W3C Design Tokens Format 2025.10) holds every
+      tier-1 input; `pnpm run tokens` generates the inputs group of `qti-variables.css` (same
+      declarations as the hand-written one), the CONTRACT §8 table and the styling guide's table; the
+      Theming page builds its controls from it; `@qti-components/theme/tokens.json` publishes it.
+- [x] Drift fails CI: `pnpm run tokens:check` in `lint` and in a `tokens` job that runs on docs-only
+      changes too, and `tools/build/tokens.spec.ts`.
+- Not done, on purpose: the presets as Resolver Module token files. `.storybook/themes.css` stays
+  hand-written; the spec checks each brand preset sets every core input.
+
+Done when: a tier-1 input is added by editing `qc.tokens.json` only, and it appears in the CSS, both
+tables and the Theming page; VRT unchanged.
+
+### 13. Side-effect-free registration
+
+Plan: `.claude/rules/lit.md`. Scope: every package with elements.
+
+- [ ] No `@customElement` decorator: a class file never defines its element; `register.ts` /
+      `elements.ts` of each package does. The JSDoc `@customElement` tag stays (the CEM reads it).
+- [ ] Importing a class module registers nothing; a spec imports every class module and finds
+      `customElements` unchanged.
+
+Done when: the corrections and qti-extended subclasses register without a double-define guard.
+
+### 14. `qc-` names for our own elements
+
+Plan: [host-api.md](host-api.md) → Decided "Our elements are `qc-`". Scope: `test-*`,
+`item-container`, `test-container`, the qti-extended plugins, QTI-Editor in step. `qti-test` and
+`qti-item` keep their names.
+
+- [ ] Every element that is ours, not 1EdTech's, takes `qc-`, except the host elements `qti-test` and
+      `qti-item`; the old name is a deprecated alias for one major that warns once.
+- [ ] The remaining `qti-` theme hooks (`qti-dialog`, `qti-theme-kennisnet`,
+      `qti-graphic-order-marker`, `qti-base-stimulus`, `qti-shared-stimulus`) are renamed, each
+      with the old name kept for one major: CitoTestUit's authored items and JSX carry
+      `qti-shared-stimulus` (found 2026-12-04).
+- [ ] The events that still carry `qti-`, such as `qti-computed-context-updated` from
+      `test-navigation`, take a `qc-` name with the old one as an alias. Found in roadmap 1 T2
+      (`qti-stamp-context-updated` was renamed there, in T2a: `qc-stamp-context-updated`).
+- [ ] Host-migration entries for every host; the docs and stories use the new names.
+
+Done when: a vocabulary spec finds no `qti-` name in our elements (other than `qti-test` and
+`qti-item`), events, attributes or tokens that QTI does not define.
+
+### 15. QTI 3 only
+
+Plan: `.claude/rules/qti-spec.md`. Scope: `qti-transformers`, the docs.
+
+- [ ] QTI 2.x input is no longer supported: the 2.x transforms and their docs go; hosts that feed
+      2.x items get a host-migration entry.
+
+Done when: nothing in the published packages or the docs mentions QTI 2.x as supported.
+
+### 16. Docs prose on the Astro site
+
+10.x (moved out of 10.0 on 2026-12-04). Plan: `.claude/rules/docs.md`. Scope: `docs/*.mdx`, `apps/site`.
+
+- [ ] Every prose page lives in `apps/site`; Storybook keeps autodocs and live examples and links
+      to the site. No page exists in both.
+- [ ] Each qti-extended plugin has a site page.
+
+Done when: `docs/` holds no prose page that the site also has, and every Storybook docs page that
+remains is a live example.
+
+### 17. QTI support matrix, generated
+
+Decided 2026-12-04 with the user: 10.0 says exactly what it supports, and it is generated, not
+written. Plan: to write before the phase starts. Scope: `tools/`, `cem.config.mjs`, the docs site.
+
+- [ ] A generator joins three sources into one table per QTI element and attribute: - the QTI 3 XSD, pinned to the conformance suite's version: what exists in QTI; - the custom-elements manifest: which `qti-*` elements and attributes we implement; - the conformance stories by criterion id (pass, todo, xfail from the vitest run): which
+      behave as QTI says.
+- [ ] Every XSD element or attribute absent from the CEM is an explicit "not supported" row; partial
+      support links to its `Q-` entry in `plans/qti-decisions.md`. Multi-part tests are partial until
+      roadmap 1 T7, the built-in `duration` variables until roadmap 1 T9 (Q-50).
+- [ ] The CEM is complete: a check fails when an element registered in a `register.ts` is missing
+      from it (the CEM reads only JSDoc `@customElement` and `@attr`; the part of G5 10.0 needs).
+- [ ] Attributes read by another element than the one that carries them (a response declaration's,
+      read by processing) are annotated in one explicit list, so they do not show as unsupported.
+- [ ] The generated page is checked in and on the site; CI fails when it differs from a fresh run.
+
+Done when: every QTI 3 element and attribute has a row that says supported, partial (with its `Q-`
+entry) or not supported, and nothing in it is written by hand.
+
+### 18. Every deviation in what we support fixed
+
+Decided 2026-12-04 with the user: what 10.0 supports works as QTI says. Each item gets a story or
+spec that fails before the fix; a deviation that stays after all is a `Q-` entry in
+`plans/qti-decisions.md` and a "partial" row in phase 17, never silent.
+
+- [ ] F-10: order reads only `min-choices` and `max-choices`, no alias (host-api.md → Decided).
+- [ ] F-11: decided 2026-12-04 (user): gaps are the order's interaction state (`interactionState`),
+      and the response is QTI's, without gaps (qti-decisions.md Q-1). To build: the order's state,
+      `getResponse`, 9.x restore with gaps, Q15-L1-D6, the corrections package, and host-migration
+      entries for hosts that read it. Not built yet.
+- [ ] Simultaneous part: the background processing before the part is complete, documented as a
+      deviation in T6 (host-api.md → Decided, §2.8.2, §4.6), fixed or re-decided with the user.
+- [ ] Q13_L2_D106 (match, `qti-header-hidden`) passes; it is xfail today, which `stories.md` does not
+      allow for conformance.
+- [ ] The outcome-processing suite (`apps/e2e/src/tests/outcome-processing-lit.spec.ts`) runs again
+      instead of `describe.skip`, and passes.
+- [ ] The text-entry xfail stories (validation, pattern mask) pass, or the feature is "not
+      supported" in phase 17; text entry's form data is not null.
+- [ ] Test outcome processing after each submission, not only on `submit()`: roadmap 1 T8.
+- [ ] A test-level `qti-set-outcome-value` on a `multiple` or `ordered` outcome sets the value (info
+      model, setOutcomeValue): `updateOutcomeVariable` appends to it instead, so a container nests
+      and a NULL outcome throws. Found 2026-12-04 in T8d2, read from source, not run.
+- [ ] Adaptive items in a part with simultaneous submission are invalid (info model §5.159; found
+      in T6). Today they run once, without their loop: rejected with a story that asserts it, or a
+      `Q-` entry and a "partial" row in phase 17.
+- [ ] `show-solution` (QTI 3 `qti-item-session-control`): the correct response the corrections
+      package shows once an item session is closed is taken away again when the candidate leaves the
+      item and comes back, because the view hook re-applies "scorer view or the host's
+      `showCorrectResponse`" to the item it renders. Found in phase 3, not run; first a story that
+      fails, then the fix or a `Q-` entry. Touches the corrections package.
+
+Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
+remaining deviation has a `Q-` entry.

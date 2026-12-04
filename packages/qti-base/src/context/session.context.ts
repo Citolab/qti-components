@@ -11,6 +11,17 @@ export interface SessionContext {
   /** @deprecated Never set by the library. Removed in the next major. */
   navTestLoading?: boolean;
   view?: View;
+  /**
+   * What test plugins keep, by plugin name: JSON the test stores and restores without reading it.
+   * Part of the persisted state (`QtiTestState.session.plugins`); written through the
+   * `qc-test-update-plugin-state` request.
+   */
+  plugins?: Readonly<Record<string, unknown>>;
+  /**
+   * The seed the test's selection and ordering were done with, and items shuffle with: the
+   * host's, or one taken from the test's URL. Part of the persisted state (`QtiTestState.session.seed`).
+   */
+  seed?: string | null;
 }
 
 export const INITIAL_SESSION_CONTEXT: Readonly<SessionContext> = { view: 'candidate' };

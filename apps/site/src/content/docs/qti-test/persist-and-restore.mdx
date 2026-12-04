@@ -1,23 +1,35 @@
 ---
 title: Persist & restore
-description: Save a candidate's test session and resume it later — qtiTest.state and the qti-state-changed event.
+description: Save a candidate's test session and resume it later — qtiTest.state and the qc-test-state-changed event.
 ---
 
 A `<qti-test>` has one property and one event for this. Where you store the state is up to you.
 
 ```js
-const qtiTest = document.querySelector('qti-test');
+const qtiTest = document.querySelector('qti-test'); // <qti-test src="…">
 
-// Restore. Safe to assign before the test has loaded.
-const saved = await load(candidateId);
-if (saved) qtiTest.state = saved;
+// Restore: assign the state, or the promise of it, at once. Resolve to null for a first start.
+qtiTest.state = load(candidateId);
 
 // Save. Fires on every change, so debounce writes to a backend.
-qtiTest.addEventListener('qti-state-changed', e => save(candidateId, e.detail));
+qtiTest.addEventListener('qc-test-state-changed', e => save(candidateId, e.detail));
 ```
 
-**Pass the same `seed` in `qtiContext` when resuming**, or items and choices come back in a different
-order. Config, `qtiContext` and `view` are not part of the state; you supply them on every load.
+**Do not navigate on load yourself.** The test starts by itself once it has loaded and its state has
+settled: on the saved item (or section, with `navigate="section"`), else on the first item the
+candidate can reach. While a promised state is still coming the test waits, so item 1 never shows
+first. A promise that rejects starts the test fresh and sends `qc-test-state-refused`; when you
+assign another state before one settles, the last one wins.
+
+**The seed is in the state.** `session.seed` is the seed the test selected (`qti-selection`) and
+shuffled with: yours from `qtiContext`, or, when you gave none, one taken from the test's URL. On
+resume it wins over the `qtiContext` seed, so the candidate gets the same items in the same order.
+Answers in a state for items the test does not present are not restored, with a console warning.
+Config, `qtiContext` and `view` are not part of the state; you supply them on every load.
+
+To open another item than the saved one, a deep link, set `start-at` to its item-ref identifier. It
+wins over the saved position, except in a linear test part, where the candidate cannot jump: there
+the test warns and starts as without it.
 
 Assign the state before the test loads where you can: a PCI that is already on screen only picks up
 a new state when its item loads again.
@@ -29,27 +41,103 @@ interface QtiTestState {
   version: 1;
   test: {
     items: {
-      identifier: string; // the qti-assessment-item-ref identifier
+      identifier: string; // the qti-assessment-item-ref identifier; a with-replacement clone's is item-3#2
       variables: {
         identifier: string;
         type?: 'response' | 'outcome' | 'template' | 'context';
         value: string | string[] | null;
       }[];
       state?: Record<string, string | null>; // per-interaction state, e.g. a PCI's getState()
+      comment?: string; // the candidate's comment, under allow-comment (see below)
     }[];
     outcomes: { identifier: string; value: string | string[] | null }[];
   };
-  session: { navPartId?: string | null; navSectionId?: string | null; navItemRefId?: string | null };
+  session: {
+    navPartId?: string | null;
+    navSectionId?: string | null;
+    navItemRefId?: string | null;
+    seed?: string | null; // the seed the test was selected and shuffled with
+    timing?: {
+      // only in a test with qti-time-limits; milliseconds from qtiTest.clock
+      test: Stopwatch;
+      testParts: Record<string, Stopwatch>;
+      sections: Record<string, Stopwatch>;
+      items: Record<string, Stopwatch>; // each item's time while interacting
+    };
+  };
 }
+
+type Stopwatch = { spent: number; since: number | null }; // since: start of the running stretch
 ```
 
-Values only: no answer key, no declaration metadata. Treat it as opaque and store it as-is. A state
-with an unknown `version` is ignored with a console warning.
+In a test with `qti-time-limits`, `qc-test-state-changed` also fires every 10 seconds and when the page is hidden, so a crash loses at most that much time; `qtiTest.configContext = { timingSaveInterval: 30 }`
+changes the 10 (`0`: only when hidden). Time keeps running in a hidden tab unless you set
+`pauseWhenHidden: true` there. The time the test was closed does not
+count after a restore. The time is read from `qtiTest.clock`, the browser's clock by default; to
+count on your server's time, set it once the server has told you its time:
+
+```js
+import { syncedClock } from '@qti-components/delivery';
+
+qtiTest.clock = syncedClock(serverNow); // milliseconds since the epoch
+```
+
+Values only: no answer key, no declaration metadata. Treat it as opaque and store it as-is. An item
+that `qti-selection with-replacement="true"` presents more than once has an entry per instance: the
+first under its item-ref identifier, a clone under its instance id (`item-3#2`), which is also what
+`navItemRefId`, `navigateTo('item', …)` and `updateItemVariables` take.
+
+A value that is not a version 1 state is ignored, and the test sends `qc-test-state-refused` with
+`{ message, state }`, once it has loaded. Log it, or tell the candidate their answers could not be
+restored:
+
+```js
+qtiTest.addEventListener('qc-test-state-refused', e => report(candidateId, e.detail.message));
+```
+
+## The candidate's comment
+
+QTI's `allow-comment` lets a candidate comment on an item; the comment is not assessed. The player
+keeps it with the item and does not show a comment box: that is yours. Send the comment from
+inside `<test-navigation>` with `qc-test-update-comment`; `null` clears it:
+
+```js
+commentBox.dispatchEvent(
+  new CustomEvent('qc-test-update-comment', {
+    bubbles: true,
+    composed: true,
+    detail: { itemId: 'item-3', comment: commentBox.value || null }
+  })
+);
+```
+
+It is kept only while the item allows it and the candidate is answering it (`rules.mayComment` on
+the `computedContext` item); otherwise nothing changes and a warning is logged. Read it back from
+the `computedContext` item's `comment` or from the state.
+
+## Resuming a state stored as contexts
+
+A host that stored `testContext` (and `sessionContext`, or only the item it was on) in 9.x turns it
+into a state with `stateFromContexts`, and assigns that:
+
+```js
+import { stateFromContexts } from '@citolab/qti-components';
+
+const stored = await load(candidateId); // { items: [...], navItemId: 'item-3' }, as saved in 9.x
+qtiTest.state = stateFromContexts(stored, { navItemRefId: stored.navItemId });
+```
+
+It keeps the values only and writes them as strings, so a number stored as a JSON number reads back
+as text. Save the new `state` from then on.
+
+Assigning the stored context to `qtiTest.testContext`, as 9.x did, restores nothing from 10.0: the
+test context is derived from the test's state after every change, so the assignment is ignored with
+a console warning. Changing it in place changes nothing either.
 
 ## Setting a single value
 
 To change values on one item from outside the session, such as a score from manual scoring, use
-`updateItemVariables`. It also fires `qti-state-changed`.
+`updateItemVariables`. It also fires `qc-test-state-changed`.
 
 ```js
 qtiTest.updateItemVariables('item-ref-1', [{ identifier: 'SCORE', value: '1' }]);
@@ -57,5 +145,5 @@ qtiTest.updateItemVariables('item-ref-1', [{ identifier: 'SCORE', value: '1' }])
 
 ## Replaces
 
-`qti-test-context-updated` and reading or writing `testContext` for persistence are deprecated.
-They expose the full test context, including the answer key.
+`qti-test-context-updated` and reading `testContext` for persistence are deprecated. They expose the
+full test context, including the answer key. Assigning `testContext` is ignored from 10.0.

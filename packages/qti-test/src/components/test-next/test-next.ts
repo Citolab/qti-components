@@ -1,12 +1,14 @@
-import { css, html, LitElement } from 'lit';
+import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { consume } from '@lit/context';
 
 import { watch } from '@qti-components/utilities';
 import { computedContext } from '@qti-components/base';
+import { navigationRules } from '@qti-components/delivery';
 
 import * as styles from '../styles';
 import { dispatchPublic } from '../../public-events';
+import { activeTestPart, itemsInOrder } from '../../computed-tree';
 
 import type { ComputedContext, ComputedItem } from '@qti-components/base';
 
@@ -14,7 +16,10 @@ import type { ComputedContext, ComputedItem } from '@qti-components/base';
  * Represents a custom element for navigating to the next test item.
  *
  * @remarks
- * This element provides functionality for navigating to the next test item.
+ * Disabled on the last item of the part, and, in a linear part with individual submission, while
+ * the current item's answer may not be submitted (`allow-skipping="false"` with no answer,
+ * `validate-responses` with an invalid one). In that part Next ends the attempt the candidate did not
+ * end and leaves the item for good (implementation guide §4.1); the score never holds it back.
  *
  * @example
  * ```html
@@ -39,20 +44,7 @@ export class TestNext extends LitElement {
     }
   }
 
-  static override styles = css`
-    :host {
-      ${styles.btn};
-    }
-    :host(:hover:not([disabled])) {
-      ${styles.btnInteractive};
-    }
-    :host(:focus-visible) {
-      ${styles.focusRing};
-    }
-    :host([disabled]) {
-      ${styles.dis};
-    }
-  `;
+  static override styles = [styles.button, styles.buttonPrimary];
   #internals: ElementInternals;
 
   constructor() {
@@ -64,7 +56,7 @@ export class TestNext extends LitElement {
 
     this.addEventListener('click', e => {
       e.preventDefault();
-      if (!this._internalDisabled) this._requestItem(this.sectionItems[this.itemIndex + 1].identifier);
+      if (!this._internalDisabled) this._requestItem(this.sectionItems[this.itemIndex + 1].instance);
     });
   }
 
@@ -75,41 +67,35 @@ export class TestNext extends LitElement {
 
   override willUpdate(_changedProperties: Map<string | number | symbol, unknown>) {
     if (!this.computedContext) return;
-    const testPart = this.computedContext?.testParts.find(testPart => testPart.active);
+    const testPart = activeTestPart(this.computedContext);
     if (!testPart) return;
-    this.sectionItems = testPart.sections.flatMap(section => section.items);
+    this.sectionItems = itemsInOrder(testPart);
     this.itemIndex = this.sectionItems.findIndex(item => item.active);
     this.checkDisabled();
   }
 
   checkDisabled() {
-    const testPart = this.computedContext?.testParts.find(testPart => testPart.active);
+    const testPart = activeTestPart(this.computedContext);
     if (!testPart) return;
-    const activeSection = testPart.sections.find(s => s.active);
-    const navigationMode = activeSection?.navigationMode || testPart.navigationMode;
-    const submissionMode = activeSection?.submissionMode || testPart.submissionMode;
-    const activeItem = this.sectionItems[this.itemIndex];
-
-    const isLinearIndividual = navigationMode === 'linear' && submissionMode === 'individual';
-
-    // In linear individual mode the candidate may only advance once they are
-    // "done" with the active item: they reached the optimal outcome (best score),
-    // exhausted maxAttempts, or the item has no judgeable optimal value. `done` is
-    // computed centrally in test-navigation (#isItemDone), so this Next gate
-    // matches the exact rule that decides an item is resolved.
-    this._internalDisabled =
-      !this.computedContext ||
-      this.itemIndex < 0 ||
-      this.itemIndex >= (this.sectionItems?.length ?? 0) - 1 ||
-      (isLinearIndividual && !activeItem?.done);
+    const current = this.sectionItems?.[this.itemIndex]?.rules;
+    // In a linear individual part Next ends the attempt and leaves the item for good, so it waits
+    // while the item's responses may not be submitted (`allow-skipping`, `validate-responses`).
+    const { mayGoNext } = navigationRules({
+      navigationMode: testPart.navigationMode,
+      submissionMode: testPart.submissionMode,
+      index: this.itemIndex,
+      count: this.sectionItems?.length ?? 0,
+      current: { maySubmit: current?.maySubmit ?? true, interactive: current?.interactive ?? false }
+    });
+    this._internalDisabled = !this.computedContext || !mayGoNext;
   }
 
   protected _requestItem(identifier: string): void {
-    dispatchPublic(this, 'cito-test-navigate', { type: 'item', id: identifier });
+    dispatchPublic(this, 'qc-test-navigate', { type: 'item', id: identifier });
   }
 
   override render() {
-    return html`<slot></slot>`;
+    return styles.control;
   }
 }
 

@@ -1,28 +1,25 @@
-import { consume } from '@lit/context';
-
-import { testContext } from '@qti-components/base';
 import { QtiExpression } from '@qti-components/base';
 
 import { selectItemRefs, selectionFrom } from '../../internal/item-ref-selection';
 import { listenPublic } from '../../public-events';
 
 import type { QtiAssessmentTest } from '../qti-assessment-test/qti-assessment-test';
-import type { TestContext } from '@qti-components/base';
+import type { SubmittedTestContext, TestContext } from '@qti-components/base';
 import type { QtiExpressionBase } from '@qti-components/base';
 
 export class QtiTestVariables extends QtiExpression<number> {
-  @consume({ context: testContext, subscribe: true })
-  public _testContext?: TestContext;
+  /** The test context of expressions, inherited: each item's submitted responses (§7.47, T8d3). */
+  declare public _testContext?: SubmittedTestContext;
 
   #connectedTest: QtiAssessmentTest | null = null;
 
   constructor() {
     super();
-    listenPublic(this, 'cito-test-loaded', (e: CustomEvent<QtiAssessmentTest>) => (this.#connectedTest = e.detail));
+    listenPublic(this, 'qc-test-loaded', (e: CustomEvent<QtiAssessmentTest>) => (this.#connectedTest = e.detail));
   }
 
   /**
-   * `qti-assessment-test-connected` bubbles *up* from the test element, and this
+   * `qc-test-loaded` bubbles *up* from the test element, and this
    * expression lives inside that test's `qti-outcome-processing` — so the
    * listener above only ever fires for a test handed to us directly (a test
    * harness). Walking up the tree is what resolves the test in a real document.

@@ -20,7 +20,7 @@ import type { QtiSimpleChoice } from '@qti-components/interactions-core';
  * right answer, or after one hint and a second attempt.
  */
 const meta: Meta = {
-  title: 'test-navigation/Adaptive Item',
+  title: 'QTI Test/Navigation/Adaptive Item',
   component: 'qti-test',
   parameters: { testTimeout: 30000 }
 };
@@ -64,7 +64,10 @@ const numAttempts = (canvasElement: HTMLElement) =>
       ?.variables.find(v => v.identifier === 'numAttempts')?.value
   ) || 0;
 
-/** Wrong first: the item is not done after attempt 1, even though max-attempts is 1. */
+/**
+ * Wrong first: the item is not done after attempt 1, even though max-attempts is 1, so End Attempt
+ * stays enabled. Next is enabled throughout: in a linear part it ends the attempt and leaves the item.
+ */
 export const NotDoneUntilCompleted: StoryObj = {
   render,
   play: async ({ canvasElement }) => {
@@ -75,7 +78,7 @@ export const NotDoneUntilCompleted: StoryObj = {
     await choose(canvasElement, WRONG);
     endAttempt.click();
     await waitFor(() => expect(numAttempts(canvasElement)).toBe(1));
-    expect(next).toBeDisabled();
+    expect(next).toBeEnabled();
     expect(endAttempt).toBeEnabled();
 
     // second attempt: the item sets completionStatus = completed
