@@ -1,5 +1,15 @@
 # @qti-components/processing
 
+## 1.6.1-next.6
+
+### Patch Changes
+
+- [#410](https://github.com/Citolab/qti-components/pull/410) [`603f2a1`](https://github.com/Citolab/qti-components/commit/603f2a180e86e4eacb61062afc880bc3520c5b37) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-default` reads an item variable the way `qti-variable` does (QTI 3 info model §7.47):
+  `Q01.2.SCORE` is the default of the second instance of a `with-replacement` item, and an item-ref
+  or variable identifier with a `.` in it resolves. Before, it split on `.` and gave NULL for both.
+- Updated dependencies [[`603f2a1`](https://github.com/Citolab/qti-components/commit/603f2a180e86e4eacb61062afc880bc3520c5b37)]:
+  - @qti-components/base@3.0.0-next.20
+
 ## 1.6.1-next.5
 
 ### Patch Changes
