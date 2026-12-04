@@ -156,6 +156,51 @@ and the server can take the step over without lite changing.
 Time limits, branch rules and pre-conditions act during the test, not before it, so they cannot be a
 step like this. Outside lite they run in the full profile or on the server.
 
+### Time: one module, and lite has no clock
+
+Discussed with the user on 2026-12-04: everything about time leaves lite; a server plugs it in.
+
+**One module for both halves of time:**
+
+- **Enforcing limits:** `qti-time-limits` (`max-time`, `min-time`), `allow-late-submission`,
+  time-up. On the server they are also beyond the candidate's reach, the main reason to put them
+  there.
+- **Measuring time:** the test's stopwatch and the built-in `duration` variables (roadmap 1 T9,
+  10.x). QTI gives every item and test a `duration` also without `qti-time-limits`, so this is a
+  separate choice; proposed: it goes too, so lite has no clock at all. A server measures more
+  reliably anyway.
+
+Lite refuses an item or test whose processing reads `duration`: without a clock it cannot score it.
+
+**Where time sits today (`next`, 2026-12-04), read from source:**
+
+| Where                                                                               | What                                                                                             |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `packages/qti-delivery/src/timing/` (`time-limits.ts`, `timing.ts`)                 | the rules, pure: limits, remaining time, time-up                                                 |
+| `packages/qti-test/src/components/test-navigation/test-navigation.ts`               | runs them, so a `qti-test` without `test-navigation` measures and ends nothing (ROADMAP → Found) |
+| `packages/qti-test/src/mixins/test-state.mixin.ts`, `src/internal/test-timing.ts`   | the time saved in and restored from the state                                                    |
+| `src/internal/derive-computed-context.ts`, `qti-base/.../computed.types.ts`         | the time-limit fields of `computedContext` (host-visible)                                        |
+| `qti-extended`: `test-timer`, `test-time-up`                                        | display; they move with the module                                                               |
+| `qti-delivery`: the test model, `DeliveryState.timing`, the lifecycle (a few lines) | `qti-time-limits` read into the model, the timing part of the state                              |
+
+Moving it means hooks in `test-navigation` and the state mixin, not new logic. Two shape questions:
+
+- `computedContext`: the time-limit fields are absent when the module is not loaded, as this plan
+  already assumes for every feature.
+- A stored `timing` part: lite keeps it unread and writes it back, so a state saved with time
+  resumes elsewhere without loss. Refusing it would break those resumes.
+
+**What lite needs instead, not about time:**
+
+- **"End this now":** a command from the host (or the server through the host) that ends the
+  test, the test part or an item. Lite closes what is open, submits what it has and says so. Time-up
+  is one reason; a proctor stopping a candidate is another.
+- **Shown from outside:** `test-timer` shows the remaining time the host or server gives it,
+  instead of counting itself. It moves to the time module.
+
+The host members that are about time (`clock`, `timing-save-interval`, `pause-when-hidden`) move to
+the module with it ([host-api.md](host-api.md) → Open decisions).
+
 ## The 10.0 API is not touched
 
 Written before the lite profile: lite in 10.0 does touch it (an entry point, a hook, selection no
