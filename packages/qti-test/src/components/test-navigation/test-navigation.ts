@@ -232,35 +232,46 @@ export class TestNavigation extends LitElement {
    * the test's outcome processing after it (`submit()`). Sends `qc-test-part-submitted` per part.
    */
   #submitTestParts = (): void => {
-    const host = this.#testHost.value;
-    if (!this.#model || !host) return;
-    const facts = this.#sessionFacts();
+    if (!this.#model) return;
     for (const testPart of this.#model.testParts) {
       if (testPart.submissionMode !== 'simultaneous') continue;
-      const items = itemRefsInOrder(testPart.sections).flatMap(({ identifier }) => {
-        const itemFacts = facts.get(identifier);
-        return itemFacts
-          ? [{ item: identifier, previous: this.#sessions.get(identifier) ?? null, facts: itemFacts }]
-          : [];
-      });
-      const submission = submitTestPart(items);
-      if (!submission) continue;
-      const submitted: string[] = [];
-      for (const { item, session } of submission.sessions) {
-        const before = facts.get(item)!;
-        this.#sessions.set(item, session);
-        if (session.numAttempts === before.numAttempts) continue;
-        submitted.push(item);
-        host.updateItemVariables(item, [
-          { identifier: 'numAttempts', value: String(session.numAttempts) },
-          ...(session.adaptive ? [] : [{ identifier: 'completionStatus', value: 'completed' }])
-        ]);
-      }
-      if (submitted.length === 0) continue;
-      dispatchPublic(host, 'qc-test-part-submitted', { testPart: testPart.identifier, items: submitted });
+      const items = itemRefsInOrder(testPart.sections).map(item => item.identifier);
+      this.#submitSimultaneous(testPart.identifier, items, true);
     }
     this.requestUpdate();
   };
+
+  /**
+   * Submits `itemRefIds` of one simultaneous part (`submitTestPart`): the whole part when the
+   * candidate hands it in, or the items whose time ran out (QTI 3 info model §7.40). Sends
+   * `qc-test-part-submitted` only for the whole part.
+   */
+  #submitSimultaneous(testPart: string, itemRefIds: readonly string[], wholePart: boolean): void {
+    const host = this.#testHost.value;
+    if (!host) return;
+    const facts = this.#sessionFacts();
+    const items = itemRefIds.flatMap(identifier => {
+      const itemFacts = facts.get(identifier);
+      return itemFacts
+        ? [{ item: identifier, previous: this.#sessions.get(identifier) ?? null, facts: itemFacts }]
+        : [];
+    });
+    const submission = submitTestPart(items);
+    if (!submission) return;
+    const submitted: string[] = [];
+    for (const { item, session } of submission.sessions) {
+      const before = facts.get(item)!;
+      this.#sessions.set(item, session);
+      if (session.numAttempts === before.numAttempts) continue;
+      submitted.push(item);
+      host.updateItemVariables(item, [
+        { identifier: 'numAttempts', value: String(session.numAttempts) },
+        ...(session.adaptive ? [] : [{ identifier: 'completionStatus', value: 'completed' }])
+      ]);
+    }
+    if (wholePart && submitted.length > 0)
+      dispatchPublic(host, 'qc-test-part-submitted', { testPart, items: submitted });
+  }
 
   /**
    * Next in a linear individual part leaves the item for good (implementation guide §4.1), so it
@@ -723,6 +734,7 @@ export class TestNavigation extends LitElement {
     if (!pending) return;
     this.#pendingTimeUp = null;
     const toScore = pending.closed.filter(id => this.#scoresAtTimeUp(id));
+    this.#submitTimedUpSimultaneous(pending.closed, pending.timeUps);
     for (const id of pending.closed) this.#timedUp.add(id);
     const reportValidityAfterScoring = this.configContext?.reportValidityAfterScoring === true;
     for (const id of toScore) this.#assessmentItemFor(id)?.processResponse(true, reportValidityAfterScoring);
@@ -731,6 +743,29 @@ export class TestNavigation extends LitElement {
       dispatchPublic(this, 'qc-test-time-up', up);
     }
     if (pending.closed.length) this.requestUpdate();
+  }
+
+  /**
+   * In a part with simultaneous submission the responses were scored as they changed, so time-up
+   * scores nothing: the items whose time ran out are submitted, each opened one with its one attempt
+   * counted, before their sessions close (`submitTestPart` leaves a closed session as it is). A
+   * limit on the test or the part submits the part (`qc-test-part-submitted`); one on a section or
+   * an item submits only its items, and the rest of the part goes on.
+   */
+  #submitTimedUpSimultaneous(closed: readonly string[], ups: readonly TimeUp[]): void {
+    if (!this.#model || closed.length === 0) return;
+    const ending = new Set(closed);
+    for (const testPart of this.#model.testParts) {
+      if (testPart.submissionMode !== 'simultaneous') continue;
+      const items = itemRefsInOrder(testPart.sections)
+        .map(item => item.identifier)
+        .filter(id => ending.has(id));
+      if (items.length === 0) continue;
+      const wholePart = ups.some(
+        up => up.scope === 'test' || (up.scope === 'testPart' && up.identifier === testPart.identifier)
+      );
+      this.#submitSimultaneous(testPart.identifier, items, wholePart);
+    }
   }
 
   /** Whether the attempt of an item whose time ran out is scored: on screen, interacting, in an individual part, not scored as it stands. */
