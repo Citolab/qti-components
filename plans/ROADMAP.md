@@ -290,6 +290,13 @@ documented, and the banner reports readiness against what the test actually need
   what a host asked with `qtiTest.showCorrectResponse(true)` (it still reads "Show"), and on a
   `qti-item` with `showCandidateCorrection(true)` in force, verdicts a changed answer cleared come
   back on the next view change. The `show-solution` gap it found is a phase 18 step (10.0).
+- 2026-12-04: roadmap 1 T5 and T6 left, besides the steps now in T7, T8 and phases 6 and 18:
+  time limits run in `<test-navigation>`, so a `<qti-test>` without one measures nothing and ends
+  nothing; the test's stopwatch runs only while an item is current, so time before the first item
+  is on screen does not count (QTI counts navigation too); the CEM lacks `qti-test`'s mixin
+  properties (`clock`, `state`, `requestTimeout`; the rest of G5 is 10.x). CitoTestUit, whose tests
+  are simultaneous, never calls `submit()`, so no attempt is ever counted; that is the host's
+  (`host-migration/citotestuit.md`). Read from source, not run.
 - 2026-12-04: 10.0 narrowed with the user (Releases → "Narrowed on 2026-12-04"). The host survey
   found, for roadmap 5: CitoTestUit's and Examenkompas's T8d entries say "nothing breaks" and
   "recommended", but assigning `testContext` restores nothing in 10.0, so both are breaking;
@@ -303,6 +310,11 @@ documented, and the banner reports readiness against what the test actually need
 
 Things a phase found that changed the plan, in either roadmap. Newest first.
 
+- 2026-12-04: roadmap 5 phase 2 left two tooling gaps. `pnpm run tsc` fails locally on Starlight's
+  own `rehype-file-tree.ts` (TS7030, in `node_modules`), and CI runs no `tsc` at all, so a type
+  error outside a built package goes unseen. A CI test shard was cancelled at its 15-minute timeout
+  because "Install Playwright" (`--with-deps`, apt) stalled about 13 minutes; a rerun passed.
+  Neither is release scope; both slow a release.
 - 2026-12-03: roadmap 5 phase 3 found that "hosts load the correction paint themselves" cannot mean a
   page stylesheet: the theme lives in the container's shadow root. With the user: the sheet goes in
   the container's `<template><style>`, published as `corrections-css` (a string) and
