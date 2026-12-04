@@ -18,7 +18,8 @@ A decision can appear there too; it is still logged here.
 
 ## Entry format
 
-One section per decision, newest last, numbered `Q-<n>` and never renumbered.
+One section per decision, newest last, numbered `Q-<n>` and never renumbered. A withdrawn entry
+keeps its number and heading as `Q-<n>: (withdrawn: QTI decides, <ref>)`.
 
 ```md
 ### Q-<n>: <short title>
@@ -32,8 +33,631 @@ One section per decision, newest last, numbered `Q-<n>` and never renumbered.
 - **Recorded also in:** <host-api.md Decided, roadmap row, host file, test or story that proves it>
 ```
 
+Status markers: an entry marked **Open** has no decision yet. A candidate marked **to confirm** was
+registered by a side session, or is a reading the user has not yet confirmed; it must be confirmed
+before it is treated as settled. "to verify" in a QTI field means the reference has not been
+checked against the spec yet. Abbreviations: info = info model, impl = implementation guide,
+vocab = shared vocabulary.
+
 ## Decisions
 
-Not yet backfilled: the decisions taken before 2026-12-03 still live only in `plans/host-api.md`
-(Decided), the roadmaps (notably `plans/roadmap-behaviour-spec.md`) and
-`plans/submission-mode-scoring.md`. They are moved in here as entries.
+### Q-1: Ordered response while a slot is empty
+
+- **Kind:** ambiguous
+- **Decided:** **Open** (moved to 10.0 on 2026-12-04, roadmap 5 phase 18). Until decided, the
+  response stays as it is. Withdraws the 2026-11-12 decision (NULL while a gap is open, PR #359).
+- **QTI:** impl §3.2.10 (ordered response); info §2.11.3.9 (the `ordered` operator never results in
+  an empty container); info §2.11.3.34 (an empty container and an empty string are both NULL); info
+  §5.97 (order's `min-choices`).
+- **Open in QTI:** QTI does not say how a response with an empty slot is represented. `min-choices`
+  decides validity. Both an empty container and an empty string are NULL, so the open question is
+  which form a slot's placeholder takes.
+- **We do:** `getResponse` returns one string per slot, so an empty slot is `''`
+  (`['', '', 'A']`), with free placement. Story `Q15-L1-D6` asserts this.
+- **Rejected (options under discussion):** (a) `[null, null, 'A']` as Amp-up does, a recorded
+  deviation since an ordered container cannot hold NULL; (b) Amp-up's form stored, compacted only
+  where the response leaves as QTI; (c) no gaps in the UI, as QTI.JS and TAO do, which reverses the
+  2026-11-12 rejection. Compacting would lose positions in stored `['', '', 'A']` states.
+- **Recorded also in:** [host-api.md](host-api.md) → Open decisions; [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) F-11
+  (also touches the corrections package).
+
+### Q-2: Order reads only `min-choices` and `max-choices`
+
+- **Kind:** deviation
+- **Decided:** 2026-11-18, user (roadmap 6 F-10); ships in 10.0 (roadmap 5 phase 18).
+- **QTI:** info §5.97 names `min-choices` and `max-choices` for order.
+- **Open in QTI:** impl §3.2.10's vocabulary uses `min-associations` and `max-associations`
+  messages for order (to confirm with the user, since the vocabulary is the same spec).
+- **We do:** until 10.0 order read the non-QTI names `min-associations` and `max-associations`
+  (a deviation from info §5.97). From 10.0 it reads only `min-choices` and `max-choices`, with no
+  alias. With a subset, a chip left in the bank means "not part of the answer"; without one, every
+  choice must be placed. Hand-authored items that put the association attributes on order need a
+  host-migration entry.
+- **Rejected:** keeping `min-associations` and `max-associations` as an alias (a non-QTI attribute
+  reading kept alive).
+- **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) F-10;
+  [host-api.md](host-api.md) → Decided ("Order reads only").
+
+### Q-3: A simultaneous part is a paper exam; responses are processed in the background
+
+- **Kind:** deviation
+- **Decided:** 2026-12-01, user (roadmap 1 T6); first presentation 2026-12-03, user.
+- **QTI:** info §2.8.2 (in a simultaneous part response processing "cannot take place until the
+  qti-test-part is complete"; one attempt per item; no feedback during the test); impl §4.1; info §2.9
+  (outcome processing after the part's item-level processing).
+- **Open in QTI:** nothing on the candidate's view of the background runs; QTI puts response
+  processing after completion.
+- **We do:** in a simultaneous part no attempt ends, nothing locks, and no feedback shows before
+  the part is submitted (`rules.mayShowFeedback` false). Every response change runs the item's
+  response processing in the background, and so does each item's first presentation, so an item
+  left blank has the outcomes its processing gives with no answer, not only its defaults.
+  Submitting the part (`submitTestPart`) sets each opened item's `numAttempts` to 1, closes its
+  sessions, and then runs outcome processing. Deviation, documented: the background runs happen
+  before the part is complete, which QTI does not allow and the candidate cannot see.
+- **Rejected:** processing only at part end (CitoTestUit's items then show nothing until submit,
+  and an opened item that is never changed keeps its default outcomes); processing on each change
+  that ends an attempt (no attempts end in this model).
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("A simultaneous part is a paper
+  exam"); [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T6; PR #405.
+
+### Q-4: An adaptive item in a simultaneous part runs once, without its loop
+
+- **Kind:** deviation
+- **Decided:** 2026-12-01 (roadmap 1 T6, user); in the 10.0 narrowing (PR #413, 2026-12-04, roadmap
+  5 phase 18 "new step").
+- **QTI:** info §5.159 (adaptive items are not compatible with simultaneous parts; confirmed by the
+  TestPart class text).
+- **Open in QTI:** the spec forbids the combination; it does not say what a player does with an
+  item that is there anyway.
+- **We do:** the item runs as one attempt, without its adaptive loop. `qti-import` flags such
+  items (its Q1 check). Deviation, documented.
+- **Rejected:** refusing to load the test (stricter than the 10.0 scope, which is "what the
+  day-one hosts need"); running the adaptive loop (no attempt-per-loop model exists in a paper exam).
+- **Recorded also in:** PR #415 (candidate list, "a deviation"); [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T6
+  "Found in T6"; `plans/qti-import.md` Q1.
+
+### Q-5: An item's `duration` counts only while its session is interacting
+
+- **Kind:** deviation
+- **Decided:** 2026-12-01, user (roadmap 1 T5). Registered as a candidate in PR #415.
+- **QTI:** info §2.2.2.2 defines an item's `duration` as session time minus suspended time, so
+  modal feedback, closed, review and solution time all count in QTI. At test, part and section
+  level, info §2.8.5 and impl §4.3 count time in states where no item is interacted.
+- **Open in QTI:** nothing at item level; the test-level wording is clear. Deviation, with reasons
+  below.
+- **We do:** an item's `duration` counts only in state `interacting`: not in modal feedback,
+  suspended, closed, review or solution. Test, part and section time stop while the test is closed.
+  The built-in `duration` variables (response and outcome processing) are measured but read nowhere
+  yet (T8).
+- **Rejected:** counting all time while the item is on screen (feedback and suspension would count).
+- **To confirm with the user:** adopt QTI's item and test readings, or keep this as a deviation.
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("What a time limit measures and
+  ends"); PR #415 candidate list. A `spec/` story for the rule to be confirmed (to verify).
+
+### Q-6: `min-time` is reported, never enforced
+
+- **Kind:** ambiguous
+- **Decided:** 2026-12-01, user (roadmap 1 T5). Registered as a candidate in PR #415.
+- **QTI:** info §2.8.5 and `qti-time-limits` `min-time` (to verify); impl §4.3 (silent on blocking).
+- **Open in QTI:** whether a minimum blocks the candidate or only describes the item.
+- **We do:** `minTimeMet` is reported in `computedContext`; no button is refused. It applies to the
+  test and to a part always, and to a section or item-ref in a linear part only.
+- **Rejected:** blocking Next or Submit until `min-time` is met (no QTI text asks for it, and a
+  candidate who has finished could be stuck).
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("What a time limit measures and
+  ends"); PR #415 candidate list.
+
+### Q-7: `allow-late-submission` ends nothing; the late time is reported
+
+- **Kind:** silent
+- **Decided:** 2026-12-01, user (roadmap 1 T5). Registered as a candidate in PR #415.
+- **QTI:** info §7.40 and impl §4.3 say a late response "should still be accepted" when late
+  submission is allowed, so QTI decides acceptance.
+- **Open in QTI:** how a late response is reported to the host.
+- **We do:** with `allow-late-submission="true"` nothing ends at `max-time` and late responses are
+  accepted (QTI). Only the reporting is ours: the scope is reported `expired` and `late`, for the
+  host to decide.
+- **Rejected:** ending the attempt at `max-time` even when late submission is allowed.
+- **Recorded also in:** [host-api.md](host-api.md) → Decided; PR #415 candidate list.
+
+### Q-8: Time-up in a simultaneous part submits the items under the limit
+
+- **Kind:** ambiguous
+- **Decided:** 2026-12-04, roadmap 1 T5 follow-up (us; PR #415 "decided by us").
+- **QTI:** info §2.8.2 (simultaneous part), §2.8.5 (time limits) and §7.40 are silent on what ends
+  at time-up.
+- **Open in QTI:** whether time-up in a simultaneous part submits, and what counts.
+- **We do:** when a test or part limit runs out (or an item's limit in such a part), the items
+  under it are submitted before they close, each opened item's one attempt counts
+  (`submitTestPart`), and `qc-test-part-submitted` is sent. Time-up in a simultaneous part scores
+  nothing on its own, since answers were scored as they changed. Outside simultaneous parts, time-up
+  scores the item on screen as it stands and closes the sessions in scope; it does not submit the
+  test, which is the host's call (`qc-test-time-up`).
+- **Rejected:** scoring at time-up (answers are already scored); leaving the items open after the
+  limit.
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("Time-up is an event");
+  PR #415 candidate list.
+
+### Q-9: Next in a linear individual part ends the attempt
+
+- **Kind:** ambiguous
+- **Decided:** 2026-11-27, roadmap 1 T3 (shipped in T3b2b).
+- **QTI:** info §2.8.2 and impl §4.1 (what Next does varies by nonlinear or linear part); impl
+  §4.4.2.6–7 cover skipping and validation only.
+- **Open in QTI:** whether Next ends an attempt the candidate has not ended, or just leaves the item.
+- **We do:** on an item whose attempt the candidate has not ended, Next runs response processing,
+  then closes the item. Skipping is Next with no response. A refused Next sends
+  `qc-test-navigation-failed`.
+- **Rejected:** leaving the item open after Next (the item would be reachable again with no
+  attempt ended).
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("Next in a linear individual part ends the attempt").
+
+### Q-10: (withdrawn: QTI decides, impl §4.4.2.1)
+
+- **Note:** attempts end by `max-attempts` (0 unlimited), or by `completionStatus` for adaptive
+  items, as impl §4.4.2.1 says. No optimal stop; `optimal` stays in `computedContext` as
+  information. Nothing to log.
+
+### Q-11: Session control inherits per attribute
+
+- **Kind:** ambiguous
+- **Decided:** 2026-11-02, roadmap 1 T1a.
+- **QTI:** impl §4.4.2 (a lower level's setting overrides a higher one, to verify).
+- **Open in QTI:** impl §4.4.2 says the lower level overrides; it does not say whether inheritance
+  is per attribute or for the whole element.
+- **We do:** each attribute is taken from the nearest level that sets it, one attribute at a time;
+  the resolved values are in `item.sessionControl`.
+- **Rejected:** taking the whole session-control element from one level.
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("Session control inherits per attribute").
+
+### Q-12: A subsection of a shuffled section stays a section
+
+- **Kind:** ambiguous
+- **Decided:** 2026-11-27, roadmap 1 T4 (PR #376).
+- **QTI:** impl §4.5.2 (ordering of sections; subsections and `keep-together`); info
+  `qti-assessment-section` `visible`, `keep-together`.
+- **Open in QTI:** what happens to a subsection that is hidden and not kept together when its
+  section is shuffled. Whether a subsection's own `shuffle` applies: impl §4.5.2 says subsections
+  "should be shuffled" (to confirm with the user).
+- **We do:** a subsection moves as one block and stays in the test, with its rubric blocks and
+  session control. Only when it is both `visible="false"` and `keep-together="false"` do its
+  children merge into the parent, carrying its `qti-item-session-control`. A `qti-ordering` with
+  attributes or children other than `shuffle` is ignored, as §4.5.2 asks of an extension the engine
+  does not know.
+- **Rejected:** lifting every subsection out of a shuffled section (the earlier behaviour).
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("Section ordering follows QTI").
+
+### Q-13: A section-ref is merged on load; a repeated item-ref identifier is rejected
+
+- **Kind:** ambiguous
+- **Decided:** 2026-11-27, roadmap 1 T1 (S9-L2-D1).
+- **QTI:** info §7.5 (section references; a referenced section is a leaf for branching, to verify);
+  info §5.6 (item-ref identifiers are unique, to verify).
+- **Open in QTI:** §7.5 allows one file to be referenced more than once, but §5.6 requires unique
+  item-ref identifiers; the two do not say how to combine them.
+- **We do:** `qtiTransformTest().load()` replaces each reference with the section it names, before
+  ordering and the host transform. The merged section takes the reference's `identifier`. A merged
+  test that repeats an item-ref identifier is rejected. A test given as a string keeps the reference,
+  with a warning.
+- **Rejected:** inventing identifiers for repeated item-refs.
+- **Gap (open on `next`):** branch rules should treat a referenced section as a leaf (§7.5), and
+  nothing marks a merged section yet. T8b adds `fromSectionRef`, built on a feature branch on
+  2026-12-03 and not yet merged; check whether it has landed before the PR.
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("A `qti-assessment-section-ref` is included").
+
+### Q-14: A `with-replacement` clone is its own item instance
+
+- **Kind:** silent
+- **Decided:** 2026-11-27, roadmap 1 T4 (PR #379).
+- **QTI:** info §7.47 (`Q01.2.SCORE` addresses the second instance of a multiply instantiated
+  item); QTI does not name an instance in the rendered test.
+- **Open in QTI:** how instances are identified in the rendered test.
+- **We do:** the rendered test gets a copy of the item-ref with identifier `item-3#2` (the first
+  selection keeps `item-3`). Navigation, state and `navItemRefId` use that id. `#` cannot occur in a
+  QTI identifier, so no clone collides with an authored one. Lookups of `Q01.2.SCORE` map onto it
+  (Q-15).
+- **Rejected:** a new `qti-assessment-item-ref` element or a suffix that could be an authored
+  identifier.
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("A `with-replacement` clone is its own
+  item-ref"); `apps/e2e/src/tests/with-replacement-resume.spec.ts`.
+
+### Q-15: A plain `Q01.SCORE` on a repeated item in a simultaneous part is NULL (deviation)
+
+- **Kind:** deviation
+- **Decided:** 2026-12-03, user (roadmap 1 T8 decision 4; host-api Decided).
+- **QTI:** info §7.47: plain `Q01.SCORE` on a multiply instantiated item in a simultaneous part is
+  the last submitted instance.
+- **Open in QTI:** nothing; QTI names the value.
+- **We do:** in a simultaneous part, plain `Q01.SCORE` on an item with several instances resolves
+  to NULL with a console warning, until T8d3 tracks submitted values. This is a deviation: QTI
+  names the last submitted instance. `Q01.2.SCORE` reads the second instance; an instance is
+  addressed as `ITEMREF#n`.
+- **Rejected:** the first instance (guesses which one the author meant); an error (would stop
+  processing).
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("`Q01.2.SCORE` reads one instance");
+  [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T8 decision 4.
+
+### Q-16: Unsubmitted responses are not visible to expressions; submitted values are
+
+- **Kind:** ambiguous
+- **Decided:** 2026-12-03, user (roadmap 1 T8 decision 6). Step T8d.
+- **QTI:** info §7.47 ("unsubmitted responses are not available during expression evaluation").
+- **Open in QTI:** what "submitted" means in an individual part, where an attempt ends rather than
+  the part being submitted.
+- **We do:** `testContext`, `state` and navigation keep the current answers, so a resumed test keeps
+  unsubmitted answers. Expressions see the submitted values, taken at each submission. A version 1
+  state has none: an item with `numAttempts` above 0 gets its stored values as submitted.
+- **Rejected:** expressions seeing the current answers (QTI says they are not available).
+- **Recorded also in:** [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T8 decisions 6–8;
+  [delivery-state.md](delivery-state.md) (the `submitted` key).
+
+### Q-17: (withdrawn: QTI decides, info §2.9 and impl §4.5.3)
+
+- **Note:** test outcome processing runs "each time the candidate submits" (info §2.9), and impl
+  §4.5.3 gives the order after an attempt ends. Nothing to log.
+
+### Q-18: A branch target made invalid only by selection or ordering is warned about and ignored
+
+- **Kind:** silent
+- **Decided:** 2026-12-03, user (roadmap 1 T8b decision 3). Registered as a candidate in T8.
+- **QTI:** info §2.8.3.2 (an item or section target must be "in the same test-part that has not
+  yet been presented"); impl §4.5.3 says "not defined" when a target is removed by selection or
+  ordering.
+- **Open in QTI:** nothing; QTI leaves the case undefined.
+- **We do:** the rule is warned about on the console and ignored; navigation goes on as if the rule
+  were absent.
+- **Rejected:** stopping the test (see Q-19, which is for XML that breaks a "must").
+- **Recorded also in:** [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T8 decision 3.
+
+### Q-19: A test with a branch target that breaks a "must" stops loading
+
+- **Kind:** ambiguous
+- **Decided:** 2026-12-03, user (roadmap 1 T8b decision 3; `major`, shipped on `next`).
+- **QTI:** info §2.8.3.2 (backward targets, item or section targets in another part, no cycles;
+  the "must" wording, to verify).
+- **Open in QTI:** what a player does with a test that breaks the rule; QTI is silent on loading.
+- **We do:** `qtiTransformTest` throws on a forbidden branch target (`sequencingErrors`), in `load`
+  and `parse`. A spec asserts it.
+- **Rejected:** loading the test and ignoring the rule (would hide an authoring error).
+- **Recorded also in:** [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T8b (`major`).
+
+### Q-20: A stored answer for an item the selection leaves out is dropped, with a warning
+
+- **Kind:** silent
+- **Decided:** 2026-11-27, roadmap 1 T4.
+- **QTI:** impl §4.5.1 (selection) and info §5.129 (`qti-selection`) do not say what happens to
+  saved answers when a selection changes.
+- **Open in QTI:** what happens to saved answers when a selection changes.
+- **We do:** 9.x ignored `qti-selection` and showed every item, so a resumed 9.x state can hold
+  answers for items the seeded selection now leaves out. They are not restored, the next state
+  written leaves them out, and a console warning names them.
+- **Rejected:** restoring them (the item is not in the candidate's test).
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("Stored answers for items a selection
+  leaves out are dropped").
+
+### Q-21: Start-at stays in the candidate's current test part
+
+- **Kind:** ambiguous
+- **Decided:** **to confirm**, registered 2026-12-04 by roadmap 5 phase 2 (side session).
+- **QTI:** `start-at` is not a QTI option; it is the delivery's. Impl §4.5.3 says test-part branch
+  targets go to "later" parts, while info §2.8.3.2 says "another" test part. The sources disagree
+  (to confirm with the user).
+- **Open in QTI:** what a delivery should do when a start point lies in a part the candidate is not in.
+- **We do:** `start-at` stays in the candidate's current test part. In a linear part it is ignored
+  unless it names the item the candidate may be on. With `navigate="section"` it opens the item's
+  section.
+- **Rejected:** moving the candidate to the named part (the part boundary is a QTI rule, info §2.8.3).
+- **Recorded also in:** roadmap 5 phase 2 notes (`r5-p2-host-startup-survey.md` in the side-session
+  notes folder); [host-api.md](host-api.md) (`navigate` and `start-at`, #328).
+
+### Q-22: The scorer view shows the answer key
+
+- **Kind:** silent
+- **Decided:** **to confirm**, registered 2026-12-04 by roadmap 5 phase 3 (side session).
+- **QTI:** info §5.159 (the test-part child list) gives a rubric view with actor scorer. Answer-key
+  visibility is not described anywhere in QTI.
+- **Open in QTI:** who sees the correct response, and when.
+- **We do:** the scorer view shows the answer key (the correct responses).
+- **Rejected:** hiding the answer key from the scorer (no QTI basis; not decided).
+- **Recorded also in:** roadmap 5 phase 3 (corrections out of the core).
+
+### Q-23: A hidden page's time is the delivery's call
+
+- **Kind:** silent
+- **Decided:** 2026-12-03, user (roadmap 1 T5b). Delivery options `timing-save-interval` (default
+  10 s) and `pause-when-hidden` (default off).
+- **QTI:** info §2.8.5 and impl §4.3 describe time limits. Neither says whether a hidden page or the
+  save rhythm counts.
+- **Open in QTI:** the save interval and what a hidden tab means.
+- **We do:** the clock keeps real time by default, so a switched tab keeps counting; `pause-when-hidden`
+  stops it. The save rhythm is `timing-save-interval`; the clock is the browser's unless a host sets
+  `clock`.
+- **Rejected:** an attribute on `qti-time-limits` for these (that element is the author's and QTI's).
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("The host decides how time is saved").
+
+### Q-24: Items in the info-item category come from the author's `category`
+
+- **Kind:** ambiguous
+- **Decided:** 2026-11-30, roadmap 1 T2d; `info-item-category` kept, `qti-test` only.
+- **QTI:** info model `qti-assessment-item-ref` `category` (the author's field); QTI does not say what
+  an informational item is.
+- **Open in QTI:** whether an item with no interactions is informational.
+- **We do:** `<test-scoring-feedback>` shows `data-informational` for an item in the configured
+  info-item category. No derivation from "no interactions".
+- **Rejected:** a hard-coded `dep-informational` category, and deriving it from the lack of
+  interactions.
+- **Recorded also in:** [host-api.md](host-api.md) → Decided (options table, `info-item-category`).
+
+### Q-25: Auto-scoring is deprecated, not kept for simultaneous parts
+
+- **Kind:** deviation
+- **Decided:** 2026-12-01, user (roadmap 1 T6); deprecated in 10.0, removed in 11.
+- **QTI:** impl §4.1 (individual part: process on submit; simultaneous part: processing "cannot take
+  place until" the part is complete).
+- **Open in QTI:** nothing; QTI gives this rule.
+- **We do:** `auto-score-items` still works on `test-navigation` with a warning, and in a simultaneous
+  part it adds nothing: every response change is processed in the background (Q-3), and submitting
+  the part ends the one attempt. Deviation, documented.
+- **Rejected:** removing it in 10.0 (a break for hosts that use it, CTU, EK, PL).
+- **Recorded also in:** [host-api.md](host-api.md) → Decided (options table, `auto-score-items`);
+  roadmap 5 phase 6.
+
+### Q-26: Validity is reported when an attempt ends or a part is submitted
+
+- **Kind:** silent
+- **Decided:** 2026-12-01, roadmap 5 phase 5 (options table).
+- **QTI:** No QTI text says when validity is reported. Info §4.4.2.7 only blocks submit
+  (`validate-responses`).
+- **Open in QTI:** when validity is reported to the candidate.
+- **We do:** `report-validity-after-scoring` is deprecated; on `qti-test` validity reports when an
+  attempt ends or a part is submitted. The default flips from reporting nothing. Removed in 11.
+- **Rejected:** keeping reporting on every change.
+- **Recorded also in:** [host-api.md](host-api.md) → Decided (options table).
+
+### Q-27: (withdrawn: QTI decides, vocab §1.2.1.8)
+
+- **Note:** the candidate may go over `max-choices`, and the violation message is vocab §1.2.1.8, so
+  the default matches QTI. The non-QTI option (`disable-at-max-choices`) stays in
+  [host-api.md](host-api.md) only. To confirm with the user, because the vocabulary says "violation".
+
+### Q-28: Inline choice default prompt text when an item has no `data-prompt`
+
+- **Kind:** silent
+- **Decided:** 2026-12-01 (options table, roadmap 5 phase 5).
+- **QTI:** vocab §1.2.7.2 decides precedence: `data-prompt` first, else platform defaults.
+- **Open in QTI:** the platform default text.
+- **We do:** when an item has no `data-prompt`, the option's default text is used. Precedence is QTI's.
+- **Recorded also in:** [host-api.md](host-api.md) → Decided (options table).
+
+### Q-29: Accessibility: a choice is activated on one named key phase
+
+- **Kind:** silent
+- **Decided:** 2026-11-12, roadmap 6 (K6, amended the same day).
+- **QTI:** impl §5.2.3 asks for keyboard operation but not the key phase.
+- **Open in QTI:** which key event activates a choice.
+- **We do:** Enter on keydown and Space on keyup for buttons and for picking up chips. Choices follow
+  the native radio and checkbox: Space toggles, arrows pick in a radio group, Enter does nothing.
+- **Rejected:** keyup for both (today's behaviour; the drag starts on keydown).
+- **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) K6, D9.
+
+### Q-30: Keyboard drag is a pick-up, move, place or cancel sequence; Tab cancels
+
+- **Kind:** silent
+- **Decided:** 2026-11-12, roadmap 6 (K7).
+- **QTI:** none (WCAG 2.5.7 names the alternative; QTI silent on keyboard drag).
+- **Open in QTI:** the keyboard model for drag.
+- **We do:** Space or Enter picks up, arrows cycle the targets, Space or Enter places, Escape cancels.
+  Tab cancels the pick-up as Escape does; Tab does not place.
+- **Rejected:** Tab placing (today's behaviour; it moves focus, so a placement by accident).
+- **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) K7, K4, D10.
+
+### Q-31: Select-then-place, and a full single-capacity slot sends its occupant back
+
+- **Kind:** silent
+- **Decided:** 2026-11-12, roadmap 6 (K8).
+- **QTI:** none; QTI is silent on a full slot.
+- **Open in QTI:** what happens to a chip dropped on a full single-capacity slot.
+- **We do:** tap to pick and tap to place are added beside dragging. A chip placed on a full
+  single-capacity slot sends the occupant back to the bank; a chip already in another slot still
+  swaps. Drag and tap behave alike.
+- **Rejected:** refusing a bank chip on a full slot, with a "slot full" message.
+- **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) K8.
+
+### Q-32: A text control keeps the platform's keys; only printable keys are stopped
+
+- **Kind:** silent
+- **Decided:** 2026-11-12, roadmap 6 (K9).
+- **QTI:** none (WCAG 2.1.1 only).
+- **Open in QTI:** nothing.
+- **We do:** a text control stops printable keys (letters, digits and punctuation without Ctrl, Alt or
+  Meta) from propagating. Tab, Escape, Enter, arrows and modifier combinations propagate.
+- **Rejected:** stopping no keys (hosts' single-key shortcuts fail) and keeping all keys stopped.
+- **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) K9.
+
+### Q-33: No native-control alternative for drag; a just-in-time message only
+
+- **Kind:** silent
+- **Decided:** 2026-11-12, roadmap 6 (A3, "end of this cell").
+- **QTI:** impl §5.2.7.4 ("best practice", keyboard directions, to verify).
+- **Open in QTI:** nothing binding; QTI recommends the directions support.
+- **We do:** no native-control alternative (no menus, no up/down buttons) and no upfront
+  instructions. A chip is picked up with a tap, Space or Enter; a tap on a slot, or arrows and
+  Enter, puts it down; Escape or Tab cancels. The only instruction is a polite message on pick-up,
+  from the message catalogue.
+- **Rejected:** per-chip menus and buttons (a control on every chip; reordering becomes a form task).
+- **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) A3.
+
+### Q-34: Accessible name: authored ARIA, else the prompt, else a generated name
+
+- **Kind:** ambiguous
+- **Decided:** 2026-11-12, roadmap 6 (R4, amended the same day).
+- **QTI:** ARIA attributes: info §2.13.3 (ARIABase). The `label` attribute is data for authoring
+  systems (info, BasePromptInteraction; no section number found).
+- **Open in QTI:** how a block interaction without ARIA is named; QTI gives `qti-prompt` but no rule
+  for the name.
+- **We do:** a block interaction is named by authored ARIA (`aria-label`, `aria-labelledby`), else its
+  `qti-prompt` (`aria-labelledby`), else a generated name from the message catalogue. The QTI `label`
+  attribute is never used as a name.
+- **Rejected:** `label` as the name (QTI says it is for authoring data).
+- **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) R4.
+
+### Q-35: An inline interaction's generated name when no QTI hint is set
+
+- **Kind:** silent
+- **Decided:** 2026-11-12, roadmap 6 (R6).
+- **QTI:** info §5.162 (text entry, `placeholder-text`, to verify); vocab §1.2 (inline choice
+  `data-prompt`, to verify). For `placeholder-text`, engines "should use" it, so QTI decides the hint
+  itself.
+- **Open in QTI:** nothing on a generated name; the hint is QTI's.
+- **We do:** authored ARIA, else the QTI hint (`placeholder-text` on text entry, `data-prompt` on
+  inline choice), else a generated name ("Answer 2 of 3"). The sentence around it is its description.
+- **Rejected:** the sentence as name (too long for a name).
+- **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) R6.
+
+### Q-36: Authored ARIA always wins over our own
+
+- **Kind:** ambiguous
+- **Decided:** 2026-11-12, roadmap 6 (R3).
+- **QTI:** info §2.13.3 (ARIABase: all 47 ARIA attributes allowed on every interaction).
+- **Open in QTI:** what wins when the author and the player both set ARIA.
+- **We do:** authored ARIA is passed through, not overwritten. Known cost, accepted: an authored
+  `aria-checked` or `aria-valuenow` can hide the real answer from a screen reader.
+- **Rejected:** overwriting authored ARIA with our own state.
+- **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) R3.
+
+### Q-37: A plain `Q01.SCORE` on a repeated item in an individual part is NULL (ambiguous)
+
+- **Kind:** ambiguous
+- **Decided:** 2026-12-03, user (roadmap 1 T8 decision 4; split from Q-15).
+- **QTI:** info §7.47: plain `Q01.SCORE` on a multiply instantiated item is "undefined" in an
+  individual part.
+- **Open in QTI:** what an individual part returns for a plain lookup on a repeated item.
+- **We do:** in an individual part, plain `Q01.SCORE` resolves to NULL with a console warning, the
+  same as in a simultaneous part until T8d3.
+- **Rejected:** the first instance (guesses which one the author meant); an error (would stop
+  processing).
+- **Recorded also in:** [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T8 decision 4.
+
+### Q-38: `allow-review` is reported, not enforced (deviation until T7)
+
+- **Kind:** deviation
+- **Decided:** 2026-11-30, user (roadmap 1 T3).
+- **QTI:** info §2.2.1 and impl §4.4.2.5 say "can not review" when `allow-review` is false.
+- **Open in QTI:** nothing; QTI gives this rule.
+- **We do:** `rules.mayBeginReview` says whether a closed item may be reviewed. What the candidate
+  sees of a closed item with `allow-review="false"` is not enforced yet; a deviation until T7.
+- **Rejected:** enforcing it now (T7 owns it).
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("`allow-review` is reported");
+  roadmap 5 phase 6.
+
+### Q-39: `auto-score-items` lifts the `max-attempts` limit
+
+- **Kind:** deviation
+- **Decided:** undated in [host-api.md](host-api.md) (its attempts section); **to confirm** with the user.
+- **QTI:** impl §4.4.2.1 (`max-attempts` limits the attempts).
+- **Open in QTI:** nothing; QTI gives the limit.
+- **We do:** with `auto-score-items`, the limit is lifted. Deviation, documented; removed with
+  `auto-score-items` in 11.
+- **Recorded also in:** [host-api.md](host-api.md) → Decided (attempts, "A closed item is disabled").
+
+### Q-40: Keyboard sequences for place, order and pair
+
+- **Kind:** silent
+- **Decided:** 2026-11-12, roadmap 6 (D10 and D11).
+- **QTI:** none; QTI is silent on keyboard sequences.
+- **Open in QTI:** the keyboard model for place, order and pair interactions.
+- **We do:** `place` and `order` share one keyboard sequence (K7 and K8; order's slots are targets
+  like gaps). `associate` uses the place sequence; `graphic-associate` keeps pick-then-pick (first
+  hotspot, second hotspot, Delete removes a line); `match` keeps its grid (arrows, Space toggles).
+- **Rejected:** order's own arrows-move-one-position model (a second model to learn, specify and test).
+- **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) D10, D11.
+
+### Q-41: Focus follows the chip
+
+- **Kind:** silent
+- **Decided:** 2026-11-12, roadmap 6 (F2).
+- **QTI:** none (WCAG 2.4.3 only).
+- **Open in QTI:** where focus goes after a placement, return or removal.
+- **We do:** after a place, focus stays on the chip in its target; after a return or removal, it goes to
+  the chip in the bank or the control.
+- **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) F2.
+
+### Q-42: Announcement politeness
+
+- **Kind:** silent
+- **Decided:** 2026-11-12, roadmap 6 (A1 and A2).
+- **QTI:** none (WCAG 4.1.3 only).
+- **Open in QTI:** how announcements are politely or assertively announced.
+- **We do:** routine events are polite (`role="status"`); validation errors and refused actions are
+  assertive (`role="alert"`). Each interaction has a per-interaction `role="alert"` region that stays in
+  the tree and is empty when there is no message.
+- **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) A1, A2.
+
+### Q-43: Tap or drag threshold (to be decided in S3)
+
+- **Kind:** silent
+- **Decided:** **Open** (roadmap 6 S3).
+- **QTI:** none.
+- **Open in QTI:** how a tap is told apart from the start of a drag.
+- **We do:** no decision yet; the drag code's pointer path decides in S3.
+- **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) K8.
+
+### Q-44: PCI frame name and role
+
+- **Kind:** silent
+- **Decided:** 2026-11-12, roadmap 6 (C1 and C2).
+- **QTI:** none (WCAG 4.1.2, 2.4.1 only).
+- **Open in QTI:** how the PCI frame is named and what role it has.
+- **We do:** the PCI frame is named uniquely from the item (authored ARIA, else its prompt, else a
+  generated "Interactive question N") by one attribute (`title`); the inner document `<title>` and
+  `lang` match. The frame drops `role="application"`, so the native frame role remains.
+- **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) C1, C2.
+
+### Q-45: Inline choice auto-sizing is on by default
+
+- **Kind:** silent
+- **Decided:** 2026-12-01 (options table, roadmap 5 phase 5).
+- **QTI:** vocab §1.2.7.1 (`qti-input-width-*` sets the width and wins over the default).
+- **Open in QTI:** the default width when no width class is set.
+- **We do:** `inline-choice-autosize` is on by default; a `qti-input-width-*` class wins over it.
+- **Recorded also in:** [host-api.md](host-api.md) → Decided (options table).
+
+### Q-46: Choice reordering is on by default
+
+- **Kind:** silent
+- **Decided:** 2026-12-01 (options table, roadmap 5 phase 5).
+- **QTI:** none.
+- **Open in QTI:** whether a candidate may reorder choices.
+- **We do:** `allow-reorder` is on by default.
+- **Recorded also in:** [host-api.md](host-api.md) → Decided (options table, `allow-reorder`).
+
+### Q-47: The shuffle seed is kept in the state
+
+- **Kind:** silent
+- **Decided:** 2026-12-01, roadmap 1 (host-api Decided).
+- **QTI:** none; QTI does not say how a resumed state reproduces a shuffle.
+- **Open in QTI:** how a state assigned after load keeps its order.
+- **We do:** `session.seed` is the seed the test was shuffled with, also when the host gave none and
+  the test fell back to one from its URL. A state assigned after the test has loaded does not
+  reshuffle it.
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("The seed used is in the state").
+
+### Q-48: A position of only a section or part does not survive `stateFromContexts`
+
+- **Kind:** silent
+- **Decided:** 2026-11-27, roadmap 1 T1e.
+- **QTI:** none; QTI does not describe a saved position in a section or part.
+- **Open in QTI:** what a saved position names.
+- **We do:** `current` is an item instance, so a position of only a section or a part (`navigate="section"`)
+  does not survive the conversion from contexts to `DeliveryState`.
+- **Recorded also in:** [delivery-state.md](delivery-state.md).
+
+### Q-49: The player does not check content at runtime; validity is the importer's job
+
+- **Kind:** silent
+- **Decided:** 2026-12-01 (runtime), 2026-12-03 (validity is not this package), roadmap 1 and `plans/qti-import.md`.
+- **QTI:** none; QTI does not say where validity is checked.
+- **Open in QTI:** where the XSD and rule checks run.
+- **We do:** the player does not check content at runtime. Whether a package is valid QTI 3 (the XSD,
+  rules from the spec) is `qti-import`'s job, not this package's.
+- **Recorded also in:** [qti-import.md](qti-import.md).
