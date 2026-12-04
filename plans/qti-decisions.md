@@ -681,3 +681,22 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **We do:** the player does not check content at runtime. Whether a package is valid QTI 3 (the XSD,
   rules from the spec) is `qti-import`'s job, not this package's.
 - **Recorded also in:** [qti-import.md](qti-import.md).
+
+### Q-50: The built-in `duration` variables read NULL until 10.x (deviation)
+
+- **Kind:** deviation
+- **Decided:** 2026-12-04, user (roadmap 1 T9, moved out of T8 and 10.0).
+- **QTI:** info §2.2.2.2: every item session has the built-in response variable `duration`, the
+  time spent in it; §2.8.5: `PART.duration` and `SECTION.duration` (and the test's) are available
+  to outcome processing.
+- **Open in QTI:** nothing; QTI names the values.
+- **We do:** an item's response processing that reads `duration`, and the test's outcome processing
+  that reads `PART.duration`, `SECTION.duration` or the test's, get NULL: the variables are not
+  declared. The time is measured and saved (`session.timing`, roadmap 1 T5) but not given to
+  expressions. Roadmap 1 T9 (10.x) gives it to them without changing the stored state.
+- **Rejected:** shipping it in 10.0 (no day-one host reads it, and it is a change towards QTI that
+  10.x may make as a minor); writing `duration` into each item's variables in `state` (changes what
+  is stored, a break).
+- **Recorded also in:** [ROADMAP.md](ROADMAP.md) → Found and Releases;
+  [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T9;
+  [roadmap-host-api.md](roadmap-host-api.md) phase 17.
