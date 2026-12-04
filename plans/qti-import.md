@@ -63,6 +63,37 @@ committed), so a published version carries the profile of its release. A spec ch
 element the umbrella package registers has a profile entry, so a component without CEM JSDoc fails
 CI instead of producing false warnings.
 
+### Profiles: lite and full
+
+Proposed 2026-12-04 with the user, with the lite profile
+([feature-modules.md](feature-modules.md) → The lite profile). The checker takes a profile:
+
+```ts
+checkPackage({ manifest, read, profile: 'lite' }); // or 'full', the default
+```
+
+- **`full`:** everything the player supports with every module plugged in; the checks above.
+- **`lite`:** the full profile minus what lite leaves out. A package that uses any of it gets a
+  `profile.*` finding: `submission-mode="simultaneous"`, `qti-time-limits` and
+  `allow-late-submission`, processing that reads `duration`, `qti-selection`, `qti-ordering
+shuffle="true"`, `qti-assessment-section-ref`, `qti-branch-rule`, `qti-pre-condition`,
+  `allow-review="false"`.
+
+Those findings mean "will not run in lite", not "behaves differently", so they need a severity the
+checker does not have yet:
+
+| Code                  | Finding                                    | Severity |
+| --------------------- | ------------------------------------------ | -------- |
+| `profile.not-in-lite` | an element or attribute value lite refuses | `error`  |
+
+`kind` gains `'profile'`, `severity` gains `'error'`. A `profile.*` finding names the module that
+would make it run (`time-limits`, `selection`…), so a host knows whether to plug it in or send
+the test to the server.
+
+The lite profile is not built from the CEM alone: the CEM lists elements and attributes, not which
+values a module adds (`simultaneous` is a value of `submission-mode`). It comes from the modules'
+own declarations (Q2).
+
 ### 2. Combinations: how the player behaves
 
 Rules across attributes and files, each with a plain-language effect. The first list, from
@@ -157,6 +188,11 @@ interface Finding {
   - `qti-assessment-section-ref` is not a feature (T1 merges it), so its JSDoc-only declaration stays.
   - Alternative, not recommended: read each `DeliveryFeature`'s `tags` from `delivery` in the profile
     build. That makes a second source next to the CEM.
+  - **Reopened 2026-12-04 by the lite profile:** lite needs to know which attribute values a module
+    adds (`submission-mode="simultaneous"`, `allow-review="false"`), which the CEM cannot say. If
+    each module declares its tags and values, the lite profile is "the CEM minus the modules not
+    loaded", and the runtime scan reads the same declarations. That makes the alternative the
+    natural source for modules, with the CEM for the rest. Not decided.
 - **Q3. `max-attempts` above 1 in a simultaneous part.** §2.8.2 says one attempt; §7.19 says a value
   above 1 means feedback must be shown, with no exception. The warning describes what we do (one
   attempt) either way.
@@ -171,6 +207,13 @@ interface Finding {
   import). `@qti-components/import` sits close to it; `@qti-components/player-profile` or
   `@qti-components/support-check` say better what this does.
 
+- **Q7. A runtime refusal in lite** (2026-12-04). "The player does not check content at runtime"
+  (2026-12-01) and "lite refuses, never ignores" meet here. Proposed: the full report comes from
+  this checker before delivery; at runtime lite only fails when the module scan finds a module that
+  is not plugged in, with one error naming the modules. That is a missing module, not a content
+  check, and the player still never imports this package. Needs the user's confirmation, since it
+  touches the 2026-12-01 decision.
+
 ## Phases (proposed)
 
 | #   | Phase                                                                                                                            | Needs                       |
@@ -178,6 +221,7 @@ interface Finding {
 | I1  | The support profile: CEM gaps closed (Q2), the HTML/MathML list, the profile generated at build, the registered-elements spec    | none                        |
 | I2  | The package: `Finding`, `checkPackage`/`checkItem`/`checkTest`, the CLI, the `unsupported.*` checks, run over our fixtures in CI | I1                          |
 | I3  | The `behaviour.*` rules, asking `delivery`                                                                                       | I2, T6; Q1, Q3, Q4 answered |
+| I4  | The `lite` profile: `profile.*` findings, severity `error`, read from the modules' declarations                                  | I2; lite decided; Q2, Q7    |
 
 Each phase is one PR into `next` with a changeset (the package starts at 0.x on its own version line,
 like `delivery`). Specs are node specs over small XML strings and our fixtures.
