@@ -580,6 +580,10 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
 - [ ] Leaving an item runs, in order: response and outcome processing, branch rules (item, then
       sections from the inside out, then the test part), pre-conditions on the target, then
       template processing of the next item (implementation guide §4.5.3).
+- [ ] The built-in `duration` variables (info model §2.2.2.2): each item's for its response
+      processing, and `PART.duration` and `SECTION.duration` in outcome processing, read from the
+      time T5 measures. T5 handed them to T8 (decisions 5 and 8) and T8's plan did not list them.
+      Found 2026-12-04, 10.0.
 - [x] Pre-conditions and branch rules on a test part are always considered, also when the part is
       nonlinear; on items and sections only in linear parts.
 - [x] Sequencing reads the T1 model and test variables, not the live DOM: `nextItem` and

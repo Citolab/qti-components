@@ -44,6 +44,7 @@ Do:
   `qti-assessment-test-connected` plus `navigateTo` (`store/events.ts:117-148`).
 - Delete the by-hand store rebuild (`mutators.ts:128-161`); it existed because assigning
   `testContext` emitted nothing.
+- From 10.0 assigning `testContext` restores nothing: see "`testContext` is read only" below.
   Evidence: read, not run
 
 ### `updateItemVariables` fires and updates immutably (PR #225)

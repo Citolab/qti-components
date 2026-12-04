@@ -28,6 +28,7 @@ Do:
   and the awaited flush at hand-in.
 - Restore once with `qtiTest.state = saved`, replacing the guarded `testContext` assignment plus
   `navigateTo(navItemId)` (`:1495-1530`). `navigate="section"` now starts at the restored section.
+- From 10.0 assigning `testContext` restores nothing: see "`testContext` is read only" below.
   Evidence: read, not run
 
 ### Resume stored contexts with `stateFromContexts` (roadmap 1, T1e)

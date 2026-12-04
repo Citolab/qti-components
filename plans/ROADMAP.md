@@ -286,6 +286,12 @@ documented, and the banner reports readiness against what the test actually need
 
 ## Found
 
+- 2026-12-04: roadmap 1 T8d2 (#414) keeps only the values on a live `DeliveryState` (T8 decision 7):
+  the lifecycle, the time and the position stay where they are, and the state's fields for them are
+  placeholders. Moving them is internal and breaks nothing, so 10.x. Its characterization spec
+  (`apps/e2e/src/tests/qti-test-state-json.spec.ts`) answers items through the shadow root and an
+  `@internal` member, against `tests.md`, until a public way to answer an item exists; rewrite it
+  then, 10.x.
 - 2026-12-04: 10.0 narrowed with the user (Releases → "Narrowed on 2026-12-04"). The host survey
   found, for roadmap 5: CitoTestUit's and Examenkompas's T8d entries say "nothing breaks" and
   "recommended", but assigning `testContext` restores nothing in 10.0, so both are breaking;

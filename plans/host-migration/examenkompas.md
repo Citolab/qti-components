@@ -52,6 +52,7 @@ Do:
   (`assessment.tsx:281-289`) on the connected event. The state restores the position too.
 - Reading `testContext.items[].variables` for the navigation (`assessment.tsx:325-345`) still works; the
   `computedContext` has the same data per item.
+- From 10.0 assigning `testContext` restores nothing: see "`testContext` is read only" below.
   Evidence: read, not run
 
 ### Public events get the `cito-` prefix (public events, PR #285)

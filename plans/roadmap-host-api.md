@@ -220,7 +220,10 @@ Done when: CI fails on any change to the public surface that `host-api.md` does 
 Plan: CLAUDE.md → Releasing.
 
 - [ ] Every host-migration file complete for the major. CitoTestUit's and Examenkompas's T8d
-      entries ("state replaces `testContext`") become breaking (found 2026-12-04).
+      entries ("state replaces `testContext`") become breaking (found 2026-12-04): T8d2 (#414) adds
+      a breaking "`testContext` is read only" entry for CitoTestUit, Kennisnet, Examenkompas and
+      Peilinglezen, and the 9.x entries point to it. In `citotestuit.md` and `kennisnet.md` the 10.0
+      entries sit under "Not in the library, still in the host", not under "Next major".
 - [ ] CitoTestUit, QTI-Editor and Examenkompas run a `10.0.0-next.x` prerelease before the release,
       so they can run 10.0 on the day it is released (decided 2026-11-30). For CitoTestUit and
       Examenkompas, check their host-migration entries against it. QTI-Editor has no
@@ -332,6 +335,9 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
 - [ ] The text-entry xfail stories (validation, pattern mask) pass, or the feature is "not
       supported" in phase 17; text entry's form data is not null.
 - [ ] Test outcome processing after each submission, not only on `submit()`: roadmap 1 T8.
+- [ ] A test-level `qti-set-outcome-value` on a `multiple` or `ordered` outcome sets the value (info
+      model, setOutcomeValue): `updateOutcomeVariable` appends to it instead, so a container nests
+      and a NULL outcome throws. Found 2026-12-04 in T8d2, read from source, not run.
 
 Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
 remaining deviation has a `Q-` entry.
