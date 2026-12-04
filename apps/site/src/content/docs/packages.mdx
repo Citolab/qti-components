@@ -55,6 +55,18 @@ Register it instead of the standard set with `import '@citolab/qti-components/co
 next to it. Its paint is its own sheet, `corrections-css` (a string) or `corrections.css`, which the
 host puts in the container's `<template><style>`; see [Styling and theming](/guides/styling/#show-corrections).
 
+A host shows corrections by calling the host element, never the item inside a container:
+
+```js
+const test = document.querySelector('qti-test');
+test.showCorrectResponse(true); // the answer key in every rendered item
+test.showCandidateCorrection(true); // the candidate's answers marked right or wrong
+```
+
+`qti-item` has the same two methods for its item. What was asked holds until the next call: an
+item rendered later, after navigation, arrives with it. Scorer view shows the answer key whatever
+was asked, and a changed answer clears its item's verdicts.
+
 ## `@qti-components/loader`
 
 Small standalone fetch helpers that don't require mounting any component: `getManifestInfo(manifestURL)` walks an `imsmanifest.xml` to a fully-resolved test structure (identifier, items, hrefs), and `getItemByUri(itemUri)` fetches and transforms a single item. Useful if you need a test's structure (e.g. to build a custom table of contents) before deciding what to render.

@@ -46,7 +46,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | #   | Phase                                             | Needs          | Status |
 | --- | ------------------------------------------------- | -------------- | ------ |
 | 2   | `src` on `qti-test` and start-up                  | none           | done   |
-| 3   | Corrections out of the core                       | none           | todo   |
+| 3   | Corrections out of the core                       | none           | done   |
 | 4   | Core stories in the plain markup (10.x)           | 2, 3           | todo   |
 | 5   | Options against QTI: research and docs page       | none           | done   |
 | 6   | Options as attributes, `configContext` as a view  | 5              | todo   |
@@ -107,16 +107,17 @@ Plan: [host-api.md](host-api.md) → Decided "The core does not know the correct
 Scope: `packages/qti-corrections`, the four interaction `*.styles.ts` with `full-correct-response`
 (match, gap-match, associate, order), `qti-base` config, the item and interaction docs.
 
-- [ ] Every correction method, property, attribute and option lives on the corrections package's
+- [x] Every correction method, property, attribute and option lives on the corrections package's
       extended elements; `correctResponseMode` and `fullCorrectResponseOnlyWhenIncorrect` leave the
-      core `ConfigContext`.
+      core `ConfigContext` (`CorrectionConfig` in the package).
 - [x] Correction stories, specs and VRT baselines move into the corrections package.
 - [x] The core names no corrections package (the #245 list, and `qti-test.host.api.stories.ts`); `core-boundary.spec.ts` holds it.
 - [x] The correction paint leaves `qti-theme` for a stylesheet of the corrections package, which a
       host loads itself (decided 2026-12-01), in the container's `<template><style>`; the Kennisnet
       corrections VRT moves with it, and `tests.md` says where VRT lives.
-- [ ] `showCorrectResponse(show)` and `showCandidateCorrection(show)` on the package's `qti-test`
-      and `qti-item`. Its two options become attributes in phase 6, with the others.
+- [x] `showCorrectResponse(show)` and `showCandidateCorrection(show)` on the package's `qti-test`
+      and `qti-item`; they hold until the next call. Its two options become attributes in
+      phase 6, with the others.
 
 PRs: (1) core cleanup and `core-boundary.spec.ts`; (2) the paint out of `qti-theme`; (3) stories,
 specs and VRT into the package; (4) the methods, which ticks this phase.
