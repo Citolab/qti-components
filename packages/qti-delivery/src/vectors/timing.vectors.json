@@ -26,6 +26,7 @@
           "testParts": {},
           "sections": {}
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -37,7 +38,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -48,7 +51,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i3": {
             "itemRefIdentifier": "i3",
@@ -59,7 +64,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -139,6 +146,7 @@
             }
           }
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -150,7 +158,9 @@
             "duration": {
               "spent": 0,
               "since": 1000
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -161,7 +171,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i3": {
             "itemRefIdentifier": "i3",
@@ -172,7 +184,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -252,6 +266,7 @@
             }
           }
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -263,7 +278,9 @@
             "duration": {
               "spent": 0,
               "since": 1000
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -274,7 +291,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i3": {
             "itemRefIdentifier": "i3",
@@ -285,7 +304,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -365,6 +386,7 @@
             }
           }
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -376,7 +398,9 @@
             "duration": {
               "spent": 0,
               "since": 1000
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -387,7 +411,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i3": {
             "itemRefIdentifier": "i3",
@@ -398,7 +424,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -478,6 +506,7 @@
             }
           }
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -489,7 +518,9 @@
             "duration": {
               "spent": 0,
               "since": 1000
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -500,7 +531,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i3": {
             "itemRefIdentifier": "i3",
@@ -511,7 +544,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -591,6 +626,7 @@
             }
           }
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -602,7 +638,9 @@
             "duration": {
               "spent": 0,
               "since": 1000
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -613,7 +651,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i3": {
             "itemRefIdentifier": "i3",
@@ -624,7 +664,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -700,6 +742,7 @@
             }
           }
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -711,7 +754,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -722,7 +767,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i3": {
             "itemRefIdentifier": "i3",
@@ -733,7 +780,9 @@
             "duration": {
               "spent": 0,
               "since": 1000
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -809,6 +858,7 @@
             }
           }
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -820,7 +870,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -831,7 +883,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i3": {
             "itemRefIdentifier": "i3",
@@ -842,7 +896,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -923,6 +979,7 @@
             }
           }
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -934,7 +991,9 @@
             "duration": {
               "spent": 500,
               "since": 1000
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -945,7 +1004,9 @@
             "duration": {
               "spent": 2000,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i3": {
             "itemRefIdentifier": "i3",
@@ -956,7 +1017,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -1036,6 +1099,7 @@
             }
           }
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -1047,7 +1111,9 @@
             "duration": {
               "spent": 3500,
               "since": 4000
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -1058,7 +1124,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i3": {
             "itemRefIdentifier": "i3",
@@ -1069,7 +1137,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -1134,6 +1204,7 @@
           "testParts": {},
           "sections": {}
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -1145,7 +1216,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -1156,7 +1229,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -1187,6 +1262,7 @@
           "testParts": {},
           "sections": {}
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -1198,7 +1274,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -1209,7 +1287,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -1251,6 +1331,7 @@
           "testParts": {},
           "sections": {}
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -1262,7 +1343,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -1273,7 +1356,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -1320,6 +1405,7 @@
           },
           "sections": {}
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -1331,7 +1417,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -1342,7 +1430,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -1390,6 +1480,7 @@
           },
           "sections": {}
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -1401,7 +1492,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -1412,7 +1505,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -1460,6 +1555,7 @@
             }
           }
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -1471,7 +1567,9 @@
             "duration": {
               "spent": 3000,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -1482,7 +1580,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -1537,6 +1637,7 @@
           "testParts": {},
           "sections": {}
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -1548,7 +1649,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -1559,7 +1662,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -1614,6 +1719,7 @@
           "testParts": {},
           "sections": {}
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -1625,7 +1731,9 @@
             "duration": {
               "spent": 15000,
               "since": 100000
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -1636,7 +1744,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },
@@ -1692,6 +1802,7 @@
           "testParts": {},
           "sections": {}
         },
+        "outcomes": [],
         "plugins": {},
         "items": {
           "i1": {
@@ -1703,7 +1814,9 @@
             "duration": {
               "spent": 10000,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i2": {
             "itemRefIdentifier": "i2",
@@ -1714,7 +1827,9 @@
             "duration": {
               "spent": 0,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           },
           "i1#2": {
             "itemRefIdentifier": "i1",
@@ -1725,7 +1840,9 @@
             "duration": {
               "spent": 4000,
               "since": null
-            }
+            },
+            "variables": [],
+            "submitted": null
           }
         }
       },

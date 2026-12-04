@@ -17,11 +17,13 @@ import type { QtiTestState } from '../types/qti-test-state';
 /**
  * Converts between `QtiTestState`, the host's persistence format, and `DeliveryState`, the one source
  * of truth to come (`plans/delivery-state.md`). Roadmap 1 T1e: pure functions, called by nothing at
- * runtime yet; `qti-test` keeps its state in `testContext` and `sessionContext` until T2 and T3 derive
- * from a `DeliveryState`.
+ * runtime yet; `qti-test` keeps its state in `testContext` and `sessionContext` until roadmap 1 T8d2
+ * runs it on a `DeliveryState`.
  *
- * Lossy on purpose, until the fields exist on both sides:
- * - the variables are not in `DeliveryState` until T8, so the way back takes them as an input;
+ * The values (each item's variables, interaction state and comment, and the test outcomes) go both
+ * ways as they are, in their order (T8d1). Lossy on purpose, until the fields exist on both sides:
+ * - a version 1 state keeps no submitted values: an item with an ended attempt counts its stored
+ *   values as submitted, any other has none (decided 2026-12-03), and the way back drops them;
  * - `DeliveryState.current` is an item instance, so a position of only a section (`navigate="section"`)
  *   or a part (`navSectionId`, `navPartId`) is not kept (decided 2026-11-27);
  * - a version 1 `QtiTestState` has no seed, order or start time, so the caller passes them in;
@@ -48,9 +50,16 @@ export interface DeliveryStateInputs {
   itemFacts?: ItemFactsByRef;
 }
 
+/** A copy of a value, so a converted state shares no arrays with its source. */
+const copyValue = <T extends { value: string | string[] | null }>(variable: T): T => ({
+  ...variable,
+  value: Array.isArray(variable.value) ? [...variable.value] : variable.value
+});
+
 /**
- * A `DeliveryState` from a stored `QtiTestState`: the order, the item on screen, the plugin entries
- * and each item's session: its ended attempts and `completionStatus` from its variables, its
+ * A `DeliveryState` from a stored `QtiTestState`: the order, the item on screen, the plugin entries,
+ * the test outcomes and each item's session: its values, its ended attempts and `completionStatus`
+ * from its variables, its
  * lifecycle state derived from them, its session control and its position (closed when no attempt
  * is left or a linear part has passed it; interacting on screen; else initial or suspended). An item
  * on screen that the order does not have, and a position of only a section or a part, give
@@ -71,7 +80,8 @@ export function deliveryStateFromQtiTestState(state: QtiTestState, inputs: Deliv
   const currentIndex = current ? delivery.order.indexOf(current) : -1;
   const items = Object.fromEntries(
     delivery.order.map((id, index) => {
-      const variables = state.test.items.find(item => item.identifier === id)?.variables ?? [];
+      const stored = state.test.items.find(item => item.identifier === id);
+      const variables = stored?.variables ?? [];
       const value = (name: string) => variables.find(variable => variable.identifier === name)?.value;
       const numAttempts = Math.max(0, Math.trunc(Number(value('numAttempts')) || 0));
       const status = value('completionStatus');
@@ -91,30 +101,49 @@ export function deliveryStateFromQtiTestState(state: QtiTestState, inputs: Deliv
         presented: id === current,
         passed: sameLinearPart && index < currentIndex
       });
-      const item: ItemDeliveryState = { ...delivery.items[id], lifecycle, numAttempts, completionStatus };
+      const item: ItemDeliveryState = {
+        ...delivery.items[id],
+        lifecycle,
+        numAttempts,
+        completionStatus,
+        variables: variables.map(copyValue),
+        submitted: numAttempts > 0 ? variables.map(copyValue) : null,
+        ...(stored?.state ? { interactionState: { ...stored.state } } : {}),
+        ...(typeof stored?.comment === 'string' ? { comment: stored.comment } : {})
+      };
       return [id, item];
     })
   );
-  return { ...delivery, current, items, plugins: { ...(state.session.plugins ?? {}) } };
+  return {
+    ...delivery,
+    current,
+    outcomes: state.test.outcomes.map(copyValue),
+    items,
+    plugins: { ...(state.session.plugins ?? {}) }
+  };
 }
 
 /**
- * A `QtiTestState` from a `DeliveryState`: the item on screen and the plugin entries, with the
- * variables from `test` (the live contexts' values, as `qtiTest.state` reads them). The `test` input
- * goes when the variables move into `DeliveryState` (T8).
+ * A `QtiTestState` from a `DeliveryState`: every item of the order, in that order, with its values,
+ * interaction state and comment; the test outcomes; the item on screen and the plugin entries. The
+ * submitted values are not kept: a version 1 state has no place for them.
  *
  * @internal
  */
-export function qtiTestStateFromDeliveryState(delivery: DeliveryState, test: QtiTestState['test']): QtiTestState {
+export function qtiTestStateFromDeliveryState(delivery: DeliveryState): QtiTestState {
   return {
     version: QTI_TEST_STATE_VERSION,
     test: {
-      items: test.items.map(item => ({
-        ...item,
-        variables: item.variables.map(v => ({ ...v, value: Array.isArray(v.value) ? [...v.value] : v.value })),
-        ...(item.state ? { state: { ...item.state } } : {})
-      })),
-      outcomes: test.outcomes.map(o => ({ ...o, value: Array.isArray(o.value) ? [...o.value] : o.value }))
+      items: delivery.order.map(id => {
+        const { variables, interactionState, comment } = delivery.items[id];
+        return {
+          identifier: id,
+          variables: variables.map(copyValue),
+          ...(interactionState ? { state: { ...interactionState } } : {}),
+          ...(comment !== undefined ? { comment } : {})
+        };
+      }),
+      outcomes: delivery.outcomes.map(copyValue)
     },
     session: {
       ...(Object.keys(delivery.plugins).length > 0 ? { plugins: { ...delivery.plugins } } : {}),

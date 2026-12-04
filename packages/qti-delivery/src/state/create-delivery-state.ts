@@ -17,7 +17,8 @@ export interface CreateDeliveryStateOptions {
 
 /**
  * A fresh delivery state: the item instances in `order`, each `initial` with no attempts and
- * `not_attempted` with no time spent, nothing on screen, no plugin entries, started now by the given clock.
+ * `not_attempted` with no time spent and no variables; no test outcomes, nothing on screen, no
+ * plugin entries, started now by the given clock.
  */
 export function createDeliveryState({ clock, seed = null, order = [] }: CreateDeliveryStateOptions): DeliveryState {
   const parsed = order.map(parseItemInstanceId);
@@ -39,7 +40,9 @@ export function createDeliveryState({ clock, seed = null, order = [] }: CreateDe
       lifecycle: 'initial',
       numAttempts: 0,
       completionStatus: 'not_attempted',
-      duration: stoppedStopwatch()
+      duration: stoppedStopwatch(),
+      variables: [],
+      submitted: null
     };
     return id;
   });
@@ -50,6 +53,7 @@ export function createDeliveryState({ clock, seed = null, order = [] }: CreateDe
     current: null,
     order: instances,
     timing: { test: stoppedStopwatch(), testParts: {}, sections: {} },
+    outcomes: [],
     plugins: {},
     items
   };

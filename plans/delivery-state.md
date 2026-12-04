@@ -59,10 +59,14 @@ Per item instance (`ItemInstanceId` → item):
 | `numAttempts`       | attempts ended so far (QTI counts them as they begin)                       | T3    |
 | `duration`          | a stopwatch: the time spent `interacting` (decided 2026-12-01)              | T5    |
 | `completionStatus`  | QTI's `completionStatus`                                                    | T3    |
-| `responses`         | response variable values                                                    | T8    |
-| `outcomes`          | outcome variable values                                                     | T8    |
-| `templates`         | template variable values                                                    | T8    |
-| `interactionState`  | opaque per-interaction state (a PCI's `getState()`), by response identifier | T8    |
+| `variables`         | the item variables now, `{ identifier, type?, value }` in the item's order  | T8d1  |
+| `submitted`         | the variables at the last submission (§7.47), null before the first         | T8d1  |
+| `interactionState`  | opaque per-interaction state (a PCI's `getState()`), by response identifier | T8d1  |
+| `comment`           | the candidate's comment (`allow-comment`), not assessed                     | T8d1  |
+
+The variables are one list with each one's kind (`response`, `outcome`, `template`, or `context`
+from a 9.x state), not a map per kind: a 9.x state holds variables without a kind, and the list
+keeps the order, so a stored state's JSON stays the same through the conversions (T8d1, 2026-12-03).
 
 T0 ships `version`, `seed`, `startedAt`, `current` and `items` with `itemRefIdentifier` and
 `occurrence`; each phase adds its fields.
@@ -86,8 +90,9 @@ restoring on `next` (decided 2026-11-18):
 - `QtiTestState` converts to and from `DeliveryState` (T1e) with internal functions that nothing
   calls at runtime yet: `qti-test` keeps its state in its contexts until T2 and T3 derive from a
   `DeliveryState`. A version 1 state has no seed, order or start time, so the conversion takes them
-  as inputs (the order from the rendered test, shuffled with the host's seed). The variables come
-  back from the live contexts until T8. A position of only a section or a part (`navigate="section"`)
+  as inputs (the order from the rendered test, shuffled with the host's seed). The values go both
+  ways (T8d1); a version 1 state has no submitted values, so an item with an ended attempt counts its
+  stored values as submitted (decided 2026-12-03). A position of only a section or a part (`navigate="section"`)
   does not survive the conversion, since `current` is an item instance (decided 2026-11-27).
 - A spec restores real saved states from each host, anonymised, and runs in every phase:
   `apps/e2e/src/tests/stored-states.spec.ts`, over CitoTestUit's, the only host that stores state
@@ -104,7 +109,7 @@ Decided. What the delivery keeps:
   feedback (§2.6, and Figure 2.1 as the plan read it; the figure itself was not checked). Each rule
   of `qti-item-session-control` is a guard; `itemRules` answers what a session may do, and
   `navigationRules` whether the candidate may go on or back. Pure functions, with JSON vectors.
-- **Until `qti-test` runs on a live `DeliveryState` (T8)** the state is a map per item in
+- **Until `qti-test` runs its lifecycle on a live `DeliveryState` (after T8: T8d moves only the values, decided 2026-12-03)** the state is a map per item in
   `test-navigation`, changed only through the table: `followItemSession` at every update (an item
   rendered in its ref begins its attempt or resumes, one taken off screen is suspended, one a linear
   part has passed is closed) and `endItemAttempt` when an attempt ends. A session remembers the
@@ -132,7 +137,7 @@ Decided. What the delivery keeps:
   (`deriveComputedContext`) whose inputs are the contexts until T3 and T8 move the candidate's state
   here; `initContext` into `item.data`; `stampContext` the stamp's flat view of the current part.
 - **T3**: `lifecycle`, `numAttempts`, `completionStatus` (T3d); the `can*` flags derived from them
-  (`itemRules`, never stored). Until `qti-test` runs on a live `DeliveryState` (T8), the lifecycle
+  (`itemRules`, never stored). Until `qti-test` runs its lifecycle on a live `DeliveryState` (after T8), the lifecycle
   state is a per-item map in `test-navigation`, changed only through `transition`.
 - **T4**: `order` written once from the seed: the rendered test's instance ids, a
   `with-replacement` clone as `item-3#2` wherever ordering puts it.
