@@ -58,6 +58,7 @@ Vitest projects (`vitest.config.ts`): `stories` runs every story's play function
 | Question                                         | Owner                                                  |
 | ------------------------------------------------ | ------------------------------------------------------ |
 | What hosts may use, every API decision           | `plans/host-api.md`                                    |
+| Where QTI is silent or ambiguous, what we chose  | `plans/qti-decisions.md`                               |
 | What each host uses and must change              | `plans/host-migration/*.md`                            |
 | What is built when, what is decided before it    | `plans/ROADMAP.md` and the roadmaps it lists           |
 | Layers, parts, states, tokens, overrides         | `packages/qti-theme/CONTRACT.md`                       |
@@ -72,6 +73,12 @@ Read the matching rule before writing code in an area, even if it has not loaded
 - **QTI decides.** The XSD for structure, then the QTI 3 spec text for behaviour, then the 1EdTech
   conformance suite. When two disagree, present the evidence and ask; never pick a deviation or add
   a non-QTI switch to keep old behaviour. QTI 3 only. See `.claude/rules/qti-spec.md`.
+- **Log every QTI behaviour decision.** When we decide behaviour that QTI leaves silent or
+  ambiguous, or knowingly deviate from it, add an entry to `plans/qti-decisions.md` in the same
+  change: the QTI references, what it leaves open, what we chose, what we rejected and the date.
+  It is the source for the public "how we read QTI" documentation, so it holds every such decision,
+  past and new, also when the decision is recorded elsewhere too (`host-api.md`, a roadmap, a host
+  file). The host files say what a host must change; this log says where our behaviour is our own.
 - **`qti-` belongs to 1EdTech.** Everything that is ours is `qc-` where names are shared: tokens
   (`--qc-*`), events (`qc-*`) and our elements (roadmap phase 14), except the host elements
   `qti-test` and `qti-item`, which keep their names. An attribute we add to a 1EdTech element is
