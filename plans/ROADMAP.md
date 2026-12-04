@@ -286,6 +286,13 @@ documented, and the banner reports readiness against what the test actually need
 
 ## Found
 
+- 2026-12-04: roadmap 1 T5 and T6 left, besides the steps now in T7, T8 and phases 6 and 18:
+  time limits run in `<test-navigation>`, so a `<qti-test>` without one measures nothing and ends
+  nothing; the test's stopwatch runs only while an item is current, so time before the first item
+  is on screen does not count (QTI counts navigation too); the CEM lacks `qti-test`'s mixin
+  properties (`clock`, `state`, `requestTimeout`; the rest of G5 is 10.x). CitoTestUit, whose tests
+  are simultaneous, never calls `submit()`, so no attempt is ever counted; that is the host's
+  (`host-migration/citotestuit.md`). Read from source, not run.
 - 2026-12-04: 10.0 narrowed with the user (Releases → "Narrowed on 2026-12-04"). The host survey
   found, for roadmap 5: CitoTestUit's and Examenkompas's T8d entries say "nothing breaks" and
   "recommended", but assigning `testContext` restores nothing in 10.0, so both are breaking;
