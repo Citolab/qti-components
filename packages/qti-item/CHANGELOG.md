@@ -1,5 +1,13 @@
 # @qti-components/item
 
+## 1.5.1-next.9
+
+### Patch Changes
+
+- Updated dependencies [[`3888a9e`](https://github.com/Citolab/qti-components/commit/3888a9e684621af173fb6d039ccb67b54eb28a93)]:
+  - @qti-components/base@3.0.0-next.21
+  - @qti-components/processing@1.7.0-next.7
+
 ## 1.5.1-next.8
 
 ### Patch Changes
