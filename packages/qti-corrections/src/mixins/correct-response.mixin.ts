@@ -256,11 +256,10 @@ export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>
 
       const containerDiv = document.createElement('div');
       containerDiv.classList.add('full-correct-response');
-      if (this.isInline) {
-        containerDiv.classList.add('full-correct-response-inline');
-      } else {
-        containerDiv.classList.add('full-correct-response-block');
-      }
+      // Structure, not paint, so it is set here rather than left to a stylesheet the host may not
+      // load: an inline key that fell back to a block would break the sentence it sits in.
+      containerDiv.classList.add(this.isInline ? 'full-correct-response-inline' : 'full-correct-response-block');
+      containerDiv.style.display = this.isInline ? 'inline-block' : 'block';
       containerDiv.role = 'full-correct-response';
       containerDiv.appendChild(clone);
 

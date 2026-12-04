@@ -17,6 +17,11 @@ export interface SessionContext {
    * `qc-test-update-plugin-state` request.
    */
   plugins?: Readonly<Record<string, unknown>>;
+  /**
+   * The seed the test's selection and ordering were done with, and items shuffle with: the
+   * host's, or one taken from the test's URL. Part of the persisted state (`QtiTestState.session.seed`).
+   */
+  seed?: string | null;
 }
 
 export const INITIAL_SESSION_CONTEXT: Readonly<SessionContext> = { view: 'candidate' };

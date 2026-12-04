@@ -41,7 +41,8 @@ export type QtiContextType = {
    * - seeded item interaction shuffling in `item-container` and during test navigation.
    *
    * Typically generated once per session by the host/backend and passed in via
-   * `QTI_CONTEXT`. When omitted, each item falls back to its own URI-derived seed.
+   * `QTI_CONTEXT`. When omitted, a test uses its URL as the seed and keeps it in its state
+   * (`session.seed`); an item on its own falls back to its own URI-derived seed.
    */
   seed?: Seed;
   [key: string]: string | string[]; // Allow for additional context variables

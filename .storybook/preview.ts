@@ -27,6 +27,8 @@ const mswSetup = async () => {
  */
 import 'modern-normalize/modern-normalize.css';
 import '../packages/qti-theme/src/item.css';
+// The corrections paint, which the theme no longer carries: the lab shows corrections everywhere.
+import '../packages/qti-corrections/src/styles/corrections.css';
 import './themes.css';
 // The single QTI theme, inlined into the preview document so every story is themed. This replaces
 // the old multi-substrate switcher (one theme now — see the theme-architecture pivot); a story that

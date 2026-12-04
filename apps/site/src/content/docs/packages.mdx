@@ -52,7 +52,8 @@ answer key and the candidate's verdicts added (`showCorrectResponse`, `showCandi
 `correct-response` and `show-*` attributes), plus the controls `item-show-correct-response`,
 `item-show-candidate-correction`, `item-correct-response-mode` and `test-show-correct-response`.
 Register it instead of the standard set with `import '@citolab/qti-components/corrections'`, never
-next to it.
+next to it. Its paint is its own sheet, `corrections-css` (a string) or `corrections.css`, which the
+host puts in the container's `<template><style>`; see [Styling and theming](/guides/styling/#show-corrections).
 
 ## `@qti-components/loader`
 

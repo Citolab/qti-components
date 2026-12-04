@@ -22,7 +22,8 @@ packages/qti-theme/src/styles/qti-theme/index.css:
 
 Precedence rule: later layer wins at equal specificity. `interactions.brand` is empty in the theme
 on purpose: it is where a brand's resting look goes (§11), and it must stay declared so that paint
-lands under states and corrections, not above them. Above the theme there is only `qti-extended`
+lands under states and corrections, not above them. `interactions.corrections` is empty in the theme
+too: the corrections package's own sheet fills it (§2). Above the theme there is only `qti-extended`
 (`item.css`) and unlayered host CSS.
 
 ## 2. Ownership by layer
@@ -34,7 +35,7 @@ so every layer reads every token.
 ### qti-components.global
 
 - Cross-interaction semantics only.
-- Shared chip, placeholder, drag-highlight, return-anchor, and correction-badge rules.
+- Shared chip, placeholder, drag-highlight and return-anchor rules.
 - Must not contain interaction-specific geometry.
 
 ### qti-components.interactions.base
@@ -51,8 +52,11 @@ so every layer reads every token.
 
 ### qti-components.interactions.corrections
 
-- Answer-key and correction-view paint, including full-correct-response.
-- Owns answer-blue treatment and answer check glyphs.
+- Empty in the theme, and declared so that it ranks above the states. The corrections package fills
+  it with its own sheet (`corrections.css`), which a host loads in the container's
+  `<template><style>` (`plans/host-api.md` → Styling).
+- Holds the answer-key and correction-view paint: the answer-blue treatment, the answer check glyph,
+  the verdict tints and the correction badge.
 - Can override base/states paint where answer-key semantics require it.
 
 ### qti-components.reset

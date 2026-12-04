@@ -120,9 +120,10 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
        * Resetting on that announcement discarded every one of those
        * registrations, so no test-level outcome could be read or set.
        */
-      this.addEventListener('qti-testdoc-loaded', () => {
+      this.addEventListener('qti-testdoc-loaded', (e: Event) => {
+        const seed = (e as CustomEvent<{ seed?: string | null } | null>).detail?.seed ?? null;
         this.testContext = INITIAL_TEST_CONTEXT;
-        this.sessionContext = INITIAL_SESSION_CONTEXT;
+        this.sessionContext = seed === null ? INITIAL_SESSION_CONTEXT : { ...INITIAL_SESSION_CONTEXT, seed };
       });
 
       /**

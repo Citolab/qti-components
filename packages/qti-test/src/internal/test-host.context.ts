@@ -30,6 +30,11 @@ export interface TestHost extends HTMLElement {
   qtiContext: QtiContext;
   postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
   /**
+   * Waits for a promised `state` and answers the seed of the state the test will start from, or
+   * null; `test-container` selects and shuffles with it, before the host's `qtiContext` seed.
+   */
+  settledStateSeed(): Promise<string | null>;
+  /**
    * Set by `test-navigation`, which keeps the item sessions: asked by the navigation mixin before a
    * Next in a linear part leaves `itemRefId`, while that item is still rendered. It ends the item's
    * attempt when one is open (roadmap 1, T3b2b) and answers null, or answers why the item may not

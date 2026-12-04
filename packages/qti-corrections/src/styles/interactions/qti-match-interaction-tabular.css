@@ -1,0 +1,33 @@
+qti-match-interaction.qti-match-tabular {
+  /* Correct / incorrect overlays — border on the outer box, and a matching fill on the inner
+     indicator when checked. */
+  &::part(control candidate-correct) {
+    border-color: var(--qti-correct);
+  }
+  &::part(control candidate-incorrect) {
+    border-color: var(--qti-incorrect);
+  }
+
+  &::part(control checked candidate-correct) {
+    border-color: var(--qti-correct);
+    background-color: var(--qti-correct);
+  }
+
+  &::part(control checked candidate-incorrect) {
+    border-color: var(--qti-incorrect);
+    background-color: var(--qti-incorrect);
+  }
+}
+
+/* The answer-key clone: `answer-key` on the cloned host (CorrectResponseMixin), where the
+   `.full-correct-response` wrapper class used to be read. */
+qti-match-interaction.qti-match-tabular:state(answer-key) {
+  &::part(control checked) {
+    @mixin answer;
+  }
+
+  &::part(control-mark radio checked),
+  &::part(control-mark checkbox checked) {
+    background-color: var(--qti-answer-fg);
+  }
+}

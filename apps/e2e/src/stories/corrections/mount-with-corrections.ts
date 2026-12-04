@@ -1,3 +1,5 @@
+import correctionsCss from '@qti-components/corrections/corrections-css';
+
 // The layout classes of the demos; Storybook chrome, not a package this app depends on.
 // eslint-disable-next-line import/no-relative-packages
 import utilitiesCss from '../../../../../.storybook/utilities.css?inline';
@@ -16,7 +18,9 @@ utilitiesSheet.replaceSync(utilitiesCss);
  * the registry of the document that created it; built outside and moved in, it would stay standard.
  *
  * A container renders its items with a registry of its own, so each `item-container` and
- * `test-container` gets the same corrections registry.
+ * `test-container` gets the same corrections registry, and the corrections sheet in its
+ * `<template><style>`, as a host puts it there: the theme lives in the container's shadow root, and
+ * the correction paint is not in the theme.
  *
  * Returns the host element; the demo lives in `host.shadowRoot`.
  */
@@ -29,6 +33,12 @@ export const mountWithCorrections = (markup: string): HTMLElement => {
     'item-container, test-container'
   )) {
     container.customElementRegistry = correctionRegistry();
+    const template =
+      container.querySelector<HTMLTemplateElement>(':scope > template') ??
+      container.insertBefore(document.createElement('template'), container.firstChild);
+    const style = document.createElement('style');
+    style.textContent = correctionsCss;
+    template.content.prepend(style);
   }
   return host;
 };

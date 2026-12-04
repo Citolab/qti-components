@@ -3,10 +3,14 @@ import { expect, test, describe, beforeEach } from 'vitest';
 
 import '@qti-components/interactions';
 
+import correctionsCss from '@qti-components/corrections/corrections-css';
 import itemCss from '@qti-components/theme/item-css';
 
 /**
  * Candidate corrections are OPT-IN per interaction, and this is what holds that together.
+ *
+ * The paint is this package's `corrections.css`, loaded next to the theme as a host loads it; the
+ * theme only declares the layer it lands in.
  *
  * The tint used to come from one unscoped rule in qti-corrections.css claiming `:state(drag)` across
  * every interaction at once. It is declared per interaction now, so an interaction that never states
@@ -40,7 +44,7 @@ const applyTheme = () => {
   document.querySelectorAll('style[data-corr]').forEach(s => s.remove());
   // The theme fades a verdict in (qti-motion.css); a computed colour read right after the state is
   // set would be mid-fade. Its one knob is an inherited input, so zeroing it here reaches every root.
-  for (const css of [normalizeCss, itemCss, ':root { --qc-motion: 0; }']) {
+  for (const css of [normalizeCss, itemCss, correctionsCss, ':root { --qc-motion: 0; }']) {
     const style = document.createElement('style');
     style.setAttribute('data-corr', '');
     style.textContent = css;
@@ -221,4 +225,45 @@ describe('candidate correction paint', () => {
     expect(parseFloat(cs.borderTopWidth), 'but draws no border over the image').toBe(0);
     expect(parseFloat(cs.paddingLeft), 'and takes no padding').toBe(0);
   });
+
+  /**
+   * Where a host puts it: item-container adopts the theme into its shadow root, and the host adds
+   * this sheet in the container's `<template><style>`. A shadow root's `<style>` cascades before its
+   * adopted sheets, and a layer is ordered where it is first named, so the sheet restates the theme's
+   * layer order first; without that, the corrections layer is created here, first, and every theme
+   * layer outranks it.
+   */
+  test.each(CASES.map(c => [c.name, c] as const))(
+    '%s: in a container shadow root, a <style> corrections sheet still outranks the theme',
+    async (_n, spec) => {
+      document.querySelectorAll('style[data-corr]').forEach(s => s.remove());
+      const motion = document.createElement('style');
+      motion.setAttribute('data-corr', '');
+      motion.textContent = ':root { --qc-motion: 0; }';
+      document.head.appendChild(motion);
+
+      const host = document.createElement('div');
+      document.body.replaceChildren(host);
+      const shadow = host.attachShadow({ mode: 'open' });
+      const theme = new CSSStyleSheet();
+      theme.replaceSync(itemCss);
+      shadow.adoptedStyleSheets = [theme];
+      shadow.innerHTML = `<style>${correctionsCss}</style><qti-item-body>${spec.html}</qti-item-body>`;
+      await settle();
+
+      // The token as the shadow root resolves it: the theme is loaded there, not in the document.
+      const probe = document.createElement('div');
+      probe.style.color = 'var(--qti-incorrect)';
+      shadow.appendChild(probe);
+      const incorrect = getComputedStyle(probe).color;
+      probe.remove();
+
+      const el = shadow.querySelector(spec.carrier) as HTMLElement & { internals?: ElementInternals };
+      el.internals?.states?.add('candidate-incorrect');
+      await settle();
+
+      const target = spec.painted ? (el.shadowRoot?.querySelector(spec.painted) as HTMLElement) : el;
+      expect(getComputedStyle(target).color, `${spec.name}: the verdict beats the theme`).toBe(incorrect);
+    }
+  );
 });

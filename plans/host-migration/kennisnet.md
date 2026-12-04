@@ -559,6 +559,23 @@ set, `src` wins. The Angular directive in `projects/shared/src/lib/qti/test-cont
 it): set `src` on the enclosing `qti-test` instead.
 Evidence: read from qti-components source, `initTest.ts` and `test-container.ts`, not run
 
+### The test starts by itself: `state` may be a promise, `start-at`, `navigate` defaults to `item` (roadmap 5 phase 2)
+
+Status: recommended
+Members: `state` (a promise too), `start-at` (new), `testContext` (assigning it is deprecated),
+`navigateTo`
+Do: nothing is required: the directive already sets `navigate: 'item'`
+(`projects/shared/src/lib/qti/qti-test.ts:10-13`), so the test starts as it did. What gets
+better: the state is fetched in parallel (`store/actions/load.ts:47-51`) and assigned as
+`testContext` in `handleQtiAssessmentTestConnected` (`store/events.ts:132-148`), which drops a
+state that arrives after the test connected, and `restoreNavigationTarget` (`events.ts:117-129`)
+navigates on top of the test's own start. Assign the request instead:
+`qtiTest.state = playerApi().getState(…).then(data => data ? stateFromContexts(data.sharedState) : null)`,
+and drop the `testContext` assignment and `restoreNavigationTarget`. The test waits for the state
+and opens the saved item, with one navigation. The deep link from `[navigateTo]`
+(`qti-test.ts:42-47`) becomes `start-at`.
+Evidence: read from qti-components source and `projects/shared/src/lib`, not run
+
 ### Time limits are measured; `state` holds the time spent (roadmap 1, T5b)
 
 Status: behaviour change; nothing required
@@ -583,3 +600,15 @@ Do: nothing. In a test with `qti-time-limits`, when a `max-time` runs out (witho
 closed and disabled; `qc-test-time-up` (`{ scope, identifier }`) is sent. The test is not submitted:
 listen for the event and call `submit()`, or place `<test-time-up>`, if you want that.
 Evidence: no `qti-time-limits` in the host's source or packages (grep), not run
+
+### The correction paint is the corrections package's own sheet (roadmap 5, phase 3)
+
+Status: breaking (10.0)
+Members: `item.css`, `@citolab/qti-components/corrections-css`, `/corrections.css`
+Do: the theme no longer paints the verdicts, the answer key or the correction badges. Where the host
+shows corrections, add the corrections sheet to the `<template><style>` it already puts in
+`test-container` (or `item-container`): `import correctionsCss from '@citolab/qti-components/corrections-css'`
+and render `<style>${correctionsCss}</style>` there. A sheet in the page does not reach the items.
+Without it, corrections work but show no colour. The rules themselves are unchanged, so any own CSS
+on `::part(correction …)` and `:state(answer-key)` keeps working.
+Evidence: read from the host's `projects/shared/src/lib/qti` (it registers `/corrections` and shows the verdicts and the answer key), not run

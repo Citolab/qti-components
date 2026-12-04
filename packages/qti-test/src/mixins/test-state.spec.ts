@@ -157,10 +157,11 @@ describe('qti-test state', () => {
         { capture: true }
       );
 
-      qtiTest.state = savedState();
+      // The test started by itself on ITEM-1; the state says the candidate was on ITEM-2.
+      qtiTest.state = savedState({ navItemRefId: 'ITEM-2' });
 
       expect(variable(qtiTest, 'ITEM-1', 'RESPONSE')?.value).toBe('B');
-      expect(requested).toEqual([{ type: 'item', id: 'ITEM-1' }]);
+      expect(requested).toEqual([{ type: 'item', id: 'ITEM-2' }]);
     });
 
     it('pushes the state into an item that is already on screen', async () => {
@@ -175,8 +176,9 @@ describe('qti-test state', () => {
     it('drops a stored position the test no longer has', () => {
       qtiTest.state = savedState({ navItemRefId: 'REMOVED-ITEM', navSectionId: 'REMOVED-SECTION' });
 
-      expect(qtiTest.sessionContext.navItemRefId).toBeUndefined();
-      expect(qtiTest.sessionContext.navSectionId).toBeUndefined();
+      // The candidate stays where the test started them.
+      expect(qtiTest.sessionContext.navItemRefId).toBe('ITEM-1');
+      expect(qtiTest.sessionContext.navSectionId).not.toBe('REMOVED-SECTION');
     });
 
     it('drops, with a warning, the answers for an item the test does not present', () => {

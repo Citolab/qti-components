@@ -7,6 +7,7 @@ import { qtiItemElements } from '@qti-components/item/elements';
 import { qtiProcessingElements } from '@qti-components/processing/elements';
 import { qtiCorrectionElements } from '@qti-components/corrections/elements';
 import { qtiTestElements } from '@qti-components/test/elements';
+import correctionsCss from '@qti-components/corrections/corrections-css';
 import itemCss from '@qti-components/theme/item-css';
 
 import type { Decorator } from '@storybook/web-components-vite';
@@ -44,6 +45,9 @@ const createCorrectionRegistry = () => {
 
 const itemSheet = new CSSStyleSheet();
 itemSheet.replaceSync(itemCss);
+// The corrections paint is not in the theme: a host showing corrections loads it next to it.
+const correctionsSheet = new CSSStyleSheet();
+correctionsSheet.replaceSync(correctionsCss);
 
 type BoundContainerState = {
   itemXML?: string;
@@ -76,7 +80,7 @@ export const withCorrection: Decorator = story => {
   if (hasContainerStory) {
     const host = document.createElement('div');
     const shadow = host.attachShadow({ mode: 'open', customElementRegistry: correctionRegistry() });
-    shadow.adoptedStyleSheets = [itemSheet];
+    shadow.adoptedStyleSheets = [itemSheet, correctionsSheet];
 
     const wrapper = document.createElement('div');
     while (scratch.firstChild) {
@@ -94,7 +98,7 @@ export const withCorrection: Decorator = story => {
 
   const host = document.createElement('div');
   const shadow = host.attachShadow({ mode: 'open', customElementRegistry: correctionRegistry() });
-  shadow.adoptedStyleSheets = [itemSheet];
+  shadow.adoptedStyleSheets = [itemSheet, correctionsSheet];
 
   // Keep a wrapper so correction clones can be inserted via interaction.parentElement.
   shadow.innerHTML = `<div>${markup}</div>`;

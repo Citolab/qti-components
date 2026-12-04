@@ -24,23 +24,25 @@ Everything you call on, listen to or configure around a `<qti-test>`.
 
 ### Persisting a session
 
-| Member                                     | Status         | Notes                                                                                          |
-| ------------------------------------------ | -------------- | ---------------------------------------------------------------------------------------------- |
-| `qtiTest.state`                            | **Supported**  | Assign to resume. Safe before or after the test loads. See Persist & restore on the docs site. |
-| `qc-test-state-changed`                    | **Supported**  | Fires on every change. `detail` is the state to save. Debounce your writes.                    |
-| `cito-test-state-changed`                  | **Deprecated** | Use `qc-test-state-changed`. Same `detail`; still sent for one major.                          |
-| `qtiTest.updateItemVariables(ref, values)` | **Supported**  | Write a value you computed elsewhere, such as a backend score. It reaches `state`.             |
-| `qti-test-context-updated`                 | **Deprecated** | Use `qc-test-state-changed`. The payload includes the answer key.                              |
-| Assigning `qtiTest.testContext`            | **Deprecated** | Use `state`.                                                                                   |
+| Member                                     | Status         | Notes                                                                                                       |
+| ------------------------------------------ | -------------- | ----------------------------------------------------------------------------------------------------------- |
+| `qtiTest.state`                            | **Supported**  | Assign to resume, a promise too; the test opens the saved position. See Persist & restore on the docs site. |
+| `qc-test-state-changed`                    | **Supported**  | Fires on every change. `detail` is the state to save. Debounce your writes.                                 |
+| `cito-test-state-changed`                  | **Deprecated** | Use `qc-test-state-changed`. Same `detail`; still sent for one major.                                       |
+| `qtiTest.updateItemVariables(ref, values)` | **Supported**  | Write a value you computed elsewhere, such as a backend score. It reaches `state`.                          |
+| `qti-test-context-updated`                 | **Deprecated** | Use `qc-test-state-changed`. The payload includes the answer key.                                           |
+| Assigning `qtiTest.testContext`            | **Deprecated** | Use `state`.                                                                                                |
 
 ### Navigating
 
-| Member                                   | Status         | Notes                                                               |
-| ---------------------------------------- | -------------- | ------------------------------------------------------------------- |
-| `navigateTo('item' \| 'section', id?)`   | **Supported**  | Without an id it stays at the current position.                     |
-| `navigate="item"` / `navigate="section"` | **Supported**  | What one screen shows: a single item, or every item of a section.   |
-| `qc-test-navigate` (dispatched by you)   | **Supported**  | The event `navigateTo` sends. Use it where you only have the DOM.   |
-| `cito-test-navigate`                     | **Deprecated** | Use `qc-test-navigate`. Same `detail`; still handled for one major. |
+| Member                                   | Status         | Notes                                                                           |
+| ---------------------------------------- | -------------- | ------------------------------------------------------------------------------- |
+| `navigateTo('item' \| 'section', id?)`   | **Supported**  | Without an id it stays at the current position.                                 |
+| `navigate="item"` / `navigate="section"` | **Supported**  | What one screen shows: a single item (the default), or every item of a section. |
+| `start-at="item-ref id"`                 | **Supported**  | A deep link to start on; wins over the saved position, not in a linear part.    |
+| `navigate = null`                        | **Deprecated** | Kept the test from starting. Assign `state` and let the test start.             |
+| `qc-test-navigate` (dispatched by you)   | **Supported**  | The event `navigateTo` sends. Use it where you only have the DOM.               |
+| `cito-test-navigate`                     | **Deprecated** | Use `qc-test-navigate`. Same `detail`; still handled for one major.             |
 
 ### Scoring the test
 

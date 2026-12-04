@@ -651,6 +651,34 @@ to `<qti-test src={…}>`, and keep `<test-container>` empty. `test-url` keeps l
 When both are set, `src` wins.
 Evidence: read from qti-components source and `AssessmentPlayerView.tsx`, not run
 
+### The test starts by itself: `state` may be a promise, `start-at`, `navigate` defaults to `item` (roadmap 5 phase 2)
+
+Status: breaking (10.0); required
+Members: `navigate` (now defaults to `item`), `state` (a promise too), `start-at` (new), `testContext`
+(assigning it is deprecated), `navigateTo`, `test-navigation` `qtiContext` (deprecated)
+Do: today the player leaves `navigate` unset in item mode, assigns `testContext` in the
+`qti-assessment-test-connected` effect (`AssessmentPlayerView.tsx:1501-1510`) and then navigates to
+the saved item itself (`:1519-1552`, `navigateToItem` → `navigateTo`, `:792`). From 10.0 the test
+starts by itself on its first item, so the player's own `navigateTo` comes second: item 1 shows
+first, and in a linear part the jump to the saved item is refused unless it is item 2. Instead:
+
+- assign `qtiTest.state = stateFromContexts(testContext, { navItemRefId: testContext.navItemId })`
+  when the element is created, before it loads (the context is already fetched before mount,
+  `assessmentLoader.ts:91`), and save `qc-test-state-changed` from then on;
+- drop the first navigation (`initialNavigationDoneRef`, `:1519-1552`); the test opens the saved
+  item, or the first reachable one for a new session. Keep `navigateToItem` for the candidate's
+  own navigation and the watchdog (`:836`);
+- set `navigate="section"` as an attribute in the JSX (`:2173`) for section and vertical mode,
+  not in the effect (`:1047-1048`), which runs after the test may have started by item. Vertical
+  mode's own section (`VERTICAL_SECTION_ID`) is opened by the saved `navSectionId`, or by
+  `start-at` on its first item;
+- set the seed on `qti-test` (`qtiTest.qtiContext`), not on `test-navigation` (`:242-249`,
+  `:1483-1487`, deprecated alias). The state keeps it (`session.seed`), so a resume uses the seed
+  the session started with.
+
+Evidence: read from qti-components source, `AssessmentPlayerView.tsx` and
+`apps/student/src/features/assessment/utils/assessmentLoader.ts`, not run
+
 ### Time limits are measured; `state` holds the time spent (roadmap 1, T5b)
 
 Status: behaviour change; nothing required
@@ -675,3 +703,15 @@ Do: nothing. In a test with `qti-time-limits`, when a `max-time` runs out (witho
 closed and disabled; `qc-test-time-up` (`{ scope, identifier }`) is sent. The test is not submitted:
 listen for the event and call `submit()`, or place `<test-time-up>`, if you want that.
 Evidence: no `qti-time-limits` in the host's source or packages (grep), not run
+
+### The correction paint is the corrections package's own sheet (roadmap 5, phase 3)
+
+Status: breaking (10.0)
+Members: `item.css`, `@citolab/qti-components/corrections-css`, `/corrections.css`
+Do: the theme no longer paints the verdicts, the answer key or the correction badges. Where the host
+shows corrections, add the corrections sheet to the `<template><style>` it already puts in
+`test-container` (or `item-container`): `import correctionsCss from '@citolab/qti-components/corrections-css'`
+and render `<style>${correctionsCss}</style>` there. A sheet in the page does not reach the items.
+Without it, corrections work but show no colour. The rules themselves are unchanged, so any own CSS
+on `::part(correction …)` and `:state(answer-key)` keeps working.
+Evidence: read from the host's `Qti*InteractionCorrection` subclasses and `::part(correction …)` CSS, not run

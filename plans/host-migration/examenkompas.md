@@ -420,6 +420,19 @@ Do: move `test-url={testUrl}` from `<test-container>` (`assessment.tsx:975`) to
 one console warning per container. When both are set, `src` wins.
 Evidence: read from qti-components source and `assessment.tsx`, not run
 
+### The test starts by itself: `state` may be a promise, `start-at`, `navigate` defaults to `item` (roadmap 5 phase 2)
+
+Status: breaking (10.0); required
+Members: `navigate` (now defaults to `item`), `state` (a promise too), `testContext` (assigning it
+is deprecated), `navigateTo`
+Do: `testConnected` (`assessment.tsx:280-291`) assigns `testContext` and then calls
+`navigateTo('item', navItemId || items[0])`. From 10.0 the test, which leaves `navigate` unset
+(`:448`), starts by itself on its first item first, so the candidate sees item 1 before the saved
+one. Assign `qtiTest.state = stateFromContexts(testContext, { navItemRefId: testContext.navItemId })`
+when the element is created (the context is fetched before mount, `examen.tsx:56`), and drop the
+`navigateTo` calls in `testConnected`; the test opens the saved item or the first one itself.
+Evidence: read from qti-components source and `assessment.tsx`, not run
+
 ### Options against QTI: `auto-score-items` and `reportValidityAfterScoring` deprecated (roadmap 5, phase 5)
 
 Status: deprecated in 10.0 (both still work and warn once), removed in 11
@@ -492,3 +505,15 @@ Do: nothing. In a test with `qti-time-limits`, when a `max-time` runs out (witho
 closed and disabled; `qc-test-time-up` (`{ scope, identifier }`) is sent. The test is not submitted:
 listen for the event and call `submit()`, or place `<test-time-up>`, if you want that.
 Evidence: no `qti-time-limits` in the host's source or packages (grep), not run
+
+### The correction paint is the corrections package's own sheet (roadmap 5, phase 3)
+
+Status: breaking (10.0)
+Members: `item.css`, `@citolab/qti-components/corrections-css`, `/corrections.css`
+Do: the theme no longer paints the verdicts, the answer key or the correction badges. Where the host
+shows corrections, add the corrections sheet to the `<template><style>` it already puts in
+`test-container` (or `item-container`): `import correctionsCss from '@citolab/qti-components/corrections-css'`
+and render `<style>${correctionsCss}</style>` there. A sheet in the page does not reach the items.
+Without it, corrections work but show no colour. The rules themselves are unchanged, so any own CSS
+on `::part(correction …)` and `:state(answer-key)` keeps working.
+Evidence: read from `assessment.tsx:1063-1071` (own CSS on the verdict badges), not run; check whether the host shows corrections at all

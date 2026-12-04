@@ -16,12 +16,20 @@ type Value = string | string[] | null;
 
 export interface ITestStateMixin {
   /**
-   * The candidate's persistable state: what they answered and where they are.
+   * The candidate's persistable state: what they answered, where they are, and the seed the test
+   * was shuffled with.
    *
-   * Assign a stored state to resume. It may be assigned at any time: before the test document
-   * has loaded it is held and applied as soon as the test connects — before the first item
-   * loads, so items and the initial navigation start from it — and after that it is applied
-   * immediately and the test navigates to the restored position.
+   * Assign a stored state to resume; the test then opens the saved position itself, so the host
+   * does not navigate. It may be assigned at any time: before the test document has loaded it is
+   * held and applied as soon as the test connects — before the first item loads, so items and the
+   * first navigation start from it — and after that it is applied immediately and the test
+   * navigates to the restored position.
+   *
+   * It may also be a promise, for a state that is still being fetched: the test waits for it
+   * before it selects, shuffles and starts, so the first item never shows before the saved one.
+   * A promise that resolves to `null` means a first start; one that rejects starts fresh and is
+   * reported with `qc-test-state-refused`. When another state or promise is assigned before it
+   * settles, the last one assigned wins.
    *
    * Items are matched by item-ref identifier; items the state does not mention start fresh, and
    * stored items, test outcomes or a position the test no longer has are ignored. Restoring is a
@@ -32,7 +40,13 @@ export interface ITestStateMixin {
    * before. A state assigned earlier that could be read stays in effect. A stored 9.x
    * `testContext` is turned into a state with `stateFromContexts`.
    */
-  state: QtiTestState;
+  get state(): QtiTestState;
+  set state(value: QtiTestState | Promise<QtiTestState | null>);
+  /**
+   * Waits for a promised `state` and answers the seed of the state the test will start from, or
+   * null. `test-container` selects and shuffles with it. @internal
+   */
+  settledStateSeed(): Promise<string | null>;
 
   /**
    * Where the test reads the time for `qti-time-limits` (roadmap 1 T5): any object with `now()`,
@@ -114,6 +128,9 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
 
     #lastEmitted: string | null = null;
 
+    /** The promise assigned last, until it settles; an older one that settles later is dropped. */
+    #promised: Promise<QtiTestState | null> | null = null;
+
     clock: Clock = browserClock;
 
     /**
@@ -185,13 +202,50 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
       return { ...state, session: { ...state.session, timing } };
     }
 
-    set state(value: QtiTestState) {
+    set state(value: QtiTestState | Promise<QtiTestState | null>) {
+      if (value instanceof Promise) {
+        this.#await(value);
+        return;
+      }
+      // A state assigned now wins over a promise still in flight.
+      this.#promised = null;
+      this.#assign(value);
+    }
+
+    async settledStateSeed(): Promise<string | null> {
+      // Wait for the promise assigned last, also one assigned while an earlier one was settling. The
+      // handler that applies a settled value was attached first, so it has run when this resumes.
+      while (this.#promised) await this.#promised.catch(() => null);
+      const seed = this.#pending?.session.seed;
+      return typeof seed === 'string' && seed.trim() !== '' ? seed : null;
+    }
+
+    #await(promised: Promise<QtiTestState | null>): void {
+      this.#promised = promised;
+      promised.then(
+        value => {
+          if (this.#promised !== promised) return;
+          this.#promised = null;
+          if (value !== null) this.#assign(value);
+        },
+        error => {
+          if (this.#promised !== promised) return;
+          this.#promised = null;
+          this.#refuse(`The state could not be read: ${error instanceof Error ? error.message : String(error)}`, null);
+        }
+      );
+    }
+
+    #refuse(message: string, state: unknown): void {
+      console.warn(`[qti-test] ${message}`);
+      // Hosts assign state before the test is in the page, where an event reaches no listener.
+      if (this.#ready) dispatchPublic(this, 'qc-test-state-refused', { message, state });
+      else this.#refused = { message, state };
+    }
+
+    #assign(value: QtiTestState): void {
       if (!isQtiTestState(value)) {
-        const message = `Ignoring a state that is not a version ${QTI_TEST_STATE_VERSION} QtiTestState.`;
-        console.warn(`[qti-test] ${message}`);
-        // Hosts assign state before the test is in the page, where an event reaches no listener.
-        if (this.#ready) dispatchPublic(this, 'qc-test-state-refused', { message, state: value });
-        else this.#refused = { message, state: value };
+        this.#refuse(`Ignoring a state that is not a version ${QTI_TEST_STATE_VERSION} QtiTestState.`, value);
         return;
       }
       if (!this.#ready) {
