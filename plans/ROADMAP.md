@@ -15,6 +15,7 @@ sub-roadmaps share: the guardrails, the rules for every phase and what was found
 | 2   | CitoTestUit server pilot (below)                                            | after 10.0, when 1 is done | 10.x                                                  | slot   |
 | 3   | [Response processing as pure functions](roadmap-pure-processing.md) (P1–P3) | after 10.0, next to 2      | 10.x                                                  | todo   |
 | 4   | [Adaptive selection (CAT)](roadmap-adaptive-selection.md) (A1–A4)           | when roadmap 2 is done     | 10.x                                                  | todo   |
+| 7   | [The server harness, `apps/server`](server-harness.md) (N1–N5)              | not decided (Q2 there)     | none: a private app; N5 after roadmap 3               | todo   |
 
 The numbers stay as they were (the plans and code comments name them); the order of the rows is
 the order of the work. See "Releases" below.
@@ -32,6 +33,9 @@ graph LR
   G -. G4 accessibility gate .-> R6
   R1a -. delivery package .-> R2
   R3 -. scoring under Node .-> R2
+  R1a -. delivery package .-> R7[7 Server harness]
+  R3 -. pure processing, N5 .-> R7
+  R7 -. blueprint .-> R2
 ```
 
 - **1** makes QTI 3 test parts complete: navigation and submission mode, item session control, the
@@ -58,6 +62,12 @@ graph LR
   needs the accessibility gate (G4); its docs go to the Astro site, its names are `qc-`, and what
   hosts see of its message catalogue is decided in `host-api.md`. It ships in 10.x minors, F-10
   and C2 included, and does not hold up 10.0 (decided 2026-11-30).
+- **7** is the server harness (added 2026-12-04, with the user): `apps/server`, a private reference
+  server in the monorepo that runs `delivery` behind HTTP and scores with today's processing in
+  JSDOM, later with roadmap 3's pure processing, checked against the same scoring vectors that
+  decide whether the .NET qti-scoring-engine can be a backend. JavaScript first. Its plan is
+  [server-harness.md](server-harness.md); it is the blueprint for roadmap 2's server, which stays
+  in its own repo, and qti-express stays outside as an archive.
 
 The guardrails (G) and browser compatibility (B) run next to all of them. The licence stays GPL-3.0 (decided 2026-10-30).
 Results Reporting is out of scope (decided 2026-10-30); it has a row below.
