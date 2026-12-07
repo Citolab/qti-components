@@ -626,7 +626,7 @@ export class TestNavigation extends LitElement {
     }
     const { assessmentItemRefId, outcomeVariableId, value } = event.detail ?? {};
     if (!assessmentItemRefId || !outcomeVariableId) return;
-    // 9.x sent numbers (`test-scoring-buttons` did); an outcome value is a string.
+    // 9.x sent numbers (the scoring buttons did); an outcome value is a string.
     const outcome = { identifier: outcomeVariableId, value: typeof value === 'number' ? String(value) : value };
     this.#owner()?.setOutcomes([outcome], assessmentItemRefId);
   }
