@@ -784,7 +784,7 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 - **`qc-stamp-context-updated`** (2026-11-27, roadmap 1 T2a, built 2026-11-30): `<test-stamp>`'s
   event takes a `qc-` name; `qti-stamp-context-updated` is sent next to it for one major (it never
   had a `cito-` name). Declared, with its alias, in `test-stamp/stamp-events.ts` (internal).
-  `qti-computed-context-updated` keeps its name until roadmap 5 phase 14 renames it.
+  `qti-computed-context-updated` keeps its name (roadmap 5 phase 14 was dropped).
 - **The stamp's contract** (2026-11-30, user, roadmap 1 T2a): `stampContext` keeps today's keys
   (`view`, `test`, `activeTestpart`, `activeSection`, `activeItem`), typed `StampContext`, derived
   from `computedContext` on every update and holding only the test part the candidate is in. The
@@ -996,16 +996,12 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   until T2d reshapes them. **Reshaped in T2d** (2026-11-30): sections nest as the test does, and
   `allowSkipping` on parts and sections is gone; an item's `sessionControl.allowSkipping` is the one
   that applies.
-- **Our elements are `qc-`** (2026-10-28, replaces the open decision on the `qti-` namespace):
-  `qti-` belongs to 1EdTech (impl. guide §2.2.2), so every element that is ours, not QTI's, takes
-  `qc-`, in this major: the `test-*` controls, `item-container`, `test-container` and the
-  qti-extended plugins. The old names are deprecated aliases for one major; QTI-Editor moves in step.
-  **Exception: the host elements keep their names, `qti-test` and `qti-item`** (user, 2026-10-28).
-  The internal theme hooks that still carry `qti-` (`qti-dialog`,
-  `qti-theme-kennisnet`, `qti-graphic-order-marker(--poly)`, `qti-base-stimulus`,
-  `qti-shared-stimulus`) are renamed with them. `--qti-*` custom properties stay internal (the spec
-  defines none, so nothing collides). Built in roadmap phase 14, before phase 10 freezes the surface;
-  the exact new names are part of that phase.
+- **Our names stay as they are** (user, 2026-12-07; replaces "Our elements are `qc-`" of
+  2026-10-28): our elements keep their names (`test-*`, `item-*`, and the host elements `qti-test`
+  and `qti-item`), and so do the `qti-` events we send, the `data-qti-*` attributes and the internal
+  `--qti-*` properties. Rejected: `qc-` for all of them with one-major aliases (roadmap 5 phase 14,
+  built and undone before merging): many renames and a migration for every host, for little gain.
+  New names that are ours stay `qc-` (`CLAUDE.md`).
 - **The theme contract** (2026-10-28): a host styles with `--qc-*` variables, parts and states, QTI
   element names and the QTI shared vocabulary classes, nothing else (Styling → What we promise).
   `--qti-*` stays internal: 145 names, grown per component, some measured at runtime, against 37

@@ -18,8 +18,6 @@ graph LR
   PG[G Guardrails] --> P13[13 Side-effect-free registration]
   PG --> P15[15 QTI 3 only]
   PG --> P16[16 Docs prose on the site]
-  PG --> P14[14 qc- names for our elements]
-  P14 --> P10
   P2[2 src and start-up]
   P3[3 Corrections out]
   P5[5 Options research]
@@ -39,28 +37,28 @@ graph LR
 ```
 
 Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, in separate worktrees:
-6, 13, 14, 15, 17 and 18 now; 4, 8, 9 and 16 are 10.x (narrowed 2026-12-04).
+6, 13, 15, 17 and 18 now; 4, 8, 9 and 16 are 10.x (narrowed 2026-12-04); 14 was dropped (2026-12-07).
 
 ## Status
 
-| #   | Phase                                             | Needs          | Status |
-| --- | ------------------------------------------------- | -------------- | ------ |
-| 2   | `src` on `qti-test` and start-up                  | none           | doing  |
-| 3   | Corrections out of the core                       | none           | done   |
-| 4   | Core stories in the plain markup (10.x)           | 2, 3           | todo   |
-| 5   | Options against QTI: research and docs page       | none           | done   |
-| 6   | Options as attributes, `configContext` as a view  | 5              | done   |
-| 8   | `<qti-item>` has the shape of `<qti-test>` (10.x) | 2, 6           | todo   |
-| 9   | Hooks, `:state(loading)`, `reset` (10.x)          | 2, 3           | todo   |
-| 10  | Enforcement                                       | 6, 14          | todo   |
-| 11  | Ship the major                                    | 10, 12, 17, 18 | todo   |
-| 12  | Design tokens: one source for the tier-1 inputs   | none           | done   |
-| 13  | Side-effect-free registration                     | G1             | todo   |
-| 14  | `qc-` names for our own elements                  | G1             | todo   |
-| 15  | QTI 3 only                                        | none           | todo   |
-| 16  | Docs prose on the Astro site (10.x)               | G1             | todo   |
-| 17  | QTI support matrix, generated                     | none           | todo   |
-| 18  | Every deviation in what we support fixed          | T8             | todo   |
+| #   | Phase                                             | Needs          | Status  |
+| --- | ------------------------------------------------- | -------------- | ------- |
+| 2   | `src` on `qti-test` and start-up                  | none           | doing   |
+| 3   | Corrections out of the core                       | none           | done    |
+| 4   | Core stories in the plain markup (10.x)           | 2, 3           | todo    |
+| 5   | Options against QTI: research and docs page       | none           | done    |
+| 6   | Options as attributes, `configContext` as a view  | 5              | done    |
+| 8   | `<qti-item>` has the shape of `<qti-test>` (10.x) | 2, 6           | todo    |
+| 9   | Hooks, `:state(loading)`, `reset` (10.x)          | 2, 3           | todo    |
+| 10  | Enforcement                                       | 6              | todo    |
+| 11  | Ship the major                                    | 10, 12, 17, 18 | todo    |
+| 12  | Design tokens: one source for the tier-1 inputs   | none           | done    |
+| 13  | Side-effect-free registration                     | G1             | todo    |
+| 14  | `qc-` names for our own elements                  | G1             | dropped |
+| 15  | QTI 3 only                                        | none           | todo    |
+| 16  | Docs prose on the Astro site (10.x)               | G1             | todo    |
+| 17  | QTI support matrix, generated                     | none           | todo    |
+| 18  | Every deviation in what we support fixed          | T8             | todo    |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
 part of G5 that phase 17 needs; phases 4, 8, 9 and 16 and roadmap 1's T7 ship in 10.x (narrowed
@@ -291,25 +289,24 @@ Plan: `.claude/rules/lit.md`. Scope: every package with elements.
 
 Done when: the corrections and qti-extended subclasses register without a double-define guard.
 
-### 14. `qc-` names for our own elements
+### 14. `qc-` names for our own elements (dropped)
 
-Plan: [host-api.md](host-api.md) → Decided "Our elements are `qc-`". Scope: `test-*`,
-`item-container`, `test-container`, the qti-extended plugins, QTI-Editor in step. `qti-test` and
-`qti-item` keep their names.
+Dropped 2026-12-07 (user): nothing is renamed. Our elements (`test-*`, `item-*`, `qti-test`,
+`qti-item`), the `qti-` events we send, the `data-qti-*` attributes and the internal `--qti-*`
+properties keep their names ([host-api.md](host-api.md) → Decided "Our names stay as they are").
 
-- [ ] Every element that is ours, not 1EdTech's, takes `qc-`, except the host elements `qti-test` and
-      `qti-item`; the old name is a deprecated alias for one major that warns once.
-- [ ] The remaining `qti-` theme hooks (`qti-dialog`, `qti-theme-kennisnet`,
-      `qti-graphic-order-marker`, `qti-base-stimulus`, `qti-shared-stimulus`) are renamed, each
-      with the old name kept for one major: CitoTestUit's authored items and JSX carry
-      `qti-shared-stimulus` (found 2026-12-04).
-- [ ] The events that still carry `qti-`, such as `qti-computed-context-updated` from
-      `test-navigation`, take a `qc-` name with the old one as an alias. Found in roadmap 1 T2
-      (`qti-stamp-context-updated` was renamed there, in T2a: `qc-stamp-context-updated`).
-- [ ] Host-migration entries for every host; the docs and stories use the new names.
+Found (2026-12-07), in case it comes back:
 
-Done when: a vocabulary spec finds no `qti-` name in our elements (other than `qti-test` and
-`qti-item`), events, attributes or tokens that QTI does not define.
+- A rename of all 38 of our elements to `qc-` plus the current name, the old names as aliases that
+  warn once, was built and undone before merging. The JSX types come from the manifest, so they
+  would have dropped the old names.
+- `qti-dialog` and `qti-graphic-order-marker` are gone. `qti-base-stimulus` and `qti-shared-stimulus`
+  are classes authors write, which nothing of ours reads and QTI does not define.
+- Three tags use `qti-` without QTI defining them: `qti-portable-custom-interaction-test` (registered
+  by the PCI package), `qti-slider-interaction-five-pager` (a guide example) and
+  `qti-item-early-options` (a story).
+- We send 22 `qti-` events. Hosts listen to `qti-assessment-item-connected` (all four),
+  `qti-navigation-loading-ended` (CTU, KN) and `qti-test-connected` (PL).
 
 ### 15. QTI 3 only
 
