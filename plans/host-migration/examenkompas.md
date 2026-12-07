@@ -556,3 +556,18 @@ and render `<style>${correctionsCss}</style>` there. A sheet in the page does no
 Without it, corrections work but show no colour. The rules themselves are unchanged, so any own CSS
 on `::part(correction …)` and `:state(answer-key)` keeps working.
 Evidence: read from `assessment.tsx:1063-1071` (own CSS on the verdict badges), not run; check whether the host shows corrections at all
+
+### `setOutcomes` replaces `updateOutcomeVariable` and `setOutcomeVariable` (roadmap 5, phase 6)
+
+Status: recommended; nothing breaks (the old names stay as deprecated aliases for one major, and
+`updateItemVariables` is not deprecated)
+Members: `updateItemVariables`, `setOutcomes` (new, on `qti-test` and `qti-item`)
+Do: nothing. The host uses neither `updateOutcomeVariable` nor `setOutcomeVariable` (searched). It
+sets an item's `SCORE` by hand with `updateItemVariables` in `updateOutcomeValue`
+(`digitaal.tsx:236-248`): `null` before the AI scores (`:285`), the AI's score after it (`:295`).
+That call keeps working, since `updateItemVariables` also sets an item's `state`, which
+`setOutcomes` does not cover (`host-api.md` → Deprecated names). Once the phase ships, the same
+write can be `testRef.current.setOutcomes([{ identifier: 'SCORE', value: value || null }], identifier)`,
+in the shape `qc-item-outcomes-changed` sends; optional.
+Evidence: read from `apps/examenkompas/src/lib/ui/components/examen/digitaal.tsx`; the app searched
+for `updateOutcomeVariable`, `setOutcomeVariable` and `updateItemVariables`, not run
