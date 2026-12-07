@@ -13,12 +13,28 @@ on:
     branches:
       - main
       - next
-    # Nothing to install from a docs-only change.
-    paths-ignore:
-      - '**/*.md'
-      - 'plans/**'
-      - 'docs/**'
-      - '.changeset/**'
+    # Only what ends up in a tarball, or builds it. A change to stories, tests, fixtures, docs, plans
+    # or CI would publish the same packages again. Fine here because this check is not required; a
+    # path filter on ci.yml would leave its required check pending.
+    paths:
+      - 'packages/**'
+      - '!packages/**/*.stories.ts'
+      - '!packages/**/*.stories.tsx'
+      - '!packages/**/*.spec.ts'
+      - '!packages/**/*.test.ts'
+      - '!packages/**/fixtures/**'
+      - '!packages/**/*.md'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - 'tsconfig*.json'
+      - 'postcss.config.mjs'
+      - 'cem.config.mjs'
+      - 'tools/build/**'
+      - 'tools/cem/**'
+      - 'tools/postcss/**'
+      - '!tools/**/*.spec.ts'
+      - '.github/workflows/pr-preview.yml'
   workflow_dispatch:
 
 # A newer push to the same PR replaces the older preview.
