@@ -38,6 +38,7 @@ describe('public events', () => {
       .filter(([, { deprecated }]) => deprecated === undefined)
       .map(([name]) => name);
     expect(withoutAlias).toEqual([
+      'qc-test-set-outcomes',
       'qc-test-update-comment',
       'qc-test-state-refused',
       'qc-test-time-up',

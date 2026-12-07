@@ -67,7 +67,7 @@ part token; the verdict badge is `::part(correction candidate-correct|candidate-
 | `view`                          | `view`                    | `View` (`candidate`, `scorer`, …)               | Who looks at the test. Shows the matching `[view]` elements and feedback.                                                                                                                                                                                                                                  | request event `qc-test-switch-view` only                    |
 | `configContext`                 | —                         | `ConfigContext`                                 | All delivery options as one object: a view over the option attributes (see Delivery options).                                                                                                                                                                                                              | a view since phase 6; deprecated alias on `test-navigation` |
 | `qtiContext`                    | —                         | `QtiContext`                                    | Candidate, environment and the shuffle `seed` for a first start. On resume the seed in `state` wins.                                                                                                                                                                                                       | exists; alias on `test-navigation`                          |
-| `itemData`                      | —                         | `{ identifier, …fields }[]`                     | Your own per-item fields, under `data` on each item that plugins and `<test-stamp>` templates read.                                                                                                                                                                                                        | on `test-navigation` as `initContext`                       |
+| `itemData`                      | —                         | `{ identifier, …fields }[]`                     | Your own per-item fields, under `data` on each item that plugins and `<test-stamp>` templates read.                                                                                                                                                                                                        | exists (phase 6)                                            |
 | `requestTimeout`                | `request-timeout`         | `number` (ms, default 30000)                    | How long an item may take to load before `qc-test-navigation-failed`.                                                                                                                                                                                                                                      | exists                                                      |
 | `clock`                         | —                         | `{ now(): number }`                             | Where the time spent under `qti-time-limits` is read from, in milliseconds since the epoch (default: the browser's monotonic clock). Set it to `syncedClock(serverNow)` from `@qti-components/delivery` to count on the server's time.                                                                     | new (roadmap 1, T5b)                                        |
 | `postLoadTransformCallback`     | —                         | `(transformer, itemRef) => transformer`         | Change each item's XML after it loads, before it renders.                                                                                                                                                                                                                                                  | exists                                                      |
@@ -92,17 +92,17 @@ relates to them, is under Delivery options.
 
 ## `<qti-test>` methods
 
-| Method                           | Returns                          | What it does                                                                                                                                  | Now                                                |
-| -------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| `navigateTo(type, id?)`          | `void`                           | Go to an item or section. Linear tests may refuse; listen to `qc-test-navigated` or `-failed`.                                                | exists                                             |
-| `endAttempt(itemId?)`            | `void`                           | End the attempt on the current (or given) item, as QTI defines it (§2.5): `numAttempts` + 1, response processing, feedback.                   | request event `qc-test-end-attempt` only           |
-| `submit()`                       | `boolean`                        | Submit each simultaneous part, score the test (outcome processing from the declared defaults), then send `qc-test-submitted`.                 | exists; parts from roadmap 1 T6                    |
-| `reset(itemId?)`                 | `void`                           | Reset the current (or given) item, as `qti-item.reset()` does: responses, outcomes and attempts back to their defaults; template values stay. | new (#244)                                         |
-| `item(identifier)`               | `QtiAssessmentItem \| undefined` | The rendered item for an item-ref, or `undefined` when it is not rendered.                                                                    | `computedContext.itemElement(instance)`            |
-| `setOutcomes(outcomes, itemId?)` | `void`                           | Apply scores from a backend or a human scorer: on the test, or on one item with `itemId`.                                                     | `updateOutcomeVariable`, item `setOutcomeVariable` |
-| `getOutcome(identifier)`         | `OutcomeVariable`                | A test-level outcome.                                                                                                                         | exists                                             |
-| `showCorrectResponse(show)`      | `void`                           | Show the answer key in every rendered item. Added by `@qti-components/corrections`, on the elements it registers; the core does not know it.  | exists (corrections package)                       |
-| `showCandidateCorrection(show)`  | `void`                           | Mark the candidate's answers right or wrong in every rendered item. Added by `@qti-components/corrections`.                                   | exists (corrections package)                       |
+| Method                           | Returns                          | What it does                                                                                                                                  | Now                                      |
+| -------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `navigateTo(type, id?)`          | `void`                           | Go to an item or section. Linear tests may refuse; listen to `qc-test-navigated` or `-failed`.                                                | exists                                   |
+| `endAttempt(itemId?)`            | `void`                           | End the attempt on the current (or given) item, as QTI defines it (§2.5): `numAttempts` + 1, response processing, feedback.                   | request event `qc-test-end-attempt` only |
+| `submit()`                       | `boolean`                        | Submit each simultaneous part, score the test (outcome processing from the declared defaults), then send `qc-test-submitted`.                 | exists; parts from roadmap 1 T6          |
+| `reset(itemId?)`                 | `void`                           | Reset the current (or given) item, as `qti-item.reset()` does: responses, outcomes and attempts back to their defaults; template values stay. | new (#244)                               |
+| `item(identifier)`               | `QtiAssessmentItem \| undefined` | The rendered item for an item-ref, or `undefined` when it is not rendered.                                                                    | `computedContext.itemElement(instance)`  |
+| `setOutcomes(outcomes, itemId?)` | `void`                           | Apply scores from a backend or a human scorer: on the test, or on one item with `itemId`.                                                     | exists (phase 6)                         |
+| `getOutcome(identifier)`         | `OutcomeVariable`                | A test-level outcome.                                                                                                                         | exists                                   |
+| `showCorrectResponse(show)`      | `void`                           | Show the answer key in every rendered item. Added by `@qti-components/corrections`, on the elements it registers; the core does not know it.  | exists (corrections package)             |
+| `showCandidateCorrection(show)`  | `void`                           | Mark the candidate's answers right or wrong in every rendered item. Added by `@qti-components/corrections`.                                   | exists (corrections package)             |
 
 `setOutcomes` takes `[{ identifier, value }]`, the shape `qc-item-outcomes-changed` sends, so a
 backend result goes back in unchanged.
@@ -132,7 +132,7 @@ shows the answer key whatever was asked; a changed answer clears its item's verd
 | `readonly`              | Shows the answers, takes no input.                                              | exists                |
 | `variables`             | Read or write all variables (review screens show a student's answers this way). | exists                |
 | `processResponse()`     | Run response processing now.                                                    | exists (two flags)    |
-| `setOutcomes(outcomes)` | Same as on the test, for this item.                                             | `setOutcomeVariable`  |
+| `setOutcomes(outcomes)` | Same as on the test, for this item.                                             | exists (phase 6)      |
 
 ## `<qti-test>` events you listen to
 
@@ -186,7 +186,8 @@ that only see the DOM. A plugin dispatches the request on itself; it bubbles to 
 | `qc-test-update-plugin-state` | — (plugins only)                 | `{ plugin, value }`     |
 | `qc-test-update-comment`      | — (plugins only)                 | `{ itemId, comment }`   |
 
-`qc-test-update-outcome` and `qc-item-set-outcomes` become `qc-test-set-outcomes`.
+`qc-test-update-outcome` becomes `qc-test-set-outcomes` (phase 6; the old request is a deprecated alias that warns once).
+`qc-item-set-outcomes` stays: it is the item's own request, which its response processing sends.
 
 ## Delivery options
 
@@ -290,7 +291,7 @@ such as a PCI's, `comment` the candidate's under `allow-comment`). An item store
 | Method                          | Returns                          | What it does                                                                                                                     | Now                                                |
 | ------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | `endAttempt()`                  | `boolean`                        | End the attempt as QTI defines it (§2.5): `numAttempts` + 1, response processing, feedback. `false` without response processing. | `item.processResponse()` on the inner element      |
-| `setOutcomes(outcomes)`         | `void`                           | Apply scores from a backend or a human scorer.                                                                                   | `setOutcomeVariable` on the inner element          |
+| `setOutcomes(outcomes)`         | `void`                           | Apply scores from a backend or a human scorer.                                                                                   | exists (phase 6)                                   |
 | `getOutcome(identifier)`        | `OutcomeVariable`                | One outcome.                                                                                                                     | on the inner element                               |
 | `reset()`                       | `void`                           | Back to the declared defaults: responses, outcomes, attempts. Template values stay.                                              | `resetResponses()` on the inner element            |
 | `showCorrectResponse(show)`     | `void`                           | Show the answer key. Added by `@qti-components/corrections`, on the elements it registers; the core does not know it.            | exists (corrections package)                       |
@@ -775,7 +776,7 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   scoring itself sets the attribute in `postLoadTransformCallback`. Rejected: plugins reading
   `data.externalScored` (a non-QTI override).
 - **Host data lives under `item.data`** (2026-11-28, roadmap 1 T2b): the fields a host gives per
-  item (`initContext`, later `itemData`) arrive as given under `data` on each `computedContext`
+  item (`itemData` on `qti-test`; `initContext` on `test-navigation` before phase 6) arrive as given under `data` on each `computedContext`
   item, `{}` when there are none, and override nothing the test, the item or the candidate's state
   gives. A restored `testContext` item likewise contributes only the fields an
   item context holds (`variables`, `state`, `readonly`, `disabled`). Stamp templates read
@@ -1064,6 +1065,17 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 - **`test-navigation.configContext` is an alias** (2026-12-07, roadmap 5 phase 6): reading returns
   the enclosing `qti-test`'s, assigning merges into it and warns once, like `test-navigation.qtiContext`.
   An option set there before reached nothing (phase 5, Found); now it reaches the interactions.
+- **`setOutcomes` on an item that is not on screen** (2026-12-07, user, roadmap 5 phase 6):
+  `qti-test.setOutcomes(outcomes, itemId)` for an item-ref that is not rendered writes the outcomes
+  into the test state, as `updateItemVariables` does, and the item shows them when it opens; the
+  item on screen takes them as `qti-item.setOutcomes` does and reports `qc-item-outcomes-changed`.
+  An unknown `itemId` warns. Rejected: warn and ignore. Without `itemId`, an outcome the test does
+  not declare is skipped with a warning; a multiple outcome takes an array (a single value is
+  wrapped), unlike `updateOutcomeVariable`, which appended.
+- **`qc-test-set-outcomes` ships with `setOutcomes`** (2026-12-07, user, roadmap 5 phase 6):
+  `qti-test` handles it itself; `<test-scoring-buttons>` sends it (values as strings);
+  `qc-test-update-outcome` is a deprecated alias that warns once. `qc-item-set-outcomes` stays the
+  item's request.
 - **One disable option** (2026-10-27): `disableAfterIfMaxChoicesReached` and `disableAfterMaxReached`
   become one option, `disableAtMaxChoices`; both old names are deprecated aliases for one major.
 - **`configContext` keeps its name** (2026-12-03, user, roadmap 5 phase 5): the options object stays

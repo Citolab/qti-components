@@ -505,3 +505,11 @@ Do: drop both on 10.0 (the phase 5 entry above). `test-navigation.configContext`
 is now a deprecated alias of `qti-test`'s and warns once; options belong on `qti-test`, as
 attributes. `test-container` still has no config property, so `:324` does nothing.
 Evidence: read from `player/src/main.ts:284-290, 324`, not run (this host is on 7.x)
+
+### `setOutcomes` ships (roadmap 5, phase 6)
+
+Status: deprecated
+Members: `updateOutcomeVariable` on the item element, `setOutcomes`
+Do: the `setOutcomes` entry above applies now: `updateOutcomeVariable` (`viewActions.ts:92`) warns
+once in development. This host sets no `initContext` (searched).
+Evidence: read from `player/src/utils/viewActions.ts:86-93`, not run (this host is on 7.x)

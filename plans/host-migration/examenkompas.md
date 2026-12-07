@@ -583,3 +583,13 @@ and warns once. Through it, `disableAfterIfMaxChoicesReached: true` now reaches 
 which it did not before (phase 5 entry above): choice and drag-and-drop interactions disable their
 remaining choices and targets at the maximum. Check that this is wanted; if not, drop the key.
 Evidence: read from `apps/examenkompas/src/lib/ui/components/examen/assessment.tsx:460-472`, not run
+
+### `itemData` on `qti-test` replaces `initContext`; `setOutcomes` ships (roadmap 5, phase 6)
+
+Status: deprecated; recommended
+Members: `initContext` (on `test-navigation`), `itemData` (new, on `qti-test`), `setOutcomes`
+Do: move the `initContext={navItems.map(…)}` prop (`assessment.tsx:453`) from `<test-navigation>`
+to `<qti-test>` as `itemData={…}`, the same array; `initContext` is now an alias of it and warns
+once. The optional `setOutcomes` call in the entry above now works, also for an item that is not on
+screen: its score goes into the test state.
+Evidence: read from `apps/examenkompas/src/lib/ui/components/examen/assessment.tsx:448-456`, not run

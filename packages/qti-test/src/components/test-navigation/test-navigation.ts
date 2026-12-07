@@ -78,14 +78,33 @@ export class TestNavigation extends LitElement {
   @property({ type: String }) identifier: string | undefined = undefined;
 
   /**
-   * Your own per-item fields, by item-ref `identifier`: each `computedContext` item carries them as
-   * given under `data`, without the identifier, and so does every view of it a plugin derives. They
-   * never replace a field the test, the item or the candidate's state gives, whatever its name; a
-   * template reads `activeItem.data.<field>`. To mark an item as scored by hand, set
-   * `external-scored` on its `SCORE` declaration in `postLoadTransformCallback`.
+   * @deprecated Set `itemData` on `qti-test`. This is an alias for it: reading returns the test's,
+   * assigning replaces it and warns once. Removed in 11.
+   *
+   * Written before the navigation is inside a test, it waits and is handed over on connect.
    */
-  @state()
-  public initContext: { identifier: string; [key: string]: any }[] = [];
+  public get initContext(): { identifier: string; [key: string]: any }[] {
+    return this.#owner()?.itemData ?? this.#pendingItemData ?? [];
+  }
+
+  public set initContext(value: { identifier: string; [key: string]: any }[]) {
+    if (!this.#warnedInitContext) {
+      this.#warnedInitContext = true;
+      console.warn(
+        '[qti-components] `test-navigation.initContext` is deprecated and will be removed in 11. ' +
+          'Set `itemData` on `<qti-test>` instead; it is the same array.'
+      );
+    }
+    const owner = this.#owner();
+    if (owner) owner.itemData = value;
+    else {
+      this.#pendingItemData = value;
+      this.requestUpdate();
+    }
+  }
+
+  #pendingItemData?: { identifier: string; [key: string]: any }[];
+  #warnedInitContext = false;
 
   /**
    * @deprecated Set `qtiContext` on `qti-test`, which provides it. This is an alias for the
@@ -130,6 +149,10 @@ export class TestNavigation extends LitElement {
       if (host && this.#pendingQtiContext) {
         host.qtiContext = this.#pendingQtiContext;
         this.#pendingQtiContext = undefined;
+      }
+      if (host && this.#pendingItemData) {
+        host.itemData = this.#pendingItemData;
+        this.#pendingItemData = undefined;
       }
       if (host && this.#pendingConfig) {
         host.configContext = this.#pendingConfig;
@@ -315,7 +338,7 @@ export class TestNavigation extends LitElement {
     )?.identifier;
   }
 
-  #owner(): { qtiContext: QtiContext; configContext: Readonly<ConfigContext> } | null {
+  #owner(): TestHost | null {
     return this.#testHost.value ?? null;
   }
 
@@ -592,11 +615,23 @@ export class TestNavigation extends LitElement {
     qtiAssessmentItemEl.processResponse(true, reportValidityAfterScoring);
   }
 
+  /** The deprecated `qc-test-update-outcome`: `qc-test-set-outcomes` with one outcome. Warns once. */
   #handleTestUpdateOutcomeVariable(event: CustomEvent) {
-    const qtiAssessmentItemEl = this.#assessmentItemFor(event.detail?.assessmentItemRefId);
-    if (!qtiAssessmentItemEl) return;
-    qtiAssessmentItemEl.setOutcomeVariable(event.detail.outcomeVariableId, event.detail.value);
+    if (!this.#warnedUpdateOutcome) {
+      this.#warnedUpdateOutcome = true;
+      console.warn(
+        '[qti-components] The `qc-test-update-outcome` request is deprecated and will be removed in 11. ' +
+          'Send `qc-test-set-outcomes` with `{ outcomes: [{ identifier, value }], itemId }` instead.'
+      );
+    }
+    const { assessmentItemRefId, outcomeVariableId, value } = event.detail ?? {};
+    if (!assessmentItemRefId || !outcomeVariableId) return;
+    // 9.x sent numbers (`test-scoring-buttons` did); an outcome value is a string.
+    const outcome = { identifier: outcomeVariableId, value: typeof value === 'number' ? String(value) : value };
+    this.#owner()?.setOutcomes([outcome], assessmentItemRefId);
   }
+
+  #warnedUpdateOutcome = false;
 
   #handleInteractionChanged(_event: CustomEvent) {
     const itemRefId = this.#itemRefIdOf(_event.composedPath()[0]);

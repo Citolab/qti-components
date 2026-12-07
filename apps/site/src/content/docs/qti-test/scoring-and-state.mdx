@@ -88,8 +88,8 @@ item; prefer, in this order:
 2. **Prepare it with the package.** Read the item declarations once when the package is built or served,
    and hand them to the test before the first item loads: as `variables` of the items in a `state` you
    assign to `qtiTest.state`, or with `qtiTest.updateItemVariables(itemRefId, values)` on
-   `qc-test-loaded`. Outcome processing then reads them like any other value. (`initContext` on
-   `test-navigation` cannot carry them: it only feeds the computed context.)
+   `qc-test-loaded`. Outcome processing then reads them like any other value. (`itemData` on
+   `qti-test` cannot carry them: it only feeds the computed context.)
 
 ## `qti-test-feedback`
 
@@ -116,7 +116,7 @@ The scoring helpers below are plugins from `@qti-components/extended`, a package
 
 Renders a human-scoring UI for the active item, driven by a `<template>` child (via [Heximal templates](https://github.com/heximal/templates)) so the markup is fully up to you — the component only supplies the data: `{ scores, score, disabled }`, where `scores` is `[0..MAXSCORE]` and `disabled` is `true` unless the item declares `external-scored="human"` on its `SCORE` outcome (the item's `externalScored` in `computedContext`). Only the item decides this: a host that scores some items by hand sets the attribute in `postLoadTransformCallback`.
 
-Clicking an `<input>` inside the template dispatches `qc-test-update-outcome` with `{ assessmentItemRefId, outcomeVariableId: 'SCORE', value }`, which `<test-navigation>` applies to the active item.
+Clicking an `<input>` inside the template dispatches `qc-test-set-outcomes` with `{ outcomes: [{ identifier: 'SCORE', value }], itemId }`, which `<qti-test>` applies to the active item as `setOutcomes` does. A host that scores outside the template calls `qtiTest.setOutcomes([{ identifier: 'SCORE', value }], itemId)` itself; for an item not on screen the score goes into the test state.
 
 ```html
 <test-scoring-buttons>

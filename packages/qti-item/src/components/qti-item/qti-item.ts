@@ -67,6 +67,19 @@ export class QtiItem extends ItemViewMixin(DeliveryOptionsMixin(LitElement)) {
     }
   };
 
+  /**
+   * Applies scores from a backend or a human scorer, in the shape `qc-item-outcomes-changed` sends
+   * (`[{ identifier, value }]`), so a result goes back in unchanged. The item publishes once. Before
+   * the item has loaded there is nothing to set: it warns and does nothing.
+   */
+  public setOutcomes(outcomes: readonly { identifier: string; value: string | string[] | null | undefined }[]): void {
+    if (!this.assessmentItem) {
+      console.warn('[qti-item] setOutcomes: the item has not loaded yet; nothing was set.');
+      return;
+    }
+    this.assessmentItem.setOutcomes(outcomes);
+  }
+
   // Store event handlers as instance properties
   #onItemContextChanged = this.#handleItemContextChanged.bind(this);
   #onAssessmentItemConnected = this.#handleAssessmentItemConnected.bind(this);

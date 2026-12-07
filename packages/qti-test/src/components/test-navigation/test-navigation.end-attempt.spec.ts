@@ -135,22 +135,4 @@ describe('TestNavigation event handlers without a loaded test', () => {
     expect(processResponse).toHaveBeenCalledWith(true, false);
     expect(onError).not.toHaveBeenCalled();
   });
-
-  it('still sets the outcome variable on the named item once the test is loaded', async () => {
-    const nav = await mountNavigation();
-    setSessionContext(nav);
-    const setOutcomeVariable = vi.fn();
-    connectTest(nav, { setOutcomeVariable });
-    await nav.updateComplete;
-
-    nav.dispatchEvent(
-      new CustomEvent('qc-test-update-outcome', {
-        detail: { assessmentItemRefId: 'item1', outcomeVariableId: 'SCORE', value: '1' }
-      })
-    );
-    await nav.updateComplete;
-
-    expect(setOutcomeVariable).toHaveBeenCalledWith('SCORE', '1');
-    expect(onError).not.toHaveBeenCalled();
-  });
 });

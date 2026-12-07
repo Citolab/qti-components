@@ -17,18 +17,21 @@ How you are told:
 
 ## Removed in the next major release
 
-| Deprecated                                                                     | Use instead                                                                                                 | Console warning |
-| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- | --------------- |
-| `test-navigation.qtiContext`                                                   | `qtiTest.qtiContext`: the same value, same behaviour                                                        | yes, on write   |
-| `qti-test-context-updated` event                                               | `qc-test-state-changed`, and `qtiTest.state` to restore                                                     | no              |
-| `SessionContext.navItemLoading` and `navTestLoading`                           | nothing: the library never set them                                                                         | no              |
-| `test-url` / `testURL` on `test-container`                                     | `src` on `qti-test`                                                                                         | yes             |
-| `navigate = null` on `qti-test` (do not start)                                 | assign `state` (a promise is fine) and let the test start                                                   | yes             |
-| `test-navigation.configContext`                                                | the options on `qti-test`: attributes, or its `configContext`                                               | yes, on write   |
-| `disableAfterMaxReached`, `disableAfterIfMaxChoicesReached` in `configContext` | `disable-at-max-choices` / `disableAtMaxChoices`                                                            | yes             |
-| `auto-score-items` on `test-navigation`                                        | scoring that follows the test part's `submission-mode`; see [Delivery options](/qti-test/delivery-options/) | yes             |
-| `reportValidityAfterScoring` in `configContext`                                | nothing: validity reports when an attempt ends; `validation-display-mode="none"` hides it                   | yes             |
-| `require-answer` on `test-end-attempt`                                         | `allow-skipping` and `validate-responses` on `qti-item-session-control`                                     | yes             |
+| Deprecated                                                                              | Use instead                                                                                                 | Console warning |
+| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------- |
+| `test-navigation.qtiContext`                                                            | `qtiTest.qtiContext`: the same value, same behaviour                                                        | yes, on write   |
+| `qti-test-context-updated` event                                                        | `qc-test-state-changed`, and `qtiTest.state` to restore                                                     | no              |
+| `SessionContext.navItemLoading` and `navTestLoading`                                    | nothing: the library never set them                                                                         | no              |
+| `test-url` / `testURL` on `test-container`                                              | `src` on `qti-test`                                                                                         | yes             |
+| `navigate = null` on `qti-test` (do not start)                                          | assign `state` (a promise is fine) and let the test start                                                   | yes             |
+| `test-navigation.configContext`                                                         | the options on `qti-test`: attributes, or its `configContext`                                               | yes, on write   |
+| `disableAfterMaxReached`, `disableAfterIfMaxChoicesReached` in `configContext`          | `disable-at-max-choices` / `disableAtMaxChoices`                                                            | yes             |
+| `auto-score-items` on `test-navigation`                                                 | scoring that follows the test part's `submission-mode`; see [Delivery options](/qti-test/delivery-options/) | yes             |
+| `reportValidityAfterScoring` in `configContext`                                         | nothing: validity reports when an attempt ends; `validation-display-mode="none"` hides it                   | yes             |
+| `require-answer` on `test-end-attempt`                                                  | `allow-skipping` and `validate-responses` on `qti-item-session-control`                                     | yes             |
+| `test-navigation.initContext`                                                           | `itemData` on `qti-test`: the same array                                                                    | yes, on write   |
+| `updateOutcomeVariable` on `qti-test` and on the item, `setOutcomeVariable` on the item | `setOutcomes([{ identifier, value }])`                                                                      | yes             |
+| `qc-test-update-outcome` request                                                        | `qc-test-set-outcomes` with `{ outcomes, itemId }`                                                          | yes             |
 
 `test-navigation.qtiContext` and `test-navigation.configContext` are aliases today: they read and
 write the enclosing `qti-test`'s value, so setting the shuffle seed or an option there keeps working. See [Persist & restore](/qti-test/persist-and-restore/).
