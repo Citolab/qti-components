@@ -32,11 +32,10 @@ export class TestScoringButtons extends LitElement {
   protected computedContext?: ComputedContext;
 
   #changeOutcomeScore(value: number) {
-    dispatchPublic(this, 'qc-test-update-outcome', {
+    dispatchPublic(this, 'qc-test-set-outcomes', {
+      outcomes: [{ identifier: 'SCORE', value: String(value) }],
       // The item instance: a clone is `item-3#2`.
-      assessmentItemRefId: activeItemOf(this.computedContext)?.instance,
-      outcomeVariableId: 'SCORE',
-      value
+      itemId: activeItemOf(this.computedContext)?.instance
     });
   }
 

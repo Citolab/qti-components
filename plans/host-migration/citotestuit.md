@@ -794,3 +794,13 @@ passing `configContext={PLAYER_CONFIG_CONTEXT}` on every render (`:2176`) sets t
 `<qti-test disable-at-max-choices validation-display-mode="none" inline-choice-prompt="&nbsp" info-item-category={INFO_ITEM_CATEGORY}>`.
 `reportValidityAfterScoring` (`:100`) stays as given and warns once (phase 5 entry above).
 Evidence: read from `frontend/packages/ui/src/assessment-player/AssessmentPlayerView.tsx:80-110, 1465-1480, 2170-2177`, not run
+
+### `itemData` on `qti-test` replaces `initContext`; `qc-test-set-outcomes` (roadmap 5, phase 6)
+
+Status: deprecated; nothing breaks
+Members: `initContext` (on `test-navigation`), `itemData` (new, on `qti-test`), `<test-scoring-buttons>`
+Do: move the `initContext={items.map(…)}` prop (`AssessmentPlayerView.tsx:2190`) from
+`<test-navigation>` to `<qti-test>` as `itemData={…}`, the same array. `initContext` is now an alias
+of the test's `itemData` and warns once. The scorer template's `<test-scoring-buttons>` now sends
+`qc-test-set-outcomes` (the score as a string); nothing to change there.
+Evidence: read from `frontend/packages/ui/src/assessment-player/AssessmentPlayerView.tsx:2185-2195`, not run

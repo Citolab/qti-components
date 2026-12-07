@@ -7,7 +7,18 @@ import type { TestBaseInterface } from './test-base';
 
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
 
+/** The rendered item's method `setOutcomes` hands item outcomes to. */
+type ItemWithOutcomes = { setOutcomes(outcomes: readonly OutcomeValue[]): void };
+
+/** One outcome to set, in the shape `qc-item-outcomes-changed` sends. */
+export interface OutcomeValue {
+  identifier: string;
+  value: string | string[] | null | undefined;
+}
+
 declare class TestProcessingInterface {
+  setOutcomes(outcomes: readonly OutcomeValue[], itemId?: string): void;
+  /** @deprecated Use `setOutcomes([{ identifier, value }])`. */
   updateOutcomeVariable(identifier: string, value: string | string[] | undefined): void;
   getOutcome(identifier: string): Readonly<OutcomeVariable>;
   getVariable(identifier: string): Readonly<VariableDeclaration<string | string[] | null>>;
@@ -24,6 +35,10 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
         e.stopPropagation();
       });
       listenPublic(this, 'qc-test-submit', () => this.submit());
+      listenPublic(this, 'qc-test-set-outcomes', e => {
+        e.stopPropagation();
+        this.setOutcomes(e.detail?.outcomes ?? [], e.detail?.itemId);
+      });
       // QTI 3 info model §2.9: the test's outcome processing runs each time the candidate submits an
       // item in an individual part, after the item's response processing, so branch rules and
       // pre-conditions read test outcomes that include it (impl. guide §4.5.3, step 1). Registered
@@ -44,7 +59,7 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
         'qti-set-outcome-value',
         (e: CustomEvent<{ outcomeIdentifier: string; value: string | string[] }>) => {
           const { outcomeIdentifier, value } = e.detail;
-          this.updateOutcomeVariable(outcomeIdentifier, value);
+          this.#setTestOutcome(outcomeIdentifier, value);
           e.stopPropagation();
         }
       );
@@ -115,7 +130,60 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
 
     /* --------------------------- ENABLED WHEN UNIT TESTING OUTCOME PROCESSING ------------------------------------ */
 
+    /**
+     * Applies outcomes from a backend or a human scorer, in the shape `qc-item-outcomes-changed`
+     * sends. Without `itemId` they are the test's own outcomes; one the test does not declare is
+     * skipped with a warning. With `itemId` (an item-ref, or a clone's instance such as `item-3#2`)
+     * they are that item's: the item on screen takes them as `qti-item.setOutcomes` does, and an item
+     * that is not on screen gets them in the test state, which it shows when it opens.
+     */
+    public setOutcomes(outcomes: readonly OutcomeValue[], itemId?: string): void {
+      if (itemId) {
+        const rendered = this._testElement?.querySelector<HTMLElement & { assessmentItem?: ItemWithOutcomes }>(
+          `qti-assessment-item-ref[identifier="${CSS.escape(itemId)}"]`
+        )?.assessmentItem;
+        if (rendered) rendered.setOutcomes(outcomes);
+        else if (!this.testContext.items.some(i => i.identifier === itemId)) {
+          console.warn(`[qti-test] setOutcomes: the test has no item "${itemId}".`);
+        } else {
+          this.updateItemVariables(
+            itemId,
+            outcomes.map(({ identifier, value }) => ({ identifier, value: value ?? null, type: 'outcome' as const }))
+          );
+        }
+        return;
+      }
+      const values: { identifier: string; value: unknown }[] = [];
+      for (const { identifier, value } of outcomes) {
+        const declared = this.getOutcome(identifier);
+        if (!declared) {
+          console.warn(`[qti-test] setOutcomes: the test declares no outcome "${identifier}"; skipped.`);
+          continue;
+        }
+        values.push({
+          identifier,
+          value: declared.cardinality === 'single' || value == null || Array.isArray(value) ? value : [value]
+        });
+      }
+      if (values.length) this.setTestOutcomeValues(values);
+    }
+
+    /** @deprecated Use `setOutcomes([{ identifier, value }])`. Warns once; removed in 11. */
     public updateOutcomeVariable(identifier: string, value: string | string[] | undefined) {
+      if (!this.#warnedUpdateOutcomeVariable) {
+        this.#warnedUpdateOutcomeVariable = true;
+        console.warn(
+          '[qti-components] `qti-test.updateOutcomeVariable` is deprecated and will be removed in 11. ' +
+            'Use `setOutcomes([{ identifier, value }])` instead.'
+        );
+      }
+      this.#setTestOutcome(identifier, value);
+    }
+
+    #warnedUpdateOutcomeVariable = false;
+
+    /** What a test's `qti-set-outcome-value` asks: a multiple outcome gets the value added. */
+    #setTestOutcome(identifier: string, value: string | string[] | undefined) {
       const outcomeVariable = this.getOutcome(identifier);
       if (!outcomeVariable) {
         console.warn(`Can not set qti-outcome-identifier: ${identifier}, it is not available`);

@@ -49,7 +49,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 3   | Corrections out of the core                       | none           | done   |
 | 4   | Core stories in the plain markup (10.x)           | 2, 3           | todo   |
 | 5   | Options against QTI: research and docs page       | none           | done   |
-| 6   | Options as attributes, `configContext` as a view  | 5              | doing  |
+| 6   | Options as attributes, `configContext` as a view  | 5              | done   |
 | 8   | `<qti-item>` has the shape of `<qti-test>` (10.x) | 2, 6           | todo   |
 | 9   | Hooks, `:state(loading)`, `reset` (10.x)          | 2, 3           | todo   |
 | 10  | Enforcement                                       | 6, 14          | todo   |
@@ -184,7 +184,7 @@ option", "Names". Scope: `qti-base` config, `qti-test`, interactions core.
       `qti-test` or `qti-item`.
 - [x] `configContext` reads and merges; it keeps its name, no `config` (decided 2026-12-03).
 - [x] `disableAtMaxChoices` replaces both disable options.
-- [ ] `itemData` and `setOutcomes`; the old names deprecated aliases.
+- [x] `itemData` and `setOutcomes`; the old names deprecated aliases.
 
 Done when: each option works set as an attribute and through `configContext`, and the deprecated names warn once.
 
@@ -202,6 +202,9 @@ Found (2026-12-07):
   (`host-api.md` → Decided).
 - `allowReorder` and `inlineChoiceAutosize` are `boolean | undefined` properties (user;
   `host-api.md` → Decided).
+- `setOutcomes` on an item not on screen writes into the test state, and `qc-test-set-outcomes`
+  ships with it, replacing `qc-test-update-outcome` (user; `host-api.md` → Decided).
+  `<test-scoring-buttons>` sends it.
 
 ### 8. `<qti-item>` has the shape of `<qti-test>`
 

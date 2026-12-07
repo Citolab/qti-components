@@ -615,8 +615,14 @@ export class QtiAssessmentItem extends LitElement {
     );
   }
 
-  public setOutcomeVariable(identifier: string, value: string | string[] | undefined) {
-    this.updateOutcomeVariable(identifier, value);
+  /**
+   * Applies outcomes from a backend or a human scorer, in the shape `qc-item-outcomes-changed`
+   * sends (`[{ identifier, value }]`), so a result goes back in unchanged. The item publishes once:
+   * one `qc-item-outcome-changed` per outcome and one `qc-item-outcomes-changed`. An identifier the
+   * item does not declare is skipped with a warning.
+   */
+  public setOutcomes(outcomes: readonly OutcomeEntry[]): void {
+    this.#applyOutcomes(outcomes);
     this.dispatchEvent(
       new CustomEvent<{ itemContext: ItemContext }>('qti-item-context-updated', {
         bubbles: true,
@@ -626,19 +632,30 @@ export class QtiAssessmentItem extends LitElement {
     );
   }
 
+  /** @deprecated Use `setOutcomes([{ identifier, value }])`. Warns once; removed in 11. */
+  public setOutcomeVariable(identifier: string, value: string | string[] | undefined) {
+    this.#warnDeprecated('setOutcomeVariable');
+    this.setOutcomes([{ identifier, value }]);
+  }
+
   /**
-   * Updates the outcome variable with the specified identifier to the given value.
-   *
-   * @protected
-   *
-   * This method is intended for internal use within the class and subclasses.
-   * It should not be called externally by third parties.
-   *
-   * @param identifier - The identifier of the response variable to update.
-   * @param value - The new value for the response variable.
+   * @deprecated Use `setOutcomes([{ identifier, value }])`. Warns once; removed in 11. Unlike
+   * `setOutcomes`, it does not send `qti-item-context-updated`.
    */
   public updateOutcomeVariable(identifier: string, value: string | string[] | undefined) {
+    this.#warnDeprecated('updateOutcomeVariable');
     this.#applyOutcomes([{ identifier, value }]);
+  }
+
+  #warnedDeprecated = new Set<string>();
+
+  #warnDeprecated(name: string): void {
+    if (this.#warnedDeprecated.has(name)) return;
+    this.#warnedDeprecated.add(name);
+    console.warn(
+      `[qti-components] \`${name}\` on the item is deprecated and will be removed in 11. ` +
+        'Use `setOutcomes([{ identifier, value }])` instead.'
+    );
   }
 
   /**

@@ -688,3 +688,12 @@ and `configContext` is a view over them: assigning it sets the keys it names and
 `disableAtMaxChoices` (the `disable-at-max-choices` attribute). The corrections keys are no
 attribute yet and pass through `configContext` as given.
 Evidence: read from `projects/shared/src/lib/qti/qti-test.ts:68-80`, not run
+
+### `itemData` on `qti-test` replaces `initContext`; `setOutcomes` ships (roadmap 5, phase 6)
+
+Status: deprecated; recommended
+Members: `initContext` (on `test-navigation`), `itemData` (new, on `qti-test`), `setOutcomes`
+Do: where the player still sets `initContext` (the T2b entry above names `updateItems.ts:58-67`),
+set `itemData` on `qti-test` instead, the same array; `initContext` is now an alias and warns once.
+The `setOutcomes` entry above applies now: `setOutcomeVariable` warns once in development.
+Evidence: today's checkout searched for `initContext`, none found; not run

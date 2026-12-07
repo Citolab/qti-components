@@ -107,10 +107,22 @@ export class QtiTest extends TestNavigationMixin(
   @property({ type: String })
   public src: string | null = null;
 
+  /**
+   * Your own per-item fields, by item-ref `identifier` (or a clone's instance, `item-3#2`): each
+   * `computedContext` item carries them as given under `data`, without the identifier, and so does
+   * every view of it a plugin derives. They never replace a field the test, the item or the
+   * candidate's state gives, whatever its name; a stamped template reads
+   * `activeItem.data.<field>`. Replace the array to change it: an in-place change is not seen.
+   *
+   * `test-navigation.initContext` is the deprecated name for this, kept until 11.
+   */
+  @property({ attribute: false })
+  public itemData: { identifier: string; [field: string]: unknown }[] = [];
+
   protected override updated(changed: PropertyValues): void {
     super.updated(changed);
     // The provided value is this element, whose identity never changes: force the notification.
-    if (changed.has('src')) this.#hostProvider.setValue(this, true);
+    if (changed.has('src') || changed.has('itemData')) this.#hostProvider.setValue(this, true);
   }
 
   /** Items with this category are not numbered as questions. */

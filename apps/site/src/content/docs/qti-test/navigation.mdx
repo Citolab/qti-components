@@ -28,7 +28,7 @@ info model §2.2.1) and what the session may do now, following `qti-item-session
 
 A control that decides whether the candidate may end an attempt, skip, or see feedback reads
 `item.rules` instead of working it out from `numAttempts` and `sessionControl`; the built-in
-controls do. Host data (`initContext`) never overrides either field. `item.done` is
+controls do. Host data (`itemData` on `qti-test`) never overrides either field. `item.done` is
 `item.rules.done`: the session is over, its attempts used. The score never ends a session.
 
 In a linear part with individual submission, Next leaves the item for good: it ends the attempt
@@ -37,7 +37,7 @@ the candidate did not end (none yet, or the answer changed since), and it waits 
 `<test-next>` or `navigateTo`, sends `qc-test-navigation-failed` with
 `details: { reason, itemId }`.
 
-It also listens for and re-dispatches several test-level events onto the currently active item's `<qti-assessment-item>`: `qc-test-end-attempt`, `test-show-correct-response`, `test-show-candidate-correction`, and `qc-test-update-outcome` (used by [`test-scoring-buttons`](/qti-test/scoring-and-state/#test-scoring-buttons)).
+It also listens for and re-dispatches several test-level events onto the currently active item's `<qti-assessment-item>`: `qc-test-end-attempt`, `test-show-correct-response`, `test-show-candidate-correction`, and the deprecated `qc-test-update-outcome`, which it hands to `qti-test.setOutcomes`; [`test-scoring-buttons`](/qti-test/scoring-and-state/#test-scoring-buttons) now sends `qc-test-set-outcomes`, which `qti-test` handles itself.
 
 ## `<test-container>`
 

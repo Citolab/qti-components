@@ -55,3 +55,10 @@ Members: delivery options on `qti-test` and `qti-item` (new attributes)
 Do: nothing; the examples set no option. A delivery option can now be written in the markup, such
 as `<qti-test src="…" disable-at-max-choices validation-display-mode="none">`.
 Evidence: the examples searched for `configContext`, none found
+
+### `itemData` and `setOutcomes` ship (roadmap 5, phase 6)
+
+Status: none
+Members: `itemData`, `setOutcomes` (new, on `qti-test` and `qti-item`)
+Do: nothing; the examples set no `initContext` and call no outcome setter.
+Evidence: the example pages searched for `initContext`, `updateOutcomeVariable` and `setOutcomeVariable`, not run

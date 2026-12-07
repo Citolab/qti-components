@@ -46,6 +46,15 @@ export interface PublicEventMap {
   'qc-test-end-attempt': CustomEvent<{ itemId?: string }>;
   /** Scores the test: resets its outcomes to their defaults, runs outcome processing, then `qc-test-submitted`. */
   'qc-test-submit': CustomEvent<Record<string, never>>;
+  /**
+   * Applies outcomes, as `setOutcomes(outcomes, itemId?)` does: without `itemId` the test's own, with
+   * it that item's. For a plugin; a host calls the method.
+   */
+  'qc-test-set-outcomes': CustomEvent<{
+    outcomes: { identifier: string; value: string | string[] | null | undefined }[];
+    itemId?: string;
+  }>;
+  /** @deprecated Send `qc-test-set-outcomes`. Honoured until 11; warns once. */
   'qc-test-update-outcome': CustomEvent<{
     assessmentItemRefId: string;
     outcomeVariableId: string;
@@ -97,6 +106,8 @@ export const PUBLIC_EVENTS: Record<PublicEventName, PublicEventDeclaration> = {
   'qc-test-navigate': { kind: 'request', scope: 'test', deprecated: 'cito-test-navigate' },
   'qc-test-end-attempt': { kind: 'request', scope: 'test', deprecated: 'cito-test-end-attempt' },
   'qc-test-submit': { kind: 'request', scope: 'test', deprecated: 'cito-test-submit' },
+  // New in 10.0, so it has no cito- name.
+  'qc-test-set-outcomes': { kind: 'request', scope: 'test' },
   'qc-test-update-outcome': { kind: 'request', scope: 'test', deprecated: 'cito-test-update-outcome' },
   'qc-test-update-plugin-state': { kind: 'request', scope: 'test', deprecated: 'cito-test-update-plugin-state' },
   'qc-test-update-comment': { kind: 'request', scope: 'test' },

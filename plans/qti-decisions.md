@@ -728,3 +728,24 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Recorded also in:** `packages/interactions/end-attempt-interaction/CHANGELOG.md` (major, with
   the host note); the property's JSDoc in `qti-end-attempt-interaction.ts`; the story
   `CountAttemptAbsent` in `qti-end-attempt-interaction.stories.ts`.
+
+### Q-52: Outcomes set from outside the item (`setOutcomes`)
+
+- **Kind:** silent
+- **Decided:** 2026-12-07, user (roadmap 5 phase 6).
+- **QTI:** info model §4.5 (`qti-outcome-declaration`): an outcome takes its default or a value
+  set by response processing; `external-scored` (`human`, `externalMachine`) says a value is
+  produced outside the item, and `variable-identifier-ref` names the external variable.
+- **Open in QTI:** how a delivery system receives an external score, whether only outcomes marked
+  `external-scored` may take one, what a value of the wrong cardinality does, and when an item
+  that is not on screen gets it.
+- **We do:** `setOutcomes([{ identifier, value }])` sets any declared outcome; `external-scored`
+  is not required, because hosts score with a backend or a human scorer on items that do not mark
+  it. A scalar for a `multiple` test outcome is wrapped in a list. An undeclared test outcome is
+  skipped with a warning. With `itemId`, an item on screen takes the values as its own
+  `setOutcomes` does; an item that is not on screen gets them in the test state, without running
+  its response processing, and shows them when it opens.
+- **Rejected:** only `external-scored` outcomes are settable (breaks every host's scoring today);
+  refusing an item that is not on screen (hosts score items in any order).
+- **Recorded also in:** `plans/host-api.md` → Decided; the JSDoc of `setOutcomes` in
+  `test-processing.mixin.ts`; the stories in `qti-test.outcomes.api.stories.ts`.

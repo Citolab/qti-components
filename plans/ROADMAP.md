@@ -86,7 +86,7 @@ flowchart LR
   P12["5·12 design tokens"]:::done
 
   P2["5·2 src on qti-test, start-up"]:::doing
-  P6["5·6 options as attributes"]:::doing
+  P6["5·6 options as attributes"]:::done
   P13["5·13 side-effect-free registration"]:::todo
   P14["5·14 qc- names for our elements"]:::todo
   P15["5·15 QTI 3 only"]:::todo
@@ -113,8 +113,8 @@ flowchart LR
   BASIC -. "if yes: entry points, prepare hook,<br/>time module out of qti-test" .-> P11
 ```
 
-**The critical path** is 5·6 → 5·10 → 5·11, with 5·17 and 5·18 next to it. 5·2, 5·6, 5·13, 5·14,
-5·15, 5·17 and 5·18 can run side by side, each in its own worktree.
+**The critical path** is 5·14 → 5·10 → 5·11 (5·6 is done), with 5·17 and 5·18 next to it. 5·2,
+5·13, 5·14, 5·15, 5·17 and 5·18 can run side by side, each in its own worktree.
 
 **Decided for 10.0:**
 

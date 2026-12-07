@@ -31,6 +31,13 @@ export interface TestHost extends HTMLElement {
   /** The delivery options: a view over the test's option attributes; assigning merges. */
   get configContext(): Readonly<ConfigContext>;
   set configContext(value: Readonly<ConfigContext> | null | undefined);
+  /** The host's own per-item fields; the context is re-sent whenever it changes. */
+  itemData: { identifier: string; [field: string]: unknown }[];
+  /** Applies outcomes on the test, or on one item with `itemId` (`qti-test`'s method). */
+  setOutcomes(
+    outcomes: readonly { identifier: string; value: string | string[] | null | undefined }[],
+    itemId?: string
+  ): void;
   postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
   /**
    * Waits for a promised `state` and answers the seed of the state the test will start from, or
