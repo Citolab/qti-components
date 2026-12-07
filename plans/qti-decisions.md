@@ -711,3 +711,20 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Recorded also in:** [ROADMAP.md](ROADMAP.md) → Found and Releases;
   [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T9;
   [roadmap-host-api.md](roadmap-host-api.md) phase 17.
+
+### Q-51: An end-attempt interaction without `count-attempt` counts the attempt
+
+- **Kind:** silent
+- **Decided:** 2026-10-23, user (issue #341); built in #344.
+- **QTI:** info model §5.45 (`qti-end-attempt-interaction`): `count-attempt` has no default in QTI 3.
+  QTI 2.x defined `countAttempt` with the default `true`.
+- **Open in QTI:** whether an absent `count-attempt` counts. amp-up's `qti3-item-player` and QTI.JS
+  always count; TAO ignores the attribute.
+- **We do:** an absent `count-attempt` counts the attempt (`numAttempts` goes up and it uses one of
+  `max-attempts`); only `count-attempt="false"` does not. A hint button that should not use up an
+  attempt says `count-attempt="false"`.
+- **Rejected:** "absent = not counted" (our 9.x reading, `countAttempt === 'true'`), the odd one out
+  next to QTI 2.x and the other engines.
+- **Recorded also in:** `packages/interactions/end-attempt-interaction/CHANGELOG.md` (major, with
+  the host note); the property's JSDoc in `qti-end-attempt-interaction.ts`; the story
+  `CountAttemptAbsent` in `qti-end-attempt-interaction.stories.ts`.

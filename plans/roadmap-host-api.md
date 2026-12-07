@@ -136,6 +136,12 @@ tests without `@qti-components/corrections` installed.
       `<qti-test src="…"><test-container></test-container><nav><test-prev></test-prev><test-next></test-next></nav></qti-test>`,
       with no delivery option set.
 - [ ] A story that needs an option moves to the options docs page (phase 5).
+- [ ] The corrections package gets one overview story per correction interaction, in plain markup
+      (no `play()` that calls methods): a panel per combination of candidate correction,
+      `show-correct-response` and `show-full-correct-response`, and partial credit where it
+      applies (issue #256). First one story, agreed, then the rest. Decide `extended-text`: QTI gives
+      it no correct response, yet `QtiExtendedTextInteractionCorrection` exists; a `Q-` entry or
+      remove the class.
 
 Done when: no core story sets an option; any failure is a departure from QTI and gets a line under
 Found, to be fixed or turned into an option.
@@ -199,7 +205,11 @@ Done when: an item state saved in a test restores into a `qti-item` and back.
 
 - [ ] `qc-item-answer-key-shown` and `qc-item-correction-shown` (sent by the corrections package).
 - [ ] `:state(loading)` on `qti-test` and `qti-item`.
-- [ ] `reset(itemId?)` on `qti-test`, `reset()` on `qti-item`.
+- [ ] `reset(itemId?)` on `qti-test`, `reset()` on `qti-item`; and a reset control usable inside
+      `<template item-ref>`, which resets that item (issue #244).
+- [ ] `qc-test-load-failed` on `qti-test`, as `qc-item-load-failed` on the item: a test whose XML
+      does not load or parse sends it, instead of only logging (`test-container`'s `#load`) and
+      leaving a blank page (issue #19).
 
 Done when: the Kennisnet table in Hooks has a story per row.
 
@@ -211,7 +221,8 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
 - [ ] The custom-elements manifest lists only the public members.
 - [ ] `sessionContext` and `testContext` deprecated in 10.0 and removed in 11; `view` an input only;
       whether `computedContext` is renamed decided ([delivery-state.md](delivery-state.md)).
-- [ ] Contract stories for every member; host-shaped tests (Kennisnet first).
+- [ ] Contract stories for every member; host-shaped tests (Kennisnet first, then CitoTestUit and
+      Examenkompas, the other day-one hosts; issue #251).
 - [ ] Before stripping: `host-api.md` lists (or replaces, with host-migration entries) what the
       day-one hosts import today (found 2026-12-04, from source): CitoTestUit's
       `QtiAssessmentItemRef`, `asSeed`, `transformItemApi`, `transformTestApi`, `CustomElements`
@@ -298,6 +309,8 @@ Done when: nothing in the published packages or the docs mentions QTI 2.x as sup
 - [ ] Every prose page lives in `apps/site`; Storybook keeps autodocs and live examples and links
       to the site. No page exists in both.
 - [ ] Each qti-extended plugin has a site page.
+- [ ] A hello-world page first, and an `llms.txt` entry point for AI agents that use the library
+      (issue #252).
 
 Done when: `docs/` holds no prose page that the site also has, and every Storybook docs page that
 remains is a live example.
@@ -317,6 +330,9 @@ written. Plan: to write before the phase starts. Scope: `tools/`, `cem.config.mj
 - [ ] Attributes read by another element than the one that carries them (a response declaration's,
       read by processing) are annotated in one explicit list, so they do not show as unsupported.
 - [ ] The generated page is checked in and on the site; CI fails when it differs from a fresh run.
+- [ ] Every Basic and Advanced criterion of the 1EdTech delivery suite has a conformance story (issue
+      #301): the item-level Advanced criteria have no owner phase today, so their rows come from
+      here, tagged `todo` where they do not pass. S5 rubric blocks stay out (roadmap 1).
 
 Done when: every QTI 3 element and attribute has a row that says supported, partial (with its `Q-`
 entry) or not supported, and nothing in it is written by hand.
@@ -358,6 +374,9 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
       item and comes back, because the view hook re-applies "scorer view or the host's
       `showCorrectResponse`" to the item it renders. Found in phase 3, not run; first a story that
       fails, then the fix or a `Q-` entry. Touches the corrections package.
+- [ ] Decide with the user: once an adaptive item is `completed`, are its interactions read-only
+      too? Its end-attempt buttons already close (issue #342, f99bbd07); QTI says the session closes,
+      and what review allows is `allow-review`'s. A `Q-` entry either way.
 
 Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
 remaining deviation has a `Q-` entry.

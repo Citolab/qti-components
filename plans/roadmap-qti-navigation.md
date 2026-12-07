@@ -452,7 +452,9 @@ Plan: to write before the phase starts. Scope: the navigation mixin, the T3 mach
       and section. Its behaviour and specs are those of Citolab/qti-components#197 (open into
       `main`: `during` shows as soon as its outcome matches, `atEnd` becomes available when its test
       part or the test ends and opens through `<test-show-feedback>`); T7 moves that logic into
-      `delivery`, from the model and the test outcomes, without changing it.
+      `delivery`, from the model and the test outcomes, without changing it. The minimal case comes
+      first: a `qti-test-feedback` block with `access="atEnd"` shows after `submit()`, with a story
+      (issue #322).
 - [ ] Conformance: Elective T4 (leaving the nonlinear part) passes; `spec/` stories for leaving a
       part, unsubmitted responses and part feedback.
 
