@@ -1,34 +1,22 @@
 /**
- * Every test control works when it connects into a test that is already running, and when it is
- * removed and added back: a host or a Stampino template may render it conditionally (CitoTestUit
- * renders `<test-next>` only when there is a next item).
+ * Every test control of `@qti-components/test` works when it connects into a test that is already
+ * running, and when it is removed and added back: a host or a Stampino template may render it
+ * conditionally (CitoTestUit renders `<test-next>` only when there is a next item). The controls of
+ * `@qti-components/extended` have the same check in that package's `test-controls-connect.spec.ts`.
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { html, render } from 'lit';
 
 import '../register';
+import { pluginElements } from '../plugins/elements';
 
 const TEST_URL = '/assets/qti-conformance/Basic/T4-T7/assessment.xml';
 
-/** The controls a host places in a test; the structural `test-container` and `test-navigation` are not among them. */
-const CONTROLS = [
-  'test-check-item',
-  'test-end-attempt',
-  'test-item-link',
-  'test-item-to-speech',
-  'test-next',
-  'test-paging-buttons-stamp',
-  'test-prev',
-  'test-print-context',
-  'test-print-item-variables',
-  'test-scoring-buttons',
-  'test-scoring-feedback',
-  'test-section-buttons-stamp',
-  'test-section-link',
-  'test-stamp',
-  'test-view',
-  'test-view-toggle'
-];
+/**
+ * The controls a host places in a test; the structural `test-container` and `test-navigation` are
+ * not among them. The plugins come from their composition, so this file names none of them.
+ */
+const CONTROLS = ['test-end-attempt', 'test-next', 'test-prev', ...pluginElements.map(({ tag }) => tag)];
 
 const until = async (check: () => boolean, timeout = 5000) => {
   const start = performance.now();
@@ -79,6 +67,8 @@ describe('test controls connect into a running test', () => {
   afterEach(() => host?.remove());
 
   it.each(CONTROLS)('%s, added late and added back', async tag => {
+    // An undefined tag is a plain element that never throws: the case would pass without testing anything.
+    expect(customElements.get(tag), tag).toBeDefined();
     const navigation = await runningTest();
     const control = document.createElement(tag) as HTMLElement & { updateComplete?: Promise<unknown> };
     // A stamp renders the `<template>` it is given; a host always gives it one.
