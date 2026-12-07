@@ -6,21 +6,28 @@ API goes into its README and this file is deleted.
 
 ## Goal
 
-The player does not check content at runtime (decided 2026-12-01). When a package is imported, a
-separate package, `packages/qti-import` (`@qti-components/import`), says how it will come out in
-our player: which elements and attributes we do not support, and which combinations behave
-differently from what the author may expect. It warns; it does not decide whether the package is
-valid QTI.
+The player core does not check content (decided 2026-12-01); a separate, optional step does
+(changed 2026-12-07). A separate package, `packages/qti-import` (`@qti-components/import`), runs
+**before `qti-transform`** in the loading chain and says how the package will come out in our
+player: which elements and attributes we do not support, and which combinations behave differently
+from what the author may expect. It supports them deterministically, from the CEM. It **only warns**:
+the document always passes through unchanged to the transform. It does not decide whether the
+package is valid QTI.
+
+It is a temporary step: a host that knows its assessments comply with the player (a prototype, a
+tool that already ran the check on upload) leaves it out of the chain and pays nothing.
 
 **Not this package** (decided 2026-12-03): whether a package is valid QTI 3 (the XSD, rules from the
 spec text) and converting QTI 2.x. That is [qti-convert](https://github.com/Citolab/qti-convert),
 which may use the XSD validator. `qti-import` assumes valid QTI 3 and says nothing about validity.
 
-The player never imports `@qti-components/import`; a spec asserts that no player package depends
-on it.
+No player package depends on `@qti-components/import`; a spec asserts it. The host composes the
+chain, so the step is opt-in and tree-shakable.
 
 ## Who calls it
 
+- **The loading chain, at runtime**: `qtiImport()` before `qtiTransformItem()` / `qtiTransformTest()`
+  in a host that takes QTI it did not check (see Chaining).
 - **Authoring tools**: QTI-Editor on save or export, so the author sees what our player will do.
 - **A host's upload step**: after qti-convert has validated or converted the package; a server
   (Node) or a browser.
@@ -133,6 +140,35 @@ response). `buildTestModel` reads `qti-assessment-section` only, so the checker 
 first. For "declared where" the checker reads each `qti-item-session-control` itself; `delivery` does
 not change.
 
+## Chaining
+
+Like `qtiTransformItem()`: a factory that returns a chainable object, checks as steps, a terminal
+call at the end. The terminal calls return the document **unchanged**, so the chain feeds the
+transform:
+
+```ts
+const xml = qtiImportItem()
+  .parse(source) // or await .load(uri)
+  .profile('full') // optional; 'full' is the default
+  .checkSupport() // the CEM: unsupported.element / attribute / value
+  .checkCombinations() // behaviour.*
+  .onFinding(f => console.warn(f.code, f.message, f.location)) // the default handler is console.warn
+  .xml(); // the same document, plus findings() on the chain
+
+qtiTransformItem().parse(xml).html();
+```
+
+- `.findings()` returns every `Finding` so far; `.xmlDoc()` returns the parsed document, so a host
+  that already parsed does not parse twice.
+- Nothing throws and nothing is removed because of a finding. A host that wants to refuse reads
+  `findings()` itself.
+- `qtiImportTest()` is the same chain for a test. The combination rules need the test **and** its
+  items (an item alone does not know it sits in a simultaneous part), so it takes a resolver:
+  `.load(uri).resolveItems(href => …)`. Without one it runs the test-only rules and says so in one
+  `info` finding (Q8).
+- Each check is also a plain function `(doc) => Finding[]`, so it runs inside transform's own
+  `.fn(...)` step, and `checkPackage` is those functions over a manifest.
+
 ## API
 
 ```ts
@@ -152,7 +188,7 @@ interface Finding {
   /** Stable: `unsupported.attribute`, `behaviour.adaptive-in-simultaneous`. Hosts key on it. */
   code: string;
   kind: 'unsupported' | 'behaviour';
-  /** warning by default; a host may treat any code as an error in its own upload step. */
+  /** warning by default; a host may treat any code as an error in its own step. The chain never does. */
   severity: 'warning' | 'info';
   location: {
     file: string;
@@ -207,21 +243,24 @@ interface Finding {
   import). `@qti-components/import` sits close to it; `@qti-components/player-profile` or
   `@qti-components/support-check` say better what this does.
 
-- **Q7. A runtime refusal in lite** (2026-12-04). "The player does not check content at runtime"
-  (2026-12-01) and "lite refuses, never ignores" meet here. Proposed: the full report comes from
-  this checker before delivery; at runtime lite only fails when the module scan finds a module that
-  is not plugged in, with one error naming the modules. That is a missing module, not a content
-  check, and the player still never imports this package. Needs the user's confirmation, since it
-  touches the 2026-12-01 decision.
+- **Q7. Lite and a warn-only chain** (2026-12-04, reopened 2026-12-07). The chain only warns and
+  passes through; "lite refuses, never ignores" needs a refusal. Proposed: `profile.not-in-lite`
+  stays a finding (severity `error`, passes through like the rest); the refusal is the module scan
+  failing with one error naming the missing modules, which the chain does not do.
+- **Q8. Combination rules in a chain over one document.** The rules are across files. Options: the
+  resolver above (recommended), or `checkPackage` only for combinations and the chain for
+  `unsupported.*`.
+- **Q9. Cost at runtime.** The profile ships in the bundle of whoever uses the step. Size it in I1;
+  if it is large, load it lazily (`import()`), which makes the chain async.
 
 ## Phases (proposed)
 
-| #   | Phase                                                                                                                            | Needs                       |
-| --- | -------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| I1  | The support profile: CEM gaps closed (Q2), the HTML/MathML list, the profile generated at build, the registered-elements spec    | none                        |
-| I2  | The package: `Finding`, `checkPackage`/`checkItem`/`checkTest`, the CLI, the `unsupported.*` checks, run over our fixtures in CI | I1                          |
-| I3  | The `behaviour.*` rules, asking `delivery`                                                                                       | I2, T6; Q1, Q3, Q4 answered |
-| I4  | The `lite` profile: `profile.*` findings, severity `error`, read from the modules' declarations                                  | I2; lite decided; Q2, Q7    |
+| #   | Phase                                                                                                                                  | Needs                       |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
+| I1  | The support profile: CEM gaps closed (Q2), the HTML/MathML list, the profile generated at build, the registered-elements spec          | none                        |
+| I2  | The package, `Finding`, the chain (`qtiImportItem`/`qtiImportTest`), `checkPackage`, the CLI, `unsupported.*`, run over fixtures in CI | I1                          |
+| I3  | The `behaviour.*` rules, asking `delivery`                                                                                             | I2, T6; Q1, Q3, Q4 answered |
+| I4  | The `lite` profile: `profile.*` findings, severity `error`, read from the modules' declarations                                        | I2; lite decided; Q2, Q7    |
 
 Each phase is one PR into `next` with a changeset (the package starts at 0.x on its own version line,
 like `delivery`). Specs are node specs over small XML strings and our fixtures.

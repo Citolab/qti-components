@@ -679,14 +679,18 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   does not survive the conversion from contexts to `DeliveryState`.
 - **Recorded also in:** [delivery-state.md](delivery-state.md).
 
-### Q-49: The player does not check content at runtime; validity is the importer's job
+### Q-49: The player core does not check content; an optional step before the transform warns
 
 - **Kind:** silent
-- **Decided:** 2026-12-01 (runtime), 2026-12-03 (validity is not this package), roadmap 1 and `plans/qti-import.md`.
-- **QTI:** none; QTI does not say where validity is checked.
+- **Decided:** 2026-12-01 (runtime), 2026-12-03 (validity is not this package), 2026-12-07 (the step runs at runtime, before the transform, warn-only), roadmap 1 and `plans/qti-import.md`.
+- **QTI:** none; QTI does not say where validity or support is checked.
 - **Open in QTI:** where the XSD and rule checks run.
-- **We do:** the player does not check content at runtime. Whether a package is valid QTI 3 (the XSD,
-  rules from the spec) is `qti-import`'s job, not this package's.
+- **We do:** the player core does not check content. `qti-import`, a chainable step a host puts
+  before `qti-transform`, warns about what our player does not support (from the CEM) and about
+  combinations that behave differently, and always passes the document through unchanged. A host that
+  knows its content complies leaves the step out. Whether a package is valid QTI 3 (the XSD, rules
+  from the spec) is qti-convert's.
+- **Rejected:** a check inside the player that refuses or alters content.
 - **Recorded also in:** [qti-import.md](qti-import.md).
 
 ### Q-50: The built-in `duration` variables read NULL until 10.x (deviation)
