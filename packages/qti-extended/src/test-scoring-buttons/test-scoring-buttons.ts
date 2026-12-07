@@ -9,6 +9,10 @@ import type { TemplateFunction } from '@heximal/templates';
 import type { OutcomeVariable } from '@citolab/qti-components/qti-base';
 import type { ComputedContext } from '@citolab/qti-components/qti-base';
 
+/**
+ * @customElement test-scoring-buttons
+ * @public
+ */
 export class TestScoringButtons extends LitElement {
   @property({ type: String, attribute: 'view' }) view = ''; // is only an attribute, but this is here because.. react
   @property({ type: Boolean }) disabled: boolean = false;

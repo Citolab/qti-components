@@ -7,6 +7,8 @@ import type { XmlElement } from './xml-node.js';
  * state, nothing that needs the item rendered. Plain JSON, so a server can read the same file.
  *
  * Experimental (0.x): roadmap 1 phase T1; see `plans/test-model.md`.
+ *
+ * @beta
  */
 export interface ItemFacts {
   /** The item's own `identifier`, which may differ from the item-ref's. */
@@ -34,6 +36,8 @@ export interface ItemFacts {
  * Read the facts of an item from its `qti-assessment-item` element: the XML document under Node,
  * the fetched document in the browser. Reads attributes and child elements only, so no element
  * needs to be registered.
+ *
+ * @beta
  */
 export function readItemFacts(item: XmlElement): ItemFacts {
   if (item.localName !== 'qti-assessment-item') {

@@ -11,6 +11,8 @@ import { dispatchPublic } from '@citolab/qti-components/qti-test/plugin-api';
  * @customElement test-item-link
  * @attr item-id - The item instance to go to (`ComputedItem.instance`: the item-ref identifier, `item-3#2` for a `with-replacement` clone).
  * @slot - The label.
+ *
+ * @public
  */
 export class TestItemLink extends LitElement {
   static override styles = styles.button;

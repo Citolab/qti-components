@@ -8,6 +8,10 @@ import type { PropertyValues } from 'lit';
 import type { ComputedContext } from '@citolab/qti-components/qti-base';
 import type { View } from '@citolab/qti-components/qti-base';
 
+/**
+ * @customElement test-view-toggle
+ * @public
+ */
 export class TestViewToggle extends LitElement {
   myTemplate: any;
 

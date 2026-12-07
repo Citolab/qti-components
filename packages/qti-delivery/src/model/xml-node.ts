@@ -3,6 +3,8 @@
  * element both satisfy it, so the same code builds the model in the browser and under Node. Only
  * attributes and child elements, never upgraded properties, so nothing depends on a custom element
  * being registered.
+ *
+ * @beta
  */
 export interface XmlElement {
   readonly nodeType: number;
@@ -12,6 +14,7 @@ export interface XmlElement {
   getAttribute(name: string): string | null;
 }
 
+/** @beta */
 export interface XmlNode {
   readonly nodeType: number;
 }

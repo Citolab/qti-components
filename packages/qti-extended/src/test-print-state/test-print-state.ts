@@ -29,6 +29,8 @@ const isInside = (node: Node, ancestor: EventTarget | undefined): boolean => {
  * @csspart key - the name of a field, or the label of a list entry
  * @csspart value - a value that is not an object or a list
  * @csspart count - the number of entries of a folded object or list
+ *
+ * @public
  */
 export class TestPrintState extends LitElement {
   @state() private testState?: QtiTestState;

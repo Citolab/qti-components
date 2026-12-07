@@ -13,6 +13,8 @@ import type { ItemLifecycleInput, ItemLifecycleState } from './item-lifecycle.js
  * (decided 2026-11-27, `plans/host-api.md`).
  *
  * Experimental (0.x).
+ *
+ * @beta
  */
 export interface ItemRules {
   /**
@@ -63,7 +65,11 @@ export interface ItemRules {
   readonly mayComment: boolean;
 }
 
-/** What the rules of one item session are read from: its lifecycle input, its state and its responses. */
+/**
+ * What the rules of one item session are read from: its lifecycle input, its state and its responses.
+ *
+ * @beta
+ */
 export interface ItemRulesInput extends Omit<ItemLifecycleInput, 'sessionControl'> {
   /** The item-ref's resolved session control (`ItemRefModel.sessionControl`). */
   sessionControl: SessionControl;
@@ -78,7 +84,11 @@ export interface ItemRulesInput extends Omit<ItemLifecycleInput, 'sessionControl
   valid: boolean;
 }
 
-/** The rules of one item session. Pure: the same input gives the same answers on every runtime. */
+/**
+ * The rules of one item session. Pure: the same input gives the same answers on every runtime.
+ *
+ * @beta
+ */
 export function itemRules(input: ItemRulesInput): ItemRules {
   const { state, sessionControl, adaptive } = input;
   const guards = itemLifecycleGuards(input);
@@ -106,7 +116,11 @@ export function itemRules(input: ItemRulesInput): ItemRules {
   };
 }
 
-/** Where the candidate is in a part, for its navigation answers. */
+/**
+ * Where the candidate is in a part, for its navigation answers.
+ *
+ * @beta
+ */
 export interface NavigationRulesInput {
   navigationMode: TestPartModel['navigationMode'];
   submissionMode: TestPartModel['submissionMode'];
@@ -118,7 +132,11 @@ export interface NavigationRulesInput {
   current: Pick<ItemRules, 'maySubmit' | 'interactive'>;
 }
 
-/** Whether the candidate may move to the next or the previous item of a part. */
+/**
+ * Whether the candidate may move to the next or the previous item of a part.
+ *
+ * @beta
+ */
 export interface NavigationRules {
   /**
    * There is a next item and, in a linear part with individual submission, the current item may be
@@ -130,7 +148,11 @@ export interface NavigationRules {
   readonly mayGoPrevious: boolean;
 }
 
-/** The navigation answers of a part. Pure. */
+/**
+ * The navigation answers of a part. Pure.
+ *
+ * @beta
+ */
 export function navigationRules({
   navigationMode,
   submissionMode,

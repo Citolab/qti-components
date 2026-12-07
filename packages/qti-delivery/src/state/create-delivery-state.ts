@@ -3,6 +3,7 @@ import { DELIVERY_STATE_VERSION, itemInstanceId, parseItemInstanceId, stoppedSto
 import type { Clock } from './clock.js';
 import type { DeliveryState, ItemDeliveryState, ItemInstanceId } from './delivery-state.js';
 
+/** @beta */
 export interface CreateDeliveryStateOptions {
   clock: Clock;
   seed?: string | null;
@@ -19,6 +20,8 @@ export interface CreateDeliveryStateOptions {
  * A fresh delivery state: the item instances in `order`, each `initial` with no attempts and
  * `not_attempted` with no time spent and no variables; no test outcomes, nothing on screen, no
  * plugin entries, started now by the given clock.
+ *
+ * @beta
  */
 export function createDeliveryState({ clock, seed = null, order = [] }: CreateDeliveryStateOptions): DeliveryState {
   const parsed = order.map(parseItemInstanceId);

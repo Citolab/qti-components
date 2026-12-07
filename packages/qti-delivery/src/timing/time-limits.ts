@@ -5,7 +5,11 @@ import type { TestModel, TimeLimits } from '../model/test-model.js';
 import type { ItemInstanceId, Stopwatch } from '../state/delivery-state.js';
 import type { TimedItem, TimingState } from './timing.js';
 
-/** What `timeLimitRules` reads: the stopwatches, and each instance's item-ref in the order of the test. */
+/**
+ * What `timeLimitRules` reads: the stopwatches, and each instance's item-ref in the order of the test.
+ *
+ * @beta
+ */
 export interface TimeLimitInput {
   timing: TimingState['timing'];
   /** Every item instance, in the order of the test. */
@@ -18,6 +22,8 @@ export interface TimeLimitInput {
  * Derived from the model and the state at a moment, never stored.
  *
  * Experimental (0.x): roadmap 1 T5.
+ *
+ * @beta
  */
 export interface TimeLimitState {
   /**
@@ -47,7 +53,11 @@ export interface TimeLimitState {
   minTimeMet: boolean;
 }
 
-/** The answers for each level that declares `qti-time-limits`; a level without one has no entry. */
+/**
+ * The answers for each level that declares `qti-time-limits`; a level without one has no entry.
+ *
+ * @beta
+ */
 export interface TimeLimitAnswers {
   test?: TimeLimitState;
   /** By test part identifier. */
@@ -81,6 +91,8 @@ function answer(limits: TimeLimits, stopwatch: Stopwatch, now: number, minTimeAp
 /**
  * Each declared time limit against the time spent at `now`. `min-time` applies always on the test
  * and a part, and on a section or item-ref only in a linear part (info model §2.8.5). Pure.
+ *
+ * @beta
  */
 export function timeLimitRules(model: TestModel, state: TimeLimitInput, now: number): TimeLimitAnswers {
   const answers: TimeLimitAnswers = { testParts: {}, sections: {}, items: {} };
@@ -110,7 +122,11 @@ export function timeLimitRules(model: TestModel, state: TimeLimitInput, now: num
   return answers;
 }
 
-/** What the time-up functions read of the answers: only whether each level's time is up. */
+/**
+ * What the time-up functions read of the answers: only whether each level's time is up.
+ *
+ * @beta
+ */
 export interface TimeUpAnswers {
   test?: Pick<TimeLimitState, 'timeUp'>;
   testParts: Record<string, Pick<TimeLimitState, 'timeUp'>>;
@@ -118,14 +134,22 @@ export interface TimeUpAnswers {
   items: Record<string, Pick<TimeLimitState, 'timeUp'>>;
 }
 
-/** One level whose time is up: the test, a test part, a section or an item instance. */
+/**
+ * One level whose time is up: the test, a test part, a section or an item instance.
+ *
+ * @beta
+ */
 export interface TimeUp {
   scope: 'test' | 'testPart' | 'section' | 'item';
   /** The test's, the part's or the section's identifier, or the item instance. */
   identifier: string;
 }
 
-/** Each level whose time is up (`timeUp`: expired without `allow-late-submission`), the test first. Pure. */
+/**
+ * Each level whose time is up (`timeUp`: expired without `allow-late-submission`), the test first. Pure.
+ *
+ * @beta
+ */
 export function timeUps(model: TestModel, answers: TimeUpAnswers): TimeUp[] {
   const up = (record: Record<string, Pick<TimeLimitState, 'timeUp'>>, scope: TimeUp['scope']) =>
     Object.entries(record).flatMap(([identifier, answer]) => (answer.timeUp ? [{ scope, identifier }] : []));
@@ -143,6 +167,8 @@ export function timeUps(model: TestModel, answers: TimeUpAnswers): TimeUp[] {
  * and an instance whose own item-ref limit is up. The other instances of that item-ref keep their own
  * time. A delivery ends each one's session (`endItemSession`): the attempt on screen is scored as it
  * stands first, and an ended session is never opened again. Pure.
+ *
+ * @beta
  */
 export function closedByTimeUp(
   model: TestModel,

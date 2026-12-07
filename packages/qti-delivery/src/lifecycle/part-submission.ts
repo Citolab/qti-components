@@ -4,7 +4,11 @@ import type { Effect } from '../state/commands.js';
 import type { ItemInstanceId } from '../state/delivery-state.js';
 import type { ItemSession, ItemSessionFacts } from './item-session.js';
 
-/** One item session of the part being submitted: its instance, its session so far, and its facts now. */
+/**
+ * One item session of the part being submitted: its instance, its session so far, and its facts now.
+ *
+ * @beta
+ */
 export interface PartSubmissionItem {
   readonly item: ItemInstanceId;
   /** The session as the delivery kept it; null when it has none yet (a restored state). */
@@ -12,7 +16,11 @@ export interface PartSubmissionItem {
   readonly facts: ItemSessionFacts;
 }
 
-/** The part's item sessions after the submission, in the order given, and what the runtime has to run. */
+/**
+ * The part's item sessions after the submission, in the order given, and what the runtime has to run.
+ *
+ * @beta
+ */
 export interface PartSubmission {
   readonly sessions: { readonly item: ItemInstanceId; readonly session: ItemSession }[];
   /** `runOutcomeProcessing` once, after the items. */
@@ -34,6 +42,8 @@ const OVER = new Set(['closed', 'review', 'solution']);
  * Returns null for a part with individual submission: its items are submitted one by one.
  *
  * Experimental (0.x): roadmap 1 phase T6; see `plans/host-api.md` → "A simultaneous part is a paper exam".
+ *
+ * @beta
  */
 export function submitTestPart(items: readonly PartSubmissionItem[]): PartSubmission | null {
   if (items.some(({ facts }) => facts.submissionMode !== 'simultaneous')) return null;

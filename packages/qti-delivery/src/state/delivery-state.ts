@@ -12,16 +12,24 @@ import { ITEM_LIFECYCLE_STATES } from '../lifecycle/item-lifecycle.js';
 
 import type { ItemLifecycleState } from '../lifecycle/item-lifecycle.js';
 
+/** @beta */
 export const DELIVERY_STATE_VERSION = 1;
 
-/** QTI's values of the built-in `completionStatus` outcome (info model §2.2.2). */
+/**
+ * QTI's values of the built-in `completionStatus` outcome (info model §2.2.2).
+ *
+ * @beta
+ */
 export const COMPLETION_STATUSES = ['not_attempted', 'unknown', 'incomplete', 'completed'] as const;
 
+/** @beta */
 export type CompletionStatus = (typeof COMPLETION_STATUSES)[number];
 
 /**
  * One item session. With `with-replacement` selection a single item-ref appears more than once,
  * so a session is keyed by its instance, never by the item-ref identifier alone.
+ *
+ * @beta
  */
 export type ItemInstanceId = string;
 
@@ -29,6 +37,8 @@ export type ItemInstanceId = string;
  * Time measured, never counted (roadmap 1 T5): the time of the stretches already ended, plus the
  * moment the running stretch began. A timer only checks limits and repaints; it never adds time, so
  * a throttled tab or a reload neither loses nor doubles any. Milliseconds, from the injected clock.
+ *
+ * @beta
  */
 export interface Stopwatch {
   /** The time of every stretch already ended, in milliseconds. */
@@ -37,13 +47,19 @@ export interface Stopwatch {
   since: number | null;
 }
 
-/** A stopwatch that has not run. */
+/**
+ * A stopwatch that has not run.
+ *
+ * @beta
+ */
 export const stoppedStopwatch = (): Stopwatch => ({ spent: 0, since: null });
 
 /**
  * The time spent in the test and in each test part and section (QTI 3 info model §2.8.5): all the
  * time the candidate session was in it, navigation included. A part or section has an entry from
  * the first time it is entered.
+ *
+ * @beta
  */
 export interface DeliveryTiming {
   test: Stopwatch;
@@ -51,15 +67,28 @@ export interface DeliveryTiming {
   sections: Record<string, Stopwatch>;
 }
 
-/** A QTI value as a delivery keeps it: a string, a list of strings for a container, or NULL. */
+/**
+ * A QTI value as a delivery keeps it: a string, a list of strings for a container, or NULL.
+ *
+ * @beta
+ */
 export type DeliveryValue = string | string[] | null;
 
-/** The kinds of item variable a delivery keeps (QTI 3 info model §2.2); `context` for 9.x states. */
+/**
+ * The kinds of item variable a delivery keeps (QTI 3 info model §2.2); `context` for 9.x states.
+ *
+ * @beta
+ */
 export const DELIVERY_VARIABLE_TYPES = ['response', 'outcome', 'template', 'context'] as const;
 
+/** @beta */
 export type DeliveryVariableType = (typeof DELIVERY_VARIABLE_TYPES)[number];
 
-/** A test outcome's value. */
+/**
+ * A test outcome's value.
+ *
+ * @beta
+ */
 export interface DeliveryOutcome {
   identifier: string;
   value: DeliveryValue;
@@ -69,11 +98,14 @@ export interface DeliveryOutcome {
  * An item variable's value. A list in the order the item had them, with the kind when it is known,
  * as `QtiTestState` keeps them: a 9.x state can hold variables without a type, and the order keeps a
  * stored state's JSON the same through a conversion (roadmap 1 T8d).
+ *
+ * @beta
  */
 export interface DeliveryVariable extends DeliveryOutcome {
   type?: DeliveryVariableType;
 }
 
+/** @beta */
 export interface ItemDeliveryState {
   /** The `identifier` of the `qti-assessment-item-ref` this instance was selected from. */
   itemRefIdentifier: string;
@@ -113,6 +145,7 @@ export interface ItemDeliveryState {
   comment?: string;
 }
 
+/** @beta */
 export interface DeliveryState {
   version: typeof DELIVERY_STATE_VERSION;
   /**
@@ -142,7 +175,11 @@ export interface DeliveryState {
   items: Record<ItemInstanceId, ItemDeliveryState>;
 }
 
-/** The instance id of the `occurrence`th selection of an item-ref: `item-3`, `item-3#2`. */
+/**
+ * The instance id of the `occurrence`th selection of an item-ref: `item-3`, `item-3#2`.
+ *
+ * @beta
+ */
 export const itemInstanceId = (itemRefIdentifier: string, occurrence = 1): ItemInstanceId =>
   occurrence === 1 ? itemRefIdentifier : `${itemRefIdentifier}#${occurrence}`;
 
@@ -150,6 +187,8 @@ export const itemInstanceId = (itemRefIdentifier: string, occurrence = 1): ItemI
  * The item-ref and occurrence an instance id names, the inverse of `itemInstanceId`: `item-3#2` is
  * the second selection of `item-3`. Only a suffix `itemInstanceId` writes (`#2` and up) counts; `#`
  * cannot occur in a QTI identifier, so no authored identifier reads as a clone.
+ *
+ * @beta
  */
 export function parseItemInstanceId(id: ItemInstanceId): { itemRefIdentifier: string; occurrence: number } {
   const match = /^(.+)#([1-9]\d*)$/.exec(id);
@@ -185,6 +224,8 @@ const isVariables = (value: unknown): value is DeliveryVariable[] => Array.isArr
  * host never resumes from something half understood: a `RangeError` for another version, a
  * `TypeError` for anything that is not a version 1 state (a missing or mistyped field, an `order`
  * or `current` that names an instance `items` does not have).
+ *
+ * @beta
  */
 export function parseDeliveryState(value: unknown): DeliveryState {
   if (!isRecord(value)) {

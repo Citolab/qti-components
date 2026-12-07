@@ -13,6 +13,8 @@ import type { ElementPart, Part } from 'lit';
  * - Excludes event handlers and functions
  *
  * Based on the @open-wc/lit-helpers spread directive implementation.
+ *
+ * @internal
  */
 export class SpreadArgsDirective extends AsyncDirective {
   host!: EventTarget | object | Element;
@@ -122,12 +124,16 @@ export class SpreadArgsDirective extends AsyncDirective {
  *
  * html`<my-element ${spreadArgs(args)}></my-element>`;
  * ```
+ *
+ * @internal
  */
 export const spreadArgs = directive(SpreadArgsDirective);
 
 /**
  * Helper function version that works with @open-wc/lit-helpers spread directive.
  * @deprecated Use the spreadArgs directive directly instead.
+ *
+ * @internal
  */
 export function filterArgsForSpread(args: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(

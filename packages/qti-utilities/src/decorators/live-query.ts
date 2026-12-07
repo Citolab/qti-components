@@ -12,6 +12,7 @@ interface LiveQueryOptions {
   waitUntilFirstUpdate?: boolean;
 }
 
+/** @internal */
 export function liveQuery(querySelector: string, options?: LiveQueryOptions) {
   return <ElemClass extends LitElement>(proto: ElemClass, decoratedFnName: LiveQueryHandlerKeys<ElemClass>): void => {
     const { connectedCallback, disconnectedCallback } = proto;

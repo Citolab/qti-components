@@ -2,10 +2,18 @@ import { itemsInOrder } from '@citolab/qti-components/qti-test/plugin-api';
 
 import type { ComputedContext, ComputedItem, ComputedSection, View } from '@citolab/qti-components/qti-base';
 
-/** An item as a stamp template reads it: its `computedContext` entry without `variables`. */
+/**
+ * An item as a stamp template reads it: its `computedContext` entry without `variables`.
+ *
+ * @public
+ */
 export type StampItem = Omit<ComputedItem, 'variables'>;
 
-/** A section as a stamp template reads it, flat: its own items, its parent section and its depth. */
+/**
+ * A section as a stamp template reads it, flat: its own items, its parent section and its depth.
+ *
+ * @public
+ */
 export type StampSection = Omit<ComputedSection, 'content'> & {
   /** The enclosing section's identifier; null for a section directly in the test part. */
   parentId: string | null;
@@ -20,6 +28,8 @@ export type StampSection = Omit<ComputedSection, 'content'> & {
  * in, derived from `computedContext` on every update. The documented contract is `view`,
  * `test.title`, `test.plugins`, `activeTestpart.items`, `activeTestpart.sections` and `activeItem`;
  * the other keys are kept as they were.
+ *
+ * @public
  */
 export interface StampContext {
   /** Who is looking: `candidate`, `scorer`, … */

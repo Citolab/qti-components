@@ -24,6 +24,8 @@ import type { ComputedContext } from '@citolab/qti-components/qti-base';
  * @attr data-score-unknown - Shown for an `externalMachine` item with no score yet.
  * @attr data-in-progress - Shown while no other text applies.
  * @attr data-informational - Shown for an info item (`config.infoItemCategory`).
+ *
+ * @public
  */
 export class TestScoringFeedback extends LitElement {
   @consume({ context: computedContext, subscribe: true })

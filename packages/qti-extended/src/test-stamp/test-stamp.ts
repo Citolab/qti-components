@@ -22,6 +22,8 @@ import type { StampContext } from './stamp-context.js';
  * @customElement test-stamp
  * @fires qc-stamp-context-updated - After every update of the view; `detail` is the `StampContext`.
  * @fires qti-stamp-context-updated - Deprecated alias of `qc-stamp-context-updated`, sent next to it until the next major.
+ *
+ * @public
  */
 export class TestStamp extends LitElement {
   /**

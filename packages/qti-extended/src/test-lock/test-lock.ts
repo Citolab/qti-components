@@ -7,7 +7,11 @@ import { controlStyles as styles, dispatchPublic } from '@citolab/qti-components
 import type { PropertyValues } from 'lit';
 import type { ComputedContext } from '@citolab/qti-components/qti-base';
 
-/** The lock's entry in the test's state (`session.plugins.lock`). */
+/**
+ * The lock's entry in the test's state (`session.plugins.lock`).
+ *
+ * @internal
+ */
 export interface LockState {
   /** The test is locked: the candidate left the page and nobody has unlocked it yet. */
   locked: boolean;
@@ -18,6 +22,8 @@ export interface LockState {
 /**
  * The lock state of a test: whether it is locked and how often it was. For a host that shows it to a
  * proctor, or unlocks from its own screen.
+ *
+ * @internal
  */
 export const lockState = (context: Pick<ComputedContext, 'plugins'> | undefined): LockState => {
   const entry = context?.plugins?.lock as { locked?: unknown; times?: unknown } | undefined;
@@ -60,6 +66,9 @@ export const lockState = (context: Pick<ComputedContext, 'plugins'> | undefined)
  * @csspart input - The code field.
  * @csspart button - The unlock button.
  * @csspart error - The message for a wrong code.
+ *
+ * @customElement test-lock
+ * @public
  */
 export class TestLock extends LitElement {
   @consume({ context: computedContext, subscribe: true })

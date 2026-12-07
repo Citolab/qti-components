@@ -11,7 +11,11 @@ import type { DeliveryTiming, ItemInstanceId, Stopwatch } from '../state/deliver
  * Experimental (0.x): see `plans/delivery-state.md`.
  */
 
-/** The time on a stopwatch at `now`, in milliseconds; a clock that went back adds nothing. */
+/**
+ * The time on a stopwatch at `now`, in milliseconds; a clock that went back adds nothing.
+ *
+ * @beta
+ */
 export const elapsed = ({ spent, since }: Stopwatch, now: number): number =>
   since === null ? spent : spent + Math.max(0, now - since);
 
@@ -23,13 +27,21 @@ const stop = (stopwatch: Stopwatch, now: number): Stopwatch =>
 
 const NOT_RUN: Stopwatch = Object.freeze({ spent: 0, since: null });
 
-/** Where an item-ref sits: its test part and its sections, the outermost first. */
+/**
+ * Where an item-ref sits: its test part and its sections, the outermost first.
+ *
+ * @beta
+ */
 export interface ItemRefPlace {
   testPart: TestPartModel;
   sections: SectionModel[];
 }
 
-/** The part and the sections around an item-ref, or null when the model has no such item-ref. */
+/**
+ * The part and the sections around an item-ref, or null when the model has no such item-ref.
+ *
+ * @beta
+ */
 export function placeOfItemRef(model: TestModel, itemRefIdentifier: string): ItemRefPlace | null {
   const find = (content: SectionContent[], around: SectionModel[]): SectionModel[] | null => {
     for (const child of content) {
@@ -49,7 +61,11 @@ export function placeOfItemRef(model: TestModel, itemRefIdentifier: string): Ite
   return null;
 }
 
-/** What an item session contributes to the timing: a `DeliveryState` item has it, and so has a runtime's own. */
+/**
+ * What an item session contributes to the timing: a `DeliveryState` item has it, and so has a runtime's own.
+ *
+ * @beta
+ */
 export interface TimedItem {
   itemRefIdentifier: string;
   lifecycle: ItemLifecycleState;
@@ -60,6 +76,8 @@ export interface TimedItem {
  * The part of a state the timing functions read and write: a `DeliveryState` is one, and so is a
  * runtime's own record until it keeps a `DeliveryState` (roadmap 1 T8). Each function returns the
  * same shape it was given, with only the stopwatches changed.
+ *
+ * @beta
  */
 export interface TimingState<I extends TimedItem = TimedItem> {
   current: ItemInstanceId | null;
@@ -67,13 +85,21 @@ export interface TimingState<I extends TimedItem = TimedItem> {
   items: Record<ItemInstanceId, I>;
 }
 
-/** What `checkpointTiming` and `resumeTiming` read: the stopwatches alone. */
+/**
+ * What `checkpointTiming` and `resumeTiming` read: the stopwatches alone.
+ *
+ * @beta
+ */
 export interface StoredTiming {
   timing: DeliveryTiming;
   items: Record<ItemInstanceId, { duration: Stopwatch }>;
 }
 
-/** What a delivery knows at an update, besides its state. */
+/**
+ * What a delivery knows at an update, besides its state.
+ *
+ * @beta
+ */
 export interface FollowTimingInput {
   /** Milliseconds since the epoch, from the injected clock. */
   now: number;
@@ -91,6 +117,8 @@ export interface FollowTimingInput {
  * current; each item's `duration` while its session is `interacting` (decided 2026-12-01: not in
  * `modalFeedback`). A stopwatch that should stop gets its stretch added; one that should run starts
  * at `now`; the rest are untouched, so following twice changes nothing. Pure.
+ *
+ * @beta
  */
 export function followTiming<S extends TimingState>(
   state: S,
@@ -127,6 +155,8 @@ export function followTiming<S extends TimingState>(
 /**
  * The state to store at `now`: every running stretch added to its time and started again at `now`.
  * Read back with `resumeTiming`, a state stored this way loses at most the time since it was stored.
+ *
+ * @beta
  */
 export function checkpointTiming<S extends StoredTiming>(state: S, now: number): S {
   const checkpoint = (stopwatch: Stopwatch) =>
@@ -137,6 +167,8 @@ export function checkpointTiming<S extends StoredTiming>(state: S, now: number):
 /**
  * A stored state, read back: each running stretch ends where it was stored, so the time the test was
  * closed never counts (decided 2026-12-01). `followTiming` starts what runs now.
+ *
+ * @beta
  */
 export function resumeTiming<S extends StoredTiming>(state: S): S {
   return mapStopwatches(state, ({ spent }) => ({ spent, since: null }));

@@ -52,6 +52,8 @@ export {
 /**
  * The extended plugins' `{ tag, ctor }` pairs, for registering them yourself (in a scoped registry,
  * or next to the correction variants). Defines nothing; `register.ts` and the package root do.
+ *
+ * @internal
  */
 export const qtiExtendedElements = [
   { tag: 'test-bookmark', ctor: TestBookmark },
