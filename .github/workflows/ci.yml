@@ -101,6 +101,9 @@ jobs:
       - name: Circular dependencies
         run: pnpm run madge
 
+      - name: Sync script (main into next)
+        run: bash tools/ci/sync-main-into-next.test.sh
+
   # The published surface: build, then check what was built.
   package:
     needs: changes
