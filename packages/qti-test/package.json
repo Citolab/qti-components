@@ -37,6 +37,10 @@
       "types": "./dist/register.d.ts",
       "import": "./dist/register.js"
     },
+    "./internal": {
+      "types": "./dist/internal.d.ts",
+      "import": "./dist/internal.js"
+    },
     "./*": "./dist/*",
     "./plugins/elements": {
       "types": "./dist/plugins/elements.d.ts",

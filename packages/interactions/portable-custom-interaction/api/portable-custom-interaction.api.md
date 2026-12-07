@@ -13,12 +13,6 @@ import type { QtiContext } from '@qti-components/base';
 import type { RecordValue } from '@qti-components/base';
 import { TemplateResult } from 'lit';
 
-// @internal
-export const inlineScriptText: (text: string) => string;
-
-// @internal
-export const inlineStyleText: (text: string) => string;
-
 // @public
 export class QtiPortableCustomInteraction extends Interaction {
     // (undocumented)

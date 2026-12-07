@@ -1,2 +1,3 @@
 /** The test plugins: submit. The core composes them here and nowhere else. */
-export * from './elements.js';
+// Only the classes: `pluginElements` is internal and reached through `../elements`.
+export { TestSubmit } from './elements.js';

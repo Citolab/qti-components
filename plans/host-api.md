@@ -633,8 +633,7 @@ the test, session, config or QTI contexts; a host sets them through the properti
 
 Hosts also import these by name. They are public: within a major they keep working as described
 here, and changing one needs a migration note. Found by reading what the hosts import (2026-12-07);
-a package's root entry exports only what this page lists (`base` since 2026-12-07, the others
-follow in roadmap 5 phase 10). Internals other packages of ours share are in `<package>/internal`,
+a package's root entry exports only what this page lists (2026-12-07, roadmap 5 phase 10). Internals other packages of ours share are in `<package>/internal`,
 which carries no compatibility promise: a host that imports from it can break in any release.
 `@qti-components/utilities` has no public names and is internal as a whole.
 
@@ -652,6 +651,7 @@ Extending; `qti-test` is not one of them.
 | `qtiTransformItem()`, `qtiTransformTest()`                                                                                      | `@qti-components/transformers`                        | The chainable item and test XML transformers, for use outside the transform callbacks.                                                                                                                |
 | `transformItemApi`, `transformTestApi`                                                                                          | `@qti-components/transformers`                        | Their types: what the `postLoadTransformCallback` and `postLoadTestTransformCallback` receive.                                                                                                        |
 | `getManifestInfo(url)`, `ManifestInfo`                                                                                          | `@qti-components/loader`                              | Reads an `imsmanifest.xml`: the test and its items.                                                                                                                                                   |
+| `getItemByUri(itemUri)`                                                                                                         | `@qti-components/loader`                              | Fetches one item, transforms it and returns its `qti-assessment-item`, not yet connected.                                                                                                             |
 | `asSeed(value)`                                                                                                                 | `@qti-components/base`                                | Checks a stored seed and types it as a `Seed`; `undefined` when it is not one.                                                                                                                        |
 | `registerCustomOperator(definition, operator)`, `unregisterCustomOperator(definition)`, `CustomOperator`, `CustomOperatorValue` | `@qti-components/base`                                | Supplies what a `<qti-custom-operator definition="…">` does, or overrides a built-in; the operator gets the child expressions' values.                                                                |
 | Everything `plugin-api` exports                                                                                                 | `@qti-components/test/plugin-api`                     | For plugins: `dispatchPublic` and `listenPublic` (a `qc-*` event with its alias), `PUBLIC_EVENTS` and its types, `pluginState`, the state types, and `controlStyles` (the look of the test controls). |
@@ -763,8 +763,8 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   one package extending an internal one from another. Internal names leave the root entry rather
   than being stripped with `stripInternal`, which deletes the declaration itself, so an internal
   entry point could not re-export it: the ones other packages import move to `<package>/internal`,
-  the rest are not exported. Done for `base` (2026-12-07); class members stay, since other packages
-  override them.
+  the rest are not exported. Done for every package (2026-12-07): `base`, `elements`, `test` and
+  `transformers` have an `./internal`. Class members stay, since other packages override them.
 - **Events:** internal events are not `composed`, so they never leave `test-container`'s shadow
   root and cannot be heard from outside. `public-events.spec.ts` fails on an undeclared `qc-` event.
 - **Autocomplete:** the custom-elements manifest lists only the members on this page.
@@ -1254,7 +1254,10 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   `./internal`, 25 no longer exported). `@qti-components/utilities` has no public names, so it is
   internal as a whole and keeps its root entry. `registerCustomOperator` and
   `unregisterCustomOperator` became public, since the response-processing guide already told hosts
-  to use them. This replaces "stripping waits" in the entry above. Rejected: `stripInternal` with
+  to use them, and so did `getItemByUri` (the site's packages page lists it). The other packages
+  followed: `elements`, `test` and `transformers` got an `./internal` (one name each), and the rest
+  of their internals are no longer exported from the root. This replaces "stripping waits" in the
+  entry above. Rejected: `stripInternal` with
   the shared names left untagged (hosts would still see them), not stripping at all, and an API
   Extractor trimmed rollup per entry point (duplicates the declarations).
 

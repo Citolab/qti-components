@@ -8,7 +8,7 @@ import { itemFactsContext } from '../internal/item-facts.context';
 import { idOf, resolveFirstItem, resolveNextItem } from '../internal/item-sequencing';
 import { dispatchPublic, listenPublic } from '../public-events';
 
-import type { QtiAssessmentStimulusRefConnectedEvent } from '@qti-components/elements';
+import type { QtiAssessmentStimulusRefConnectedEvent } from '@qti-components/elements/internal';
 import type { QtiAssessmentItem } from '@qti-components/elements';
 import type { transformItemApi, transformTestApi } from '@qti-components/transformers';
 import type { QtiAssessmentItemRef } from '../components/qti-assessment-item-ref/qti-assessment-item-ref';

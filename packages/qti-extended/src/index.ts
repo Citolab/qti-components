@@ -9,4 +9,32 @@
  */
 import './register.js';
 
-export * from './elements.js';
+export {
+  TestBookmark,
+  TestCharacterSheet,
+  TestItemLink,
+  TestItemToSpeech,
+  TestLock,
+  TestPrintContext,
+  TestPrintState,
+  TestPrintVariables,
+  TestScoringButtons,
+  TestScoringFeedback,
+  TestSectionLink,
+  TestStamp,
+  TestTimeUp,
+  TestTimer,
+  TestTtsNext,
+  TestTtsPause,
+  TestTtsPick,
+  TestTtsPlay,
+  TestTtsPrev,
+  TestTtsResume,
+  TestTtsStop,
+  TestView,
+  TestViewToggle,
+  TestZoomIn,
+  TestZoomOut,
+  TestZoomReset
+} from './elements.js';
+export type { StampContext, StampItem, StampSection, TimerScope } from './elements.js';

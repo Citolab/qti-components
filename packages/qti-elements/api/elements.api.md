@@ -26,9 +26,6 @@ import type { TemplateVariable } from '@qti-components/base';
 import type { VariableDeclaration } from '@qti-components/base';
 import type { VariableValue } from '@qti-components/base';
 
-// @internal
-export function dispatchDeclared(target: EventTarget, declarations: Record<string, PublicEventDeclaration>, name: string, detail: unknown, cancelable?: boolean): boolean;
-
 // @public (undocumented)
 export function dispatchPublic<K extends PublicItemEventName>(target: EventTarget, name: K, detail: PublicItemEventMap[K] extends CustomEvent<infer D> ? D : never, cancelable?: boolean): boolean;
 
@@ -42,23 +39,8 @@ export interface FeedbackEventDetail {
     outcomeIdentifier: string;
 }
 
-// @internal
-export function listenDeclared(target: EventTarget, declarations: Record<string, PublicEventDeclaration>, name: string, handler: (e: Event) => void): void;
-
 // @public (undocumented)
 export function listenPublic<K extends PublicItemEventName>(target: EventTarget, name: K, handler: (e: PublicItemEventMap[K]) => void): void;
-
-// @internal (undocumented)
-export const PUBLIC_ITEM_EVENTS: Record<PublicItemEventName, PublicEventDeclaration>;
-
-// @internal
-export interface PublicEventDeclaration {
-    deprecated?: string;
-    // (undocumented)
-    kind: 'request' | 'notification';
-    // (undocumented)
-    scope: 'test' | 'item';
-}
 
 // @public (undocumented)
 export interface PublicItemEventMap {
@@ -162,17 +144,6 @@ export class QtiAssessmentStimulusRef extends LitElement {
     // (undocumented)
     identifier: string;
     updateStimulusRef(stimulusRef: Element): Promise<void>;
-}
-
-// @internal (undocumented)
-export class QtiAssessmentStimulusRefConnectedEvent extends Event {
-    constructor(element: QtiAssessmentStimulusRef, item: QtiAssessmentItem);
-    // (undocumented)
-    element: QtiAssessmentStimulusRef;
-    // (undocumented)
-    static eventName: string;
-    // (undocumented)
-    item: QtiAssessmentItem;
 }
 
 // @public (undocumented)

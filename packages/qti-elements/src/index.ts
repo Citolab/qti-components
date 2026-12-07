@@ -1,10 +1,11 @@
 import './register';
 
-export * from './public-events';
+export { dispatchPublic, listenPublic } from './public-events';
+export type { FeedbackEventDetail, PublicItemEventMap, PublicItemEventName, RubricPlacement } from './public-events';
 
 export * from './components/qti-assessment-item/qti-assessment-item';
 export * from './components/qti-assessment-stimulus/qti-assessment-stimulus';
-export * from './components/qti-assessment-stimulus-ref/qti-assessment-stimulus-ref';
+export { QtiAssessmentStimulusRef } from './components/qti-assessment-stimulus-ref/qti-assessment-stimulus-ref';
 export * from './components/qti-companion-materials-info/qti-companion-materials-info';
 export * from './components/qti-custom-operator/qti-custom-operator';
 export * from './components/qti-feedback-block/qti-feedback-block';

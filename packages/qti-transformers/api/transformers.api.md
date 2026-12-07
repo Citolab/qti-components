@@ -30,22 +30,6 @@ export interface ModuleResolutionConfig {
 // @public (undocumented)
 export const qtiTransformItem: () => transformItemApi;
 
-// @internal (undocumented)
-export const qtiTransformManifest: () => {
-    load: (uri: string, signal?: AbortSignal) => Promise<{
-        load(uri: string, signal?: AbortSignal): Promise</*elided*/ any>;
-        parse(xmlString: string): void;
-        assessmentTest(): {
-            href: string;
-            identifier: string;
-        };
-    }>;
-    assessmentTest: () => {
-        href: string;
-        identifier: string;
-    };
-};
-
 // @public (undocumented)
 export const qtiTransformTest: () => transformTestApi;
 
