@@ -1,5 +1,34 @@
 # @qti-components/test
 
+## 2.0.0-next.44
+
+### Major Changes
+
+- [#460](https://github.com/Citolab/qti-components/pull/460) [`8026cf3`](https://github.com/Citolab/qti-components/commit/8026cf3575e7eb63a475a706c102ea43c47ff2d2) Thanks [@herrKlein](https://github.com/herrKlein)! - Each package's root entry exports only its public API, the names `plans/host-api.md` lists, as `@qti-components/base` already does. **Breaking:** these internal names leave the roots, and with them the umbrella's:
+
+  - `interactions-core`: `ActiveElementMixin`, `ChoicesMixin`, `dragDropContext` and their types. They are still reachable through their module paths, which the interactions use.
+  - `corrections`: `CorrectResponseMixin`, `CandidateCorrectionMixin`, `ChoiceCorrectionMixin`, `correctionPart`, `CorrectionConfig`, `CorrectResponseMode`.
+  - `elements`: `dispatchDeclared`, `listenDeclared`, `PUBLIC_ITEM_EVENTS` (`/public-events` keeps them), `QtiAssessmentStimulusRefConnectedEvent`.
+  - `extended`: the registration lists, `lockState`, `ttsContext`, `zoomLevel`, `bookmarkedItems`, `formatVariableValue`.
+  - `interactions`: `qtiInteractionElements` (`/elements` keeps it).
+  - `item`: `ItemViewMixin`.
+  - `processing`: `qtiAndMixin`, `qtiSubtractMixin`, `QtiSumExpression` and the `QtiSet*Rule` classes.
+  - `test`: `pluginElements`, `QTI_TEST_STATE_VERSION`, `ItemRefTemplateModel`, `QtiOutcomeProcessingProcessor`, `QtiTestVariablesExpression`.
+  - `transformers`: `qtiTransformManifest`.
+  - `portable-custom-interaction`: `inlineScriptText`, `inlineStyleText`.
+
+  Three of them other packages use, so they move to a new `./internal` entry, which carries no compatibility promise: `@qti-components/elements/internal`, `@qti-components/test/internal` and `@qti-components/transformers/internal`. `@qti-components/transformers` gets an `exports` map (`.`, `./internal`, `./*`). No day-one host imports any of these names (host survey, 2026-12-07).
+
+  `getItemByUri` in `@qti-components/loader` is public now, as the site's packages page already presented it.
+
+### Patch Changes
+
+- Updated dependencies [[`8026cf3`](https://github.com/Citolab/qti-components/commit/8026cf3575e7eb63a475a706c102ea43c47ff2d2)]:
+  - @qti-components/elements@2.0.0-next.12
+  - @qti-components/interactions@2.0.0-next.9
+  - @qti-components/processing@2.0.0-next.9
+  - @qti-components/transformers@2.0.0-next.6
+
 ## 2.0.0-next.43
 
 ### Patch Changes
