@@ -5,80 +5,9 @@
 ```ts
 
 import type { CSSResultGroup } from 'lit';
-import type { Interaction } from '@qti-components/base';
 import { LitElement } from 'lit';
 import type { PropertyValues } from 'lit';
 import { TemplateResult } from 'lit';
-import type { ValidatableInteraction } from '@qti-components/base';
-
-// Warning: (ae-forgotten-export) The symbol "Constructor" needs to be exported by the entry point index.d.ts
-//
-// @internal (undocumented)
-export function ActiveElementMixin<T extends Constructor<LitElement>>(Base: T, type: string, input?: ActiveElementOptions): Constructor<ActiveElementMixinInterface> & T;
-
-// @internal
-export interface ActiveElementMixinInterface {
-    // (undocumented)
-    disabled: boolean;
-    // (undocumented)
-    identifier: string;
-    // (undocumented)
-    internals: ElementInternals;
-    // (undocumented)
-    readonly: boolean;
-    // (undocumented)
-    tabIndex: number;
-}
-
-// @internal (undocumented)
-export interface ActiveElementOptions {
-    // (undocumented)
-    activateOn?: 'click' | 'press';
-}
-
-// @internal (undocumented)
-export type Choice = HTMLElement & ChoiceInterface & {
-    internals: ElementInternals;
-};
-
-// @internal (undocumented)
-export interface ChoiceInterface {
-    // (undocumented)
-    disabled: boolean;
-    // (undocumented)
-    identifier: string;
-    // (undocumented)
-    readonly: boolean;
-}
-
-// @internal (undocumented)
-export interface ChoicesInterface extends ValidatableInteraction {
-    // (undocumented)
-    maxChoices: number;
-    // (undocumented)
-    minChoices: number;
-    // (undocumented)
-    response: string | string[] | null;
-    // (undocumented)
-    value: string | null;
-}
-
-// Warning: (ae-forgotten-export) The symbol "Constructor_2" needs to be exported by the entry point index.d.ts
-//
-// @internal (undocumented)
-export const ChoicesMixin: <T extends Constructor_2<Interaction>>(superClass: T, selector: string) => Constructor_2<ChoicesInterface> & T;
-
-// @internal (undocumented)
-export const dragDropContext: {
-    __context__: Readonly<DragDropState>;
-};
-
-// @internal
-export interface DragDropState {
-    readonly countByTarget: Readonly<Record<string, number>>;
-    readonly dragsByTarget: Readonly<Record<string, readonly string[]>>;
-    readonly nodesByTarget: Readonly<Record<string, readonly HTMLElement[]>>;
-}
 
 // @public (undocumented)
 export type DropzoneAutoSize = LitElement & {
@@ -89,10 +18,10 @@ export type DropzoneAutoSize = LitElement & {
     dropzonePropertyTarget(): HTMLElement;
 };
 
-// Warning: (ae-forgotten-export) The symbol "Constructor_4" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "Constructor_2" needs to be exported by the entry point index.d.ts
 //
 // @public
-export const DropzoneAutoSizeMixin: <T extends Constructor_4<LitElement>>(superClass: T, draggablesSelector: string, droppablesSelector: string, dragContainersSelector?: string) => Constructor_4<DropzoneAutoSize> & T;
+export const DropzoneAutoSizeMixin: <T extends Constructor_2<LitElement>>(superClass: T, draggablesSelector: string, droppablesSelector: string, dragContainersSelector?: string) => Constructor_2<DropzoneAutoSize> & T;
 
 // @public
 export interface DropzoneAutoSizeTargets {
@@ -111,10 +40,10 @@ export type MenuAutoSize = LitElement & {
     withMenuMeasurable<T>(measure: () => T): T;
 };
 
-// Warning: (ae-forgotten-export) The symbol "Constructor_5" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "Constructor_3" needs to be exported by the entry point index.d.ts
 //
 // @public
-export const MenuAutoSizeMixin: <T extends Constructor_5<LitElement>>(superClass: T, menuSelector?: string, triggerSelector?: string, customProperty?: string) => Constructor_5<MenuAutoSize> & T;
+export const MenuAutoSizeMixin: <T extends Constructor_3<LitElement>>(superClass: T, menuSelector?: string, triggerSelector?: string, customProperty?: string) => Constructor_3<MenuAutoSize> & T;
 
 // @public
 export class QtiAssociableHotspot extends LitElement {
@@ -259,11 +188,11 @@ export class QtiSimpleChoice extends QtiSimpleChoice_base {
     templateIdentifier: string | null;
 }
 
-// Warning: (ae-forgotten-export) The symbol "Constructor_3" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "Constructor" needs to be exported by the entry point index.d.ts
 // Warning: (ae-forgotten-export) The symbol "VocabularyInterface" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)
-export const VocabularyMixin: <T extends Constructor_3<LitElement>>(superClass: T, _selector: string) => Constructor_3<VocabularyInterface> & T;
+export const VocabularyMixin: <T extends Constructor<LitElement>>(superClass: T, _selector: string) => Constructor<VocabularyInterface> & T;
 
 // (No @packageDocumentation comment for this package)
 

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import '@citolab/qti-components';
 
-import { QtiOutcomeProcessingProcessor } from '@qti-components/test';
+import { QtiOutcomeProcessingProcessor } from '@qti-components/test/internal';
 
 import type { QtiRuleBase } from '@qti-components/base';
 import type { QtiExitTest } from './qti-exit-test';

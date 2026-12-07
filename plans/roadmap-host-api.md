@@ -243,12 +243,14 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
         (2026-12-07).
   - [x] The umbrella `@citolab/qti-components` reported: `.` and `qti-test/plugin-api`, read from
         the bundled `.d.ts` (2026-12-07).
-  - [ ] Internal names leave each root entry; the ones other packages import move to
+  - [x] Internal names leave each root entry; the ones other packages import move to
         `<package>/internal` (not `stripInternal`, see Found).
     - [x] `base`: 27 names to `./internal`, 25 no longer exported; `utilities` internal as a whole;
           custom operators public (2026-12-07).
-    - [ ] `elements`, `interactions-core`, `interactions`, `loader`, `test`, `transformers` and the
-          umbrella.
+    - [x] `elements`, `test` and `transformers` with one name each in `./internal`; the internals of
+          `interactions-core`, `corrections`, `extended`, `interactions`, `item`, `processing` and
+          the PCI no longer exported from the root, so not from the umbrella either;
+          `getItemByUri` public (2026-12-07).
 - [ ] The custom-elements manifest lists only the public members.
 - [ ] `sessionContext` and `testContext` deprecated in 10.0 and removed in 11; `view` an input only;
       whether `computedContext` is renamed decided ([delivery-state.md](delivery-state.md)).

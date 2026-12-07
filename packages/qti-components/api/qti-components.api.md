@@ -37,19 +37,8 @@ export interface Calculate {
     calculate: () => string | string[];
 }
 
-// Warning: (ae-forgotten-export) The symbol "AbstractConstructor$1" needs to be exported by the entry point index.d.ts
-//
-// @internal
-export const CandidateCorrectionMixin: <T extends AbstractConstructor$1<Interaction>>(superClass: T) => AbstractConstructor$1<CorrectResponseInterface> & T;
-
 // @public (undocumented)
 export type Cardinality = 'multiple' | 'ordered' | 'single' | 'record';
-
-// Warning: (ae-forgotten-export) The symbol "AbstractConstructor" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "ChoicesCorrectionBase" needs to be exported by the entry point index.d.ts
-//
-// @internal
-export const ChoiceCorrectionMixin: <T extends AbstractConstructor<ChoicesCorrectionBase>>(superClass: T) => AbstractConstructor<CorrectResponseInterface> & T;
 
 // @public
 export type ChoiceRole = 'radio' | 'checkbox';
@@ -178,17 +167,6 @@ export const configContext: {
     __context__: Readonly<ConfigContext>;
 };
 
-// @internal (undocumented)
-export interface CorrectionConfig {
-    // (undocumented)
-    correctResponseMode?: CorrectResponseMode;
-    // (undocumented)
-    fullCorrectResponseOnlyWhenIncorrect?: boolean;
-}
-
-// @internal
-export const correctionPart: lit.CSSResult;
-
 // @public (undocumented)
 export enum Correctness {
     // (undocumented)
@@ -198,41 +176,6 @@ export enum Correctness {
     // (undocumented)
     PartiallyCorrect = "partially-correct"
 }
-
-// @internal
-export interface CorrectResponseInterface {
-    // (undocumented)
-    readonly correctionPart: string;
-    // (undocumented)
-    readonly correctness: Readonly<Correctness | null>;
-    // (undocumented)
-    correctResponse: Readonly<string | string[] | null>;
-    // (undocumented)
-    correctResponseAttr: ResponseValue;
-    // (undocumented)
-    isFullCorrectResponse: boolean;
-    // (undocumented)
-    showCandidateCorrection: boolean;
-    // (undocumented)
-    showCorrectResponse: boolean;
-    // (undocumented)
-    showFullCorrectResponse: boolean;
-    // (undocumented)
-    toggleCandidateCorrection(show: boolean): void;
-    // (undocumented)
-    toggleCorrectResponse(show: boolean): void;
-    toggleFullCorrectResponse(show: boolean): Promise<void>;
-    toggleInternalCorrectResponse(show: boolean): void;
-    readonly withholdsFullCorrectResponseWhenCorrect: boolean;
-}
-
-// Warning: (ae-forgotten-export) The symbol "AbstractConstructor$2" needs to be exported by the entry point index.d.ts
-//
-// @internal
-export const CorrectResponseMixin: <T extends AbstractConstructor$2<Interaction>>(superClass: T) => AbstractConstructor$2<CorrectResponseInterface> & T;
-
-// @internal
-export type CorrectResponseMode = 'internal' | 'full';
 
 // @public
 export type CustomOperator = (values: CustomOperatorValue[]) => CustomOperatorValue;
@@ -260,9 +203,6 @@ export interface DeliveryOptionsInterface {
     validationDisplayMode: ValidationDisplayMode | undefined;
 }
 
-// @internal
-export function dispatchDeclared(target: EventTarget, declarations: Record<string, PublicEventDeclaration>, name: string, detail: unknown, cancelable?: boolean): boolean;
-
 // @public (undocumented)
 export function dispatchPublic<K extends PublicItemEventName>(target: EventTarget, name: K, detail: PublicItemEventMap[K] extends CustomEvent<infer D> ? D : never, cancelable?: boolean): boolean;
 
@@ -286,7 +226,7 @@ export interface FormAssociatedInteraction extends HTMLElement {
     readonly internals: ElementInternals;
 }
 
-// @internal (undocumented)
+// @public
 export const getItemByUri: (itemUri: string) => Promise<QtiAssessmentItem>;
 
 // @public (undocumented)
@@ -303,12 +243,6 @@ export interface IMyQtiTest {
     // Warning: (ae-forgotten-export) The symbol "ItemVariableValue" needs to be exported by the entry point index.d.ts
     updateItemVariables(itemRefID: string, variables: readonly ItemVariableValue[], state?: ItemContext['state']): void;
 }
-
-// @internal
-export const inlineScriptText: (text: string) => string;
-
-// @internal
-export const inlineStyleText: (text: string) => string;
 
 // @public
 export abstract class Interaction extends LitElement implements ValidatableInteraction {
@@ -458,19 +392,6 @@ export class ItemPrintVariables extends LitElement {
     static styles: lit.CSSResult;
 }
 
-// @internal
-export interface ItemRefTemplateModel {
-    // (undocumented)
-    category?: string;
-    // (undocumented)
-    href?: string;
-    // (undocumented)
-    identifier?: string;
-    item?: ComputedItem;
-    itemRef: QtiAssessmentItemRef;
-    xmlDoc: DocumentFragment;
-}
-
 // @public
 export type ItemRules = {
     readonly attemptsLeft: boolean;
@@ -534,12 +455,6 @@ export class ItemShowCorrectResponse extends LitElement {
 // @public
 export const itemsInOrder: (testPart: ComputedTestPart) => ComputedItem[];
 
-// Warning: (ae-forgotten-export) The symbol "Constructor" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "ItemViewInterface" needs to be exported by the entry point index.d.ts
-//
-// @internal
-export const ItemViewMixin: <T extends Constructor<LitElement>>(superClass: T) => Constructor<ItemViewInterface> & T;
-
 // @public
 export interface ITestNavigationMixin {
     // (undocumented)
@@ -599,9 +514,6 @@ export interface ITestStateMixin {
     updateTiming(timing: QtiTestTiming_2 | null): void;
 }
 
-// @internal
-export function listenDeclared(target: EventTarget, declarations: Record<string, PublicEventDeclaration>, name: string, handler: (e: Event) => void): void;
-
 // @public (undocumented)
 export function listenPublic<K extends PublicItemEventName>(target: EventTarget, name: K, handler: (e: PublicItemEventMap[K]) => void): void;
 
@@ -653,28 +565,10 @@ export interface OutcomeVariable extends VariableDeclaration<string | string[] |
     matchTable?: Map<number, string>;
 }
 
-// @internal
-export const pluginElements: readonly [{
-    readonly tag: "test-submit";
-    readonly ctor: typeof TestSubmit;
-}];
-
 // Warning: (ae-forgotten-export) The symbol "QtiTestPluginState_2" needs to be exported by the entry point index.d.ts
 //
 // @public
 export const pluginState: <K extends keyof QtiTestPluginState_2 & string>(context: Pick<ComputedContext, "plugins"> | undefined, plugin: K) => QtiTestPluginState_2[K] | undefined;
-
-// @internal (undocumented)
-export const PUBLIC_ITEM_EVENTS: Record<PublicItemEventName, PublicEventDeclaration>;
-
-// @internal
-export interface PublicEventDeclaration {
-    deprecated?: string;
-    // (undocumented)
-    kind: 'request' | 'notification';
-    // (undocumented)
-    scope: 'test' | 'item';
-}
 
 // @public (undocumented)
 export interface PublicItemEventMap {
@@ -696,9 +590,6 @@ export interface PublicItemEventMap {
 // @public (undocumented)
 export type PublicItemEventName = keyof PublicItemEventMap;
 
-// @internal (undocumented)
-export const QTI_TEST_STATE_VERSION = 1;
-
 // Warning: (ae-forgotten-export) The symbol "QtiAnd_base" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)
@@ -706,15 +597,6 @@ export class QtiAnd extends QtiAnd_base {
     // (undocumented)
     calculate(): boolean;
 }
-
-// Warning: (ae-forgotten-export) The symbol "MockConstructor$1" needs to be exported by the entry point index.d.ts
-//
-// @internal (undocumented)
-export function qtiAndMixin<TBase extends MockConstructor$1>(Base: TBase): {
-    new (...args: any[]): {
-        calculateChildren(children: Array<MockQtiExpression$1<any>>): boolean;
-    };
-} & TBase;
 
 // @public
 export class QtiAnyN extends QtiExpression<boolean | null> {
@@ -890,17 +772,6 @@ export class QtiAssessmentStimulusRef extends LitElement {
     // (undocumented)
     identifier: string;
     updateStimulusRef(stimulusRef: Element): Promise<void>;
-}
-
-// @internal (undocumented)
-export class QtiAssessmentStimulusRefConnectedEvent extends Event {
-    constructor(element: QtiAssessmentStimulusRef, item: QtiAssessmentItem);
-    // (undocumented)
-    element: QtiAssessmentStimulusRef;
-    // (undocumented)
-    static eventName: string;
-    // (undocumented)
-    item: QtiAssessmentItem;
 }
 
 // @public (undocumented)
@@ -1760,108 +1631,6 @@ export class QtiIntegerToFloat extends QtiExpression<number | null> {
     get resultBaseType(): BaseType;
 }
 
-// @internal (undocumented)
-export const qtiInteractionElements: readonly [{
-    readonly tag: "qti-associate-interaction";
-    readonly ctor: typeof QtiAssociateInteraction;
-}, {
-    readonly tag: "qti-choice-interaction";
-    readonly ctor: typeof QtiChoiceInteraction;
-}, {
-    readonly tag: "qti-custom-interaction";
-    readonly ctor: typeof QtiCustomInteraction;
-}, {
-    readonly tag: "qti-end-attempt-interaction";
-    readonly ctor: typeof QtiEndAttemptInteraction;
-}, {
-    readonly tag: "qti-extended-text-interaction";
-    readonly ctor: typeof QtiExtendedTextInteraction;
-}, {
-    readonly tag: "qti-gap-match-interaction";
-    readonly ctor: typeof QtiGapMatchInteraction;
-}, {
-    readonly tag: "qti-graphic-associate-interaction";
-    readonly ctor: typeof QtiGraphicAssociateInteraction;
-}, {
-    readonly tag: "qti-graphic-gap-match-interaction";
-    readonly ctor: typeof QtiGraphicGapMatchInteraction;
-}, {
-    readonly tag: "qti-graphic-order-interaction";
-    readonly ctor: typeof QtiGraphicOrderInteraction;
-}, {
-    readonly tag: "qti-hotspot-interaction";
-    readonly ctor: typeof QtiHotspotInteraction;
-}, {
-    readonly tag: "qti-hottext-interaction";
-    readonly ctor: typeof QtiHottextInteraction;
-}, {
-    readonly tag: "qti-inline-choice-interaction";
-    readonly ctor: typeof QtiInlineChoiceInteraction;
-}, {
-    readonly tag: "qti-match-interaction";
-    readonly ctor: typeof QtiMatchInteraction;
-}, {
-    readonly tag: "qti-media-interaction";
-    readonly ctor: typeof QtiMediaInteraction;
-}, {
-    readonly tag: "qti-order-interaction";
-    readonly ctor: typeof QtiOrderInteraction;
-}, {
-    readonly tag: "qti-portable-custom-interaction";
-    readonly ctor: typeof QtiPortableCustomInteraction;
-}, {
-    readonly tag: "qti-portable-custom-interaction-test";
-    readonly ctor: typeof QtiPortableCustomInteractionTest;
-}, {
-    readonly tag: "qti-position-object-interaction";
-    readonly ctor: typeof QtiPositionObjectInteraction;
-}, {
-    readonly tag: "qti-position-object-stage";
-    readonly ctor: typeof QtiPositionObjectStage;
-}, {
-    readonly tag: "qti-select-point-interaction";
-    readonly ctor: typeof QtiSelectPointInteraction;
-}, {
-    readonly tag: "qti-slider-interaction";
-    readonly ctor: typeof QtiSliderInteraction;
-}, {
-    readonly tag: "qti-text-entry-interaction";
-    readonly ctor: typeof QtiTextEntryInteraction;
-}, {
-    readonly tag: "qti-upload-interaction";
-    readonly ctor: typeof QtiUploadInteraction;
-}, {
-    readonly tag: "qti-associable-hotspot";
-    readonly ctor: typeof QtiAssociableHotspot;
-}, {
-    readonly tag: "qti-gap";
-    readonly ctor: typeof QtiGap;
-}, {
-    readonly tag: "qti-gap-img";
-    readonly ctor: typeof QtiGapImg;
-}, {
-    readonly tag: "qti-gap-text";
-    readonly ctor: typeof QtiGapText;
-}, {
-    readonly tag: "qti-hotspot-choice";
-    readonly ctor: typeof QtiHotspotChoice;
-}, {
-    readonly tag: "qti-hottext";
-    readonly ctor: typeof QtiHottext;
-}, {
-    readonly tag: "qti-inline-choice";
-    readonly ctor: typeof QtiInlineChoice;
-}, {
-    readonly tag: "qti-prompt";
-    readonly ctor: typeof QtiPrompt;
-}, {
-    readonly tag: "qti-simple-associable-choice";
-    readonly ctor: typeof QtiSimpleAssociableChoice;
-}, {
-    readonly tag: "qti-simple-choice";
-    readonly ctor: typeof QtiSimpleChoice;
-}];
-
 // @public
 export class QtiIsNull extends QtiExpression<boolean> {
     // (undocumented)
@@ -2280,12 +2049,6 @@ export class QtiOutcomeProcessing extends LitElement {
     static styles: lit.CSSResult[];
 }
 
-// @internal (undocumented)
-export class QtiOutcomeProcessingProcessor {
-    // (undocumented)
-    process(rules: QtiRuleBase[]): void;
-}
-
 // @public
 export class QtiPatternMatch extends QtiExpression<boolean | null> {
     // (undocumented)
@@ -2657,32 +2420,14 @@ export class QtiSetCorrectResponse extends QtiRule {
     process(): void;
 }
 
-// @internal
-export class QtiSetCorrectResponseRule<T> implements QtiRuleBase {
-    constructor(expression: QtiExpressionBase<T>);
-    process(): unknown;
-}
-
 // @public
 export class QtiSetOutcomeValue extends QtiRule {
     process(): void;
 }
 
-// @internal
-export class QtiSetOutcomeValueRule<T> implements QtiRuleBase {
-    constructor(expression: QtiExpressionBase<T>);
-    process(): string | string[] | null;
-}
-
 // @public
 export class QtiSetTemplateValue extends QtiRule {
     process(): void;
-}
-
-// @internal
-export class QtiSetTemplateValueRule<T> implements QtiRuleBase {
-    constructor(expression: QtiExpressionBase<T>);
-    process(): unknown;
 }
 
 // Warning: (ae-forgotten-export) The symbol "QtiSimpleAssociableChoice_base" needs to be exported by the entry point index.d.ts
@@ -2820,26 +2565,10 @@ export class QtiSubtract extends QtiSubtract_base {
     getResult(): number;
 }
 
-// Warning: (ae-forgotten-export) The symbol "MockConstructor" needs to be exported by the entry point index.d.ts
-//
-// @internal (undocumented)
-export function qtiSubtractMixin<TBase extends MockConstructor>(Base: TBase): {
-    new (...args: any[]): {
-        calculateChildren(children: Array<MockQtiExpression<any>>): number;
-    };
-} & TBase;
-
 // @public
 export class QtiSum extends QtiExpression<number> {
     // (undocumented)
     getResult(): number;
-}
-
-// @internal (undocumented)
-export class QtiSumExpression implements QtiExpressionBase<number> {
-    constructor(expressions: QtiExpressionBase<number>[]);
-    // (undocumented)
-    calculate(): number;
 }
 
 // @public (undocumented)
@@ -3019,16 +2748,6 @@ export class QtiTestVariables extends QtiExpression<number> {
     _testContext?: SubmittedTestContext;
 }
 
-// @internal (undocumented)
-export class QtiTestVariablesExpression implements QtiExpressionBase<number> {
-    constructor(testContext: TestContext, itemVariable: string, includedItems: {
-        item: string;
-        weight: number;
-    }[]);
-    // (undocumented)
-    calculate(): number;
-}
-
 // @public
 export class QtiTextEntryInteraction extends Interaction {
     // (undocumented)
@@ -3086,22 +2805,6 @@ export class QtiTextEntryInteractionCorrection extends QtiTextEntryInteractionCo
 
 // @public (undocumented)
 export const qtiTransformItem: () => transformItemApi;
-
-// @internal (undocumented)
-export const qtiTransformManifest: () => {
-    load: (uri: string, signal?: AbortSignal) => Promise<{
-        load(uri: string, signal?: AbortSignal): Promise</*elided*/ any>;
-        parse(xmlString: string): void;
-        assessmentTest(): {
-            href: string;
-            identifier: string;
-        };
-    }>;
-    assessmentTest: () => {
-        href: string;
-        identifier: string;
-    };
-};
 
 // @public (undocumented)
 export const qtiTransformTest: () => transformTestApi;
@@ -3593,12 +3296,6 @@ export interface VariableValue<T> {
 
 // @public (undocumented)
 export type View = 'author' | 'candidate' | 'proctor' | 'scorer' | 'testConstructor' | 'tutor' | '';
-
-// Warnings were encountered during analysis:
-//
-// dist/interactions.d.ts:321:5 - (ae-forgotten-export) The symbol "QtiPortableCustomInteractionTest" needs to be exported by the entry point index.d.ts
-// dist/processing.d.ts:174:9 - (ae-forgotten-export) The symbol "MockQtiExpression$1" needs to be exported by the entry point index.d.ts
-// dist/processing.d.ts:913:9 - (ae-forgotten-export) The symbol "MockQtiExpression" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

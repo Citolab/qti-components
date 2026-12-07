@@ -43,12 +43,6 @@ export class ItemPrintVariables extends LitElement {
     static styles: CSSResult;
 }
 
-// Warning: (ae-forgotten-export) The symbol "Constructor" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "ItemViewInterface" needs to be exported by the entry point index.d.ts
-//
-// @internal
-export const ItemViewMixin: <T extends Constructor<LitElement>>(superClass: T) => Constructor<ItemViewInterface> & T;
-
 // Warning: (ae-forgotten-export) The symbol "QtiItem_base" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)

@@ -1,3 +1,3 @@
 import './register';
 
-export * from './qti-portable-custom-interaction';
+export { QtiPortableCustomInteraction } from './qti-portable-custom-interaction';

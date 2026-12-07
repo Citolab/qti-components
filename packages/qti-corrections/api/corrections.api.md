@@ -10,7 +10,6 @@ import type { ComputedItem } from '@qti-components/base';
 import type { ComputedItemContext } from '@qti-components/base';
 import { CSSResult } from 'lit';
 import { CSSResultGroup } from 'lit';
-import { Interaction } from '@qti-components/base';
 import { LitElement } from 'lit';
 import type { PropertyValues } from 'lit';
 import { QtiAssessmentItem } from '@qti-components/elements/elements';
@@ -43,28 +42,6 @@ import { TemplateResult } from 'lit';
 import { TestNavigation } from '@qti-components/test/elements';
 import type { View } from '@qti-components/base';
 
-// Warning: (ae-forgotten-export) The symbol "AbstractConstructor_2" needs to be exported by the entry point index.d.ts
-//
-// @internal
-export const CandidateCorrectionMixin: <T extends AbstractConstructor_2<Interaction>>(superClass: T) => AbstractConstructor_2<CorrectResponseInterface> & T;
-
-// Warning: (ae-forgotten-export) The symbol "AbstractConstructor_3" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "ChoicesCorrectionBase" needs to be exported by the entry point index.d.ts
-//
-// @internal
-export const ChoiceCorrectionMixin: <T extends AbstractConstructor_3<ChoicesCorrectionBase>>(superClass: T) => AbstractConstructor_3<CorrectResponseInterface> & T;
-
-// @internal (undocumented)
-export interface CorrectionConfig {
-    // (undocumented)
-    correctResponseMode?: CorrectResponseMode;
-    // (undocumented)
-    fullCorrectResponseOnlyWhenIncorrect?: boolean;
-}
-
-// @internal
-export const correctionPart: CSSResult;
-
 // @public (undocumented)
 export enum Correctness {
     // (undocumented)
@@ -74,41 +51,6 @@ export enum Correctness {
     // (undocumented)
     PartiallyCorrect = "partially-correct"
 }
-
-// @internal
-export interface CorrectResponseInterface {
-    // (undocumented)
-    readonly correctionPart: string;
-    // (undocumented)
-    readonly correctness: Readonly<Correctness | null>;
-    // (undocumented)
-    correctResponse: Readonly<string | string[] | null>;
-    // (undocumented)
-    correctResponseAttr: ResponseValue;
-    // (undocumented)
-    isFullCorrectResponse: boolean;
-    // (undocumented)
-    showCandidateCorrection: boolean;
-    // (undocumented)
-    showCorrectResponse: boolean;
-    // (undocumented)
-    showFullCorrectResponse: boolean;
-    // (undocumented)
-    toggleCandidateCorrection(show: boolean): void;
-    // (undocumented)
-    toggleCorrectResponse(show: boolean): void;
-    toggleFullCorrectResponse(show: boolean): Promise<void>;
-    toggleInternalCorrectResponse(show: boolean): void;
-    readonly withholdsFullCorrectResponseWhenCorrect: boolean;
-}
-
-// Warning: (ae-forgotten-export) The symbol "AbstractConstructor" needs to be exported by the entry point index.d.ts
-//
-// @internal
-export const CorrectResponseMixin: <T extends AbstractConstructor<Interaction>>(superClass: T) => AbstractConstructor<CorrectResponseInterface> & T;
-
-// @internal
-export type CorrectResponseMode = 'internal' | 'full';
 
 // @public (undocumented)
 export class ItemCorrectResponseMode extends LitElement {

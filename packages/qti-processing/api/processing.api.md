@@ -10,7 +10,6 @@ import { LitElement } from 'lit';
 import { nothing } from 'lit';
 import { QtiConditionExpression } from '@qti-components/base';
 import { QtiExpression } from '@qti-components/base';
-import type { QtiExpressionBase } from '@qti-components/base';
 import type { QtiRuleBase } from '@qti-components/base';
 import type { ResponseVariable } from '@qti-components/base';
 import { TemplateResult } from 'lit';
@@ -23,15 +22,6 @@ export class QtiAnd extends QtiAnd_base {
     // (undocumented)
     calculate(): boolean;
 }
-
-// Warning: (ae-forgotten-export) The symbol "MockConstructor" needs to be exported by the entry point index.d.ts
-//
-// @internal (undocumented)
-export function qtiAndMixin<TBase extends MockConstructor>(Base: TBase): {
-    new (...args: any[]): {
-        calculateChildren(children: Array<MockQtiExpression<any>>): boolean;
-    };
-} & TBase;
 
 // @public
 export class QtiAnyN extends QtiExpression<boolean | null> {
@@ -483,32 +473,14 @@ export class QtiSetCorrectResponse extends QtiRule {
     process(): void;
 }
 
-// @internal
-export class QtiSetCorrectResponseRule<T> implements QtiRuleBase {
-    constructor(expression: QtiExpressionBase<T>);
-    process(): unknown;
-}
-
 // @public
 export class QtiSetOutcomeValue extends QtiRule {
     process(): void;
 }
 
-// @internal
-export class QtiSetOutcomeValueRule<T> implements QtiRuleBase {
-    constructor(expression: QtiExpressionBase<T>);
-    process(): string | string[] | null;
-}
-
 // @public
 export class QtiSetTemplateValue extends QtiRule {
     process(): void;
-}
-
-// @internal
-export class QtiSetTemplateValueRule<T> implements QtiRuleBase {
-    constructor(expression: QtiExpressionBase<T>);
-    process(): unknown;
 }
 
 // @public
@@ -545,26 +517,10 @@ export class QtiSubtract extends QtiSubtract_base {
     getResult(): number;
 }
 
-// Warning: (ae-forgotten-export) The symbol "MockConstructor_2" needs to be exported by the entry point index.d.ts
-//
-// @internal (undocumented)
-export function qtiSubtractMixin<TBase extends MockConstructor_2>(Base: TBase): {
-    new (...args: any[]): {
-        calculateChildren(children: Array<MockQtiExpression_2<any>>): number;
-    };
-} & TBase;
-
 // @public
 export class QtiSum extends QtiExpression<number> {
     // (undocumented)
     getResult(): number;
-}
-
-// @internal (undocumented)
-export class QtiSumExpression implements QtiExpressionBase<number> {
-    constructor(expressions: QtiExpressionBase<number>[]);
-    // (undocumented)
-    calculate(): number;
 }
 
 // @public
@@ -580,11 +536,6 @@ export class QtiVariable extends QtiExpression<string | string[]> {
     // (undocumented)
     getResult(): string | string[];
 }
-
-// Warnings were encountered during analysis:
-//
-// dist/components/qti-and/qti-and.d.ts:27:9 - (ae-forgotten-export) The symbol "MockQtiExpression" needs to be exported by the entry point index.d.ts
-// dist/components/qti-subtract/qti-subtract.d.ts:28:9 - (ae-forgotten-export) The symbol "MockQtiExpression_2" needs to be exported by the entry point index.d.ts
 
 // (No @packageDocumentation comment for this package)
 

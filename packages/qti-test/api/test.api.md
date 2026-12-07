@@ -21,9 +21,7 @@ import type { PropertyValues } from 'lit';
 import { QtiAssessmentItem } from '@qti-components/elements';
 import type { QtiContext } from '@qti-components/base';
 import { QtiExpression } from '@qti-components/base';
-import type { QtiExpressionBase } from '@qti-components/base';
 import { QtiModalFeedback } from '@qti-components/elements/elements';
-import type { QtiRuleBase } from '@qti-components/base';
 import { SessionContext } from '@qti-components/base';
 import type { SubmittedTestContext } from '@qti-components/base';
 import type { TemplateFunction } from '@heximal/templates';
@@ -58,19 +56,6 @@ export interface IMyQtiTest {
 
 // @public (undocumented)
 export interface IQtiTest extends LitElement, ITestNavigationMixin, ITestProcessingMixin, ITestStateMixin, IMyQtiTest {
-}
-
-// @internal
-export interface ItemRefTemplateModel {
-    // (undocumented)
-    category?: string;
-    // (undocumented)
-    href?: string;
-    // (undocumented)
-    identifier?: string;
-    item?: ComputedItem;
-    itemRef: QtiAssessmentItemRef;
-    xmlDoc: DocumentFragment;
 }
 
 // @public
@@ -131,17 +116,8 @@ export interface ITestStateMixin {
     updateTiming(timing: QtiTestTiming | null): void;
 }
 
-// @internal
-export const pluginElements: readonly [{
-    readonly tag: "test-submit";
-    readonly ctor: typeof TestSubmit;
-}];
-
 // @public
 export const pluginState: <K extends keyof QtiTestPluginState & string>(context: Pick<ComputedContext, "plugins"> | undefined, plugin: K) => QtiTestPluginState[K] | undefined;
-
-// @internal (undocumented)
-export const QTI_TEST_STATE_VERSION = 1;
 
 // @public (undocumented)
 export class QtiAssessmentItemRef extends LitElement {
@@ -285,12 +261,6 @@ export class QtiOutcomeProcessing extends LitElement {
     static styles: CSSResult[];
 }
 
-// @internal (undocumented)
-export class QtiOutcomeProcessingProcessor {
-    // (undocumented)
-    process(rules: QtiRuleBase[]): void;
-}
-
 // @public
 export class QtiPreCondition extends LitElement implements Condition {
     evaluate(): boolean;
@@ -426,16 +396,6 @@ export class QtiTestVariables extends QtiExpression<number> {
     // (undocumented)
     getResult(): number;
     _testContext?: SubmittedTestContext;
-}
-
-// @internal (undocumented)
-export class QtiTestVariablesExpression implements QtiExpressionBase<number> {
-    constructor(testContext: TestContext, itemVariable: string, includedItems: {
-        item: string;
-        weight: number;
-    }[]);
-    // (undocumented)
-    calculate(): number;
 }
 
 // @public

@@ -34,6 +34,7 @@
       "@qti-components/theme/tokens.json": ["./packages/qti-theme/src/tokens/qc.tokens.json"],
       "@qti-components/delivery": ["./packages/qti-delivery/src/index.ts"],
       "@qti-components/transformers": ["./packages/qti-transformers/src/index.ts"],
+      "@qti-components/transformers/*": ["./packages/qti-transformers/src/*"],
       "@qti-components/loader": ["./packages/qti-loader/src/index.ts"],
       "@qti-components/utilities": ["./packages/qti-utilities/src/index.ts"],
       "@qti-components/interactions-core": ["./packages/interactions/core/src/index.ts"],

@@ -1,9 +1,36 @@
 import './register.js';
 
-export * from './components/index.js';
+export {
+  QtiAssessmentItemRef,
+  QtiAssessmentSection,
+  QtiAssessmentTest,
+  QtiBranchRule,
+  QtiItemSessionControl,
+  QtiNumberPresented,
+  QtiNumberSelected,
+  QtiOutcomeProcessing,
+  QtiPreCondition,
+  QtiTest,
+  QtiTestFeedback,
+  QtiTestPart,
+  QtiTestVariables,
+  TestContainer,
+  TestEndAttempt,
+  TestNavigation,
+  TestNext,
+  TestPrev
+} from './components/index.js';
 export * from './plugins/index.js';
 export * from './plugin-state.js';
 export * from './computed-tree.js';
 export * from './state-from-contexts.js';
 export * from './types/iqti-test.js';
-export * from './types/qti-test-state.js';
+export type {
+  QtiTestPluginState,
+  QtiTestState,
+  QtiTestStateItem,
+  QtiTestStateSession,
+  QtiTestStateValue,
+  QtiTestStopwatch,
+  QtiTestTiming
+} from './types/qti-test-state.js';

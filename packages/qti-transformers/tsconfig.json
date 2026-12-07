@@ -6,7 +6,8 @@
         "moduleResolution": "bundler"
     },
     "include": [
-        "src/index.ts"
+        "src/index.ts",
+        "src/internal.ts"
     ],
     "exclude": [
         "**/*.spec.ts",
