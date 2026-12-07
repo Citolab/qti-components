@@ -12,14 +12,18 @@
  * against the Citolab scoring engine use, and the two do not interact.
  */
 
-/** @internal */
+/**
+ * A value a custom operator receives or returns.
+ *
+ * @public
+ */
 export type CustomOperatorValue = string | string[] | number | boolean | null;
 
 /**
  * Handed the calculated values of the element's child expressions, in document
  * order, and returns the value of the expression.
  *
- * @internal
+ * @public
  */
 export type CustomOperator = (values: CustomOperatorValue[]) => CustomOperatorValue;
 
@@ -74,7 +78,7 @@ const registered = new Map<string, CustomOperator>();
  * key a built-in already uses overrides that built-in, which is how a delivery
  * engine replaces one it disagrees with.
  *
- * @internal
+ * @public
  */
 export const registerCustomOperator = (definition: string, operator: CustomOperator): void => {
   registered.set(definition, operator);
@@ -83,7 +87,7 @@ export const registerCustomOperator = (definition: string, operator: CustomOpera
 /**
  * Undo a {@link registerCustomOperator}, restoring any built-in of that name.
  *
- * @internal
+ * @public
  */
 export const unregisterCustomOperator = (definition: string): void => {
   registered.delete(definition);

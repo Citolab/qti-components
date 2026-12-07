@@ -1,6 +1,6 @@
 import { html, css, LitElement } from 'lit';
 import { consume } from '@lit/context';
-import { computedContext, isRecordValue } from '@citolab/qti-components/qti-base';
+import { computedContext } from '@citolab/qti-components/qti-base';
 import { activeItem as activeItemOf } from '@citolab/qti-components/qti-test/plugin-api';
 
 import type { ResponseVariable } from '@citolab/qti-components/qti-base';
@@ -15,7 +15,7 @@ import type { ComputedContext } from '@citolab/qti-components/qti-base';
 export const formatVariableValue = (value: unknown): string => {
   if (value === null || value === undefined) return '';
   if (Array.isArray(value)) return value.map(formatVariableValue).join(', ');
-  if (isRecordValue(value)) {
+  if (typeof value === 'object') {
     return Object.entries(value)
       .map(([field, fieldValue]) => `${field}: ${formatVariableValue(fieldValue)}`)
       .join(', ');

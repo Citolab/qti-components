@@ -1,4 +1,4 @@
-import { convertNumberToUniversalFormat } from '@qti-components/base';
+import { convertNumberToUniversalFormat } from '@qti-components/base/internal';
 
 import { QtiRule } from '../qti-rule/qti-rule';
 

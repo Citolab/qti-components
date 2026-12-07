@@ -2,7 +2,7 @@ import { property } from 'lit/decorators.js';
 
 import { QtiExpression } from '@qti-components/base';
 
-import type { integer } from '@qti-components/base';
+import type { integer } from '@qti-components/base/internal';
 import type { ResponseVariable } from '@qti-components/base';
 
 /**

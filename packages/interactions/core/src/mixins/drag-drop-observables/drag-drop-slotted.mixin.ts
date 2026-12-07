@@ -1,7 +1,7 @@
 import { property } from 'lit/decorators.js';
 import { provide } from '@lit/context';
 
-import { responseAttributeConverter } from '@qti-components/base';
+import { responseAttributeConverter } from '@qti-components/base/internal';
 
 import { dragDropContext } from '../../context/drag-drop.context';
 import {

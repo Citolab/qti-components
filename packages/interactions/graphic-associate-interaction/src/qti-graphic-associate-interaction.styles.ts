@@ -1,6 +1,6 @@
 import { css } from 'lit';
 
-import { boxSizing, validationMessage } from '@qti-components/base';
+import { boxSizing, validationMessage } from '@qti-components/base/internal';
 
 export default [
   boxSizing,

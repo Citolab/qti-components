@@ -1,4 +1,4 @@
-import { setState } from '@qti-components/base';
+import { setState } from '@qti-components/base/internal';
 
 import { CandidateCorrectionMixin } from './candidate-correction.mixin';
 

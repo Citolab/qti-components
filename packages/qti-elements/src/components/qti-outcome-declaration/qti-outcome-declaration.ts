@@ -2,7 +2,7 @@ import { consume } from '@lit/context';
 import { css, html } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
-import { itemContext } from '@qti-components/base';
+import { itemContext } from '@qti-components/base/internal';
 import { QtiVariableDeclaration } from '@qti-components/base';
 
 import type { BaseType, Cardinality } from '@qti-components/base';

@@ -3,7 +3,7 @@ import { property, state } from 'lit/decorators.js';
 import { consume } from '@lit/context';
 
 import { watch } from '@qti-components/utilities';
-import { interactionContext } from '@qti-components/base';
+import { interactionContext } from '@qti-components/base/internal';
 
 import type { ComplexAttributeConverter, LitElement, PropertyValues } from 'lit';
 import type { InteractionContext } from '@qti-components/base';

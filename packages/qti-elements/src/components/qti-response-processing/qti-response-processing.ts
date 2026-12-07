@@ -1,7 +1,8 @@
 import { ContextConsumer, ContextProvider } from '@lit/context';
 import { css, html, LitElement } from 'lit';
 
-import { itemContext, QtiExitResponseSignal, type QtiRuleBase } from '@qti-components/base';
+import { type QtiRuleBase } from '@qti-components/base';
+import { itemContext, QtiExitResponseSignal } from '@qti-components/base/internal';
 
 import { mapResponse, mapResponsePoint, matchCorrect } from '../../internal/template-strings';
 import { dispatchPublic } from '../../public-events';

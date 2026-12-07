@@ -1,4 +1,4 @@
-import { QtiExitResponseSignal } from '@qti-components/base';
+import { QtiExitResponseSignal } from '@qti-components/base/internal';
 
 import { QtiRule } from '../qti-rule/qti-rule';
 

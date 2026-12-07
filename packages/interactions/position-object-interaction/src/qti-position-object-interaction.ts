@@ -4,7 +4,8 @@ import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
 import { watch } from '@qti-components/utilities';
-import { Interaction, parseResponseAttribute, serializeResponseAttribute, setState } from '@qti-components/base';
+import { Interaction } from '@qti-components/base';
+import { parseResponseAttribute, serializeResponseAttribute, setState } from '@qti-components/base/internal';
 
 import styles from './qti-position-object-interaction.styles';
 

@@ -1,4 +1,4 @@
-import { hasState } from '@qti-components/base';
+import { hasState } from '@qti-components/base/internal';
 import { QtiGraphicOrderInteraction } from '@qti-components/graphic-order-interaction/elements';
 
 import { CandidateCorrectionMixin } from '../mixins/candidate-correction.mixin';

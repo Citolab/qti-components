@@ -1,7 +1,7 @@
 import { property } from 'lit/decorators.js';
 
 import { QtiExpression } from '@qti-components/base';
-import { ScoringHelper } from '@qti-components/base';
+import { ScoringHelper } from '@qti-components/base/internal';
 
 import type { ResponseVariable } from '@qti-components/base';
 import type { QtiAreaMapping } from '@qti-components/base';

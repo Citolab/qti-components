@@ -49,7 +49,11 @@ const DEPRECATED_KEYS: Record<string, string> = {
     'validity reports when an attempt ends or a part is submitted; `validation-display-mode="none"` hides it'
 };
 
-/** @internal */
+/**
+ * The delivery options `qti-item` and `qti-test` share, as attributes and as `configContext`.
+ *
+ * @public
+ */
 export interface DeliveryOptionsInterface {
   /** All delivery options as one object: a view over the option attributes. */
   get configContext(): Readonly<ConfigContext>;

@@ -2,9 +2,10 @@ import { consume } from '@lit/context';
 import { LitElement, html } from 'lit';
 import { state } from 'lit/decorators.js';
 
-import { getCustomOperator, itemContext } from '@qti-components/base';
+import { getCustomOperator, itemContext } from '@qti-components/base/internal';
 
-import type { CustomOperatorValue, ResponseVariable } from '@qti-components/base';
+import type { ResponseVariable } from '@qti-components/base';
+import type { CustomOperatorValue } from '@qti-components/base';
 import type { Calculate } from '@qti-components/base';
 import type { ItemContext } from '@qti-components/base';
 

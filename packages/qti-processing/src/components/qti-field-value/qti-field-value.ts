@@ -1,4 +1,5 @@
-import { inferRecordFieldBaseType, isRecordValue, QtiExpression } from '@qti-components/base';
+import { QtiExpression } from '@qti-components/base';
+import { inferRecordFieldBaseType, isRecordValue } from '@qti-components/base/internal';
 
 import type { BaseType, ResponseVariable } from '@qti-components/base';
 

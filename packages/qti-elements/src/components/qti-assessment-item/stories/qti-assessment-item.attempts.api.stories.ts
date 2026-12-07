@@ -1,7 +1,7 @@
 import { html, nothing } from 'lit';
 import { expect, waitFor, within } from 'storybook/test';
 
-import { itemContext } from '@qti-components/base';
+import { itemContext } from '@qti-components/base/internal';
 
 import type { ItemContext } from '@qti-components/base';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';

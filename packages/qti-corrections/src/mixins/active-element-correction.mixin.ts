@@ -1,4 +1,4 @@
-import { setState } from '@qti-components/base';
+import { setState } from '@qti-components/base/internal';
 
 type AbstractConstructor<T = {}> = abstract new (...args: any[]) => T;
 
