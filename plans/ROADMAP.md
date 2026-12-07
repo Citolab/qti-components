@@ -281,6 +281,7 @@ Not QTI features, but slots of their own:
 | A .NET port of `delivery`, checked against roadmap 1's test vectors                               | none                               | after roadmap 2            |
 | [Feature modules](feature-modules.md): load only the QTI a test uses; to investigate, API-neutral | every feature always bundled       | decide with T8; after 10.0 |
 | The import checker, `@qti-components/import` ([qti-import.md](qti-import.md))                     | none: nothing warns at runtime     | not decided; needs T6      |
+| Keep loaded items in the navigation instead of fetching each again (issue #242); without the #85 race | every navigation fetches the item  | 10.x, after roadmap 1 T7   |
 | A comment plugin in `qti-extended` (`qc-item-comment`): one per item in a `<template item-ref>`, or following the current item among the controls; from PR #381 | T3c carries `allow-comment`, no UI | after roadmap 1 T3c        |
 
 Test navigation (everything about moving through a `qti-assessment-test`) is in roadmap 1's "QTI
@@ -375,7 +376,7 @@ in `CLAUDE.md` and `.claude/rules/`. Each step is its own PR into `next`.
 - [ ] **G4** CI gates: `tsc` over stories, specs and tools; the accessibility gate above; `astro check`
       and build; changeset presence; Chromatic removed; and, once confirmed, `prettier --check`,
       stylelint over `*.styles.ts`, ESLint on `tools/**/*.mjs`, code under `docs/` out of the skip
-      filter.
+      filter; `syncpack` (`pnpm run deps:lint`) for consistent dependency versions (issue #250).
 - [ ] **G5** The design-system contract as specs, generic over the CEM: every `part=` has `@csspart`
       and every `:state()` has `@cssstate`; interactions work with no theme; states never reflow;
       the `--qc-*` inputs the theme reads equal the tier-1 list and the Theming page; JSDoc on every
@@ -397,7 +398,8 @@ floor today (unguarded `attachInternals`), not the Chrome and Firefox ones.
 
 - [ ] **B1** Close the gaps on the baseline. Keep the custom-state shim and the CSS transforms: they
       fix custom states, not compatibility as a whole. Cover what is left in popovers, dropdown
-      positioning, theme colours, scoped styles and correction-state styling.
+      positioning, theme colours, scoped styles and correction-state styling. Known: in Chrome 120 a
+      drag bank's placeholders do not show (issue #326, `pnpm run test:legacy`).
 - [ ] **B2** Verify on the baseline, a real first-generation iPad Pro included: answer selection,
       dropdowns, drag and drop, validation, navigation, and submitting and restoring responses.
       Document the known limitations.
@@ -417,6 +419,12 @@ documented, and the banner reports readiness against what the test actually need
 
 ## Found
 
+- 2026-12-07: open issues triaged with the user. Closed what is done, decided or too broad; folded
+  the concrete rest into phases: #256 (phase 4), #244 and #19 (phase 9), #251 (phase 10), #252
+  (phase 16), #301 (phase 17), #342's open question (phase 18), #250 (G4), #326 (B1), #322 (T7),
+  #242 (a slot under "Not yet in a sub-roadmap"). Kept open: #255 (correction display after a
+  runtime response change) and #340 (port the boolean-condition fix to 9.x). #341's
+  `count-attempt` decision is logged as Q-51.
 - 2026-12-07: open PRs triaged with the user. #365 (roadmap 6 Q2, C2: the PCI frame keeps its
   native role and gets its own name) merged into `next`, so it ships in 10.0, not 10.x. #381's
   comment plugin is a row under "Not yet in a sub-roadmap"; #387's study is covered by
