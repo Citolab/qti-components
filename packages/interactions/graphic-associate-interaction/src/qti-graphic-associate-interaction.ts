@@ -3,7 +3,8 @@ import { property, queryAssignedElements, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { repeat } from 'lit/directives/repeat.js';
 
-import { Interaction, responseAttributeConverter, setState } from '@qti-components/base';
+import { Interaction } from '@qti-components/base';
+import { responseAttributeConverter, setState } from '@qti-components/base/internal';
 import { positionShapes } from '@qti-components/interactions-core/internal/hotspots/hotspot';
 
 import styles from './qti-graphic-associate-interaction.styles';

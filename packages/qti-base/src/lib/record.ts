@@ -6,7 +6,7 @@ import type { BaseType } from './expression-result';
  * Field values are kept the way every other response value is kept, as QTI string literals — a
  * float is `"4.12"`, a point is `"455 250"` — with a list-valued field as an array of them.
  *
- * @internal
+ * @public
  */
 export type RecordValue = Record<string, string | string[] | null>;
 

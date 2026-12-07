@@ -1,7 +1,8 @@
 import { html } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 
-import { Interaction, removeDoubleSlashes } from '@qti-components/base';
+import { Interaction } from '@qti-components/base';
+import { removeDoubleSlashes } from '@qti-components/base/internal';
 
 import styles from './qti-custom-interaction.styles';
 

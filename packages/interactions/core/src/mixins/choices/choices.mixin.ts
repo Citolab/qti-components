@@ -1,7 +1,7 @@
 import { property, query, state } from 'lit/decorators.js';
 
 import { watch } from '@qti-components/utilities';
-import { responseAttributeConverter } from '@qti-components/base';
+import { responseAttributeConverter } from '@qti-components/base/internal';
 
 import type { ComplexAttributeConverter } from 'lit';
 import type { Interaction, ValidatableInteraction, ValidityKind, ValidityTrigger } from '@qti-components/base';

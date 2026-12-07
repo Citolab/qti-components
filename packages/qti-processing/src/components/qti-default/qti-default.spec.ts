@@ -5,7 +5,8 @@ import { provide } from '@lit/context';
 import { LitElement } from 'lit';
 import { customElement } from 'lit/decorators.js';
 
-import { itemContext, submittedTestContext, type ItemContext } from '@qti-components/base';
+import { type ItemContext } from '@qti-components/base';
+import { itemContext, submittedTestContext } from '@qti-components/base/internal';
 
 import type { OutcomeVariable, VariableDeclaration, TestContext } from '@qti-components/base';
 import type { QtiDefault } from './qti-default';

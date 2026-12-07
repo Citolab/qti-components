@@ -1,6 +1,6 @@
 import { css } from 'lit';
 
-import { boxSizing, dropRegion, validationMessage } from '@qti-components/base';
+import { boxSizing, dropRegion, validationMessage } from '@qti-components/base/internal';
 
 /**
  * Layout and sizing only. Paint and state live in the theme.

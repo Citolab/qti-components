@@ -18,9 +18,6 @@ export const asSeed: (value: unknown) => Seed | undefined;
 // @public (undocumented)
 export type BaseType = 'boolean' | 'directedPair' | 'duration' | 'float' | 'integer' | 'string' | 'identifier' | 'pair' | 'point' | 'record';
 
-// @internal
-export const boxSizing: CSSResult;
-
 // @public (undocumented)
 export interface Calculate {
     // (undocumented)
@@ -32,9 +29,6 @@ export type Cardinality = 'multiple' | 'ordered' | 'single' | 'record';
 
 // @public
 export type ChoiceRole = 'radio' | 'checkbox';
-
-// @internal
-export function classifyCustomStateSupport(attachInternals: (this: HTMLElement) => ElementInternals): CustomStateSupport;
 
 // @public
 export type ComputedContext = {
@@ -160,33 +154,13 @@ export const configContext: {
     __context__: Readonly<ConfigContext>;
 };
 
-// @internal
-export const convertNumberToUniversalFormat: (number: number | string) => string;
-
-// @internal
+// @public
 export type CustomOperator = (values: CustomOperatorValue[]) => CustomOperatorValue;
 
-// @internal (undocumented)
+// @public
 export type CustomOperatorValue = string | string[] | number | boolean | null;
 
-// @internal
-export class CustomStateSetShim extends Set<string> {
-    constructor(host: HTMLElement);
-    // (undocumented)
-    add(state: string): this;
-    // (undocumented)
-    clear(): void;
-    // (undocumented)
-    delete(state: string): boolean;
-}
-
-// @internal (undocumented)
-export type CustomStateSupport = 'missing' | 'legacy' | 'modern';
-
-// @internal (undocumented)
-export const decimalSeparator: () => string;
-
-// @internal (undocumented)
+// @public
 export interface DeliveryOptionsInterface {
     // (undocumented)
     allowReorder: boolean | undefined;
@@ -206,31 +180,6 @@ export interface DeliveryOptionsInterface {
     validationDisplayMode: ValidationDisplayMode | undefined;
 }
 
-// Warning: (ae-forgotten-export) The symbol "Constructor" needs to be exported by the entry point index.d.ts
-//
-// @internal
-export const DeliveryOptionsMixin: <T extends Constructor<LitElement>>(superClass: T) => Constructor<DeliveryOptionsInterface> & T;
-
-// @internal
-export type DirectedPair = `${string} ${string}`;
-
-// @internal (undocumented)
-export interface directedPair {
-    // (undocumented)
-    destination: string;
-    // (undocumented)
-    source: string;
-}
-
-// @internal
-export const dropRegion: CSSResult;
-
-// @internal
-export function findItemVariable(items: readonly ItemContext[], identifier: string, lastSubmitted?: Readonly<Record<string, string | null>>): VariableDeclaration<string | string[] | null> | null;
-
-// @internal (undocumented)
-export type float = number;
-
 // @public
 export interface FormAssociatedInteraction extends HTMLElement {
     // (undocumented)
@@ -240,35 +189,6 @@ export interface FormAssociatedInteraction extends HTMLElement {
     // (undocumented)
     readonly internals: ElementInternals;
 }
-
-// @internal
-export const getCustomOperator: (definition: string) => CustomOperator | null;
-
-// Warning: (ae-forgotten-export) The symbol "StateSet" needs to be exported by the entry point index.d.ts
-//
-// @internal
-export function hasState(states: StateSet | undefined | null, name: string): boolean;
-
-// @internal
-export type Identifier = string;
-
-// @internal @deprecated (undocumented)
-export type IInteraction = RegisteredInteraction;
-
-// @internal
-export const inferRecordFieldBaseType: (value: unknown) => BaseType;
-
-// @internal (undocumented)
-export const INITIAL_SESSION_CONTEXT: Readonly<SessionContext>;
-
-// @internal (undocumented)
-export const INITIAL_TEST_CONTEXT: Readonly<TestContext>;
-
-// @internal
-export function installCustomStateSetFallback(): CustomStateSupport | 'already-installed';
-
-// @internal (undocumented)
-export type integer = number;
 
 // @public
 export abstract class Interaction extends LitElement implements ValidatableInteraction {
@@ -349,11 +269,6 @@ export interface InteractionContext {
     draggablesSelector: string | null;
 }
 
-// @internal (undocumented)
-export const interactionContext: {
-    __context__: Readonly<InteractionContext>;
-};
-
 // @public
 export interface InterpolationTableEntry {
     includeBoundary: boolean;
@@ -362,15 +277,6 @@ export interface InterpolationTableEntry {
     // (undocumented)
     targetValue: number;
 }
-
-// @internal (undocumented)
-export function IsNullOrUndefined(value: unknown): boolean;
-
-// @internal
-export const isRecordValue: (value: unknown) => value is RecordValue;
-
-// @internal
-export const isSeed: (value: unknown) => value is Seed;
 
 // @public (undocumented)
 export interface ItemContext {
@@ -386,14 +292,6 @@ export interface ItemContext {
     // (undocumented)
     variables?: ReadonlyArray<VariableDeclaration<string | string[] | null>>;
 }
-
-// @internal (undocumented)
-export const itemContext: {
-    __context__: ItemContext;
-};
-
-// @internal (undocumented)
-export const itemContextVariables: VariableDeclaration<string | string[]>[];
 
 // @public
 export type ItemLifecycleState = 'initial' | 'interacting' | 'modalFeedback' | 'suspended' | 'closed' | 'review' | 'solution';
@@ -413,15 +311,6 @@ export type ItemRules = {
     readonly mayComment: boolean;
 };
 
-// @internal
-export function iterResponseValues(raw: ResponseValue): Generator<string>;
-
-// @internal (undocumented)
-export type Multiple = string | string[][];
-
-// @internal (undocumented)
-export type Ordered = string | string[][];
-
 // @public (undocumented)
 export interface OutcomeVariable extends VariableDeclaration<string | string[] | null> {
     // (undocumented)
@@ -430,24 +319,6 @@ export interface OutcomeVariable extends VariableDeclaration<string | string[] |
     interpolationTable?: InterpolationTableEntry[];
     matchTable?: Map<number, string>;
 }
-
-// @internal
-export function parsePair(value: string): {
-    source: string;
-    target: string;
-};
-
-// @internal
-export function parsePoint(value: string): {
-    x: number;
-    y: number;
-};
-
-// @internal
-export function parseResponseAttribute(raw: string | null | undefined): ResponseValue;
-
-// @internal
-export type Point = `${number} ${number}`;
 
 // @public (undocumented)
 export type QtiAreaMapEntry = {
@@ -492,16 +363,6 @@ export type QtiContextType = {
     seed?: Seed;
     [key: string]: string | string[];
 };
-
-// @internal
-export class QtiExitResponseSignal extends Error {
-    constructor();
-}
-
-// @internal
-export class QtiExitTestSignal extends Error {
-    constructor();
-}
 
 // @public (undocumented)
 export abstract class QtiExpression<T> extends LitElement implements QtiExpressionBase<T> {
@@ -578,12 +439,6 @@ export interface QtiRuleBase {
     process(): any;
 }
 
-// @internal
-export abstract class QtiRuleElement extends LitElement implements QtiRuleBase {
-    // (undocumented)
-    abstract process(): any;
-}
-
 // @public (undocumented)
 export abstract class QtiVariableDeclaration extends LitElement {
     // (undocumented)
@@ -598,48 +453,20 @@ export interface ReadonlyInteraction {
     readonly: boolean;
 }
 
-// @internal
-export const readRecordFieldValues: (valueElements: Iterable<Element>) => RecordFieldValues;
-
-// @internal
-export interface RecordFieldValues {
-    // (undocumented)
-    baseTypes: Record<string, BaseType>;
-    // (undocumented)
-    value: RecordValue;
-}
-
-// @internal
+// @public
 export type RecordValue = Record<string, string | string[] | null>;
 
-// @internal
+// @public
 export const registerCustomOperator: (definition: string, operator: CustomOperator) => void;
 
 // @public
 export interface RegisteredInteraction extends ResponseInteractionElement, ValidatableInteraction, ReadonlyInteraction, ResettableInteraction {
 }
 
-// @internal (undocumented)
-export function removeDoubleSlashes(str: string): string;
-
 // @public
 export interface ResettableInteraction {
     // (undocumented)
     reset(): void;
-}
-
-// @internal
-export function responseAttributeConverter<E extends '' | null | readonly unknown[]>(opts: {
-    emptyAs: E;
-}): {
-    fromAttribute: (value: string | null) => ResponseValue | E;
-    toAttribute: (value: ResponseValue | E) => string | null;
-};
-
-// @internal
-export interface ResponseIdentifiedInteraction {
-    // (undocumented)
-    responseIdentifier: string;
 }
 
 // @public (undocumented)
@@ -662,7 +489,7 @@ export interface ResponseInteractionElement extends FormAssociatedInteraction {
     saveResponse(value: string | string[], state?: string | null): void;
 }
 
-// @internal
+// @public
 export type ResponseValue = string | string[] | null;
 
 // @public (undocumented)
@@ -678,33 +505,10 @@ export interface ResponseVariable extends VariableDeclaration<string | string[] 
     mapping?: QtiMapping;
 }
 
-// @internal (undocumented)
-export class ScoringHelper {
-    // (undocumented)
-    static compareSingleValues(value1: Readonly<string>, value2: Readonly<string>, baseType: BaseType): boolean;
-    static isPointInArea(point: string, areaKey: string, baseType: string): boolean;
-    static isPointInPolygon(point: {
-        x: number;
-        y: number;
-    }, vertices: {
-        x: number;
-        y: number;
-    }[]): boolean;
-}
-
 // @public
 export type Seed = string & {
     readonly __seedBrand: 'Seed';
 };
-
-// @internal
-export function serializePair(source: string, target: string): DirectedPair;
-
-// @internal
-export function serializePoint(x: number, y: number): Point;
-
-// @internal
-export function serializeResponseAttribute(value: ResponseValue): string | null;
 
 // @public (undocumented)
 export interface SessionContext {
@@ -740,25 +544,11 @@ export type SessionControl = {
     validateResponses: boolean;
 };
 
-// @internal
-export function setState(states: StateSet | undefined | null, name: string, on: boolean, oldNames?: readonly string[]): void;
-
-// @internal
-export const SHARED_DELIVERY_OPTIONS: readonly ["validationDisplayMode", "disableAtMaxChoices", "allowReorder", "inlineChoicePrompt", "inlineChoiceAutosize", "pciSandbox", "pciAllow"];
-
-// @internal
-export const STATE_ALIASES: Readonly<Record<string, readonly string[]>>;
-
 // @public
 export interface SubmittedTestContext extends TestContext {
     // (undocumented)
     lastSubmitted?: Readonly<Record<string, string | null>>;
 }
-
-// @internal
-export const submittedTestContext: {
-    __context__: Readonly<SubmittedTestContext>;
-};
 
 // @public (undocumented)
 export interface TemplateVariable extends VariableDeclaration<string | string[] | number | boolean | null> {
@@ -785,13 +575,7 @@ export const testContext: {
     __context__: Readonly<TestContext>;
 };
 
-// @internal
-export const trueFalseAttribute: {
-    fromAttribute: (value: string | null) => boolean | undefined;
-    toAttribute: (value: boolean | undefined | null) => string | null;
-};
-
-// @internal
+// @public
 export const unregisterCustomOperator: (definition: string) => void;
 
 // @public
@@ -804,9 +588,6 @@ export interface ValidatableInteraction extends FormAssociatedInteraction {
 
 // @public (undocumented)
 export type ValidationDisplayMode = 'inline' | 'native' | 'both' | 'none';
-
-// @internal
-export const validationMessage: CSSResult;
 
 // @public
 export type ValidityKind = 'min' | 'max' | 'other';

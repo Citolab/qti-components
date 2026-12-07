@@ -1,6 +1,6 @@
 import { isSupported, apply } from 'observable-polyfill/fn';
 
-import { interactionContext, setState } from '@qti-components/base';
+import { interactionContext, setState } from '@qti-components/base/internal';
 
 import {
   clearDragChipStates,

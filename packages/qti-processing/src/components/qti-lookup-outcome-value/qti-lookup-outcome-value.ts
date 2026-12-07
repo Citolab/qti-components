@@ -1,8 +1,8 @@
 import { property, state } from 'lit/decorators.js';
 import { consume } from '@lit/context';
 
-import { convertNumberToUniversalFormat } from '@qti-components/base';
-import { itemContext } from '@qti-components/base';
+import { convertNumberToUniversalFormat } from '@qti-components/base/internal';
+import { itemContext } from '@qti-components/base/internal';
 
 import { QtiRule } from '../qti-rule/qti-rule';
 

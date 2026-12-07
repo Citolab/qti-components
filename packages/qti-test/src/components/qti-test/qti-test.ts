@@ -2,7 +2,8 @@ import { ContextProvider, provide } from '@lit/context';
 import { html, LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
-import { DeliveryOptionsMixin, SHARED_DELIVERY_OPTIONS, qtiContext } from '@qti-components/base';
+import { qtiContext } from '@qti-components/base';
+import { DeliveryOptionsMixin, SHARED_DELIVERY_OPTIONS } from '@qti-components/base/internal';
 
 import { testHostContext } from '../../internal/test-host.context';
 import { TestNavigationMixin, TestViewMixin } from '../../mixins';

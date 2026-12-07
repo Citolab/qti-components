@@ -2,15 +2,14 @@ import { css, html } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { consume } from '@lit/context';
 
+import { Interaction, qtiContext } from '@qti-components/base';
 import {
-  Interaction,
   isRecordValue,
   itemContext,
-  qtiContext,
   readRecordFieldValues,
   removeDoubleSlashes,
   responseAttributeConverter
-} from '@qti-components/base';
+} from '@qti-components/base/internal';
 import nativeCss from '@qti-components/theme/native-css';
 
 import styles from './qti-portable-custom-interaction.styles';
@@ -24,7 +23,8 @@ import {
 import requireJsSource from './vendor/require-js';
 
 import type { CSSResultGroup } from 'lit';
-import type { BaseType, Cardinality, ItemContext, QtiContext, RecordValue } from '@qti-components/base';
+import type { BaseType, Cardinality, ItemContext, QtiContext } from '@qti-components/base';
+import type { RecordValue } from '@qti-components/base';
 import type { PciInteractionStatus, PciResponseDeclaration, QtiVariableJSON, ResponseVariableType } from './interface';
 
 /**

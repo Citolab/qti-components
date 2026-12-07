@@ -1,7 +1,7 @@
 import { html } from 'lit';
 import { expect, waitFor } from 'storybook/test';
 
-import { removeDoubleSlashes } from '@qti-components/base';
+import { removeDoubleSlashes } from '@qti-components/base/internal';
 import { getManifestInfo } from '@qti-components/loader';
 import { qtiTransformItem } from '@qti-components/transformers';
 

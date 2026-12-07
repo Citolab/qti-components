@@ -243,7 +243,12 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
         (2026-12-07).
   - [x] The umbrella `@citolab/qti-components` reported: `.` and `qti-test/plugin-api`, read from
         the bundled `.d.ts` (2026-12-07).
-  - [ ] Shared internals that other packages import move to an internal entry point; then strip.
+  - [ ] Internal names leave each root entry; the ones other packages import move to
+        `<package>/internal` (not `stripInternal`, see Found).
+    - [x] `base`: 27 names to `./internal`, 25 no longer exported; `utilities` internal as a whole;
+          custom operators public (2026-12-07).
+    - [ ] `elements`, `interactions-core`, `interactions`, `loader`, `test`, `transformers` and the
+          umbrella.
 - [ ] The custom-elements manifest lists only the public members.
 - [ ] `sessionContext` and `testContext` deprecated in 10.0 and removed in 11; `view` an input only;
       whether `computedContext` is renamed decided ([delivery-state.md](delivery-state.md)).
@@ -276,6 +281,13 @@ Peilinglezen, qti-player, QTI-Editor):
   base types that public classes elsewhere extend or use (`QtiExpression` under 63 processing
   elements, `QtiVariableDeclaration`, `QtiRuleBase`, the interaction interfaces, event details).
   They are `@public` now (2026-12-07).
+- `stripInternal` deletes the declaration, not only the export (probe, 2026-12-07): with
+  `boxSizing` `@internal`, `dist/styles/box-sizing.styles.d.ts` became `export {}`, so an internal
+  entry point re-exporting it pointed at nothing. Internal names leave the root `index.ts` instead.
+- Moving `base`'s internals showed public signatures elsewhere using three of them (`ResponseValue`
+  in corrections, `RecordValue` in the PCI, `DeliveryOptionsInterface` in item and test), and the
+  site's response-processing guide teaching `registerCustomOperator`. All are public now
+  (2026-12-07).
 
 ### 11. Ship the major
 

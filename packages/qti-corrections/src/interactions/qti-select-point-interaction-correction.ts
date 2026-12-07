@@ -2,7 +2,7 @@ import { css, html } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
-import { ScoringHelper } from '@qti-components/base';
+import { ScoringHelper } from '@qti-components/base/internal';
 import { QtiSelectPointInteraction } from '@qti-components/select-point-interaction/elements';
 
 import { CandidateCorrectionMixin } from '../mixins/candidate-correction.mixin';

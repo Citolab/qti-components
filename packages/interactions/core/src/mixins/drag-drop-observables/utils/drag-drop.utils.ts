@@ -1,4 +1,4 @@
-import { hasState, setState } from '@qti-components/base';
+import { hasState, setState } from '@qti-components/base/internal';
 
 export function findDraggableTarget(event: Event, draggablesSelector: string): HTMLElement | null {
   const composedPath = event.composedPath ? event.composedPath() : [event.target];

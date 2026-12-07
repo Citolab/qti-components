@@ -3,7 +3,7 @@ import { createContext } from '@lit/context';
 /**
  * A validated deterministic shuffle seed.
  *
- * Branded so that only values verified through {@link isSeed} (or constructed via
+ * Branded so that only values verified through `isSeed` (or constructed via
  * {@link asSeed}) can be assigned where a seed is expected. This prevents arbitrary
  * strings from silently being used as a seed.
  *

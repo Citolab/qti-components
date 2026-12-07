@@ -43,7 +43,7 @@
 /**
  * Canonical parsed value of a `response` / `correct-response` attribute.
  *
- * @internal
+ * @public
  */
 export type ResponseValue = string | string[] | null;
 

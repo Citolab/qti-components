@@ -1,7 +1,7 @@
 import '@citolab/qti-components';
 import { html, render } from 'lit';
 
-import { itemContext } from '@qti-components/base';
+import { itemContext } from '@qti-components/base/internal';
 
 import type { TemplateResult } from 'lit';
 import type { ItemContext } from '@qti-components/base';

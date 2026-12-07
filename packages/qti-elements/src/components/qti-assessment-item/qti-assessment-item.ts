@@ -2,7 +2,7 @@ import { provide } from '@lit/context';
 import { LitElement, html } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import { itemContext, itemContextVariables } from '@qti-components/base';
+import { itemContext, itemContextVariables } from '@qti-components/base/internal';
 
 import { dispatchPublic } from '../../public-events';
 

@@ -1,6 +1,6 @@
 import { css } from 'lit';
 
-import { boxSizing } from '@qti-components/base';
+import { boxSizing } from '@qti-components/base/internal';
 
 /**
  * Shadow-DOM styles for the tabular layout of qti-match-interaction

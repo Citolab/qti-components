@@ -168,8 +168,8 @@ export interface StateRefusal {
 
 // Warnings were encountered during analysis:
 //
-// dist/qti-test-state-P9mDu0_Z.d.ts:69:9 - (ae-forgotten-export) The symbol "QtiTestStateItem" needs to be exported by the entry point test-plugin-api.d.ts
-// dist/qti-test-state-P9mDu0_Z.d.ts:71:9 - (ae-forgotten-export) The symbol "QtiTestStateValue" needs to be exported by the entry point test-plugin-api.d.ts
+// dist/qti-test-state-qLM8YD9V.d.ts:69:9 - (ae-forgotten-export) The symbol "QtiTestStateItem" needs to be exported by the entry point test-plugin-api.d.ts
+// dist/qti-test-state-qLM8YD9V.d.ts:71:9 - (ae-forgotten-export) The symbol "QtiTestStateValue" needs to be exported by the entry point test-plugin-api.d.ts
 
 // (No @packageDocumentation comment for this package)
 

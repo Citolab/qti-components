@@ -1,8 +1,9 @@
 import { property, state } from 'lit/decorators.js';
 import { consume } from '@lit/context';
 
-import { findItemVariable, QtiExpression } from '@qti-components/base';
-import { itemContext } from '@qti-components/base';
+import { QtiExpression } from '@qti-components/base';
+import { findItemVariable } from '@qti-components/base/internal';
+import { itemContext } from '@qti-components/base/internal';
 
 import type { ItemContext } from '@qti-components/base';
 

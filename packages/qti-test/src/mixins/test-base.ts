@@ -2,8 +2,10 @@ import { ContextProvider, provide } from '@lit/context';
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import { INITIAL_TEST_CONTEXT, submittedTestContext, testContext } from '@qti-components/base';
-import { INITIAL_SESSION_CONTEXT, type SessionContext, sessionContext } from '@qti-components/base';
+import { testContext } from '@qti-components/base';
+import { INITIAL_TEST_CONTEXT, submittedTestContext } from '@qti-components/base/internal';
+import { type SessionContext, sessionContext } from '@qti-components/base';
+import { INITIAL_SESSION_CONTEXT } from '@qti-components/base/internal';
 
 import { LiveValues } from '../internal/live-values';
 import { listenPublic } from '../public-events';

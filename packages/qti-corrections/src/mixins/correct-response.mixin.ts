@@ -1,7 +1,8 @@
 import { property, state } from 'lit/decorators.js';
 
 import { watch } from '@qti-components/utilities';
-import { responseAttributeConverter, setState, type Interaction, type ResponseValue } from '@qti-components/base';
+import { type Interaction, type ResponseValue } from '@qti-components/base';
+import { responseAttributeConverter, setState } from '@qti-components/base/internal';
 
 import type { CorrectionConfig } from '../context/correction-config';
 

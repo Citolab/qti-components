@@ -2,7 +2,7 @@ import { consume } from '@lit/context';
 import { LitElement, html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
-import { itemContext } from '@qti-components/base';
+import { itemContext } from '@qti-components/base/internal';
 
 import { applyFormat, toExponential } from './printed-variable-format';
 

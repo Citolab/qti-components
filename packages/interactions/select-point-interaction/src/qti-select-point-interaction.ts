@@ -5,7 +5,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 
 import { watch } from '@qti-components/utilities';
 import { Interaction } from '@qti-components/base';
-import { parseResponseAttribute, serializeResponseAttribute } from '@qti-components/base';
+import { parseResponseAttribute, serializeResponseAttribute } from '@qti-components/base/internal';
 import { positionShapes } from '@qti-components/interactions-core/internal/hotspots/hotspot';
 
 import styles from './qti-select-point-interaction.styles';
