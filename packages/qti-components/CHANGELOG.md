@@ -1,5 +1,13 @@
 # @citolab/qti-components
 
+## 10.0.0-next.51
+
+### Patch Changes
+
+- [#365](https://github.com/Citolab/qti-components/pull/365) [`13f8313`](https://github.com/Citolab/qti-components/commit/13f8313f4fcf0ef2f42722fb1909f9116cd265e0) Thanks [@denisebroekman](https://github.com/denisebroekman)! - The PCI iframe keeps its native frame role: it no longer has `role="application"`, so screen-reader users can still move through the PCI by headings and landmarks. A PCI that is a desktop-like widget sets `role="application"` on its own container inside its document. The redundant `aria-hidden="false"` is gone too.
+
+  Each PCI frame now has its own name, set as its `title` (and as the frame document's `<title>`): the `aria-labelledby` or `aria-label` authored on the interaction, else its `qti-prompt`, else "Interactive question N", N counting the PCIs in the item. It used to be "QTI PCI Iframe" for every PCI.
+
 ## 10.0.0-next.50
 
 ### Minor Changes
