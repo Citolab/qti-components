@@ -88,7 +88,6 @@ flowchart LR
   P2["5·2 src on qti-test, start-up"]:::doing
   P6["5·6 options as attributes"]:::done
   P13["5·13 side-effect-free registration"]:::todo
-  P14["5·14 qc- names for our elements"]:::todo
   P15["5·15 QTI 3 only"]:::todo
   G5a["G5, part: every element in the CEM"]:::todo
   P17["5·17 QTI support matrix"]:::todo
@@ -99,7 +98,6 @@ flowchart LR
 
   P5 --> P6
   P6 --> P10
-  P14 --> P10
   G5a --> P17
   R1 --> P18
   P10 --> P11
@@ -113,8 +111,8 @@ flowchart LR
   BASIC -. "if yes: entry points, prepare hook,<br/>time module out of qti-test" .-> P11
 ```
 
-**The critical path** is 5·14 → 5·10 → 5·11 (5·6 is done), with 5·17 and 5·18 next to it. 5·2,
-5·13, 5·14, 5·15, 5·17 and 5·18 can run side by side, each in its own worktree.
+**The critical path** is 5·10 → 5·11 (5·6 is done; 5·14 was dropped), with 5·17 and 5·18 next to
+it. 5·2, 5·13, 5·15, 5·17 and 5·18 can run side by side, each in its own worktree.
 
 **Decided for 10.0:**
 
@@ -218,7 +216,6 @@ flowchart LR
   classDef gone fill:#fdecea,stroke:#c62828,color:#7f1d1d
   V10{{"10.0 deprecates"}} --> V11{{"11 removes"}}
   V11 --> A["cito- tokens and events<br/>(qc- since 10.0)"]:::gone
-  V11 --> B["old element names<br/>(qc- since 10.0, phase 14)"]:::gone
   V11 --> C["test-url<br/>(src, phase 2)"]:::gone
   V11 --> D["testContext, sessionContext,<br/>stampContext"]:::gone
   V11 --> E["auto-score-items<br/>(Q-25)"]:::gone
@@ -420,6 +417,12 @@ documented, and the banner reports readiness against what the test actually need
 
 ## Found
 
+- 2026-12-07: roadmap 5 phase 14 dropped (user). Nothing is renamed: our elements (`test-*`,
+  `item-*`, `qti-test`, `qti-item`), the `qti-` events we send, the `data-qti-*` attributes and the
+  `--qti-*` properties keep their names. A rename of our 38 elements to `qc-` with aliases was built
+  and undone before merging: too many renames for too little gain. New names that are ours stay
+  `qc-` (`CLAUDE.md`). This also ends the 2026-12-04 finding below about `qti-shared-stimulus`,
+  which is a class authors write, not ours.
 - 2026-12-07: open issues triaged with the user. Closed what is done, decided or too broad; folded
   the concrete rest into phases: #256 (phase 4), #244 and #19 (phase 9), #251 (phase 10), #252
   (phase 16), #301 (phase 17), #342's open question (phase 18), #250 (G4), #326 (B1), #322 (T7),

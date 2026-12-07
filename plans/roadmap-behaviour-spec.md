@@ -8,7 +8,7 @@ technology. Drafted 2026-11-12. Nothing here is built. The schema decisions D1�
 focus and announcement rows were decided with the author on 2026-11-12 (see "Decisions" and the
 Status column); what is still open is marked Open. The rules in [ROADMAP.md](ROADMAP.md) → "In every
 phase" apply. Every event, attribute, token, element and message id this plan adds is named `qc-`
-(`CLAUDE.md` → "`qti-` belongs to 1EdTech"; roadmap 5 phase 14).
+(`CLAUDE.md` → "`qti-` belongs to 1EdTech").
 
 ## Why
 

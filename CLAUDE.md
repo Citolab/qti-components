@@ -79,11 +79,12 @@ Read the matching rule before writing code in an area, even if it has not loaded
   It is the source for the public "how we read QTI" documentation, so it holds every such decision,
   past and new, also when the decision is recorded elsewhere too (`host-api.md`, a roadmap, a host
   file). The host files say what a host must change; this log says where our behaviour is our own.
-- **`qti-` belongs to 1EdTech.** Everything that is ours is `qc-` where names are shared: tokens
-  (`--qc-*`), events (`qc-*`) and our elements (roadmap phase 14), except the host elements
-  `qti-test` and `qti-item`, which keep their names. An attribute we add to a 1EdTech element is
-  `data-qc-*` (the XSD admits only `data-*` there); attributes on our own elements take no prefix
-  (`validation-display-mode`, not `qc-` or `data-`). `cito-*` names are one-major aliases.
+- **`qti-` belongs to 1EdTech.** A new name that is ours is `qc-` where names are shared: tokens
+  (`--qc-*`) and events (`qc-*`). Existing names stay as they are (decided 2026-12-07): our
+  elements (`test-*`, `item-*`, `qti-test`, `qti-item`), the older `qti-` events and `--qti-*`. An
+  attribute we add to a 1EdTech element is `data-qc-*` (the XSD admits only `data-*` there);
+  attributes on our own elements take no prefix (`validation-display-mode`, not `qc-` or `data-`).
+  `cito-*` names are one-major aliases.
 - **Single instances.** `lit`, `lit-html`, `@lit/context`, `@heximal/templates` and `storybook` are
   pinned once in `pnpm-workspace.yaml`'s `catalog:` and referenced as `"catalog:"`; never a literal
   range. A split loads Lit twice and silently breaks `instanceof` and context. Pack and publish only
