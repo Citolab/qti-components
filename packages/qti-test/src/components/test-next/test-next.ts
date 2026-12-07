@@ -74,17 +74,16 @@ export class TestNext extends LitElement {
   }
 
   override willUpdate(_changedProperties: Map<string | number | symbol, unknown>) {
-    if (!this.computedContext) return;
-    const testPart = this.computedContext?.testParts.find(testPart => testPart.active);
-    if (!testPart) return;
-    this.sectionItems = testPart.sections.flatMap(section => section.items);
-    this.itemIndex = this.sectionItems.findIndex(item => item.active);
     this.checkDisabled();
   }
 
   checkDisabled() {
     const testPart = this.computedContext?.testParts.find(testPart => testPart.active);
     if (!testPart) return;
+    // Derived here, not only in willUpdate: connectedCallback runs this before the first update,
+    // and the context can already have arrived then (a test-next added to a running test).
+    this.sectionItems = testPart.sections.flatMap(section => section.items);
+    this.itemIndex = this.sectionItems.findIndex(item => item.active);
     const activeSection = testPart.sections.find(s => s.active);
     const navigationMode = activeSection?.navigationMode || testPart.navigationMode;
     const submissionMode = activeSection?.submissionMode || testPart.submissionMode;
