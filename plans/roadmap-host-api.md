@@ -64,8 +64,9 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
 part of G5 that phase 17 needs; phases 4, 8, 9 and 16 and roadmap 1's T7 ship in 10.x (narrowed
-2026-12-04). Roadmap 6, F-10 and C2 included, ships in 10.x and does
-not hold up phase 11 (decided 2026-11-30).
+2026-12-04). Roadmap 6 ships in 10.x and does
+not hold up phase 11 (decided 2026-11-30); F-10 and F-11 moved into phase 18, and C2 landed
+before 10.0 (#365).
 
 ## Phases
 
