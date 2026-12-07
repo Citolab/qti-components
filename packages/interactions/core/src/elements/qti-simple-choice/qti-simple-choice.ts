@@ -27,6 +27,8 @@ import type { CSSResultGroup } from 'lit';
  * @csspart control-mark - The mark inside the box (inner dot / checkmark).
  * @csspart label - The default slot holding the choice content.
  * @csspart marker - The order-number badge, when `marker` is set.
+ *
+ * @public
  */
 /* A choice selects the moment it is pressed, not on release. Not while it is a drag chip (order
    interaction): ActiveElementMixin checks `data-draggable` and then waits for the click. */

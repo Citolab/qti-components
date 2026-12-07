@@ -2,6 +2,7 @@ import type { LitElement } from 'lit';
 
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
 
+/** @public */
 export type MenuAutoSize = LitElement & {
   updateMenuWidth(): void;
   shouldAutoSizeMenu(): boolean;
@@ -53,6 +54,8 @@ export type MenuAutoSize = LitElement & {
  * write nonsense and feed itself. Reading only while open means the measurement pass below — which
  * opens the menu invisibly — cannot loop: the one observation it provokes reports the size that was
  * just written, and the changed-value guard drops it.
+ *
+ * @public
  */
 export const MenuAutoSizeMixin = <T extends Constructor<LitElement>>(
   superClass: T,

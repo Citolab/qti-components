@@ -10,6 +10,7 @@ type LabelSuffixType = 'qti-labels-suffix-none' | 'qti-labels-suffix-period' | '
 
 declare class VocabularyInterface {}
 
+/** @public */
 export const VocabularyMixin = <T extends Constructor<LitElement>>(superClass: T, _selector: string) => {
   abstract class VocabularyElement extends superClass {
     #classes: string[] = [];

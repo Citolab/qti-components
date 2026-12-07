@@ -46,6 +46,8 @@ const CLICK_SLOP = 4;
  * @cssstate used - Every allowed copy is placed (`max-choices` reached).
  * @cssstate disabled - The interaction is switched off.
  * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @public
  */
 export class QtiPositionObjectInteraction extends Interaction {
   static override styles: CSSResultGroup = styles;

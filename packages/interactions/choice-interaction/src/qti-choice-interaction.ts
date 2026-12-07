@@ -10,6 +10,7 @@ import styles from './qti-choice-interaction.styles';
 import type { ChoicesInterface } from '@qti-components/interactions-core/mixins/choices/choices.mixin';
 import type { CSSResultGroup } from 'lit';
 
+/** @public */
 export type Orientation = 'horizontal' | 'vertical' | undefined;
 
 /**
@@ -35,6 +36,8 @@ export type Orientation = 'horizontal' | 'vertical' | undefined;
  * @csspart message - Live validation message region (role="alert").
  * @cssstate disabled - The interaction is switched off.
  * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @public
  */
 export class QtiChoiceInteraction
   extends VocabularyMixin(ChoicesMixin(Interaction, 'qti-simple-choice'), 'qti-simple-choice')

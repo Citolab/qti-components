@@ -37,6 +37,8 @@ import type { QtiAreaMapEntry, QtiAreaMapping, ValidityKind, ValidityTrigger } f
  * @cssprop --qti-select-point-marker-size - Marker size.
  * @cssprop --qti-select-point-marker-anchor - Vertical translate anchor (`-100%` for bottom tip, `-50%` for center).
  * @cssprop --qti-select-point-marker-color - Marker color; defaults to currentColor so it can be inherited.
+ *
+ * @public
  */
 export class QtiSelectPointInteraction extends Interaction {
   static override styles: CSSResultGroup = styles;

@@ -12,6 +12,8 @@ import { createContext } from '@lit/context';
  * standalone. Consumers read `this.ctx?.dragsByTarget?.[id] ?? []`.
  *
  * Reassign, never mutate: an in-place change does not notify consumers.
+ *
+ * @internal
  */
 export interface DragDropState {
   /**
@@ -47,4 +49,5 @@ export interface DragDropState {
   readonly nodesByTarget: Readonly<Record<string, readonly HTMLElement[]>>;
 }
 
+/** @internal */
 export const dragDropContext = createContext<Readonly<DragDropState>>(Symbol('dragDropContext'));

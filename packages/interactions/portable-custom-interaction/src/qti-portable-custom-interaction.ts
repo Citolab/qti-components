@@ -27,10 +27,18 @@ import type { CSSResultGroup } from 'lit';
 import type { BaseType, Cardinality, ItemContext, QtiContext, RecordValue } from '@qti-components/base';
 import type { PciInteractionStatus, PciResponseDeclaration, QtiVariableJSON, ResponseVariableType } from './interface';
 
-/** Text for an inline `<script>`: a `</script` inside it would end the element early. */
+/**
+ * Text for an inline `<script>`: a `</script` inside it would end the element early.
+ *
+ * @internal
+ */
 export const inlineScriptText = (text: string) => text.replace(/<\/(script)/gi, '<\\/$1');
 
-/** Text for an inline `<style>`: a `</style` inside it would end the element early. */
+/**
+ * Text for an inline `<style>`: a `</style` inside it would end the element early.
+ *
+ * @internal
+ */
 export const inlineStyleText = (text: string) => text.replace(/<\/(style)/gi, '<\\/$1');
 
 /** Statuses in which the item is showing the correct response, so a PCI may legitimately see it. */
@@ -60,6 +68,8 @@ function hasCorrectResponseValue(value: PciResponseValue | null | undefined): bo
  *
  * @cssstate disabled - The interaction is switched off.
  * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @public
  */
 export class QtiPortableCustomInteraction extends Interaction {
   #value: PciResponseValue;

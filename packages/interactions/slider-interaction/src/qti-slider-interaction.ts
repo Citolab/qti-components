@@ -20,6 +20,8 @@ import type { CSSResultGroup, PropertyValues } from 'lit';
  * @csspart value - The current value display.
  * @cssstate disabled - The interaction is switched off.
  * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @public
  */
 export class QtiSliderInteraction extends Interaction {
   static override styles: CSSResultGroup = styles;

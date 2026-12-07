@@ -239,7 +239,9 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
   - [x] `qti-item`, `qti-transformers` and `qti-loader` tagged and reported (2026-12-07).
   - [x] `qti-elements`, `qti-processing` and `qti-corrections` tagged and reported (2026-12-07).
   - [x] `qti-extended`, `qti-delivery` (`@beta`) and `qti-utilities` tagged and reported (2026-12-07).
-  - [ ] `interactions-core` and the interactions tagged and reported.
+  - [x] `interactions-core`, the 21 interactions and `qti-interactions` tagged and reported
+        (2026-12-07).
+  - [ ] The umbrella `@citolab/qti-components` reported (bundled by tsup).
   - [ ] Shared internals that other packages import move to an internal entry point; then strip.
 - [ ] The custom-elements manifest lists only the public members.
 - [ ] `sessionContext` and `testContext` deprecated in 10.0 and removed in 11; `view` an input only;

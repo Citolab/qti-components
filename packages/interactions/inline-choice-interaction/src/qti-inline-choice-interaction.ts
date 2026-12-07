@@ -60,6 +60,8 @@ let inlineChoiceMenuCounter = 0;
  * @cssstate disabled - The interaction is switched off.
  * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
  * @cssstate open - The menu is open. The chosen option carries `checked`, on the `qti-inline-choice`.
+ *
+ * @public
  */
 export class QtiInlineChoiceInteraction extends MenuAutoSizeMixin(Interaction) {
   constructor() {

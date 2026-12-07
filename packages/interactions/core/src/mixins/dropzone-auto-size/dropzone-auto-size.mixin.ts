@@ -164,7 +164,11 @@ export function applyDropzoneAutoSizing(
   });
 }
 
-/** The elements a measurement pass looks at. */
+/**
+ * The elements a measurement pass looks at.
+ *
+ * @public
+ */
 export interface DropzoneAutoSizeTargets {
   /** Measured. The largest of these decides the reservation. */
   draggables: HTMLElement[];
@@ -174,6 +178,7 @@ export interface DropzoneAutoSizeTargets {
   dragContainers: HTMLElement[];
 }
 
+/** @public */
 export type DropzoneAutoSize = LitElement & {
   autoSizeDropzones: boolean;
   /**
@@ -223,6 +228,8 @@ export type DropzoneAutoSize = LitElement & {
  * writing `style` on a ProseMirror-managed host is reverted by its mutation observer, and the revert
  * re-triggers the observer that wrote it. There it returns a node inside the shadow root instead,
  * which a mutation observer on the document cannot see.
+ *
+ * @public
  */
 export const DropzoneAutoSizeMixin = <T extends Constructor<LitElement>>(
   superClass: T,

@@ -11,6 +11,8 @@ import type { CSSResultGroup } from 'lit';
  *
  * @customElement qti-position-object-stage
  * @slot - The stage image (`img` or `picture`), then the interactions.
+ *
+ * @public
  */
 export class QtiPositionObjectStage extends LitElement {
   static override styles: CSSResultGroup = styles;
