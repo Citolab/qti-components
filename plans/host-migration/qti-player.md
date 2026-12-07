@@ -62,3 +62,10 @@ Status: none
 Members: `itemData`, `setOutcomes` (new, on `qti-test` and `qti-item`)
 Do: nothing; the examples set no `initContext` and call no outcome setter.
 Evidence: the example pages searched for `initContext`, `updateOutcomeVariable` and `setOutcomeVariable`, not run
+
+### `dispatchPublic` and `controlStyles` are public (roadmap 5, phase 10)
+
+Status: recommended (nothing to change)
+Members: `dispatchPublic`, `controlStyles` (`@qti-components/test/plugin-api`)
+Do: nothing. host-api.md lists both (Types and helpers), so they are not stripped from the `.d.ts`.
+Evidence: read from `examples/minimal/test-color-scheme.js`, not run

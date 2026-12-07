@@ -593,3 +593,15 @@ to `<qti-test>` as `itemData={…}`, the same array; `initContext` is now an ali
 once. The optional `setOutcomes` call in the entry above now works, also for an item that is not on
 screen: its score goes into the test state.
 Evidence: read from `apps/examenkompas/src/lib/ui/components/examen/assessment.tsx:448-456`, not run
+
+### What you import is public; element classes as types (roadmap 5, phase 10)
+
+Status: recommended; `TestContext` and `ItemContext` deprecated
+Members: `QtiContentBody`, `QtiRubricBlock`, `TestContext`, `ItemContext` (root); `IQtiTest` (`/qti-test`); `CustomElements` (`/react`); `qtiTransformItem`, `transformItemApi`, `transformTestApi`
+Do: nothing for 10.0. host-api.md now lists all of these, so they are not stripped from the
+`.d.ts`. The element classes are public as types only. `TestContext` and `ItemContext` go with
+`testContext` in 11: type the stored state as `QtiTestState` (the `testContext` entries above say
+how to move to `state`).
+Evidence: read from `apps/examenkompas/src/app/global.tsx:5`, `src/lib/data/interfaces.ts:6`,
+`src/lib/ui/components/assessment-test-container.tsx:4`, `src/lib/ui/components/examen/digitaal.tsx:17`,
+`assessment.tsx:53` and `src/lib/data/qti.ts`, not run

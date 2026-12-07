@@ -513,3 +513,17 @@ Members: `updateOutcomeVariable` on the item element, `setOutcomes`
 Do: the `setOutcomes` entry above applies now: `updateOutcomeVariable` (`viewActions.ts:92`) warns
 once in development. This host sets no `initContext` (searched).
 Evidence: read from `player/src/utils/viewActions.ts:86-93`, not run (this host is on 7.x)
+
+### Subclassing `qti-test` and deep imports are not supported (roadmap 5, phase 10)
+
+Status: breaking (unsupported use)
+Members: `QtiTest` (subclassed), `@citolab/qti-components/dist/exports/item.context`, `testContext` and `computedContext` consumed in a component
+Do: `QtiPlayer extends QtiTest` is not supported from 10.0. Place a `<qti-test>` and drive it through
+its properties, methods and events, as host-api.md describes. Import `ItemContext` from the package
+root (`@citolab/qti-components`), not from `dist/`: the umbrella's exports map has no `dist/` path. The
+navigation bar reads `computedContext`, which a plugin may do. Reading `testContext` is deprecated
+(entries above). `QtiAssessmentStimulusRef`, `QtiChoiceInteraction`, `ComputedContext`,
+`ManifestInfo`, `getManifestInfo` and `transformItemApi` stay public (host-api.md → Types and
+helpers).
+Evidence: read from `player/src/components/qti-player.ts:4-10`, `player/src/components/qti-navigation-bar.ts:5-37`,
+`player/src/main.ts:8-22`, `player/src/utils/viewActions.ts:4` and `apps/functions/src/console.ts:38-39`, not run

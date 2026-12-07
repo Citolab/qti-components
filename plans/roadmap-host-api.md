@@ -50,7 +50,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 6   | Options as attributes, `configContext` as a view  | 5              | done    |
 | 8   | `<qti-item>` has the shape of `<qti-test>` (10.x) | 2, 6           | todo    |
 | 9   | Hooks, `:state(loading)`, `reset` (10.x)          | 2, 3           | todo    |
-| 10  | Enforcement                                       | 6              | todo    |
+| 10  | Enforcement                                       | 6              | doing   |
 | 11  | Ship the major                                    | 10, 12, 17, 18 | todo    |
 | 12  | Design tokens: one source for the tier-1 inputs   | none           | done    |
 | 13  | Side-effect-free registration                     | G1             | todo    |
@@ -239,13 +239,24 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
       whether `computedContext` is renamed decided ([delivery-state.md](delivery-state.md)).
 - [ ] Contract stories for every member; host-shaped tests (Kennisnet first, then CitoTestUit and
       Examenkompas, the other day-one hosts; issue #251).
-- [ ] Before stripping: `host-api.md` lists (or replaces, with host-migration entries) what the
-      day-one hosts import today (found 2026-12-04, from source): CitoTestUit's
-      `QtiAssessmentItemRef`, `asSeed`, `transformItemApi`, `transformTestApi`, `CustomElements`
-      and `QtiPositionObjectInteraction`; QTI-Editor's `interactions-core/mixins/menu-auto-size`
-      and the interactions' `/styles` exports.
+- [x] Before stripping: `host-api.md` lists what the day-one hosts import today (2026-12-07,
+      host-api.md → Types and helpers; entries in each host's file). Found 2026-12-04 for
+      CitoTestUit and QTI-Editor, then surveyed for all six hosts.
 
 Done when: CI fails on any change to the public surface that `host-api.md` does not list.
+
+Found (2026-12-07), reading every host's imports (CitoTestUit, Examenkompas, Kennisnet,
+Peilinglezen, qti-player, QTI-Editor):
+
+- 55 imported names were not on the page. The interaction and correction classes fall under Extending,
+  and the rest are now listed under Types and helpers.
+- QTI-Editor's paths (`/styles`, `mixins/menu-auto-size`, the theme files) are all explicit
+  exports already, so closing the `./*` wildcards breaks no day-one host.
+- Packages compile against each other's `dist/*.d.ts` (`tsc --paths null`), so a member one of
+  our packages uses from another cannot be `@internal` with `stripInternal`; those need another
+  marker (an internal entry point, or not stripping them). Deduced from the build config, not
+  yet probed.
+- Peilinglezen subclasses `QtiTest` and imports `dist/exports/item.context`; neither is supported on 10 (it is on 7.x).
 
 ### 11. Ship the major
 
