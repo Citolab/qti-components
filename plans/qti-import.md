@@ -70,36 +70,65 @@ committed), so a published version carries the profile of its release. A spec ch
 element the umbrella package registers has a profile entry, so a component without CEM JSDoc fails
 CI instead of producing false warnings.
 
-### Profiles: lite and full
+### Profiles: basic and advanced
 
-Proposed 2026-12-04 with the user, with the lite profile
-([feature-modules.md](feature-modules.md) → The lite profile). The checker takes a profile:
+Proposed 2026-12-04 with the user, with the basic profile
+([feature-modules.md](feature-modules.md) → The basic profile). The checker takes a profile:
 
 ```ts
-checkPackage({ manifest, read, profile: 'lite' }); // or 'full', the default
+checkPackage({ manifest, read, profile: 'basic' }); // or 'advanced', the default
 ```
 
-- **`full`:** everything the player supports with every module plugged in; the checks above.
-- **`lite`:** the full profile minus what lite leaves out. A package that uses any of it gets a
+- **`advanced`:** everything the player supports with every module plugged in; the checks above.
+  It is the profile we work towards, and the default. A package is checked against the profile the
+  host loads; the import map below picks between basic, basic plus some advanced interactions, and
+  advanced.
+- **`basic`:** the advanced profile minus what basic leaves out. A package that uses any of it gets a
   `profile.*` finding: `submission-mode="simultaneous"`, `qti-time-limits` and
   `allow-late-submission`, processing that reads `duration`, `qti-selection`, `qti-ordering
 shuffle="true"`, `qti-assessment-section-ref`, `qti-branch-rule`, `qti-pre-condition`,
   `allow-review="false"`.
 
-Those findings mean "will not run in lite", not "behaves differently", so they need a severity the
+Those findings mean "will not run in basic", not "behaves differently", so they need a severity the
 checker does not have yet:
 
-| Code                  | Finding                                    | Severity |
-| --------------------- | ------------------------------------------ | -------- |
-| `profile.not-in-lite` | an element or attribute value lite refuses | `error`  |
+| Code                   | Finding                                     | Severity |
+| ---------------------- | ------------------------------------------- | -------- |
+| `profile.not-in-basic` | an element or attribute value basic refuses | `error`  |
 
 `kind` gains `'profile'`, `severity` gains `'error'`. A `profile.*` finding names the module that
 would make it run (`time-limits`, `selection`…), so a host knows whether to plug it in or send
 the test to the server.
 
-The lite profile is not built from the CEM alone: the CEM lists elements and attributes, not which
+The basic profile is not built from the CEM alone: the CEM lists elements and attributes, not which
 values a module adds (`simultaneous` is a value of `submission-mode`). It comes from the modules'
 own declarations (Q2).
+
+### The import map: which interaction modules to load
+
+Proposed 2026-12-07 with the user. Basic is a core package; a host adds interactions as feature
+modules ([feature-modules.md](feature-modules.md) → The basic profile). Only interactions, not
+the other test features. `qti-import` decides which, and writes it as a standard **import map**
+(`<script type="importmap">`), not a JSON file of its own, so the browser does the resolving. Three
+outcomes: only the core (basic), the core plus the advanced interactions the package uses, or every
+interaction (advanced).
+
+```ts
+modulesFor({ manifest, read }); // → { imports: { '@qti-components/interaction-choice': '/m/choice.js', … } }
+```
+
+- It reads the interaction tags the package uses (the same declarations as the basic profile, Q2).
+- A needed interaction maps to its real URL. One the package does not use maps to an empty module
+  (`data:text/javascript,`), so host code may import every interaction statically and the browser
+  fetches only the needed ones.
+- The map must be in the page before the first module loads, so it comes from a build or upload
+  step or from the server. Whether a map injected at runtime works on our baseline is to be tested;
+  most of its browsers ignore a map added after a module has loaded.
+- Support: Safari 16.4, Chrome 89, Firefox 108, inside the browser baseline (ROADMAP → B).
+- A bundler host (CitoTestUit, React) resolves imports at build time and cannot use a map; for it
+  the same declarations print a list of the interaction packages to import.
+- CLI: `qti-import modules <directory>`. A missing interaction at runtime is the one refusal of
+  Q7: one error naming it.
 
 ### 2. Combinations: how the player behaves
 
@@ -134,6 +163,21 @@ Plain TypeScript with no browser globals, like `@qti-components/delivery`: under
 `@xmldom/xmldom`, in a browser with `DOMParser`. The caller parses; the checker reads `delivery`'s
 `XmlElement` interface (attributes and child elements).
 
+**The core runs on client and server** (user, 2026-12-07). `checkPackage`, the profiles, `Finding`
+and `modulesFor` (the import map) are one environment-neutral core: they take `XmlElement`s and a
+`read` function and return plain data, with no `fs`, no `fetch` and no `DOMParser` inside. What
+differs sits in thin adapters around it, outside the core:
+
+- **Parsing and reading files:** the caller's (`@xmldom/xmldom` and `fs` on a server, `DOMParser`
+  and `fetch` in a browser).
+- **Mapping an interaction to a URL** for the import map: the caller passes `resolve(specifier) →
+URL`, since a server writes the URLs of its CDN or `dist` and a browser the ones it loads from.
+- **The CLI** (`qti-import check`, `qti-import modules`) is a Node adapter; the runtime chain is the
+  browser one.
+
+Two specs hold it: a node spec (no DOM globals) and a browser spec run the same fixtures and must
+return the same findings and the same import map, so the two cannot drift.
+
 From `@qti-components/delivery`: `XmlElement` and its helpers, `buildTestModel` (test parts,
 `submission-mode`, item-refs, resolved session control) and `readItemFacts` (`adaptive`, correct
 response). `buildTestModel` reads `qti-assessment-section` only, so the checker resolves section-refs
@@ -149,7 +193,7 @@ transform:
 ```ts
 const xml = qtiImportItem()
   .parse(source) // or await .load(uri)
-  .profile('full') // optional; 'full' is the default
+  .profile('advanced') // optional; 'advanced' is the default
   .checkSupport() // the CEM: unsupported.element / attribute / value
   .checkCombinations() // behaviour.*
   .onFinding(f => console.warn(f.code, f.message, f.location)) // the default handler is console.warn
@@ -224,9 +268,9 @@ interface Finding {
   - `qti-assessment-section-ref` is not a feature (T1 merges it), so its JSDoc-only declaration stays.
   - Alternative, not recommended: read each `DeliveryFeature`'s `tags` from `delivery` in the profile
     build. That makes a second source next to the CEM.
-  - **Reopened 2026-12-04 by the lite profile:** lite needs to know which attribute values a module
+  - **Reopened 2026-12-04 by the basic profile:** basic needs to know which attribute values a module
     adds (`submission-mode="simultaneous"`, `allow-review="false"`), which the CEM cannot say. If
-    each module declares its tags and values, the lite profile is "the CEM minus the modules not
+    each module declares its tags and values, the basic profile is "the CEM minus the modules not
     loaded", and the runtime scan reads the same declarations. That makes the alternative the
     natural source for modules, with the CEM for the rest. Not decided.
 - **Q3. `max-attempts` above 1 in a simultaneous part.** §2.8.2 says one attempt; §7.19 says a value
@@ -243,8 +287,8 @@ interface Finding {
   import). `@qti-components/import` sits close to it; `@qti-components/player-profile` or
   `@qti-components/support-check` say better what this does.
 
-- **Q7. Lite and a warn-only chain** (2026-12-04, reopened 2026-12-07). The chain only warns and
-  passes through; "lite refuses, never ignores" needs a refusal. Proposed: `profile.not-in-lite`
+- **Q7. Basic and a warn-only chain** (2026-12-04, reopened 2026-12-07). The chain only warns and
+  passes through; "basic refuses, never ignores" needs a refusal. Proposed: `profile.not-in-basic`
   stays a finding (severity `error`, passes through like the rest); the refusal is the module scan
   failing with one error naming the missing modules, which the chain does not do.
 - **Q8. Combination rules in a chain over one document.** The rules are across files. Options: the
@@ -252,6 +296,10 @@ interface Finding {
   `unsupported.*`.
 - **Q9. Cost at runtime.** The profile ships in the bundle of whoever uses the step. Size it in I1;
   if it is large, load it lazily (`import()`), which makes the chain async.
+- **Q10. The import map** (2026-12-07). Open: the specifier per interaction package (stable, and
+  re-registered by `qti-interactions`); whether the three basic interactions are in the core or
+  also modules; whether a runtime-injected map works on the baseline; one map or several per page.
+  Before 10.0 only if the basic profile is in 10.0.
 
 ## Phases (proposed)
 
@@ -260,7 +308,7 @@ interface Finding {
 | I1  | The support profile: CEM gaps closed (Q2), the HTML/MathML list, the profile generated at build, the registered-elements spec          | none                        |
 | I2  | The package, `Finding`, the chain (`qtiImportItem`/`qtiImportTest`), `checkPackage`, the CLI, `unsupported.*`, run over fixtures in CI | I1                          |
 | I3  | The `behaviour.*` rules, asking `delivery`                                                                                             | I2, T6; Q1, Q3, Q4 answered |
-| I4  | The `lite` profile: `profile.*` findings, severity `error`, read from the modules' declarations                                        | I2; lite decided; Q2, Q7    |
+| I4  | The `basic` profile: `profile.*` findings, severity `error`, read from the modules' declarations                                       | I2; basic decided; Q2, Q7   |
 
 Each phase is one PR into `next` with a changeset (the package starts at 0.x on its own version line,
 like `delivery`). Specs are node specs over small XML strings and our fixtures.

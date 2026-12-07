@@ -12,7 +12,7 @@ the server starts with today's processing in JSDOM, moves to the pure processing
 
 - **In the monorepo** (`apps/server`, next to `apps/e2e`): a change in `delivery` or the processing
   that breaks the server fails CI in the same PR, the vectors and fixtures are shared, and the
-  end-to-end test runs lite and the server together. No yalc or pkg.pr.new round trips.
+  end-to-end test runs basic and the server together. No yalc or pkg.pr.new round trips.
 - **Outside, on published versions:** a real server (the CitoTestUit pilot, roadmap 2) keeps its own
   deploy, storage, auth and choice of scoring, in its own repo. It is the real consumer of the public
   API; `apps/server` is its blueprint.
@@ -33,7 +33,7 @@ a server too.
 | 1. Unit              | the rules are right: `delivery`, later the pure processing                                        | vitest `node` project, JSON vectors                                                 | exists; `no-browser-globals.spec.ts` guards `delivery` |
 | 2. Installed in Node | the **packed** packages import and run under Node ESM: exports maps, no hidden DOM dependency     | a smoke spec over the packed tarballs, like `consumer-types` in `ci:push-quality`   | missing (N1)                                           |
 | 3. Server contract   | commands and state over HTTP, (de)serialization, resume; scoring: item XML + responses → outcomes | `apps/server` specs, in-process requests, no port; a vitest `server` project (Node) | missing (N2, N3)                                       |
-| 4. End to end        | lite `qti-test` in the browser against the server: the server resolves and scores, lite renders   | vitest browser project; a `globalSetup` starts the server                           | missing (N4)                                           |
+| 4. End to end        | basic `qti-test` in the browser against the server: the server resolves and scores, basic renders | vitest browser project; a `globalSetup` starts the server                           | missing (N4)                                           |
 
 Layer 1 needs no server. The server adds value from layer 3 on: the JSON boundary between server and
 browser is where it goes wrong. Layer 2 is cheap and catches the most common Node failure, a package
@@ -62,13 +62,13 @@ engine changes no route and no test.
 
 ## Status
 
-| #   | Phase                                              | Needs                    | Status |
-| --- | -------------------------------------------------- | ------------------------ | ------ |
-| N1  | `apps/server` and the installed-in-Node smoke spec | none                     | todo   |
-| N2  | Delivery over HTTP                                 | N1                       | todo   |
-| N3  | Response processing in JSDOM                       | N1                       | todo   |
-| N4  | Lite against the server, end to end                | N2, N3; the lite profile | todo   |
-| N5  | Pure processing replaces JSDOM                     | N3; roadmap 3 P3         | todo   |
+| #   | Phase                                              | Needs                     | Status |
+| --- | -------------------------------------------------- | ------------------------- | ------ |
+| N1  | `apps/server` and the installed-in-Node smoke spec | none                      | todo   |
+| N2  | Delivery over HTTP                                 | N1                        | todo   |
+| N3  | Response processing in JSDOM                       | N1                        | todo   |
+| N4  | Basic against the server, end to end               | N2, N3; the basic profile | todo   |
+| N5  | Pure processing replaces JSDOM                     | N3; roadmap 3 P3          | todo   |
 
 ## Phases
 
@@ -85,7 +85,7 @@ engine changes no route and no test.
 
 - [ ] Routes for a test session: start (test XML, seed) → `DeliveryState`; a command → the next
       state; the state survives a JSON round trip and a restart (resume).
-- [ ] The server resolves what lite leaves out (selection and ordering, the "prepare" step in
+- [ ] The server resolves what basic leaves out (selection and ordering, the "prepare" step in
       [feature-modules.md](feature-modules.md)) and serves the resolved test.
 - [ ] Contract specs, in-process, over roadmap 1's delivery vectors where they fit.
 
@@ -99,11 +99,11 @@ engine changes no route and no test.
       outcomes; from roadmap 3 P1, against the scoring vectors.
 - [ ] Our custom operators registered the way a host would, and scored.
 
-### N4. Lite against the server, end to end
+### N4. Basic against the server, end to end
 
-- [ ] A browser spec: lite `qti-test` gets the resolved test from the server, sends responses, shows
+- [ ] A browser spec: basic `qti-test` gets the resolved test from the server, sends responses, shows
       the outcomes the server returns; a resume restores from the server's state.
-- [ ] Needs the lite profile decided ([host-api.md](host-api.md) → Open decisions).
+- [ ] Needs the basic profile decided ([host-api.md](host-api.md) → Open decisions).
 
 ### N5. Pure processing replaces JSDOM
 
@@ -118,6 +118,6 @@ engine changes no route and no test.
   `apps/server` its starting point, or only its blueprint? Proposed: blueprint; the pilot's server
   lives with CitoTestUit.
 - **Q2. The lane.** `apps/server` changes no published package, so its phases could go into `next`
-  now, next to roadmaps 1 and 5. N4 waits for the lite profile either way.
+  now, next to roadmaps 1 and 5. N4 waits for the basic profile either way.
 - **Q3. JSDOM's gaps.** If the item needs browser APIs JSDOM lacks, N3 may need small shims;
   they live in `apps/server`, never in a published package.

@@ -95,7 +95,7 @@ flowchart LR
   P18["5·18 every deviation fixed<br/>F-10, F-11, show-solution"]:::todo
   P10["5·10 enforcement<br/>(@internal stripped)"]:::todo
   P11{{"5·11 ship 10.0"}}:::todo
-  LITE{"Lite profile in 10.0?"}:::open
+  BASIC{"Basic profile in 10.0?"}:::open
 
   P5 --> P6
   P6 --> P10
@@ -110,7 +110,7 @@ flowchart LR
   P13 --> P11
   P15 --> P11
   P3 --> P11
-  LITE -. "if yes: entry points, prepare hook,<br/>time module out of qti-test" .-> P11
+  BASIC -. "if yes: entry points, prepare hook,<br/>time module out of qti-test" .-> P11
 ```
 
 **The critical path** is 5·6 → 5·10 → 5·11, with 5·17 and 5·18 next to it. 5·2, 5·6, 5·13, 5·14,
@@ -127,10 +127,10 @@ flowchart LR
 
 **Open, and decided before 10.0 ships:**
 
-- **The lite profile** ([feature-modules.md](feature-modules.md) → The lite profile;
-  [host-api.md](host-api.md) → Open decisions): (a) 10.0's `qti-test` is lite and the rest is
-  opt-in modules or the server, or (b) lite is an extra entry point in 10.x. Already settled for
-  lite with the user: no simultaneous submission, no time (limits and measuring are one module),
+- **The basic profile** ([feature-modules.md](feature-modules.md) → The basic profile;
+  [host-api.md](host-api.md) → Open decisions): (a) 10.0's `qti-test` is basic and the rest is
+  opt-in modules or the server, or (b) basic is an extra entry point in 10.x. Already settled for
+  basic with the user: no simultaneous submission, no time (limits and measuring are one module),
   selection and ordering as a pluggable "prepare" step. Under (a) these leave `qti-test` in 10.0.
 - **The `--button-*` slots** and the **message catalogue's host surface** ([host-api.md](host-api.md)
   → Open decisions), before phase 10.
@@ -167,7 +167,7 @@ flowchart LR
   end
 
   subgraph SRV["Server and processing"]
-    N13["7: N1–N3 apps/server,<br/>delivery over HTTP, JSDOM scoring"]:::todo --> N4["7: N4 lite against the server"]:::todo
+    N13["7: N1–N3 apps/server,<br/>delivery over HTTP, JSDOM scoring"]:::todo --> N4["7: N4 basic against the server"]:::todo
     P1["3: P1 match_correct slice,<br/>scoring vectors"]:::todo --> P2x["3: P2 every operator"]:::todo --> P3x["3: P3 templates"]:::todo
     P3x --> N5["7: N5 pure processing<br/>replaces JSDOM"]:::todo
     R2["2: CitoTestUit pilot"]:::ext --> R4["4: A1–A4 adaptive selection (CAT)"]:::todo
@@ -191,7 +191,7 @@ flowchart LR
 ```
 
 Roadmap 7 is drawn here but is not tied to a release: `apps/server` is private, so N1–N3 can start
-before 10.0 (its Q2). N4 needs the lite profile decided.
+before 10.0 (its Q2). N4 needs the basic profile decided.
 
 **Also in 10.x, from "Found":**
 
@@ -205,8 +205,8 @@ before 10.0 (its Q2). N4 needs the lite profile decided.
 - `tsc` runs in CI and passes locally (G4).
 
 **Not in a release yet, to place:** feature modules ([feature-modules.md](feature-modules.md), part
-of it 10.0 if the lite profile goes in), the import checker ([qti-import.md](qti-import.md), I1–I4,
-with a lite profile), and the rows under "Not yet in a sub-roadmap".
+of it 10.0 if the basic profile goes in), the import checker ([qti-import.md](qti-import.md), I1–I4,
+with a basic profile), and the rows under "Not yet in a sub-roadmap".
 
 ## 11: the removals
 
