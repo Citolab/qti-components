@@ -14,6 +14,7 @@ import type { TestBaseInterface } from './test-base';
 
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
 
+/** @public */
 export interface ITestStateMixin {
   /**
    * The candidate's persistable state: what they answered, where they are, and the seed the test

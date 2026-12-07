@@ -24,6 +24,7 @@ import type { ComputedContext, ComputedItem } from '@qti-components/base';
  * ```
  */
 
+/** @public */
 export class TestPrev extends LitElement {
   @property({ type: Boolean, reflect: true, attribute: 'disabled' })
   public _internalDisabled = true;

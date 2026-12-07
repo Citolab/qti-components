@@ -18,6 +18,8 @@ import type { Condition } from '../../internal/evaluate-condition';
  *   the parent, or one of the reserved targets `EXIT_SECTION`, `EXIT_TESTPART`, `EXIT_TEST`.
  *
  * @slot - The boolean expression.
+ *
+ * @public
  */
 export class QtiBranchRule extends LitElement implements Condition {
   static readonly EXIT_SECTION = 'EXIT_SECTION';

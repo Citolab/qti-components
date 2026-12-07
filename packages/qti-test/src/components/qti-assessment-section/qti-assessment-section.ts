@@ -17,6 +17,7 @@ const stringToBooleanConverter = {
   }
 };
 
+/** @public */
 export class QtiAssessmentSection extends LitElement {
   @property({ type: String }) identifier: string;
   @property({ type: String }) required: string;

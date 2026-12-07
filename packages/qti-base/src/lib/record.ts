@@ -5,16 +5,26 @@ import type { BaseType } from './expression-result';
  *
  * Field values are kept the way every other response value is kept, as QTI string literals — a
  * float is `"4.12"`, a point is `"455 250"` — with a list-valued field as an array of them.
+ *
+ * @internal
  */
 export type RecordValue = Record<string, string | string[] | null>;
 
-/** A record's field values with the base type each `qti-value` declared for its field. */
+/**
+ * A record's field values with the base type each `qti-value` declared for its field.
+ *
+ * @internal
+ */
 export interface RecordFieldValues {
   value: RecordValue;
   baseTypes: Record<string, BaseType>;
 }
 
-/** Whether a variable value is a record: a plain object, not a list and not NULL. */
+/**
+ * Whether a variable value is a record: a plain object, not a list and not NULL.
+ *
+ * @internal
+ */
 export const isRecordValue = (value: unknown): value is RecordValue =>
   value !== null && typeof value === 'object' && !Array.isArray(value);
 
@@ -24,6 +34,8 @@ export const isRecordValue = (value: unknown): value is RecordValue =>
  *
  * A value without a `field-identifier` is not a record field and is skipped. A field without a
  * `base-type` gets no entry in `baseTypes`, so a reader can tell "declared string" from "unknown".
+ *
+ * @internal
  */
 export const readRecordFieldValues = (valueElements: Iterable<Element>): RecordFieldValues => {
   const value: RecordValue = {};
@@ -47,6 +59,8 @@ const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
  * declaration has no `base-type`, so this is the fallback. A number is a float (or an integer
  * when given as a whole JS number), two numbers separated by whitespace are a point, and
  * anything else is a string.
+ *
+ * @internal
  */
 export const inferRecordFieldBaseType = (value: unknown): BaseType => {
   if (typeof value === 'number') return Number.isInteger(value) ? 'integer' : 'float';

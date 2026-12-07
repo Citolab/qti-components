@@ -2,6 +2,7 @@ import { html, LitElement } from 'lit';
 
 import type { Cardinality } from '../lib/expression-result';
 
+/** @internal */
 export abstract class QtiVariableDeclaration extends LitElement {
   override render() {
     return html`<slot></slot>`;

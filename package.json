@@ -31,7 +31,7 @@
     "docs:build": "pnpm --filter @qti-components/site build",
     "docs:preview": "pnpm --filter @qti-components/site preview",
     "local:workspace-publish:force": "pnpm run build && pnpm -r --filter \"./packages/*\" --filter \"./packages/interactions/*\" --filter \"!./packages/qti-components\" --workspace-concurrency=1 publish --access public --ignore-scripts --no-git-checks",
-    "ci:push-quality": "run-s lint madge build test publint attw consumer-types",
+    "ci:push-quality": "run-s lint madge build test publint attw consumer-types api",
     "storybook": "pnpm run cem && run-p storybook:dev cem:storybook:watch",
     "lint": "pnpm run cem && pnpm run tokens:check && eslint && pnpm run lint:css",
     "test": "node tools/testing/pretest-clean.mjs && vitest run",
@@ -77,7 +77,9 @@
     "ci:publish": "PNPM_GIT_CHECKS=false pnpm -r publish --no-git-checks --access public --report-summary",
     "lint:css": "stylelint \"packages/**/src/**/*.{css,scss}\"",
     "tokens": "node tools/build/tokens.mjs",
-    "tokens:check": "node tools/build/tokens.mjs --check"
+    "tokens:check": "node tools/build/tokens.mjs --check",
+    "api": "pnpm -r --if-present run api",
+    "api:update": "pnpm -r --if-present run api:update"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
@@ -90,6 +92,7 @@
     "@custom-elements-manifest/analyzer": "^0.10.10",
     "@eslint/js": "^9.39.5",
     "@manypkg/cli": "^0.25.1",
+    "@microsoft/api-extractor": "^7.60.2",
     "@open-wc/lit-helpers": "^0.7.0",
     "@storybook/addon-a11y": "^10.6.0",
     "@storybook/addon-docs": "^10.6.0",

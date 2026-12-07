@@ -40,18 +40,34 @@
 
 // ─── parsed shape ────────────────────────────────────────────────────────────
 
-/** Canonical parsed value of a `response` / `correct-response` attribute. */
+/**
+ * Canonical parsed value of a `response` / `correct-response` attribute.
+ *
+ * @internal
+ */
 export type ResponseValue = string | string[] | null;
 
 // ─── per-shape branded types (advisory at compile time) ──────────────────────
 
-/** Identifier literal — opaque QTI identifier (e.g. `"choice1"`). */
+/**
+ * Identifier literal — opaque QTI identifier (e.g. `"choice1"`).
+ *
+ * @internal
+ */
 export type Identifier = string;
 
-/** Directed pair literal — `"sourceId targetId"`. Used by match / associate / gap-match. */
+/**
+ * Directed pair literal — `"sourceId targetId"`. Used by match / associate / gap-match.
+ *
+ * @internal
+ */
 export type DirectedPair = `${string} ${string}`;
 
-/** Point literal — `"x y"` integer coordinates. Used by select-point / graphic-*. */
+/**
+ * Point literal — `"x y"` integer coordinates. Used by select-point / graphic-*.
+ *
+ * @internal
+ */
 export type Point = `${number} ${number}`;
 
 // ─── attribute-level parser / serializer ─────────────────────────────────────
@@ -63,6 +79,8 @@ export type Point = `${number} ${number}`;
  *  - `null` / `undefined` / empty → `null`
  *  - no comma                     → trimmed string
  *  - one or more commas           → trimmed array (single-element collapses to a string)
+ *
+ * @internal
  */
 export function parseResponseAttribute(raw: string | null | undefined): ResponseValue {
   if (raw == null) return null;
@@ -82,6 +100,8 @@ export function parseResponseAttribute(raw: string | null | undefined): Response
 /**
  * Serialize a canonical value back to the attribute string. Returns `null` for
  * empty inputs so a Lit `@property({ reflect: true })` drops the attribute.
+ *
+ * @internal
  */
 export function serializeResponseAttribute(value: ResponseValue): string | null {
   if (value == null) return null;
@@ -99,6 +119,8 @@ export function serializeResponseAttribute(value: ResponseValue): string | null 
  * Iterate over the comma-separated entries in a response value, regardless of
  * whether the caller has the raw string, the parsed string, or a string[].
  * Yields trimmed non-empty entries.
+ *
+ * @internal
  */
 export function* iterResponseValues(raw: ResponseValue): Generator<string> {
   if (raw == null) return;
@@ -120,7 +142,11 @@ export function* iterResponseValues(raw: ResponseValue): Generator<string> {
   }
 }
 
-/** Parse a directed-pair value into `{ source, target }`. Throws on malformed input. */
+/**
+ * Parse a directed-pair value into `{ source, target }`. Throws on malformed input.
+ *
+ * @internal
+ */
 export function parsePair(value: string): { source: string; target: string } {
   const [source, target, ...rest] = value.trim().split(/\s+/);
   if (!source || !target || rest.length > 0) {
@@ -129,12 +155,20 @@ export function parsePair(value: string): { source: string; target: string } {
   return { source, target };
 }
 
-/** Serialize a directed pair to canonical `"source target"` form. */
+/**
+ * Serialize a directed pair to canonical `"source target"` form.
+ *
+ * @internal
+ */
 export function serializePair(source: string, target: string): DirectedPair {
   return `${source} ${target}`;
 }
 
-/** Parse a point value into `{ x, y }`. Throws on malformed input. */
+/**
+ * Parse a point value into `{ x, y }`. Throws on malformed input.
+ *
+ * @internal
+ */
 export function parsePoint(value: string): { x: number; y: number } {
   const [xStr, yStr, ...rest] = value.trim().split(/\s+/);
   const x = Number(xStr);
@@ -145,7 +179,11 @@ export function parsePoint(value: string): { x: number; y: number } {
   return { x, y };
 }
 
-/** Serialize a point to canonical `"x y"` form. */
+/**
+ * Serialize a point to canonical `"x y"` form.
+ *
+ * @internal
+ */
 export function serializePoint(x: number, y: number): Point {
   return `${x} ${y}`;
 }
@@ -168,6 +206,8 @@ export function serializePoint(x: number, y: number): Point {
  *
  * On the serialize side, the `emptyAs` value roundtrips back to `null` so a
  * `reflect: true` property drops the attribute rather than emitting `""`.
+ *
+ * @internal
  */
 export function responseAttributeConverter<E extends '' | null | readonly unknown[]>(opts: {
   emptyAs: E;

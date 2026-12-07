@@ -645,15 +645,15 @@ Extending; `qti-test` is not one of them.
 
 ### Helpers
 
-| Name                                       | From                                                  | What it is                                                                                     |
-| ------------------------------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `qtiTransformItem()`, `qtiTransformTest()` | `@qti-components/transformers`                        | The chainable item and test XML transformers, for use outside the transform callbacks.         |
-| `transformItemApi`, `transformTestApi`     | `@qti-components/transformers`                        | Their types: what the `postLoadTransformCallback` and `postLoadTestTransformCallback` receive. |
-| `getManifestInfo(url)`, `ManifestInfo`     | `@qti-components/loader`                              | Reads an `imsmanifest.xml`: the test and its items.                                            |
-| `asSeed(value)`                            | `@qti-components/base`                                | Checks a stored seed and types it as a `Seed`; `undefined` when it is not one.                 |
-| `dispatchPublic`, `controlStyles`          | `@qti-components/test/plugin-api`                     | For plugins: send a `qc-*` event with its alias; the look of the test controls.                |
-| `ModuleResolutionConfig`                   | `@qti-components/custom-interaction`                  | The shape of a PCI's module resolution file.                                                   |
-| `CustomElements`                           | `@citolab/qti-components/react` (generated JSX types) | Every element and its attributes, for `JSX.IntrinsicElements`.                                 |
+| Name                                       | From                                                  | What it is                                                                                                                                                                                            |
+| ------------------------------------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `qtiTransformItem()`, `qtiTransformTest()` | `@qti-components/transformers`                        | The chainable item and test XML transformers, for use outside the transform callbacks.                                                                                                                |
+| `transformItemApi`, `transformTestApi`     | `@qti-components/transformers`                        | Their types: what the `postLoadTransformCallback` and `postLoadTestTransformCallback` receive.                                                                                                        |
+| `getManifestInfo(url)`, `ManifestInfo`     | `@qti-components/loader`                              | Reads an `imsmanifest.xml`: the test and its items.                                                                                                                                                   |
+| `asSeed(value)`                            | `@qti-components/base`                                | Checks a stored seed and types it as a `Seed`; `undefined` when it is not one.                                                                                                                        |
+| Everything `plugin-api` exports            | `@qti-components/test/plugin-api`                     | For plugins: `dispatchPublic` and `listenPublic` (a `qc-*` event with its alias), `PUBLIC_EVENTS` and its types, `pluginState`, the state types, and `controlStyles` (the look of the test controls). |
+| `ModuleResolutionConfig`                   | `@qti-components/custom-interaction`                  | The shape of a PCI's module resolution file.                                                                                                                                                          |
+| `CustomElements`                           | `@citolab/qti-components/react` (generated JSX types) | Every element and its attributes, for `JSX.IntrinsicElements`.                                                                                                                                        |
 
 ### Types
 
@@ -663,6 +663,17 @@ Extending; `qti-test` is not one of them.
 | `ComputedContext`                      | `@qti-components/base` | What `computedContext` holds.                                                                       |
 | `TestContext`, `ItemContext`           | `@qti-components/base` | What `testContext` and an item's context hold; deprecated with `testContext` (10.0, gone in 11).    |
 | `VariableValue`, `VariableDeclaration` | `@qti-components/base` | One variable's value, and its declaration.                                                          |
+
+### Types that public signatures use
+
+Public because a member above takes or returns them; they change only with a migration note. Some
+are on their way out with what uses them: the `Stored*` and `SessionContext` types go with
+`testContext` and `sessionContext` (11).
+
+| From                   | Types                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `@qti-components/base` | `BaseType`, `Cardinality`, `ResponseVariable`, `QtiContextType`, `SessionContext`, `ComputedItemContext`, `ComputedTimeLimit`, `ItemRules`, `ItemLifecycleState`, `InteractionContext`, `ValidatableInteraction`, `FormAssociatedInteraction`, `ChoiceRole`, `ValidityKind`, `ValidityTrigger`, `ValidationDisplayMode`, `QtiMapping`, `QtiMapEntry`, `QtiAreaMapping`, `QtiAreaMapEntry`, `areaShape`, `InterpolationTableEntry` |
+| `@qti-components/test` | `QtiTestStateSession`, `QtiTestStateValue`, `QtiTestTiming`, `QtiTestStopwatch`, `QtiTestPluginState`, `StoredTestContext`, `StoredSessionContext`, `StoredVariable`, `ITestStateMixin`, `ITestProcessingMixin`, `IMyQtiTest` (the parts of `IQtiTest`)                                                                                                                                                                           |
 
 ### Editor
 
@@ -732,8 +743,13 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 ## How this is enforced
 
 - **Imports:** the package `exports` map; nothing below an entry point resolves.
-- **Types:** members not on this page are `@internal` and stripped from the published `.d.ts`; an
-  API report in CI fails on any change to the surface.
+- **Types:** every export carries a release tag: `@public` when this page lists it (or a public
+  signature uses it), `@internal` otherwise. An API report per package (`api/*.api.md`, API
+  Extractor) is checked in, and CI's `package` job fails when the built `.d.ts` no longer matches
+  it (`pnpm run api`). Done for `@qti-components/base` and `@qti-components/test` (2026-12-07);
+  the other packages follow. Stripping `@internal` from the published `.d.ts` comes later: our
+  packages build against each other's `.d.ts`, so the `@internal` names other packages import move
+  to an internal entry point first, and class members they override cannot be stripped at all.
 - **Events:** internal events are not `composed`, so they never leave `test-container`'s shadow
   root and cannot be heard from outside. `public-events.spec.ts` fails on an undeclared `qc-` event.
 - **Autocomplete:** the custom-elements manifest lists only the members on this page.
@@ -1206,6 +1222,14 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   `ItemContext` are deprecated with `testContext`. Subclassing `qti-test` is not supported
   (Peilinglezen's `QtiPlayer extends QtiTest`). Rejected: replacing the helpers with new names (no
   gain for the hosts) and keeping the wildcards open.
+- **The public surface is what the API reports say, and this page lists all of it** (2026-12-07,
+  user, roadmap 5 phase 10): every export of a reported package is `@public` or `@internal`. A type a
+  public member's signature uses is public too, so the published types stay whole; this page lists
+  those under Types that public signatures use. `@qti-components/test/plugin-api` is public as a
+  whole entry point. Stripping waits: our packages build against each other's `.d.ts`, so a probe
+  that stripped one shared name broke `qti-elements`. Rejected: moving the 57 shared `base` names to
+  an internal entry point now (156 files in 28 packages), and keeping the signature types
+  `@internal` with warnings in the report.
 
 ### Carried over from the host survey
 

@@ -10,6 +10,7 @@ import type { ComputedContext, ComputedItem, ComputedSection } from '../context/
 import type { ItemContext } from '../context/types/item.types';
 import type { PropertyValues } from 'lit';
 
+/** @public */
 export abstract class QtiFeedback extends LitElement {
   @property({ type: String, attribute: 'show-hide' })
   protected showHide: 'show' | 'hide' = 'show';

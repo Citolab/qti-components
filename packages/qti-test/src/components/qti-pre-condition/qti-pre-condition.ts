@@ -16,6 +16,8 @@ import type { Condition } from '../../internal/evaluate-condition';
  * answer. An expression that cannot be evaluated fails open, so the parent is shown.
  *
  * @slot - The boolean expression.
+ *
+ * @public
  */
 export class QtiPreCondition extends LitElement implements Condition {
   static override styles = css`

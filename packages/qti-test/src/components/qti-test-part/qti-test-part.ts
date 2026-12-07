@@ -1,6 +1,7 @@
 import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 
+/** @public */
 export class QtiTestPart extends LitElement {
   @property({ type: String }) identifier: string = '';
   override get title(): string {

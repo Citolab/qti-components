@@ -32,6 +32,9 @@ describe('tierOf', () => {
     ['.github/actions/setup/action.yml', 'full'],
     ['tools/ci/change-tiers.mjs', 'full'],
     ['packages/qti-test/src/qti-test.ts', 'full'],
+    // `package` checks the API report against the build: `*.md`, but not docs.
+    ['packages/qti-base/api/base.api.md', 'full'],
+    ['packages/interactions/core/api/interactions-core.api.md', 'full'],
     ['pnpm-lock.yaml', 'full'],
     ['vitest.config.ts', 'full'],
     ['something/new.txt', 'full']

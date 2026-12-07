@@ -234,6 +234,10 @@ Done when: the Kennisnet table in Hooks has a story per row.
 Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
 
 - [ ] Members not in `host-api.md` are `@internal` and stripped from the `.d.ts`; an API report in CI.
+  - [x] API Extractor reports in CI (`pnpm run api`, the `package` job); `qti-base` and `qti-test`
+        tagged `@public` / `@internal` (2026-12-07).
+  - [ ] The other packages tagged and reported, one PR per few packages.
+  - [ ] Shared internals that other packages import move to an internal entry point; then strip.
 - [ ] The custom-elements manifest lists only the public members.
 - [ ] `sessionContext` and `testContext` deprecated in 10.0 and removed in 11; `view` an input only;
       whether `computedContext` is renamed decided ([delivery-state.md](delivery-state.md)).
@@ -257,6 +261,10 @@ Peilinglezen, qti-player, QTI-Editor):
   marker (an internal entry point, or not stripping them). Deduced from the build config, not
   yet probed.
 - Peilinglezen subclasses `QtiTest` and imports `dist/exports/item.context`; neither is supported on 10 (it is on 7.x).
+- Stripping breaks our own build (probe, 2026-12-07): with `getCustomOperator` `@internal` and
+  `stripInternal`, `qti-elements` fails (TS2724). 57 unlisted `base` names are imported by 156 files
+  in 28 packages, and 337 overrides reach across packages, so the user chose a report first and
+  stripping later (2026-12-07).
 
 ### 11. Ship the major
 

@@ -7,5 +7,7 @@ export { TestSubmit };
  * `test-container`'s shadow root) can define them with the rest. `elements.ts` spreads these into
  * `qtiTestElements`; this is the one place that composes the plugins. The other plugins are in
  * `@qti-components/extended`.
+ *
+ * @internal
  */
 export const pluginElements = [{ tag: 'test-submit', ctor: TestSubmit }] as const;

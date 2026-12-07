@@ -41,6 +41,8 @@ const itemRefOf = (element: Element): string | undefined => {
  * @attr require-answer - Deprecated, honoured until 11: use `allow-skipping="false"` / `validate-responses="true"` on the item's `qti-item-session-control`. Also disabled while the response is invalid or still the default, whatever the item's session control says.
  * @attr item - The item-ref identifier whose attempt this button ends; without it, the item it is stamped into, or else the one on screen.
  * @attr disabled - Reflected: the item's attempt cannot be ended.
+ *
+ * @public
  */
 export class TestEndAttempt extends LitElement {
   @consume({ context: computedContext, subscribe: true })

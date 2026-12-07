@@ -34,6 +34,8 @@ import { css } from 'lit';
  *
  * Verified by drag-drop.invariance.spec.ts: "a chip is the same chip wherever it lives" — including
  * the narrow-bank order fixture, which is there because the wide one passes either way.
+ *
+ * @internal
  */
 export const dropRegion = css`
   [part~='drop'] {

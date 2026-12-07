@@ -5,7 +5,11 @@ import type { QtiTestState, QtiTestStateItem, QtiTestStateValue } from './types/
 /** A value as a 9.x host may have stored it: QTI values are strings, but JSON kept numbers as numbers. */
 type StoredValue = string | number | boolean | null | undefined | readonly (string | number | boolean)[];
 
-/** A variable as stored: only `identifier`, `value` and `type` are read; declaration metadata is ignored. */
+/**
+ * A variable as stored: only `identifier`, `value` and `type` are read; declaration metadata is ignored.
+ *
+ * @public
+ */
 export interface StoredVariable {
   identifier: string;
   value?: StoredValue;
@@ -16,6 +20,8 @@ export interface StoredVariable {
  * A `testContext` as a 9.x host stored it (`qtiTest.testContext` or the `qti-test-context-updated`
  * payload), plain JSON. Fields this does not name, such as an item's `href` or a host's own
  * additions, are ignored.
+ *
+ * @public
  */
 export interface StoredTestContext {
   items?: readonly {
@@ -27,7 +33,11 @@ export interface StoredTestContext {
   testOutcomeVariables?: readonly StoredVariable[];
 }
 
-/** A `sessionContext` as a 9.x host stored it: the position and the plugin entries. */
+/**
+ * A `sessionContext` as a 9.x host stored it: the position and the plugin entries.
+ *
+ * @public
+ */
 export interface StoredSessionContext {
   navPartId?: string | null;
   navSectionId?: string | null;
@@ -66,6 +76,8 @@ const variable = ({ identifier, type, value }: StoredVariable): QtiTestStateItem
  * @param testContext The stored test context, plain JSON.
  * @param sessionContext The stored session context, if the host kept one. A host that stored only the
  *   item it was on passes `{ navItemRefId }`.
+ *
+ * @public
  */
 export const stateFromContexts = (
   testContext: Readonly<StoredTestContext> | null | undefined,

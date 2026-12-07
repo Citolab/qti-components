@@ -1,5 +1,6 @@
 import type { BaseType, Cardinality } from './expression-result';
 
+/** @public */
 export type QtiAreaMapping = {
   defaultValue: number;
   lowerBound?: number;
@@ -7,6 +8,7 @@ export type QtiAreaMapping = {
   areaMapEntries: QtiAreaMapEntry[];
 };
 
+/** @public */
 export type QtiAreaMapEntry = {
   shape: areaShape;
   coords: string;
@@ -14,6 +16,7 @@ export type QtiAreaMapEntry = {
   defaultValue: number;
 };
 
+/** @public */
 export type QtiMapping = {
   defaultValue: number;
   lowerBound?: number;
@@ -21,9 +24,12 @@ export type QtiMapping = {
   mapEntries: QtiMapEntry[];
 };
 
+/** @public */
 export type QtiMapEntry = { mapKey: string; mappedValue: number; caseSensitive: boolean };
 
+/** @public */
 export type areaShape = 'default' | 'circle' | 'rect' | 'ellipse' | 'poly';
+/** @public */
 export interface VariableValue<T> {
   identifier: string;
   value: Readonly<T>;
@@ -31,6 +37,7 @@ export interface VariableValue<T> {
   type: 'outcome' | 'response' | 'context' | 'template';
 }
 
+/** @public */
 export interface VariableDeclaration<T> extends VariableValue<T> {
   cardinality?: Cardinality;
   baseType?: BaseType;
@@ -40,6 +47,8 @@ export interface VariableDeclaration<T> extends VariableValue<T> {
  * One `qti-interpolation-table-entry`. `sourceValue` is the *lower bound* of a
  * range rather than a value to match exactly, so the entries have to keep their
  * document order: the first whose bound the source value clears wins.
+ *
+ * @public
  */
 export interface InterpolationTableEntry {
   sourceValue: number;
@@ -48,6 +57,7 @@ export interface InterpolationTableEntry {
   includeBoundary: boolean;
 }
 
+/** @public */
 export interface OutcomeVariable extends VariableDeclaration<string | string[] | null> {
   // specific to outcome variables
   interpolationTable?: InterpolationTableEntry[];
@@ -59,6 +69,7 @@ export interface OutcomeVariable extends VariableDeclaration<string | string[] |
   externalScored?: 'human' | 'externalMachine' | null;
 }
 
+/** @public */
 export interface ResponseVariable extends VariableDeclaration<string | string[] | null> {
   // specific to response variables
   candidateResponse?: string | string[] | null;
@@ -73,6 +84,7 @@ export interface ResponseVariable extends VariableDeclaration<string | string[] 
   fieldBaseTypes?: Record<string, BaseType>;
 }
 
+/** @internal */
 export interface TemplateVariable extends VariableDeclaration<string | string[] | number | boolean | null> {
   type: 'template';
   mathVariable?: boolean;

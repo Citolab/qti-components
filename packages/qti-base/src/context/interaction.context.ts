@@ -9,6 +9,8 @@ import { createContext } from '@lit/context';
  * type is a drag in one match-set and a drop target in the other, so draggability is positional,
  * not a property of the interaction. It is derived from `draggablesSelector` instead. It is also
  * not a valid ARIA role, so it may only ever be a custom state.
+ *
+ * @public
  */
 export type ChoiceRole = 'radio' | 'checkbox';
 
@@ -20,6 +22,8 @@ export type ChoiceRole = 'radio' | 'checkbox';
  * must therefore tolerate its absence and fall back to a sensible default:
  *
  *   const role = this.interactionContext?.choiceRole ?? null;
+ *
+ * @public
  */
 export interface InteractionContext {
   /** `null` when the interaction assigns no particular role to its choices. */
@@ -36,4 +40,5 @@ export interface InteractionContext {
   draggablesSelector: string | null;
 }
 
+/** @internal */
 export const interactionContext = createContext<Readonly<InteractionContext>>(Symbol('interactionContext'));
