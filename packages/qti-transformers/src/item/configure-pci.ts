@@ -1,4 +1,5 @@
 // Type definition for module resolution config
+/** @public */
 export interface ModuleResolutionConfig {
   waitSeconds?: number;
   context?: string;

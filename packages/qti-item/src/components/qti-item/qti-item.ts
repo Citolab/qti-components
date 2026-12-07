@@ -47,6 +47,7 @@ import type { ComputedItemContext } from '@qti-components/base';
  * ```
  */
 
+/** @public */
 export class QtiItem extends ItemViewMixin(DeliveryOptionsMixin(LitElement)) {
   @state()
   @provide({ context: computedItemContext })

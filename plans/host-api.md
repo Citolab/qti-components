@@ -746,8 +746,8 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 - **Types:** every export carries a release tag: `@public` when this page lists it (or a public
   signature uses it), `@internal` otherwise. An API report per package (`api/*.api.md`, API
   Extractor) is checked in, and CI's `package` job fails when the built `.d.ts` no longer matches
-  it (`pnpm run api`). Done for `@qti-components/base` and `@qti-components/test` (2026-12-07);
-  the other packages follow. Stripping `@internal` from the published `.d.ts` comes later: our
+  it (`pnpm run api`). Done for `@qti-components/base`, `/test`, `/item`, `/transformers` and
+  `/loader` (2026-12-07); the other packages follow. Stripping `@internal` from the published `.d.ts` comes later: our
   packages build against each other's `.d.ts`, so the `@internal` names other packages import move
   to an internal entry point first, and class members they override cannot be stripped at all.
 - **Events:** internal events are not `composed`, so they never leave `test-container`'s shadow

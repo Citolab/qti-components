@@ -29,8 +29,10 @@ declare class ItemViewInterface {
  * The view is not itself a correction concept: it says which audience the item is for, and what
  * that implies about answer keys is a separate question with a different answer per audience. So
  * this mixin only resolves the view and paints nothing. A subclass that adds view-dependent
- * presentation (an answer key for `scorer`) hooks in through {@link updateAssessmentItemView}, the
+ * presentation (an answer key for `scorer`) hooks in through `updateAssessmentItemView()`, the
  * same hook `qti-test` has at test level.
+ *
+ * @internal
  */
 export const ItemViewMixin = <T extends Constructor<LitElement>>(superClass: T) => {
   abstract class ItemViewClass extends superClass implements ItemViewInterface {

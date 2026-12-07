@@ -25,6 +25,7 @@ import { loadXML, parseXML, setLocation, toHTML } from './shared/xml';
 
 export type { ModuleResolutionConfig };
 
+/** @public */
 export type transformItemApi = {
   load: (uri: string, signal?: AbortSignal) => Promise<transformItemApi>;
   parse: (xmlString: string) => transformItemApi;
@@ -49,6 +50,7 @@ export type transformItemApi = {
   xmlDoc: () => XMLDocument;
 };
 
+/** @public */
 export const qtiTransformItem = () => {
   let xmlFragment: XMLDocument;
   let xmlUri = '';

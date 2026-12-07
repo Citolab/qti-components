@@ -6,6 +6,7 @@ import { computedItemContext } from '@qti-components/base';
 import type { ResponseVariable } from '@qti-components/base';
 import type { ComputedItemContext } from '@qti-components/base';
 
+/** @public */
 export class ItemPrintVariables extends LitElement {
   @consume({ context: computedItemContext, subscribe: true })
   protected computedContext?: ComputedItemContext;
