@@ -15,8 +15,10 @@ import type { OutcomeVariable, VariableDeclaration } from '@qti-components/base'
  */
 export type { ITestNavigationMixin, ITestStateMixin };
 
+/** @public */
 export interface IQtiTest extends LitElement, ITestNavigationMixin, ITestProcessingMixin, ITestStateMixin, IMyQtiTest {}
 
+/** @public */
 export interface IMyQtiTest {
   // Properties from TestBase
   testContext: Readonly<TestContext>;
@@ -28,6 +30,7 @@ export interface IMyQtiTest {
   updateItemVariables(itemRefID: string, variables: readonly ItemVariableValue[], state?: ItemContext['state']): void;
 }
 
+/** @public */
 export interface ITestProcessingMixin {
   // Methods from TestProcessingMixin
   updateOutcomeVariable(identifier: string, value: string | string[] | undefined): void;

@@ -4,6 +4,7 @@ import { QtiExitTestSignal } from '@qti-components/base';
 
 import type { QtiRuleBase } from '@qti-components/base';
 
+/** @public */
 export class QtiOutcomeProcessing extends LitElement {
   static override styles = [
     css`
@@ -30,6 +31,7 @@ declare global {
   }
 }
 
+/** @internal */
 export class QtiOutcomeProcessingProcessor {
   public process(rules: QtiRuleBase[]) {
     try {

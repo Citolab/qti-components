@@ -49,6 +49,8 @@ export interface NavigationError {
  * `showLoadingIndicators` and `retryNavigation` used to be listed on the `IQtiTest` side with
  * no implementation anywhere in the repo, so calling `retryNavigation()` would have thrown.
  * They are gone rather than stubbed: there was no behaviour to preserve.
+ *
+ * @public
  */
 export interface ITestNavigationMixin {
   navigate: 'item' | 'section' | null;

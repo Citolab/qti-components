@@ -11,6 +11,8 @@
  * - a drop target's `full` replaced the attribute `disabled`, which stays as an attribute.
  * - `answer-key` replaced one old name on an interaction host and another on a choice; the caller
  *   passes the one that applies.
+ *
+ * @internal
  */
 export const STATE_ALIASES: Readonly<Record<string, readonly string[]>> = {
   chip: ['drag'],
@@ -27,6 +29,8 @@ type StateSet = Pick<Set<string>, 'add' | 'delete' | 'has'>;
 /**
  * Set or clear a state and its aliases. `states` may be undefined on an element without internals;
  * then nothing happens, as before.
+ *
+ * @internal
  */
 export function setState(
   states: StateSet | undefined | null,
@@ -42,7 +46,11 @@ export function setState(
   }
 }
 
-/** Whether a state is set, under its contract name or an alias. */
+/**
+ * Whether a state is set, under its contract name or an alias.
+ *
+ * @internal
+ */
 export function hasState(states: StateSet | undefined | null, name: string): boolean {
   if (!states) return false;
   if (states.has(name)) return true;

@@ -8,6 +8,7 @@ import { dispatchPublic } from '../../public-events';
 
 import type { TestContext } from '@qti-components/base';
 
+/** @public */
 export class QtiAssessmentTest extends LitElement {
   @property({ type: String }) identifier: string;
   @property({ type: String })

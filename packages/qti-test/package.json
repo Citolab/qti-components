@@ -56,7 +56,9 @@
     "build": "pnpm run clean && tsc --paths null",
     "clean": "rm -rf dist",
     "yalc": "yalc publish",
-    "yalc:push": "yalc push"
+    "yalc:push": "yalc push",
+    "api": "api-extractor run && api-extractor run -c api-extractor.plugin-api.json",
+    "api:update": "api-extractor run --local && api-extractor run --local -c api-extractor.plugin-api.json"
   },
   "sideEffects": true,
   "type": "module",

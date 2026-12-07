@@ -2,6 +2,8 @@ import { LitElement } from 'lit';
 
 /**
  * Interface for any object that can process QTI rules
+ *
+ * @internal
  */
 export interface QtiRuleBase {
   process(): any;
@@ -9,6 +11,8 @@ export interface QtiRuleBase {
 
 /**
  * Abstract base class for QTI rule DOM elements
+ *
+ * @internal
  */
 export abstract class QtiRuleElement extends LitElement implements QtiRuleBase {
   abstract process(): any;
@@ -25,6 +29,8 @@ export abstract class QtiRuleElement extends LitElement implements QtiRuleBase {
  * `qti-response-processing` catches it at the top of the run. The outcomes set
  * before the exit are kept: they are already on the run's working copy, which
  * the item applies once the run ends.
+ *
+ * @internal
  */
 export class QtiExitResponseSignal extends Error {
   constructor() {
@@ -39,6 +45,8 @@ export class QtiExitResponseSignal extends Error {
  * The test-level twin of {@link QtiExitResponseSignal}, and unwinds the stack
  * for the same reason: an exit inside a `qti-outcome-condition` branch has to
  * stop the rules after the condition, not just its own siblings.
+ *
+ * @internal
  */
 export class QtiExitTestSignal extends Error {
   constructor() {

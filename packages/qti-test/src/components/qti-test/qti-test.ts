@@ -82,6 +82,7 @@ import type { IQtiTest } from '../../types/iqti-test';
  * @event qti-test-context-updated - Deprecated: listen to `qc-test-state-changed` to persist a session. `detail` is the full test context, including declaration metadata and the answer key. Removed in the next major.
  */
 
+/** @public */
 export class QtiTest extends TestNavigationMixin(
   TestViewMixin(TestProcessingMixin(TestStateMixin(TestBaseMixin(DeliveryOptionsMixin(LitElement)))))
 ) {

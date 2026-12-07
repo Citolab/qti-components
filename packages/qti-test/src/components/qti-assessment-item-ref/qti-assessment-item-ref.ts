@@ -32,6 +32,8 @@ const stringToBooleanConverter = {
  * template that needs anything else (a click handler, a value from the host
  * app) reaches it through a property on the element, which the host is free to
  * set.
+ *
+ * @internal
  */
 export interface ItemRefTemplateModel {
   /** The item's parsed document, i.e. what the element renders by default. */
@@ -50,6 +52,7 @@ export interface ItemRefTemplateModel {
 }
 
 // @customElement('qti-assessment-item-ref')
+/** @public */
 export class QtiAssessmentItemRef extends LitElement {
   @property({ type: String }) category?: string;
   @property({ type: String }) identifier?: string;

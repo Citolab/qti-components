@@ -25,6 +25,9 @@ const RULES = [
   // Before `*.md`: a markdown page of the site is still a page the build checks.
   [/^apps\/site\//, 'site'],
 
+  // Before `*.md`: an API report is what the `package` job compares the built `.d.ts` with.
+  [/^packages\/(.+\/)?api\/[^/]+\.api\.md$/, 'full'],
+
   [/^plans\//, 'none'],
   [/^\.changeset\//, 'none'],
   [/\.md$/, 'none'],

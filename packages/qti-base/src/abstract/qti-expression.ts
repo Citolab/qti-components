@@ -15,6 +15,7 @@ import type { SubmittedTestContext } from '../context/test.context';
 
 type ExpressionVariable = ResponseVariable | VariableDeclaration<QtiContextType>;
 
+/** @internal */
 export interface QtiExpressionBase<T> {
   // get assessmentItem(): QtiAssessmentItem;
 
@@ -90,6 +91,7 @@ const inferContainerBaseType = (expression: QtiExpression<unknown>, value: unkno
   )?.baseType as BaseType | undefined;
 };
 
+/** @internal */
 export abstract class QtiExpression<T> extends LitElement implements QtiExpressionBase<T> {
   /*
    * Not `@state()`. Nothing renders it any more (see `render` below), so making

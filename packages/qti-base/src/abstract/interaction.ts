@@ -14,13 +14,23 @@ import type { ItemContext } from '../context/types/item.types';
 import type { ValidatableInteraction } from '../lib/interaction.interface';
 import type { ResponseVariable } from '../lib/variables';
 
-/** Why an interaction is invalid: too few (`min`), too many (`max`), or something else (`other`). */
+/**
+ * Why an interaction is invalid: too few (`min`), too many (`max`), or something else (`other`).
+ *
+ * @public
+ */
 export type ValidityKind = 'min' | 'max' | 'other';
-/** What asked for the report: the candidate changing the response, or a submit (end attempt, form). */
+/**
+ * What asked for the report: the candidate changing the response, or a submit (end attempt, form).
+ *
+ * @public
+ */
 export type ValidityTrigger = 'change' | 'submit';
 
 /**
  * Shared QTI interaction base.
+ *
+ * @public
  */
 export abstract class Interaction extends LitElement implements ValidatableInteraction {
   /**

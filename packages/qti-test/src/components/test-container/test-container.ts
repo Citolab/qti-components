@@ -25,6 +25,7 @@ import type { TestHost } from '../../internal/test-host.context';
  * ```
  */
 
+/** @public */
 export class TestContainer extends LitElement {
   /** Scoped registry used by the test shadow root. Must be set before connection. */
   @property({ attribute: false })

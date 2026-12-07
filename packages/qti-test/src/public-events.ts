@@ -16,12 +16,15 @@ import type { TimeUp } from '@qti-components/delivery';
  * (`dispatchPublic`, `listenPublic`) sends or handles both names until the next major, then the field
  * goes. The 7.x names (`qti-request-navigation`, `test-end-attempt`, `on-test-switch-view`, …) are no
  * longer sent or handled.
+ *
+ * @public
  */
 export interface NavigationTarget {
   type: 'item' | 'section';
   id: string;
 }
 
+/** @public */
 export interface NavigationFailure {
   message: string;
   details?: unknown;
@@ -29,7 +32,11 @@ export interface NavigationFailure {
   sectionId?: string;
 }
 
-/** The detail of `qc-test-state-refused`. */
+/**
+ * The detail of `qc-test-state-refused`.
+ *
+ * @public
+ */
 export interface StateRefusal {
   /** Why the state was not read. */
   message: string;
@@ -37,6 +44,7 @@ export interface StateRefusal {
   state: unknown;
 }
 
+/** @public */
 export interface PublicEventMap {
   'qc-test-navigate': CustomEvent<NavigationTarget>;
   /**
@@ -100,8 +108,10 @@ export interface PublicEventMap {
   'qc-item-ref-connected': CustomEvent<{ identifier: string; href: string; category: string }>;
 }
 
+/** @public */
 export type PublicEventName = keyof PublicEventMap;
 
+/** @public */
 export const PUBLIC_EVENTS: Record<PublicEventName, PublicEventDeclaration> = {
   'qc-test-navigate': { kind: 'request', scope: 'test', deprecated: 'cito-test-navigate' },
   'qc-test-end-attempt': { kind: 'request', scope: 'test', deprecated: 'cito-test-end-attempt' },
@@ -137,6 +147,8 @@ declare global {
 /**
  * Dispatch a public event, and its deprecated name with the same `detail` object. The detail is
  * always an object so `listenPublic` can tell the two apart from one dispatch.
+ *
+ * @public
  */
 export function dispatchPublic<K extends PublicEventName>(
   target: EventTarget,
@@ -149,6 +161,8 @@ export function dispatchPublic<K extends PublicEventName>(
 /**
  * Listen for a public event and its deprecated name; the handler runs once for a sender that
  * dispatched both. See `listenDeclared`.
+ *
+ * @public
  */
 export function listenPublic<K extends PublicEventName>(
   target: EventTarget,

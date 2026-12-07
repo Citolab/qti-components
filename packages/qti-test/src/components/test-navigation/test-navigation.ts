@@ -74,6 +74,7 @@ const TICK_MS = 1000;
 /** Every how many seconds the time spent is saved when `config.timingSaveInterval` is not set. */
 const DEFAULT_SAVE_INTERVAL = 10;
 
+/** @public */
 export class TestNavigation extends LitElement {
   @property({ type: String }) identifier: string | undefined = undefined;
 

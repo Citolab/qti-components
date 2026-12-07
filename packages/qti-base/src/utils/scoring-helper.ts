@@ -2,6 +2,7 @@ import type { BaseType } from '../lib/expression-result';
 
 const SCORING_BOOLEANS: Record<string, boolean | undefined> = { true: true, '1': true, false: false, '0': false };
 
+/** @internal */
 export class ScoringHelper {
   /**
    * Checks if a given point is within a specified area.

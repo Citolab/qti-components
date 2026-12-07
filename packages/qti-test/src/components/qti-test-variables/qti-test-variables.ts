@@ -7,6 +7,7 @@ import type { QtiAssessmentTest } from '../qti-assessment-test/qti-assessment-te
 import type { SubmittedTestContext, TestContext } from '@qti-components/base';
 import type { QtiExpressionBase } from '@qti-components/base';
 
+/** @public */
 export class QtiTestVariables extends QtiExpression<number> {
   /** The test context of expressions, inherited: each item's submitted responses (§7.47, T8d3). */
   declare public _testContext?: SubmittedTestContext;
@@ -53,6 +54,7 @@ export class QtiTestVariables extends QtiExpression<number> {
   }
 }
 
+/** @internal */
 export class QtiTestVariablesExpression implements QtiExpressionBase<number> {
   constructor(
     private testContext: TestContext,

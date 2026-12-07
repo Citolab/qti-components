@@ -1,5 +1,6 @@
 import { createContext } from '@lit/context';
 
+/** @public */
 export type ValidationDisplayMode = 'inline' | 'native' | 'both' | 'none';
 
 /**
@@ -35,6 +36,8 @@ export type ValidationDisplayMode = 'inline' | 'native' | 'both' | 'none';
  * developer chooses are mixin factory arguments or method overrides. `interactionContext` and
  * `dragDropContext` publish derived state (what a choice IS, what a drop HOLDS), never
  * configuration.
+ *
+ * @public
  */
 export interface ConfigContext {
   /**
@@ -129,4 +132,5 @@ export interface ConfigContext {
   pauseWhenHidden?: boolean;
 }
 
+/** @public */
 export const configContext = createContext<Readonly<ConfigContext>>(Symbol('configContext'));

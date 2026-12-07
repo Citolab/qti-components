@@ -21,6 +21,8 @@ import type { QtiAssessmentTest } from '../qti-assessment-test/qti-assessment-te
  * passed over (pre-condition, branch rule) or one the candidate has not reached
  * keeps `not_attempted`. That makes this the count to use for a total over the
  * candidate's own route, such as a maximum score of one point per presented item.
+ *
+ * @public
  */
 export class QtiNumberPresented extends QtiExpression<number> {
   @consume({ context: testContext, subscribe: true })

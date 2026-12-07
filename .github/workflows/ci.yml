@@ -155,6 +155,11 @@ jobs:
       - name: Consumer types
         run: pnpm run consumer-types
 
+      # The published surface per package (api/*.api.md, API Extractor): fails when the built
+      # .d.ts no longer matches the checked-in report. Update with `pnpm run api:update`.
+      - name: API report
+        run: pnpm run api
+
   # Tests are the slow part (several minutes of browser stories), so they are sharded: the test
   # files are split into 3 groups that run on 3 machines at once. Each shard builds first, as the
   # sequential lane did.

@@ -16,6 +16,8 @@ import type { QtiAssessmentTest } from '../qti-assessment-test/qti-assessment-te
  * The count comes from the item refs in the document rather than the test
  * context, so it is the same set `qti-test-variables` aggregates over — and it
  * is right before any item has been attempted.
+ *
+ * @public
  */
 export class QtiNumberSelected extends QtiExpression<number> {
   #connectedTest: QtiAssessmentTest | null = null;

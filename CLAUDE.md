@@ -27,8 +27,10 @@ packages for hosts that want one install.
 | `pnpm run tsc`             | typecheck, no emit                                                  |
 | `pnpm run lint`            | CEM regen + eslint + stylelint                                      |
 | `pnpm run build`           | build all packages                                                  |
+| `pnpm run api`             | check each package's API report (`api/*.api.md`) against the build  |
+| `pnpm run api:update`      | rewrite the API reports after a deliberate surface change           |
 | `pnpm run changeset`       | describe a version bump                                             |
-| `pnpm run ci:push-quality` | lint → madge → build → test → publint → attw → consumer-types       |
+| `pnpm run ci:push-quality` | lint → madge → build → test → publint → attw → consumer-types → api |
 
 One test: `pnpm exec vitest run --project tests <path>` or `--project stories -t "<name>"`.
 Vitest projects (`vitest.config.ts`): `stories` runs every story's play function in Chromium,

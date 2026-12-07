@@ -7,6 +7,8 @@ import type { ComputedItemContext } from './computed-item.types';
  * does (implementation guide §4.4.2). These are the values QTI gives; whether the player applies
  * each one is roadmap 1's T3 (`allowReview`, `allowComment` and `validateResponses` have no effect
  * yet, and `allowSkipping` and `validateResponses` apply only in a part with individual submission).
+ *
+ * @public
  */
 export type SessionControl = {
   /** `max-attempts`: 0 means unlimited; 1 when no level declares it. Ignored for an adaptive item. */
@@ -31,6 +33,8 @@ export type SessionControl = {
  * modal feedback between attempts (not entered yet), `suspended` when left with attempts open,
  * `closed` when over, `review` and `solution` when a closed item shows its responses or the correct
  * ones. The same values as `ITEM_LIFECYCLE_STATES` in `@qti-components/delivery`.
+ *
+ * @public
  */
 export type ItemLifecycleState =
   | 'initial'
@@ -46,6 +50,8 @@ export type ItemLifecycleState =
  * following QTI 3 only (`qti-item-session-control`). The same answers as `itemRules` in
  * `@qti-components/delivery`; read them instead of working a rule out from `numAttempts` or
  * `sessionControl`.
+ *
+ * @public
  */
 export type ItemRules = {
   /** Another attempt is allowed: `max-attempts` not reached (0 is unlimited), or an adaptive item not `completed`. */
@@ -76,6 +82,8 @@ export type ItemRules = {
  * Where one level stands against its `qti-time-limits` (QTI 3 info model §7.40), in seconds: the
  * same answers as `timeLimitRules` in `@qti-components/delivery`, at the last update (it updates
  * every second while a limit is in force). Only on a level that declares `qti-time-limits`.
+ *
+ * @public
  */
 export type ComputedTimeLimit = {
   /** The minimum time; null when none is declared, or on a section or item in a nonlinear part. Reported only. */
@@ -99,6 +107,8 @@ export type ComputedTimeLimit = {
 /**
  * An item instance in `computedContext`: the item-ref, its facts once fetched, the resolved rules and
  * the candidate's state. A `with-replacement` clone is an item of its own, with its own `instance`.
+ *
+ * @public
  */
 export type ComputedItem = Readonly<
   Omit<ComputedItemContext, 'identifier'> & {
@@ -148,7 +158,11 @@ export type ComputedItem = Readonly<
   }
 >;
 
-/** A `qti-assessment-section` in `computedContext`, nested as the test nests it. */
+/**
+ * A `qti-assessment-section` in `computedContext`, nested as the test nests it.
+ *
+ * @public
+ */
 export type ComputedSection = {
   readonly kind: 'section';
   readonly identifier: string;
@@ -165,7 +179,11 @@ export type ComputedSection = {
   readonly content: readonly (ComputedSection | ComputedItem)[];
 };
 
-/** A `qti-test-part` in `computedContext`. */
+/**
+ * A `qti-test-part` in `computedContext`.
+ *
+ * @public
+ */
 export type ComputedTestPart = {
   readonly identifier: string;
   readonly navigationMode: 'linear' | 'nonlinear';
@@ -189,6 +207,8 @@ export type ComputedTestPart = {
  * read it and do not write to it (a write is gone at the next update). For flat reading,
  * `@qti-components/test` exports `itemsInOrder`, `sectionsInOrder`, `activeTestPart`,
  * `activeSection` and `activeItem`.
+ *
+ * @public
  */
 export type ComputedContext = {
   readonly view: View;

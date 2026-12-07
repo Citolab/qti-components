@@ -1,7 +1,9 @@
 import { createContext } from '@lit/context';
 
+/** @public */
 export type View = 'author' | 'candidate' | 'proctor' | 'scorer' | 'testConstructor' | 'tutor' | '';
 
+/** @public */
 export interface SessionContext {
   navPartId?: string | null;
   navSectionId?: string | null;
@@ -24,6 +26,8 @@ export interface SessionContext {
   seed?: string | null;
 }
 
+/** @internal */
 export const INITIAL_SESSION_CONTEXT: Readonly<SessionContext> = { view: 'candidate' };
 
+/** @public */
 export const sessionContext = createContext<Readonly<SessionContext>>(Symbol('sessionContext'));

@@ -11,13 +11,19 @@ type Constructor<T = {}> = abstract new (...args: any[]) => T;
 /**
  * For an option whose default the interaction decides: the attribute takes `true` or `false`
  * (a bare attribute can only switch something on), and an absent attribute is `undefined`.
+ *
+ * @internal
  */
 export const trueFalseAttribute = {
   fromAttribute: (value: string | null): boolean | undefined => (value === null ? undefined : value !== 'false'),
   toAttribute: (value: boolean | undefined | null): string | null => (value == null ? null : String(value))
 };
 
-/** The options both `qti-test` and `qti-item` have, by property name. */
+/**
+ * The options both `qti-test` and `qti-item` have, by property name.
+ *
+ * @internal
+ */
 export const SHARED_DELIVERY_OPTIONS = [
   'validationDisplayMode',
   'disableAtMaxChoices',
@@ -43,6 +49,7 @@ const DEPRECATED_KEYS: Record<string, string> = {
     'validity reports when an attempt ends or a part is submitted; `validation-display-mode="none"` hides it'
 };
 
+/** @internal */
 export interface DeliveryOptionsInterface {
   /** All delivery options as one object: a view over the option attributes. */
   get configContext(): Readonly<ConfigContext>;
@@ -65,6 +72,8 @@ export interface DeliveryOptionsInterface {
  *
  * An element with options of its own declares them as properties and adds their names to
  * `deliveryOptionNames`.
+ *
+ * @internal
  */
 export const DeliveryOptionsMixin = <T extends Constructor<LitElement>>(superClass: T) => {
   abstract class DeliveryOptionsElement extends superClass implements DeliveryOptionsInterface {

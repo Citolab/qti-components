@@ -13,6 +13,8 @@
  *   same selection and order whatever the host passes;
  * - `view`: a role the host decides, not something the candidate produced;
  * - anything computed — scores per section, `done`, `active` — which is rederived from this.
+ *
+ * @public
  */
 export interface QtiTestState {
   /** Bumped on any incompatible change to this shape. A state with another version is ignored. */
@@ -25,6 +27,7 @@ export interface QtiTestState {
   session: QtiTestStateSession;
 }
 
+/** @public */
 export interface QtiTestStateItem {
   /**
    * The `qti-assessment-item-ref` identifier; for the clone of an item-ref that `qti-selection
@@ -41,6 +44,7 @@ export interface QtiTestStateItem {
   comment?: string;
 }
 
+/** @public */
 export interface QtiTestStateValue {
   identifier: string;
   value: string | string[] | null;
@@ -54,9 +58,14 @@ export interface QtiTestStateValue {
  * stores and restores it, so a value must survive `JSON.stringify`.
  */
 
+/** @public */
 export interface QtiTestPluginState {}
 
-/** Where the candidate is, and what plugins keep. */
+/**
+ * Where the candidate is, and what plugins keep.
+ *
+ * @public
+ */
 export interface QtiTestStateSession {
   /** Plugin entries by plugin name. Entries of plugins that are not loaded are kept as they are. */
   plugins?: Partial<QtiTestPluginState> & Record<string, unknown>;
@@ -80,6 +89,8 @@ export interface QtiTestStateSession {
  * interacting). Milliseconds: `spent` is the time of the stretches that ended, `since` when the
  * running one began (null when stopped). Read from `state`, the running stretch is already counted
  * up to that moment; assigned back, the time the test was closed does not count.
+ *
+ * @public
  */
 export interface QtiTestTiming {
   test: QtiTestStopwatch;
@@ -89,9 +100,11 @@ export interface QtiTestTiming {
   items: Record<string, QtiTestStopwatch>;
 }
 
+/** @public */
 export interface QtiTestStopwatch {
   spent: number;
   since: number | null;
 }
 
+/** @internal */
 export const QTI_TEST_STATE_VERSION = 1;

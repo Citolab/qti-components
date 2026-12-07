@@ -20,3 +20,6 @@ public/mockServiceWorker.js
 
 # Generated from the requirejs package by tools/build/vendor-requirejs.mjs (one minified string).
 packages/interactions/portable-custom-interaction/src/vendor/require-js.ts
+
+# API Extractor writes these; `pnpm run api` compares them byte for byte.
+packages/**/api/*.api.md

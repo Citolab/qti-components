@@ -1,5 +1,6 @@
 import type { VariableDeclaration } from '../../lib/variables';
 
+/** @public */
 export interface ItemContext {
   identifier?: string;
   href?: string;
@@ -26,6 +27,7 @@ export interface ItemContext {
   valid?: boolean;
 }
 
+/** @internal */
 export const itemContextVariables = [
   {
     identifier: 'completionStatus',
