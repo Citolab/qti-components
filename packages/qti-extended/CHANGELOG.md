@@ -1,5 +1,30 @@
 # @qti-components/extended
 
+## 1.0.0-next.6
+
+### Minor Changes
+
+- [#445](https://github.com/Citolab/qti-components/pull/445) [`07ffa5e`](https://github.com/Citolab/qti-components/commit/07ffa5e1ecef6f56eca97c98fa422369480bcc0a) Thanks [@herrKlein](https://github.com/herrKlein)! - `setOutcomes(outcomes, itemId?)` on `qti-test` and `setOutcomes(outcomes)` on `qti-item` and on the item element apply scores from a backend or a human scorer, in the shape `qc-item-outcomes-changed` sends (`[{ identifier, value }]`).
+
+  On `qti-test` without `itemId` they set the test's own outcomes. With `itemId` they set that item's: the item on screen takes them and reports them, and an item that is not on screen gets them in the test state.
+
+  A plugin sends the `qc-test-set-outcomes` request, which `qti-test` handles; `<test-scoring-buttons>` now sends it.
+
+  `itemData` on `qti-test` carries your own per-item fields under `data` on each computed item.
+
+  Deprecated until 11, each warns once:
+
+  - `test-navigation.initContext`: an alias of `itemData`.
+  - `updateOutcomeVariable` on the test and the item, and `setOutcomeVariable` on the item.
+  - The `qc-test-update-outcome` request.
+
+  Host migration: `plans/host-migration/` (citotestuit, examenkompas, kennisnet, peilinglezen and qti-player, roadmap 5 phase 6).
+
+### Patch Changes
+
+- Updated dependencies [[`07ffa5e`](https://github.com/Citolab/qti-components/commit/07ffa5e1ecef6f56eca97c98fa422369480bcc0a)]:
+  - @citolab/qti-components@10.0.0-next.55
+
 ## 1.0.0-next.5
 
 ### Minor Changes
