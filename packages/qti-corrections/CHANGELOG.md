@@ -1,5 +1,38 @@
 # @qti-components/corrections
 
+## 1.0.0-next.19
+
+### Patch Changes
+
+- [#459](https://github.com/Citolab/qti-components/pull/459) [`d61e56d`](https://github.com/Citolab/qti-components/commit/d61e56d5a764d75ad34151075f9dcb6e8201dae8) Thanks [@herrKlein](https://github.com/herrKlein)! - `@qti-components/base` exports only its public API from its root entry, the names `plans/host-api.md` lists. **Breaking:** the 52 internal names leave the root, and so the umbrella's root and `qti-base` entries. The ones other `@qti-components` packages use (`itemContext`, `interactionContext`, `boxSizing`, `setState`, `responseAttributeConverter`, `ScoringHelper`, …) move to a new entry point `@qti-components/base/internal`. It carries no compatibility promise and may change in any release. The others are no longer exported. No day-one host imports any of them (host survey, 2026-12-07).
+
+  Newly public: `registerCustomOperator`, `unregisterCustomOperator` and their types `CustomOperator` and `CustomOperatorValue`, as the response-processing guide already showed. Also public now are `ResponseValue`, `RecordValue` and `DeliveryOptionsInterface`, the types public signatures use.
+
+  The packages that used those internals import them from `@qti-components/base/internal` now, so they are released with it.
+
+- Updated dependencies [[`d61e56d`](https://github.com/Citolab/qti-components/commit/d61e56d5a764d75ad34151075f9dcb6e8201dae8)]:
+  - @qti-components/base@3.0.0-next.23
+  - @qti-components/associate-interaction@2.0.0-next.7
+  - @qti-components/choice-interaction@2.0.0-next.6
+  - @qti-components/interactions-core@3.0.0-next.8
+  - @qti-components/extended-text-interaction@2.0.0-next.7
+  - @qti-components/gap-match-interaction@2.0.0-next.7
+  - @qti-components/graphic-associate-interaction@2.0.0-next.6
+  - @qti-components/graphic-gap-match-interaction@2.0.0-next.8
+  - @qti-components/graphic-order-interaction@2.0.0-next.6
+  - @qti-components/hotspot-interaction@1.1.6-next.5
+  - @qti-components/hottext-interaction@1.2.1-next.5
+  - @qti-components/match-interaction@3.0.0-next.7
+  - @qti-components/order-interaction@3.0.0-next.7
+  - @qti-components/portable-custom-interaction@1.3.0-next.12
+  - @qti-components/select-point-interaction@2.0.0-next.6
+  - @qti-components/slider-interaction@2.0.0-next.7
+  - @qti-components/text-entry-interaction@2.0.0-next.7
+  - @qti-components/elements@2.0.0-next.11
+  - @qti-components/item@2.0.0-next.12
+  - @qti-components/processing@1.7.0-next.8
+  - @qti-components/test@2.0.0-next.43
+
 ## 1.0.0-next.18
 
 ### Patch Changes
