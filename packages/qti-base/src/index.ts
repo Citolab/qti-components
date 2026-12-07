@@ -6,6 +6,7 @@ export * from './context/types/computed-item.types';
 export * from './context/computed.context';
 export * from './context/types/computed.types';
 export * from './context/config.context';
+export * from './mixins/delivery-options.mixin';
 export * from './context/interaction.context';
 export * from './context/item.context';
 export * from './context/types/item.types';

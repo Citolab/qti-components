@@ -47,3 +47,11 @@ Members: `setOutcomes` (new, on `qti-test` and `qti-item`)
 Do: nothing. No example calls `updateOutcomeVariable`, `setOutcomeVariable` or
 `updateItemVariables`, or sends an outcome request.
 Evidence: the example pages searched for those names, not run
+
+### Delivery options are attributes (roadmap 5, phase 6)
+
+Status: recommended
+Members: delivery options on `qti-test` and `qti-item` (new attributes)
+Do: nothing; the examples set no option. A delivery option can now be written in the markup, such
+as `<qti-test src="…" disable-at-max-choices validation-display-mode="none">`.
+Evidence: the examples searched for `configContext`, none found

@@ -38,7 +38,7 @@ const itemRefOf = (element: Element): string | undefined => {
  * submission it is always disabled: `submit()` ends every attempt of the part at once (roadmap 1, T6).
  *
  * @slot - The label.
- * @attr require-answer - Also disabled while the response is invalid or still the default, whatever the item's session control says.
+ * @attr require-answer - Deprecated, honoured until 11: use `allow-skipping="false"` / `validate-responses="true"` on the item's `qti-item-session-control`. Also disabled while the response is invalid or still the default, whatever the item's session control says.
  * @attr item - The item-ref identifier whose attempt this button ends; without it, the item it is stamped into, or else the one on screen.
  * @attr disabled - Reflected: the item's attempt cannot be ended.
  */
@@ -52,8 +52,14 @@ export class TestEndAttempt extends LitElement {
 
   @property({ reflect: true }) item?: string;
 
-  /** Ends no attempt until the response is valid and not the default, whatever the item's `allow-skipping` says. */
+  /**
+   * Ends no attempt until the response is valid and not the default, whatever the item's `allow-skipping` says.
+   * @deprecated Use `allow-skipping="false"` or `validate-responses="true"` on the item's
+   * `qti-item-session-control`. Honoured until 11; warns once when switched on.
+   */
   @property({ type: Boolean, reflect: true, attribute: 'require-answer' }) requireAnswer = false;
+
+  #warnedRequireAnswer = false;
 
   @watch('computedContext')
   _handleTestElementChange(_oldValue: ComputedContext, newValue: ComputedContext) {
@@ -83,6 +89,13 @@ export class TestEndAttempt extends LitElement {
   }
 
   override willUpdate(_changedProperties: Map<string | number | symbol, unknown>) {
+    if (_changedProperties.has('requireAnswer') && this.requireAnswer && !this.#warnedRequireAnswer) {
+      this.#warnedRequireAnswer = true;
+      console.warn(
+        '[qti-components] `require-answer` on `<test-end-attempt>` is deprecated and will be removed in 11. ' +
+          'Set `allow-skipping="false"` or `validate-responses="true"` on the item\'s `qti-item-session-control` instead.'
+      );
+    }
     this.checkDisabled();
   }
 

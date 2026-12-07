@@ -130,10 +130,10 @@ Clicking an `<input>` inside the template dispatches `qc-test-update-outcome` wi
 
 Renders feedback text for the active item based on completion status, `SCORE`, and the item's `externalScored` (`external-scored` on its `SCORE` outcome declaration, never host data). The actual copy is supplied via `data-*` attributes on the element itself — `data-text-no-response`, `data-text-correct`, `data-text-incorrect`, `data-score-unknown`, `data-in-progress` — so wording is fully caller-controlled; the component only picks which one applies. In a part with simultaneous submission it shows only `data-in-progress` until the part is submitted and `show-feedback` allows feedback.
 
-An info item has nothing to score: for an item in the test's info-item category (`infoItemCategory` in `configContext`, the category that leaves an item unnumbered), it shows `data-informational` instead, and nothing when that attribute is not set.
+An info item has nothing to score: for an item in the test's info-item category (the `info-item-category` attribute, the category that leaves an item unnumbered), it shows `data-informational` instead, and nothing when that attribute is not set.
 
 ```html
-<qti-test .configContext=${{ infoItemCategory: 'informational' }}>
+<qti-test info-item-category="informational">
   <test-navigation>
     <test-scoring-feedback
       data-informational="There are no points to earn here"

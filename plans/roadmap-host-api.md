@@ -49,7 +49,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 3   | Corrections out of the core                       | none           | done   |
 | 4   | Core stories in the plain markup (10.x)           | 2, 3           | todo   |
 | 5   | Options against QTI: research and docs page       | none           | done   |
-| 6   | Options as attributes, `configContext` as a view  | 5              | todo   |
+| 6   | Options as attributes, `configContext` as a view  | 5              | doing  |
 | 8   | `<qti-item>` has the shape of `<qti-test>` (10.x) | 2, 6           | todo   |
 | 9   | Hooks, `:state(loading)`, `reset` (10.x)          | 2, 3           | todo   |
 | 10  | Enforcement                                       | 6, 14          | todo   |
@@ -175,18 +175,33 @@ Found:
 Plan: [host-api.md](host-api.md) → Delivery options, Decided "Options are attributes", "One disable
 option", "Names". Scope: `qti-base` config, `qti-test`, interactions core.
 
-- [ ] Every option that survives phase 5 is an attribute with a reflecting property; `pciIframe`
+- [x] Every option that survives phase 5 is an attribute with a reflecting property; `pciIframe`
       becomes `pci-sandbox` and `pci-allow`, with `configContext.pciIframe` the object over both.
       Also T5b's `timing-save-interval` and `pause-when-hidden`: documented as attributes, set only
       through `configContext` today.
-- [ ] `auto-score-items` (on `test-navigation` only), `reportValidityAfterScoring` and
+- [x] `auto-score-items` (on `test-navigation` only), `reportValidityAfterScoring` and
       `test-end-attempt` `require-answer` still work and warn once; none becomes an attribute on
       `qti-test` or `qti-item`.
-- [ ] `configContext` reads and merges; it keeps its name, no `config` (decided 2026-12-03).
-- [ ] `disableAtMaxChoices` replaces both disable options.
+- [x] `configContext` reads and merges; it keeps its name, no `config` (decided 2026-12-03).
+- [x] `disableAtMaxChoices` replaces both disable options.
 - [ ] `itemData` and `setOutcomes`; the old names deprecated aliases.
 
 Done when: each option works set as an attribute and through `configContext`, and the deprecated names warn once.
+
+Shipped in two PRs (decided 2026-12-07, user): the options first (`feat/options-as-attributes`),
+then `itemData` and `setOutcomes`, which ticks the phase.
+
+Found (2026-12-07):
+
+- `test-navigation.configContext` is now an alias of `qti-test`'s (warns once), so the options EK
+  and PL set there reach the interactions (phase 5, Found). For EK that switches on
+  `disableAfterIfMaxChoicesReached: true`, which never took effect before: a behaviour change in its
+  host file. `test-container` still has no config property (PL sets one; it does nothing).
+- The corrections options stay keys of `configContext` and pass through the view; their attributes
+  are a slot in `ROADMAP.md` → Not yet in a sub-roadmap, with the pass-through to revisit then
+  (`host-api.md` → Decided).
+- `allowReorder` and `inlineChoiceAutosize` are `boolean | undefined` properties (user;
+  `host-api.md` → Decided).
 
 ### 8. `<qti-item>` has the shape of `<qti-test>`
 

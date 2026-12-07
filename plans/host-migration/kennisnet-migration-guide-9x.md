@@ -34,7 +34,7 @@ submit, the candidate correction and the answer key show as before. Without this
 `@kennisnet/qti-components`, build the config as `const config: ConfigContext & CorrectionConfig = { … }`
 and assign `el.configContext = config`. `correctResponseMode` and `fullCorrectResponseOnlyWhenIncorrect`
 belong to the corrections package (`CorrectionConfig`) since 8.0; the library still reads them from
-`configContext`. Rename `disableAfterIfMaxChoicesReached` to `disableAfterMaxReached`. Verify: `tsc` passes.
+`configContext`. Rename `disableAfterIfMaxChoicesReached` to `disableAtMaxChoices` (10.0; on 9.x `disableAfterMaxReached`). Verify: `tsc` passes.
 
 ### 1.4 Drop `cache-transform`
 

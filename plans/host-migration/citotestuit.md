@@ -779,3 +779,18 @@ which sends `qc-test-update-outcome` when a score is chosen; that request become
 it. The template needs no change.
 Evidence: read from the scorer template and `qti-extended/src/test-scoring-buttons`; the host
 searched for the three members and the outcome requests, not run
+
+### Delivery options are attributes; `configContext` merges (roadmap 5, phase 6)
+
+Status: recommended; one deprecated key
+Members: `configContext` on `qti-test` (`disableAfterIfMaxChoicesReached`, `reportValidityAfterScoring`,
+`inlineChoicePrompt`, `validationDisplayMode`, `infoItemCategory`)
+Do: nothing is required. Each option is now an attribute on `qti-test` with a reflecting property,
+and `configContext` is a view over them: assigning it sets the keys it names and keeps the others,
+so the spread in the connect effect (`AssessmentPlayerView.tsx:1472-1475`) is no longer needed, and
+passing `configContext={PLAYER_CONFIG_CONTEXT}` on every render (`:2176`) sets the same values again.
+`disableAfterIfMaxChoicesReached` (`:99`) still works and warns once; rename it to
+`disableAtMaxChoices`, or drop `PLAYER_CONFIG_CONTEXT` for attributes on the element:
+`<qti-test disable-at-max-choices validation-display-mode="none" inline-choice-prompt="&nbsp" info-item-category={INFO_ITEM_CATEGORY}>`.
+`reportValidityAfterScoring` (`:100`) stays as given and warns once (phase 5 entry above).
+Evidence: read from `frontend/packages/ui/src/assessment-player/AssessmentPlayerView.tsx:80-110, 1465-1480, 2170-2177`, not run

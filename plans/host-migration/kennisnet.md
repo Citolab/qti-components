@@ -676,3 +676,15 @@ call `updateOutcomeVariable` (searched).
 Evidence: read from `projects/shared/src/lib/player/store/events.ts` and
 `store/actions/check-item.ts`; the host searched for `updateOutcomeVariable`,
 `setOutcomeVariable` and `updateItemVariables`, not run
+
+### Delivery options are attributes; `configContext` merges (roadmap 5, phase 6)
+
+Status: recommended; one deprecated key
+Members: `configContext` on `qti-test` (`disableAfterIfMaxChoicesReached`, `inlineChoicePrompt`,
+`correctResponseMode`, `fullCorrectResponseOnlyWhenIncorrect`)
+Do: nothing is required. Each option is now an attribute on `qti-test` with a reflecting property,
+and `configContext` is a view over them: assigning it sets the keys it names and keeps the others.
+`disableAfterIfMaxChoicesReached` (`qti-test.ts:74`) still works and warns once; rename it to
+`disableAtMaxChoices` (the `disable-at-max-choices` attribute). The corrections keys are no
+attribute yet and pass through `configContext` as given.
+Evidence: read from `projects/shared/src/lib/qti/qti-test.ts:68-80`, not run

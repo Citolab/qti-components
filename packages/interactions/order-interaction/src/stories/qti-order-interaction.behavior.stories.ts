@@ -641,7 +641,7 @@ export const ReadonlyBlocksDrag: Story = {
 
 /**
  * With max-associations=1, a second placement is accepted and reported with the max-selections message;
- * placements are only refused when the host sets `disableAfterMaxReached`.
+ * placements are only refused when the host sets `disableAtMaxChoices`.
  */
 export const MaxAssociationsReported: Story = {
   name: 'Validation: going over max-associations is reported',

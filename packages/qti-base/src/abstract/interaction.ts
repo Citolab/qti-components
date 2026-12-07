@@ -280,18 +280,21 @@ export abstract class Interaction extends LitElement implements ValidatableInter
       return defaultWhenUnset;
     }
 
-    if (config.disableAfterMaxReached !== undefined) {
-      return config.disableAfterMaxReached;
+    if (config.disableAtMaxChoices !== undefined) {
+      return config.disableAtMaxChoices;
     }
 
-    if (config.disableAfterIfMaxChoicesReached !== undefined) {
+    // The old names, bound straight onto an interaction (a story, a spec): a provider has already
+    // turned them into `disableAtMaxChoices`, and warned.
+    for (const name of ['disableAfterMaxReached', 'disableAfterIfMaxChoicesReached'] as const) {
+      if (config[name] === undefined) continue;
       if (!this.#didLogDisableAfterIfMaxChoicesReachedDeprecation) {
         this.#didLogDisableAfterIfMaxChoicesReachedDeprecation = true;
         console.warn(
-          '[QTI Config] `disableAfterIfMaxChoicesReached` is deprecated. Use `disableAfterMaxReached` instead.'
+          `[qti-components] \`${name}\` in \`configContext\` is deprecated and will be removed in 11. Use \`disableAtMaxChoices\` (the \`disable-at-max-choices\` attribute) instead.`
         );
       }
-      return config.disableAfterIfMaxChoicesReached;
+      return config[name];
     }
 
     return defaultWhenUnset;
