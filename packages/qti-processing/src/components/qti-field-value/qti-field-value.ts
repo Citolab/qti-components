@@ -9,6 +9,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * Takes a sub-expression with record cardinality. 'field-identifier' identifies the field.
  * Returns the value of the specified field.
  * Special cases: Returns NULL if sub-expression is NULL or field does not exist.
+ *
+ * @public
  */
 export class QtiFieldValue extends QtiExpression<string | string[] | null> {
   #fieldBaseType: BaseType | undefined;

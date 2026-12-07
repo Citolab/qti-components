@@ -14,6 +14,8 @@ import type { ResponseVariable } from '@qti-components/base';
  * with 'tolerance', 'include-lower-bound' and 'include-upper-bound'.
  * Returns true if numerically equal within specified tolerance, false otherwise.
  * Special cases: Returns NULL if either sub-expression is NULL.
+ *
+ * @public
  */
 export class QtiEqual extends QtiExpression<boolean> {
   @property({ type: String, attribute: 'tolerance-mode' }) toleranceMode: 'exact' | 'relative' | 'absolute' = 'exact';

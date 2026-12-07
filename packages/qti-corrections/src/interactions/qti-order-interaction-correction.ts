@@ -6,6 +6,7 @@ import { DragDropCorrectionMixin } from '../mixins/drag-drop-correction.mixin';
 import { findCorrectlyPlacedIdentifiers } from '../utils/longest-increasing-subsequence';
 import { type CorrectableChoice } from './shared';
 
+/** @public */
 export class QtiOrderInteractionCorrection extends DragDropCorrectionMixin(QtiOrderInteraction) {
   /** An answer key shows the answer, not the bank you would have dragged it from. `answer-key` is
    * the attribute the correct-response mixin sets on the clone. */

@@ -5,6 +5,7 @@ import { watch } from '@qti-components/utilities';
 
 import { dispatchPublic } from '../../public-events';
 
+/** @public */
 export class QtiRubricBlock extends LitElement {
   @property({ type: String }) override id: string; // ="qtiAspectInhoudRubricBlock"
 

@@ -9,6 +9,8 @@ import type { ResponseVariable } from '@qti-components/base';
  * Takes 1 or more numerical sub-expressions of any cardinality.
  * Returns the smallest value in the collection.
  * Special cases: Returns NULL if any argument is NULL or non-numerical.
+ *
+ * @public
  */
 export class QtiMin extends QtiExpression<number | null> {
   public override getResult(): number | null {

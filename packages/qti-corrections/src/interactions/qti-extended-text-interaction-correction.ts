@@ -40,6 +40,8 @@ import type { CandidateCorrection } from '../mixins/active-element-correction.mi
  * @cssstate candidate-incorrect - The verdict pushed in is `incorrect`.
  * @cssstate candidate-partial - The verdict pushed in is `partially-correct` (alias `candidate-partially-correct`, one major).
  * @csspart correction - The verdict badge in the field's top end corner; its second token is the verdict state, followed by the old `correction-<verdict>` token for one major.
+ *
+ * @public
  */
 export class QtiExtendedTextInteractionCorrection extends ActiveElementCorrectionMixin(QtiExtendedTextInteraction) {
   static override styles = [

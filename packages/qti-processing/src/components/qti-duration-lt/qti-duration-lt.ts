@@ -9,6 +9,8 @@ import type { ResponseVariable } from '@qti-components/base';
  * Takes 2 sub-expressions with base-type duration and single cardinality.
  * Returns true if the first duration is shorter than the second.
  * Special cases: Returns NULL if either argument is NULL; handles variable precision.
+ *
+ * @public
  */
 export class QtiDurationLt extends QtiExpression<boolean | null> {
   public override getResult(): boolean | null {

@@ -2,6 +2,7 @@ import { QtiExpression } from '@qti-components/base';
 
 import type { ResponseVariable } from '@qti-components/base';
 
+/** @public */
 export class QtiLcm extends QtiExpression<number | null> {
   public override getResult(): number | null {
     const values = this.#collectIntegerValues(this.getVariables() as ResponseVariable[]);

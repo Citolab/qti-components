@@ -17,6 +17,8 @@ type CorrectableOrderedHotspot = OrderedHotspot & {
  * Judges each hotspot's position in the order and paints its pin from the hotspot's verdict state.
  * The answer key is the hotspot's `orderCorrect` (`data-order-correct`), set by
  * `toggleInternalCorrectResponse`; it sets no state on the hotspot.
+ *
+ * @public
  */
 export class QtiGraphicOrderInteractionCorrection extends CandidateCorrectionMixin(QtiGraphicOrderInteraction) {
   protected override resolvePinColor(choice: OrderedHotspot): string {

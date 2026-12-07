@@ -6,6 +6,7 @@ import { itemContext } from '@qti-components/base';
 
 import type { ItemContext, TemplateVariable } from '@qti-components/base';
 
+/** @public */
 export class QtiContentBody extends LitElement {
   @consume({ context: itemContext, subscribe: true })
   @state()

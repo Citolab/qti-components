@@ -1,6 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
 import type { ResponseVariable, VariableDeclaration } from '@qti-components/base';
+/** @public */
 export class QtiMultiple extends QtiExpression<VariableDeclaration<string | string[]>[]> {
   public override getResult(): ResponseVariable[] {
     const variables = this.getVariables() as ResponseVariable[];

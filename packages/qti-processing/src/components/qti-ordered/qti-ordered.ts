@@ -1,6 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
 import type { ResponseVariable } from '@qti-components/base';
+/** @public */
 export class QtiOrdered extends QtiExpression<ResponseVariable[]> {
   public override getResult(): ResponseVariable[] {
     const variables = this.getVariables() as ResponseVariable[];

@@ -16,6 +16,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * `[C,A]`.
  *
  * Special cases: Returns NULL if either sub-expression is NULL.
+ *
+ * @public
  */
 export class QtiContains extends QtiExpression<boolean | null> {
   public override getResult(): boolean | null {

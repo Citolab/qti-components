@@ -14,6 +14,8 @@ import type { ItemContext } from '@qti-components/base';
  * The lookupOutcomeValue rule sets the value of an outcome variable to the value obtained
  * by looking up the value of the associated expression in the lookupTable associated
  * with the outcome's declaration.
+ *
+ * @public
  */
 export class QtiLookupOutcomeValue extends QtiRule {
   @property({ type: String }) identifier: string;

@@ -5,6 +5,7 @@ import { qtiTransformItem } from '@qti-components/transformers';
 
 import type { QtiAssessmentItem } from '../qti-assessment-item/qti-assessment-item';
 
+/** @internal */
 export class QtiAssessmentStimulusRefConnectedEvent extends Event {
   public static eventName = 'qti-assessment-stimulus-ref-connected';
   constructor(
@@ -19,6 +20,7 @@ export class QtiAssessmentStimulusRefConnectedEvent extends Event {
  * Represents a custom element for referencing an assessment stimulus.
  */
 
+/** @public */
 export class QtiAssessmentStimulusRef extends LitElement {
   @property({ type: String }) identifier = '';
   @property({ type: String }) href = '';

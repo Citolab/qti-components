@@ -14,6 +14,7 @@ import type { ResponseVariable } from '@qti-components/base';
  * Special cases: Returns NULL if container is NULL or n exceeds container size.
  */
 
+/** @public */
 export class QtiIndex extends QtiExpression<any> {
   @property({ type: String })
   n!: string; // Required attribute, can be a number or an identifier

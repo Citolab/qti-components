@@ -11,6 +11,7 @@ import type { RecordValue, ResponseVariable } from '@qti-components/base';
 import type { QtiMapping } from '@qti-components/base';
 import type { ItemContext } from '@qti-components/base';
 
+/** @public */
 export class QtiResponseDeclaration extends QtiVariableDeclaration {
   @property({ type: String, attribute: 'base-type' }) baseType: BaseType;
 

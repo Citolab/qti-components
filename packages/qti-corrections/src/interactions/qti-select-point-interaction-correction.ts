@@ -12,6 +12,8 @@ import type { QtiAreaMapEntry } from '@qti-components/base';
 /**
  * @csspart point - A placed marker; once judged it carries the verdict token (`point candidate-correct`,
  *   `point candidate-incorrect`), followed by the old bare `correct` / `incorrect` token for one major.
+ *
+ * @public
  */
 export class QtiSelectPointInteractionCorrection extends CandidateCorrectionMixin(QtiSelectPointInteraction) {
   #correctAreas: Array<{ shape: string; coords: string }> = [];

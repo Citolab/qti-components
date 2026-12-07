@@ -11,6 +11,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * Takes 1 or more sub-expressions with single cardinality and numerical base-types.
  * The result is a single float, except for signum, floor and ceil which return integers.
  * Returns NULL if any argument is NULL or falls outside the function's natural domain.
+ *
+ * @public
  */
 export class QtiMathOperator extends QtiExpression<number | null> {
   @property({ type: String }) name: string = '';

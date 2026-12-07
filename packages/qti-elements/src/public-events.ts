@@ -14,6 +14,8 @@ import type {
  * `deprecated` is the `cito-` name the event had in 9.x. `dispatchPublic` sends and `listenPublic`
  * handles both until the next major, then the field goes. The 7.x names (`qti-interaction-changed`,
  * `qti-outcome-changed`, `qti-rubric:discretionary-placement`) are no longer sent or handled.
+ *
+ * @internal
  */
 export interface PublicEventDeclaration {
   kind: 'request' | 'notification';
@@ -22,12 +24,17 @@ export interface PublicEventDeclaration {
   deprecated?: string;
 }
 
+/** @internal */
 export interface RubricPlacement {
   className: string;
   element: Element;
 }
 
-/** The detail of `qc-feedback-show` and `qc-feedback-hide`. */
+/**
+ * The detail of `qc-feedback-show` and `qc-feedback-hide`.
+ *
+ * @internal
+ */
 export interface FeedbackEventDetail {
   kind: 'block' | 'inline' | 'modal';
   /** The feedback's `identifier`. */
@@ -40,6 +47,7 @@ export interface FeedbackEventDetail {
   itemIdentifier?: string;
 }
 
+/** @internal */
 export interface PublicItemEventMap {
   // `qc-item-rendered` (detail: the `QtiAssessmentItem`) is added by qti-assessment-item.ts, so this
   // module imports no element: that import would be a cycle.
@@ -64,8 +72,10 @@ export interface PublicItemEventMap {
   'qc-feedback-hide': CustomEvent<FeedbackEventDetail>;
 }
 
+/** @public */
 export type PublicItemEventName = keyof PublicItemEventMap;
 
+/** @internal */
 export const PUBLIC_ITEM_EVENTS: Record<PublicItemEventName, PublicEventDeclaration> = {
   // The old name `qti-assessment-item-connected` stays as internal plumbing: it is sent separately.
   'qc-item-rendered': { kind: 'notification', scope: 'item', deprecated: 'cito-item-rendered' },
@@ -86,6 +96,8 @@ declare global {
  * Dispatch `name` and its deprecated name with the same `detail` object, new name first. Returns
  * `false` when a listener of either cancelled the event. The detail is always an object.
  * Shared by the item and test tiers; use `dispatchPublic` (item) or the test's own wrapper.
+ *
+ * @internal
  */
 export function dispatchDeclared(
   target: EventTarget,
@@ -108,6 +120,8 @@ const warned = new Set<string>();
  * the new one, synchronously, with the same `detail`: that one is skipped, so the handler runs
  * once. A host that sends only the old name is handled too, and warned once per name in the
  * console: only a sender outside our own components gets here without the new name before it.
+ *
+ * @internal
  */
 export function listenDeclared(
   target: EventTarget,
@@ -134,6 +148,7 @@ export function listenDeclared(
   }
 }
 
+/** @public */
 export function dispatchPublic<K extends PublicItemEventName>(
   target: EventTarget,
   name: K,
@@ -143,6 +158,7 @@ export function dispatchPublic<K extends PublicItemEventName>(
   return dispatchDeclared(target, PUBLIC_ITEM_EVENTS, name, detail, cancelable);
 }
 
+/** @public */
 export function listenPublic<K extends PublicItemEventName>(
   target: EventTarget,
   name: K,

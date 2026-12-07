@@ -6,6 +6,7 @@ import { ScoringHelper } from '@qti-components/base';
 import type { ResponseVariable } from '@qti-components/base';
 import type { QtiAreaMapping } from '@qti-components/base';
 
+/** @public */
 export class QtiMapResponsePoint extends QtiExpression<number> {
   @property({ type: String }) identifier: string;
 

@@ -7,6 +7,7 @@ import { configContext } from '@qti-components/base';
 import type { ConfigContext } from '@qti-components/base';
 import type { CorrectionConfig, CorrectResponseMode } from '../../context/correction-config';
 
+/** @public */
 export class ItemCorrectResponseMode extends LitElement {
   @consume({ context: configContext, subscribe: true })
   private itemContext: ConfigContext & CorrectionConfig;

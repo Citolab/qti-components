@@ -11,6 +11,8 @@ import type { BaseType } from '@qti-components/base';
  * Takes no sub-expressions. The 'name' attribute selects the constant.
  * Returns a single float.
  * Special cases: Returns NULL for a name outside the vocabulary.
+ *
+ * @public
  */
 export class QtiMathConstant extends QtiExpression<number | null> {
   @property({ type: String }) name: string = '';

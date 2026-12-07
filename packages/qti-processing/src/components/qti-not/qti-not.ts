@@ -9,6 +9,8 @@ import { QtiExpression } from '@qti-components/base';
  * Takes exactly 1 sub-expression with base-type boolean and single cardinality.
  * Returns true if sub-expression is false, and false if sub-expression is true.
  * Special cases: Returns NULL if sub-expression is NULL.
+ *
+ * @public
  */
 export class QtiNot extends QtiExpression<boolean> {
   override render() {

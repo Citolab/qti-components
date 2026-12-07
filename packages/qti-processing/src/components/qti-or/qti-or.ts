@@ -9,6 +9,8 @@ import type { QtiExpression } from '@qti-components/base';
  * Takes 1 or more sub-expressions with base-type boolean and single cardinality.
  * Returns true if at least one sub-expression is true, false if all are false.
  * Special cases: Returns NULL if any sub-expression is NULL and all others are false.
+ *
+ * @public
  */
 export class QtiOr extends QtiConditionExpression {
   public override getResult() {

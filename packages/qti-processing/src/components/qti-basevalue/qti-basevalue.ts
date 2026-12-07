@@ -4,6 +4,7 @@ import { QtiExpression } from '@qti-components/base';
 
 import type { BaseType } from '@qti-components/base';
 
+/** @public */
 export class QtiBaseValue extends QtiExpression<string> {
   @property({ type: String, attribute: 'base-type' }) baseType: BaseType = 'string';
 

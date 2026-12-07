@@ -16,6 +16,7 @@ import type { CSSResultGroup } from 'lit';
  * @csspart rubrics - The rubric-block slot (was `qti-rubric-blocks`).
  */
 
+/** @public */
 export class QtiItemBody extends LitElement {
   static override styles: CSSResultGroup = styles;
 

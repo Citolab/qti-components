@@ -9,6 +9,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * Takes 2 sub-expressions with base-type integer and single cardinality.
  * Returns the remainder that goes with qti-integer-divide, which rounds down.
  * Special cases: Returns NULL if any argument is NULL or if divisor is 0.
+ *
+ * @public
  */
 export class QtiIntegerModulus extends QtiExpression<number | null> {
   public override get resultBaseType(): BaseType {

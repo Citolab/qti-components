@@ -9,6 +9,8 @@ import type { ResponseVariable } from '@qti-components/base';
  * Takes 1 sub-expression with any base-type or cardinality.
  * Returns true if the sub-expression is NULL, false otherwise.
  * Special cases: Empty containers and empty strings are treated as NULL.
+ *
+ * @public
  */
 export class QtiIsNull extends QtiExpression<boolean> {
   public override getResult(): boolean {

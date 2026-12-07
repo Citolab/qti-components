@@ -7,6 +7,8 @@ import { CandidateCorrectionMixin } from '../mixins/candidate-correction.mixin';
 /**
  * @csspart knob - The ghost knob at the correct response position carries the `answer-key` token
  *   (`knob answer-key`), followed by the old `knob-correct` token for one major.
+ *
+ * @public
  */
 export class QtiSliderInteractionCorrection extends CandidateCorrectionMixin(QtiSliderInteraction) {
   #correctResponseNumber: number | null = null;

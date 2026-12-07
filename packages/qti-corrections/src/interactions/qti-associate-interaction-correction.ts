@@ -4,6 +4,7 @@ import { QtiAssociateInteraction } from '@qti-components/associate-interaction/e
 
 import { DragDropCorrectionMixin } from '../mixins/drag-drop-correction.mixin';
 
+/** @public */
 export class QtiAssociateInteractionCorrection extends DragDropCorrectionMixin(QtiAssociateInteraction) {
   /** An answer key shows the answer, not the bank you would have dragged it from. `answer-key` is
    * the attribute the correct-response mixin sets on the clone. */

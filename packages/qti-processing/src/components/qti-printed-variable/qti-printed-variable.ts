@@ -27,6 +27,8 @@ import type { ItemContext } from '@qti-components/base';
  * @attr {string} [field] - Field of a record variable to print, instead of the whole record.
  * @attr {string} [delimiter=;] - Separator between the values of an ordered/multiple/record variable.
  * @attr {string} [mapping-indicator==] - Separator between a record field's name and its value.
+ *
+ * @public
  */
 export class QtiPrintedVariable extends LitElement {
   @property({ type: String })

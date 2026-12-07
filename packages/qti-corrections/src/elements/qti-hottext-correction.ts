@@ -13,6 +13,8 @@ import { correctionPart } from '../styles/correction.styles';
  * @cssstate candidate-partial - The candidate's answer on this element is partially correct (alias `candidate-partially-correct`, one major).
  * @cssstate answer-key - This element is part of the correct response (alias `correct-response`, one major).
  * @csspart correction - The verdict badge; its second token is the verdict state (`candidate-correct`, `candidate-incorrect`, `candidate-partial`), followed by the old `correction-<verdict>` token for one major.
+ *
+ * @public
  */
 export class QtiHottextCorrection extends ActiveElementCorrectionMixin(QtiHottext) {
   static override styles = [QtiHottext.styles, correctionPart];

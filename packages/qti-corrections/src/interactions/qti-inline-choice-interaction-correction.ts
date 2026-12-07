@@ -7,6 +7,8 @@ import { correctionPart } from '../styles/correction.styles';
 
 /**
  * @csspart correction - The verdict badge after the validation message; see `CandidateCorrectionMixin` for its tokens.
+ *
+ * @public
  */
 export class QtiInlineChoiceInteractionCorrection extends CandidateCorrectionMixin(QtiInlineChoiceInteraction) {
   static override get styles() {

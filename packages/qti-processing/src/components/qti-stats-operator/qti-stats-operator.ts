@@ -12,6 +12,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * 'name' attribute identifies function (mean, median, popVariance, popSD, sampleVariance, sampleSD).
  * Returns result as a single float.
  * Special cases: Returns NULL if any values in container are NULL or non-numerical.
+ *
+ * @public
  */
 export class QtiStatsOperator extends QtiExpression<number | null> {
   @property({ type: String }) name: string = '';

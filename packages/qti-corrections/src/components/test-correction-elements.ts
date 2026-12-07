@@ -8,7 +8,11 @@ type CorrectionAssessmentItem = QtiAssessmentItem & {
   showCandidateCorrection(show: boolean): void;
 };
 
-/** Test navigation extension that routes correction controls to the active item. */
+/**
+ * Test navigation extension that routes correction controls to the active item.
+ *
+ * @public
+ */
 export class TestNavigationCorrection extends TestNavigation {
   readonly #onShowCorrectResponse = (event: Event) => {
     (this.activeAssessmentItem as Partial<CorrectionAssessmentItem> | undefined)?.showCorrectResponse?.(
@@ -61,6 +65,8 @@ export class TestNavigationCorrection extends TestNavigation {
  * for every rendered item, and shows the answer key in scorer view.
  *
  * @customElement qti-test
+ *
+ * @public
  */
 export class QtiTestCorrection extends QtiTest {
   #correctResponseShown = false;
