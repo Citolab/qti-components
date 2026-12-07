@@ -344,6 +344,12 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
 - [ ] A test-level `qti-set-outcome-value` on a `multiple` or `ordered` outcome sets the value (info
       model, setOutcomeValue): `updateOutcomeVariable` appends to it instead, so a container nests
       and a NULL outcome throws. Found 2026-12-04 in T8d2, read from source, not run.
+- [ ] `qti-multiple` and `qti-ordered` flatten a container argument and ignore NULL ones (issue
+      #393; QTI 3 `multiple`, `ordered`): today `multiple(QUESTIONED, SUSPECT)` stores
+      `["TESS,TOM", "BAKER"]`, so `qti-container-size`, `qti-member` and feedback on the outcome go
+      wrong (also the 1EdTech `adaptive_mh1` item). Spec cases for a container argument, a mix, NULL
+      arguments and all-NULL (the result is NULL), also after `qti-set-outcome-value`. Found
+      2026-12-07; `qti-ordered` has the same code, read from source, not run.
 - [ ] Adaptive items in a part with simultaneous submission are invalid (info model §5.159; found
       in T6). Today they run once, without their loop: rejected with a story that asserts it, or a
       `Q-` entry and a "partial" row in phase 17.

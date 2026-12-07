@@ -423,6 +423,8 @@ documented, and the banner reports readiness against what the test actually need
   [feature-modules.md](feature-modules.md), and "roadmap 7" is now the server harness. #324's
   `test-next` crash on a late connect is fixed on `main`. #197 (test feedback per `access`) stays
   open as the source for roadmap 1 T7.
+- 2026-12-07: issue #393 (`qti-multiple` does not flatten a container argument) is a deviation in
+  what we support, so a roadmap 5 phase 18 step (10.0) with `qti-ordered`, which has the same code.
 - 2026-12-04: the built-in `duration` variables (info model §2.2.2.2), found in roadmap 1 T5 and
   handed to T8, move to a new phase T9 in 10.x (user): no day-one host reads them, giving them a
   value is a change towards QTI (a minor), and they can reach expressions without changing what is
