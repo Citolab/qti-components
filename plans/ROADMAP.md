@@ -28,7 +28,7 @@ flowchart LR
 | --- | ------------------------------------------------------------------- | ------ | ---------------------------------------- | ----------------------------------------- | ------ |
 | 1   | [QTI test navigation](roadmap-qti-navigation.md)                    | T0–T9  | T0–T6, T8 (all done)                     | T7, T9                                    | doing  |
 | 5   | [The host API major](roadmap-host-api.md)                           | 2–18   | 2, 3, 5, 6, 10–15, 17, 18                | 4, 8, 9, 16                               | doing  |
-| 6   | [Behaviour spec and accessibility](roadmap-behaviour-spec.md)       | S0–S4  | F-10 and F-11, through phase 18          | S0–S4, C2                                 | doing  |
+| 6   | [Behaviour spec and accessibility](roadmap-behaviour-spec.md)       | S0–S4  | F-10 and F-11 (phase 18); C2 (#365)      | S0–S4                                     | doing  |
 | 2   | CitoTestUit server pilot (a slot, below)                            | none   | none                                     | all, after 10.0                           | slot   |
 | 3   | [Response processing as pure functions](roadmap-pure-processing.md) | P1–P3  | none                                     | all, next to 2                            | todo   |
 | 4   | [Adaptive selection (CAT)](roadmap-adaptive-selection.md)           | A1–A4  | none                                     | all, after 2                              | todo   |
@@ -281,6 +281,7 @@ Not QTI features, but slots of their own:
 | A .NET port of `delivery`, checked against roadmap 1's test vectors                               | none                               | after roadmap 2            |
 | [Feature modules](feature-modules.md): load only the QTI a test uses; to investigate, API-neutral | every feature always bundled       | decide with T8; after 10.0 |
 | The import checker, `@qti-components/import` ([qti-import.md](qti-import.md))                     | none: nothing warns at runtime     | not decided; needs T6      |
+| A comment plugin in `qti-extended` (`qc-item-comment`): one per item in a `<template item-ref>`, or following the current item among the controls; from PR #381 | T3c carries `allow-comment`, no UI | after roadmap 1 T3c        |
 
 Test navigation (everything about moving through a `qti-assessment-test`) is in roadmap 1's "QTI
 test support" table; adaptive selection is roadmap 4.
@@ -416,6 +417,12 @@ documented, and the banner reports readiness against what the test actually need
 
 ## Found
 
+- 2026-12-07: open PRs triaged with the user. #365 (roadmap 6 Q2, C2: the PCI frame keeps its
+  native role and gets its own name) merged into `next`, so it ships in 10.0, not 10.x. #381's
+  comment plugin is a row under "Not yet in a sub-roadmap"; #387's study is covered by
+  [feature-modules.md](feature-modules.md), and "roadmap 7" is now the server harness. #324's
+  `test-next` crash on a late connect is fixed on `main`. #197 (test feedback per `access`) stays
+  open as the source for roadmap 1 T7.
 - 2026-12-04: the built-in `duration` variables (info model §2.2.2.2), found in roadmap 1 T5 and
   handed to T8, move to a new phase T9 in 10.x (user): no day-one host reads them, giving them a
   value is a change towards QTI (a minor), and they can reach expressions without changing what is
