@@ -32,6 +32,8 @@ const SlottedBase = DragDropSlottedMixin(
  * @cssstate disabled - The interaction is switched off.
  * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
  * @cssstate drag-active - A drag is in progress (was `dragzone-active`, `dragzone-enabled`).
+ *
+ * @public
  */
 export class QtiGraphicGapMatchInteraction extends DragDropSlottedSortableMixin(
   SlottedBase,

@@ -35,6 +35,8 @@ import type { CSSResultGroup } from 'lit';
  *   visibility.
  *
  * @csspart drop - The region a chip lands in. Reserves the widest chip's box; see qti-gap.styles.
+ *
+ * @public
  */
 export class QtiGap extends LitElement {
   static override styles: CSSResultGroup = styles;

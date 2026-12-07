@@ -4,6 +4,7 @@ import styles from './qti-prompt.styles';
 
 import type { CSSResultGroup } from 'lit';
 
+/** @public */
 export class QtiPrompt extends LitElement {
   static override styles: CSSResultGroup = styles;
 

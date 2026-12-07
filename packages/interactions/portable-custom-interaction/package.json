@@ -34,7 +34,9 @@
     "clean": "rm -rf dist",
     "vendor:requirejs": "node ../../../tools/build/vendor-requirejs.mjs",
     "yalc": "yalc publish",
-    "yalc:push": "yalc push"
+    "yalc:push": "yalc push",
+    "api": "api-extractor run",
+    "api:update": "api-extractor run --local"
   },
   "sideEffects": true,
   "type": "module",

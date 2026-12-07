@@ -21,6 +21,8 @@ import type { CSSResultGroup } from 'lit';
  *   controlling this token's visibility.
  * @attr {'show'|'hide'} [show-hide=show] - Not implemented. How `template-identifier` controls
  *   visibility.
+ *
+ * @public
  */
 export class QtiGapText extends ActiveElementMixin(LitElement, 'qti-gap-text') {
   static override styles: CSSResultGroup = styles;

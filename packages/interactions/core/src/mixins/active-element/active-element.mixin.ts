@@ -10,6 +10,7 @@ import type { InteractionContext } from '@qti-components/base';
 
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
 
+/** @internal */
 export interface ChoiceInterface {
   identifier: string;
   disabled: boolean;
@@ -32,6 +33,8 @@ const ariaBooleanConverter: ComplexAttributeConverter<boolean, boolean> = {
  * @param Base - The base class to extend.
  * @param type - The type of the choice, used in event names.
  * @returns A new class extending the base class with choice functionality.
+ *
+ * @internal
  */
 export interface ActiveElementMixinInterface {
   identifier: string;
@@ -41,6 +44,7 @@ export interface ActiveElementMixinInterface {
   internals: ElementInternals;
 }
 
+/** @internal */
 export interface ActiveElementOptions {
   /*
    * When a pointer activates the element: on `click` (release, the native default) or on `press`
@@ -51,6 +55,7 @@ export interface ActiveElementOptions {
   activateOn?: 'click' | 'press';
 }
 
+/** @internal */
 export function ActiveElementMixin<T extends Constructor<LitElement>>(
   Base: T,
   type: string,

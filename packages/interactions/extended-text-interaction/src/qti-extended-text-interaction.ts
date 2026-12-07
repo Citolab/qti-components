@@ -63,6 +63,8 @@ let warnedAboutXhtml = false;
  * @csspart message - The validation message, hidden until `reportValidity` shows it.
  * @cssstate disabled - The interaction is switched off.
  * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @public
  */
 export class QtiExtendedTextInteraction extends Interaction {
   static override styles: CSSResultGroup = styles;

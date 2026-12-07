@@ -35,6 +35,8 @@ import type { ValidityTrigger } from '@qti-components/base';
  * @csspart message - The validation message, hidden until `reportValidity` shows it.
  * @cssstate disabled - The interaction is switched off.
  * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @public
  */
 export class QtiTextEntryInteraction extends Interaction {
   static override styles: CSSResultGroup = styles;

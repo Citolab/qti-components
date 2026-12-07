@@ -183,6 +183,7 @@ const ciBootstrap = `
  * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
  */
 
+/** @public */
 export class QtiCustomInteraction extends Interaction {
   #rawResponse: string | string[] = '';
   #manifestUrl: string = null;

@@ -16,6 +16,8 @@ import type { CSSResultGroup } from 'lit';
  *   controlling this span's visibility.
  * @attr {'show'|'hide'} [show-hide=show] - Not implemented. How `template-identifier` controls
  *   visibility.
+ *
+ * @public
  */
 export class QtiHottext extends ActiveElementMixin(LitElement, 'qti-hottext') {
   static override styles: CSSResultGroup = styles;

@@ -9,8 +9,10 @@ import type { ChoiceInterface } from '../active-element/active-element.mixin';
 
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
 
+/** @internal */
 export type Choice = HTMLElement & ChoiceInterface & { internals: ElementInternals };
 
+/** @internal */
 export interface ChoicesInterface extends ValidatableInteraction {
   minChoices: number;
   maxChoices: number;
@@ -18,6 +20,7 @@ export interface ChoicesInterface extends ValidatableInteraction {
   response: string | string[] | null;
 }
 
+/** @internal */
 export const ChoicesMixin = <T extends Constructor<Interaction>>(superClass: T, selector: string) => {
   abstract class ChoicesMixinElement extends superClass implements ChoicesInterface {
     protected _choiceElements: Choice[] = [];

@@ -19,6 +19,8 @@ import type { ItemContext } from '@qti-components/base';
  *
  * No states: the element has no internals; `disabled` and `readonly` are read off the item and
  * land on the button's `disabled` attribute.
+ *
+ * @public
  */
 export class QtiEndAttemptInteraction extends LitElement {
   static override styles: CSSResultGroup = styles;

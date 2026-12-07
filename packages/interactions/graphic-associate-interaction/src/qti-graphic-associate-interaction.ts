@@ -31,6 +31,8 @@ import type { ValidityKind, ValidityTrigger } from '@qti-components/base';
  * @csspart message - Live validation message region (role="alert").
  * @cssstate disabled - The interaction is switched off.
  * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @public
  */
 export class QtiGraphicAssociateInteraction extends Interaction {
   static override styles: CSSResultGroup = styles;

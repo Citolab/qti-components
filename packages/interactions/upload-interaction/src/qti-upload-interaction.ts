@@ -13,6 +13,8 @@ import type { CSSResultGroup } from 'lit';
  * @csspart input - The file input element.
  * @cssstate disabled - The interaction is switched off.
  * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @public
  */
 export class QtiUploadInteraction extends Interaction {
   static override styles: CSSResultGroup = styles;
