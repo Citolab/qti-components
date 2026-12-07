@@ -11,7 +11,6 @@ describe('tierOf', () => {
     ['.vscode/settings.json', 'none'],
     ['.github/workflows/release.yml', 'none'],
     ['.github/workflows/sync-main-into-next.yml', 'none'],
-    ['tools/ci/sync-main-into-next.sh', 'none'],
     ['docs/intro.mdx', 'none'],
 
     ['apps/site/src/content/docs/guides/feedback.mdx', 'site'],
@@ -23,6 +22,9 @@ describe('tierOf', () => {
     ['public/assets/qti-conformance/item.xml', 'tests'],
     ['apps/e2e/src/stories/helpers.ts', 'tests'],
     ['tools/build/tokens.spec.ts', 'tests'],
+    // `static` runs the sync script's test.
+    ['tools/ci/sync-main-into-next.sh', 'tests'],
+    ['tools/ci/sync-main-into-next.test.sh', 'tests'],
     // docs/ holds story files too: skipping the whole folder once skipped their tests.
     ['docs/state.stories.ts', 'tests'],
 

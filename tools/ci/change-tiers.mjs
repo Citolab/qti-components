@@ -3,7 +3,7 @@
 // Every changed path falls in one tier; the change gets the highest tier any of its paths reaches.
 //
 //   none   CI cannot test it: plans, markdown, changesets, editor and agent config, issue
-//          templates, and the workflows and scripts that only run after a merge.
+//          templates, and the workflows that only run after a merge.
 //   site   apps/site: lint, and the build (which runs `astro check`) is the check. The tests do
 //          not read it.
 //   tests  stories, specs and their fixtures: lint and run the tests. They never reach `dist`
@@ -31,10 +31,11 @@ const RULES = [
   [/^\.(claude|vscode|husky)\//, 'none'],
   [/^\.github\/(ISSUE_TEMPLATE|skills)\//, 'none'],
   [/^\.github\/workflows\/(release|deploy-site|pr-preview|sync-main-into-next)\.yml$/, 'none'],
-  [/^tools\/ci\/sync-main-into-next\.sh$/, 'none'],
   // Storybook docs pages. Storybook itself is not built in CI.
   [/^docs\/.*\.mdx$/, 'none'],
 
+  // The `static` job runs the sync script's test, so the script and its test are tested code.
+  [/^tools\/ci\/sync-main-into-next(\.test)?\.sh$/, 'tests'],
   [/\.(stories\.tsx?|spec\.ts|test\.ts)$/, 'tests'],
   [/(^|\/)fixtures\//, 'tests'],
   [/^public\/assets\//, 'tests'],
