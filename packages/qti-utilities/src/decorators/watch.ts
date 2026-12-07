@@ -4,6 +4,7 @@ type UpdateHandler = (prev?: unknown, next?: unknown) => void;
 
 type NonUndefined<A> = A extends undefined ? never : A;
 
+/** @internal */
 export type UpdateHandlerFunctionKeys<T extends object> = {
   [K in keyof T]-?: NonUndefined<T[K]> extends UpdateHandler ? K : never;
 }[keyof T];
@@ -26,6 +27,8 @@ interface WatchOptions {
  * handlePropChange(oldValue, newValue) {
  *   ...
  * }
+ *
+ * @internal
  */
 export function watch(propertyName: string | string[], options?: WatchOptions) {
   const resolvedOptions: Required<WatchOptions> = {

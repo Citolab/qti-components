@@ -13,6 +13,8 @@ import type { XmlElement } from './xml-node.js';
  * Plain JSON, so a server can build it from the same file.
  *
  * Experimental (0.x): roadmap 1 phase T1; see `plans/test-model.md`.
+ *
+ * @beta
  */
 export interface TestModel {
   identifier: string;
@@ -22,6 +24,7 @@ export interface TestModel {
   testParts: TestPartModel[];
 }
 
+/** @beta */
 export interface TestPartModel {
   identifier: string;
   /** Defined on the test part only (QTI 3 XSD); a section never changes it. */
@@ -37,15 +40,24 @@ export interface TestPartModel {
   sections: SectionModel[];
 }
 
-/** A `qti-branch-rule`: where the test goes when its expression is true (info model §5.23). */
+/**
+ * A `qti-branch-rule`: where the test goes when its expression is true (info model §5.23).
+ *
+ * @beta
+ */
 export interface BranchRuleModel {
   /** An item-ref, section or test part identifier, or `EXIT_SECTION`, `EXIT_TESTPART`, `EXIT_TEST`. */
   target: string;
 }
 
-/** The attribute `qtiTransformTest` puts on a section it merged from a `qti-assessment-section-ref`. */
+/**
+ * The attribute `qtiTransformTest` puts on a section it merged from a `qti-assessment-section-ref`.
+ *
+ * @beta
+ */
 export const SECTION_REF_ATTRIBUTE = 'data-qc-section-ref';
 
+/** @beta */
 export interface SectionModel {
   kind: 'section';
   identifier: string;
@@ -67,6 +79,7 @@ export interface SectionModel {
   content: SectionContent[];
 }
 
+/** @beta */
 export interface ItemRefModel {
   kind: 'itemRef';
   identifier: string;
@@ -83,9 +96,14 @@ export interface ItemRefModel {
   timeLimits?: TimeLimits;
 }
 
+/** @beta */
 export type SectionContent = SectionModel | ItemRefModel;
 
-/** `qti-item-session-control`, resolved for one level (QTI 3 info model §7.19). */
+/**
+ * `qti-item-session-control`, resolved for one level (QTI 3 info model §7.19).
+ *
+ * @beta
+ */
 export interface SessionControl {
   /** 0 is unlimited. Ignored for adaptive items, which end by `completionStatus`. */
   maxAttempts: number;
@@ -103,6 +121,8 @@ export interface SessionControl {
  * `qti-time-limits` as one level declares it (QTI 3 info model §7.40, §2.8.5). Never inherited: each
  * limit is on the time spent in its own level, the item-ref's on the item session's `duration`, a
  * section's, part's or test's on all the time spent in it, navigation included.
+ *
+ * @beta
  */
 export interface TimeLimits {
   /**
@@ -119,6 +139,8 @@ export interface TimeLimits {
 /**
  * The values when no level declares an attribute: the XSD defaults, and 1 for `max-attempts`,
  * which the spec text gives ("if it is unspecified it is treated as 1 for non-adaptive items").
+ *
+ * @beta
  */
 export const DEFAULT_SESSION_CONTROL: Readonly<SessionControl> = Object.freeze({
   maxAttempts: 1,
@@ -139,6 +161,8 @@ export const DEFAULT_SESSION_CONTROL: Readonly<SessionControl> = Object.freeze({
  * (item-ref, then each enclosing section, then the test part), and its default only when none does.
  * The spec: a test-part setting applies "unless the setting is overridden", and the defaults "are
  * used only in the absence of any applicable constraint" (implementation guide §4.4.2).
+ *
+ * @beta
  */
 export function buildTestModel(test: XmlElement): TestModel {
   if (test.localName !== 'qti-assessment-test') {
@@ -244,11 +268,19 @@ function timeLimitsOf(owner: XmlElement): { timeLimits?: TimeLimits } {
   };
 }
 
-/** The item-refs directly inside a section, in document order; not those of its subsections. */
+/**
+ * The item-refs directly inside a section, in document order; not those of its subsections.
+ *
+ * @beta
+ */
 export const ownItemRefs = (section: SectionModel): ItemRefModel[] =>
   section.content.filter((child): child is ItemRefModel => child.kind === 'itemRef');
 
-/** Every section, depth first in document order: a section before its subsections. */
+/**
+ * Every section, depth first in document order: a section before its subsections.
+ *
+ * @beta
+ */
 export function sectionsInOrder(sections: SectionModel[]): SectionModel[] {
   return sections.flatMap(section => [
     section,
@@ -256,7 +288,11 @@ export function sectionsInOrder(sections: SectionModel[]): SectionModel[] {
   ]);
 }
 
-/** Every item-ref inside the given sections, at any depth, in document order. */
+/**
+ * Every item-ref inside the given sections, at any depth, in document order.
+ *
+ * @beta
+ */
 export function itemRefsInOrder(sections: SectionContent[]): ItemRefModel[] {
   return sections.flatMap(child => (child.kind === 'itemRef' ? [child] : itemRefsInOrder(child.content)));
 }

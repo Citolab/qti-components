@@ -27,6 +27,8 @@ import type { ComputedContext } from '@citolab/qti-components/qti-base';
  * @fires time-up - The test's time is up and the modal shows (also for a restored state).
  * @csspart dialog - The modal.
  * @csspart notice - The message. (Not `message`: the theme paints that part as a validation message.)
+ *
+ * @public
  */
 export class TestTimeUp extends LitElement {
   @consume({ context: computedContext, subscribe: true })

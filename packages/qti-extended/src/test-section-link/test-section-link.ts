@@ -12,6 +12,8 @@ import { dispatchPublic } from '@citolab/qti-components/qti-test/plugin-api';
  * @customElement test-section-link
  * @attr section-id - The identifier of the section to go to.
  * @slot - The label.
+ *
+ * @public
  */
 export class TestSectionLink extends LitElement {
   static override styles = styles.button;

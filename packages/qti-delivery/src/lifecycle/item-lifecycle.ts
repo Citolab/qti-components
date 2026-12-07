@@ -36,6 +36,8 @@ import type { SessionControl, TestPartModel } from '../model/test-model.js';
  * processing", §2.6). The candidate reads it before trying again.
  *
  * Experimental (0.x): roadmap 1 phase T3; see `plans/delivery-state.md`.
+ *
+ * @beta
  */
 export const ITEM_LIFECYCLE_STATES = [
   'initial',
@@ -47,11 +49,14 @@ export const ITEM_LIFECYCLE_STATES = [
   'solution'
 ] as const;
 
+/** @beta */
 export type ItemLifecycleState = (typeof ITEM_LIFECYCLE_STATES)[number];
 
 /**
  * What happens to an item session, in QTI's words (info model §2.2.1). The delivery's commands
  * (`navigate`, `beginAttempt`, `endAttempt`, `endTestPart`, `timeUp`) are turned into these, per item.
+ *
+ * @beta
  */
 export const ITEM_LIFECYCLE_EVENTS = [
   'beginAttempt',
@@ -65,9 +70,14 @@ export const ITEM_LIFECYCLE_EVENTS = [
   'endSolution'
 ] as const;
 
+/** @beta */
 export type ItemLifecycleEvent = (typeof ITEM_LIFECYCLE_EVENTS)[number];
 
-/** The conditions a transition can depend on; `itemLifecycleGuards` reads them for one item. */
+/**
+ * The conditions a transition can depend on; `itemLifecycleGuards` reads them for one item.
+ *
+ * @beta
+ */
 export const ITEM_LIFECYCLE_GUARDS = [
   'attemptsLeft',
   'individualSubmission',
@@ -77,21 +87,35 @@ export const ITEM_LIFECYCLE_GUARDS = [
   'showSolution'
 ] as const;
 
+/** @beta */
 export type ItemLifecycleGuard = (typeof ITEM_LIFECYCLE_GUARDS)[number];
 
+/** @beta */
 export type ItemLifecycleGuards = Readonly<Record<ItemLifecycleGuard, boolean>>;
 
-/** One way out of a state: taken when every `when` guard holds and no `unless` guard does. */
+/**
+ * One way out of a state: taken when every `when` guard holds and no `unless` guard does.
+ *
+ * @beta
+ */
 export interface ItemLifecycleBranch {
   readonly to: ItemLifecycleState;
   readonly when?: readonly ItemLifecycleGuard[];
   readonly unless?: readonly ItemLifecycleGuard[];
 }
 
-/** A state with no guard, or branches tried in order, the first that holds taken. */
+/**
+ * A state with no guard, or branches tried in order, the first that holds taken.
+ *
+ * @beta
+ */
 export type ItemLifecycleTarget = ItemLifecycleState | readonly ItemLifecycleBranch[];
 
-/** The transition table: a pair it does not list is refused. */
+/**
+ * The transition table: a pair it does not list is refused.
+ *
+ * @beta
+ */
 export const ITEM_LIFECYCLE: Readonly<
   Record<ItemLifecycleState, Readonly<Partial<Record<ItemLifecycleEvent, ItemLifecycleTarget>>>>
 > = {
@@ -134,6 +158,8 @@ export const ITEM_LIFECYCLE: Readonly<
  * The state an item session goes to on `event`, or null when the table refuses it: the pair is not
  * listed, or no branch's guards hold. Pure: the same state, event and guards give the same answer
  * on every runtime.
+ *
+ * @beta
  */
 export function transition(
   state: ItemLifecycleState,
@@ -149,7 +175,11 @@ export function transition(
   return branch?.to ?? null;
 }
 
-/** What the guards of one item session are read from. */
+/**
+ * What the guards of one item session are read from.
+ *
+ * @beta
+ */
 export interface ItemLifecycleInput {
   /** The item-ref's resolved session control (`ItemRefModel.sessionControl`). */
   sessionControl: Pick<SessionControl, 'maxAttempts' | 'allowReview' | 'showSolution'>;
@@ -175,6 +205,8 @@ export interface ItemLifecycleInput {
  * has used `max-attempts` (0 is unlimited); an adaptive item, which ignores `max-attempts`, until its
  * response processing set `completionStatus` to `completed`. In a part with simultaneous submission
  * every item has "one and only one attempt" (§4.1), used when the part is submitted.
+ *
+ * @beta
  */
 export function hasAttemptsLeft({
   sessionControl: { maxAttempts },
@@ -189,7 +221,11 @@ export function hasAttemptsLeft({
   return maxAttempts === 0 || numAttempts < maxAttempts;
 }
 
-/** The guards of one item session, from its session control, its facts, its part and its variables. */
+/**
+ * The guards of one item session, from its session control, its facts, its part and its variables.
+ *
+ * @beta
+ */
 export function itemLifecycleGuards(input: ItemLifecycleInput): ItemLifecycleGuards {
   return {
     attemptsLeft: hasAttemptsLeft(input),
@@ -203,7 +239,11 @@ export function itemLifecycleGuards(input: ItemLifecycleInput): ItemLifecycleGua
   };
 }
 
-/** What a version 1 state, or a test restored from one, tells about an item session. */
+/**
+ * What a version 1 state, or a test restored from one, tells about an item session.
+ *
+ * @beta
+ */
 export interface ItemLifecycleSeedInput
   extends Pick<ItemLifecycleInput, 'sessionControl' | 'adaptive' | 'numAttempts' | 'completionStatus'>,
     Partial<Pick<ItemLifecycleInput, 'submissionMode'>> {
@@ -224,6 +264,8 @@ export interface ItemLifecycleSeedInput
  * with individual submission has passed it or its time is up; interacting when it is on screen;
  * initial before its first ended attempt (in a simultaneous part: never opened); else suspended.
  * Never `modalFeedback`, `review` or `solution`: a version 1 state cannot tell them apart.
+ *
+ * @beta
  */
 export function seedItemLifecycle(input: ItemLifecycleSeedInput): ItemLifecycleState {
   // In a simultaneous part sessions pass between interacting and suspended only (§2.8.2): passing an

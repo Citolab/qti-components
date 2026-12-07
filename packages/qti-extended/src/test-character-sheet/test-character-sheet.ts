@@ -48,6 +48,9 @@ const isField = (node: unknown): node is Field =>
  * @csspart button - The button.
  * @csspart sheet - The sheet of characters.
  * @csspart key - One character on the sheet.
+ *
+ * @customElement test-character-sheet
+ * @public
  */
 export class TestCharacterSheet extends LitElement {
   @consume({ context: computedContext, subscribe: true })

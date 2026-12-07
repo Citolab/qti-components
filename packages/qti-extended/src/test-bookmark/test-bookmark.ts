@@ -9,6 +9,8 @@ import type { ComputedContext } from '@citolab/qti-components/qti-base';
 /**
  * The item-ref identifiers bookmarked so far, in the order they were marked: the plugin's entry in the
  * test's state (`session.plugins.bookmarks`). For a host's own navigation: mark these.
+ *
+ * @internal
  */
 export const bookmarkedItems = (context: Pick<ComputedContext, 'plugins'> | undefined): string[] => {
   const marks = context?.plugins?.bookmarks;
@@ -43,6 +45,9 @@ const itemRefOf = (element: Element): string | undefined => {
  * @attr item - The item instance this button marks (`ComputedItem.instance`); without it, the item it is stamped into, or else the one on screen.
  * @attr bookmarked - Reflected: the item on screen is bookmarked.
  * @attr disabled - Reflected: there is no item on screen.
+ *
+ * @customElement test-bookmark
+ * @public
  */
 export class TestBookmark extends LitElement {
   @consume({ context: computedContext, subscribe: true })

@@ -9,6 +9,10 @@ import { watch } from '@qti-components/utilities';
 import type { ComputedContext } from '@citolab/qti-components/qti-base';
 import type { View } from '@citolab/qti-components/qti-base';
 
+/**
+ * @customElement test-view
+ * @public
+ */
 export class TestView extends LitElement {
   static DEFAULT_VIEW_OPTIONS = ['author', 'candidate', 'proctor', 'scorer', 'testConstructor', 'tutor'];
 

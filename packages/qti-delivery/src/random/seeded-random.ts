@@ -1,3 +1,4 @@
+/** @beta */
 export interface SeededRandomSource {
   random(): number;
 }
@@ -9,6 +10,8 @@ export interface SeededRandomSource {
  * standard implementation is available.
  *
  * xmur3-style seed hashing feeds mulberry32 (fast 32-bit generator).
+ *
+ * @beta
  */
 export class SeededRandom implements SeededRandomSource {
   #state: number;
@@ -61,6 +64,7 @@ export class SeededRandom implements SeededRandomSource {
   }
 }
 
+/** @beta */
 export function createSeededRandom(seedKey: string | number): SeededRandomSource {
   return SeededRandom.fromSeedKey(seedKey);
 }

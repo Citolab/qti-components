@@ -20,7 +20,11 @@ export {
   TestTtsStop
 };
 
-/** The text-to-speech elements, for registering them yourself (e.g. in a scoped registry). Defines nothing. */
+/**
+ * The text-to-speech elements, for registering them yourself (e.g. in a scoped registry). Defines nothing.
+ *
+ * @internal
+ */
 export const ttsElements = [
   { tag: 'test-item-to-speech', ctor: TestItemToSpeech },
   { tag: 'test-tts-next', ctor: TestTtsNext },

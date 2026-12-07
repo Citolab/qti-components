@@ -5,6 +5,10 @@ import { computedContext } from '@citolab/qti-components/qti-base';
 
 import type { ComputedContext } from '@citolab/qti-components/qti-base';
 
+/**
+ * @customElement test-print-context
+ * @public
+ */
 export class TestPrintContext extends LitElement {
   @state()
   @consume({ context: computedContext, subscribe: true })

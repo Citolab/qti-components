@@ -10,6 +10,8 @@ import type { ComputedContext } from '@citolab/qti-components/qti-base';
  * The zoom level of the items, 1 is 100%: the plugin's entry in the test's state
  * (`session.plugins.zoom`, absent at 100%). For a host that shows it, or scales something of its own
  * with it.
+ *
+ * @internal
  */
 export const zoomLevel = (context: Pick<ComputedContext, 'plugins'> | undefined): number => {
   const level = context?.plugins?.zoom;
@@ -111,7 +113,12 @@ abstract class TestZoomControl extends LitElement {
   }
 }
 
-/** @attr step - How much one press adds to the level (default 0.1). @attr max - The largest level (default 2). */
+/**
+ * @attr step - How much one press adds to the level (default 0.1). @attr max - The largest level (default 2).
+ *
+ * @customElement test-zoom-in
+ * @public
+ */
 export class TestZoomIn extends TestZoomControl {
   protected next(): number | undefined {
     const level = round(this.level + this.step);
@@ -119,7 +126,12 @@ export class TestZoomIn extends TestZoomControl {
   }
 }
 
-/** @attr step - How much one press takes off the level (default 0.1). @attr min - The smallest level (default 0.5). */
+/**
+ * @attr step - How much one press takes off the level (default 0.1). @attr min - The smallest level (default 0.5).
+ *
+ * @customElement test-zoom-out
+ * @public
+ */
 export class TestZoomOut extends TestZoomControl {
   protected next(): number | undefined {
     const level = round(this.level - this.step);
@@ -127,7 +139,12 @@ export class TestZoomOut extends TestZoomControl {
   }
 }
 
-/** Back to 100%. Shows the level when it has no content of its own; never disabled, so the level always reads well. */
+/**
+ * Back to 100%. Shows the level when it has no content of its own; never disabled, so the level always reads well.
+ *
+ * @customElement test-zoom-reset
+ * @public
+ */
 export class TestZoomReset extends TestZoomControl {
   static override styles = [
     styles.button,
@@ -147,7 +164,11 @@ export class TestZoomReset extends TestZoomControl {
   }
 }
 
-/** The zoom elements, for registering them yourself (e.g. in a scoped registry). Defines nothing. */
+/**
+ * The zoom elements, for registering them yourself (e.g. in a scoped registry). Defines nothing.
+ *
+ * @internal
+ */
 export const zoomElements = [
   { tag: 'test-zoom-in', ctor: TestZoomIn },
   { tag: 'test-zoom-out', ctor: TestZoomOut },

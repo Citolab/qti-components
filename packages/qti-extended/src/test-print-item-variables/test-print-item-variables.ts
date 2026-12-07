@@ -9,6 +9,8 @@ import type { ComputedContext } from '@citolab/qti-components/qti-base';
 /**
  * A variable value as text: a list as `a, b`, a record (e.g. the response of a PCI) as `time: 3.6, point: 455 250`.
  * Without this a record printed as "[object Object]".
+ *
+ * @internal
  */
 export const formatVariableValue = (value: unknown): string => {
   if (value === null || value === undefined) return '';
@@ -21,6 +23,10 @@ export const formatVariableValue = (value: unknown): string => {
   return String(value);
 };
 
+/**
+ * @customElement test-print-item-variables
+ * @public
+ */
 export class TestPrintVariables extends LitElement {
   @consume({ context: computedContext, subscribe: true })
   public computedContext?: ComputedContext;

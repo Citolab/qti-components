@@ -51,6 +51,7 @@ function getHighlightSheet(): CSSStyleSheet {
   return highlightSheet;
 }
 
+/** @internal */
 type SpeechState = 'idle' | 'playing' | 'paused';
 
 // ─── TTS Context ──────────────────────────────────────────────────────────────
@@ -74,6 +75,7 @@ export interface TtsContext {
 }
 
 export { SpeechState };
+/** @internal */
 export const ttsContext = createContext<TtsContext>(Symbol('tts-context'));
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
@@ -312,6 +314,10 @@ abstract class TtsButtonBase extends LitElement {
  * @cssstate paused  - Speech is paused
  */
 
+/**
+ * @customElement test-item-to-speech
+ * @public
+ */
 export class TestItemToSpeech extends LitElement {
   static override styles = css`
     :host {
@@ -975,6 +981,10 @@ export class TestItemToSpeech extends LitElement {
  * @csspart button
  */
 
+/**
+ * @customElement test-tts-play
+ * @public
+ */
 export class TestTtsPlay extends TtsButtonBase {
   /** Accessible name of the button while speech is playing; see `label`. */
   @property({ type: String, attribute: 'pause-label' }) pauseLabel?: string;
@@ -1004,6 +1014,10 @@ export class TestTtsPlay extends TtsButtonBase {
  * @csspart button
  */
 
+/**
+ * @customElement test-tts-pause
+ * @public
+ */
 export class TestTtsPause extends TtsButtonBase {
   override render() {
     return html`
@@ -1025,6 +1039,10 @@ export class TestTtsPause extends TtsButtonBase {
  * @csspart button
  */
 
+/**
+ * @customElement test-tts-resume
+ * @public
+ */
 export class TestTtsResume extends TtsButtonBase {
   override render() {
     return html`
@@ -1046,6 +1064,10 @@ export class TestTtsResume extends TtsButtonBase {
  * @csspart button
  */
 
+/**
+ * @customElement test-tts-stop
+ * @public
+ */
 export class TestTtsStop extends TtsButtonBase {
   override render() {
     const idle = this._tts?.state === 'idle' && !this._tts?.picking;
@@ -1066,6 +1088,10 @@ export class TestTtsStop extends TtsButtonBase {
  * @csspart button
  */
 
+/**
+ * @customElement test-tts-prev
+ * @public
+ */
 export class TestTtsPrev extends TtsButtonBase {
   override render() {
     const collected = (this._tts?.elementCount ?? 0) > 0;
@@ -1091,6 +1117,10 @@ export class TestTtsPrev extends TtsButtonBase {
  * @csspart button
  */
 
+/**
+ * @customElement test-tts-next
+ * @public
+ */
 export class TestTtsNext extends TtsButtonBase {
   override render() {
     const count = this._tts?.elementCount ?? 0;
@@ -1119,6 +1149,10 @@ export class TestTtsNext extends TtsButtonBase {
  * @csspart button
  */
 
+/**
+ * @customElement test-tts-pick
+ * @public
+ */
 export class TestTtsPick extends TtsButtonBase {
   protected override get selected(): boolean {
     return this._tts?.picking ?? false;

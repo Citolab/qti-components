@@ -1,12 +1,20 @@
 import type { RandomSource } from './shuffle.js';
 
-/** A child of a section that selection can pick: an item-ref or a subsection, which counts as one. */
+/**
+ * A child of a section that selection can pick: an item-ref or a subsection, which counts as one.
+ *
+ * @beta
+ */
 export interface SelectionUnit {
   /** `required="true"`: always in the selection. */
   required: boolean;
 }
 
-/** A section's `qti-selection` (QTI 3 info model §5.129). */
+/**
+ * A section's `qti-selection` (QTI 3 info model §5.129).
+ *
+ * @beta
+ */
 export interface SelectionRule {
   /** How many units to select. */
   select: number;
@@ -37,6 +45,8 @@ const randomValue = (source: RandomSource): number => (typeof source === 'functi
  * Throws a `RangeError` for what QTI calls an error: a `select` that is not a whole number of zero or
  * more, below the number of required units, or above the number of units without replacement (or
  * above zero with no units at all).
+ *
+ * @beta
  */
 export function selectUnits(units: readonly SelectionUnit[], rule: SelectionRule, random: RandomSource): number[] {
   const { select, withReplacement = false } = rule;

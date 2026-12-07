@@ -677,6 +677,7 @@ are on their way out with what uses them: the `Stored*` and `SessionContext` typ
 | `@qti-components/test`        | `QtiTestStateSession`, `QtiTestStateValue`, `QtiTestTiming`, `QtiTestStopwatch`, `QtiTestPluginState`, `StoredTestContext`, `StoredSessionContext`, `StoredVariable`, `ITestStateMixin`, `ITestProcessingMixin`, `IMyQtiTest` (the parts of `IQtiTest`)                                                                                                                                                                           |
 | `@qti-components/elements`    | `PublicItemEventName`                                                                                                                                                                                                                                                                                                                                                                                                             |
 | `@qti-components/corrections` | `Correctness`                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| `@qti-components/extended`    | `StampContext`, `StampItem`, `StampSection`, `TimerScope`                                                                                                                                                                                                                                                                                                                                                                         |
 
 ### Editor
 
@@ -693,7 +694,7 @@ the rest of this page.
 ## Experimental packages
 
 Published, but not covered by this page's promises until they leave 0.x: their API may change in
-any minor.
+any minor. Their exports are tagged `@beta` in the API report.
 
 - **`@qti-components/delivery`** (roadmap 1, T0): the delivery engine with no browser globals, for a
   Node server that runs the same rules as the browser. Its delivery state (the one source of truth,
@@ -748,9 +749,11 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 - **Imports:** the package `exports` map; nothing below an entry point resolves.
 - **Types:** every export carries a release tag: `@public` when this page lists it (or a public
   signature uses it), `@internal` otherwise. An API report per package (`api/*.api.md`, API
-  Extractor) is checked in, and CI's `package` job fails when the built `.d.ts` no longer matches
-  it (`pnpm run api`). Done for `@qti-components/base`, `/test`, `/item`, `/transformers`,
-  `/loader`, `/elements`, `/processing` and `/corrections` (2026-12-07); the other packages follow. Stripping `@internal` from the published `.d.ts` comes later: our
+  Extractor) is checked in, and CI's `package` job fails when the built `.d.ts` no longer matches it
+  (`pnpm run api`). Done for `base`, `test`, `item`, `transformers`, `loader`, `elements`,
+  `processing`, `corrections`, `extended`, `delivery` (`@beta`, see Experimental packages) and
+  `utilities` (2026-12-07); `interactions-core`, the interactions and the umbrella follow
+  (`qti-theme` has no types). Stripping `@internal` from the published `.d.ts` comes later: our
   packages build against each other's `.d.ts`, so the `@internal` names other packages import move
   to an internal entry point first, and class members they override cannot be stripped at all.
 - **Events:** internal events are not `composed`, so they never leave `test-container`'s shadow

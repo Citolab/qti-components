@@ -2,7 +2,11 @@ import { itemLifecycleGuards, seedItemLifecycle, transition } from './item-lifec
 
 import type { ItemLifecycleInput, ItemLifecycleSeedInput, ItemLifecycleState } from './item-lifecycle.js';
 
-/** One item session as a delivery keeps it between updates: its state, and the attempts it was last seen with. */
+/**
+ * One item session as a delivery keeps it between updates: its state, and the attempts it was last seen with.
+ *
+ * @beta
+ */
 export interface ItemSession {
   readonly state: ItemLifecycleState;
   /** The ended attempts when `state` was last set; a different count means the state came from elsewhere. */
@@ -11,7 +15,11 @@ export interface ItemSession {
   readonly adaptive: boolean;
 }
 
-/** What a delivery knows about an item session at an update. */
+/**
+ * What a delivery knows about an item session at an update.
+ *
+ * @beta
+ */
 export interface ItemSessionFacts
   extends ItemLifecycleSeedInput,
     Pick<ItemLifecycleInput, 'navigationMode' | 'submissionMode'> {
@@ -31,6 +39,8 @@ const OVER: readonly ItemLifecycleState[] = ['closed', 'review', 'solution'];
  * linear part with individual submission has passed, or whose time is up, is closed. A session not seen before, or whose attempts changed outside
  * `endItemAttempt` (a restored or assigned state) or whose item turned out adaptive (its facts came
  * later), is seeded again with `seedItemLifecycle`.
+ *
+ * @beta
  */
 export function followItemSession(previous: ItemSession | undefined, facts: ItemSessionFacts): ItemSession {
   const { numAttempts, adaptive } = facts;
@@ -58,6 +68,8 @@ export function followItemSession(previous: ItemSession | undefined, facts: Item
  * The session after an attempt ended, `facts.numAttempts` counting it. An interacting session goes
  * through the table's `endAttempt`, and then `endItemSession` when its time is up; one in any other state had its attempt ended before this delivery
  * saw it begin, so it is seeded as an item on screen.
+ *
+ * @beta
  */
 export function endItemAttempt(previous: ItemSession | undefined, facts: ItemSessionFacts): ItemSession {
   const { numAttempts, adaptive } = facts;

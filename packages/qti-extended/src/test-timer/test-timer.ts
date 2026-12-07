@@ -7,7 +7,11 @@ import { activeItem, activeTestPart, sectionsInOrder } from '@citolab/qti-compon
 import type { PropertyValues } from 'lit';
 import type { ComputedContext, ComputedTimeLimit } from '@citolab/qti-components/qti-base';
 
-/** Which limit a timer shows. */
+/**
+ * Which limit a timer shows.
+ *
+ * @public
+ */
 export type TimerScope = 'test' | 'test-part' | 'section' | 'item';
 
 /** The limit with a `max-time` for `scope` where the candidate is now, or undefined. */
@@ -58,6 +62,8 @@ function clockText(seconds: number): string {
  * @csspart time - The time left, `m:ss` or `h:mm:ss`.
  * @cssstate warning - At most `warn-at` seconds are left.
  * @cssstate expired - The time is over: up, or late with `allow-late-submission`.
+ *
+ * @public
  */
 export class TestTimer extends LitElement {
   @consume({ context: computedContext, subscribe: true })

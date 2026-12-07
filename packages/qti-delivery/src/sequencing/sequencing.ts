@@ -20,9 +20,14 @@ import type { ItemInstanceId } from '../state/delivery-state.js';
  * target lands.
  */
 
+/** @beta */
 export type SequencingLevel = 'testPart' | 'section' | 'itemRef';
 
-/** One `qti-pre-condition` or `qti-branch-rule`, by its owner and its place among the owner's rules. */
+/**
+ * One `qti-pre-condition` or `qti-branch-rule`, by its owner and its place among the owner's rules.
+ *
+ * @beta
+ */
 export interface SequencingRule {
   level: SequencingLevel;
   /** The identifier of the test part, section or item-ref (instance id) that holds the rule. */
@@ -32,17 +37,29 @@ export interface SequencingRule {
   index: number;
 }
 
-/** Answers whether a rule's expression is true now. */
+/**
+ * Answers whether a rule's expression is true now.
+ *
+ * @beta
+ */
 export type EvaluateRule = (rule: SequencingRule) => boolean;
 
-/** A stable text key for a rule, `level:owner:kind:index`, as the test vectors write it. */
+/**
+ * A stable text key for a rule, `level:owner:kind:index`, as the test vectors write it.
+ *
+ * @beta
+ */
 export const ruleKey = ({ level, owner, kind, index }: SequencingRule): string => `${level}:${owner}:${kind}:${index}`;
 
+/** @beta */
 export const EXIT_SECTION = 'EXIT_SECTION';
+/** @beta */
 export const EXIT_TESTPART = 'EXIT_TESTPART';
+/** @beta */
 export const EXIT_TEST = 'EXIT_TEST';
 const RESERVED_TARGETS = new Set([EXIT_SECTION, EXIT_TESTPART, EXIT_TEST]);
 
+/** @beta */
 export interface NextItem {
   /** The item instance to present, or null when the test has no item left. */
   id: ItemInstanceId | null;
@@ -86,6 +103,8 @@ function stepsOf(model: TestModel): Step[] {
  *
  * @param model the test model, built from the test as rendered: after selection and ordering
  * @param current the item instance that was just presented
+ *
+ * @beta
  */
 export function nextItem(model: TestModel, current: ItemInstanceId, evaluate: EvaluateRule): NextItem {
   const steps = stepsOf(model);
@@ -108,7 +127,11 @@ export function nextItem(model: TestModel, current: ItemInstanceId, evaluate: Ev
   return { ...presentable(steps, start, from, evaluate, skipped), warnings };
 }
 
-/** The first item to present: the first one whose test part, sections and own pre-conditions pass. */
+/**
+ * The first item to present: the first one whose test part, sections and own pre-conditions pass.
+ *
+ * @beta
+ */
 export function firstItem(model: TestModel, evaluate: EvaluateRule): NextItem {
   return { ...presentable(stepsOf(model), 0, undefined, evaluate, []), warnings: [] };
 }
@@ -238,7 +261,11 @@ function presentable(
   return { id: null, skipped };
 }
 
-/** A branch target QTI forbids (info model §2.8.3.2, §7.5). */
+/**
+ * A branch target QTI forbids (info model §2.8.3.2, §7.5).
+ *
+ * @beta
+ */
 export interface SequencingError {
   level: SequencingLevel;
   owner: string;
@@ -260,6 +287,8 @@ interface Node {
  * ordering): an item or section target must be ahead in the same test part and not inside a
  * section merged from a section-ref that the rule is outside of; a test part's target must be a
  * later test part. Reserved targets are always allowed.
+ *
+ * @beta
  */
 export function sequencingErrors(model: TestModel): SequencingError[] {
   const errors: SequencingError[] = [];
