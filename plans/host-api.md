@@ -629,6 +629,53 @@ Plus `color-scheme` (a CSS property, not a variable): every light / dark default
 `computedContext` is the one context a plugin reads; `qti-test` provides it. Components do not consume
 the test, session, config or QTI contexts; a host sets them through the properties above.
 
+## Types and helpers
+
+Hosts also import these by name. They are public: within a major they keep working as described
+here, and changing one needs a migration note. Found by reading what the hosts import (2026-12-07);
+any exported name not on this page is internal and is stripped from the published `.d.ts`
+(roadmap 5 phase 10).
+
+**Element classes are public as types.** Every element class (`QtiTest`, `TestContainer`,
+`QtiAssessmentItemRef`, `QtiRubricBlock`, a `Qti*Interaction`, …) stays exported, so a host can type
+a ref, a cast or an event detail with it, and `HTMLElementTagNameMap` and the JSX types can name
+it. The class name is public; of its members, only the ones this page lists are. The rest are
+`@internal`, even when TypeScript shows them. Subclassing is supported only for the classes under
+Extending; `qti-test` is not one of them.
+
+### Helpers
+
+| Name                                       | From                                                  | What it is                                                                                     |
+| ------------------------------------------ | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `qtiTransformItem()`, `qtiTransformTest()` | `@qti-components/transformers`                        | The chainable item and test XML transformers, for use outside the transform callbacks.         |
+| `transformItemApi`, `transformTestApi`     | `@qti-components/transformers`                        | Their types: what the `postLoadTransformCallback` and `postLoadTestTransformCallback` receive. |
+| `getManifestInfo(url)`, `ManifestInfo`     | `@qti-components/loader`                              | Reads an `imsmanifest.xml`: the test and its items.                                            |
+| `asSeed(value)`                            | `@qti-components/base`                                | Checks a stored seed and types it as a `Seed`; `undefined` when it is not one.                 |
+| `dispatchPublic`, `controlStyles`          | `@qti-components/test/plugin-api`                     | For plugins: send a `qc-*` event with its alias; the look of the test controls.                |
+| `ModuleResolutionConfig`                   | `@qti-components/custom-interaction`                  | The shape of a PCI's module resolution file.                                                   |
+| `CustomElements`                           | `@citolab/qti-components/react` (generated JSX types) | Every element and its attributes, for `JSX.IntrinsicElements`.                                 |
+
+### Types
+
+| Name                                   | From                   | What it is                                                                                          |
+| -------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------- |
+| `IQtiTest`, `ITestNavigationMixin`     | `@qti-components/test` | The members of `<qti-test>` as an interface, for typing the element where the class is not at hand. |
+| `ComputedContext`                      | `@qti-components/base` | What `computedContext` holds.                                                                       |
+| `TestContext`, `ItemContext`           | `@qti-components/base` | What `testContext` and an item's context hold; deprecated with `testContext` (10.0, gone in 11).    |
+| `VariableValue`, `VariableDeclaration` | `@qti-components/base` | One variable's value, and its declaration.                                                          |
+
+### Editor
+
+What an authoring tool (QTI-Editor) builds on, to show and edit items with our look. Public like
+the rest of this page.
+
+| Name                                                                                                                                    | From                                                                                          |
+| --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `MenuAutoSizeMixin`, `DropzoneAutoSizeMixin`, `VocabularyMixin`                                                                         | `@qti-components/interactions-core`, `…/mixins/menu-auto-size`, `…/mixins/dropzone-auto-size` |
+| `static styles` of `QtiGap`, `QtiGapText`, `QtiHottext`, `QtiInlineChoice`, `QtiPrompt`, `QtiSimpleAssociableChoice`, `QtiSimpleChoice` | `@qti-components/interactions-core`                                                           |
+| Each interaction's styles                                                                                                               | `@qti-components/<interaction>/styles`                                                        |
+| The theme                                                                                                                               | `@qti-components/theme`, `/item.css`, `/item-css`, `/native.css`, `/tokens.json`              |
+
 ## Experimental packages
 
 Published, but not covered by this page's promises until they leave 0.x: their API may change in
@@ -666,6 +713,7 @@ These still work for one major, then go. Each warns once in development.
 | `navigate` unset or `null` to stop the test from starting                                                                                                          | `state` as a promise, or `start-at`                                                                              | `navigate` is the unit only, default `item`.                                                                     |
 | `cito-*` events                                                                                                                                                    | the `qc-*` name                                                                                                  | Sent and handled next to the new name.                                                                           |
 | `qti-stamp-context-updated` (from `<test-stamp>`)                                                                                                                  | `qc-stamp-context-updated`                                                                                       | Sent next to the new name.                                                                                       |
+| `TestContext`, `ItemContext` (types)                                                                                                                               | `state` and `item(id)`                                                                                           | Deprecated with `testContext`; removed in 11.                                                                    |
 
 `updateItemVariables(itemRefId, variables, state?)` stays as it is for now: it also sets the
 item's `state`, which `setOutcomes` does not cover. Decide with the next item-tier change.
@@ -1148,6 +1196,16 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   the part's own pre-conditions count. Sequencing runs on the test model in
   `@qti-components/delivery` (`nextItem`, `firstItem`); only the rules' expressions are evaluated by
   their elements.
+- **What hosts import is public, element classes as types** (2026-12-07, user, roadmap 5 phase
+  10): before stripping, every name the hosts import was checked against this page
+  (CitoTestUit, Examenkompas, Kennisnet, Peilinglezen, qti-player and QTI-Editor, read from
+  source). The helpers and types they use are listed (Types and helpers), not replaced. Element
+  classes are public as types only, with their listed members: `HTMLElementTagNameMap` and the JSX
+  types name them, so they cannot be stripped. QTI-Editor's mixins, `static styles` and `/styles`
+  exports are a named Editor surface, so the `./*` wildcard exports can close. `TestContext` and
+  `ItemContext` are deprecated with `testContext`. Subclassing `qti-test` is not supported
+  (Peilinglezen's `QtiPlayer extends QtiTest`). Rejected: replacing the helpers with new names (no
+  gain for the hosts) and keeping the wildcards open.
 
 ### Carried over from the host survey
 

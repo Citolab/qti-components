@@ -697,3 +697,15 @@ Do: where the player still sets `initContext` (the T2b entry above names `update
 set `itemData` on `qti-test` instead, the same array; `initContext` is now an alias and warns once.
 The `setOutcomes` entry above applies now: `setOutcomeVariable` warns once in development.
 Evidence: today's checkout searched for `initContext`, none found; not run
+
+### What you import is public; element classes as types (roadmap 5, phase 10)
+
+Status: recommended; `TestContext` and `ItemContext` deprecated
+Members: `TestContainer`, `IQtiTest`, `ITestNavigationMixin`, `QtiRubricBlock`, `QtiGapText`, `QtiSimpleAssociableChoice`, `TestContext`, `ItemContext`, `VariableValue`
+Do: nothing when you move from the `@kennisnet/qti-components` fork to `@citolab/qti-components`
+10: host-api.md lists all of these, so they are not stripped from the `.d.ts`. The element classes
+are public as types only: the casts in `draggables.ts` keep working, but use only the members
+host-api.md lists. `TestContext` and `ItemContext` go with `testContext` in 11: the store moves to
+`QtiTestState` (the `testContext` entries above).
+Evidence: read from `projects/shared/src/lib/qti/{test-container,events,qti-test}.ts`,
+`qti/item/draggables.ts:1` and `player/store/*`, not run

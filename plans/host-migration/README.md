@@ -48,6 +48,7 @@ reads from its own version downward.
 | `itemData` on `qti-test` (`initContext` an alias); `setOutcomes` on `qti-test` and `qti-item`; `qc-test-set-outcomes` (`qc-test-update-outcome` an alias); `updateOutcomeVariable` and `setOutcomeVariable` deprecated | roadmap 5 phase 6            | deprecated aliases, recommended                                          |
 | `src` on `qti-test`; `test-url` on `test-container` a deprecated alias                                                                                                                                                 | roadmap 5 phase 2            | deprecated alias, recommended move                                       |
 | The test starts by itself (`navigate` defaults to `item`); `state` may be a promise and keeps the seed; `start-at`                                                                                                     | roadmap 5 phase 2            | breaking where a host navigates on load (CTU, EK); recommended elsewhere |
+| What hosts import is listed in host-api.md (Types and helpers); element classes public as types; `TestContext`/`ItemContext` deprecated with `testContext`; PL's `QtiTest` subclass unsupported                        | roadmap 5 phase 10           | recommended; breaking for PL                                             |
 
 ## Changes that hit one host
 

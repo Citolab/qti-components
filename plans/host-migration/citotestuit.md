@@ -804,3 +804,14 @@ Do: move the `initContext={items.map(…)}` prop (`AssessmentPlayerView.tsx:2190
 of the test's `itemData` and warns once. The scorer template's `<test-scoring-buttons>` now sends
 `qc-test-set-outcomes` (the score as a string); nothing to change there.
 Evidence: read from `frontend/packages/ui/src/assessment-player/AssessmentPlayerView.tsx:2185-2195`, not run
+
+### What you import is public; element classes as types (roadmap 5, phase 10)
+
+Status: recommended (nothing to change)
+Members: `asSeed`, `QtiContext`; `IQtiTest`, `QtiTest`, `TestContainer`, `QtiAssessmentItemRef` (`/qti-test`); `transformItemApi`, `transformTestApi`, `qtiTransformItem` (`/qti-transformers`); `CustomElements` (`/react`); the `Qti*Interaction` and correction classes your stats views use
+Do: nothing. host-api.md now lists all of these (Types and helpers, Extending), so they are not
+stripped from the `.d.ts` in 10.0. The element classes are public as types: type refs with them, and
+use only the members host-api.md lists. Other members you see in TypeScript are `@internal`.
+Evidence: read from `frontend/packages/ui/src/assessment-player/AssessmentPlayerView.tsx:19-30`,
+`frontend/apps/student/src/features/assessment/pages/AssessmentPlayer.tsx:33`,
+`frontend/packages/data/src/lib/qti.ts` and `frontend/apps/admin/src/features/review/qti-stats/*`, not run
