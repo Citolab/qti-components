@@ -1,5 +1,11 @@
 # @citolab/qti-components
 
+## 10.0.0-next.53
+
+### Patch Changes
+
+- [#366](https://github.com/Citolab/qti-components/pull/366) [`3d3e44f`](https://github.com/Citolab/qti-components/commit/3d3e44f57ed77288e772b1d5467055efac9bd404) Thanks [@Marcelh1983](https://github.com/Marcelh1983)! - The QTI 3 shared CSS classes `qti-bordered`, `qti-well` and `qti-underline` now render. The shared sheet (qti3p0.css, 1EdTech's, left untouched) paints them with `--table-border-color`, `--well-bg`, `--well-border`, `--well-box-shadow` and `--foreground`, which nothing declared, so a table or block the author marked bordered showed no border and a well had no fill or frame. They are now declared with the spec's own example values (`native.css`, also inlined into the PCI iframe), and in the theme `--table-border-color` follows `--qti-border-color`. Hosts that declared `--table-border-color` themselves as a workaround can drop it; declaring any of these still overrides the default.
+
 ## 10.0.0-next.52
 
 ### Patch Changes
