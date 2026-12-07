@@ -21,12 +21,12 @@ const settle = async (interaction: QtiMatchInteraction) => {
   await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 };
 
-const baseTemplate = (disableAfterMaxReached: boolean) => html`
+const baseTemplate = (disableAtMaxChoices: boolean) => html`
   <qti-match-interaction
     data-testid="interaction"
     response-identifier="RESPONSE"
     max-associations="1"
-    .configContext=${{ disableAfterMaxReached }}
+    .configContext=${{ disableAtMaxChoices }}
   >
     <qti-simple-match-set>
       <qti-simple-associable-choice identifier="A" match-max="0">Alpha</qti-simple-associable-choice>
@@ -58,7 +58,7 @@ const normalizeResponse = (interaction: QtiMatchInteraction): string[] => {
 };
 
 export const DisableAfterMaxReachedEnabledViaConfigProvider: Story = {
-  name: 'Config Wrapper: disableAfterMaxReached = true',
+  name: 'Config Wrapper: disableAtMaxChoices = true',
   render: () => baseTemplate(true),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -82,7 +82,7 @@ export const DisableAfterMaxReachedEnabledViaConfigProvider: Story = {
 };
 
 export const DisableAfterMaxReachedDisabledViaConfigProvider: Story = {
-  name: 'Config Wrapper: disableAfterMaxReached = false',
+  name: 'Config Wrapper: disableAtMaxChoices = false',
   render: () => baseTemplate(false),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

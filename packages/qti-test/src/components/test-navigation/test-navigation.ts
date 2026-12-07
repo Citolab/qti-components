@@ -131,6 +131,10 @@ export class TestNavigation extends LitElement {
         host.qtiContext = this.#pendingQtiContext;
         this.#pendingQtiContext = undefined;
       }
+      if (host && this.#pendingConfig) {
+        host.configContext = this.#pendingConfig;
+        this.#pendingConfig = undefined;
+      }
       if (host) this.#registerLinearNext(host);
     }
   });
@@ -193,7 +197,7 @@ export class TestNavigation extends LitElement {
 
   #tick = (): void => {
     this.requestUpdate();
-    const every = this.configContext?.timingSaveInterval ?? DEFAULT_SAVE_INTERVAL;
+    const every = this.#options.timingSaveInterval ?? DEFAULT_SAVE_INTERVAL;
     if (every > 0 && ++this.#ticks >= every) {
       this.#ticks = 0;
       this.#save();
@@ -205,14 +209,14 @@ export class TestNavigation extends LitElement {
   #onVisibilityChange = (): void => {
     if (document.visibilityState === 'hidden') {
       // Stop the stopwatches now, not at the next render, which a hidden page may never get.
-      if (this.configContext?.pauseWhenHidden) this.#followTiming();
+      if (this.#options.pauseWhenHidden) this.#followTiming();
       this.#save();
     } else this.requestUpdate();
   };
 
   /** The candidate session runs: always while the page is open, unless hidden with `pauseWhenHidden`. */
   #running(): boolean {
-    return !(this.configContext?.pauseWhenHidden && document.visibilityState === 'hidden');
+    return !(this.#options.pauseWhenHidden && document.visibilityState === 'hidden');
   }
 
   /** The `submission-mode` of the test part that holds the item-ref; undefined before the model is known. */
@@ -295,10 +299,7 @@ export class TestNavigation extends LitElement {
       return { reason: rules.maySkip ? 'validate-responses' : 'allow-skipping', itemId: itemRefId };
     }
     if (session.numAttempts === 0 || this.#changed.has(itemRefId)) {
-      this.#assessmentItemFor(itemRefId)?.processResponse(
-        true,
-        this.configContext?.reportValidityAfterScoring === true
-      );
+      this.#assessmentItemFor(itemRefId)?.processResponse(true, this.#options.reportValidityAfterScoring === true);
     }
     return null;
   };
@@ -314,13 +315,43 @@ export class TestNavigation extends LitElement {
     )?.identifier;
   }
 
-  #owner(): { qtiContext: QtiContext } | null {
+  #owner(): { qtiContext: QtiContext; configContext: Readonly<ConfigContext> } | null {
     return this.#testHost.value ?? null;
   }
 
-  @state()
-  @consume({ context: configContext, subscribe: true })
-  public configContext: ConfigContext = {};
+  /** The delivery options `qti-test` provides; what this navigation reads. */
+  #config = new ContextConsumer(this, { context: configContext, subscribe: true });
+
+  get #options(): Readonly<ConfigContext> {
+    return this.#config.value ?? {};
+  }
+
+  /**
+   * @deprecated Set the options on `qti-test` (attributes, or its `configContext`). This is an
+   * alias for the enclosing test's: reading returns it, assigning merges into it, so options set
+   * here now reach the interactions, which they never did before. Removed in 11.
+   *
+   * Written before the navigation is inside a test, it waits and is handed over on connect.
+   */
+  public get configContext(): Readonly<ConfigContext> {
+    return this.#owner()?.configContext ?? { ...this.#pendingConfig };
+  }
+
+  public set configContext(value: Readonly<ConfigContext> | null | undefined) {
+    if (!this.#warnedConfigContext) {
+      this.#warnedConfigContext = true;
+      console.warn(
+        '[qti-components] `test-navigation.configContext` is deprecated and will be removed in 11. ' +
+          'Set the delivery options on `<qti-test>` instead: as attributes, or through its `configContext`.'
+      );
+    }
+    const owner = this.#owner();
+    if (owner) owner.configContext = value;
+    else this.#pendingConfig = { ...this.#pendingConfig, ...value };
+  }
+
+  #pendingConfig?: ConfigContext;
+  #warnedConfigContext = false;
 
   @state()
   @consume({ context: testContext, subscribe: true })
@@ -339,7 +370,13 @@ export class TestNavigation extends LitElement {
   @provide({ context: computedContext })
   protected computedContext: ComputedContext;
 
+  /**
+   * @deprecated Scoring follows `submission-mode` (roadmap 1, T6). Honoured until 11; in a part
+   * with simultaneous submission it adds nothing. Warns once when switched on.
+   */
   @property({ type: Boolean, attribute: 'auto-score-items' }) autoScoreItems = false;
+
+  #warnedAutoScoreItems = false;
 
   #testElement: QtiAssessmentTest;
 
@@ -551,7 +588,7 @@ export class TestNavigation extends LitElement {
       );
       return;
     }
-    const reportValidityAfterScoring = this.configContext?.reportValidityAfterScoring === true ? true : false;
+    const reportValidityAfterScoring = this.#options.reportValidityAfterScoring === true ? true : false;
     qtiAssessmentItemEl.processResponse(true, reportValidityAfterScoring);
   }
 
@@ -588,7 +625,7 @@ export class TestNavigation extends LitElement {
         scoreOutcomeIdentifier.externalScored === null &&
         assessmentItem.adaptive === 'false'
       ) {
-        const reportValidityAfterScoring = this.configContext?.reportValidityAfterScoring === true ? true : false;
+        const reportValidityAfterScoring = this.#options.reportValidityAfterScoring === true ? true : false;
         assessmentItem.processResponse(true, reportValidityAfterScoring);
       }
     }
@@ -668,7 +705,7 @@ export class TestNavigation extends LitElement {
       itemFacts: this.#itemFacts(),
       testContext: this._testContext,
       sessionContext: this._sessionContext,
-      infoItemCategory: this.configContext?.infoItemCategory,
+      infoItemCategory: this.#options.infoItemCategory,
       itemData: this.initContext,
       optimality: this.#optimality,
       lifecycle: new Map([...this.#sessions].map(([identifier, session]) => [identifier, session.state])),
@@ -739,7 +776,7 @@ export class TestNavigation extends LitElement {
     const toScore = pending.closed.filter(id => this.#scoresAtTimeUp(id));
     this.#submitTimedUpSimultaneous(pending.closed, pending.timeUps);
     for (const id of pending.closed) this.#timedUp.add(id);
-    const reportValidityAfterScoring = this.configContext?.reportValidityAfterScoring === true;
+    const reportValidityAfterScoring = this.#options.reportValidityAfterScoring === true;
     for (const id of toScore) this.#assessmentItemFor(id)?.processResponse(true, reportValidityAfterScoring);
     for (const up of pending.timeUps) {
       this.#timeUpsSent.add(`${up.scope}:${up.identifier}`);
@@ -847,6 +884,13 @@ export class TestNavigation extends LitElement {
 
   /* On every change of the candidate's state, the context is derived again. */
   protected override willUpdate(_changedProperties: PropertyValues): void {
+    if (_changedProperties.has('autoScoreItems') && this.autoScoreItems && !this.#warnedAutoScoreItems) {
+      this.#warnedAutoScoreItems = true;
+      console.warn(
+        '[qti-components] `auto-score-items` on `<test-navigation>` is deprecated and will be removed in 11. ' +
+          "Scoring follows each test part's `submission-mode`; in a part with simultaneous submission it adds nothing."
+      );
+    }
     if (!this.#model) return;
     this.computedContext = this.#derive();
     this.dispatchEvent(

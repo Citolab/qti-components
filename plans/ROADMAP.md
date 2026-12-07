@@ -86,7 +86,7 @@ flowchart LR
   P12["5·12 design tokens"]:::done
 
   P2["5·2 src on qti-test, start-up"]:::doing
-  P6["5·6 options as attributes"]:::todo
+  P6["5·6 options as attributes"]:::doing
   P13["5·13 side-effect-free registration"]:::todo
   P14["5·14 qc- names for our elements"]:::todo
   P15["5·15 QTI 3 only"]:::todo
@@ -274,15 +274,16 @@ checked when it gets a phase.
 
 Not QTI features, but slots of their own:
 
-| What                                                                                              | Today                              | Slot                       |
-| ------------------------------------------------------------------------------------------------- | ---------------------------------- | -------------------------- |
-| A processor for response, outcome and template processing without the DOM                         | processing runs as custom elements | roadmap 3                  |
-| `test-container` holding only the current item, not the whole test                                | the whole test is in the DOM       | roadmap 2 (CitoTestUit)    |
-| A .NET port of `delivery`, checked against roadmap 1's test vectors                               | none                               | after roadmap 2            |
-| [Feature modules](feature-modules.md): load only the QTI a test uses; to investigate, API-neutral | every feature always bundled       | decide with T8; after 10.0 |
-| The import checker, `@qti-components/import` ([qti-import.md](qti-import.md))                     | none: nothing warns at runtime     | not decided; needs T6      |
-| Keep loaded items in the navigation instead of fetching each again (issue #242); without the #85 race | every navigation fetches the item  | 10.x, after roadmap 1 T7   |
-| A comment plugin in `qti-extended` (`qc-item-comment`): one per item in a `<template item-ref>`, or following the current item among the controls; from PR #381 | T3c carries `allow-comment`, no UI | after roadmap 1 T3c        |
+| What                                                                                                                                                                                                                                                                                 | Today                                   | Slot                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- | -------------------------- |
+| A processor for response, outcome and template processing without the DOM                                                                                                                                                                                                            | processing runs as custom elements      | roadmap 3                  |
+| `test-container` holding only the current item, not the whole test                                                                                                                                                                                                                   | the whole test is in the DOM            | roadmap 2 (CitoTestUit)    |
+| A .NET port of `delivery`, checked against roadmap 1's test vectors                                                                                                                                                                                                                  | none                                    | after roadmap 2            |
+| [Feature modules](feature-modules.md): load only the QTI a test uses; to investigate, API-neutral                                                                                                                                                                                    | every feature always bundled            | decide with T8; after 10.0 |
+| The import checker, `@qti-components/import` ([qti-import.md](qti-import.md))                                                                                                                                                                                                        | none: nothing warns at runtime          | not decided; needs T6      |
+| Keep loaded items in the navigation instead of fetching each again (issue #242); without the #85 race                                                                                                                                                                                | every navigation fetches the item       | 10.x, after roadmap 1 T7   |
+| Corrections options as attributes on the corrections elements (`correct-response-mode`, `full-correct-response-only-when-incorrect`, `host-api.md` → Delivery options); then revisit whether `configContext` still passes unknown keys through (`host-api.md` → Decided, 2026-12-07) | keys of `configContext`, passed through | not decided; after 5·6     |
+| A comment plugin in `qti-extended` (`qc-item-comment`): one per item in a `<template item-ref>`, or following the current item among the controls; from PR #381                                                                                                                      | T3c carries `allow-comment`, no UI      | after roadmap 1 T3c        |
 
 Test navigation (everything about moving through a `qti-assessment-test`) is in roadmap 1's "QTI
 test support" table; adaptive selection is roadmap 4.

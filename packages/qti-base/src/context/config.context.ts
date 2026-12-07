@@ -3,41 +3,38 @@ import { createContext } from '@lit/context';
 export type ValidationDisplayMode = 'inline' | 'native' | 'both' | 'none';
 
 /**
- * Configuration context for QTI components. Provides runtime options for assessment item and
- * interaction behavior.
+ * The delivery options, as everything inside `qti-test` or `qti-item` reads them: what a delivery
+ * environment decides across items (`plans/host-api.md` → Delivery options).
  *
- * ── Three ways to set it, in the order you should reach for them ─────────────────────────────
+ * ── Where they come from ──────────────────────────────────────────────────────────────────────
  *
- * 1. **On a provider**, for real delivery. `qti-test` and `qti-item` both provide it, so setting
- *    `item.configContext = {…}` configures every interaction inside.
+ * 1. **Attributes on `qti-test` or `qti-item`**, for real delivery. Each option is an attribute
+ *    with a reflecting property (`DeliveryOptionsMixin`), and the element provides this context
+ *    built from them. `configContext` on the element is a view: reading it builds the object,
+ *    assigning it sets the attributes for the keys passed (`undefined` removes one) and keeps the
+ *    rest.
  *
- * 2. **On one interaction, directly** — the development-time route, and the reason
- *    `Interaction.configContext` is public:
+ *        <qti-test src="…" disable-at-max-choices validation-display-mode="none"></qti-test>
  *
- *        orderInteraction.configContext = { allowReorder: false };
- *
- *    or, in a lit-html template, as a property binding — which lands before `connectedCallback`:
+ * 2. **On one interaction, directly**: the development-time route, and the reason
+ *    `Interaction.configContext` is public. An interaction has to work standalone, so in a story
+ *    or a spec there is usually no provider above it:
  *
  *        html`<qti-order-interaction .configContext=${{ allowReorder: false }}>…`
  *
- *    An interaction has to work standalone, so in a story or a spec there is usually no provider
- *    above it, and then nothing ever overwrites what you set. Where a provider DOES exist it wins on
- *    its next emit, because `@consume` writes that same field.
+ *    Where a provider does exist it wins on its next emit, because `@consume` writes that field.
  *
- *    A `qti-config-test-provider` element used to exist for scoping config to a subtree. It is gone:
- *    it was test-only yet registered itself into every consumer's element registry via an unguarded
- *    `@customElement`, which threw whenever two copies of this package ended up in one module graph.
- *    Bind the property on each interaction instead, or provide from `qti-item`.
+ * @lit/context resolves to the nearest provider, so a `qti-item` inside a `qti-test` replaces the
+ * test's options for its item; it does not merge with them.
  *
- * There is no merging at any level: @lit/context resolves to the nearest provider and that object
- * replaces the ancestor's wholesale. A deeper provider therefore has to restate anything from above
- * that it still wants.
+ * Keys that are no attribute (`reportValidityAfterScoring`, the corrections package's options)
+ * pass through the view as given.
  *
  * Note what is NOT here. Options an item author chooses per question are attributes on the
  * interaction (`auto-size-dropzones`, `max-associations`, `disable-animations`); options only a
- * developer chooses are mixin factory arguments or method overrides. This context is for what a
- * delivery environment decides across items. `interactionContext` and `dragDropContext` are neither
- * — they publish derived state (what a choice IS, what a drop HOLDS), never configuration.
+ * developer chooses are mixin factory arguments or method overrides. `interactionContext` and
+ * `dragDropContext` publish derived state (what a choice IS, what a drop HOLDS), never
+ * configuration.
  */
 export interface ConfigContext {
   /**
@@ -48,7 +45,8 @@ export interface ConfigContext {
 
   /**
    * If true, calls reportValidity() on interactions after scoring to show validation feedback.
-   * Used to trigger UI validation after a scoring event.
+   * @deprecated Honoured until 11. Validity reports when an attempt ends or a part is submitted;
+   * `validationDisplayMode: 'none'` hides it.
    */
   reportValidityAfterScoring?: boolean;
 
@@ -62,10 +60,13 @@ export interface ConfigContext {
   validationDisplayMode?: ValidationDisplayMode;
 
   /**
-   * If true, disables further user actions when an interaction reaches its configured maximum.
-   * Applies to both choice-based and drag/drop interactions. Defaults to false: QTI lets the candidate
-   * go over the maximum and reports it with the max-selections message.
+   * `disable-at-max-choices`: if true, disables the remaining choices once an interaction reaches
+   * its maximum. Applies to both choice-based and drag/drop interactions. Defaults to false: QTI
+   * lets the candidate go over the maximum and reports it with the max-selections message.
    */
+  disableAtMaxChoices?: boolean;
+
+  /** @deprecated Use `disableAtMaxChoices` (`disable-at-max-choices`); accepted until 11. */
   disableAfterMaxReached?: boolean;
 
   /**
@@ -75,10 +76,7 @@ export interface ConfigContext {
    */
   allowReorder?: boolean;
 
-  /**
-   * If true, disables further selection in choice interactions after the maximum number of choices is reached.
-   * @deprecated Legacy alias for choice interactions. Prefer disableAfterMaxReached.
-   */
+  /** @deprecated Use `disableAtMaxChoices` (`disable-at-max-choices`); accepted until 11. */
   disableAfterIfMaxChoicesReached?: boolean;
 
   /**
@@ -109,6 +107,12 @@ export interface ConfigContext {
    * Example: `{ sandbox: 'allow-scripts' }` for PCIs from a source the host does not trust.
    */
   pciIframe?: { sandbox?: string; allow?: string };
+
+  /** `pci-sandbox`: `pciIframe.sandbox` as an attribute; the view gives both. */
+  pciSandbox?: string;
+
+  /** `pci-allow`: `pciIframe.allow` as an attribute; the view gives both. */
+  pciAllow?: string;
 
   /**
    * `qti-test` only, in a test with `qti-time-limits`: every how many seconds the time spent is saved

@@ -496,3 +496,12 @@ Do: on upgrade, replace `assessmentItem.updateOutcomeVariable('STEP', subItemCho
 keeps working for one major, with a warning in development. The host does not call
 `setOutcomeVariable` or `updateItemVariables` (searched).
 Evidence: read from `player/src/utils/viewActions.ts:86-93`, not run (this host is on 7.x)
+
+### Delivery options are attributes; `test-navigation.configContext` is an alias (roadmap 5, phase 6)
+
+Status: deprecated
+Members: `configContext` on `test-navigation` and `test-container` (`reportValidityAfterScoring`)
+Do: drop both on 10.0 (the phase 5 entry above). `test-navigation.configContext` (`main.ts:288`)
+is now a deprecated alias of `qti-test`'s and warns once; options belong on `qti-test`, as
+attributes. `test-container` still has no config property, so `:324` does nothing.
+Evidence: read from `player/src/main.ts:284-290, 324`, not run (this host is on 7.x)

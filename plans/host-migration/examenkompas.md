@@ -17,7 +17,7 @@ the entries below say which.
 
 Status: deprecated; the old name still works
 Members: `configContext.disableAfterIfMaxChoicesReached`
-Do: rename to `disableAfterMaxReached` (`assessment.tsx:468-471`). `reportValidityAfterScoring` stays.
+Do: rename to `disableAtMaxChoices` (`assessment.tsx:468-471`; from 10.0, see the phase 6 entry). `reportValidityAfterScoring` stays.
 Evidence: read, not run
 
 ### Interaction parts
@@ -571,3 +571,15 @@ write can be `testRef.current.setOutcomes([{ identifier: 'SCORE', value: value |
 in the shape `qc-item-outcomes-changed` sends; optional.
 Evidence: read from `apps/examenkompas/src/lib/ui/components/examen/digitaal.tsx`; the app searched
 for `updateOutcomeVariable`, `setOutcomeVariable` and `updateItemVariables`, not run
+
+### Delivery options are attributes; `test-navigation.configContext` reaches the items (roadmap 5, phase 6)
+
+Status: behaviour change; deprecated
+Members: `configContext` on `test-navigation` (`disableAfterIfMaxChoicesReached`, `reportValidityAfterScoring`)
+Do: move the options to `qti-test`, as attributes or its `configContext`, and rename
+`disableAfterIfMaxChoicesReached` to `disableAtMaxChoices`: `<qti-test disable-at-max-choices>`.
+`test-navigation.configContext` (`assessment.tsx:468-471`) is now a deprecated alias of the test's
+and warns once. Through it, `disableAfterIfMaxChoicesReached: true` now reaches the interactions,
+which it did not before (phase 5 entry above): choice and drag-and-drop interactions disable their
+remaining choices and targets at the maximum. Check that this is wanted; if not, drop the key.
+Evidence: read from `apps/examenkompas/src/lib/ui/components/examen/assessment.tsx:460-472`, not run

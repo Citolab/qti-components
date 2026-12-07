@@ -101,9 +101,9 @@ It reflects `time-up` and fires `time-up` when it shows; style it through its pa
 
 - `qtiTest.clock` (`{ now(): number }`, milliseconds since the epoch) is where the time comes from;
   `syncedClock(serverNow)` from `@qti-components/delivery` keeps to your server's time.
-- `configContext.timingSaveInterval` (seconds, default 10; 0 only when the page is hidden): how often
+- `timing-save-interval` (seconds, default 10; 0 only when the page is hidden): how often
   `qc-test-state-changed` saves the time.
-- `configContext.pauseWhenHidden` (default off): stop the time while the page is hidden.
+- `pause-when-hidden` (default off): stop the time while the page is hidden.
 
 A server can be the authority: it runs `timeLimitRules` from `@qti-components/delivery` on the saved
 `state.session.timing` with its own clock, and corrects the browser by assigning `qtiTest.state`.

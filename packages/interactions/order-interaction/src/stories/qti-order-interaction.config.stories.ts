@@ -23,13 +23,13 @@ const settle = async (interaction: QtiOrderInteraction) => {
 };
 
 export const DisableAfterMaxReachedEnabledViaConfigProvider: Story = {
-  name: 'Config Wrapper: disableAfterMaxReached = true',
+  name: 'Config Wrapper: disableAtMaxChoices = true',
   render: () => html`
     <qti-order-interaction
       data-testid="interaction"
       response-identifier="RESPONSE"
       max-associations="2"
-      .configContext=${{ disableAfterMaxReached: true }}
+      .configContext=${{ disableAtMaxChoices: true }}
     >
       <qti-simple-choice identifier="A">Choice A</qti-simple-choice>
       <qti-simple-choice identifier="B">Choice B</qti-simple-choice>
@@ -55,13 +55,13 @@ export const DisableAfterMaxReachedEnabledViaConfigProvider: Story = {
 };
 
 export const DisableAfterMaxReachedDisabledViaConfigProvider: Story = {
-  name: 'Config Wrapper: disableAfterMaxReached = false',
+  name: 'Config Wrapper: disableAtMaxChoices = false',
   render: () => html`
     <qti-order-interaction
       data-testid="interaction"
       response-identifier="RESPONSE"
       max-associations="2"
-      .configContext=${{ disableAfterMaxReached: false }}
+      .configContext=${{ disableAtMaxChoices: false }}
     >
       <qti-simple-choice identifier="A">Choice A</qti-simple-choice>
       <qti-simple-choice identifier="B">Choice B</qti-simple-choice>

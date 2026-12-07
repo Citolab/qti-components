@@ -3,13 +3,12 @@ import { html, LitElement } from 'lit';
 import { state } from 'lit/decorators.js';
 
 import { computedItemContext } from '@qti-components/base';
-import { configContext } from '@qti-components/base';
+import { DeliveryOptionsMixin } from '@qti-components/base';
 import { qtiContext } from '@qti-components/base';
 
 import { ItemViewMixin } from '../../mixins/item-view.mixin';
 
 import type { QtiAssessmentItem } from '@qti-components/elements';
-import type { ConfigContext } from '@qti-components/base';
 import type { QtiContext } from '@qti-components/base';
 import type { ItemContext } from '@qti-components/base';
 import type { VariableDeclaration } from '@qti-components/base';
@@ -30,6 +29,17 @@ import type { ComputedItemContext } from '@qti-components/base';
  * `view` selects the audience the item is presented to, which is what reveals `view`-tagged
  * content such as a scorer's `qti-rubric-block` — see `ItemViewMixin`.
  *
+ * Delivery options are attributes (`plans/host-api.md` → Delivery options); `configContext` is a
+ * view over them.
+ *
+ * @attr validation-display-mode - Delivery option: where a validity message shows, `inline` (default), `native`, `both` or `none`.
+ * @attr disable-at-max-choices - Delivery option: disable the remaining choices once `max-choices` is reached.
+ * @attr allow-reorder - Delivery option: `true` or `false`, let a placed chip be moved to another position (unset: per interaction).
+ * @attr inline-choice-prompt - Delivery option: the empty option's label in an inline choice (default `select`).
+ * @attr inline-choice-autosize - Delivery option: `true` (default) or `false`, size an inline choice to its widest option.
+ * @attr pci-sandbox - Delivery option: the `sandbox` attribute of every portable custom interaction's iframe.
+ * @attr pci-allow - Delivery option: the `allow` attribute (permissions policy) of every portable custom interaction's iframe.
+ *
  * ```html
  * <qti-item view="scorer">
  *   <item-container item-url="./path/to/item.xml"></item-container>
@@ -37,15 +47,11 @@ import type { ComputedItemContext } from '@qti-components/base';
  * ```
  */
 
-export class QtiItem extends ItemViewMixin(LitElement) {
+export class QtiItem extends ItemViewMixin(DeliveryOptionsMixin(LitElement)) {
   @state()
   @provide({ context: computedItemContext })
   public computedContext: ComputedItemContext;
   protected assessmentItem?: QtiAssessmentItem;
-
-  @state()
-  @provide({ context: configContext })
-  public configContext: ConfigContext = {};
 
   /**
    * Provided so that descendants (e.g. `<item-container>`) can read the QTI runtime

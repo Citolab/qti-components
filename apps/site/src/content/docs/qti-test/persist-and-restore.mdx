@@ -70,9 +70,9 @@ interface QtiTestState {
 type Stopwatch = { spent: number; since: number | null }; // since: start of the running stretch
 ```
 
-In a test with `qti-time-limits`, `qc-test-state-changed` also fires every 10 seconds and when the page is hidden, so a crash loses at most that much time; `qtiTest.configContext = { timingSaveInterval: 30 }`
+In a test with `qti-time-limits`, `qc-test-state-changed` also fires every 10 seconds and when the page is hidden, so a crash loses at most that much time; `timing-save-interval="30"` on `qti-test`
 changes the 10 (`0`: only when hidden). Time keeps running in a hidden tab unless you set
-`pauseWhenHidden: true` there. The time the test was closed does not
+`pause-when-hidden` there. The time the test was closed does not
 count after a restore. The time is read from `qtiTest.clock`, the browser's clock by default; to
 count on your server's time, set it once the server has told you its time:
 

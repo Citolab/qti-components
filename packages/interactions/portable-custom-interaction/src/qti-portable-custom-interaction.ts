@@ -760,9 +760,11 @@ export class QtiPortableCustomInteraction extends Interaction {
     const iframeName = `qti-pci-${this.responseIdentifier}-${Date.now()}`;
     this.iframe.name = iframeName;
 
-    // What the delivery environment decides for every PCI frame (ConfigContext.pciIframe), before the frame loads:
-    // a sandbox applies only to a document loaded after it is set.
-    const { sandbox, allow } = this.configContext?.pciIframe ?? {};
+    // What the delivery environment decides for every PCI frame (`pci-sandbox` and `pci-allow`, also
+    // `configContext.pciIframe`), before the frame loads: a sandbox applies only to a document loaded after it is set.
+    const config = this.configContext;
+    const sandbox = config?.pciSandbox ?? config?.pciIframe?.sandbox;
+    const allow = config?.pciAllow ?? config?.pciIframe?.allow;
     if (sandbox !== undefined) this.iframe.setAttribute('sandbox', sandbox);
     if (allow) this.iframe.setAttribute('allow', allow);
 

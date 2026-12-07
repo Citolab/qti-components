@@ -34,7 +34,7 @@ Also see the attributes shared by every interaction on the [overview page](/inte
 
 ## `qti-inline-choice-interaction`
 
-The first entry in the dropdown is always a "select" prompt, its text taken from `data-prompt` (dataset), falling back to `configContext.inlineChoicePrompt`, then `'select'`.
+The first entry in the dropdown is always a "select" prompt, its text taken from `data-prompt` (dataset), falling back to the `inline-choice-prompt` delivery option on `qti-test` or `qti-item`, then `'select'`.
 
 `show-correct-response` renders a `[part="correct-option"]` span inline next to the correct choice's content, rather than annotating a specific option row.
 

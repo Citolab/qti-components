@@ -2,7 +2,7 @@ import { ContextProvider, provide } from '@lit/context';
 import { html, LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
-import { configContext, qtiContext } from '@qti-components/base';
+import { DeliveryOptionsMixin, SHARED_DELIVERY_OPTIONS, qtiContext } from '@qti-components/base';
 
 import { testHostContext } from '../../internal/test-host.context';
 import { TestNavigationMixin, TestViewMixin } from '../../mixins';
@@ -11,7 +11,7 @@ import { TestProcessingMixin } from '../../mixins/test-processing.mixin';
 import { TestStateMixin } from '../../mixins/test-state.mixin';
 
 import type { PropertyValues } from 'lit';
-import type { ConfigContext, QtiContext } from '@qti-components/base';
+import type { QtiContext } from '@qti-components/base';
 import type { IQtiTest } from '../../types/iqti-test';
 
 /**
@@ -66,6 +66,16 @@ import type { IQtiTest } from '../../types/iqti-test';
  *
  * @attr navigate - The unit the test pages by: `item` (default) or `section`. `null` (do not start) is deprecated.
  * @attr start-at - The item-ref to start on, a deep link; wins over the saved position, except in a linear test part.
+ * @attr validation-display-mode - Delivery option: where a validity message shows, `inline` (default), `native`, `both` or `none`.
+ * @attr disable-at-max-choices - Delivery option: disable the remaining choices once `max-choices` is reached.
+ * @attr allow-reorder - Delivery option: `true` or `false`, let a placed chip be moved to another position (unset: per interaction).
+ * @attr inline-choice-prompt - Delivery option: the empty option's label in an inline choice (default `select`).
+ * @attr inline-choice-autosize - Delivery option: `true` (default) or `false`, size an inline choice to its widest option.
+ * @attr info-item-category - Delivery option: items with this category are not numbered as questions.
+ * @attr pci-sandbox - Delivery option: the `sandbox` attribute of every portable custom interaction's iframe.
+ * @attr pci-allow - Delivery option: the `allow` attribute (permissions policy) of every portable custom interaction's iframe.
+ * @attr timing-save-interval - Delivery option: with time limits, save the time spent every this many seconds (default 10).
+ * @attr pause-when-hidden - Delivery option: with time limits, stop the time while the page is hidden.
  * @event qc-test-state-changed - The candidate's persistable state changed. `detail` is a `QtiTestState`; assign it back to `state` to resume.
  * @event qc-test-part-submitted - A test part with simultaneous submission was submitted by `submit()`: each item the candidate opened has its one attempt and a closed session. `detail` is `{ testPart, items }` (the item-refs whose attempt ended). Sent before the test's outcome processing.
  * @event qc-test-state-refused - A value assigned to `state` is not a version 1 `QtiTestState`, or a promised state rejected, and was ignored; the test goes on without it. `detail` is `{ message, state }`. Sent once the test has loaded.
@@ -73,7 +83,7 @@ import type { IQtiTest } from '../../types/iqti-test';
  */
 
 export class QtiTest extends TestNavigationMixin(
-  TestViewMixin(TestProcessingMixin(TestStateMixin(TestBaseMixin(LitElement))))
+  TestViewMixin(TestProcessingMixin(TestStateMixin(TestBaseMixin(DeliveryOptionsMixin(LitElement)))))
 ) {
   // TODO: Properly implement IQtiTest interface
   // export class QtiTest extends TestLoaderMixin(TestNavigationMixin(TestViewMixin(TestBase))) {
@@ -103,9 +113,21 @@ export class QtiTest extends TestNavigationMixin(
     if (changed.has('src')) this.#hostProvider.setValue(this, true);
   }
 
-  @state()
-  @provide({ context: configContext })
-  public configContext: ConfigContext = {};
+  /** Items with this category are not numbered as questions. */
+  @property({ attribute: 'info-item-category', reflect: true })
+  public infoItemCategory: string | undefined;
+
+  /** With time limits: every how many seconds the time spent is saved (default 10; 0 only when hidden). */
+  @property({ type: Number, attribute: 'timing-save-interval', reflect: true })
+  public timingSaveInterval: number | undefined;
+
+  /** With time limits: stop the time while the page is hidden. */
+  @property({ type: Boolean, attribute: 'pause-when-hidden', reflect: true })
+  public pauseWhenHidden: boolean | undefined;
+
+  protected get deliveryOptionNames(): readonly string[] {
+    return [...SHARED_DELIVERY_OPTIONS, 'infoItemCategory', 'timingSaveInterval', 'pauseWhenHidden'];
+  }
 
   /**
    * Who is taking which test, and the optional shuffle `seed`. Provided here, at the test, so

@@ -1,6 +1,6 @@
 import { createContext } from '@lit/context';
 
-import type { QtiContext } from '@qti-components/base';
+import type { ConfigContext, QtiContext } from '@qti-components/base';
 import type { Clock } from '@qti-components/delivery';
 import type { QtiTestTiming } from '../types/qti-test-state';
 import type { transformTestApi } from '@qti-components/transformers';
@@ -28,6 +28,9 @@ export interface TestHost extends HTMLElement {
   /** The test's URL; `test-container` loads it. The context is re-sent whenever it changes. */
   src: string | null;
   qtiContext: QtiContext;
+  /** The delivery options: a view over the test's option attributes; assigning merges. */
+  get configContext(): Readonly<ConfigContext>;
+  set configContext(value: Readonly<ConfigContext> | null | undefined);
   postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
   /**
    * Waits for a promised `state` and answers the seed of the state the test will start from, or

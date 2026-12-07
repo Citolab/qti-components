@@ -178,7 +178,7 @@ export const MaxSelectionsMessageAttribute: Story = {
       response-identifier="RESPONSE"
       max-associations="1"
       data-max-selections-message="No more than one choice allowed"
-      .configContext=${{ disableAfterMaxReached: false }}
+      .configContext=${{ disableAtMaxChoices: false }}
     >
       <qti-simple-choice identifier="A">Choice A</qti-simple-choice>
       <qti-simple-choice identifier="B">Choice B</qti-simple-choice>
