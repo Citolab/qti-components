@@ -3,7 +3,7 @@ import { LitElement } from 'lit';
 /**
  * Interface for any object that can process QTI rules
  *
- * @internal
+ * @public
  */
 export interface QtiRuleBase {
   process(): any;

@@ -241,7 +241,8 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
   - [x] `qti-extended`, `qti-delivery` (`@beta`) and `qti-utilities` tagged and reported (2026-12-07).
   - [x] `interactions-core`, the 21 interactions and `qti-interactions` tagged and reported
         (2026-12-07).
-  - [ ] The umbrella `@citolab/qti-components` reported (bundled by tsup).
+  - [x] The umbrella `@citolab/qti-components` reported: `.` and `qti-test/plugin-api`, read from
+        the bundled `.d.ts` (2026-12-07).
   - [ ] Shared internals that other packages import move to an internal entry point; then strip.
 - [ ] The custom-elements manifest lists only the public members.
 - [ ] `sessionContext` and `testContext` deprecated in 10.0 and removed in 11; `view` an input only;
@@ -270,6 +271,11 @@ Peilinglezen, qti-player, QTI-Editor):
   `stripInternal`, `qti-elements` fails (TS2724). 57 unlisted `base` names are imported by 156 files
   in 28 packages, and 337 overrides reach across packages, so the user chose a report first and
   stripping later (2026-12-07).
+- The per-package reports cannot see across packages: there another package's types are
+  external. The umbrella's bundled `.d.ts` inlines them all, and its report found 16 `@internal`
+  base types that public classes elsewhere extend or use (`QtiExpression` under 63 processing
+  elements, `QtiVariableDeclaration`, `QtiRuleBase`, the interaction interfaces, event details).
+  They are `@public` now (2026-12-07).
 
 ### 11. Ship the major
 

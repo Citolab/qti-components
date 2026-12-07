@@ -23,7 +23,7 @@ export const testContext = createContext<Readonly<TestContext>>(Symbol('testCont
  * selected more than once in a part with simultaneous submission, the instance submitted last, or
  * null before any is: a plain `Q01.SCORE` reads it.
  *
- * @internal
+ * @public
  */
 export interface SubmittedTestContext extends TestContext {
   lastSubmitted?: Readonly<Record<string, string | null>>;

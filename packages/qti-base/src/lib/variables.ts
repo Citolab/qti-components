@@ -84,7 +84,7 @@ export interface ResponseVariable extends VariableDeclaration<string | string[] 
   fieldBaseTypes?: Record<string, BaseType>;
 }
 
-/** @internal */
+/** @public */
 export interface TemplateVariable extends VariableDeclaration<string | string[] | number | boolean | null> {
   type: 'template';
   mathVariable?: boolean;

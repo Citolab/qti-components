@@ -112,7 +112,9 @@
     "tsup": "NODE_OPTIONS=--max-old-space-size=8192 tsup",
     "yalc": "yalc publish",
     "yalc:push": "yalc push",
-    "deploy": "cd ../interactions/core && pnpm run build && cd ../../qti-components && pnpm run build && yalc push"
+    "deploy": "cd ../interactions/core && pnpm run build && cd ../../qti-components && pnpm run build && yalc push",
+    "api": "api-extractor run && api-extractor run -c api-extractor.plugin-api.json",
+    "api:update": "api-extractor run --local && api-extractor run --local -c api-extractor.plugin-api.json"
   },
   "sideEffects": true,
   "type": "module"

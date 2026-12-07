@@ -24,7 +24,7 @@ export interface PublicEventDeclaration {
   deprecated?: string;
 }
 
-/** @internal */
+/** @public */
 export interface RubricPlacement {
   className: string;
   element: Element;
@@ -33,7 +33,7 @@ export interface RubricPlacement {
 /**
  * The detail of `qc-feedback-show` and `qc-feedback-hide`.
  *
- * @internal
+ * @public
  */
 export interface FeedbackEventDetail {
   kind: 'block' | 'inline' | 'modal';
@@ -47,7 +47,7 @@ export interface FeedbackEventDetail {
   itemIdentifier?: string;
 }
 
-/** @internal */
+/** @public */
 export interface PublicItemEventMap {
   // `qc-item-rendered` (detail: the `QtiAssessmentItem`) is added by qti-assessment-item.ts, so this
   // module imports no element: that import would be a cycle.

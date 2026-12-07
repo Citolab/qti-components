@@ -32,7 +32,7 @@ export function dispatchDeclared(target: EventTarget, declarations: Record<strin
 // @public (undocumented)
 export function dispatchPublic<K extends PublicItemEventName>(target: EventTarget, name: K, detail: PublicItemEventMap[K] extends CustomEvent<infer D> ? D : never, cancelable?: boolean): boolean;
 
-// @internal
+// @public
 export interface FeedbackEventDetail {
     element: Element;
     identifier: string;
@@ -60,7 +60,7 @@ export interface PublicEventDeclaration {
     scope: 'test' | 'item';
 }
 
-// @internal (undocumented)
+// @public (undocumented)
 export interface PublicItemEventMap {
     'qc-feedback-hide': CustomEvent<FeedbackEventDetail>;
     'qc-feedback-show': CustomEvent<FeedbackEventDetail>;
@@ -388,7 +388,7 @@ export class QtiTemplateProcessing extends LitElement {
     static styles: CSSResult[];
 }
 
-// @internal (undocumented)
+// @public (undocumented)
 export interface RubricPlacement {
     // (undocumented)
     className: string;
