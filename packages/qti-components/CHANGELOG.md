@@ -1,5 +1,11 @@
 # @citolab/qti-components
 
+## 10.0.0-next.52
+
+### Patch Changes
+
+- [#431](https://github.com/Citolab/qti-components/pull/431) [`3d0e673`](https://github.com/Citolab/qti-components/commit/3d0e6735b8acc70d44ff22ddd32debe2f08344e6) Thanks [@herrKlein](https://github.com/herrKlein)! - A `<test-next>` added while a test is already running (a host that swaps its footer buttons back in after an overview) no longer throws on connect; it shows the right enabled state at once.
+
 ## 10.0.0-next.51
 
 ### Patch Changes
