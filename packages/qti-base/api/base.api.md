@@ -21,7 +21,7 @@ export type BaseType = 'boolean' | 'directedPair' | 'duration' | 'float' | 'inte
 // @internal
 export const boxSizing: CSSResult;
 
-// @internal (undocumented)
+// @public (undocumented)
 export interface Calculate {
     // (undocumented)
     calculate: () => string | string[];
@@ -465,7 +465,7 @@ export type QtiAreaMapping = {
     areaMapEntries: QtiAreaMapEntry[];
 };
 
-// @internal (undocumented)
+// @public (undocumented)
 export abstract class QtiConditionExpression extends QtiExpression<boolean> {
     // (undocumented)
     calculate(): Readonly<boolean>;
@@ -503,7 +503,7 @@ export class QtiExitTestSignal extends Error {
     constructor();
 }
 
-// @internal (undocumented)
+// @public (undocumented)
 export abstract class QtiExpression<T> extends LitElement implements QtiExpressionBase<T> {
     // (undocumented)
     calculate(): Readonly<T>;
@@ -533,7 +533,7 @@ export abstract class QtiExpression<T> extends LitElement implements QtiExpressi
     protected _testContext?: SubmittedTestContext;
 }
 
-// @internal (undocumented)
+// @public (undocumented)
 export interface QtiExpressionBase<T> {
     // (undocumented)
     calculate(): Readonly<T>;
@@ -572,7 +572,7 @@ export type QtiMapping = {
     mapEntries: QtiMapEntry[];
 };
 
-// @internal
+// @public
 export interface QtiRuleBase {
     // (undocumented)
     process(): any;
@@ -584,7 +584,7 @@ export abstract class QtiRuleElement extends LitElement implements QtiRuleBase {
     abstract process(): any;
 }
 
-// @internal (undocumented)
+// @public (undocumented)
 export abstract class QtiVariableDeclaration extends LitElement {
     // (undocumented)
     protected defaultValues(cardinality: Cardinality): string | string[];
@@ -592,7 +592,7 @@ export abstract class QtiVariableDeclaration extends LitElement {
     render(): TemplateResult<1>;
 }
 
-// @internal
+// @public
 export interface ReadonlyInteraction {
     // (undocumented)
     readonly: boolean;
@@ -615,14 +615,14 @@ export type RecordValue = Record<string, string | string[] | null>;
 // @internal
 export const registerCustomOperator: (definition: string, operator: CustomOperator) => void;
 
-// @internal
+// @public
 export interface RegisteredInteraction extends ResponseInteractionElement, ValidatableInteraction, ReadonlyInteraction, ResettableInteraction {
 }
 
 // @internal (undocumented)
 export function removeDoubleSlashes(str: string): string;
 
-// @internal
+// @public
 export interface ResettableInteraction {
     // (undocumented)
     reset(): void;
@@ -642,7 +642,7 @@ export interface ResponseIdentifiedInteraction {
     responseIdentifier: string;
 }
 
-// @internal (undocumented)
+// @public (undocumented)
 export interface ResponseInteraction {
     // (undocumented)
     response: string | string[];
@@ -652,7 +652,7 @@ export interface ResponseInteraction {
     state?: string | null;
 }
 
-// @internal
+// @public
 export interface ResponseInteractionElement extends FormAssociatedInteraction {
     // (undocumented)
     response: string | string[] | null;
@@ -749,7 +749,7 @@ export const SHARED_DELIVERY_OPTIONS: readonly ["validationDisplayMode", "disabl
 // @internal
 export const STATE_ALIASES: Readonly<Record<string, readonly string[]>>;
 
-// @internal
+// @public
 export interface SubmittedTestContext extends TestContext {
     // (undocumented)
     lastSubmitted?: Readonly<Record<string, string | null>>;
@@ -760,7 +760,7 @@ export const submittedTestContext: {
     __context__: Readonly<SubmittedTestContext>;
 };
 
-// @internal (undocumented)
+// @public (undocumented)
 export interface TemplateVariable extends VariableDeclaration<string | string[] | number | boolean | null> {
     // (undocumented)
     mathVariable?: boolean;

@@ -25,7 +25,7 @@ export interface ResponseIdentifiedInteraction {
 /**
  * Optional readonly capability used by many QTI interactions.
  *
- * @internal
+ * @public
  */
 export interface ReadonlyInteraction {
   readonly: boolean;
@@ -34,7 +34,7 @@ export interface ReadonlyInteraction {
 /**
  * Optional reset capability beyond the platform form reset callback.
  *
- * @internal
+ * @public
  */
 export interface ResettableInteraction {
   reset(): void;
@@ -43,7 +43,7 @@ export interface ResettableInteraction {
 /**
  * Interaction that publishes and stores a response value.
  *
- * @internal
+ * @public
  */
 export interface ResponseInteractionElement extends FormAssociatedInteraction {
   responseIdentifier: string;
@@ -64,7 +64,7 @@ export interface ValidatableInteraction extends FormAssociatedInteraction {
 /**
  * Common contract expected by item containers when tracking registered interactions.
  *
- * @internal
+ * @public
  */
 export interface RegisteredInteraction
   extends ResponseInteractionElement,

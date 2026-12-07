@@ -5,14 +5,14 @@ export interface directedPair {
 }
 
 // PK: EVENT: response from a INTERACTION_RESPONSE qti-interaction
-/** @internal */
+/** @public */
 export interface ResponseInteraction {
   responseIdentifier: string;
   response: string | string[];
   state?: string | null;
 }
 
-/** @internal */
+/** @public */
 export interface Calculate {
   calculate: () => string | string[];
 }
