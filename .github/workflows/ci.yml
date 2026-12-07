@@ -41,6 +41,7 @@ jobs:
       static: ${{ steps.diff.outputs.static }}
       package: ${{ steps.diff.outputs.package }}
       test: ${{ steps.diff.outputs.test }}
+      tokens: ${{ steps.diff.outputs.tokens }}
       changesets: ${{ steps.diff.outputs.changesets }}
     steps:
       - name: Checkout
@@ -56,7 +57,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
         run: |
-          everything() { printf '%s\n' static=true package=true test=true changesets=true >> "$GITHUB_OUTPUT"; echo "$1: everything runs."; }
+          everything() { printf '%s\n' static=true package=true test=true tokens=false changesets=true >> "$GITHUB_OUTPUT"; echo "$1: everything runs."; }
           if [ "$EVENT" = "workflow_dispatch" ]; then everything "Manual run"; exit 0; fi
           if [ "$EVENT" = "push" ]; then
             # The whole push, not only its last commit: a push can carry several. A new branch has
@@ -75,10 +76,13 @@ jobs:
           cat "$RUNNER_TEMP/changed.txt"
           node tools/ci/classify-changes.mjs < "$RUNNER_TEMP/changed.txt" | tee -a "$GITHUB_OUTPUT"
 
-  # The tier-1 inputs' generated tables live in CONTRACT.md and the styling guide, which `changes`
-  # counts as docs. So this runs on every change: a hand edit of either table fails here, not on the
-  # next code PR. (`static` runs the same check through `pnpm run lint`.)
+  # The tier-1 inputs' generated tables live in CONTRACT.md and the styling guide. `static` runs the
+  # same check through `pnpm run lint`, so this runs only when `static` does not and a token file
+  # changed: a hand edit of the CONTRACT.md table, which `changes` counts as docs, fails here, not on
+  # the next code PR.
   tokens:
+    needs: changes
+    if: needs.changes.outputs.tokens != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
