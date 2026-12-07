@@ -657,3 +657,22 @@ on the navigation. The test method marks every rendered item, and an item render
 marked until you call it with `false`; a changed answer still clears its item's marks. Needs the
 corrections build (`@kennisnet/qti-components/corrections`), which the host already registers.
 Evidence: read from `projects/shared/src/lib/player/store/state.ts:22-30`, `store/events.ts:45`, `store/actions/check-item.ts:84` and `store/actions/submit.ts:148`, not run
+
+### `setOutcomes` replaces `updateOutcomeVariable` and `setOutcomeVariable` (roadmap 5, phase 6)
+
+Status: recommended; nothing breaks (the old names stay as deprecated aliases for one major, and
+`updateItemVariables` is not deprecated)
+Members: `setOutcomeVariable`, `updateItemVariables`, `setOutcomes` (new, on `qti-test`, `qti-item`
+and the item element)
+Do: once the phase ships, `reapplyStoredOutcomes` (`store/events.ts:26-38`) can hand the stored
+outcomes to the item in one call, `element.setOutcomes(outcomes)` with `[{ identifier, value }]`
+after the same filter, instead of one `setOutcomeVariable` per outcome; the item then publishes
+once, as the `cito-item-set-outcomes` entry above describes for the event. Also update the
+`ReviewableItem` type (`:9-15`). `setOutcomeVariable` keeps working until then, with a warning in
+development. The two `updateItemVariables` calls in `store/actions/check-item.ts:29, 81` stay:
+they write `numAttempts` and `completionStatus` next to the backend's outcomes, and
+`setOutcomes` does not replace that method (`host-api.md` → Deprecated names). The host does not
+call `updateOutcomeVariable` (searched).
+Evidence: read from `projects/shared/src/lib/player/store/events.ts` and
+`store/actions/check-item.ts`; the host searched for `updateOutcomeVariable`,
+`setOutcomeVariable` and `updateItemVariables`, not run

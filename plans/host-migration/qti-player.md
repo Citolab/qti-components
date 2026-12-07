@@ -39,3 +39,11 @@ In a part with simultaneous submission nothing is scored at time-up (its answers
 they changed): the items under the limit are submitted, each opened item's attempt counted, and a
 limit on the test or the part sends `qc-test-part-submitted` (roadmap 1, T5 follow-up).
 Evidence: no `qti-time-limits` in the example pages (grep), not run
+
+### `setOutcomes` replaces `updateOutcomeVariable` and `setOutcomeVariable` (roadmap 5, phase 6)
+
+Status: none; nothing to do
+Members: `setOutcomes` (new, on `qti-test` and `qti-item`)
+Do: nothing. No example calls `updateOutcomeVariable`, `setOutcomeVariable` or
+`updateItemVariables`, or sends an outcome request.
+Evidence: the example pages searched for those names, not run

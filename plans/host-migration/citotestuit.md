@@ -766,3 +766,16 @@ call it with `false`. In the item preview, wrap the `item-container` in a `<qti-
 `qtiItem.showCorrectResponse(show)` instead of the deep query. Both need the corrections build
 (`@citolab/qti-components/corrections`); the shadow walk keeps working.
 Evidence: read from `frontend/packages/ui/src/assessment-player/AssessmentPlayerView.tsx:270-310` and `frontend/packages/ui/src/ScalingItemPreview.tsx:360-405`, not run
+
+### `setOutcomes` replaces `updateOutcomeVariable` and `setOutcomeVariable` (roadmap 5, phase 6)
+
+Status: none; nothing to do
+Members: `setOutcomes` (new, on `qti-test` and `qti-item`), `<test-scoring-buttons>`
+Do: nothing. The host calls none of `updateOutcomeVariable`, `setOutcomeVariable` or
+`updateItemVariables` (searched). Its scorer template places `<test-scoring-buttons readonly>`
+(`frontend/apps/student/src/features/assessment/components/templates/scorer-template.html:10`),
+which sends `qc-test-update-outcome` when a score is chosen; that request becomes
+`qc-test-set-outcomes` (`host-api.md` → `<qti-test>` events you send), and the plugin moves with
+it. The template needs no change.
+Evidence: read from the scorer template and `qti-extended/src/test-scoring-buttons`; the host
+searched for the three members and the outcome requests, not run
