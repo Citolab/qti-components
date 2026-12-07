@@ -152,6 +152,11 @@ Name the branch, the worktree and the PR number together when talking about any 
 - Ask before what others see: push, PR, merge, remote branch deletion, workflow run and release.
   Routine local git (worktrees, staging, deleting a merged or empty local branch) needs no ask.
   `.claude/settings.json` enforces the asks and denies.
+- A change into `next` that touches only `plans/` (plans, roadmaps, `host-migration/`) goes in one
+  go: approving its commit also approves the push, the PR, watching its checks and the
+  squash-merge. Then remove the worktree and local branch, and give the user
+  `git push origin --delete <branch>` to run (the hook and the deny rules block it here). Any
+  other file in the diff, or a failing check, and the asks above apply again.
 - Never `--admin`, never force-push, never push to `main` or `next` directly.
 - No destructive git (`reset --hard`, `clean`, `checkout -- .`, `branch -D`, removing a worktree
   with changes) unless asked. Never revert changes you did not make; other sessions work in this
