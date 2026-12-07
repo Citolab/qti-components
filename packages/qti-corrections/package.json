@@ -53,7 +53,9 @@
     "build": "pnpm run clean && tsc --paths null --noEmit false && postcss ./src/styles/corrections.css -d dist -m && node ../../tools/build/css-text-module.mjs dist/corrections.css dist/corrections-css",
     "clean": "rm -rf dist",
     "yalc": "yalc publish",
-    "yalc:push": "yalc push"
+    "yalc:push": "yalc push",
+    "api": "api-extractor run",
+    "api:update": "api-extractor run --local"
   },
   "sideEffects": true,
   "type": "module",

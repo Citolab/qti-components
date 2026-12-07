@@ -5,7 +5,11 @@ type CorrectionInteraction = {
   toggleCandidateCorrection(show: boolean): void;
 };
 
-/** Assessment-item extension that coordinates correction-capable interactions. */
+/**
+ * Assessment-item extension that coordinates correction-capable interactions.
+ *
+ * @public
+ */
 export class QtiAssessmentItemCorrection extends QtiAssessmentItem {
   public showCorrectResponse(show: boolean): void {
     for (const interaction of this.interactionElements) {

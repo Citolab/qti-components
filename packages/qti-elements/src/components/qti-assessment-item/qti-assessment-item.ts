@@ -35,6 +35,7 @@ interface ResponseProcessor {
   processResponse(options: { numAttempts: number; endsAttempt?: boolean }): void;
 }
 
+/** @public */
 export class QtiAssessmentItem extends LitElement {
   #itemTitle: string | undefined;
   #templateProcessing: QtiTemplateProcessing | null = null;

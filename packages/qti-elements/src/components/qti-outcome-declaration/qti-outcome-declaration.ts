@@ -9,6 +9,7 @@ import type { BaseType, Cardinality } from '@qti-components/base';
 import type { InterpolationTableEntry, OutcomeVariable } from '@qti-components/base';
 import type { ItemContext } from '@qti-components/base';
 
+/** @public */
 export class QtiOutcomeDeclaration extends QtiVariableDeclaration {
   @property({ type: String, attribute: 'base-type' }) baseType: BaseType;
   @property({ type: String, attribute: 'external-scored' }) externalScored: 'human' | 'externalMachine' | null = null;

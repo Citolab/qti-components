@@ -9,6 +9,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * Takes 2 sub-expressions with single cardinality and numerical base-types.
  * Returns a single float corresponding to the first expression raised to the power of the second.
  * Returns NULL if either expression is NULL or if the result is outside the float value set.
+ *
+ * @public
  */
 export class QtiPower extends QtiExpression<number | null> {
   public override get resultBaseType(): BaseType {

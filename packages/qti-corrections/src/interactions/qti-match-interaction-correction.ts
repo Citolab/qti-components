@@ -9,6 +9,8 @@ import { parsePairs, type CorrectableChoice } from './shared';
  * @csspart control - A tabular cell; once judged, a checked cell carries the verdict token
  *   (`control … candidate-correct` / `candidate-incorrect`), followed by the old bare `correct` /
  *   `incorrect` token for one major. `control-mark` carries the same tokens.
+ *
+ * @public
  */
 export class QtiMatchInteractionCorrection extends DragDropCorrectionMixin(QtiMatchInteraction) {
   /** An answer key shows the answer, not the bank you would have dragged it from. `answer-key` is

@@ -9,6 +9,8 @@ import { QtiRule } from '../qti-rule/qti-rule';
  * No rule after it runs, at any depth. The outcomes already set are kept: a
  * `qti-set-outcome-value` writes to the run's working copy as it is processed,
  * and the item applies that copy once the run ends.
+ *
+ * @public
  */
 export class QtiExitResponse extends QtiRule {
   public override process(): never {

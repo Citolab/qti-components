@@ -13,6 +13,7 @@ import type { QtiRuleBase } from '@qti-components/base';
  * condition is satisfied.
  */
 
+/** @public */
 export class QtiTemplateConstraint extends LitElement implements QtiRuleBase {
   override render() {
     return html`<slot></slot>`;

@@ -1,5 +1,6 @@
 import { QtiExpression } from '@qti-components/base';
 
+/** @public */
 export class QtiVariable extends QtiExpression<string | string[]> {
   public override getResult() {
     const identifier = this.getAttribute('identifier') || '';

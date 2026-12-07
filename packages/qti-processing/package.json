@@ -39,7 +39,9 @@
   "scripts": {
     "attw": "attw --profile esm-only --pack",
     "build": "pnpm run clean && tsc --paths null",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "api": "api-extractor run",
+    "api:update": "api-extractor run --local"
   },
   "sideEffects": true,
   "type": "module",

@@ -11,6 +11,8 @@ import { correctionPart } from '../styles/correction.styles';
  *   shown (was `answer`).
  * @csspart correction - The verdict badge between the field and the validation message; see
  *   `CandidateCorrectionMixin` for its tokens.
+ *
+ * @public
  */
 export class QtiTextEntryInteractionCorrection extends CandidateCorrectionMixin(QtiTextEntryInteraction) {
   static override styles = [

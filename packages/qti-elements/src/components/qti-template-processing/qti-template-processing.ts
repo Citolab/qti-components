@@ -9,6 +9,7 @@ import type { PropertyValueMap } from 'lit';
  * @documentation https://www.imsglobal.org/spec/qti/v3p0/impl#h.template-processing
  */
 
+/** @public */
 export class QtiTemplateProcessing extends LitElement {
   static override styles = [
     css`

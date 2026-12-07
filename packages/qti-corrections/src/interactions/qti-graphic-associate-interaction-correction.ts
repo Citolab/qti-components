@@ -8,6 +8,8 @@ import { CandidateCorrectionMixin } from '../mixins/candidate-correction.mixin';
 /**
  * @csspart line - An association line; the answer key's lines carry the `answer-key` token
  *   (`line answer-key`), followed by the old `correct-line` token for one major.
+ *
+ * @public
  */
 export class QtiGraphicAssociateInteractionCorrection extends CandidateCorrectionMixin(QtiGraphicAssociateInteraction) {
   #correctLines: string[] = [];

@@ -20,6 +20,8 @@ import type { CSSResultGroup } from 'lit';
  * screen readers.
  *
  * @slot - stimulus content: `qti-stylesheet`, `qti-stimulus-body` and `qti-catalog-info` (hidden).
+ *
+ * @public
  */
 export class QtiAssessmentStimulus extends LitElement {
   static override styles: CSSResultGroup = styles;

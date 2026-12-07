@@ -2,6 +2,7 @@ import { LitElement } from 'lit';
 
 import type { PropertyValueMap } from 'lit';
 
+/** @public */
 export class QtiStylesheet extends LitElement {
   #styleElement: HTMLStyleElement | null = null;
 

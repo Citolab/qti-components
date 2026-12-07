@@ -11,6 +11,8 @@ import type { ResponseVariable } from '@qti-components/base';
  * Takes 2 sub-expressions with base-type string and single cardinality.
  * Returns true if the first string is a substring of the second.
  * Special cases: Returns NULL if either argument is NULL.
+ *
+ * @public
  */
 export class QtiSubstring extends QtiExpression<boolean | null> {
   @property({ type: String, attribute: 'case-sensitive' }) caseSensitive = 'true';

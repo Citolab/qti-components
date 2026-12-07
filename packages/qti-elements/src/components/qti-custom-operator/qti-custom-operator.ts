@@ -39,6 +39,7 @@ import type { ItemContext } from '@qti-components/base';
  * `definition` is checked first; the two do not interact.
  */
 
+/** @public */
 export class QtiCustomOperator extends LitElement implements Calculate {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
   #operatorFunction: Function;

@@ -10,6 +10,8 @@ import { dispatchFeedback } from '../../internal/feedback-events';
  * @slot - The feedback content.
  *
  * @csspart feedback - The feedback box (the dialog).
+ *
+ * @public
  */
 export class QtiModalFeedback extends QtiFeedback {
   static override styles = css`

@@ -7,6 +7,7 @@ import type { CorrectionConfig } from '../context/correction-config';
 
 type AbstractConstructor<T = {}> = abstract new (...args: any[]) => T;
 
+/** @public */
 export enum Correctness {
   Correct = 'correct',
   PartiallyCorrect = 'partially-correct',
@@ -32,6 +33,8 @@ export enum Correctness {
  * Interactions that genuinely have no correct-response concept
  * (extended-text, upload, media) should extend `Interaction` directly
  * and omit this mixin.
+ *
+ * @internal
  */
 export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>(superClass: T) => {
   abstract class CorrectResponseMixinClass extends superClass {
@@ -312,7 +315,11 @@ export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>
   return CorrectResponseMixinClass as unknown as AbstractConstructor<CorrectResponseInterface> & T;
 };
 
-/** Public type surface exposed by `CorrectResponseMixin`. */
+/**
+ * Public type surface exposed by `CorrectResponseMixin`.
+ *
+ * @internal
+ */
 export interface CorrectResponseInterface {
   correctResponseAttr: ResponseValue;
   showCorrectResponse: boolean;

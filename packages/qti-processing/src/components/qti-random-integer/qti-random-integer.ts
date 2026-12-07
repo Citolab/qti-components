@@ -8,6 +8,8 @@ import { QtiExpression } from '@qti-components/base';
  *
  * Selects a random integer from the range [min,max] satisfying min + step * n for some integer n.
  * For example, with min=2, max=11 and step=3 the values {2,5,8,11} are possible.
+ *
+ * @public
  */
 export class QtiRandomInteger extends QtiExpression<number> {
   @property({ type: Number }) min: number = 0;

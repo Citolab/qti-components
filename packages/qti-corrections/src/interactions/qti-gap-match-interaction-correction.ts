@@ -5,6 +5,7 @@ import { QtiGapMatchInteraction } from '@qti-components/gap-match-interaction/el
 import { DragDropCorrectionMixin } from '../mixins/drag-drop-correction.mixin';
 import { parsePairs, type CorrectableChoice } from './shared';
 
+/** @public */
 export class QtiGapMatchInteractionCorrection extends DragDropCorrectionMixin(QtiGapMatchInteraction) {
   /** An answer key shows the answer, not the bank you would have dragged it from. `answer-key` is
    * the attribute the correct-response mixin sets on the clone. */

@@ -4,6 +4,7 @@ import { CandidateCorrectionMixin } from '../mixins/candidate-correction.mixin';
 
 import type { BaseType, Cardinality } from '@qti-components/base';
 
+/** @public */
 export class QtiPortableCustomInteractionCorrection extends CandidateCorrectionMixin(QtiPortableCustomInteraction) {
   public override toggleInternalCorrectResponse(show: boolean): void {
     super.toggleInternalCorrectResponse(show);

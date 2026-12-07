@@ -17,6 +17,8 @@ import type { PropertyValues } from 'lit';
  * @cssstate candidate-incorrect - This hotspot's answer is incorrect.
  * @cssstate candidate-partial - This hotspot's answer is partially correct (alias `candidate-partially-correct`, one major).
  * @cssstate answer-key - In a hotspot interaction, this hotspot is part of the correct response (alias `correct-response`, one major).
+ *
+ * @public
  */
 export class QtiHotspotChoiceCorrection extends ActiveElementCorrectionMixin(QtiHotspotChoice) {
   @property({ attribute: 'aria-ordercorrectvalue', type: Number, reflect: true })

@@ -13,6 +13,8 @@ import type { ItemContext } from '@qti-components/base';
  * Looks up the declaration for the identified item variable.
  * Returns the associated defaultValue.
  * Special cases: Returns NULL if no default value was declared.
+ *
+ * @public
  */
 export class QtiDefault extends QtiExpression<any> {
   @property({ type: String }) identifier: string = '';

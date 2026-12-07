@@ -25,6 +25,8 @@ type ChoicesCorrectionBase = Interaction & {
  * (`ActiveElementCorrectionMixin`), and `answer-key` when it is part of the correct response (alias
  * `correct-response`, one major). A choice outside the key gets nothing; the old `incorrect-response`
  * was never styled and is gone.
+ *
+ * @internal
  */
 export const ChoiceCorrectionMixin = <T extends AbstractConstructor<ChoicesCorrectionBase>>(superClass: T) => {
   abstract class ChoiceCorrectionMixinClass extends CandidateCorrectionMixin(superClass) {

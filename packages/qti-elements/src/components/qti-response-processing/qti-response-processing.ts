@@ -22,6 +22,8 @@ const responseProcessingTemplates: Record<string, string> = {
  * Response processing as the item's own backend: it reads the item context, runs its rules once and
  * sends the outcomes and the attempt count back in one `qc-item-set-outcomes`. The item applies
  * them; a host that scores elsewhere sends the same event instead.
+ *
+ * @public
  */
 export class QtiResponseProcessing extends LitElement {
   static override styles = [

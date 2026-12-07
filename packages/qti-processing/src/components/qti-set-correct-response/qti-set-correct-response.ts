@@ -6,6 +6,8 @@ import type { QtiExpression, QtiExpressionBase, QtiRuleBase, ResponseVariable } 
 
 /**
  * Web component that processes `setCorrectResponse` in QTI.
+ *
+ * @public
  */
 export class QtiSetCorrectResponse extends QtiRule {
   /**
@@ -65,6 +67,8 @@ export class QtiSetCorrectResponse extends QtiRule {
 
 /**
  * Encapsulates the logic for processing QTI setCorrectResponse expressions.
+ *
+ * @internal
  */
 export class QtiSetCorrectResponseRule<T> implements QtiRuleBase {
   constructor(private expression: QtiExpressionBase<T>) {}

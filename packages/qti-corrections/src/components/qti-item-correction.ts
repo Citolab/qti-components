@@ -15,6 +15,8 @@ type CorrectionAssessmentItem = {
  * `item-correct-response-mode`) placed inside it.
  *
  * @customElement qti-item
+ *
+ * @public
  */
 export class QtiItemCorrection extends QtiItem {
   #correctResponseShown = false;

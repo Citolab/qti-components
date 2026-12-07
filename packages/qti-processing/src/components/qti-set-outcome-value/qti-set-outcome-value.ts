@@ -8,6 +8,8 @@ import type { QtiRuleBase } from '@qti-components/base';
 
 /**
  * Web component that processes `setOutcomeValue` in QTI.
+ *
+ * @public
  */
 export class QtiSetOutcomeValue extends QtiRule {
   /**
@@ -57,6 +59,8 @@ export class QtiSetOutcomeValue extends QtiRule {
 
 /**
  * Encapsulates the logic for processing QTI setOutcomeValue expressions.
+ *
+ * @internal
  */
 export class QtiSetOutcomeValueRule<T> implements QtiRuleBase {
   constructor(private expression: QtiExpressionBase<T>) {}

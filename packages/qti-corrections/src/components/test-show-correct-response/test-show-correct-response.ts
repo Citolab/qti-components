@@ -19,6 +19,8 @@ import type { ComputedContext } from '@qti-components/base';
  *
  * @customElement test-show-correct-response
  * @fires test-show-correct-response - `detail` is `true` to show the correct response, `false` to hide it.
+ *
+ * @public
  */
 export class TestShowCorrectResponse extends LitElement {
   @consume({ context: computedContext, subscribe: true })

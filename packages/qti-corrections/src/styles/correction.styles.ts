@@ -24,6 +24,8 @@ import { css } from 'lit';
  * qti-choice-interaction unable to reach layout stability, and the VRT stability detector spent 20
  * seconds waiting before capturing a half-settled frame. A theme that wants a corner badge can
  * position ::part(correction candidate-correct) itself — it is a part, that is the point.
+ *
+ * @internal
  */
 export const correctionPart = css`
   /* Nothing at all until the item judges this element. */

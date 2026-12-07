@@ -6,6 +6,8 @@ import type { QtiExpression, QtiExpressionBase, QtiRuleBase, ResponseVariable } 
 
 /**
  * Web component that processes `setTemplateValue` in QTI.
+ *
+ * @public
  */
 export class QtiSetTemplateValue extends QtiRule {
   /**
@@ -69,6 +71,8 @@ export class QtiSetTemplateValue extends QtiRule {
 
 /**
  * Encapsulates the logic for processing QTI setTemplateValue expressions.
+ *
+ * @internal
  */
 export class QtiSetTemplateValueRule<T> implements QtiRuleBase {
   constructor(private expression: QtiExpressionBase<T>) {}
