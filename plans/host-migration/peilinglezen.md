@@ -485,3 +485,14 @@ In a part with simultaneous submission nothing is scored at time-up (its answers
 they changed): the items under the limit are submitted, each opened item's attempt counted, and a
 limit on the test or the part sends `qc-test-part-submitted` (roadmap 1, T5 follow-up).
 Evidence: no `qti-time-limits` in the host's source or packages (grep), not run
+
+### `setOutcomes` replaces `updateOutcomeVariable` and `setOutcomeVariable` (roadmap 5, phase 6)
+
+Status: deprecated; nothing breaks (the old names stay as aliases for one major)
+Members: `updateOutcomeVariable` on the item element, `setOutcomes` (new)
+Do: on upgrade, replace `assessmentItem.updateOutcomeVariable('STEP', subItemChoice.value)`
+(`player/src/utils/viewActions.ts:92`) with
+`assessmentItem.setOutcomes([{ identifier: 'STEP', value: subItemChoice.value }])`. The old call
+keeps working for one major, with a warning in development. The host does not call
+`setOutcomeVariable` or `updateItemVariables` (searched).
+Evidence: read from `player/src/utils/viewActions.ts:86-93`, not run (this host is on 7.x)
