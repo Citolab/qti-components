@@ -17,6 +17,7 @@ import { hasSectionRefs, resolveSectionRefs } from './test/section-refs';
 import { hasSelection, selectSections } from './test/select-sections';
 import { hasShuffleOrdering, shuffleSectionsOrdering } from './test/shuffle-sections';
 
+/** @public */
 export type transformTestApi = {
   /** Fetches the test, includes every `qti-assessment-section-ref`'s section, and makes URLs absolute. */
   load: (uri: string, signal?: AbortSignal) => Promise<transformTestApi>;
@@ -43,6 +44,7 @@ export type transformTestApi = {
   xmlDoc: () => XMLDocument;
 };
 
+/** @public */
 export const qtiTransformTest = (): transformTestApi => {
   let xmlFragment: XMLDocument;
   let xmlUri = '';

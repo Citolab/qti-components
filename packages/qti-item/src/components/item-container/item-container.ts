@@ -25,6 +25,7 @@ import type { QtiContext } from '@qti-components/base';
  * ```
  */
 
+/** @public */
 export class ItemContainer extends LitElement {
   /** Scoped registry used by the item shadow root. Must be set before connection. */
   @property({ attribute: false })

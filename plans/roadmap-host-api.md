@@ -236,7 +236,9 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
 - [ ] Members not in `host-api.md` are `@internal` and stripped from the `.d.ts`; an API report in CI.
   - [x] API Extractor reports in CI (`pnpm run api`, the `package` job); `qti-base` and `qti-test`
         tagged `@public` / `@internal` (2026-12-07).
-  - [ ] The other packages tagged and reported, one PR per few packages.
+  - [x] `qti-item`, `qti-transformers` and `qti-loader` tagged and reported (2026-12-07).
+  - [ ] The other packages tagged and reported (`qti-elements`, `qti-processing`, `qti-corrections`,
+        `qti-extended`, `interactions-core` and the interactions, `qti-delivery`, `qti-utilities`).
   - [ ] Shared internals that other packages import move to an internal entry point; then strip.
 - [ ] The custom-elements manifest lists only the public members.
 - [ ] `sessionContext` and `testContext` deprecated in 10.0 and removed in 11; `view` an input only;
