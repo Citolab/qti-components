@@ -4,6 +4,9 @@ name: "Sync: merge main into next"
 # It is mechanical on purpose: no judgment is involved until there is a conflict.
 #
 # - Up to date or a clean merge: pushed straight to next, no PR. (tools/ci/sync-main-into-next.sh)
+# - Push refused (token permissions, branch protection): the job fails at once with git's message.
+#   The token needs contents and workflows write: main changing .github/workflows/ is refused
+#   without the latter.
 # - Conflict: nothing is pushed and a pull request main -> next is opened. Resolve it in the GitHub
 #   conflict editor or locally, and merge it with a MERGE COMMIT, never squash: a squash drops the
 #   ancestry and the same changes conflict again at the next sync.
