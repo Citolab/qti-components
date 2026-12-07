@@ -1,5 +1,15 @@
 # @qti-components/corrections
 
+## 1.0.0-next.18
+
+### Patch Changes
+
+- Updated dependencies [[`e147d04`](https://github.com/Citolab/qti-components/commit/e147d040f83965a80e912769c7c1516c0d31e2cf)]:
+  - @qti-components/base@3.0.0-next.22
+  - @qti-components/test@2.0.0-next.41
+  - @qti-components/item@2.0.0-next.10
+  - @qti-components/portable-custom-interaction@1.3.0-next.11
+
 ## 1.0.0-next.17
 
 ### Patch Changes
