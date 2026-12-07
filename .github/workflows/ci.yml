@@ -24,45 +24,61 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # A change that only touches docs, changesets, plans or workflows CI cannot test skips the heavy
-  # jobs. The `ci` job below still reports, so the required check is satisfied. That holds for pull
+  # Which jobs a change needs: tools/ci/change-tiers.mjs sorts every changed path into a tier
+  # (nothing, lint and the site build, lint and tests, or everything) and says why. The `ci` job below still
+  # reports, so the required check is satisfied however much was skipped. That holds for pull
   # requests and for the push that follows a merge, so a docs or chore merge finishes in seconds
   # instead of re-running a 4-minute pipeline. A push that changes code always runs in full: it is
-  # the safety net for two PRs that were green alone and break each other. `ci.yml` and
-  # `.github/actions/` are code on purpose: only a full run tests an edit to CI itself.
+  # the safety net for two PRs that were green alone and break each other. `ci.yml`,
+  # `.github/actions/` and the classifier are code on purpose: only a full run tests an edit to CI.
+  #
+  # Never put a `paths` filter on this workflow instead: a workflow that does not start leaves the
+  # required `ci` check pending forever. The jobs below test `!= 'false'`, so a missing output runs
+  # the job: a broken classifier costs time, never a skipped check.
   changes:
     runs-on: ubuntu-latest
     outputs:
-      code: ${{ steps.diff.outputs.code }}
+      static: ${{ steps.diff.outputs.static }}
+      package: ${{ steps.diff.outputs.package }}
+      test: ${{ steps.diff.outputs.test }}
+      changesets: ${{ steps.diff.outputs.changesets }}
     steps:
       - name: Checkout
         uses: actions/checkout@v5
         with:
           fetch-depth: 2
 
-      - name: Does this change touch more than docs and workflows CI cannot test?
+      - name: Which jobs does this change need?
         id: diff
+        # Explicit, so the pipe into `tee` fails the step when the classifier fails (pipefail).
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
         run: |
-          # Manual runs always run everything; so does a push we cannot diff (a new branch).
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || ! git rev-parse -q --verify HEAD^1 >/dev/null; then
-            echo "code=true" >> "$GITHUB_OUTPUT"; exit 0
-          fi
-          # Pull request: HEAD is the merge commit, its first parent is the base branch.
-          # Push: HEAD is the merged commit, its first parent is the branch as it was before.
-          other=$(git diff --name-only HEAD^1 HEAD \
-            | grep -vE '^(plans/|docs/|\.changeset/)|\.md$' \
-            | grep -vE '^\.github/(workflows/(release|deploy-site|pr-preview)\.yml|skills/|ISSUE_TEMPLATE/)' \
-            || true)
-          if [ -n "$other" ]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
+          everything() { printf '%s\n' static=true package=true test=true changesets=true >> "$GITHUB_OUTPUT"; echo "$1: everything runs."; }
+          if [ "$EVENT" = "workflow_dispatch" ]; then everything "Manual run"; exit 0; fi
+          if [ "$EVENT" = "push" ]; then
+            # The whole push, not only its last commit: a push can carry several. A new branch has
+            # no `before`, and a force-push can name one that is gone.
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
+              || ! git fetch --quiet --depth=1 origin "$BEFORE"; then
+              everything "No earlier commit to compare with"; exit 0
+            fi
+            base=$BEFORE
           else
-            echo "code=false" >> "$GITHUB_OUTPUT"; echo "Docs and untestable workflow changes only: heavy jobs skipped."
+            # Pull request: HEAD is the merge commit, its first parent is the base branch.
+            base=HEAD^1
           fi
+          # --no-renames: a move lists both paths, so code moved into a cheaper folder still counts.
+          git diff --name-only --no-renames "$base" HEAD > "$RUNNER_TEMP/changed.txt"
+          cat "$RUNNER_TEMP/changed.txt"
+          node tools/ci/classify-changes.mjs < "$RUNNER_TEMP/changed.txt" | tee -a "$GITHUB_OUTPUT"
 
   # Static checks: cheap, and the fastest feedback on a typo.
   static:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.static != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -90,7 +106,7 @@ jobs:
   # The published surface: build, then check what was built.
   package:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.package != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -123,7 +139,7 @@ jobs:
   # sequential lane did.
   test:
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.test != 'false'
     runs-on: ubuntu-latest
     # Without a bound, a hung browser/test process (e.g. a story stuck on an unreachable external
     # fetch) runs until the runner itself is recycled, tens of minutes later, and surfaces only as
@@ -176,8 +192,11 @@ jobs:
           echo '${{ toJSON(needs) }}'
           if echo '${{ join(needs.*.result, ' ') }}' | grep -qE 'failure|cancelled'; then exit 1; fi
 
+  # Only when it has something to say: code changed (does it need a changeset?) or a changeset did
+  # (is the umbrella bumped with it?).
   changeset-check:
-    if: github.event_name == 'pull_request'
+    needs: changes
+    if: github.event_name == 'pull_request' && needs.changes.outputs.changesets != 'false'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
