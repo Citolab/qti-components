@@ -43,7 +43,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 
 | #   | Phase                                             | Needs          | Status  |
 | --- | ------------------------------------------------- | -------------- | ------- |
-| 2   | `src` on `qti-test` and start-up                  | none           | doing   |
+| 2   | `src` on `qti-test` and start-up                  | none           | done    |
 | 3   | Corrections out of the core                       | none           | done    |
 | 4   | Core stories in the plain markup (10.x)           | 2, 3           | todo    |
 | 5   | Options against QTI: research and docs page       | none           | done    |
@@ -78,8 +78,9 @@ Scope: `qti-test`, `test-container`, the state mixin.
 
 - [x] Host-migration entries from #328: CitoTestUit and Examenkompas (`state = fetchState()`
       instead of their own first `navigateTo`, required), Kennisnet and qti-player (recommended).
-- [ ] CitoTestUit's and Examenkompas's start-up run against the new contract: the entries were read
-      from their source, not run (10.0).
+- [x] CitoTestUit's and Examenkompas's start-up run against the new contract: the entries were read
+      from their source, not run here. Both hosts run the `10.0.0-next` builds by hand online with
+      their teams, so they check it there (decided 2026-12-08).
 
 The `item` default ships only together with the promise `state` and `start-at`. On its own it was
 tried and reverted: CitoTestUit leaves `navigate` unset and navigates itself once its state is in, so
@@ -88,7 +89,7 @@ a default start would show item 1 first.
 Done when: `<qti-test src="…"><test-container></test-container></qti-test>` loads and starts, the
 #328 play functions pass (a sync state opens the saved item with one navigation; a promise state
 resolving after load never shows item 1; `null` opens item 1; `start-at` wins; `section` restores
-the section), and CitoTestUit's start-up is checked against the new contract.
+the section), and CitoTestUit's start-up is checked against the new contract (by its team, online).
 
 Found (2026-12-01): selection and ordering run when the test loads, with the seed, so a promised
 `state` that carries `session.seed` holds back the transform (not the fetch) until it settles.
@@ -275,9 +276,9 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
       whether `computedContext` is renamed decided ([delivery-state.md](delivery-state.md)): both
       contexts and their types `@deprecated`, `view` a property on `qti-test`, `computedContext`
       kept (2026-12-08).
-- [ ] Contract stories for every member; host-shaped tests (Kennisnet first, then Examenkompas;
-      issue #251). CitoTestUit gets none: it is tested by hand online with its team (decided
-      2026-12-08).
+- [ ] Contract stories for every member; host-shaped tests for Kennisnet (issue #251). CitoTestUit
+      and Examenkompas get none: they run the `10.0.0-next` builds by hand online with their teams
+      (decided 2026-12-08).
   - [x] A spec fails on a member with no story, with a shrink-only list of the gaps
         (`tools/host-api/host-api-stories.spec.ts`); stories for `view` and
         `postLoadTransformCallback` on `qti-test` and the item's delivery options (2026-12-08).
@@ -288,9 +289,8 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
         `test-container`'s `customElementRegistry` and `<template><style>`, `<test-stamp>`'s
         `debug`, `test.plugins` and `<test-section-link>`, `<test-lock>`'s `unlock()`; new
         `test-container` and `test-lock` `.api` files. What is left on the gap list is not built.
-  - [ ] Host-shaped tests.
-    - Kennisnet done (2026-12-08): `apps/e2e/src/tests/hosts/kennisnet.spec.ts`, with the shared
-      `host-harness.ts` for the Examenkompas suite.
+  - [x] Host-shaped tests (2026-12-08): `apps/e2e/src/tests/hosts/kennisnet.spec.ts`, on the
+        shared `host-harness.ts`.
 - [ ] The `--button-*` slots in qti-theme `CONTRACT.md` §8 as host API, each reading its old
       `--test-button-*` name for one major (decided 2026-12-08, host-api.md → Decided).
 - [x] Before stripping: `host-api.md` lists what the day-one hosts import today (2026-12-07,
