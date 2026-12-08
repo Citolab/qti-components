@@ -1,5 +1,42 @@
 # @qti-components/interactions
 
+## 2.0.0-next.10
+
+### Major Changes
+
+- [#461](https://github.com/Citolab/qti-components/pull/461) [`b782253`](https://github.com/Citolab/qti-components/commit/b782253c1038ef5152aa603a9ba4699fc2e312b1) Thanks [@herrKlein](https://github.com/herrKlein)! - **Breaking:** the `exports` maps no longer have a `"./*": "./dist/*"` entry, so only the entry points they name can be imported, not any file in `dist`. No day-one host imports a file that way (host survey, 2026-12-07).
+
+  - `@qti-components/interactions-core` drops `./mixins/*`, `./internal/*` and `./elements/*/*`. `ChoicesMixin`, `ActiveElementMixin` and the hotspot helpers that the interactions share are in a new `./internal` entry, which carries no compatibility promise. `VocabularyMixin` comes from the root. `./elements/*` stays.
+  - `Choice`, `ChoiceInterface` and `ChoicesInterface` are exported from `@qti-components/interactions-core`. The choice-based interactions' public types use them.
+  - `@qti-components/loader` and `@qti-components/utilities` get an `exports` map with `.` only.
+
+### Patch Changes
+
+- Updated dependencies [[`b782253`](https://github.com/Citolab/qti-components/commit/b782253c1038ef5152aa603a9ba4699fc2e312b1)]:
+  - @qti-components/associate-interaction@2.0.0-next.8
+  - @qti-components/base@3.0.0-next.24
+  - @qti-components/choice-interaction@2.0.0-next.7
+  - @qti-components/custom-interaction@2.0.0-next.6
+  - @qti-components/end-attempt-interaction@2.0.0-next.7
+  - @qti-components/extended-text-interaction@2.0.0-next.8
+  - @qti-components/gap-match-interaction@2.0.0-next.8
+  - @qti-components/graphic-associate-interaction@2.0.0-next.7
+  - @qti-components/graphic-gap-match-interaction@2.0.0-next.9
+  - @qti-components/graphic-order-interaction@2.0.0-next.7
+  - @qti-components/hotspot-interaction@2.0.0-next.6
+  - @qti-components/hottext-interaction@2.0.0-next.6
+  - @qti-components/inline-choice-interaction@3.0.0-next.8
+  - @qti-components/interactions-core@3.0.0-next.10
+  - @qti-components/match-interaction@3.0.0-next.8
+  - @qti-components/media-interaction@2.0.0-next.6
+  - @qti-components/order-interaction@3.0.0-next.8
+  - @qti-components/portable-custom-interaction@2.0.0-next.14
+  - @qti-components/position-object-interaction@2.0.0-next.7
+  - @qti-components/select-point-interaction@2.0.0-next.7
+  - @qti-components/slider-interaction@2.0.0-next.8
+  - @qti-components/text-entry-interaction@2.0.0-next.8
+  - @qti-components/upload-interaction@2.0.0-next.7
+
 ## 2.0.0-next.9
 
 ### Major Changes

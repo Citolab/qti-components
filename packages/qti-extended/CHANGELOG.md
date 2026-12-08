@@ -1,5 +1,13 @@
 # @qti-components/extended
 
+## 1.0.0-next.9
+
+### Patch Changes
+
+- Updated dependencies [[`b782253`](https://github.com/Citolab/qti-components/commit/b782253c1038ef5152aa603a9ba4699fc2e312b1)]:
+  - @qti-components/utilities@2.0.0-next.0
+  - @citolab/qti-components@10.0.0-next.58
+
 ## 1.0.0-next.8
 
 ### Major Changes

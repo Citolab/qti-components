@@ -1,7 +1,7 @@
 {
   "name": "@qti-components/associate-interaction",
   "description": "QTI associate-interaction interaction",
-  "version": "2.0.0-next.7",
+  "version": "2.0.0-next.8",
   "author": "",
   "dependencies": {
     "@qti-components/base": "workspace:^",
