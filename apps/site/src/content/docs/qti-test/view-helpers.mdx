@@ -5,11 +5,11 @@ description: Switching and inspecting what's displayed — test-view, test-view-
 
 ## Views
 
-QTI defines several audiences for the same item content — `author`, `candidate`, `proctor`, `scorer`, `testConstructor`, `tutor` — controlled via `sessionContext.view`. Elements tagged with a `view` attribute inside the loaded test are shown/hidden by toggling a `.show` class whenever the view changes (handled by `TestViewMixin` on `<qti-test>`); switching to `'scorer'` also calls `showCorrectResponse(true)` on the active item.
+QTI defines several audiences for the same item content — `author`, `candidate`, `proctor`, `scorer`, `testConstructor`, `tutor` — set with `view` on `<qti-test>` (`<qti-test view="scorer">`, or `qtiTest.view = 'scorer'`; the default is `candidate`). It is an input: never stored in `state`. Elements tagged with a `view` attribute inside the loaded test are shown/hidden by toggling a `.show` class whenever the view changes (handled by `TestViewMixin` on `<qti-test>`); switching to `'scorer'` also calls `showCorrectResponse(true)` on the active item.
 
 `<test-view>`, `<test-view-toggle>`, the print helpers and `<test-stamp>` on this page are plugins. From `@qti-components/extended`, a package installed next to `@citolab/qti-components` (`import '@qti-components/extended'`); the umbrella does not register them.
 
-- **`<test-view>`** — a `<select>` dropdown for choosing the current view. `label` sets the accompanying `<label>` text (default `"view"`); `view-options` restricts the offered choices to a comma-separated subset of the six views above. Dispatches `qc-test-switch-view` on change.
+- **`<test-view>`** — a `<select>` dropdown for choosing the current view. `label` sets the accompanying `<label>` text (default `"view"`); `view-options` restricts the offered choices to a comma-separated subset of the six views above. Dispatches `qc-test-switch-view` on change, which sets `view` on the test.
 - **`<test-view-toggle>`** — a simpler candidate/scorer toggle button. Content is rendered from a `<template>` child (Heximal templates), receiving `{ view }`; clicking cycles between `'candidate'` and `'scorer'`.
 
 ### On a standalone item

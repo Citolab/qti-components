@@ -815,3 +815,13 @@ use only the members host-api.md lists. Other members you see in TypeScript are 
 Evidence: read from `frontend/packages/ui/src/assessment-player/AssessmentPlayerView.tsx:19-30`,
 `frontend/apps/student/src/features/assessment/pages/AssessmentPlayer.tsx:33`,
 `frontend/packages/data/src/lib/qti.ts` and `frontend/apps/admin/src/features/review/qti-stats/*`, not run
+
+### `testContext` and `sessionContext` deprecated; `view` on `qti-test` (roadmap 5, phase 10)
+
+Status: deprecated
+Members: `qtiTest.testContext` (read)
+Do: nothing for 10.0: reading `testContext` works until 11, and editors strike it through. Before
+11, read the values where `hasRecordedWork.ts` and `interactionReplayBuffer.ts` read `testContext`
+from `qtiTest.state` (`state.items[].variables`, the same strings), and type stored data as
+`QtiTestState`. `computedContext` keeps its name.
+Evidence: read from the entries above, not run

@@ -32,6 +32,12 @@ How you are told:
 | `test-navigation.initContext`                                                           | `itemData` on `qti-test`: the same array                                                                    | yes, on write   |
 | `updateOutcomeVariable` on `qti-test` and on the item, `setOutcomeVariable` on the item | `setOutcomes([{ identifier, value }])`                                                                      | yes             |
 | `qc-test-update-outcome` request                                                        | `qc-test-set-outcomes` with `{ outcomes, itemId }`                                                          | yes             |
+| `qtiTest.testContext`                                                                   | `qtiTest.state` to persist, `computedContext` in a plugin, `item(id)` for one item                          | yes, on write   |
+| `qtiTest.sessionContext`                                                                | `qtiTest.state` to persist, `computedContext` in a plugin, `view` on `qti-test`                             | no              |
+| `TestContext`, `ItemContext`, `SessionContext` types                                    | `QtiTestState` for what you store, `ComputedContext` for what a plugin reads                                | no              |
+
+Assigning `testContext` is ignored (it is derived from the test's state); reading it and
+`sessionContext` keeps working until the next major.
 
 `test-navigation.qtiContext` and `test-navigation.configContext` are aliases today: they read and
 write the enclosing `qti-test`'s value, so setting the shuffle seed or an option there keeps working. See [Persist & restore](/qti-test/persist-and-restore/).
@@ -42,14 +48,12 @@ These are decided but not deprecated in code yet, so nothing warns about them.
 
 | Planned                                                                | Replacement                                              |
 | ---------------------------------------------------------------------- | -------------------------------------------------------- |
-| `sessionContext.view`                                                  | `view` in the config, mirrored until the old one goes    |
 | Dispatching `qc-test-switch-view` and `test-show-candidate-correction` | a `view` property and a `showCandidateCorrection` method |
 
 ## Deprecated, no removal date
 
 | Deprecated                                         | Use instead                                                   | Console warning |
 | -------------------------------------------------- | ------------------------------------------------------------- | --------------- |
-| Reading `qtiTest.testContext` to persist a session | `qtiTest.state`. `testContext` is still the internal provider | no              |
 | `item.responses`                                   | `item.variables`                                              | no              |
 | `qti-choice-interaction` `orientation`             | the `qti-orientation-horizontal` / `-vertical` classes        | no              |
 | `IInteraction`                                     | `RegisteredInteraction`                                       | no              |

@@ -605,3 +605,14 @@ how to move to `state`).
 Evidence: read from `apps/examenkompas/src/app/global.tsx:5`, `src/lib/data/interfaces.ts:6`,
 `src/lib/ui/components/assessment-test-container.tsx:4`, `src/lib/ui/components/examen/digitaal.tsx:17`,
 `assessment.tsx:53` and `src/lib/data/qti.ts`, not run
+
+### `testContext` and `sessionContext` deprecated; `view` on `qti-test` (roadmap 5, phase 10)
+
+Status: deprecated; `view` recommended
+Members: `qtiTest.testContext` (read), `on-test-switch-view` / `cito-test-switch-view` (dispatched)
+Do: nothing for 10.0. Before 11, read each item's variables for the navigation
+(`assessment.tsx:325-345`) from `computedContext` or `qtiTest.state` instead of `testContext`, and
+type stored data as `QtiTestState`. To switch the view, set `qtiTest.view = 'scorer'` instead of
+dispatching the request (`assessment.tsx:266, 434`); the request keeps working, and sets `view`.
+Listen for the view you set rather than for the request (`:204`).
+Evidence: read from the entries above, not run

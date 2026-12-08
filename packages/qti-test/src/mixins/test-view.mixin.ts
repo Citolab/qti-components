@@ -1,5 +1,8 @@
+import { property } from 'lit/decorators.js';
+
 import { listenPublic } from '../public-events';
 
+import type { PropertyValues } from 'lit';
 import type { View } from '@qti-components/base';
 import type { QtiAssessmentItemRef } from '../components/qti-assessment-item-ref/qti-assessment-item-ref';
 import type { QtiAssessmentItem } from '@qti-components/elements';
@@ -8,31 +11,47 @@ import type { TestBaseInterface } from './test-base';
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
 
 declare class TestViewInterface {
+  view: View;
   updateAssessmentItemView(assessmentItem: QtiAssessmentItem, view: View): void;
 }
 
 export const TestViewMixin = <T extends Constructor<TestBaseInterface>>(superClass: T) => {
   abstract class TestViewClass extends superClass implements TestViewInterface {
+    /**
+     * Who looks at the test: `candidate` (the default), `scorer`, `tutor`, … It shows the
+     * matching `[view]` content and feedback, and reaches plugins as `computedContext.view`. An
+     * input, as on `qti-item`: never stored in `state`, and the `qc-test-switch-view` request sets
+     * it. Not reflected: `[view]` in the test stylesheet marks content, and a `view` attribute
+     * written onto the host would read as one.
+     *
+     * `sessionContext.view` follows it for the readers of that deprecated context (until 11) and
+     * is never read back.
+     */
+    @property({ type: String }) view: View = 'candidate';
+
     constructor(...args: any[]) {
       super(...args);
-      this.sessionContext = { ...this.sessionContext, view: 'candidate' };
+      this.sessionContext = { ...this.sessionContext, view: this.view };
 
       listenPublic(this, 'qc-test-switch-view', e => {
-        this.sessionContext = { ...this.sessionContext, view: e.detail };
-        this._updateElementView();
+        this.view = e.detail;
       });
       listenPublic(this, 'qc-test-loaded', () => {
         this._updateElementView();
       });
       this.addEventListener('qti-assessment-item-connected', (e: CustomEvent) => {
         this._updateElementView();
-        this.updateAssessmentItemView(e.detail as QtiAssessmentItem, this.sessionContext.view);
+        this.updateAssessmentItemView(e.detail as QtiAssessmentItem, this.view);
       });
     }
 
-    willUpdate(changedProperties: Map<string | number | symbol, unknown>) {
+    willUpdate(changedProperties: PropertyValues) {
+      // Before the base, so everything this update derives from the session context sees the view.
+      if (this.sessionContext.view !== this.view) {
+        this.sessionContext = { ...this.sessionContext, view: this.view };
+      }
       super.willUpdate(changedProperties);
-      if (changedProperties.has('sessionContext')) {
+      if (changedProperties.has('sessionContext') || changedProperties.has('view')) {
         this._updateElementView();
       }
     }
@@ -43,7 +62,7 @@ export const TestViewMixin = <T extends Constructor<TestBaseInterface>>(superCla
         const viewElements = Array.from(this._testElement.querySelectorAll('[view]'));
 
         viewElements.forEach((element: HTMLElement) => {
-          element.classList.toggle('show', element.getAttribute('view') === this.sessionContext.view);
+          element.classList.toggle('show', element.getAttribute('view') === this.view);
         });
 
         const assessmentItemRef = this._testElement.querySelector<QtiAssessmentItemRef>(
@@ -51,7 +70,7 @@ export const TestViewMixin = <T extends Constructor<TestBaseInterface>>(superCla
         );
         const assessmentItem = assessmentItemRef?.assessmentItem;
 
-        if (assessmentItem) this.updateAssessmentItemView(assessmentItem, this.sessionContext.view);
+        if (assessmentItem) this.updateAssessmentItemView(assessmentItem, this.view);
       }
     }
 

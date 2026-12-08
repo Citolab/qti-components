@@ -269,12 +269,13 @@ export const getManifestInfo: (manifestURL: string) => Promise<ManifestInfo>;
 export interface IMyQtiTest {
     // (undocumented)
     configContext: ConfigContext;
-    // (undocumented)
+    // @deprecated (undocumented)
     sessionContext: Readonly<SessionContext>;
-    // (undocumented)
+    // @deprecated (undocumented)
     testContext: Readonly<TestContext>;
     // Warning: (ae-forgotten-export) The symbol "ItemVariableValue_2" needs to be exported by the entry point index.d.ts
     updateItemVariables(itemRefID: string, variables: readonly ItemVariableValue_2[], state?: ItemContext['state']): void;
+    view: View;
 }
 
 // @public
@@ -395,7 +396,7 @@ export class ItemContainer extends LitElement {
     render(): lit.TemplateResult<1>;
 }
 
-// @public (undocumented)
+// @public @deprecated
 export interface ItemContext {
     comment?: string;
     disabled?: boolean;
@@ -3029,7 +3030,7 @@ export type Seed = string & {
     readonly __seedBrand: 'Seed';
 };
 
-// @public (undocumented)
+// @public @deprecated
 export interface SessionContext {
     // @deprecated (undocumented)
     navItemLoading?: boolean;
@@ -3155,7 +3156,7 @@ export class TestContainer extends LitElement {
     protected updated(changed: PropertyValues): void;
 }
 
-// @public (undocumented)
+// @public @deprecated
 export interface TestContext {
     // (undocumented)
     items: (ItemContext & {

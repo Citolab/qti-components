@@ -64,7 +64,7 @@ part token; the verdict badge is `::part(correction candidate-correct|candidate-
 | `state`                         | —                         | `QtiTestState \| Promise<QtiTestState \| null>` | The candidate's persistable state, including the shuffle `seed` (`session.seed`) and, when the test has time limits, the time spent (`session.timing`). Read it to save; assign it to resume. A promise means "a state is coming": the test waits for it before it starts, and `null` means a first start. | exists; promise and seed in state new (#328)                |
 | `navigate`                      | `navigate`                | `'item' \| 'section'` (default `item`)          | The unit the test pages by. It no longer decides whether the test starts.                                                                                                                                                                                                                                  | exists; default and no `null` new (#328)                    |
 | `startAt`                       | `start-at`                | `string`                                        | The item-ref to start on (a deep link). Wins over the position in `state`.                                                                                                                                                                                                                                 | new (#328)                                                  |
-| `view`                          | `view`                    | `View` (`candidate`, `scorer`, …)               | Who looks at the test. Shows the matching `[view]` elements and feedback.                                                                                                                                                                                                                                  | request event `qc-test-switch-view` only                    |
+| `view`                          | `view`                    | `View` (`candidate`, `scorer`, …)               | Who looks at the test. Shows the matching `[view]` elements and feedback.                                                                                                                                                                                                                                  | exists (phase 10); `qc-test-switch-view` sets it            |
 | `configContext`                 | —                         | `ConfigContext`                                 | All delivery options as one object: a view over the option attributes (see Delivery options).                                                                                                                                                                                                              | a view since phase 6; deprecated alias on `test-navigation` |
 | `qtiContext`                    | —                         | `QtiContext`                                    | Candidate, environment and the shuffle `seed` for a first start. On resume the seed in `state` wins.                                                                                                                                                                                                       | exists; alias on `test-navigation`                          |
 | `itemData`                      | —                         | `{ identifier, …fields }[]`                     | Your own per-item fields, under `data` on each item that plugins and `<test-stamp>` templates read.                                                                                                                                                                                                        | exists (phase 6)                                            |
@@ -381,9 +381,7 @@ qtiTest.addEventListener('qc-item-attempt-ended', () => {
 
 It covers every way an attempt ends: `<test-end-attempt>`, a QTI end-attempt interaction, and
 `endAttempt()` from script, and it runs once the outcomes are final. Not built yet: the event is not
-dispatched, and `view` is only reachable through the `qc-test-switch-view` request, not as a
-property. Until both land, a host listens for `qc-test-state-changed` and dispatches
-`qc-test-switch-view` itself.
+dispatched. Until it is, a host listens for `qc-test-state-changed` and sets `view` itself.
 
 A candidate, not decided: a cancelable `qc-test-navigation-started`, so a host can stop a navigation
 ("you have unanswered questions"). No surveyed host needs it yet.
@@ -748,6 +746,8 @@ These still work for one major, then go. Each warns once in development.
 | `navigate` unset or `null` to stop the test from starting                                                                                                          | `state` as a promise, or `start-at`                                                                              | `navigate` is the unit only, default `item`.                                                                     |
 | `cito-*` events                                                                                                                                                    | the `qc-*` name                                                                                                  | Sent and handled next to the new name.                                                                           |
 | `qti-stamp-context-updated` (from `<test-stamp>`)                                                                                                                  | `qc-stamp-context-updated`                                                                                       | Sent next to the new name.                                                                                       |
+| `testContext` (on `qti-test`)                                                                                                                                      | `state`; `computedContext` in a plugin; `item(id)`                                                               | Reading works until 11; assigning it is ignored (T8d2).                                                          |
+| `sessionContext` (on `qti-test`), `SessionContext` (type)                                                                                                          | `state`; `computedContext` in a plugin; `view`                                                                   | Reading works until 11; `view` follows the `view` property.                                                      |
 | `TestContext`, `ItemContext` (types)                                                                                                                               | `state` and `item(id)`                                                                                           | Deprecated with `testContext`; removed in 11.                                                                    |
 
 `updateItemVariables(itemRefId, variables, state?)` stays as it is for now: it also sets the
@@ -1324,6 +1324,19 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   a QTI element (only the kebab-case attributes would survive), an allowlist
   in the CEM config (a second copy of this page), and `@public` tags as the marker (the analyzer
   drops unknown tags, so it would need an analyze-phase hook).
+- **`testContext` and `sessionContext` are deprecated; `view` is a property; `computedContext` keeps
+  its name** (2026-12-08, user, roadmap 5 phase 10): both contexts on `qti-test`, and their
+  `TestContext`, `ItemContext` and `SessionContext` types, carry `@deprecated` in 10.0 and go in 11.
+  Reading them keeps working; assigning `testContext` is already ignored (T8d2). No new runtime
+  warning: our own code still writes `sessionContext` (it holds the position, the plugin state and
+  the seed until a later phase moves them into `DeliveryState`), so a warning could not tell a host
+  from us. `view` is a property on `qti-test` with a `view` attribute, as on `qti-item`: an input,
+  never stored in `state`, not reflected. `qc-test-switch-view` sets it, and `sessionContext.view`
+  follows it for the deprecated readers without ever being read back, so a restored session context
+  no longer resets the view. `computedContext` keeps its name for the reason `configContext` did
+  (2026-12-03): the suffix says it is handed down as context, and every plugin reads it. Rejected: a
+  warning on every assignment of `sessionContext` (needs internal writes moved first), and renaming
+  `computedContext` with an alias until 11.
 
 ### Carried over from the host survey
 

@@ -527,3 +527,11 @@ navigation bar reads `computedContext`, which a plugin may do. Reading `testCont
 helpers).
 Evidence: read from `player/src/components/qti-player.ts:4-10`, `player/src/components/qti-navigation-bar.ts:5-37`,
 `player/src/main.ts:8-22`, `player/src/utils/viewActions.ts:4` and `apps/functions/src/console.ts:38-39`, not run
+
+### `testContext` and `sessionContext` deprecated; `view` on `qti-test` (roadmap 5, phase 10)
+
+Status: deprecated
+Members: `testContext` consumed in a component, `SessionContext`
+Do: nothing more than the entry above: consuming `testContext` is unsupported from 10.0, and the
+context goes in 11. The navigation bar's `computedContext` keeps its name.
+Evidence: read from the entries above, not run

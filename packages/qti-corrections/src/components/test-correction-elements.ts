@@ -79,7 +79,7 @@ export class QtiTestCorrection extends QtiTest {
    */
   public showCorrectResponse(show: boolean): void {
     this.#correctResponseShown = show;
-    const shown = this.sessionContext.view === 'scorer' || show;
+    const shown = this.view === 'scorer' || show;
     for (const item of this.#renderedItems()) item.showCorrectResponse?.(shown);
   }
 

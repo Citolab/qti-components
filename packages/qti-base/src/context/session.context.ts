@@ -3,7 +3,12 @@ import { createContext } from '@lit/context';
 /** @public */
 export type View = 'author' | 'candidate' | 'proctor' | 'scorer' | 'testConstructor' | 'tutor' | '';
 
-/** @public */
+/**
+ * What `qti-test.sessionContext` holds.
+ *
+ * @deprecated With `sessionContext`: read `state.session`, or `computedContext` in a plugin. Removed in 11.
+ * @public
+ */
 export interface SessionContext {
   navPartId?: string | null;
   navSectionId?: string | null;

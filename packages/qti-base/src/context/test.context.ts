@@ -3,7 +3,12 @@ import { createContext } from '@lit/context';
 import type { ItemContext } from './types/item.types';
 import type { VariableDeclaration } from '../lib/variables';
 
-/** @public */
+/**
+ * What `qti-test.testContext` holds.
+ *
+ * @deprecated With `testContext`: read `state`, or `computedContext` in a plugin. Removed in 11.
+ * @public
+ */
 export interface TestContext {
   items: (ItemContext & { category?: string })[];
   testOutcomeVariables?: VariableDeclaration<string | string[] | null>[];
