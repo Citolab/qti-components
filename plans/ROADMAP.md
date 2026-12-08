@@ -33,7 +33,7 @@ flowchart LR
 | 3   | [Response processing as pure functions](roadmap-pure-processing.md) | P1–P3  | none                                     | all, next to 2                            | todo   |
 | 4   | [Adaptive selection (CAT)](roadmap-adaptive-selection.md)           | A1–A4  | none                                     | all, after 2                              | todo   |
 | 7   | [The server harness, `apps/server`](server-harness.md)              | N1–N5  | none: a private app, never released      | not tied to a release; N5 after roadmap 3 | todo   |
-| G   | Guardrails (below)                                                  | G1–G5  | G1 (done), the part of G5 phase 17 needs | G2, G3, G4, the rest of G5                | doing  |
+| G   | Guardrails (below)                                                  | G1–G5  | G1, the part of G5 phase 17 needs (done) | G2, G3, G4, the rest of G5                | doing  |
 | B   | Browser compatibility (below)                                       | B1–B3  | none                                     | all                                       | todo   |
 
 The numbers stay as they were (the plans and code comments name them). What each roadmap does:
@@ -89,8 +89,8 @@ flowchart LR
   P6["5·6 options as attributes"]:::done
   P13["5·13 side-effect-free registration"]:::done
   P15["5·15 QTI 3 only"]:::todo
-  G5a["G5, part: every element in the CEM"]:::todo
-  P17["5·17 QTI support matrix"]:::todo
+  G5a["G5, part: every element in the CEM"]:::done
+  P17["5·17 QTI support matrix"]:::doing
   P18["5·18 every deviation fixed<br/>F-10, F-11, show-solution"]:::todo
   P10["5·10 enforcement<br/>(@internal stripped)"]:::todo
   P11{{"5·11 ship 10.0"}}:::todo
