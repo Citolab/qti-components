@@ -104,31 +104,41 @@ The basic profile is not built from the CEM alone: the CEM lists elements and at
 values a module adds (`simultaneous` is a value of `submission-mode`). It comes from the modules'
 own declarations (Q2).
 
-### The import map: which interaction modules to load
+### The import map: which features to load
 
-Proposed 2026-12-07 with the user. Basic is a core package; a host adds interactions as feature
-modules ([feature-modules.md](feature-modules.md) → The basic profile). Only interactions, not
-the other test features. `qti-import` decides which, and writes it as a standard **import map**
-(`<script type="importmap">`), not a JSON file of its own, so the browser does the resolving. Three
-outcomes: only the core (basic), the core plus the advanced interactions the package uses, or every
-interaction (advanced).
+Proposed 2026-12-07 with the user; widened 2026-12-08 (user): test features are modules too, the map
+lists **features, not implementation**, and `qti-import` may run on the server, which writes the map
+into the HTML page ([feature-modules.md](feature-modules.md) → Test features as modules). `qti-import`
+decides which features a package needs and writes a standard **import map**
+(`<script type="importmap">`), not a JSON file of its own. Outcomes: only `qti-test` (basic),
+`qti-test` plus the features the package uses, or everything (advanced).
 
 ```ts
-modulesFor({ manifest, read }); // → { imports: { '@qti-components/interaction-choice': '/m/choice.js', … } }
+modulesFor({ manifest, read, base: '/features/10.0.0/' });
+// → { importMap: { imports: { 'qti-test': '/features/10.0.0/test.js', 'qti-order-interaction': '/features/10.0.0/order-interaction.js', … } },
+//     bootstrap: "import 'qti-test'; import 'qti-order-interaction'; …",
+//     entries: ['@citolab/qti-components/test', '@citolab/qti-components/order-interaction', …] }
 ```
 
-- It reads the interaction tags the package uses (the same declarations as the basic profile, Q2).
-- A needed interaction maps to its real URL. One the package does not use maps to an empty module
-  (`data:text/javascript,`), so host code may import every interaction statically and the browser
-  fetches only the needed ones.
+- It reads the interaction tags and test features the whole package uses (test and items), from the
+  same declarations as the basic profile (Q2). A key is the feature's name (`qti-test`,
+  `qti-order-interaction`, `qti-time-limits`); its URL points into one versioned `features/` folder.
+- No `lit`, `base` or chunk entries: the `features/` build bundles them as shared chunks that the
+  features import by relative URL. Every key points at the same build, or the page gets two Lits.
+- `bootstrap` imports every key; an import map loads nothing by itself. The page puts both in its
+  HTML.
+- `qti-test` loads nothing at runtime; it only checks the features the test uses against the ones
+  registered (feature-modules.md → What `qti-test` still does).
+- A combination of test features that no test covers is refused (feature-modules.md →
+  Combinations).
 - The map must be in the page before the first module loads, so it comes from a build or upload
-  step or from the server. Whether a map injected at runtime works on our baseline is to be tested;
-  most of its browsers ignore a map added after a module has loaded.
+  step or from the server. A page has one map: a single-page app that opens another test with other
+  features reloads.
 - Support: Safari 16.4, Chrome 89, Firefox 108, inside the browser baseline (ROADMAP → B).
 - A bundler host (CitoTestUit, React) resolves imports at build time and cannot use a map; for it
-  the same declarations print a list of the interaction packages to import.
-- CLI: `qti-import modules <directory>`. A missing interaction at runtime is the one refusal of
-  Q7: one error naming it.
+  `entries` lists the umbrella subpaths to import from `dist/`.
+- CLI: `qti-import modules <directory>`. A missing feature at runtime is the one refusal of Q7: one
+  error naming it.
 
 ### 2. Combinations: how the player behaves
 
@@ -271,7 +281,7 @@ interface Finding {
   - **Reopened 2026-12-04 by the basic profile:** basic needs to know which attribute values a module
     adds (`submission-mode="simultaneous"`, `allow-review="false"`), which the CEM cannot say. If
     each module declares its tags and values, the basic profile is "the CEM minus the modules not
-    loaded", and the runtime scan reads the same declarations. That makes the alternative the
+    loaded", and the runtime check reads the same declarations. That makes the alternative the
     natural source for modules, with the CEM for the rest. Not decided.
 - **Q3. `max-attempts` above 1 in a simultaneous part.** §2.8.2 says one attempt; §7.19 says a value
   above 1 means feedback must be shown, with no exception. The warning describes what we do (one

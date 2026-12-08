@@ -1381,6 +1381,16 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   text and no catalogue member; what hosts may read, translate or replace is designed with the
   catalogue in roadmap 6 S2 and added in a 10.x minor (adding is not a break). Rejected: fixing a
   translation member now, before the catalogue's design exists.
+- **Test features are modules too** (2026-12-08, user; reverses "only interactions are modules" of
+  2026-12-07): a host enhances basic with the test features a package uses (time limits, branch
+  rules, test parts…) as it does with interactions ([feature-modules.md](feature-modules.md) → Test
+  features as modules). Also decided that day: `qti-import` decides which features load and may run
+  on the server, which writes the import map into the page; the map lists features, not
+  implementation (no `lit`, no chunks); `cdn/` stays the one-file import and the features come from
+  a new build output next to it. Proposed, not decided: the output's name (`features/`), feature
+  names as map keys, `qti-test` only checking (never loading) what the test uses, an "everything"
+  entry, and each feature getting its own entry in 10.x once its seam lands. Found while sizing the
+  basic profile (roadmap 5 phase 19).
 
 ### Carried over from the host survey
 
@@ -1444,6 +1454,12 @@ The order in which this plan is built, and what depends on what, is in [ROADMAP.
 
   Leaning (a) (user, 2026-12-08), sized first: the work (a) adds to 10.0 is counted and put to the
   user before anything is built.
+
+  Sized 2026-12-08 ([feature-modules.md](feature-modules.md) → Sizing option (a); roadmap 5 phase
+  19): all of (a) is about 2½ phases. A partial (a) is about 1¼: basic refuses all five features,
+  and selection, section-refs, branch rules and pre-conditions leave its code; time and simultaneous
+  submission, woven through `test-navigation`, follow in 10.x. With the umbrella kept full, no
+  day-one host changes either way. The shapes below have a recommendation there.
 
   To decide with it, for host API:
 

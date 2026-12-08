@@ -131,6 +131,7 @@ it. 5·2, 5·13, 5·15, 5·17 and 5·18 can run side by side, each in its own wo
   basic with the user: no simultaneous submission, no time (limits and measuring are one module),
   selection and ordering as a pluggable "prepare" step. Under (a) these leave `qti-test` in 10.0.
   Leaning (a) (user, 2026-12-08), sized first: nothing is built until the user has seen the counts.
+  Sized 2026-12-08 as roadmap 5 phase 19: all of (a) is about 2½ phases, a partial (a) about 1¼.
 
 **Decided 2026-12-08:** the `--button-*` slots hosts set are host API; the message catalogue has no
 host surface in 10.0, it comes with the catalogue in 10.x ([host-api.md](host-api.md) → Decided).
