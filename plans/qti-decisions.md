@@ -67,8 +67,12 @@ vocab = shared vocabulary.
   in the UI (drops what the user wants); compacting the stored state (loses the positions a candidate
   left).
 - **Change for hosts:** `getResponse` returns compacted arrays, so a host reading `['', '', 'A']` now
-  reads `['A']`. That moves toward QTI, so it is a fix in 10.0 with host-migration entries (not yet
-  written: which hosts read an order's `getResponse` is to survey). Story `Q15-L1-D6` changes with it.
+  reads `['A']`. That moves toward QTI, so it is a fix in 10.0 with host-migration entries (written
+  2026-12-08 for all five hosts, read from source: the hosts' code was not surveyed). Story
+  `Q15-L1-D6` changes with it.
+- **Built:** 2026-12-08, roadmap 5 phase 18. The positions are a JSON array with `''` per open slot
+  (`'["","","A"]'`), `null` when no slot is open before a placed choice; positions that do not hold
+  the response's choices are ignored.
 - **Recorded also in:** [host-api.md](host-api.md) → Open decisions (F-11); [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md)
   F-11; roadmap 5 phase 18 (F-11 step); the corrections package is affected (to check).
 

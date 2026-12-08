@@ -19,9 +19,7 @@ export class QtiOrderInteraction extends QtiOrderInteraction_base {
     protected childrenMap: Element[];
     // (undocumented)
     firstUpdated(): Promise<void>;
-    // (undocumented)
     protected getResponse(): string[];
-    // (undocumented)
     getValue(val: string[]): string[];
     maxAssociations: number;
     maxChoices: number | null;
@@ -32,6 +30,9 @@ export class QtiOrderInteraction extends QtiOrderInteraction_base {
     orientation: 'horizontal' | 'vertical';
     // (undocumented)
     render(): TemplateResult<1>;
+    saveResponse(): void;
+    // (undocumented)
+    saveResponse(value: string | string[], state?: string | null): void;
     // (undocumented)
     shouldTreatBlockedMaxAsInvalid(): boolean;
     // (undocumented)

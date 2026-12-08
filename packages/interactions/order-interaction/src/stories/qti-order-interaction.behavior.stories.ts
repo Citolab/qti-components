@@ -174,7 +174,7 @@ export const Lifecycle: Story = {
       await step('reset interaction', async () => {
         interaction.reset();
         const receivedEvent = callback.mock.calls.at(-1)?.[0];
-        const expectedResponse = ['', '', ''];
+        const expectedResponse: string[] = [];
         expect(receivedEvent.detail.response).toEqual(expectedResponse);
         expect(interaction.response).toEqual(expectedResponse.join(','));
       });
@@ -290,11 +290,11 @@ export const DragAndReturn: Story = {
 };
 
 /**
- * When only some choices are placed, the response array still has one entry per slot —
- * empty strings for unoccupied slots. This tests the ordered cardinality partial-response format.
+ * When only some choices are placed, the response holds the placed choices in slot order and
+ * nothing for the open slots, as QTI's ordered cardinality has no gaps (plans/qti-decisions.md Q-1).
  */
 export const PartialOrder: Story = {
-  name: 'Response: partial ordering returns empty string for unplaced slots',
+  name: 'Response: partial ordering holds only the placed choices',
   render: () => html`
     <qti-order-interaction data-testid="order-interaction" response-identifier="RESPONSE" orientation="horizontal">
       <qti-simple-choice identifier="A">Choice A</qti-simple-choice>
@@ -322,9 +322,9 @@ export const PartialOrder: Story = {
         expect(within(drops[2]).queryAllByShadowText('Choice C')).toHaveLength(0);
       });
 
-      await step('Response event carries partial array with empty string for unplaced slot', async () => {
+      await step('Response event carries the placed choices, without the open slot', async () => {
         const lastResponse = callback.mock.calls.at(-1)?.[0].detail.response;
-        expect(lastResponse).toEqual(['A', 'B', '']);
+        expect(lastResponse).toEqual(['A', 'B']);
       });
     } finally {
       interaction.removeEventListener('qti-interaction-response', callback);
@@ -370,7 +370,7 @@ export const MoveToAnotherSlot: Story = {
       });
 
       await step('Response reflects new slot assignment', async () => {
-        expect(callback.mock.calls.at(-1)?.[0].detail.response).toEqual(['', '', 'A']);
+        expect(callback.mock.calls.at(-1)?.[0].detail.response).toEqual(['A']);
       });
     } finally {
       interaction.removeEventListener('qti-interaction-response', callback);
@@ -416,7 +416,7 @@ export const DropInSameSlot: Story = {
       });
 
       await step('Response is unchanged — still A in slot 0', async () => {
-        expect(callback.mock.calls.at(-1)?.[0].detail.response).toEqual(['A', '', '']);
+        expect(callback.mock.calls.at(-1)?.[0].detail.response).toEqual(['A']);
       });
     } finally {
       interaction.removeEventListener('qti-interaction-response', callback);
@@ -467,7 +467,7 @@ export const InventoryRoundTrip: Story = {
       });
 
       await step('Response reflects final slot assignment', async () => {
-        expect(callback.mock.calls.at(-1)?.[0].detail.response).toEqual(['', '', 'A']);
+        expect(callback.mock.calls.at(-1)?.[0].detail.response).toEqual(['A']);
       });
     } finally {
       interaction.removeEventListener('qti-interaction-response', callback);
@@ -601,7 +601,7 @@ export const DisabledBlocksDrag: Story = {
     await step('Attempt drag while disabled does not place choice', async () => {
       await drag(choiceA, { to: drops[0], duration: 300 });
       expect(within(drops[0]).queryAllByShadowText('Choice A')).toHaveLength(0);
-      expect(interaction.response).toEqual(',,');
+      expect(interaction.response).toEqual('');
     });
   }
 };
@@ -634,7 +634,7 @@ export const ReadonlyBlocksDrag: Story = {
     await step('Attempt drag while readonly does not place choice', async () => {
       await drag(choiceA, { to: drops[0], duration: 300 });
       expect(within(drops[0]).queryAllByShadowText('Choice A')).toHaveLength(0);
-      expect(interaction.response).toEqual(',,');
+      expect(interaction.response).toEqual('');
     });
   }
 };
@@ -681,7 +681,7 @@ export const MaxAssociationsReported: Story = {
     await step('A second placement is accepted and reported as over max-choices', async () => {
       await drag(choiceB, { to: drops[1], duration: 300 });
       expect((await within(drops[1]).findAllByShadowText('Choice B')).length).toBeGreaterThan(0);
-      expect(interaction.response).toEqual('A,B,');
+      expect(interaction.response).toEqual('A,B');
       expect(interaction.validate()).toBe(false);
       expect(interaction.internals.validationMessage).toBe('Max 1 placement allowed');
     });
@@ -712,7 +712,7 @@ export const ResponseSetterWithEmptyPlaceholders: Story = {
       expect((await within(drops[0]).findAllByShadowText('Choice A')).length).toBeGreaterThan(0);
       expect(within(drops[1]).queryAllByShadowText('Choice B')).toHaveLength(0);
       expect((await within(drops[2]).findAllByShadowText('Choice C')).length).toBeGreaterThan(0);
-      expect(interaction.response).toEqual('A,,C');
+      expect(interaction.response).toEqual('A,C');
     });
   }
 };
@@ -758,7 +758,7 @@ export const TouchDragPath: Story = {
       dispatchTouchSequence(document, 'touchmove', [end], [end]);
       dispatchTouchSequence(document, 'touchend', [], [end]);
       expect((await within(drop0).findAllByShadowText('Choice A')).length).toBeGreaterThan(0);
-      expect(interaction.response).toEqual('A,,');
+      expect(interaction.response).toEqual('A');
     });
   }
 };
@@ -956,9 +956,9 @@ export const InSlotReorderingPartial: Story = {
         expect(within(drops[2]).queryAllByShadowText('Choice C')).toHaveLength(0);
       });
 
-      await step('Partial baseline response contains empty last slot', async () => {
+      await step('Partial baseline response holds only the placed choices', async () => {
         const lastResponse = callback.mock.calls.at(-1)?.[0].detail.response;
-        expect(lastResponse).toEqual(['A', 'B', '']);
+        expect(lastResponse).toEqual(['A', 'B']);
       });
 
       await step('Swap A and B by dragging placed A onto occupied slot1', async () => {
@@ -969,9 +969,9 @@ export const InSlotReorderingPartial: Story = {
         expect(within(drops[2]).queryAllByShadowText('Choice C')).toHaveLength(0);
       });
 
-      await step('Response reflects sortable swap with unfilled trailing slot', async () => {
+      await step('Response reflects sortable swap without the unfilled trailing slot', async () => {
         const lastResponse = callback.mock.calls.at(-1)?.[0].detail.response;
-        expect(lastResponse).toEqual(['B', 'A', '']);
+        expect(lastResponse).toEqual(['B', 'A']);
       });
     } finally {
       interaction.removeEventListener('qti-interaction-response', callback as EventListener);

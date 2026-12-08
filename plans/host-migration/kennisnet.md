@@ -805,3 +805,20 @@ select-point usage text in `qc-item-rendered`, Nakijken and submit. What it foun
 
 Evidence: run against our copy of the demonstration test (`public/assets/api/kennisnet/`) in the
 tests above; the host itself not run
+
+### An order's response has no gaps; its open slots are interaction state (roadmap 5, phase 18)
+
+Status: breaking (10.0), towards QTI; nothing required unless the host reads an order's response
+Members: `qti-order-interaction`'s response as a host reads it (`response`, the
+`qti-interaction-response` detail, the item's `RESPONSE` variable, the variables in `qti-test`'s
+`state`), `item.state` and `interactionState` in `qti-test`'s `state`; the drag-drop mixin's
+`saveResponse(value, state)`
+Do: nothing, unless the host reads an order's response itself (its own scoring, reports or checks).
+The response now holds only the placed choices in slot order, as QTI's ordered cardinality has no
+gaps: a choice in the last of three slots gives `['A']`, not `['', '', 'A']`, and nothing placed gives
+`[]`. Where a slot is left open before a placed choice, the positions are the order's interaction
+state: a JSON array with `''` per open slot (`'["","","A"]'`) under the response identifier in
+`item.state` and in `interactionState` of `qti-test`'s `state`, `null` when there is no gap. A host
+that stores `state` whole gets the gaps back on resume. A stored 9.x state with `['', '', 'A']` still
+restores with its gaps; its response is saved without them at the next change.
+Evidence: read from qti-components source; the host's code was not searched for readers of an order's response, not run

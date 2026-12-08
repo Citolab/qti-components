@@ -81,7 +81,7 @@ export const PressReleaseKeepsOrderPlacement: Story = {
     await step('A remains in slot 0', () => {
       assessmentItem.processResponse();
       expect(slot0).toHaveTextContent('choice_a');
-      expect(getResponse(assessmentItem)).toEqual(['A', '', '']);
+      expect(getResponse(assessmentItem)).toEqual(['A']);
     });
   },
   loaders: [async () => ({ xml: await getItemByUri('/assets/qti-conformance/Advanced/Q15/order-interaction.xml') })]

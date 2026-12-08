@@ -27,7 +27,7 @@ const el = <T extends HTMLElement>(sel: string) => document.querySelector(sel) a
 const byId = (identifier: string) => el<Chip>(`[identifier="${identifier}"]`);
 
 describe('drag-drop characterization — response is currently derived from the DOM', () => {
-  test('order-interaction: drops build a positional, comma-joined response', async () => {
+  test('order-interaction: drops build a comma-joined response in slot order, without open slots', async () => {
     document.body.innerHTML = `
       <qti-order-interaction response-identifier="R">
         <qti-simple-choice identifier="A">A</qti-simple-choice>
@@ -41,7 +41,8 @@ describe('drag-drop characterization — response is currently derived from the 
 
     interaction.handleDrop(byId('B'), drops[0]);
     await settle();
-    expect(interaction.response, 'slot 1 filled, slot 2 empty').toBe('B,');
+    // An open slot is the order's interaction state, not its response (plans/qti-decisions.md Q-1).
+    expect(interaction.response, 'slot 1 filled, slot 2 empty').toBe('B');
 
     interaction.handleDrop(byId('A'), drops[1]);
     await settle();

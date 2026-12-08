@@ -1428,7 +1428,8 @@ The order in which this plan is built, and what depends on what, is in [ROADMAP.
 - **The order response while a gap is open: decided 2026-12-04, user** (roadmap 6 F-11; roadmap 5 phase
   18). Gaps are the order's interaction state; the response is QTI's, with no gaps, as in
   `plans/qti-decisions.md` Q-1. Hosts reading `getResponse` on an order see the compacted response
-  (a fix in 10.0; host-migration entries to write). 9.x states restore with their gaps. The options
+  (a fix in 10.0; built and host-migration entries written 2026-12-08). 9.x states restore with their
+  gaps. The options
   below are the discussion that led here:
 
   - (a) Amp-up exactly: `[null, null, 'A']`. A recorded deviation from QTI, since an ordered

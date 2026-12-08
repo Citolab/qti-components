@@ -126,7 +126,8 @@ export const Q15_L1_D5: Story = {
   loaders: [loader]
 };
 
-// Q15-L1-D6: A -> slot0, then return to source, then A -> slot2 => ['', '', 'A']
+// Q15-L1-D6: A -> slot0, then return to source, then A -> slot2 => ['A']; the open slots are the
+// order's interaction state, not its response (plans/qti-decisions.md Q-1)
 export const Q15_L1_D6: Story = {
   name: 'Q15-L1-D6',
   render: (_, { loaded: { xml } }) => xml,
@@ -145,7 +146,8 @@ export const Q15_L1_D6: Story = {
     await settle();
 
     assessmentItem.processResponse();
-    expect(getResponse(assessmentItem)).toEqual(['', '', 'A']);
+    expect(getResponse(assessmentItem)).toEqual(['A']);
+    expect(assessmentItem.state?.RESPONSE).toBe('["","","A"]');
   },
   loaders: [loader]
 };

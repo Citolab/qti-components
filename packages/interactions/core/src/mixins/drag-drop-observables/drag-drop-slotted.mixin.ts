@@ -42,7 +42,7 @@ export type DragDropSlotted = DragDropCore &
     validate(): boolean;
     reportValidity(options?: { trigger?: ValidityTrigger }): boolean;
     reset(): void;
-    saveResponse(value?: string | string[]): void;
+    saveResponse(value?: string | string[], state?: string | null): void;
     shouldTreatBlockedMaxAsInvalid(): boolean;
     shouldReturnToInventoryOnInventoryDrop(): boolean;
     /** The attributes holding the custom message for a violated `min` or `max` bound, first wins. */
@@ -874,8 +874,13 @@ export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
     }
 
     public override saveResponse(): void;
-    public override saveResponse(value: string | string[]): void;
-    public override saveResponse(value?: string | string[]): void {
+    public override saveResponse(value: string | string[], state?: string | null): void;
+    /**
+     * Publishes the response. `state` is the interaction's own state, kept by the item under the
+     * response identifier (`interactionState` in a test's `DeliveryState`): `null` clears it, and
+     * leaving it out leaves what the item holds.
+     */
+    public override saveResponse(value?: string | string[], state?: string | null): void {
       const getResponse = (this as unknown as { getResponse?: () => unknown }).getResponse;
       const candidate = value ?? (typeof getResponse === 'function' ? getResponse.call(this) : undefined);
       const responseData = Array.isArray(candidate)
@@ -899,7 +904,8 @@ export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
           composed: true,
           detail: {
             responseIdentifier: (this as unknown as { responseIdentifier?: string }).responseIdentifier,
-            response: responseData
+            response: responseData,
+            ...(state !== undefined ? { state } : {})
           }
         })
       );
