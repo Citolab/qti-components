@@ -466,10 +466,12 @@ export class TestContainer extends LitElement {
     protected qtiContext: QtiContext;
     // (undocumented)
     render(): TemplateResult<1>;
+    // @internal
     testDoc: DocumentFragment | null;
     protected testHost?: TestHost;
     // @deprecated (undocumented)
     testURL: string | null;
+    // @internal
     testXML: string | null;
     // (undocumented)
     protected updated(changed: PropertyValues): void;
@@ -479,12 +481,10 @@ export class TestContainer extends LitElement {
 export class TestEndAttempt extends LitElement {
     constructor();
     // (undocumented)
-    checkDisabled(): void;
-    // (undocumented)
     protected computedContext: ComputedContext;
-    // (undocumented)
+    // @internal (undocumented)
     _handleTestElementChange(_oldValue: ComputedContext, newValue: ComputedContext): void;
-    // (undocumented)
+    // @internal (undocumented)
     _internalDisabled: boolean;
     // (undocumented)
     item?: string;
@@ -547,23 +547,17 @@ export class TestNavigation extends LitElement {
 export class TestNext extends LitElement {
     constructor();
     // (undocumented)
-    checkDisabled(): void;
-    // (undocumented)
     protected computedContext: ComputedContext;
     // (undocumented)
     connectedCallback(): void;
-    // (undocumented)
+    // @internal (undocumented)
     _handleTestElementChange(_oldValue: ComputedContext, newValue: ComputedContext): void;
-    // (undocumented)
+    // @internal (undocumented)
     _internalDisabled: boolean;
-    // (undocumented)
-    itemIndex: number;
     // (undocumented)
     render(): TemplateResult<1>;
     // (undocumented)
     protected _requestItem(identifier: string): void;
-    // (undocumented)
-    sectionItems: ComputedItem[];
     // (undocumented)
     static styles: CSSResult[];
     // (undocumented)
@@ -573,20 +567,14 @@ export class TestNext extends LitElement {
 // @public (undocumented)
 export class TestPrev extends LitElement {
     constructor();
-    // (undocumented)
-    checkDisabled(): void;
-    // (undocumented)
+    // @internal (undocumented)
     _handleTestElementChange(_oldValue: ComputedContext, newValue: ComputedContext): void;
-    // (undocumented)
+    // @internal (undocumented)
     _internalDisabled: boolean;
-    // (undocumented)
-    itemIndex: number;
     // (undocumented)
     render(): TemplateResult<1>;
     // (undocumented)
     protected _requestItem(identifier: string): void;
-    // (undocumented)
-    sectionItems: ComputedItem[];
     // (undocumented)
     static styles: CSSResult;
     // (undocumented)

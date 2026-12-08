@@ -385,6 +385,7 @@ export class ItemContainer extends LitElement {
     protected handleItemURLChange(): Promise<void>;
     // (undocumented)
     protected handleItemXMLChange(): void;
+    // @internal
     itemDoc: DocumentFragment | null;
     itemURL: string | null;
     itemXML: string | null;
@@ -448,7 +449,7 @@ export type ItemRules = {
 // @public (undocumented)
 export class ItemShowCandidateCorrection extends LitElement {
     constructor();
-    // (undocumented)
+    // @internal (undocumented)
     computedContext?: ComputedItemContext;
     // (undocumented)
     disabled: boolean;
@@ -470,7 +471,7 @@ export class ItemShowCandidateCorrection extends LitElement {
 
 // @public (undocumented)
 export class ItemShowCorrectResponse extends LitElement {
-    // (undocumented)
+    // @internal (undocumented)
     computedContext?: ComputedItemContext;
     // (undocumented)
     disabled: boolean;
@@ -1774,6 +1775,7 @@ export class QtiItemCorrection extends QtiItem {
     disconnectedCallback(): void;
     showCandidateCorrection(show: boolean): void;
     showCorrectResponse(show: boolean): void;
+    // @internal
     updateAssessmentItemView(assessmentItem: QtiAssessmentItem, view: View): void;
 }
 
@@ -2742,7 +2744,7 @@ export class QtiTest extends QtiTest_base {
 export class QtiTestCorrection extends QtiTest {
     showCandidateCorrection(show: boolean): void;
     showCorrectResponse(show: boolean): void;
-    // (undocumented)
+    // @internal (undocumented)
     updateAssessmentItemView(assessmentItem: QtiAssessmentItem, view: View): void;
 }
 
@@ -3142,10 +3144,12 @@ export class TestContainer extends LitElement {
     protected qtiContext: QtiContext;
     // (undocumented)
     render(): lit.TemplateResult<1>;
+    // @internal
     testDoc: DocumentFragment | null;
     protected testHost?: TestHost;
     // @deprecated (undocumented)
     testURL: string | null;
+    // @internal
     testXML: string | null;
     // (undocumented)
     protected updated(changed: PropertyValues): void;
@@ -3170,12 +3174,10 @@ export const testContext: {
 export class TestEndAttempt extends LitElement {
     constructor();
     // (undocumented)
-    checkDisabled(): void;
-    // (undocumented)
     protected computedContext: ComputedContext;
-    // (undocumented)
+    // @internal (undocumented)
     _handleTestElementChange(_oldValue: ComputedContext, newValue: ComputedContext): void;
-    // (undocumented)
+    // @internal (undocumented)
     _internalDisabled: boolean;
     // (undocumented)
     item?: string;
@@ -3246,23 +3248,17 @@ export class TestNavigationCorrection extends TestNavigation {
 export class TestNext extends LitElement {
     constructor();
     // (undocumented)
-    checkDisabled(): void;
-    // (undocumented)
     protected computedContext: ComputedContext;
     // (undocumented)
     connectedCallback(): void;
-    // (undocumented)
+    // @internal (undocumented)
     _handleTestElementChange(_oldValue: ComputedContext, newValue: ComputedContext): void;
-    // (undocumented)
+    // @internal (undocumented)
     _internalDisabled: boolean;
-    // (undocumented)
-    itemIndex: number;
     // (undocumented)
     render(): lit.TemplateResult<1>;
     // (undocumented)
     protected _requestItem(identifier: string): void;
-    // (undocumented)
-    sectionItems: ComputedItem[];
     // (undocumented)
     static styles: lit.CSSResult[];
     // (undocumented)
@@ -3272,20 +3268,14 @@ export class TestNext extends LitElement {
 // @public (undocumented)
 export class TestPrev extends LitElement {
     constructor();
-    // (undocumented)
-    checkDisabled(): void;
-    // (undocumented)
+    // @internal (undocumented)
     _handleTestElementChange(_oldValue: ComputedContext, newValue: ComputedContext): void;
-    // (undocumented)
+    // @internal (undocumented)
     _internalDisabled: boolean;
-    // (undocumented)
-    itemIndex: number;
     // (undocumented)
     render(): lit.TemplateResult<1>;
     // (undocumented)
     protected _requestItem(identifier: string): void;
-    // (undocumented)
-    sectionItems: ComputedItem[];
     // (undocumented)
     static styles: lit.CSSResult;
     // (undocumented)
@@ -3295,7 +3285,7 @@ export class TestPrev extends LitElement {
 // @public
 export class TestShowCorrectResponse extends LitElement {
     constructor();
-    // (undocumented)
+    // @internal (undocumented)
     computedContext?: ComputedContext;
     // (undocumented)
     connectedCallback(): void;

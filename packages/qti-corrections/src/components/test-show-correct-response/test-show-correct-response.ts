@@ -23,6 +23,7 @@ import type { ComputedContext } from '@qti-components/base';
  * @public
  */
 export class TestShowCorrectResponse extends LitElement {
+  /** @internal */
   @consume({ context: computedContext, subscribe: true })
   public computedContext?: ComputedContext;
 
@@ -47,6 +48,7 @@ export class TestShowCorrectResponse extends LitElement {
   constructor() {
     super();
     this.#internals = this.attachInternals();
+    /** @internal The analyzer reads this as a public `role` field; it is not one. */
     this.#internals.role = 'button';
     this.addEventListener('click', () => this.#toggleState());
     this.addEventListener('keydown', event => {

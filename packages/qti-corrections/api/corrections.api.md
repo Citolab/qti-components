@@ -63,7 +63,7 @@ export class ItemCorrectResponseMode extends LitElement {
 // @public (undocumented)
 export class ItemShowCandidateCorrection extends LitElement {
     constructor();
-    // (undocumented)
+    // @internal (undocumented)
     computedContext?: ComputedItemContext;
     // (undocumented)
     disabled: boolean;
@@ -85,7 +85,7 @@ export class ItemShowCandidateCorrection extends LitElement {
 
 // @public (undocumented)
 export class ItemShowCorrectResponse extends LitElement {
-    // (undocumented)
+    // @internal (undocumented)
     computedContext?: ComputedItemContext;
     // (undocumented)
     disabled: boolean;
@@ -237,6 +237,7 @@ export class QtiItemCorrection extends QtiItem {
     disconnectedCallback(): void;
     showCandidateCorrection(show: boolean): void;
     showCorrectResponse(show: boolean): void;
+    // @internal
     updateAssessmentItemView(assessmentItem: QtiAssessmentItem_2, view: View): void;
 }
 
@@ -322,7 +323,7 @@ export class QtiSliderInteractionCorrection extends QtiSliderInteractionCorrecti
 export class QtiTestCorrection extends QtiTest {
     showCandidateCorrection(show: boolean): void;
     showCorrectResponse(show: boolean): void;
-    // (undocumented)
+    // @internal (undocumented)
     updateAssessmentItemView(assessmentItem: QtiAssessmentItem_2, view: View): void;
 }
 
@@ -352,7 +353,7 @@ export class TestNavigationCorrection extends TestNavigation {
 // @public
 export class TestShowCorrectResponse extends LitElement {
     constructor();
-    // (undocumented)
+    // @internal (undocumented)
     computedContext?: ComputedContext;
     // (undocumented)
     connectedCallback(): void;

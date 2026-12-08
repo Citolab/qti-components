@@ -49,6 +49,7 @@ export class TestEndAttempt extends LitElement {
   @property({ attribute: false })
   protected computedContext: ComputedContext;
 
+  /** @internal */
   @property({ type: Boolean, reflect: true, attribute: 'disabled' })
   public _internalDisabled = false;
 
@@ -63,6 +64,7 @@ export class TestEndAttempt extends LitElement {
 
   #warnedRequireAnswer = false;
 
+  /** @internal */
   @watch('computedContext')
   _handleTestElementChange(_oldValue: ComputedContext, newValue: ComputedContext) {
     if (newValue) {
@@ -98,10 +100,10 @@ export class TestEndAttempt extends LitElement {
           'Set `allow-skipping="false"` or `validate-responses="true"` on the item\'s `qti-item-session-control` instead.'
       );
     }
-    this.checkDisabled();
+    this.#checkDisabled();
   }
 
-  checkDisabled() {
+  #checkDisabled() {
     const testParts = this.computedContext?.testParts;
     const ownItem = this.#ownItem;
     const testPart = activeTestPart(this.computedContext);

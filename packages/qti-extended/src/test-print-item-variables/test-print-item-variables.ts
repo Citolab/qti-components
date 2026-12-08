@@ -28,6 +28,7 @@ export const formatVariableValue = (value: unknown): string => {
  * @public
  */
 export class TestPrintVariables extends LitElement {
+  /** @internal */
   @consume({ context: computedContext, subscribe: true })
   public computedContext?: ComputedContext;
 

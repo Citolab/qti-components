@@ -11,7 +11,6 @@ import { CSSResult } from 'lit';
 import { LitElement } from 'lit';
 import { nothing } from 'lit';
 import type { PropertyValues } from 'lit';
-import type { TemplateFunction } from '@heximal/templates';
 import { TemplateResult } from 'lit';
 import type { View } from '@citolab/qti-components/qti-base';
 
@@ -122,7 +121,7 @@ export class TestItemToSpeech extends LitElement {
     static styles: CSSResult;
     // Warning: (ae-forgotten-export) The symbol "TtsContext" needs to be exported by the entry point index.d.ts
     //
-    // (undocumented)
+    // @internal (undocumented)
     _ttsContext: TtsContext;
     // (undocumented)
     willUpdate(changed: PropertyValues): void;
@@ -159,7 +158,7 @@ export class TestLock extends LitElement {
 
 // @public
 export class TestPrintContext extends LitElement {
-    // (undocumented)
+    // @internal (undocumented)
     computedContext?: ComputedContext;
     // (undocumented)
     render(): TemplateResult<1>;
@@ -179,7 +178,7 @@ export class TestPrintState extends LitElement {
 
 // @public
 export class TestPrintVariables extends LitElement {
-    // (undocumented)
+    // @internal (undocumented)
     computedContext?: ComputedContext;
     // (undocumented)
     render(): TemplateResult<1>;
@@ -198,8 +197,6 @@ export class TestScoringButtons extends LitElement {
     protected createRenderRoot(): HTMLElement | DocumentFragment;
     // (undocumented)
     disabled: boolean;
-    // (undocumented)
-    myTemplate: TemplateFunction | null;
     // (undocumented)
     render(): TemplateResult<1> | typeof nothing;
     // (undocumented)
@@ -342,11 +339,7 @@ export class TestViewToggle extends LitElement {
     // (undocumented)
     protected firstUpdated(_changedProperties: PropertyValues): void;
     // (undocumented)
-    myTemplate: any;
-    // (undocumented)
     render(): TemplateResult<1>;
-    // (undocumented)
-    _switchView(view: string): void;
 }
 
 // @public
