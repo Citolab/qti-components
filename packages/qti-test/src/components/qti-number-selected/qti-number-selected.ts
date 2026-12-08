@@ -17,6 +17,10 @@ import type { QtiAssessmentTest } from '../qti-assessment-test/qti-assessment-te
  * context, so it is the same set `qti-test-variables` aggregates over — and it
  * is right before any item has been attempted.
  *
+ * @attr {string} section-identifier - Count only item references inside the section with this identifier.
+ * @attr {string} include-category - Space-separated categories; count only item references in one of them.
+ * @attr {string} exclude-category - Space-separated categories; leave out item references in any of them.
+ *
  * @public
  */
 export class QtiNumberSelected extends QtiExpression<number> {

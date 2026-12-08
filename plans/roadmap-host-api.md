@@ -512,6 +512,21 @@ attribute an element reads with `getAttribute` but does not declare; 69 of the 1
 CEM list no attribute, some of which read QTI attributes (`qti-variable`'s `identifier`). That is a
 question for the phase plan.
 
+Found (2026-12-08, plan decision 2): 20 elements handled an attribute the CEM did not list.
+`tools/cem/attribute-reads.spec.ts` now fails on one: it reads `getAttribute`/`hasAttribute` on
+`this`, one helper call deep (`selectionFrom(this)`), and each tagged element's Lit `@property`
+chain, and compares with the CEM. 16 got `@attr` JSDoc. Associate, graphic gap match and order
+listed none of `Interaction`'s attributes: the analyzer follows a mixin chain only in the `extends`
+clause, not through a `const`, so the chain moved there. `qti-template-processing` read a `template`
+attribute QTI does not define there (info model §5.156 lists none) and only logged it; that read is
+gone. An attribute that is read but does nothing is declared with a description starting
+`Not implemented.`, the convention the CEM already uses, which the generator reads as "not
+supported". Not covered: a mixin whose return type is a cast interface hides its `@property` members
+from the checker (`DragDropSlottedMixin`'s `max-associations`); its elements list them through the
+analyzer anyway. Open: `qti-response-processing` with a standard `template` replaces its own rules
+with the template's, where QTI says the internal rules are preferred when both are given (info model
+§4.6, `template`); not decided yet, so no `Q-` entry.
+
 ### 18. Every deviation in what we support fixed
 
 Decided 2026-12-04 with the user: what 10.0 supports works as QTI says. Each item gets a story or

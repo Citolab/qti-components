@@ -208,7 +208,7 @@ export class QtiContextDeclaration extends LitElement {
     static styles: CSSResult[];
 }
 
-// @public (undocumented)
+// @public
 export class QtiCustomOperator extends LitElement implements Calculate {
     // (undocumented)
     calculate(): any;
@@ -344,7 +344,7 @@ export class QtiRubricBlock extends LitElement {
     view: 'author' | 'candidate' | 'proctor' | 'scorer' | 'testConstructor' | 'tutor';
 }
 
-// @public (undocumented)
+// @public
 export class QtiStylesheet extends LitElement {
     // (undocumented)
     disconnectedCallback(): void;
@@ -382,10 +382,8 @@ export class QtiTemplateDeclaration extends LitElement {
     static styles: CSSResult[];
 }
 
-// @public (undocumented)
+// @public
 export class QtiTemplateProcessing extends LitElement {
-    // (undocumented)
-    firstUpdated(_changedProperties: PropertyValueMap<any> | Map<PropertyKey, unknown>): void;
     process(): void;
     // (undocumented)
     render(): TemplateResult<1>;

@@ -22,6 +22,10 @@ import type { QtiAssessmentTest } from '../qti-assessment-test/qti-assessment-te
  * keeps `not_attempted`. That makes this the count to use for a total over the
  * candidate's own route, such as a maximum score of one point per presented item.
  *
+ * @attr {string} section-identifier - Count only item references inside the section with this identifier.
+ * @attr {string} include-category - Space-separated categories; count only item references in one of them.
+ * @attr {string} exclude-category - Space-separated categories; leave out item references in any of them.
+ *
  * @public
  */
 export class QtiNumberPresented extends QtiExpression<number> {

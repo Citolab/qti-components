@@ -11,6 +11,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * Returns the value of the specified field.
  * Special cases: Returns NULL if sub-expression is NULL or field does not exist.
  *
+ * @attr {string} field-identifier - Required. The record field to return.
+ *
  * @public
  */
 export class QtiFieldValue extends QtiExpression<string | string[] | null> {

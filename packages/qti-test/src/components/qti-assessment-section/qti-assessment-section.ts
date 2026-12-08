@@ -17,7 +17,14 @@ const stringToBooleanConverter = {
   }
 };
 
-/** @public */
+/**
+ * A section of an assessment test.
+ *
+ * @attr {string} title - The section's title. Read once when the element connects, then moved to
+ *   `data-title` and the `title` property, so the browser shows no tooltip.
+ *
+ * @public
+ */
 export class QtiAssessmentSection extends LitElement {
   @property({ type: String }) identifier: string;
   @property({ type: String }) required: string;

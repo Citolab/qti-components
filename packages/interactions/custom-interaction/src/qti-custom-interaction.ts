@@ -182,9 +182,12 @@ const ciBootstrap = `
  *
  * @cssstate disabled - The interaction is switched off.
  * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @attr {string} width - The iframe's width. Copied from the child `<object>` when that has one.
+ * @attr {string} height - The iframe's height. Copied from the child `<object>` when that has one.
+ *
+ * @public
  */
-
-/** @public */
 export class QtiCustomInteraction extends Interaction {
   #rawResponse: string | string[] = '';
   #manifestUrl: string = null;

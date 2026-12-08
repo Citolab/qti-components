@@ -807,7 +807,7 @@ export class QtiAssessmentItemRef extends LitElement {
     xmlDoc: DocumentFragment | null;
 }
 
-// @public (undocumented)
+// @public
 export class QtiAssessmentSection extends LitElement {
     // (undocumented)
     connectedCallback(): Promise<void>;
@@ -1068,7 +1068,7 @@ export class QtiCorrect extends QtiExpression<string | string[]> {
     get interpretation(): string;
 }
 
-// @public (undocumented)
+// @public
 export class QtiCustomInteraction extends Interaction {
     constructor();
     // (undocumented)
@@ -1103,7 +1103,7 @@ export class QtiCustomInteraction extends Interaction {
     validate(): boolean;
 }
 
-// @public (undocumented)
+// @public
 export class QtiCustomOperator extends LitElement implements Calculate {
     // (undocumented)
     calculate(): any;
@@ -2654,7 +2654,7 @@ export class QtiStringMatch extends QtiExpression<boolean> {
     getResult(): boolean;
 }
 
-// @public (undocumented)
+// @public
 export class QtiStylesheet extends LitElement {
     // (undocumented)
     disconnectedCallback(): void;
@@ -2714,10 +2714,8 @@ export class QtiTemplateDeclaration extends LitElement {
     static styles: lit.CSSResult[];
 }
 
-// @public (undocumented)
+// @public
 export class QtiTemplateProcessing extends LitElement {
-    // (undocumented)
-    firstUpdated(_changedProperties: PropertyValueMap<any> | Map<PropertyKey, unknown>): void;
     process(): void;
     // (undocumented)
     render(): lit.TemplateResult<1>;
@@ -2851,7 +2849,7 @@ export interface QtiTestTiming {
     testParts: Record<string, QtiTestStopwatch>;
 }
 
-// @public (undocumented)
+// @public
 export class QtiTestVariables extends QtiExpression<number> {
     constructor();
     // (undocumented)
@@ -2949,7 +2947,7 @@ export class QtiUploadInteraction extends Interaction {
     validate(): boolean;
 }
 
-// @public (undocumented)
+// @public
 export class QtiVariable extends QtiExpression<string | string[]> {
     // (undocumented)
     getResult(): string | string[];
