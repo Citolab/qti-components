@@ -199,8 +199,11 @@ const firstTypedValue = <T>(typed: Record<string, T> | null | undefined): T | un
  * Appendix C `record` entries as the field map the item stores.
  *
  * Every value becomes its QTI string literal: `{ float: 4.12 }` is `"4.12"`, `{ point: [455, 250] }`
- * is `"455 250"`, and a `list` field becomes an array of them. A field with a NULL value is kept as
- * `null`, so `qti-is-null` over `qti-field-value` sees it.
+ * is `"455 250"`, and a `list` field becomes an array of them.
+ *
+ * A field with a NULL value (`"base": null`, or a list with no values) is not a field of the record:
+ * QTI has no NULL field, so it is left out, and `qti-field-value` reads it as NULL all the same. A
+ * record left with no fields is empty, which the caller stores as a NULL response.
  */
 export const recordFromQtiVariableJSON = (record: readonly QtiRecordItem[]): RecordValue => {
   const value: RecordValue = {};
@@ -208,9 +211,11 @@ export const recordFromQtiVariableJSON = (record: readonly QtiRecordItem[]): Rec
     if (!entry || typeof entry.name !== 'string' || !entry.name) continue;
     if (entry.list) {
       const items = firstTypedValue(entry.list as Record<string, unknown[]>);
-      value[entry.name] = Array.isArray(items) ? items.map(toQtiLiteral).filter((v): v is string => v !== null) : [];
+      const literals = Array.isArray(items) ? items.map(toQtiLiteral).filter((v): v is string => v !== null) : [];
+      if (literals.length) value[entry.name] = literals;
     } else {
-      value[entry.name] = toQtiLiteral(firstTypedValue(entry.base as Record<string, unknown>));
+      const literal = toQtiLiteral(firstTypedValue(entry.base as Record<string, unknown>));
+      if (literal !== null) value[entry.name] = literal;
     }
   }
   return value;

@@ -354,3 +354,102 @@ describe('a comparison with NULL is false', () => {
     });
   }
 });
+
+/*
+ * QTI has no NULL record field: an empty value is NULL, and a NULL field is not part of the record.
+ * A record without fields is an empty container, which is NULL. The declarations are the examples
+ * in 1EdTech/qti-documentation#18.
+ */
+const nullRecordItem = (declaration: ReturnType<typeof html>) =>
+  html`<qti-assessment-item
+    xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+    identifier="ITM-null-record"
+    title="NULL record"
+  >
+    ${declaration}
+    <qti-outcome-declaration identifier="ISNULL" cardinality="single" base-type="boolean"></qti-outcome-declaration>
+    <qti-item-body></qti-item-body>
+    <qti-response-processing>
+      <qti-set-outcome-value identifier="ISNULL">
+        <qti-is-null><qti-variable identifier="RESPONSE"></qti-variable></qti-is-null>
+      </qti-set-outcome-value>
+    </qti-response-processing>
+  </qti-assessment-item>`;
+
+describe('NULL in a record declaration', () => {
+  afterEach(() => {
+    render(html``, document.body);
+  });
+
+  const load = async (declaration: ReturnType<typeof html>) => {
+    render(html``, document.body);
+    render(nullRecordItem(declaration), document.body);
+    const item = document.body.querySelector('qti-assessment-item') as QtiAssessmentItem;
+    await item.updateComplete;
+    const response = () => item.itemContext.variables.find(v => v.identifier === 'RESPONSE') as ResponseVariable;
+    const isNull = () => {
+      item.processResponse();
+      return item.getOutcome('ISNULL').value;
+    };
+    return { item, response, isNull };
+  };
+
+  it('a record without fields is NULL', async () => {
+    const { response, isNull } = await load(
+      html`<qti-response-declaration identifier="RESPONSE" cardinality="record"></qti-response-declaration>`
+    );
+    expect(response().value).toBeNull();
+    expect(isNull()).toBe('true');
+  });
+
+  it('the fields of a correct response do not define the fields of the record', async () => {
+    const { response, isNull } = await load(
+      html`<qti-response-declaration identifier="RESPONSE" cardinality="record">
+        <qti-correct-response>
+          <qti-value base-type="point" field-identifier="p1">-3 0</qti-value>
+          <qti-value base-type="float" field-identifier="s">-0.67</qti-value>
+        </qti-correct-response>
+      </qti-response-declaration>`
+    );
+    expect(response().value).toBeNull();
+    expect(isNull()).toBe('true');
+  });
+
+  it('a default value gives the record its fields', async () => {
+    const { response, isNull } = await load(
+      html`<qti-response-declaration identifier="RESPONSE" cardinality="record">
+        <qti-default-value>
+          <qti-value base-type="string" field-identifier="field1">hello</qti-value>
+          <qti-value base-type="float" field-identifier="field2">-2</qti-value>
+        </qti-default-value>
+      </qti-response-declaration>`
+    );
+    expect(response().value).toEqual({ field1: 'hello', field2: '-2' });
+    expect(isNull()).toBe('false');
+  });
+
+  it('an empty default value field is not a field of the record', async () => {
+    const { response } = await load(
+      html`<qti-response-declaration identifier="RESPONSE" cardinality="record">
+        <qti-default-value>
+          <qti-value base-type="string" field-identifier="field1"></qti-value>
+          <qti-value base-type="float" field-identifier="field2">-2</qti-value>
+        </qti-default-value>
+      </qti-response-declaration>`
+    );
+    expect(response().value).toEqual({ field2: '-2' });
+  });
+
+  it('a default value with only empty fields is NULL', async () => {
+    const { response, isNull } = await load(
+      html`<qti-response-declaration identifier="RESPONSE" cardinality="record">
+        <qti-default-value>
+          <qti-value base-type="string" field-identifier="field1"></qti-value>
+          <qti-value base-type="string" field-identifier="field2"></qti-value>
+        </qti-default-value>
+      </qti-response-declaration>`
+    );
+    expect(response().value).toBeNull();
+    expect(isNull()).toBe('true');
+  });
+});

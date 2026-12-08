@@ -89,6 +89,35 @@ export const NavigateToItem: StoryObj = {
   }
 };
 
+/**
+ * A navigation to an item or section the test does not have fails, and what is on screen stays:
+ * the host gets `cito-test-navigation-failed`, the candidate keeps the item.
+ */
+export const NavigateToAnUnknownTargetKeepsTheItem: StoryObj = {
+  parameters: { testTimeout: 60000 },
+  render: () => html`<div data-testid="host">${testMarkup('item')}</div>`,
+  play: async ({ canvasElement, step }) => {
+    const test = testOf(canvasElement);
+    const failed = fn();
+    test.addEventListener('cito-test-navigation-failed', failed);
+    await loadedItem(canvasElement, ITEM_1);
+
+    await step('to an item id the test does not have: it fails, the first item stays', async () => {
+      test.navigateTo('item', 'no-such-item');
+      await waitFor(() => expect(failed).toHaveBeenCalledTimes(1));
+      expect((failed.mock.calls[0][0] as CustomEvent).detail).toMatchObject({ itemId: 'no-such-item' });
+      expect(await loadedTitles(canvasElement)).toEqual([ITEM_1]);
+    });
+
+    await step('to a section id the test does not have: the same', async () => {
+      test.navigateTo('section', 'no-such-section');
+      await waitFor(() => expect(failed).toHaveBeenCalledTimes(2));
+      expect((failed.mock.calls[1][0] as CustomEvent).detail).toMatchObject({ sectionId: 'no-such-section' });
+      expect(await loadedTitles(canvasElement)).toEqual([ITEM_1]);
+    });
+  }
+};
+
 /** With `navigate="section"` the unit is a section, and a section shows all of its items. */
 export const NavigateToSection: StoryObj = {
   parameters: { testTimeout: 60000 },

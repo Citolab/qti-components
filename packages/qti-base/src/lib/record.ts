@@ -35,6 +35,9 @@ export const isRecordValue = (value: unknown): value is RecordValue =>
  * A value without a `field-identifier` is not a record field and is skipped. A field without a
  * `base-type` gets no entry in `baseTypes`, so a reader can tell "declared string" from "unknown".
  *
+ * An empty value is NULL, and QTI has no NULL field: the field is left out of `value`, so a record
+ * whose values are all empty has no fields and is NULL. Its declared base type is still kept.
+ *
  * @internal
  */
 export const readRecordFieldValues = (valueElements: Iterable<Element>): RecordFieldValues => {
@@ -43,9 +46,10 @@ export const readRecordFieldValues = (valueElements: Iterable<Element>): RecordF
   for (const element of valueElements) {
     const fieldIdentifier = element.getAttribute('field-identifier');
     if (!fieldIdentifier) continue;
-    value[fieldIdentifier] = element.textContent?.trim() ?? '';
     const baseType = element.getAttribute('base-type');
     if (baseType) baseTypes[fieldIdentifier] = baseType as BaseType;
+    const text = element.textContent?.trim() ?? '';
+    if (text !== '') value[fieldIdentifier] = text;
   }
   return { value, baseTypes };
 };
