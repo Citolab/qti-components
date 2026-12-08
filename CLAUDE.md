@@ -131,8 +131,8 @@ Skills: `/start-change` and `/finish-change`.
    upstream unset. Never switch branches in the root checkout.
 3. The change, with its definition of done (below).
 4. A PR into the same lane. The title is a conventional commit (`feat(test): …`), the squash commit.
-5. CI green, then squash-merge. `main` needs a review; `next` has no required checks, so watch
-   `gh pr checks <n> --watch --fail-fast` before merging.
+5. CI green, then squash-merge. `main` needs a review. `next` requires the `ci` check (ruleset
+   "Next"), so `gh pr merge <n> --auto --squash` merges once it passes; nobody watches it.
 6. Remove the worktree and local branch; delete the remote branch after merge.
 
 Name the branch, the worktree and the PR number together when talking about any one of them.
@@ -156,10 +156,10 @@ Name the branch, the worktree and the PR number together when talking about any 
   Routine local git (worktrees, staging, deleting a merged or empty local branch) needs no ask.
   `.claude/settings.json` enforces the asks and denies.
 - A change into `next` that touches only `plans/` (plans, roadmaps, `host-migration/`) goes in one
-  go: approving its commit also approves the push, the PR, watching its checks and the
-  squash-merge. Then remove the worktree and local branch, and give the user
-  `git push origin --delete <branch>` to run (the hook and the deny rules block it here). Any
-  other file in the diff, or a failing check, and the asks above apply again.
+  go: approving its commit also approves the push, the PR and its auto-merge. Then remove the
+  worktree and local branch, and give the user `git push origin --delete <branch>` to run (the
+  hook and the deny rules block it here). Any other file in the diff, or a failing check, and the
+  asks above apply again.
 - Never `--admin`, never force-push, never push to `main` or `next` directly.
 - No destructive git (`reset --hard`, `clean`, `checkout -- .`, `branch -D`, removing a worktree
   with changes) unless asked. Never revert changes you did not make; other sessions work in this
