@@ -288,6 +288,8 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
         `debug`, `test.plugins` and `<test-section-link>`, `<test-lock>`'s `unlock()`; new
         `test-container` and `test-lock` `.api` files. What is left on the gap list is not built.
   - [ ] Host-shaped tests.
+    - Kennisnet done (2026-12-08): `apps/e2e/src/tests/hosts/kennisnet.spec.ts`, with the shared
+      `host-harness.ts` for the CitoTestUit and Examenkompas suites.
 - [ ] The `--button-*` slots in qti-theme `CONTRACT.md` §8 as host API, each reading its old
       `--test-button-*` name for one major (decided 2026-12-08, host-api.md → Decided).
 - [x] Before stripping: `host-api.md` lists what the day-one hosts import today (2026-12-07,
@@ -295,6 +297,32 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
       CitoTestUit and QTI-Editor, then surveyed for all six hosts.
 
 Done when: CI fails on any change to the public surface that `host-api.md` does not list.
+
+Found (2026-12-08), writing the Kennisnet host-shaped tests (`apps/e2e/src/tests/hosts/kennisnet.spec.ts`;
+entries in `kennisnet.md`):
+
+- `item.setOutcomes` in `qc-item-rendered` does not stick: the test restores the item from `state`
+  after the event and overwrites the outcomes (run). host-api.md says "decorate it here"; markup
+  stays, variables do not. `qti-test.setOutcomes(outcomes, itemRefId)` works, also for an item not on
+  screen, and is what `kennisnet.md` now recommends. Proposed for phase 9 (a load's lifecycle):
+  restore before `qc-item-rendered`, or say on this event that variables are written through the test.
+- Without `<test-navigation>` nothing ends an attempt: `qc-test-end-attempt` reaches `qti-test`
+  but only `test-navigation` handles it, and used items are not closed (run); `computedContext`
+  is provided there too (read). host-api.md's example and its Deprecated row still say to leave
+  the wrapper out; the fold that would allow that was withdrawn (Decided, 2026-10-30, "not yet
+  revisited"). The host tests place it, as Kennisnet does. Open in host-api.md → Open decisions.
+- With it, Kennisnet's `numAttempts` write through `updateItemVariables` counts: the first Nakijken
+  closes an item with QTI's default `max-attempts` (1), so the `max-attempts="0"` package change in
+  `kennisnet.md` is required.
+- A bug: a resumed item whose attempts are used is `disabled` and its choice interaction is
+  `disabled`, but its choices are not, so a click still changes the response (run). Read from
+  source: `choices.mixin.ts` watches `disabled` with `waitUntilFirstUpdate`, so an interaction
+  disabled from its first render never passes it on. Not fixed here; an `it.todo` in the suite.
+- `navigateTo` to the item on screen fetches and renders it again, so Kennisnet's reload after submit
+  needs no request from the page. `href` is reachable through `qc-test-loaded`'s test element.
+- Four questions that need a decision, in host-api.md → Open decisions: whether `<test-navigation>`
+  is deprecated, "answered" for a host, a verdict for a manually scored open question, and types for
+  the corrections options and methods.
 
 Found (2026-12-08), writing the rest of the stories: `qc-item-set-outcomes` sent by a plugin inside
 `<qti-item>` (beside the item, as host-api.md places item plugins) does nothing. Only the item
