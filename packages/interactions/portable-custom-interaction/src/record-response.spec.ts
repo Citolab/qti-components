@@ -39,13 +39,43 @@ describe('record responses between the item and a PCI', () => {
       });
     });
 
-    it('keeps a NULL field as null and skips entries without a name', () => {
+    it('skips entries without a name', () => {
       expect(
         recordFromQtiVariableJSON([
-          { name: 'time', base: null },
-          { name: '', base: { float: 1 } }
+          { name: 'time', base: { float: 1 } },
+          { name: '', base: { float: 2 } }
         ])
-      ).toEqual({ time: null });
+      ).toEqual({ time: '1' });
+    });
+
+    it('leaves out a field with a NULL value: QTI has no NULL field', () => {
+      expect(
+        recordFromQtiVariableJSON([
+          { name: 'p1', base: { point: [0, -2] } },
+          { name: 'p2', base: null },
+          { name: 's', base: null },
+          { name: 'yi', base: null }
+        ])
+      ).toEqual({ p1: '0 -2' });
+    });
+
+    it('leaves out a list field without values', () => {
+      expect(
+        recordFromQtiVariableJSON([
+          { name: 'choices', list: { identifier: [] } },
+          { name: 'none', list: null },
+          { name: 'label', base: { string: 'a' } }
+        ])
+      ).toEqual({ label: 'a' });
+    });
+
+    it('has no fields when every field is NULL', () => {
+      expect(
+        recordFromQtiVariableJSON([
+          { name: 'field1', base: null },
+          { name: 'field2', base: null }
+        ])
+      ).toEqual({});
     });
   });
 

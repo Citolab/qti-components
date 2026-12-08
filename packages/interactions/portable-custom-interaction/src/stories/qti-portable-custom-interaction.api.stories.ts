@@ -1,4 +1,4 @@
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import { expect, waitFor } from 'storybook/test';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
@@ -154,6 +154,96 @@ export const RecordResponse: Story = {
           }),
         { timeout: 10000, interval: 250 }
       );
+    });
+  },
+  parameters: {
+    chromatic: { disableSnapshot: true }
+  }
+};
+
+/**
+ * A PCI that reports NULL record fields (`"base": null`), as a graphing PCI does for points the
+ * candidate did not plot (1EdTech/qti-documentation#18).
+ *
+ * QTI has no NULL field, so a NULL field is left out of the stored record. A record whose fields
+ * are all NULL has no fields, so the response is NULL: the candidate did not answer.
+ */
+const nullRecordItem = (properties: { time?: string }) =>
+  html`<qti-assessment-item
+    xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+    identifier="pci-record-null-fields"
+    title="PCI record with NULL fields"
+    adaptive="false"
+    time-dependent="false"
+  >
+    <qti-response-declaration identifier="RESPONSE" cardinality="record"></qti-response-declaration>
+    <qti-outcome-declaration identifier="ISNULL" cardinality="single" base-type="boolean"></qti-outcome-declaration>
+    <qti-item-body>
+      <qti-portable-custom-interaction-test
+        response-identifier="RESPONSE"
+        module="recordPci"
+        custom-interaction-type-identifier="urn:fdc:qti-components:test:recordPci"
+        data-time=${properties.time ?? nothing}
+        data-base-url="/assets/qti-portable-interaction/record-pci"
+      >
+        <qti-interaction-modules>
+          <qti-interaction-module id="recordPci" primary-path="record-pci.js"></qti-interaction-module>
+        </qti-interaction-modules>
+        <qti-interaction-markup></qti-interaction-markup>
+      </qti-portable-custom-interaction-test>
+    </qti-item-body>
+    <qti-response-processing>
+      <qti-set-outcome-value identifier="ISNULL">
+        <qti-is-null><qti-variable identifier="RESPONSE"></qti-variable></qti-is-null>
+      </qti-set-outcome-value>
+    </qti-response-processing>
+  </qti-assessment-item>`;
+
+const answerAndRead = async (canvasElement: HTMLElement) => {
+  const item = canvasElement.querySelector('qti-assessment-item') as unknown as QtiAssessmentItem;
+  const pci = canvasElement.querySelector(
+    'qti-portable-custom-interaction-test'
+  ) as unknown as QtiPortableCustomInteractionTest;
+  await pci.waitForReady(10000);
+  // The PCI saves its response with a qti-interaction-response, whatever value it leaves (the item
+  // stops the event, so listen on the PCI); keep clicking until one comes, the button may not be drawn yet.
+  let reported = false;
+  pci.addEventListener('qti-interaction-response', () => (reported = true));
+  await waitFor(
+    async () => {
+      await pci.iFrameClickOnElementByText('Answer');
+      expect(reported).toBe(true);
+    },
+    { timeout: 5000 }
+  );
+  item.processResponse();
+  return {
+    value: item.itemContext.variables.find(v => v.identifier === 'RESPONSE')?.value,
+    isNull: item.getOutcome('ISNULL').value
+  };
+};
+
+export const RecordResponseNullField: Story = {
+  render: () => nullRecordItem({ time: '4.12' }),
+  play: async ({ canvasElement, step }) => {
+    await step('the PCI reports a NULL point: the stored record has only the time field', async () => {
+      const { value, isNull } = await answerAndRead(canvasElement);
+      expect(value).toEqual({ time: '4.12' });
+      expect(isNull).toBe('false');
+    });
+  },
+  parameters: {
+    chromatic: { disableSnapshot: true }
+  }
+};
+
+export const RecordResponseAllFieldsNull: Story = {
+  render: () => nullRecordItem({}),
+  play: async ({ canvasElement, step }) => {
+    await step('the PCI reports only NULL fields: the response is NULL', async () => {
+      const { value, isNull } = await answerAndRead(canvasElement);
+      expect(value).toBeNull();
+      expect(isNull).toBe('true');
     });
   },
   parameters: {
