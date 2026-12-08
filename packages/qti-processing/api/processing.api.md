@@ -328,10 +328,10 @@ export class QtiMin extends QtiExpression<number | null> {
     getResult(): number | null;
 }
 
-// @public (undocumented)
+// @public
 export class QtiMultiple extends QtiExpression<VariableDeclaration<string | string[]>[]> {
     // (undocumented)
-    getResult(): ResponseVariable[];
+    getResult(): ResponseVariable[] | null;
 }
 
 // @public
@@ -354,10 +354,10 @@ export class QtiOr extends QtiConditionExpression {
     getResult(): boolean;
 }
 
-// @public (undocumented)
+// @public
 export class QtiOrdered extends QtiExpression<ResponseVariable[]> {
     // (undocumented)
-    getResult(): ResponseVariable[];
+    getResult(): ResponseVariable[] | null;
 }
 
 // @public (undocumented)
