@@ -220,7 +220,15 @@ Done when: an item state saved in a test restores into a `qti-item` and back.
 10.x (moved out of 10.0 on 2026-12-04). Plan: [host-api.md](host-api.md) → Hooks, Styling (#243), `<qti-test>` methods (#244).
 
 - [ ] `qc-item-answer-key-shown` and `qc-item-correction-shown` (sent by the corrections package).
-- [ ] `:state(loading)` on `qti-test` and `qti-item`.
+- [ ] A load's lifecycle, one story set in `apps/e2e` with msw delaying or failing item responses
+      (`slow-loading-items.stories.ts` has the setup), see host-api.md → Decided "A load starts,
+      then succeeds or fails, and a failure keeps the screen":
+  - [ ] `:state(loading)` on `qti-test` and `qti-item`, from `qc-test-navigation-started` until
+        the navigation ends.
+  - [ ] `requestTimeout` aborts an item or stimulus load and sends `qc-test-navigation-failed`;
+        `0` means no limit.
+  - [ ] A failed navigation (timeout, an item that does not load, an unknown id) keeps the item
+        on screen.
 - [ ] `reset(itemId?)` on `qti-test`, `reset()` on `qti-item`; and a reset control usable inside
       `<template item-ref>`, which resets that item (issue #244).
 - [ ] `qc-test-load-failed` on `qti-test`, as `qc-item-load-failed` on the item: a test whose XML
@@ -282,12 +290,12 @@ Done when: CI fails on any change to the public surface that `host-api.md` does 
 Found (2026-12-08), writing the event stories: `navigateTo('item', id)` with an id the test does
 not have sends `qc-test-navigation-failed`, but afterwards the item on screen is gone (seen in a
 story run; the cause is not traced). A refused linear jump keeps the item, as host-api.md says.
-Not fixed yet.
+Not fixed yet: phase 9, a load's lifecycle.
 
 Found (2026-12-08), writing the contract-stories spec: `requestTimeout` (`request-timeout`) is a
 property that nothing reads, so nothing ends an item load that hangs (read from source, not run);
-host-api.md listed it as existing. Whether to wire it up or drop it is in host-api.md → Open
-decisions.
+host-api.md listed it as existing. Decided 2026-12-08: wire it up, in phase 9 (a load's
+lifecycle).
 
 Found (2026-12-07), reading every host's imports (CitoTestUit, Examenkompas, Kennisnet,
 Peilinglezen, qti-player, QTI-Editor):
