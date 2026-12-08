@@ -491,7 +491,7 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
       instead of `describe.skip`, and passes.
 - [ ] The text-entry xfail stories (validation, pattern mask) pass, or the feature is "not
       supported" in phase 17; text entry's form data is not null.
-- [ ] Test outcome processing after each submission, not only on `submit()`: roadmap 1 T8.
+- [x] Test outcome processing after each submission, not only on `submit()`: roadmap 1 T8.
 - [x] A test-level `qti-set-outcome-value` on a `multiple` or `ordered` outcome sets the value (info
       model, setOutcomeValue): `updateOutcomeVariable` appends to it instead, so a container nests
       and a NULL outcome throws. Found 2026-12-04 in T8d2, read from source, not run.
@@ -520,6 +520,12 @@ processing copy and `#applyOutcomes`, so `qti-item.setOutcomes` as well); it sta
 `qti-multiple` or `qti-ordered` with no values used to drop out of its operator's operands; it is a
 NULL operand now. The deprecated `qti-test.updateOutcomeVariable` still appends (only the rule was
 in scope) but no longer throws on a NULL outcome.
+
+Found (2026-12-08): the step for test outcome processing after each submission was already done by
+roadmap 1 T8 (`TestProcessingMixin` runs it after an item's response processing in a part with
+individual submission; a simultaneous part runs it when the part is submitted, also on time-up).
+`conformance/spec/sequencing/processing-order.stories.ts` proves it: with that call removed, its
+branch-rule story fails. Ticked without a code change.
 
 Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
 remaining deviation has a `Q-` entry.
