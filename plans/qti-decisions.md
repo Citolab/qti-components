@@ -755,3 +755,26 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   refusing an item that is not on screen (hosts score items in any order).
 - **Recorded also in:** `plans/host-api.md` → Decided; the JSDoc of `setOutcomes` in
   `test-processing.mixin.ts`; the stories in `qti-test.outcomes.api.stories.ts`.
+
+### Q-53: A standard response processing template replaces the item's own rules (deviation)
+
+- **Kind:** deviation
+- **Decided:** 2026-12-08, user (roadmap 5 phase 17, found while documenting `template`).
+- **QTI:** info model §4.6 (`qti-response-processing`), `template`: the rules of an external
+  template "may be used instead of the rules defined within the item itself, though if both are
+  given the internal rules are still preferred". `template-location`: a delivery system that knows
+  a standard template from its identifier alone should ignore it.
+- **Open in QTI:** nothing for the case of both; QTI prefers the item's own rules.
+- **We do:** a `template` whose last path segment is `match_correct`, `map_response` or
+  `map_response_point` (with or without `.xml`) replaces the element's children with our built-in
+  copy of that template's rules, also when the item has rules of its own. The URL is never
+  fetched and `template-location` is not read. Any other `template` is ignored and the item's own
+  rules run. No item in the repo or the 1EdTech conformance suite has both (137 items with a
+  `template`, all with an empty element), so this only differs from QTI for an item whose own
+  rules differ from the template it names.
+- **Rejected:** fixing it now, keeping the own rules when the element has child rules (the user
+  chose to record it; no known item is affected); fetching a template that is not built in
+  (`template` is often a URN or an unreachable URL).
+- **Recorded also in:** the `@attr template` JSDoc in `qti-response-processing.ts`;
+  [roadmap-host-api.md](roadmap-host-api.md) phase 17, Found.
+- **Rows:** `qti-response-processing@template`
