@@ -1,5 +1,31 @@
 # @qti-components/processing
 
+## 2.0.0-next.11
+
+### Minor Changes
+
+- [#463](https://github.com/Citolab/qti-components/pull/463) [`4f1a68e`](https://github.com/Citolab/qti-components/commit/4f1a68e5ee7fda9617614f8b6e9ff93e870e17c3) Thanks [@herrKlein](https://github.com/herrKlein)! - Export the types that public signatures use, so the published types are whole
+  ([host-api.md → Types that public signatures use](../plans/host-api.md)).
+
+  - `@qti-components/elements`: the outcome and interaction event details (`OutcomeEntry`,
+    `OutcomeChangedDetails`, `OutcomesChangedDetails`, `SetOutcomesDetails`,
+    `InteractionChangedDetails`) and `PublicEventDeclaration`.
+  - `@qti-components/test`: `ItemVariableValue`, `PostLoadTransformCallback`,
+    `PostLoadTestTransformCallback`, `StoredValue` and `Condition`. `@qti-components/test/plugin-api`
+    also exports the state types it uses and re-exports the `base` and `elements` types they name,
+    so a plugin needs no other import.
+  - `@qti-components/processing` exports `QtiRule` and the `QtiCondition*Base` classes, and
+    `@qti-components/extended` exports `TestZoomControl` and `TtsButtonBase`, as types only; they are
+    not for subclassing.
+  - `@qti-components/interactions` re-exports `Choice`, `ChoiceInterface` and `ChoicesInterface`.
+  - Signatures that named a local alias now write the type out. The types are the same.
+
+### Patch Changes
+
+- Updated dependencies [[`4f1a68e`](https://github.com/Citolab/qti-components/commit/4f1a68e5ee7fda9617614f8b6e9ff93e870e17c3)]:
+  - @qti-components/base@3.0.0-next.25
+  - @qti-components/utilities@2.0.0-next.1
+
 ## 2.0.0-next.10
 
 ### Major Changes
