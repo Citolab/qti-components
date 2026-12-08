@@ -453,11 +453,10 @@ remains is a live example.
 ### 17. QTI support matrix, generated
 
 Decided 2026-12-04 with the user: 10.0 says exactly what it supports, and it is generated, not
-written. Plan: [qti-support-matrix.md](qti-support-matrix.md) (drafted 2026-12-08; its open
-questions go to the user before the generator is built). Scope: `tools/`, `cem.config.mjs`, the docs
-site.
+written. Plan: [qti-support-matrix.md](qti-support-matrix.md) (decided 2026-12-08 with the user).
+Scope: `tools/`, `cem.config.mjs`, the docs site.
 
-- [ ] A generator joins three sources into one table per QTI element and attribute: - the QTI 3 XSD, pinned to the conformance suite's version: what exists in QTI; - the custom-elements manifest: which `qti-*` elements and attributes we implement; - the conformance stories by criterion id (pass, todo, xfail from the vitest run): which
+- [ ] A generator joins three sources into one table per QTI element and attribute: - the QTI 3 XSD, pinned to the conformance suite's version: what exists in QTI; - the custom-elements manifest: which `qti-*` elements and attributes we implement; - the conformance stories by criterion id (pass, todo, xfail from their tags; the run enforces them, plan decision 3): which
       behave as QTI says.
 - [ ] Every XSD element or attribute absent from the CEM is an explicit "not supported" row; partial
       support links to its `Q-` entry in `plans/qti-decisions.md`. Multi-part tests are partial until
