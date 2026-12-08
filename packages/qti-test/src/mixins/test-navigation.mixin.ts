@@ -324,6 +324,17 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
         return;
       }
 
+      // An item or section the test does not have fails here, before the items on screen are cleared.
+      const missing =
+        detail.type === 'item'
+          ? !this._testElement?.querySelector(`qti-assessment-item-ref[identifier="${target}"]`)
+          : !this._findSection(target);
+      if (missing) {
+        const what = detail.type === 'item' ? 'Item' : 'Section';
+        this._handleNavigationError(new Error(`${what} with identifier "${target}" not found`), detail.type, target);
+        return;
+      }
+
       this._cancelPreviousNavigation();
       const navigationId = ++this._navigationId;
       const controller = new AbortController();
