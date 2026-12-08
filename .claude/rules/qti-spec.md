@@ -29,7 +29,7 @@ validation.
 
 ## Scope
 
-- QTI 3 only. QTI 2.x is not supported (roadmap phase 15 removes what remains).
+- QTI 3 only. QTI 2.x is not supported: elements and attributes are read by their QTI 3 names only.
 - A delivery option that QTI does not define is allowed only when `plans/host-api.md` lists it, as
   an attribute with a reflecting property.
 
