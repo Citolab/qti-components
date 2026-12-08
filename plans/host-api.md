@@ -329,7 +329,7 @@ For item plugins, the controls placed inside `<qti-item>` (`item-show-correct-re
 | Request                             | Method it stands for            | `detail`          | Now                                                                               |
 | ----------------------------------- | ------------------------------- | ----------------- | --------------------------------------------------------------------------------- |
 | `qc-item-end-attempt`               | `endAttempt()`                  | `{}`              | new                                                                               |
-| `qc-item-set-outcomes`              | `setOutcomes(outcomes)`         | `{ outcomes }`    | exists                                                                            |
+| `qc-item-set-outcomes`              | `setOutcomes(outcomes)`         | `{ outcomes }`    | on the inner item only: `<qti-item>` does not handle it (2026-12-08)              |
 | `qc-item-switch-view`               | `view = …`                      | `View`            | `item-switch-view` (internal name)                                                |
 | `qc-item-show-correct-response`     | `showCorrectResponse(show)`     | `{ show, mode? }` | `item-show-correct-response`, plus `item-switch-correct-response-mode` for `mode` |
 | `qc-item-show-candidate-correction` | `showCandidateCorrection(show)` | `{ show }`        | `item-show-candidate-correction`                                                  |
@@ -794,7 +794,8 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   fails when one has no `.api` (or `.config`) story of its element that names it, except a
   shrink-only list of today's gaps, each with its reason: not built yet, or a story still to write
   (2026-12-08). It checks that a story names the member; that the play fails when it breaks is for
-  review.
+  review. A name it cannot tell apart (the item's `disabled` and `<qti-item>`'s) stays on the gap
+  list by name.
 - **Styling:** every part and state is documented with `@csspart` / `@cssstate` (CONTRACT §3, rule
   10); a spec that fails on an undocumented one is planned (roadmap phase G5). The theme reads every
   `--qc-*` variable and declares none (CONTRACT §8).
