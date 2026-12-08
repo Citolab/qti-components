@@ -1,5 +1,17 @@
 # @qti-components/base
 
+## 3.0.0-next.28
+
+### Patch Changes
+
+- [#466](https://github.com/Citolab/qti-components/pull/466) [`8310fad`](https://github.com/Citolab/qti-components/commit/8310fad36e8058c5a0c9ba2b250e8de9c5a0111b) Thanks [@Marcelh1983](https://github.com/Marcelh1983)! - A record response no longer keeps NULL fields. QTI has no NULL field, so a field with a NULL value is not part of the record, and a record without fields is NULL (1EdTech/qti-documentation#18):
+
+  - A field a PCI reports as `"base": null`, or as a list without values, is left out of the stored record. It was stored as `field: null`.
+  - A `qti-value` with no text in a record's `qti-default-value` is left out of the record. It was stored as `field: ''`.
+  - A record left with no fields is NULL. A PCI that reports only NULL fields (a graph with no points plotted) now leaves the response NULL, so `qti-is-null` on it is true and the item counts as unanswered. Before, the record of NULL fields counted as a response.
+
+  `qti-field-value` on a left-out field is NULL, as it was for a NULL field, so scoring a record that still has fields does not change.
+
 ## 3.0.0-next.27
 
 ### Patch Changes
