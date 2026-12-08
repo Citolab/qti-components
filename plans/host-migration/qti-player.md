@@ -69,3 +69,17 @@ Status: recommended (nothing to change)
 Members: `dispatchPublic`, `controlStyles` (`@qti-components/test/plugin-api`)
 Do: nothing. host-api.md lists both (Types and helpers), so they are not stripped from the `.d.ts`.
 Evidence: read from `examples/minimal/test-color-scheme.js`, not run
+
+### `qti-multiple` and `qti-ordered` flatten; a test's `qti-set-outcome-value` sets a container (roadmap 5, phase 18)
+
+Status: behaviour change towards QTI (patch)
+Members: the item's response processing and the test's outcome processing (`processResponse()`,
+`outcomeProcessing()`, `submit()`, `getOutcome()`, `state`)
+Do: nothing, unless the host's items or tests build containers with `qti-multiple` or `qti-ordered`,
+or set a `multiple` or `ordered` test outcome. A container argument now adds its values one by one
+(`multiple(QUESTIONED, SUSPECT)` gives `TESS, TOM, BAKER`, not `"TESS,TOM", BAKER`), NULL arguments
+are ignored and all-NULL gives NULL; a test's `qti-set-outcome-value` sets a container outcome
+instead of appending to it. NULL set into a container outcome stays NULL instead of `[null]`.
+Stored `state` from before keeps the old values until the item or test is processed again.
+The examples call no outcome setter.
+Evidence: read from qti-components source; the host's items and tests were not searched for these operators, not run

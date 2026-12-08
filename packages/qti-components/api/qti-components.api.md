@@ -2016,10 +2016,10 @@ export class QtiModalFeedback extends QtiFeedback {
     protected updated(changedProperties: Map<string | number | symbol, unknown>): void;
 }
 
-// @public (undocumented)
+// @public
 export class QtiMultiple extends QtiExpression<VariableDeclaration<string | string[]>[]> {
     // (undocumented)
-    getResult(): ResponseVariable[];
+    getResult(): ResponseVariable[] | null;
 }
 
 // @public
@@ -2062,10 +2062,10 @@ export class QtiOr extends QtiConditionExpression {
     getResult(): boolean;
 }
 
-// @public (undocumented)
+// @public
 export class QtiOrdered extends QtiExpression<ResponseVariable[]> {
     // (undocumented)
-    getResult(): ResponseVariable[];
+    getResult(): ResponseVariable[] | null;
 }
 
 // Warning: (ae-forgotten-export) The symbol "QtiOrderInteraction_base" needs to be exported by the entry point index.d.ts

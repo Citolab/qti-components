@@ -487,15 +487,15 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
       deviation in T6 (host-api.md → Decided, §2.8.2, §4.6), fixed or re-decided with the user.
 - [ ] Q13_L2_D106 (match, `qti-header-hidden`) passes; it is xfail today, which `stories.md` does not
       allow for conformance.
-- [ ] The outcome-processing suite (`apps/e2e/src/tests/outcome-processing-lit.spec.ts`) runs again
+- [x] The outcome-processing suite (`apps/e2e/src/tests/outcome-processing-lit.spec.ts`) runs again
       instead of `describe.skip`, and passes.
 - [ ] The text-entry xfail stories (validation, pattern mask) pass, or the feature is "not
       supported" in phase 17; text entry's form data is not null.
 - [ ] Test outcome processing after each submission, not only on `submit()`: roadmap 1 T8.
-- [ ] A test-level `qti-set-outcome-value` on a `multiple` or `ordered` outcome sets the value (info
+- [x] A test-level `qti-set-outcome-value` on a `multiple` or `ordered` outcome sets the value (info
       model, setOutcomeValue): `updateOutcomeVariable` appends to it instead, so a container nests
       and a NULL outcome throws. Found 2026-12-04 in T8d2, read from source, not run.
-- [ ] `qti-multiple` and `qti-ordered` flatten a container argument and ignore NULL ones (issue
+- [x] `qti-multiple` and `qti-ordered` flatten a container argument and ignore NULL ones (issue
       #393; QTI 3 `multiple`, `ordered`): today `multiple(QUESTIONED, SUSPECT)` stores
       `["TESS,TOM", "BAKER"]`, so `qti-container-size`, `qti-member` and feedback on the outcome go
       wrong (also the 1EdTech `adaptive_mh1` item). Spec cases for a container argument, a mix, NULL
@@ -512,6 +512,14 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
 - [ ] Decide with the user: once an adaptive item is `completed`, are its interactions read-only
       too? Its end-attempt buttons already close (issue #342, f99bbd07); QTI says the session closes,
       and what review allows is `allow-review`'s. A `Q-` entry either way.
+
+Found (2026-12-08): the outcome-processing suite was skipped because it never registered the
+elements; it now scores through `setOutcomes(…, itemId)` and asserts the QTI total (1, where its
+FIXME expected 0). NULL set into a container outcome became `[null]` on the item too (the response
+processing copy and `#applyOutcomes`, so `qti-item.setOutcomes` as well); it stays NULL now. A
+`qti-multiple` or `qti-ordered` with no values used to drop out of its operator's operands; it is a
+NULL operand now. The deprecated `qti-test.updateOutcomeVariable` still appends (only the rule was
+in scope) but no longer throws on a NULL outcome.
 
 Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
 remaining deviation has a `Q-` entry.

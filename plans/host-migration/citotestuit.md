@@ -825,3 +825,16 @@ Do: nothing for 10.0: reading `testContext` works until 11, and editors strike i
 from `qtiTest.state` (`state.items[].variables`, the same strings), and type stored data as
 `QtiTestState`. `computedContext` keeps its name.
 Evidence: read from the entries above, not run
+
+### `qti-multiple` and `qti-ordered` flatten; a test's `qti-set-outcome-value` sets a container (roadmap 5, phase 18)
+
+Status: behaviour change towards QTI (patch)
+Members: the item's response processing and the test's outcome processing (`processResponse()`,
+`outcomeProcessing()`, `submit()`, `getOutcome()`, `state`)
+Do: nothing, unless the host's items or tests build containers with `qti-multiple` or `qti-ordered`,
+or set a `multiple` or `ordered` test outcome. A container argument now adds its values one by one
+(`multiple(QUESTIONED, SUSPECT)` gives `TESS, TOM, BAKER`, not `"TESS,TOM", BAKER`), NULL arguments
+are ignored and all-NULL gives NULL; a test's `qti-set-outcome-value` sets a container outcome
+instead of appending to it. NULL set into a container outcome stays NULL instead of `[null]`.
+Stored `state` from before keeps the old values until the item or test is processed again.
+Evidence: read from qti-components source; the host's items and tests were not searched for these operators, not run

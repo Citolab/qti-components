@@ -535,3 +535,17 @@ Members: `testContext` consumed in a component, `SessionContext`
 Do: nothing more than the entry above: consuming `testContext` is unsupported from 10.0, and the
 context goes in 11. The navigation bar's `computedContext` keeps its name.
 Evidence: read from the entries above, not run
+
+### `qti-multiple` and `qti-ordered` flatten; a test's `qti-set-outcome-value` sets a container (roadmap 5, phase 18)
+
+Status: behaviour change towards QTI (patch)
+Members: the item's response processing and the test's outcome processing (`processResponse()`,
+`outcomeProcessing()`, `submit()`, `getOutcome()`, `state`), `setOutcomes` and `updateOutcomeVariable` on the item
+Do: nothing, unless the host's items or tests build containers with `qti-multiple` or `qti-ordered`,
+or set a `multiple` or `ordered` test outcome. A container argument now adds its values one by one
+(`multiple(QUESTIONED, SUSPECT)` gives `TESS, TOM, BAKER`, not `"TESS,TOM", BAKER`), NULL arguments
+are ignored and all-NULL gives NULL; a test's `qti-set-outcome-value` sets a container outcome
+instead of appending to it. NULL set into a container outcome stays NULL instead of `[null]`, also from `setOutcomes` and the deprecated `updateOutcomeVariable` on the item.
+Stored `state` from before keeps the old values until the item or test is processed again.
+If `STEP` (`viewActions.ts:92`) is a container outcome, setting it to NULL now leaves it NULL.
+Evidence: read from qti-components source; the host's items and tests were not searched for these operators, not run
