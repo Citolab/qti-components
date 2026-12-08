@@ -7,7 +7,7 @@ import type { QtiAssessmentItem, QtiTest } from '@citolab/qti-components';
  * in `plans/host-api.md` only: properties, methods, `qc-*` events and the item handle those events
  * give. No shadow-root queries, no internal imports, no `sessionContext` polling.
  *
- * Shared by the host suites in this folder (Kennisnet, CitoTestUit, Examenkompas). Each suite
+ * Shared by the host suites in this folder (Kennisnet, Examenkompas). Each suite
  * models one host; this file models none.
  */
 

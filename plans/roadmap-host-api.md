@@ -275,8 +275,9 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
       whether `computedContext` is renamed decided ([delivery-state.md](delivery-state.md)): both
       contexts and their types `@deprecated`, `view` a property on `qti-test`, `computedContext`
       kept (2026-12-08).
-- [ ] Contract stories for every member; host-shaped tests (Kennisnet first, then CitoTestUit and
-      Examenkompas, the other day-one hosts; issue #251).
+- [ ] Contract stories for every member; host-shaped tests (Kennisnet first, then Examenkompas;
+      issue #251). CitoTestUit gets none: it is tested by hand online with its team (decided
+      2026-12-08).
   - [x] A spec fails on a member with no story, with a shrink-only list of the gaps
         (`tools/host-api/host-api-stories.spec.ts`); stories for `view` and
         `postLoadTransformCallback` on `qti-test` and the item's delivery options (2026-12-08).
@@ -289,7 +290,7 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
         `test-container` and `test-lock` `.api` files. What is left on the gap list is not built.
   - [ ] Host-shaped tests.
     - Kennisnet done (2026-12-08): `apps/e2e/src/tests/hosts/kennisnet.spec.ts`, with the shared
-      `host-harness.ts` for the CitoTestUit and Examenkompas suites.
+      `host-harness.ts` for the Examenkompas suite.
 - [ ] The `--button-*` slots in qti-theme `CONTRACT.md` §8 as host API, each reading its old
       `--test-button-*` name for one major (decided 2026-12-08, host-api.md → Decided).
 - [x] Before stripping: `host-api.md` lists what the day-one hosts import today (2026-12-07,
