@@ -1,5 +1,11 @@
 # @qti-components/transformers
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- [#477](https://github.com/Citolab/qti-components/pull/477) [`b192191`](https://github.com/Citolab/qti-components/commit/b1921916918755b3f203d0effd7edfd57ef6aad4) Thanks [@herrKlein](https://github.com/herrKlein)! - Selection and ordering at test load (`qtiTransformTest`) read only the QTI 3 element and attribute names. They no longer also match the QTI 2.x spellings `assessmentItemRef`, `assessmentSection`, `selection`, `ordering`, `itemSessionControl` and `keepTogether`. Only QTI 3 is supported; a test in 2.x names never rendered, so nothing that worked changes.
+
 ## 2.0.0-next.7
 
 ### Major Changes
