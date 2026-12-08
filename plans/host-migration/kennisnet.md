@@ -709,3 +709,12 @@ host-api.md lists. `TestContext` and `ItemContext` go with `testContext` in 11: 
 `QtiTestState` (the `testContext` entries above).
 Evidence: read from `projects/shared/src/lib/qti/{test-container,events,qti-test}.ts`,
 `qti/item/draggables.ts:1` and `player/store/*`, not run
+
+### `testContext` and `sessionContext` deprecated; `view` on `qti-test` (roadmap 5, phase 10)
+
+Status: deprecated
+Members: `qtiTest.testContext` (read), `testContext.items[].href`
+Do: nothing for 10.0: reading `testContext` works until 11. Before 11, read `href` from the
+`qti-assessment-item-ref` (`check-item.ts:48`, see "`href` is not in `state`") and the values from
+`qtiTest.state`, and type stored data as `QtiTestState`.
+Evidence: read from the entries above, not run

@@ -23,8 +23,10 @@ import type { ItemWrite } from '../internal/live-values';
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
 
 export interface TestBaseInterface extends LitElement {
+  /** @deprecated Read `state` to persist, `computedContext` in a plugin, `item(id)` for one item's variables. Removed in 11. */
   get testContext(): Readonly<TestContext>;
   set testContext(value: Readonly<TestContext>);
+  /** @deprecated Read `state` to persist, `computedContext` in a plugin; set `view` on `qti-test`. Removed in 11. */
   sessionContext: Readonly<SessionContext>;
   configContext?: Readonly<ConfigContext>;
   /** Provided by `qti-test`. */
@@ -74,6 +76,8 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
      * Assigning it is ignored, with one console warning per element (10.0). To resume, assign `state`; a test
      * context stored by 9.x is turned into one with `stateFromContexts`. To set values, use
      * `updateItemVariables`.
+     *
+     * @deprecated Read `state` to persist, `computedContext` in a plugin, `item(id)` for one item's variables. Removed in 11.
      */
     get testContext(): Readonly<TestContext> {
       return this.#testContext;
@@ -133,6 +137,12 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
       if (this.#values.writeItem(id, write)) this.#commit();
     }
 
+    /**
+     * Where the candidate is (`navItemRefId`, `navSectionId`, `navPartId`), the plugin state and the
+     * seed; `view` follows the `view` property.
+     *
+     * @deprecated Read `state` to persist, `computedContext` in a plugin; set `view` on `qti-test`. Removed in 11.
+     */
     @property({ attribute: false, type: Object })
     @provide({ context: sessionContext })
     public sessionContext: Readonly<SessionContext> = INITIAL_SESSION_CONTEXT;

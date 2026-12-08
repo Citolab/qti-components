@@ -258,8 +258,10 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
 - [x] The custom-elements manifest lists only the public members: private, protected, `#private`
       and static members out everywhere, QTI elements keep their attribute-backed properties, and
       our own elements' unlisted members are `@internal` or `#private` (2026-12-08).
-- [ ] `sessionContext` and `testContext` deprecated in 10.0 and removed in 11; `view` an input only;
-      whether `computedContext` is renamed decided ([delivery-state.md](delivery-state.md)).
+- [x] `sessionContext` and `testContext` deprecated in 10.0 and removed in 11; `view` an input only;
+      whether `computedContext` is renamed decided ([delivery-state.md](delivery-state.md)): both
+      contexts and their types `@deprecated`, `view` a property on `qti-test`, `computedContext`
+      kept (2026-12-08).
 - [ ] Contract stories for every member; host-shaped tests (Kennisnet first, then CitoTestUit and
       Examenkompas, the other day-one hosts; issue #251).
 - [x] Before stripping: `host-api.md` lists what the day-one hosts import today (2026-12-07,

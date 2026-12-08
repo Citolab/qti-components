@@ -278,7 +278,7 @@ export interface InterpolationTableEntry {
     targetValue: number;
 }
 
-// @public (undocumented)
+// @public @deprecated
 export interface ItemContext {
     comment?: string;
     disabled?: boolean;
@@ -508,7 +508,7 @@ export type Seed = string & {
     readonly __seedBrand: 'Seed';
 };
 
-// @public (undocumented)
+// @public @deprecated
 export interface SessionContext {
     // @deprecated (undocumented)
     navItemLoading?: boolean;
@@ -558,7 +558,7 @@ export interface TemplateVariable extends VariableDeclaration<string | string[] 
     type: 'template';
 }
 
-// @public (undocumented)
+// @public @deprecated
 export interface TestContext {
     // (undocumented)
     items: (ItemContext & {

@@ -14,8 +14,9 @@ phase by phase in [roadmap 1](roadmap-qti-navigation.md), with no refactor up fr
 - **No separate `deliveryContext`**: nothing to keep in sync.
 - **`initContext` augments `computedContext`**: host data sits under `item.data` (and maybe a
   test-level `data`); it never overrides a computed field (T2b).
-- **`testContext` and `sessionContext` stop holding state.** Both are deprecated and removed in
-  [roadmap 5](roadmap-host-api.md); `view` becomes an input.
+- **`testContext` and `sessionContext` stop holding state.** Both are deprecated in 10.0 and
+  removed in 11 ([roadmap 5](roadmap-host-api.md) phase 10); `view` is an input, a property on
+  `qti-test`.
 - **`QtiTestState` stays the host's persistence format**, converted to and from `DeliveryState`
   (from T1). Whether the two formats merge later is open, for roadmap 2.
 - **The XML is the only source; JSON is not a copy of it** (decided 2026-11-27, roadmap 1 T1). The
@@ -151,5 +152,7 @@ Decided. What the delivery keeps:
   in before storing, `resumeTiming` stops a stored state's stopwatches where it was stored, so the
   time a test was closed never counts. Limits are derived (`timeLimitRules`), never stored.
 - **T8**: the variables move into `DeliveryState`; `testContext` retires.
-- **Roadmap 5**: `sessionContext` and `testContext` deprecated and removed; `view` an input; maybe
-  `computedContext` renamed.
+- **Roadmap 5**: `sessionContext` and `testContext` deprecated in 10.0 (phase 10, 2026-12-08) and
+  removed in 11, once the position and the plugin state have moved out of `sessionContext`; `view`
+  a property on `qti-test`, an input that `sessionContext.view` only mirrors; `computedContext`
+  keeps its name.

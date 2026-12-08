@@ -1,6 +1,11 @@
 import type { VariableDeclaration } from '../../lib/variables';
 
-/** @public */
+/**
+ * One item in `qti-test.testContext`.
+ *
+ * @deprecated With `testContext`: read `state.items`, or `item(id)` for a rendered item. Removed in 11.
+ * @public
+ */
 export interface ItemContext {
   identifier?: string;
   href?: string;

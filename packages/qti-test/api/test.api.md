@@ -52,11 +52,12 @@ export interface Condition extends Element {
 export interface IMyQtiTest {
     // (undocumented)
     configContext: ConfigContext;
-    // (undocumented)
+    // @deprecated (undocumented)
     sessionContext: Readonly<SessionContext>;
-    // (undocumented)
+    // @deprecated (undocumented)
     testContext: Readonly<TestContext>;
     updateItemVariables(itemRefID: string, variables: readonly ItemVariableValue[], state?: ItemContext['state']): void;
+    view: View;
 }
 
 // @public (undocumented)
