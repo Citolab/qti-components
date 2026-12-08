@@ -68,7 +68,7 @@ part token; the verdict badge is `::part(correction candidate-correct|candidate-
 | `configContext`                 | —                         | `ConfigContext`                                 | All delivery options as one object: a view over the option attributes (see Delivery options).                                                                                                                                                                                                              | a view since phase 6; deprecated alias on `test-navigation` |
 | `qtiContext`                    | —                         | `QtiContext`                                    | Candidate, environment and the shuffle `seed` for a first start. On resume the seed in `state` wins.                                                                                                                                                                                                       | exists; alias on `test-navigation`                          |
 | `itemData`                      | —                         | `{ identifier, …fields }[]`                     | Your own per-item fields, under `data` on each item that plugins and `<test-stamp>` templates read.                                                                                                                                                                                                        | exists (phase 6)                                            |
-| `requestTimeout`                | `request-timeout`         | `number` (ms, default 30000)                    | How long an item may take to load before `qc-test-navigation-failed`.                                                                                                                                                                                                                                      | exists                                                      |
+| `requestTimeout`                | `request-timeout`         | `number` (ms, default 30000)                    | How long an item may take to load before `qc-test-navigation-failed`.                                                                                                                                                                                                                                      | property only: nothing reads it yet (2026-12-08)            |
 | `clock`                         | —                         | `{ now(): number }`                             | Where the time spent under `qti-time-limits` is read from, in milliseconds since the epoch (default: the browser's monotonic clock). Set it to `syncedClock(serverNow)` from `@qti-components/delivery` to count on the server's time.                                                                     | new (roadmap 1, T5b)                                        |
 | `postLoadTransformCallback`     | —                         | `(transformer, itemRef) => transformer`         | Change each item's XML after it loads, before it renders.                                                                                                                                                                                                                                                  | exists                                                      |
 | `postLoadTestTransformCallback` | —                         | `(transformer) => transformer`                  | Same, for the test XML.                                                                                                                                                                                                                                                                                    | exists                                                      |
@@ -461,8 +461,8 @@ host needs no script of its own):
 `<test-lock>` locks the test when the candidate leaves the page. Its attributes, events and parts
 are on the element's documentation; a host calls one method on it:
 
-| Member     | What it is                                                                                                                                    |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Member     | What it is                                                                                                                                         |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `unlock()` | Unlocks the test whatever the code, for a host that unlocks from its own screen (a proctor's action elsewhere). Sends `unlock` when it was locked. |
 
 ## Styling
@@ -790,6 +790,11 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 - **Deprecations:** `cito-*` aliases and moved properties warn once in development.
 - **Contract stories:** every member on this page has a story whose play function fails when the
   member breaks (#240), plus tests that use the library the way each host does (#251).
+  `tools/host-api/host-api-stories.spec.ts` reads the members from the reference sections above and
+  fails when one has no `.api` (or `.config`) story of its element that names it, except a
+  shrink-only list of today's gaps, each with its reason: not built yet, or a story still to write
+  (2026-12-08). It checks that a story names the member; that the play fails when it breaks is for
+  review.
 - **Styling:** every part and state is documented with `@csspart` / `@cssstate` (CONTRACT §3, rule
   10); a spec that fails on an undocumented one is planned (roadmap phase G5). The theme reads every
   `--qc-*` variable and declares none (CONTRACT §8).
@@ -1431,6 +1436,10 @@ The order in which this plan is built, and what depends on what, is in [ROADMAP.
 - **The message catalogue's host surface** (roadmap 6 I2, D4): whether hosts may read, translate
   or replace the interaction messages, and through which member. Decided with the catalogue's
   design in roadmap 6 S2, before I2 is built.
+- **`requestTimeout` does nothing** (found 2026-12-08, roadmap 5 phase 10). The property and its
+  attribute exist, but nothing reads them, so nothing ends an item load that hangs. No host's
+  migration file lists it. Either wire it up (abort the load after `requestTimeout` ms and send
+  `qc-test-navigation-failed`), or drop it from this page and deprecate it.
 
 Settled 2026-10-27:
 
