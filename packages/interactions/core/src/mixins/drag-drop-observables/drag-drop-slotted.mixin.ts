@@ -45,6 +45,8 @@ export type DragDropSlotted = DragDropCore &
     saveResponse(value?: string | string[]): void;
     shouldTreatBlockedMaxAsInvalid(): boolean;
     shouldReturnToInventoryOnInventoryDrop(): boolean;
+    /** The attributes holding the custom message for a violated `min` or `max` bound, first wins. */
+    validityMessageAttributes(kind: 'min' | 'max'): string[];
 
     /** Placement, published on `dragDropContext`. An interaction that renders its own drop targets
      *  reads `nodesByTarget` straight out of it. */
@@ -440,6 +442,14 @@ export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
 
     public shouldReturnToInventoryOnInventoryDrop(): boolean {
       return false;
+    }
+
+    /**
+     * The attributes that hold the custom message for a violated bound, first wins. Associations and
+     * selections both by default; an interaction whose QTI bounds are choices (order) narrows it.
+     */
+    public validityMessageAttributes(kind: 'min' | 'max'): string[] {
+      return [`data-${kind}-associations-message`, `data-${kind}-selections-message`];
     }
 
     private getFirstMessageAttribute(attributeNames: string[]): string | null {
@@ -944,25 +954,19 @@ export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
         kind = 'max';
         // QTI conformance: default platform message format
         validityMessage =
-          this.getFirstMessageAttribute(['data-max-associations-message', 'data-max-selections-message']) ||
-          this.dataset.maxAssociationsMessage ||
-          this.dataset.maxSelectionsMessage ||
+          this.getFirstMessageAttribute(this.validityMessageAttributes('max')) ||
           `You've selected too many associations. Maximum allowed is ${this.maxAssociations}.`;
         isValid = false;
       } else if (atMaxCapacity && this._dropBlockedDueToMax && this.shouldTreatBlockedMaxAsInvalid()) {
         kind = 'max';
         validityMessage =
-          this.getFirstMessageAttribute(['data-max-associations-message', 'data-max-selections-message']) ||
-          this.dataset.maxAssociationsMessage ||
-          this.dataset.maxSelectionsMessage ||
+          this.getFirstMessageAttribute(this.validityMessageAttributes('max')) ||
           `You've selected too many associations. Maximum allowed is ${this.maxAssociations}.`;
         isValid = false;
       } else if (belowMin) {
         kind = 'min';
         validityMessage =
-          this.getFirstMessageAttribute(['data-min-associations-message', 'data-min-selections-message']) ||
-          this.dataset.minAssociationsMessage ||
-          this.dataset.minSelectionsMessage ||
+          this.getFirstMessageAttribute(this.validityMessageAttributes('min')) ||
           `Please select at least ${this.minAssociations} ${this.minAssociations === 1 ? 'association' : 'associations'}.`;
         isValid = false;
         // Clear the blocked flag since we're now in a different error state

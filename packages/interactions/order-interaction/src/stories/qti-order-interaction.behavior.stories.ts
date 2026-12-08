@@ -539,17 +539,17 @@ export const FullReorderSequence: Story = {
 };
 
 /**
- * When fewer choices are placed than `min-associations`, `validate()` should return false.
+ * When fewer choices are placed than `min-choices`, `validate()` should return false.
  * The mixin compares `getValidAssociations()` count against `minAssociations`.
  */
 export const MinAssociationsValidation: Story = {
-  name: 'Validation: fewer placed choices than min-associations fails',
+  name: 'Validation: fewer placed choices than min-choices fails',
   render: () => html`
     <qti-order-interaction
       data-testid="order-interaction"
       response-identifier="RESPONSE"
       orientation="horizontal"
-      min-associations="3"
+      min-choices="3"
     >
       <qti-simple-choice identifier="A">Choice A</qti-simple-choice>
       <qti-simple-choice identifier="B">Choice B</qti-simple-choice>
@@ -563,11 +563,11 @@ export const MinAssociationsValidation: Story = {
     const choiceA = canvas.getByText<QtiSimpleChoice>('Choice A');
     const drops = canvas.queryAllByShadowRole('region');
 
-    await step('Place only 1 choice (below min-associations of 3)', async () => {
+    await step('Place only 1 choice (below min-choices of 3)', async () => {
       await drag(choiceA, { to: drops[0], duration: 300 });
     });
 
-    await step('validate() returns false when fewer than min-associations choices placed', async () => {
+    await step('validate() returns false when fewer than min-choices choices placed', async () => {
       expect(interaction.validate()).toBe(false);
     });
   }
@@ -640,17 +640,18 @@ export const ReadonlyBlocksDrag: Story = {
 };
 
 /**
- * With max-associations=1, a second placement is accepted and reported with the max-selections message;
+ * With max-choices=1, a second placement is accepted and reported with the max-selections message;
  * placements are only refused when the host sets `disableAtMaxChoices`.
  */
 export const MaxAssociationsReported: Story = {
-  name: 'Validation: going over max-associations is reported',
+  name: 'Validation: going over max-choices is reported',
   render: () => html`
     <qti-order-interaction
       data-testid="order-interaction"
       response-identifier="RESPONSE"
       orientation="horizontal"
-      max-associations="1"
+      min-choices="1"
+      max-choices="1"
       data-max-selections-message="Max 1 placement allowed"
     >
       <qti-simple-choice identifier="A">Choice A</qti-simple-choice>
@@ -672,12 +673,12 @@ export const MaxAssociationsReported: Story = {
       expect((await within(drops[0]).findAllByShadowText('Choice A')).length).toBeGreaterThan(0);
     });
 
-    await step('validate() is true when associations equal max-associations', async () => {
+    await step('validate() is true when the ordered choices equal max-choices', async () => {
       expect(interaction.validate()).toBe(true);
       expect(interaction.internals.validationMessage).toBe('');
     });
 
-    await step('A second placement is accepted and reported as over max-associations', async () => {
+    await step('A second placement is accepted and reported as over max-choices', async () => {
       await drag(choiceB, { to: drops[1], duration: 300 });
       expect((await within(drops[1]).findAllByShadowText('Choice B')).length).toBeGreaterThan(0);
       expect(interaction.response).toEqual('A,B,');

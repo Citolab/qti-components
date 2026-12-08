@@ -28,7 +28,8 @@ export const DisableAfterMaxReachedEnabledViaConfigProvider: Story = {
     <qti-order-interaction
       data-testid="interaction"
       response-identifier="RESPONSE"
-      max-associations="2"
+      min-choices="1"
+      max-choices="2"
       .configContext=${{ disableAtMaxChoices: true }}
     >
       <qti-simple-choice identifier="A">Choice A</qti-simple-choice>
@@ -60,7 +61,8 @@ export const DisableAfterMaxReachedDisabledViaConfigProvider: Story = {
     <qti-order-interaction
       data-testid="interaction"
       response-identifier="RESPONSE"
-      max-associations="2"
+      min-choices="1"
+      max-choices="2"
       .configContext=${{ disableAtMaxChoices: false }}
     >
       <qti-simple-choice identifier="A">Choice A</qti-simple-choice>

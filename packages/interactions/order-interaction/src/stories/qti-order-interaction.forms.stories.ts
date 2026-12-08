@@ -1,4 +1,5 @@
 import { html } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { expect, fn } from 'storybook/test';
 import { within } from 'shadow-dom-testing-library';
 
@@ -14,8 +15,9 @@ type Story = StoryObj<QtiOrderInteraction>;
  * `form.reset()` empties it, and its bounds take part in the form's validation. Too many shows at
  * once; too few waits for a submit, and from then on every change reports.
  *
- * The bounds are `min-associations` / `max-associations`, the vocabulary the drag-drop mixin reads;
- * the QTI spelling `min-choices` / `max-choices` is not implemented on this interaction.
+ * The bounds are QTI's `min-choices` and `max-choices` (info model §5.97). Without `min-choices`
+ * every choice must be ordered and `max-choices` is ignored. The association attributes other
+ * drag-drop interactions use are not read on order.
  *
  * Chips are placed the way the mixin ends a drag, `handleDrop` and then `saveResponse`: the pointer
  * handlers only accept trusted events, which a story cannot dispatch.
@@ -31,14 +33,27 @@ export default meta;
 // HELPERS
 // ═══════════════════════════════════════════════════════════════════════════════
 
-const formTemplate = (attributes: { minAssociations: number; maxAssociations: number }) => html`
+type Attributes = {
+  'min-choices'?: number;
+  'max-choices'?: number;
+  'min-associations'?: number;
+  'max-associations'?: number;
+  'data-min-selections-message'?: string;
+  'data-min-associations-message'?: string;
+};
+
+const formTemplate = (attributes: Attributes = {}) => html`
   <form role="form" @submit=${(e: Event) => e.preventDefault()}>
     <qti-order-interaction
       name="RESPONSE"
       response-identifier="RESPONSE"
       orientation="horizontal"
-      min-associations=${attributes.minAssociations}
-      max-associations=${attributes.maxAssociations}
+      min-choices=${ifDefined(attributes['min-choices'])}
+      max-choices=${ifDefined(attributes['max-choices'])}
+      min-associations=${ifDefined(attributes['min-associations'])}
+      max-associations=${ifDefined(attributes['max-associations'])}
+      data-min-selections-message=${ifDefined(attributes['data-min-selections-message'])}
+      data-min-associations-message=${ifDefined(attributes['data-min-associations-message'])}
       data-testid="interaction"
     >
       <qti-simple-choice identifier="A">Choice A</qti-simple-choice>
@@ -76,7 +91,8 @@ const getElements = async (canvasElement: HTMLElement) => {
   // Counts the submits that get past the browser's validation.
   const onSubmit = fn();
   form.addEventListener('submit', onSubmit);
-  return { form, interaction, drop, messageShown, onSubmit };
+  const messageText = () => message().textContent;
+  return { form, interaction, drop, messageShown, messageText, onSubmit };
 };
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -85,7 +101,7 @@ const getElements = async (canvasElement: HTMLElement) => {
 
 export const FormDataAndReset: Story = {
   name: 'FormData - holds the response, reset empties it',
-  render: () => formTemplate({ minAssociations: 0, maxAssociations: 0 }),
+  render: () => formTemplate(),
   play: async ({ canvasElement }) => {
     const { form, interaction, drop } = await getElements(canvasElement);
 
@@ -104,8 +120,8 @@ export const FormDataAndReset: Story = {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 export const TooFewWaitsForSubmit: Story = {
-  name: 'Validation - too few shows only after a submit',
-  render: () => formTemplate({ minAssociations: 2, maxAssociations: 0 }),
+  name: 'Validation - too few (min-choices=2) shows only after a submit',
+  render: () => formTemplate({ 'min-choices': 2 }),
   play: async ({ canvasElement, step }) => {
     const { form, interaction, drop, messageShown, onSubmit } = await getElements(canvasElement);
 
@@ -140,8 +156,8 @@ export const TooFewWaitsForSubmit: Story = {
 };
 
 export const TooManyShowsAtOnce: Story = {
-  name: 'Validation - too many shows at once, without a submit',
-  render: () => formTemplate({ minAssociations: 0, maxAssociations: 1 }),
+  name: 'Validation - too many (max-choices=1) shows at once, without a submit',
+  render: () => formTemplate({ 'min-choices': 1, 'max-choices': 1 }),
   play: async ({ canvasElement }) => {
     const { interaction, drop, messageShown } = await getElements(canvasElement);
 
@@ -151,5 +167,88 @@ export const TooManyShowsAtOnce: Story = {
     await drop('Choice B', 1);
     expect(interaction.internals.validity.valid).toBe(false);
     expect(messageShown()).toBe(true);
+  }
+};
+
+export const AllChoicesWithoutMinChoices: Story = {
+  name: 'Validation - without min-choices every choice must be ordered',
+  render: () => formTemplate(),
+  play: async ({ canvasElement, step }) => {
+    const { interaction, drop } = await getElements(canvasElement);
+
+    await step('Candidate has ordered nothing: the response is not valid', async () => {
+      expect(interaction.internals.validity.valid).toBe(false);
+    });
+
+    await step('Candidate orders two of the three choices: still not valid', async () => {
+      await drop('Choice B', 0);
+      await drop('Choice A', 1);
+      expect(interaction.internals.validity.valid).toBe(false);
+    });
+
+    await step('Candidate orders the third choice: the response is valid', async () => {
+      await drop('Choice C', 2);
+      expect(interaction.internals.validity.valid).toBe(true);
+    });
+
+    await step('The interaction writes no association attributes onto itself', async () => {
+      expect(interaction.hasAttribute('min-associations')).toBe(false);
+      expect(interaction.hasAttribute('max-associations')).toBe(false);
+    });
+  }
+};
+
+export const MaxChoicesNeedsMinChoices: Story = {
+  name: 'Validation - max-choices without min-choices is ignored',
+  render: () => formTemplate({ 'max-choices': 1 }),
+  play: async ({ canvasElement, step }) => {
+    const { interaction, drop, messageShown } = await getElements(canvasElement);
+
+    await step('Candidate orders two choices (max-choices=1, no min-choices): no "too many" message', async () => {
+      await drop('Choice A', 0);
+      await drop('Choice B', 1);
+      expect(messageShown()).toBe(false);
+      expect(interaction.internals.validity.valid).toBe(false);
+    });
+
+    await step('Candidate orders all three: the response is valid', async () => {
+      await drop('Choice C', 2);
+      expect(interaction.internals.validity.valid).toBe(true);
+    });
+  }
+};
+
+export const AssociationAttributesAreNotRead: Story = {
+  name: 'Validation - min-associations and max-associations do not set the bounds of an order',
+  render: () => formTemplate({ 'min-associations': 1, 'max-associations': 1 }),
+  play: async ({ canvasElement, step }) => {
+    const { interaction, drop, messageShown } = await getElements(canvasElement);
+
+    await step('Candidate orders one choice (min-associations=1): not valid, all three are needed', async () => {
+      await drop('Choice A', 0);
+      expect(interaction.internals.validity.valid).toBe(false);
+    });
+
+    await step('Candidate orders a second (max-associations=1): no "too many" message', async () => {
+      await drop('Choice B', 1);
+      expect(messageShown()).toBe(false);
+    });
+  }
+};
+
+export const MinSelectionsMessage: Story = {
+  name: 'Validation - too few shows data-min-selections-message, not the association message',
+  render: () =>
+    formTemplate({
+      'min-choices': 2,
+      'data-min-associations-message': 'Association message',
+      'data-min-selections-message': 'Order at least two drivers.'
+    }),
+  play: async ({ canvasElement }) => {
+    const { form, drop, messageText } = await getElements(canvasElement);
+
+    await drop('Choice A', 0);
+    form.requestSubmit();
+    expect(messageText()).toBe('Order at least two drivers.');
   }
 };

@@ -481,7 +481,9 @@ remains is a live example.
 ### 17. QTI support matrix, generated
 
 Decided 2026-12-04 with the user: 10.0 says exactly what it supports, and it is generated, not
-written. Plan: to write before the phase starts. Scope: `tools/`, `cem.config.mjs`, the docs site.
+written. Plan: [qti-support-matrix.md](qti-support-matrix.md) (drafted 2026-12-08; its open
+questions go to the user before the generator is built). Scope: `tools/`, `cem.config.mjs`, the docs
+site.
 
 - [ ] A generator joins three sources into one table per QTI element and attribute: - the QTI 3 XSD, pinned to the conformance suite's version: what exists in QTI; - the custom-elements manifest: which `qti-*` elements and attributes we implement; - the conformance stories by criterion id (pass, todo, xfail from the vitest run): which
       behave as QTI says.
@@ -506,7 +508,7 @@ Decided 2026-12-04 with the user: what 10.0 supports works as QTI says. Each ite
 spec that fails before the fix; a deviation that stays after all is a `Q-` entry in
 `plans/qti-decisions.md` and a "partial" row in phase 17, never silent.
 
-- [ ] F-10: order reads only `min-choices` and `max-choices`, no alias (host-api.md → Decided).
+- [x] F-10: order reads only `min-choices` and `max-choices`, no alias (host-api.md → Decided).
 - [ ] F-11: decided 2026-12-04 (user): gaps are the order's interaction state (`interactionState`),
       and the response is QTI's, without gaps (qti-decisions.md Q-1). To build: the order's state,
       `getResponse`, 9.x restore with gaps, Q15-L1-D6, the corrections package, and host-migration
@@ -519,7 +521,7 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
       instead of `describe.skip`, and passes.
 - [ ] The text-entry xfail stories (validation, pattern mask) pass, or the feature is "not
       supported" in phase 17; text entry's form data is not null.
-- [ ] Test outcome processing after each submission, not only on `submit()`: roadmap 1 T8.
+- [x] Test outcome processing after each submission, not only on `submit()`: roadmap 1 T8.
 - [x] A test-level `qti-set-outcome-value` on a `multiple` or `ordered` outcome sets the value (info
       model, setOutcomeValue): `updateOutcomeVariable` appends to it instead, so a container nests
       and a NULL outcome throws. Found 2026-12-04 in T8d2, read from source, not run.
@@ -548,6 +550,19 @@ processing copy and `#applyOutcomes`, so `qti-item.setOutcomes` as well); it sta
 `qti-multiple` or `qti-ordered` with no values used to drop out of its operator's operands; it is a
 NULL operand now. The deprecated `qti-test.updateOutcomeVariable` still appends (only the rule was
 in scope) but no longer throws on a NULL outcome.
+
+Found (2026-12-08): the step for test outcome processing after each submission was already done by
+roadmap 1 T8 (`TestProcessingMixin` runs it after an item's response processing in a part with
+individual submission; a simultaneous part runs it when the part is submitted, also on time-up).
+`conformance/spec/sequencing/processing-order.stories.ts` proves it: with that call removed, its
+branch-rule story fails. Ticked without a code change.
+
+Found (2026-12-08, F-10): QTI's default for an order without `min-choices` is that every choice is
+required (info model §5.97); decided with the user to follow it (host-api.md → Decided, F-10). The
+order's stories, Q15-L1-D8 and Q15-L1-D9 use the QTI attributes now. Those two are our own IDs:
+upstream Q15 has L2 criteria only (Q15-L2-D1 to D5, D101 and up), so the L1 names do not map to the
+suite. `qti-graphic-order-interaction` reads `max-choices` but was not checked against the same
+`min-choices` default (read from source, not run).
 
 Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
 remaining deviation has a `Q-` entry.
