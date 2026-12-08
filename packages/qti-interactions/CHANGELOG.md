@@ -1,5 +1,17 @@
 # @qti-components/interactions
 
+## 2.0.0-next.13
+
+### Major Changes
+
+- [#487](https://github.com/Citolab/qti-components/pull/487) [`c999541`](https://github.com/Citolab/qti-components/commit/c999541f87d84fb517e5245df1698f42a6bffe53) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-order-interaction`'s response is QTI's ordered response: the placed choices in slot order, without the slots left open (`['A']`, not `['', '', 'A']`; `[]` when nothing is placed). A slot left open before a placed choice is the interaction's state: the positions as JSON (`'["","","A"]'`, `null` without a gap) in the item's `state` under the response identifier and in `interactionState` of `qti-test`'s `state`, so a resume shows the gaps again. A 9.x state with `['', '', 'A']` still restores with its gaps. The drag-drop mixin's `saveResponse` takes the interaction state as a second argument. Host migration: the "An order's response has no gaps" entries in [CitoTestUit](plans/host-migration/citotestuit.md), [Examenkompas](plans/host-migration/examenkompas.md), [Kennisnet](plans/host-migration/kennisnet.md), [PeilingLezen](plans/host-migration/peilinglezen.md) and [qti-player](plans/host-migration/qti-player.md). Decision: `plans/qti-decisions.md` Q-1.
+
+### Patch Changes
+
+- Updated dependencies [[`c999541`](https://github.com/Citolab/qti-components/commit/c999541f87d84fb517e5245df1698f42a6bffe53)]:
+  - @qti-components/order-interaction@3.0.0-next.11
+  - @qti-components/interactions-core@3.0.0-next.13
+
 ## 2.0.0-next.12
 
 ### Minor Changes
