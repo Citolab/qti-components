@@ -267,8 +267,9 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
   - [x] A spec fails on a member with no story, with a shrink-only list of the gaps
         (`tools/host-api/host-api-stories.spec.ts`); stories for `view` and
         `postLoadTransformCallback` on `qti-test` and the item's delivery options (2026-12-08).
-  - [ ] The `qti-test` events and requests.
-  - [ ] The rest that is built: `submit()`, the item's `disabled`/`readonly`/`processResponse()`,
+  - [x] The `qti-test` events and requests (2026-12-08): `qti-test.events.api.stories.ts` and
+        `qti-test.requests.api.stories.ts`; `submit()` with them.
+  - [ ] The rest that is built: the item's `disabled`/`readonly`/`processResponse()`,
         `qti-item`'s `view`, `qtiContext` and events, the placement elements, `<test-stamp>`'s
         `debug`, `test.plugins` and `<test-section-link>`, `<test-lock>`'s `unlock()`.
   - [ ] Host-shaped tests.
@@ -277,6 +278,11 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
       CitoTestUit and QTI-Editor, then surveyed for all six hosts.
 
 Done when: CI fails on any change to the public surface that `host-api.md` does not list.
+
+Found (2026-12-08), writing the event stories: `navigateTo('item', id)` with an id the test does
+not have sends `qc-test-navigation-failed`, but afterwards the item on screen is gone (seen in a
+story run; the cause is not traced). A refused linear jump keeps the item, as host-api.md says.
+Not fixed yet.
 
 Found (2026-12-08), writing the contract-stories spec: `requestTimeout` (`request-timeout`) is a
 property that nothing reads, so nothing ends an item load that hangs (read from source, not run);

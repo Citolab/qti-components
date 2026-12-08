@@ -17,38 +17,22 @@ import { filesNaming, membersOf, repoRoot, testFiles } from './host-api-members'
 
 const PHASE_8 = 'not built: roadmap 5 phase 8 (`<qti-item>` has the shape of `<qti-test>`)';
 const PHASE_9 = 'not built: roadmap 5 phase 9 (hooks, `reset`)';
-const EVENTS_SLICE = 'built, story to write: phase 10, the qti-test events and requests';
 const LATER_SLICE = 'built, story to write: phase 10, a later slice';
 
 const GAPS: Record<string, string> = {
   'qti-test requestTimeout': 'not built: the property exists, but nothing reads it',
   'qti-test endAttempt': 'not built: only the `qc-test-end-attempt` request today',
-  'qti-test submit': LATER_SLICE,
   'qti-test reset': PHASE_9,
   'qti-test item': 'not built: `computedContext.itemElement(instance)` today',
   'item refIdentifier': 'not built: `assessmentItemRefId` today',
   'item disabled': LATER_SLICE,
   'item readonly': LATER_SLICE,
   'item processResponse': LATER_SLICE,
-  'qti-test qc-test-navigation-started': EVENTS_SLICE,
-  'qti-test qc-test-navigated': EVENTS_SLICE,
-  'qti-test qc-test-navigation-failed': EVENTS_SLICE,
-  'qti-test qc-test-time-up': EVENTS_SLICE,
-  'qti-test qc-test-items-skipped': EVENTS_SLICE,
-  'qti-test qc-test-end-reached': EVENTS_SLICE,
-  'qti-test qc-test-submitted': EVENTS_SLICE,
-  'qti-test qc-test-part-submitted': EVENTS_SLICE,
-  'qti-test qc-item-rendered': EVENTS_SLICE,
   'qti-test qc-item-feedback-show': 'not built under this name: `qc-feedback-show` today',
   'qti-test qc-item-feedback-hidden': 'not built under this name: `qc-feedback-hide` today',
   'qti-test qc-item-answer-key-shown': PHASE_9,
   'qti-test qc-item-correction-shown': PHASE_9,
   'qti-test qc-item-rubric-place': 'not built under this name: `qc-item-rubric-placement` today',
-  'qti-test qc-test-end-attempt': EVENTS_SLICE,
-  'qti-test qc-test-submit': EVENTS_SLICE,
-  'qti-test qc-test-switch-view': EVENTS_SLICE,
-  'qti-test qc-test-update-plugin-state': EVENTS_SLICE,
-  'qti-test qc-test-update-comment': EVENTS_SLICE,
   'qti-item src': PHASE_8,
   'qti-item xml': PHASE_8,
   'qti-item state': PHASE_8,
