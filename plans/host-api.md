@@ -1442,6 +1442,30 @@ The order in which this plan is built, and what depends on what, is in [ROADMAP.
     does then (close, submit what it has, an event). Not about time: the server's time-up and a
     proctor's stop both use it. Name and shape open.
 
+- **Is `<test-navigation>` deprecated?** (found 2026-12-08, Kennisnet host-shaped tests). This page
+  says to leave it out (the example at the top, Deprecated names), but the fold that would make it
+  an empty wrapper was withdrawn (Decided, 2026-10-30). Without it `qc-test-end-attempt` is not
+  handled and used items are not closed (run), and plugins get no `computedContext` (read from
+  source). Either revive the fold for 10.0, or take the wrapper off Deprecated names and put it
+  back in the example.
+- **"Answered" for a host** (found 2026-12-08, Kennisnet host-shaped tests). Kennisnet enables
+  its check button, unlocks the next question and marks its navigation on "answered", for every item,
+  not only the one on screen. `kennisnet.md` tells it to read `valid && !isDefaultResponse`, but that
+  is in `computedContext` (plugins only) and `itemContext` (not on this page). Either put an item's
+  validity in what a host reads (`state` per item, or the item handle), or say a host derives
+  "answered" from the response in `state` and correct the migration entry.
+- **A verdict for a manually scored open question** (found 2026-12-08, Kennisnet host-shaped
+  tests). Kennisnet marks an extended-text answer right, partly right or wrong after the candidate
+  scores it. The extended-text correction takes that verdict in a `candidate-correction` attribute,
+  which this page does not list, on a 1EdTech element (where our attributes are `data-qc-*`). Either
+  list it (renamed `data-qc-candidate-correction`), or derive it from `SCORE` and `MAXSCORE` after
+  `setOutcomes` when `showCandidateCorrection(true)` is on.
+- **Types for the corrections options and methods** (found 2026-12-08, Kennisnet host-shaped
+  tests). `configContext` passes `correctResponseMode` and `fullCorrectResponseOnlyWhenIncorrect`
+  through, but its type `ConfigContext` does not admit them and `CorrectionConfig` is `@internal`;
+  `showCorrectResponse` and `showCandidateCorrection` are typed only on `QtiTestCorrection`, which
+  Types does not list. Either make `CorrectionConfig` and `QtiTestCorrection` public types, or settle
+  it with the corrections package's own attributes (Delivery options).
 - **PeilingLezen** is surveyed by imports only; survey its 7.14 → 9.x gap before it upgrades.
 - **The `--button-*` slots.** The `test-*` controls paint from `--button-*` (old name
   `--test-button-*`), and hosts set them: 8 of the 10 qti-player examples do. They are not in the

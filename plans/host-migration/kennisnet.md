@@ -60,8 +60,11 @@ Evidence: read, not run
 Status: recommended
 Members: `testContext.items[].href`
 Do: read `href` from the `qti-assessment-item-ref` where `check-item.ts:48` calls the scoring
-backend.
-Evidence: read, not run
+backend. The test element `qc-test-loaded` gives holds the item-refs:
+`event.detail.querySelector('qti-assessment-item-ref[identifier="…"]').getAttribute('href')`. The
+value is the URL the item loads from (`/assets/…/ITEM001.xml`), not the `href` as authored.
+Evidence: read; the route through `qc-test-loaded` run in `apps/e2e/src/tests/hosts/kennisnet.spec.ts`
+(2026-12-08)
 
 ### Restored template values are kept (PR #226)
 
@@ -221,6 +224,9 @@ computed context (or `itemContext.valid` on the item).
 - `selectors.ts:177-200` (`answeredItemIds`) and `items.ts:58,65`: unlocking the next question and the
   nav markers read `completed`; same replacement.
 - The host's own writes of `completed` after backend scoring (`check-item.ts:59`, `submit.ts:49`) keep working.
+- Found 2026-12-08 (host-shaped tests): neither replacement is host API. `computedContext` is for
+  plugins and `itemContext` is not on host-api.md, and the player needs "answered" for every item,
+  not only the one on screen. Open in `host-api.md` → Open decisions ("Answered" for a host).
   Evidence: read from `projects/shared/src/lib/player/store/`, not run
 
 ### An item is locked once its attempts are used (test-navigation attempts lock)
@@ -239,7 +245,13 @@ allow one attempt need nothing.
 - Check whether Nakijken counts an attempt in Kennisnet's player (`cito-test-end-attempt` or
   `processResponse()` do; a backend's `cito-item-set-outcomes` does not count by itself). If it does not, the
   lock never fires there.
-  Evidence: from the Formative test docs page, not from Kennisnet's source; not run
+- Checked 2026-12-08 (host-shaped tests): Nakijken counts. Its `numAttempts` write through
+  `updateItemVariables` closes the item in a package without `qti-item-session-control`: after the
+  first Nakijken the candidate cannot change the answer. With `max-attempts="0"` on the test part the
+  candidate changes the answer and checks again, as the player needs. So the package change above is
+  required for every practice test.
+  Evidence: from the Formative test docs page; both cases run in
+  `apps/e2e/src/tests/hosts/kennisnet.spec.ts` (with `<test-navigation>`, as the player places it)
 
 ### One vocabulary for parts and states (feat/parts-states-vocabulary)
 
@@ -673,6 +685,12 @@ development. The two `updateItemVariables` calls in `store/actions/check-item.ts
 they write `numAttempts` and `completionStatus` next to the backend's outcomes, and
 `setOutcomes` does not replace that method (`host-api.md` → Deprecated names). The host does not
 call `updateOutcomeVariable` (searched).
+Found 2026-12-08 (host-shaped tests): `element.setOutcomes(outcomes)` in the item's render event does
+not stick. The test restores the item from `state` after `qc-item-rendered`, so the outcomes are
+overwritten (SCORE back to its stored value). Write the backend's outcomes into the state at submit
+instead, `qtiTest.setOutcomes(outcomes, itemRefId)` for every item, also the ones not on screen;
+an item shown later has them, and `reapplyStoredOutcomes` and the player's own copy of them
+(`mergeContextItemOutcomes`) can go. See "The 10.0 flow, run" below.
 Evidence: read from `projects/shared/src/lib/player/store/events.ts` and
 `store/actions/check-item.ts`; the host searched for `updateOutcomeVariable`,
 `setOutcomeVariable` and `updateItemVariables`, not run
@@ -731,3 +749,44 @@ are ignored and all-NULL gives NULL; a test's `qti-set-outcome-value` sets a con
 instead of appending to it. NULL set into a container outcome stays NULL instead of `[null]`.
 Stored `state` from before keeps the old values until the item or test is processed again.
 Evidence: read from qti-components source; the host's items and tests were not searched for these operators, not run
+
+### The 10.0 flow, run as host-shaped tests (roadmap 5, phase 10)
+
+Status: findings; nothing new to change beyond the entries above
+Members: `src`, `state` (a promise), `start-at`, `navigateTo`, `setOutcomes`, `updateItemVariables`,
+`showCandidateCorrection`, `view`, `configContext`, `qc-test-loaded`, `qc-test-navigated`,
+`qc-test-state-changed`, `qc-item-rendered`, `qc-item-response-changed`, `qc-item-outcomes-changed`,
+`qc-item-rubric-placement`, `<template><style>`
+Do: keep `<test-navigation>` around `test-container`, as the player has it (`player.ts:37-41`).
+host-api.md lists it as deprecated, but it still ends attempts, closes used items and provides
+`computedContext`; without it Nakijken would never close an item and `<test-end-attempt>` does
+nothing (run). Otherwise nothing beyond the entries above. `apps/e2e/src/tests/hosts/kennisnet.spec.ts`
+runs the player's flow in the shape this file describes: start-up with a promised state, resume from a stored 9.x
+session through `stateFromContexts`, the menu and Next/Previous through `navigateTo`, the hidden test
+behind the intro page, the reload of the item on screen after submit (`navigateTo` to the same item
+fetches it again), the player's sheet with the corrections sheet in `<template><style>`, the
+select-point usage text in `qc-item-rendered`, Nakijken and submit. What it found:
+
+- `item.setOutcomes` in `qc-item-rendered` is overwritten: see the `setOutcomes` entry above.
+- A resumed item whose attempts are used comes up `disabled`, but its choices do not: a click still
+  changes the answer (a library bug, roadmap 5 phase 10 → Found). The item locked during the
+  session takes no answer.
+- The corrections keys in `configContext` take effect: in full mode a wrong answer gets the full
+  answer key next to it, a right one none.
+- The corrections keys the directive sets (`correctResponseMode`, `fullCorrectResponseOnlyWhenIncorrect`,
+  `qti-test.ts:72-83`) pass through `configContext`, but its type does not admit them and
+  `CorrectionConfig` is `@internal`: a TypeScript host needs a cast. `showCandidateCorrection` and
+  `showCorrectResponse` are typed only on `QtiTestCorrection` (from `/corrections`), which host-api.md
+  does not list.
+- A manual score on an open question (`player.ts:260-301`) has no public verdict: the
+  extended-text correction takes it in a `candidate-correction` attribute that host-api.md does not
+  list, and the player's `document.querySelector('qti-extended-text-interaction')` cannot reach an
+  item inside `test-container`'s shadow root. Open in `host-api.md` → Open decisions.
+- The test's discretionary rubric block arrives in `qc-item-rubric-placement`, with the block as
+  `element`, as `store/events.ts:56-61` expects.
+- Not testable until roadmap 5 phase 9: the "Juiste antwoord" heading (`qc-item-answer-key-shown`),
+  the verdict icons (`qc-item-correction-shown`) and `refIdentifier` in `qc-item-rendered`; the
+  tests are `it.todo`.
+
+Evidence: run against our copy of the demonstration test (`public/assets/api/kennisnet/`) in the
+tests above; the host itself not run

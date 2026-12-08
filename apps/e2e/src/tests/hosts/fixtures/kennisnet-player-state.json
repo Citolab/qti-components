@@ -1,0 +1,47 @@
+{
+  "sharedState": {
+    "currentItemIndex": 2,
+    "currentItemId": "ITEM003",
+    "started": true,
+    "submitted": false,
+    "reviewed": false,
+    "maxIndex": 2,
+    "manualScores": {},
+    "testContext": {
+      "items": [
+        {
+          "identifier": "ITEM001",
+          "href": "/api/packages/demo/ITEM001.xml",
+          "variables": [
+            { "identifier": "RESPONSE", "value": "choice3", "type": "response" },
+            { "identifier": "SCORE", "value": "1", "type": "outcome" },
+            { "identifier": "MAXSCORE", "value": "1", "type": "outcome" },
+            { "identifier": "numAttempts", "value": "1", "type": "outcome" },
+            { "identifier": "completionStatus", "value": "completed", "type": "outcome" }
+          ]
+        },
+        {
+          "identifier": "ITEM002",
+          "href": "/api/packages/demo/ITEM002.xml",
+          "variables": [
+            { "identifier": "RESPONSE", "value": ["choice1", "choice2"], "type": "response" },
+            { "identifier": "SCORE", "value": "0", "type": "outcome" },
+            { "identifier": "numAttempts", "value": "0", "type": "outcome" },
+            { "identifier": "completionStatus", "value": "unknown", "type": "outcome" }
+          ]
+        },
+        {
+          "identifier": "ITEM003",
+          "href": "/api/packages/demo/ITEM003.xml",
+          "variables": [
+            { "identifier": "RESPONSE", "value": "refractie", "type": "response" },
+            { "identifier": "numAttempts", "value": "0", "type": "outcome" },
+            { "identifier": "completionStatus", "value": "unknown", "type": "outcome" }
+          ]
+        }
+      ],
+      "testOutcomeVariables": []
+    }
+  },
+  "playerState": { "submitted": false }
+}
