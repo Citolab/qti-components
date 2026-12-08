@@ -1,5 +1,16 @@
 # @qti-components/order-interaction
 
+## 3.0.0-next.9
+
+### Minor Changes
+
+- [#479](https://github.com/Citolab/qti-components/pull/479) [`95af3ee`](https://github.com/Citolab/qti-components/commit/95af3eec8cd785580b674a7060115b48c546353d) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-order-interaction` reads QTI's `min-choices` and `max-choices` (info model §5.97), as `minChoices` and `maxChoices`. Without `min-choices` every choice must be ordered for a valid response and `max-choices` is ignored; before, an order was valid once one choice was placed. `min-associations`, `max-associations` and their `data-*-associations-message` attributes are no longer read on order, with no alias; the messages are `data-min-selections-message` and `data-max-selections-message`. The drag-drop mixin gets `validityMessageAttributes(kind)` so an interaction can name its own message attributes. Host migration: the "Order reads only `min-choices` and `max-choices`" entries in `plans/host-migration/` (CitoTestUit, Examenkompas, Kennisnet, PeilingLezen, qti-player).
+
+### Patch Changes
+
+- Updated dependencies [[`95af3ee`](https://github.com/Citolab/qti-components/commit/95af3eec8cd785580b674a7060115b48c546353d)]:
+  - @qti-components/interactions-core@3.0.0-next.12
+
 ## 3.0.0-next.8
 
 ### Major Changes
