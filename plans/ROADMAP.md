@@ -130,8 +130,10 @@ it. 5·2, 5·13, 5·15, 5·17 and 5·18 can run side by side, each in its own wo
   opt-in modules or the server, or (b) basic is an extra entry point in 10.x. Already settled for
   basic with the user: no simultaneous submission, no time (limits and measuring are one module),
   selection and ordering as a pluggable "prepare" step. Under (a) these leave `qti-test` in 10.0.
-- **The `--button-*` slots** and the **message catalogue's host surface** ([host-api.md](host-api.md)
-  → Open decisions), before phase 10.
+  Leaning (a) (user, 2026-12-08), sized first: nothing is built until the user has seen the counts.
+
+**Decided 2026-12-08:** the `--button-*` slots hosts set are host API; the message catalogue has no
+host surface in 10.0, it comes with the catalogue in 10.x ([host-api.md](host-api.md) → Decided).
 
 ## 10.x: minors, no breaks
 

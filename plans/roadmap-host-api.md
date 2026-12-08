@@ -288,6 +288,8 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
         `debug`, `test.plugins` and `<test-section-link>`, `<test-lock>`'s `unlock()`; new
         `test-container` and `test-lock` `.api` files. What is left on the gap list is not built.
   - [ ] Host-shaped tests.
+- [ ] The `--button-*` slots in qti-theme `CONTRACT.md` §8 as host API, each reading its old
+      `--test-button-*` name for one major (decided 2026-12-08, host-api.md → Decided).
 - [x] Before stripping: `host-api.md` lists what the day-one hosts import today (2026-12-07,
       host-api.md → Types and helpers; entries in each host's file). Found 2026-12-04 for
       CitoTestUit and QTI-Editor, then surveyed for all six hosts.
