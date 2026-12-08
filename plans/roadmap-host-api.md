@@ -478,7 +478,7 @@ Decided 2026-12-04 with the user: what 10.0 supports works as QTI says. Each ite
 spec that fails before the fix; a deviation that stays after all is a `Q-` entry in
 `plans/qti-decisions.md` and a "partial" row in phase 17, never silent.
 
-- [ ] F-10: order reads only `min-choices` and `max-choices`, no alias (host-api.md → Decided).
+- [x] F-10: order reads only `min-choices` and `max-choices`, no alias (host-api.md → Decided).
 - [ ] F-11: decided 2026-12-04 (user): gaps are the order's interaction state (`interactionState`),
       and the response is QTI's, without gaps (qti-decisions.md Q-1). To build: the order's state,
       `getResponse`, 9.x restore with gaps, Q15-L1-D6, the corrections package, and host-migration
@@ -526,6 +526,13 @@ roadmap 1 T8 (`TestProcessingMixin` runs it after an item's response processing 
 individual submission; a simultaneous part runs it when the part is submitted, also on time-up).
 `conformance/spec/sequencing/processing-order.stories.ts` proves it: with that call removed, its
 branch-rule story fails. Ticked without a code change.
+
+Found (2026-12-08, F-10): QTI's default for an order without `min-choices` is that every choice is
+required (info model §5.97); decided with the user to follow it (host-api.md → Decided, F-10). The
+order's stories, Q15-L1-D8 and Q15-L1-D9 use the QTI attributes now. Those two are our own IDs:
+upstream Q15 has L2 criteria only (Q15-L2-D1 to D5, D101 and up), so the L1 names do not map to the
+suite. `qti-graphic-order-interaction` reads `max-choices` but was not checked against the same
+`min-choices` default (read from source, not run).
 
 Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
 remaining deviation has a `Q-` entry.

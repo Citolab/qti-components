@@ -8,6 +8,7 @@ import { CSSResult } from 'lit';
 import { DragDropSlotted } from '@qti-components/interactions-core/mixins/drag-drop-observables';
 import { DragDropSlottedSortable } from '@qti-components/interactions-core/mixins/drag-drop-observables';
 import { Interaction } from '@qti-components/base';
+import type { PropertyValueMap } from 'lit';
 import { TemplateResult } from 'lit';
 
 // Warning: (ae-forgotten-export) The symbol "QtiOrderInteraction_base" needs to be exported by the entry point index.d.ts
@@ -22,6 +23,10 @@ export class QtiOrderInteraction extends QtiOrderInteraction_base {
     protected getResponse(): string[];
     // (undocumented)
     getValue(val: string[]): string[];
+    maxAssociations: number;
+    maxChoices: number | null;
+    minAssociations: number;
+    minChoices: number | null;
     // (undocumented)
     protected nrChoices: number;
     orientation: 'horizontal' | 'vertical';
@@ -31,6 +36,9 @@ export class QtiOrderInteraction extends QtiOrderInteraction_base {
     shouldTreatBlockedMaxAsInvalid(): boolean;
     // (undocumented)
     static styles: CSSResult[];
+    validate(): boolean;
+    validityMessageAttributes(kind: 'min' | 'max'): string[];
+    protected willUpdate(changed: PropertyValueMap<this>): void;
 }
 
 // (No @packageDocumentation comment for this package)

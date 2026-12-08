@@ -51,6 +51,7 @@ reads from its own version downward.
 | What hosts import is listed in host-api.md (Types and helpers); element classes public as types; `TestContext`/`ItemContext` deprecated with `testContext`; PL's `QtiTest` subclass unsupported                        | roadmap 5 phase 10           | recommended; breaking for PL                                             |
 | `testContext` and `sessionContext` on `qti-test` deprecated (removed in 11); `view` a property on `qti-test`; `computedContext` keeps its name                                                                         | roadmap 5 phase 10           | deprecated, removed in 11; `view` recommended                            |
 | `qti-multiple` and `qti-ordered` flatten containers and ignore NULL; a test's `qti-set-outcome-value` sets a container outcome; NULL into a container outcome stays NULL                                               | roadmap 5 phase 18           | behaviour change towards QTI                                             |
+| Order reads only `min-choices` / `max-choices` (no association attributes or messages); without `min-choices` every choice is required                                                                                 | roadmap 5 phase 18           | behaviour change towards QTI                                             |
 
 ## Changes that hit one host
 

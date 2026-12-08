@@ -2080,6 +2080,10 @@ export class QtiOrderInteraction extends QtiOrderInteraction_base {
     protected getResponse(): string[];
     // (undocumented)
     getValue(val: string[]): string[];
+    maxAssociations: number;
+    maxChoices: number | null;
+    minAssociations: number;
+    minChoices: number | null;
     // (undocumented)
     protected nrChoices: number;
     orientation: 'horizontal' | 'vertical';
@@ -2089,6 +2093,9 @@ export class QtiOrderInteraction extends QtiOrderInteraction_base {
     shouldTreatBlockedMaxAsInvalid(): boolean;
     // (undocumented)
     static styles: lit.CSSResult[];
+    validate(): boolean;
+    validityMessageAttributes(kind: 'min' | 'max'): string[];
+    protected willUpdate(changed: PropertyValueMap<this>): void;
 }
 
 // Warning: (ae-forgotten-export) The symbol "QtiOrderInteractionCorrection_base" needs to be exported by the entry point index.d.ts

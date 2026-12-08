@@ -961,6 +961,11 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
     neither pair on order and drops both on import, and no fixture here carries them, so no
     editor-authored item depends on the old names.
   - Not checked: Kennisnet's and CitoTestUit's content, and what TAO's authoring writes.
+  - Without `min-choices` (2026-12-08, user, roadmap 5 phase 18): QTI's default holds, every choice
+    must be ordered for a valid response and `max-choices` is ignored (info model §5.97); before,
+    an order was valid once one choice was placed. With `min-choices`, `max-choices` (unset: all) is
+    the upper bound. The custom messages are `data-min-selections-message` and
+    `data-max-selections-message` only. Rejected: keeping "valid at one" as a recorded deviation.
 - **Item session control follows QTI only; no "optimal" stop** (2026-11-27, roadmap 1 T3): attempts
   are limited by `max-attempts` (0 unlimited), or for an adaptive item by `completionStatus`
   (implementation guide §4.4.2.1), and nothing else. `test-end-attempt` stays enabled while attempts
