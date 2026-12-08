@@ -36,7 +36,7 @@ type Unit = { node: Element; fixed: boolean };
  * with the items and subsections of the parent section".
  */
 const dissolves = (section: Element): boolean =>
-  attrIsFalse(section, 'visible') && attrIsFalse(section, 'keep-together', 'keeptogether');
+  attrIsFalse(section, 'visible') && attrIsFalse(section, 'keep-together');
 
 /**
  * Hand a dissolved subsection's `qti-item-session-control` down to a child that leaves it: the

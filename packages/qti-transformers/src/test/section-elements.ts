@@ -1,11 +1,10 @@
-/** The test elements selection and ordering read, by local name (QTI 3, and the 2.x spellings these transforms still accept). */
+/** The test elements selection and ordering read, by their QTI 3 local name. */
 
-export const isLocal = (el: Element, ...names: string[]): boolean =>
-  names.includes(el.localName) || names.includes(el.localName?.toLowerCase?.());
+export const isLocal = (el: Element, name: string): boolean => el.localName === name;
 
-export const isItemRef = (el: Element): boolean => isLocal(el, 'qti-assessment-item-ref', 'assessmentitemref');
+export const isItemRef = (el: Element): boolean => isLocal(el, 'qti-assessment-item-ref');
 
-export const isSection = (el: Element): boolean => isLocal(el, 'qti-assessment-section', 'assessmentsection');
+export const isSection = (el: Element): boolean => isLocal(el, 'qti-assessment-section');
 
 export const attrIsTrue = (el: Element, ...names: string[]): boolean =>
   names.some(n => {
@@ -19,11 +18,11 @@ export const attrIsFalse = (el: Element, ...names: string[]): boolean =>
     return v === 'false' || v === '0';
   });
 
-export const isOrdering = (el: Element): boolean => isLocal(el, 'qti-ordering', 'ordering');
+export const isOrdering = (el: Element): boolean => isLocal(el, 'qti-ordering');
 
-export const isSelection = (el: Element): boolean => isLocal(el, 'qti-selection', 'selection');
+export const isSelection = (el: Element): boolean => isLocal(el, 'qti-selection');
 
-export const isSessionControl = (el: Element): boolean => isLocal(el, 'qti-item-session-control', 'itemsessioncontrol');
+export const isSessionControl = (el: Element): boolean => isLocal(el, 'qti-item-session-control');
 
 /** The item-refs and sections directly inside a section: what selection and ordering move. */
 export const sectionUnits = (section: Element): Element[] =>

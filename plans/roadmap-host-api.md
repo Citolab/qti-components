@@ -55,7 +55,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 12  | Design tokens: one source for the tier-1 inputs   | none           | done    |
 | 13  | Side-effect-free registration                     | G1             | done    |
 | 14  | `qc-` names for our own elements                  | G1             | dropped |
-| 15  | QTI 3 only                                        | none           | todo    |
+| 15  | QTI 3 only                                        | none           | done    |
 | 16  | Docs prose on the Astro site (10.x)               | G1             | todo    |
 | 17  | QTI support matrix, generated                     | none           | todo    |
 | 18  | Every deviation in what we support fixed          | T8             | todo    |
@@ -426,10 +426,14 @@ Found (2026-12-07), in case it comes back:
 
 ### 15. QTI 3 only
 
-Plan: `.claude/rules/qti-spec.md`. Scope: `qti-transformers`, the docs.
+Done (2026-12-08). Plan: `.claude/rules/qti-spec.md`. Scope: `qti-transformers`, the docs.
 
-- [ ] QTI 2.x input is no longer supported: the 2.x transforms and their docs go; hosts that feed
-      2.x items get a host-migration entry.
+- [x] QTI 2.x input is no longer supported: selection and ordering at test load read the QTI 3
+      names only. No host feeds 2.x items (host-migration files), so no entries.
+- Found: there were no 2.x transforms. The only 2.x left was a fallback in selection and ordering
+  (`section-elements.ts`, `shuffle-sections.ts`) that also matched `assessmentItemRef`,
+  `assessmentSection`, `selection`, `ordering`, `itemSessionControl` and `keepTogether`. A test in
+  those names never rendered, so dropping it breaks nothing: a patch.
 
 Done when: nothing in the published packages or the docs mentions QTI 2.x as supported.
 
