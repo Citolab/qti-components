@@ -40,10 +40,10 @@ The PR title is the squash commit. Link the roadmap phase or the issue (`Closes 
 
 ## 3. CI and merge (ask first)
 
-- `gh pr checks <n> --watch --fail-fast`. `next` has no required checks: `--auto` would merge at
-  once, so wait for green yourself.
-- `main` needs a review. Merge with `gh pr merge <n> --squash`; never `--admin`, never `--merge`
-  (only main → next sync PRs use a merge commit).
+- `next` requires the `ci` check: `gh pr merge <n> --auto --squash` merges once it passes. Don't
+  watch it; a failure shows on the PR.
+- `main` needs a review, then the same `gh pr merge <n> --auto --squash`; never `--admin`, never
+  `--merge` (only main → next sync PRs use a merge commit).
 
 ## 4. Clean up (ask before deleting)
 

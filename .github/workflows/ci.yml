@@ -171,6 +171,14 @@ jobs:
     # fetch) runs until the runner itself is recycled, tens of minutes later, and surfaces only as
     # "The operation was canceled" instead of a clear timeout (run 36547613496).
     timeout-minutes: 15
+    # Chromium and its system libraries come preinstalled in Playwright's own image. Installing them
+    # per run (`playwright install --with-deps`, which runs apt-get) usually took seconds but at times
+    # ten minutes, and that one shard then held up the whole run (run 47932102748). Keep the tag at the
+    # `playwright` version in pnpm-lock.yaml; the install step below covers a lockfile that moved first.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      # Chromium needs more shared memory than Docker's 64 MB default.
+      options: --ipc=host
     strategy:
       fail-fast: false
       matrix:
@@ -188,16 +196,10 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      - name: Cache Playwright browsers
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: |
-            playwright-${{ runner.os }}-
-
-      - name: Install Playwright
-        run: npx playwright install --with-deps chromium
+      # A no-op while the image tag matches the lockfile. After a Playwright bump without a new tag it
+      # downloads the matching Chromium instead of failing; the image's system libraries still fit.
+      - name: Chromium for the locked Playwright
+        run: pnpm exec playwright install chromium
 
       - name: Build
         run: pnpm run build

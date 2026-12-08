@@ -353,8 +353,8 @@ If not, the stale check moves into a vitest setup file, as `.storybook/vitest.vr
   entry instead.
 - The rules in `CLAUDE.md` and `.claude/rules/` apply to every phase; a phase that has to break one
   says so in its PR and changes the rule in the same commit.
-- `next` has no required checks, so `gh pr merge --auto` merges at once: wait for CI to pass
-  (`gh pr checks <n> --watch --fail-fast`), then merge.
+- `next` requires the `ci` check (since 2026-12-08), so `gh pr merge <n> --auto --squash` merges
+  once CI passes.
 
 ## G. Guardrails: the rulebook and its checks
 
