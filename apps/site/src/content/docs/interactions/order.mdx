@@ -45,3 +45,8 @@ The child element is the same [`qti-simple-choice`](/interactions/choice/#qti-si
 
 `min-associations` and `max-associations`, which [match](/interactions/match/) and
 [associate](/interactions/associate/) use, are not read on order.
+
+The response is QTI's ordered response: the placed choices in slot order, without the slots left
+open. A candidate may leave a slot open before a placed choice; the response is then `['A']`, and
+the positions (`'["","","A"]'`) are the interaction's state, kept in the item's `state` under the
+response identifier and restored with it.

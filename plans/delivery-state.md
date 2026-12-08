@@ -65,6 +65,10 @@ Per item instance (`ItemInstanceId` → item):
 | `interactionState`  | opaque per-interaction state (a PCI's `getState()`), by response identifier | T8d1  |
 | `comment`           | the candidate's comment (`allow-comment`), not assessed                     | T8d1  |
 
+An order keeps its open slots in `interactionState` (plans/qti-decisions.md Q-1): under its
+response identifier, a JSON array with `''` per open slot (`'["","","A"]'`), or `null` when no slot
+is open before a placed choice. Its response holds only the placed choices (`['A']`).
+
 The variables are one list with each one's kind (`response`, `outcome`, `template`, or `context`
 from a 9.x state), not a map per kind: a 9.x state holds variables without a kind, and the list
 keeps the order, so a stored state's JSON stays the same through the conversions (T8d1, 2026-12-03).

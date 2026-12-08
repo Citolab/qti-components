@@ -107,11 +107,11 @@ export const FormDataAndReset: Story = {
 
     await drop('Choice B', 0);
     await drop('Choice A', 1);
-    expect(new FormData(form).get('RESPONSE')).toBe('["B","A",""]');
+    expect(new FormData(form).get('RESPONSE')).toBe('["B","A"]');
 
     form.reset();
     await settle(interaction);
-    expect(new FormData(form).get('RESPONSE')).toBe('["","",""]');
+    expect(new FormData(form).get('RESPONSE')).toBe('[]');
   }
 };
 
@@ -146,7 +146,7 @@ export const TooFewWaitsForSubmit: Story = {
       form.reset();
       await settle(interaction);
       expect(messageShown()).toBe(false);
-      expect(new FormData(form).get('RESPONSE')).toBe('["","",""]');
+      expect(new FormData(form).get('RESPONSE')).toBe('[]');
 
       // Into a target that held a chip before the reset: the reset frees it.
       await drop('Choice A', 1);

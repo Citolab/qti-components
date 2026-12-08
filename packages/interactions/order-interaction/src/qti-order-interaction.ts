@@ -1,8 +1,10 @@
 import { html } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { property, state } from 'lit/decorators.js';
+import { ContextConsumer } from '@lit/context';
 
 import { Interaction } from '@qti-components/base';
+import { itemContext } from '@qti-components/base/internal';
 import {
   DragDropSlottedMixin,
   DragDropSlottedSortableMixin
@@ -11,6 +13,7 @@ import {
 import styles from './qti-order-interaction.styles';
 
 import type { PropertyValueMap } from 'lit';
+import type { ItemContext } from '@qti-components/base';
 
 const SlottedBase = DragDropSlottedMixin(Interaction, `qti-simple-choice`, `[part~='drop']`, `slot[part~='drags']`);
 
@@ -116,22 +119,28 @@ export class QtiOrderInteraction extends DragDropSlottedSortableMixin(SlottedBas
       </div>`;
   }
 
-  // some interactions have a different way of getting the response
-  // this is called from the drag and drop mixin class
-  // you have to implement your own getResponse method in the superclass
-  // cause they are different for some interactions.
-  getValue(val: string[]) {
-    return val?.map((v, i) => `${v} droplist${i}`) || [];
-  }
+  /*
+   * Gaps (plans/qti-decisions.md Q-1). The response is QTI's: the placed identifiers in slot order,
+   * without gaps. Where the candidate left a slot open, the positions are this interaction's state,
+   * a JSON array with `''` for an open slot (`["","","A"]`), which the item keeps under the response
+   * identifier and a test stores as `interactionState`. With no gap before a placed choice the
+   * positions are the response, and the state is `null`.
+   */
 
-  // some interactions have a different way of getting the response
-  // this is called from the drag and drop mixin class
-  // you have to implement your own getResponse method in the superclass
-  // cause they are different for some interactions.
-  // MH: is this function called? Shouldn't we use getValue?
-  protected getResponse(): string[] {
-    const droppables = Array.from<HTMLElement>(this.shadowRoot.querySelectorAll(`[part~='drop']`));
+  /** The item's context, for the positions it keeps as this interaction's state. */
+  #itemContext = new ContextConsumer(this, {
+    context: itemContext,
+    subscribe: true,
+    callback: context => this.#followPositions(context)
+  });
+  /** The positions the item held when last looked at, to tell a change from an unrelated update. */
+  #seenPositions?: string | null;
+  /** The positions this interaction last published, so the item's echo of them is not a restore. */
+  #publishedPositions?: string | null;
 
+  /** One entry per slot: the identifier placed there, or `''` for an open slot. */
+  #slots(): string[] {
+    const droppables = Array.from<HTMLElement>(this.shadowRoot?.querySelectorAll(`[part~='drop']`) ?? []);
     // Read placement, not the DOM. The DOM is rendered *from* placement now, so querying it back
     // out would be asking the same question twice and hoping for the same answer.
     return droppables.map(droppable =>
@@ -139,6 +148,77 @@ export class QtiOrderInteraction extends DragDropSlottedSortableMixin(SlottedBas
         .map(chip => chip.getAttribute('identifier'))
         .join(' ')
     );
+  }
+
+  /** The state for these slots: the positions when a slot is open before a placed choice, else null. */
+  static #positionsState(slots: string[]): string | null {
+    const lastPlaced = slots.findLastIndex(Boolean);
+    return slots.slice(0, lastPlaced + 1).every(Boolean) ? null : JSON.stringify(slots);
+  }
+
+  /** The positions in a state, or null when it is not a list of identifiers. */
+  static #parsePositions(state: string | null | undefined): string[] | null {
+    if (typeof state !== 'string') return null;
+    try {
+      const parsed: unknown = JSON.parse(state);
+      return Array.isArray(parsed) && parsed.every(v => typeof v === 'string') ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  static #sameList(a: readonly string[], b: readonly string[]): boolean {
+    return a.length === b.length && a.every((v, i) => v === b[i]);
+  }
+
+  /** The positions the item keeps for this response, when they hold exactly these choices. */
+  #positionsFor(response: readonly string[]): string[] | null {
+    const positions = QtiOrderInteraction.#parsePositions(this.#itemContext.value?.state?.[this.responseIdentifier]);
+    return positions && QtiOrderInteraction.#sameList(positions.filter(Boolean), response) ? positions : null;
+  }
+
+  /**
+   * Places restored positions that arrive after the response (a test gives the item its variables,
+   * then its state). Only a change the item makes: positions this interaction published itself, or
+   * stale ones the item still holds while it takes a new response, are not a restore.
+   */
+  #followPositions(context: ItemContext | undefined): void {
+    const state = context?.state?.[this.responseIdentifier];
+    if (state === this.#seenPositions) return;
+    this.#seenPositions = state;
+    if (state === this.#publishedPositions) return;
+    const positions = QtiOrderInteraction.#parsePositions(state);
+    if (!positions) return;
+    const slots = this.#slots();
+    if (!QtiOrderInteraction.#sameList(positions.filter(Boolean), slots.filter(Boolean))) return;
+    if (QtiOrderInteraction.#sameList(positions, slots)) return;
+    this.response = positions;
+  }
+
+  /**
+   * Maps a response to placements (`A droplist2`), called by the drag-drop mixin. An entry `''` is
+   * an open slot: a response with one is positions, as a 9.x state stored them. Otherwise the
+   * positions come from the item's state when they hold the same choices, and else the choices
+   * fill the slots in order.
+   */
+  getValue(val: string[]) {
+    const response = val ?? [];
+    const positions = response.includes('') ? response : (this.#positionsFor(response) ?? response);
+    return positions.flatMap((v, i) => (v ? [`${v} droplist${i}`] : []));
+  }
+
+  /** The response: the placed identifiers in slot order, without the open slots. */
+  protected getResponse(): string[] {
+    return this.#slots().filter(Boolean);
+  }
+
+  /** Publishes the response and, unless a state is given, the positions as this interaction's state. */
+  public override saveResponse(): void;
+  public override saveResponse(value: string | string[], state?: string | null): void;
+  public override saveResponse(value?: string | string[], state?: string | null): void {
+    const positions = state !== undefined ? state : QtiOrderInteraction.#positionsState(this.#slots());
+    this.#publishedPositions = positions;
+    super.saveResponse(value ?? this.getResponse(), positions);
   }
 
   public override shouldTreatBlockedMaxAsInvalid(): boolean {

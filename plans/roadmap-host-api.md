@@ -481,10 +481,8 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
 `plans/qti-decisions.md` and a "partial" row in phase 17, never silent.
 
 - [x] F-10: order reads only `min-choices` and `max-choices`, no alias (host-api.md → Decided).
-- [ ] F-11: decided 2026-12-04 (user): gaps are the order's interaction state (`interactionState`),
-      and the response is QTI's, without gaps (qti-decisions.md Q-1). To build: the order's state,
-      `getResponse`, 9.x restore with gaps, Q15-L1-D6, the corrections package, and host-migration
-      entries for hosts that read it. Not built yet.
+- [x] F-11: gaps are the order's interaction state (`interactionState`), and the response is QTI's,
+      without gaps (qti-decisions.md Q-1, decided 2026-12-04 with the user).
 - [ ] Simultaneous part: the background processing before the part is complete, documented as a
       deviation in T6 (host-api.md → Decided, §2.8.2, §4.6), fixed or re-decided with the user.
 - [ ] Q13_L2_D106 (match, `qti-header-hidden`) passes; it is xfail today, which `stories.md` does not
@@ -535,6 +533,19 @@ order's stories, Q15-L1-D8 and Q15-L1-D9 use the QTI attributes now. Those two a
 upstream Q15 has L2 criteria only (Q15-L2-D1 to D5, D101 and up), so the L1 names do not map to the
 suite. `qti-graphic-order-interaction` reads `max-choices` but was not checked against the same
 `min-choices` default (read from source, not run).
+
+Found (2026-12-08, F-11): the order's response is the placed identifiers in slot order, and a slot
+left open before a placed choice goes to the item's `state` under the response identifier as JSON
+positions (`'["","","A"]'`, `null` without a gap), through the drag-drop mixin's `saveResponse(value,
+state)`. A restore reads the positions when they hold the same choices as the response, also when
+the state comes after the variables (a positions change the order did not publish itself); a 9.x
+response with `''` entries is read as positions. Stories: `Interactions/Order/API`, including a
+resume through `qti-test`'s `state`. The corrections
+package needed no change: it reads the placed chips, and the answer-key clone has its own response
+identifier (`RESPONSE_cr`), so it never sees the candidate's positions.
+`qti-graphic-order-interaction` has no slots, so no gaps. Q15-L1-D6 now expects `['A']`. Which
+hosts read an order's response was not surveyed in the hosts' code: the entries go to all five,
+read from source.
 
 Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
 remaining deviation has a `Q-` entry.

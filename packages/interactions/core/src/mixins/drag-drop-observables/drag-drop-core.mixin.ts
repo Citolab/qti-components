@@ -51,7 +51,7 @@ export type DragDropCore = Interaction & {
   collisionDetectionAlgorithm: CollisionDetectionAlgorithm;
   get response(): string | string[] | null;
   set response(value: string | string[] | null);
-  saveResponse(value?: string | string[]): void;
+  saveResponse(value?: string | string[], state?: string | null): void;
   validate(): boolean;
   reportValidity(): boolean;
   cacheInteractiveElements(): void;
@@ -146,7 +146,7 @@ export const DragDropCoreMixin = <T extends Constructor<Interaction>>(
     private lastTouchStartAt = 0;
     #statefulRoleElements = new Set<StatefulElement>();
 
-    abstract saveResponse(value?: string | string[]): void;
+    abstract saveResponse(value?: string | string[], state?: string | null): void;
 
     /**
      * Whether drag-and-drop is live for this interaction. `qti-match-interaction` turns it off
