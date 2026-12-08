@@ -176,7 +176,8 @@ export const MaxSelectionsMessageAttribute: Story = {
     <qti-order-interaction
       data-testid="interaction"
       response-identifier="RESPONSE"
-      max-associations="1"
+      min-choices="1"
+      max-choices="1"
       data-max-selections-message="No more than one choice allowed"
       .configContext=${{ disableAtMaxChoices: false }}
     >
@@ -224,7 +225,7 @@ export const MinSelectionsMessageAttribute: Story = {
     <qti-order-interaction
       data-testid="interaction"
       response-identifier="RESPONSE"
-      min-associations="2"
+      min-choices="2"
       data-min-selections-message="Select at least two choices"
     >
       <qti-simple-choice identifier="A">Choice A</qti-simple-choice>

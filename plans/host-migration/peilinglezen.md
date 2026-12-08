@@ -549,3 +549,18 @@ instead of appending to it. NULL set into a container outcome stays NULL instead
 Stored `state` from before keeps the old values until the item or test is processed again.
 If `STEP` (`viewActions.ts:92`) is a container outcome, setting it to NULL now leaves it NULL.
 Evidence: read from qti-components source; the host's items and tests were not searched for these operators, not run
+
+### Order reads only `min-choices` and `max-choices`; without `min-choices` every choice is required (roadmap 5, phase 18)
+
+Status: behaviour change towards QTI (minor)
+Members: `qti-order-interaction` (`min-choices`, `max-choices`, `minChoices`, `maxChoices`), its
+validity (form validity, `validate-responses`, `allow-skipping="false"`, the message after an attempt)
+Do: check the order items the host delivers. An order without `min-choices` is now valid only when
+every choice is ordered (QTI 3 info model §5.97); before, one placed choice was enough. So with
+`validate-responses` or `allow-skipping="false"` Next stays disabled until all choices are placed,
+and ending an attempt with fewer shows the "at least" message. An item that wants fewer sets
+`min-choices` (and `max-choices`). `min-associations`, `max-associations`,
+`data-min-associations-message` and `data-max-associations-message` are no longer read on order:
+hand-authored items that bound an order with them must use `min-choices`, `max-choices` and
+`data-min/max-selections-message`.
+Evidence: read from qti-components source; the host's items were not searched for order attributes, not run

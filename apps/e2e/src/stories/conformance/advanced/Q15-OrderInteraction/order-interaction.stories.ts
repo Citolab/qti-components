@@ -181,8 +181,8 @@ export const Q15_L1_D8: Story = {
     const { assessmentItem, orderInteraction } = getElements(canvasElement);
     await orderInteraction.updateComplete;
 
-    orderInteraction.setAttribute('min-associations', '1');
-    orderInteraction.setAttribute('data-min-associations-message', 'Please place at least one driver.');
+    orderInteraction.setAttribute('min-choices', '1');
+    orderInteraction.setAttribute('data-min-selections-message', 'Please place at least one driver.');
 
     assessmentItem.processResponse();
 
@@ -210,8 +210,8 @@ export const Q15_L1_D9: Story = {
       validationDisplayMode: 'none'
     };
 
-    orderInteraction.setAttribute('min-associations', '1');
-    orderInteraction.setAttribute('data-min-associations-message', 'Please place at least one driver.');
+    orderInteraction.setAttribute('min-choices', '1');
+    orderInteraction.setAttribute('data-min-selections-message', 'Please place at least one driver.');
 
     assessmentItem.processResponse();
 

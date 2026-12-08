@@ -24,14 +24,14 @@ const SlottedBase = DragDropSlottedMixin(Interaction, `qti-simple-choice`, `[par
  *   sequence. Unlike on `qti-choice-interaction`, QTI does not deprecate this for order.
  * @attr {boolean} [shuffle=false] - Requests choice shuffling. Applied by the transform
  *   pipeline (`qti-transformers`), not by this element.
- * @attr {number} [min-associations=1] - Non-QTI vocabulary inherited from the drag-drop
- *   mixin; currently the only way to set the lower bound. QTI spells this `min-choices`.
- * @attr {number} [max-associations=0] - Non-QTI vocabulary inherited from the drag-drop
- *   mixin; currently the only way to set the upper bound. QTI spells this `max-choices`.
- * @attr {number} min-choices - Not implemented. The QTI-correct spelling of the lower bound.
- *   See plans/interaction-attribute-spec-conformance.md.
- * @attr {number} max-choices - Not implemented. The QTI-correct spelling of the upper bound.
- *   See plans/interaction-attribute-spec-conformance.md.
+ * @attr {number} min-choices - Fewest choices the candidate must order for a valid response
+ *   (QTI 3 info model §5.97). Unset: every choice must be ordered, and `max-choices` is ignored.
+ * @attr {number} max-choices - Most choices the candidate may order, with `min-choices`. Unset:
+ *   all of them. `min-associations` and `max-associations` are not read on order.
+ * @attr {string} data-min-selections-message - Message shown when fewer than `min-choices` are
+ *   ordered.
+ * @attr {string} data-max-selections-message - Message shown when more than `max-choices` are
+ *   ordered.
  * @attr {boolean} [auto-size-dropzones=true] - Extension, not QTI. Sizes every drop target to
  *   the widest chip so placement does not reflow the layout. On by default: an order slot is a
  *   socket cut to one chip, and both axes are measured (see DROP-SIZING.md).
@@ -59,6 +59,29 @@ export class QtiOrderInteraction extends DragDropSlottedSortableMixin(SlottedBas
   protected childrenMap: Element[];
 
   @state() protected nrChoices: number = 0;
+
+  /** Fewest choices to order (QTI `min-choices`); null: every choice. */
+  @property({ type: Number, attribute: 'min-choices' })
+  public minChoices: number | null = null;
+
+  /** Most choices to order (QTI `max-choices`), read only with `min-choices`; null: all of them. */
+  @property({ type: Number, attribute: 'max-choices' })
+  public maxChoices: number | null = null;
+
+  /*
+   * The drag-drop mixin's bounds are derived from `min-choices` and `max-choices` (QTI 3 info model
+   * §5.97) and never read from `min-associations` / `max-associations`, which QTI does not define on
+   * order (host-api.md → Decided, F-10). Redeclared without an attribute, so the association
+   * attributes are neither observed nor reflected here.
+   */
+
+  /** The lower bound the drag-drop validation uses, from `min-choices` (unset: every choice). Not an attribute. */
+  @property({ attribute: false })
+  public override minAssociations = 0;
+
+  /** The upper bound the drag-drop validation uses, from `max-choices` (0: no limit). Not an attribute. */
+  @property({ attribute: false })
+  public override maxAssociations = 0;
 
   /** orientation of choices */
   @property({ type: String })
@@ -120,6 +143,37 @@ export class QtiOrderInteraction extends DragDropSlottedSortableMixin(SlottedBas
 
   public override shouldTreatBlockedMaxAsInvalid(): boolean {
     return false;
+  }
+
+  /** Order's messages are QTI's selection messages only. */
+  public override validityMessageAttributes(kind: 'min' | 'max'): string[] {
+    return [`data-${kind}-selections-message`];
+  }
+
+  /** The bounds as QTI states them, from the choices there are when the response is checked. */
+  #syncBounds(): void {
+    const choiceCount = this.querySelectorAll('qti-simple-choice').length;
+    const minChoices = Number.isFinite(this.minChoices) ? this.minChoices : null;
+    if (minChoices === null) {
+      this.minAssociations = choiceCount;
+      this.maxAssociations = 0;
+      return;
+    }
+    const maxChoices = Number.isFinite(this.maxChoices) ? this.maxChoices : null;
+    this.minAssociations = minChoices;
+    this.maxAssociations = maxChoices ?? 0;
+  }
+
+  /** Keeps the drag-drop bounds in step with `min-choices`, `max-choices` and the choices. */
+  protected override willUpdate(changed: PropertyValueMap<this>): void {
+    super.willUpdate?.(changed);
+    this.#syncBounds();
+  }
+
+  /** Checks the response against the bounds QTI states for the choices there are now. */
+  public override validate(): boolean {
+    this.#syncBounds();
+    return super.validate();
   }
 
   override async firstUpdated() {
