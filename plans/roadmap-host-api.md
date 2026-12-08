@@ -57,7 +57,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 14  | `qc-` names for our own elements                  | G1             | dropped |
 | 15  | QTI 3 only                                        | none           | done    |
 | 16  | Docs prose on the Astro site (10.x)               | G1             | todo    |
-| 17  | QTI support matrix, generated                     | none           | todo    |
+| 17  | QTI support matrix, generated                     | none           | doing   |
 | 18  | Every deviation in what we support fixed          | T8             | todo    |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
@@ -290,6 +290,8 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
   - [ ] Host-shaped tests.
     - Kennisnet done (2026-12-08): `apps/e2e/src/tests/hosts/kennisnet.spec.ts`, with the shared
       `host-harness.ts` for the CitoTestUit and Examenkompas suites.
+- [ ] The `--button-*` slots in qti-theme `CONTRACT.md` §8 as host API, each reading its old
+      `--test-button-*` name for one major (decided 2026-12-08, host-api.md → Decided).
 - [x] Before stripping: `host-api.md` lists what the day-one hosts import today (2026-12-07,
       host-api.md → Types and helpers; entries in each host's file). Found 2026-12-04 for
       CitoTestUit and QTI-Editor, then surveyed for all six hosts.
@@ -490,8 +492,8 @@ site.
 - [ ] Every XSD element or attribute absent from the CEM is an explicit "not supported" row; partial
       support links to its `Q-` entry in `plans/qti-decisions.md`. Multi-part tests are partial until
       roadmap 1 T7, the built-in `duration` variables until roadmap 1 T9 (Q-50).
-- [ ] The CEM is complete: a check fails when an element registered in a `register.ts` is missing
-      from it (the CEM reads only JSDoc `@customElement` and `@attr`; the part of G5 10.0 needs).
+- [x] The CEM is complete: a check fails when an element registered in a `register.ts` is missing
+      from it (the part of G5 10.0 needs): `tools/cem/registered-elements.spec.ts`.
 - [ ] Attributes read by another element than the one that carries them (a response declaration's,
       read by processing) are annotated in one explicit list, so they do not show as unsupported.
 - [ ] The generated page is checked in and on the site; CI fails when it differs from a fresh run.
@@ -501,6 +503,15 @@ site.
 
 Done when: every QTI 3 element and attribute has a row that says supported, partial (with its `Q-`
 entry) or not supported, and nothing in it is written by hand.
+
+Found (2026-12-08): every registered element was in the CEM already. The analyzer reads the
+`{ tag, ctor }` arrays (`elementManifestDefinitionsPlugin` in `cem.config.mjs`) and Lit's
+`@property`, not only JSDoc; no JSDoc was missing. The check reads those arrays through the
+TypeScript checker, spreads included, and fails when the plugin skipped a class. The correction
+variants re-register the interactions' tags and pass on the interaction's entry. Not covered: an
+attribute an element reads with `getAttribute` but does not declare; 69 of the 135 QTI tags in the
+CEM list no attribute, some of which read QTI attributes (`qti-variable`'s `identifier`). That is a
+question for the phase plan.
 
 ### 18. Every deviation in what we support fixed
 

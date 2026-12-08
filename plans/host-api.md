@@ -474,14 +474,21 @@ What you style with, nothing else (qti-theme `CONTRACT.md` §8, §3, §11):
    need nothing else.
 2. **Parts and states** (`::part(…)`, `:state(…)`) for anything a variable does not reach, written
    unlayered.
-3. **QTI element names and the QTI shared vocabulary classes.** `qti-assessment-item-ref`,
+3. **The `--button-*` slots** on the `test-*` controls and plugins (decided 2026-12-08, below):
+   `--button-size`, `--button-color`, `--button-background-color`, `--button-border-color`,
+   `--button-border-radius`, `--button-hover-background-color`, `--button-active-background-color`,
+   `--button-selected-color`, `--button-selected-background-color`, `--button-primary-color`,
+   `--button-primary-background-color`, `--button-primary-hover-background-color` and
+   `--button-primary-active-background-color`. Each also reads its old `--test-button-*` name for one
+   major.
+4. **QTI element names and the QTI shared vocabulary classes.** `qti-assessment-item-ref`,
    `qti-item-body`, `qti-feedback-block`, `qti-rubric-block`, an interaction's own box, and the
    `qti-*` classes an item's XML carries (`.qti-well`, `.qti-layout-row`, …). The names are
    1EdTech's, so they do not change with us. Classes an author invents are the author's.
-4. **Where that CSS goes:** in a `<template><style>` inside `test-container` or `item-container`,
+5. **Where that CSS goes:** in a `<template><style>` inside `test-container` or `item-container`,
    which it adopts into its shadow root. A brand's resting look that state and correction paint must
    still beat goes in `@layer qti-components.interactions.brand`; everything else unlayered.
-5. **The correction paint is not in the theme.** A host that shows corrections puts the corrections
+6. **The correction paint is not in the theme.** A host that shows corrections puts the corrections
    package's sheet in that same `<template><style>`: `@citolab/qti-components/corrections-css` is
    it as a string (`/corrections.css` as a file). Without it corrections work, unpainted.
 
@@ -1363,6 +1370,18 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   warning on every assignment of `sessionContext` (needs internal writes moved first), and renaming
   `computedContext` with an alias until 11.
 
+- **The `--button-*` slots are host API** (2026-12-08, user, roadmap 5 phase 10): the thirteen
+  slots hosts set today are listed under Styling, with the same promise as a `--qc-*` variable. Found
+  by reading the hosts: the qti-player examples set eleven of them (as `--test-button-*`), CitoTestUit
+  seven on its text-to-speech controls; the three day-one hosts already have host-migration entries
+  that rename `--test-button-*` to `--button-*`, which now stand as written. Rejected: giving the
+  controls `--qc-*` inputs and leaving the rest to `::part(button)` and its states, which follows
+  CONTRACT §11 more strictly but reverses three hosts' entries and every qti-player example.
+- **The message catalogue has no host surface in 10.0** (2026-12-08, user): 10.0 promises no message
+  text and no catalogue member; what hosts may read, translate or replace is designed with the
+  catalogue in roadmap 6 S2 and added in a 10.x minor (adding is not a break). Rejected: fixing a
+  translation member now, before the catalogue's design exists.
+
 ### Carried over from the host survey
 
 Decided before this plan, in the public-API survey, and still in force:
@@ -1423,6 +1442,9 @@ The order in which this plan is built, and what depends on what, is in [ROADMAP.
   - (a) 10.0's `qti-test` is basic; the rest is opt-in entry points or the server.
   - (b) 10.0 keeps everything; basic is an extra, lighter entry point in a 10.x minor.
 
+  Leaning (a) (user, 2026-12-08), sized first: the work (a) adds to 10.0 is counted and put to the
+  user before anything is built.
+
   To decide with it, for host API:
 
   - **The entry points:** which package names hosts import for basic and for the advanced profile, and
@@ -1472,14 +1494,6 @@ The order in which this plan is built, and what depends on what, is in [ROADMAP.
   Types does not list. Either make `CorrectionConfig` and `QtiTestCorrection` public types, or settle
   it with the corrections package's own attributes (Delivery options).
 - **PeilingLezen** is surveyed by imports only; survey its 7.14 → 9.x gap before it upgrades.
-- **The `--button-*` slots.** The `test-*` controls paint from `--button-*` (old name
-  `--test-button-*`), and hosts set them: 8 of the 10 qti-player examples do. They are not in the
-  Styling list above, so today they are not API. Either list the
-  slots a host may set, or give the controls `--qc-*` inputs (primary and neutral already exist) and
-  leave the rest to `::part(button)` with its states. Decide before phase 10.
-- **The message catalogue's host surface** (roadmap 6 I2, D4): whether hosts may read, translate
-  or replace the interaction messages, and through which member. Decided with the catalogue's
-  design in roadmap 6 S2, before I2 is built.
 
 Settled 2026-10-27:
 
