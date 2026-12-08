@@ -340,6 +340,7 @@ export class TestItemToSpeech extends LitElement {
   @consume({ context: computedContext, subscribe: true })
   protected _computedContext?: ComputedContext;
 
+  /** @internal */
   @state()
   @provide({ context: ttsContext })
   _ttsContext!: TtsContext;
@@ -394,6 +395,7 @@ export class TestItemToSpeech extends LitElement {
 
   constructor() {
     super();
+    /** @internal The analyzer also reads this assignment as a field. */
     this._ttsContext = {
       state: 'idle',
       currentElementIndex: 0,

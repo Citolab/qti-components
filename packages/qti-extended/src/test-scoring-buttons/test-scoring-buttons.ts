@@ -16,7 +16,7 @@ import type { ComputedContext } from '@citolab/qti-components/qti-base';
 export class TestScoringButtons extends LitElement {
   @property({ type: String, attribute: 'view' }) view = ''; // is only an attribute, but this is here because.. react
   @property({ type: Boolean }) disabled: boolean = false;
-  myTemplate: TemplateFunction | null = null;
+  #template: TemplateFunction | null = null;
 
   protected override createRenderRoot(): HTMLElement | DocumentFragment {
     return this;
@@ -26,10 +26,10 @@ export class TestScoringButtons extends LitElement {
     super.connectedCallback();
     const templateElement = this.querySelector<HTMLTemplateElement>('template');
     if (!templateElement) {
-      this.myTemplate = null;
+      this.#template = null;
       return;
     }
-    this.myTemplate = prepareTemplate(templateElement);
+    this.#template = prepareTemplate(templateElement);
   }
 
   @consume({ context: computedContext, subscribe: true })
@@ -59,7 +59,7 @@ export class TestScoringButtons extends LitElement {
     if (!maxScore || !scoreOutcome) return nothing;
     const scores = [...Array(Number(maxScore) + 1).keys()];
 
-    return html`${this.myTemplate ? this.myTemplate({ scores, score, disabled }) : nothing}`;
+    return html`${this.#template ? this.#template({ scores, score, disabled }) : nothing}`;
   }
 
   constructor() {

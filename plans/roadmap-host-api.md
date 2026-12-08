@@ -255,7 +255,9 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
         through `./internal`; `loader` and `utilities` have an `exports` map (2026-12-07).
   - [x] Types public signatures use are exported, or written out where they were local aliases;
         element base classes exported as types (2026-12-08).
-- [ ] The custom-elements manifest lists only the public members.
+- [x] The custom-elements manifest lists only the public members: private, protected, `#private`
+      and static members out everywhere, QTI elements keep their attribute-backed properties, and
+      our own elements' unlisted members are `@internal` or `#private` (2026-12-08).
 - [ ] `sessionContext` and `testContext` deprecated in 10.0 and removed in 11; `view` an input only;
       whether `computedContext` is renamed decided ([delivery-state.md](delivery-state.md)).
 - [ ] Contract stories for every member; host-shaped tests (Kennisnet first, then CitoTestUit and
@@ -298,6 +300,11 @@ Peilinglezen, qti-player, QTI-Editor):
   class a mixin returns `X_base`, and the umbrella's bundler renames a type it inlines twice to
   `X_2`. The reports keep them; the rest left are on members not on host-api.md, so they go when
   class members are stripped.
+- The manifest listed 3,465 members on 187 elements, 2,165 of them private, protected or `#private`
+  (2026-12-08). `@internal` already kept a member out (the analyzer skips it), but class members
+  were left untagged in phase 10, so only a filter could clear them. The analyzer also reads
+  `this.#internals.role = …` and a constructor assignment as public fields (`role`, `ariaLabel`,
+  `_ttsContext`), which an `@internal` on the statement removes.
 
 ### 11. Ship the major
 

@@ -35,7 +35,11 @@ export class ItemContainer extends LitElement {
   @property({ type: String, attribute: 'item-url' })
   itemURL: string | null = null;
 
-  /** A parsed HTML document */
+  /**
+   * A parsed HTML document
+   *
+   * @internal
+   */
   @state()
   itemDoc: DocumentFragment | null = null;
 

@@ -24,6 +24,7 @@ export class ItemContainer extends LitElement {
     protected handleItemURLChange(): Promise<void>;
     // (undocumented)
     protected handleItemXMLChange(): void;
+    // @internal
     itemDoc: DocumentFragment | null;
     itemURL: string | null;
     itemXML: string | null;

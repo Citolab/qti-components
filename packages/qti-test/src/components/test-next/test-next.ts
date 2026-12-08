@@ -29,15 +29,17 @@ import type { ComputedContext, ComputedItem } from '@qti-components/base';
 
 /** @public */
 export class TestNext extends LitElement {
+  /** @internal */
   @property({ type: Boolean, reflect: true, attribute: 'disabled' })
   public _internalDisabled = true;
 
   @consume({ context: computedContext, subscribe: true })
   protected computedContext: ComputedContext;
 
-  sectionItems: ComputedItem[];
-  itemIndex: number;
+  #sectionItems: ComputedItem[];
+  #itemIndex: number;
 
+  /** @internal */
   @watch('computedContext')
   _handleTestElementChange(_oldValue: ComputedContext, newValue: ComputedContext) {
     if (newValue) {
@@ -52,39 +54,41 @@ export class TestNext extends LitElement {
     super();
 
     this.#internals = this.attachInternals();
+    /** @internal The analyzer reads this as a public `role` field; it is not one. */
     this.#internals.role = 'button';
+    /** @internal The analyzer reads this as a public `ariaLabel` field; it is not one. */
     this.#internals.ariaLabel = 'Next item';
 
     this.addEventListener('click', e => {
       e.preventDefault();
-      if (!this._internalDisabled) this._requestItem(this.sectionItems[this.itemIndex + 1].instance);
+      if (!this._internalDisabled) this._requestItem(this.#sectionItems[this.#itemIndex + 1].instance);
     });
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.checkDisabled();
+    this.#checkDisabled();
   }
 
   override willUpdate(_changedProperties: Map<string | number | symbol, unknown>) {
-    this.checkDisabled();
+    this.#checkDisabled();
   }
 
-  checkDisabled() {
+  #checkDisabled() {
     const testPart = activeTestPart(this.computedContext);
     if (!testPart) return;
     // Derived here, not only in willUpdate: connectedCallback runs this before the first update,
     // and the context can already have arrived then (a test-next added to a running test).
-    this.sectionItems = itemsInOrder(testPart);
-    this.itemIndex = this.sectionItems.findIndex(item => item.active);
-    const current = this.sectionItems?.[this.itemIndex]?.rules;
+    this.#sectionItems = itemsInOrder(testPart);
+    this.#itemIndex = this.#sectionItems.findIndex(item => item.active);
+    const current = this.#sectionItems?.[this.#itemIndex]?.rules;
     // In a linear individual part Next ends the attempt and leaves the item for good, so it waits
     // while the item's responses may not be submitted (`allow-skipping`, `validate-responses`).
     const { mayGoNext } = navigationRules({
       navigationMode: testPart.navigationMode,
       submissionMode: testPart.submissionMode,
-      index: this.itemIndex,
-      count: this.sectionItems?.length ?? 0,
+      index: this.#itemIndex,
+      count: this.#sectionItems?.length ?? 0,
       current: { maySubmit: current?.maySubmit ?? true, interactive: current?.interactive ?? false }
     });
     this._internalDisabled = !this.computedContext || !mayGoNext;

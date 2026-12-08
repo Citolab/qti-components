@@ -38,11 +38,19 @@ export class TestContainer extends LitElement {
   @property({ type: String, attribute: 'test-url' })
   testURL: string | null = null;
 
-  /** A parsed HTML document */
+  /**
+   * A parsed HTML document
+   *
+   * @internal
+   */
   @state()
   testDoc: DocumentFragment | null = null;
 
-  /** The raw XML string */
+  /**
+   * The raw XML string
+   *
+   * @internal
+   */
   @state()
   testXML: string | null = null;
 

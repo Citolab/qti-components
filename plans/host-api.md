@@ -458,6 +458,15 @@ host needs no script of its own):
 | `<test-item-link item-id="…">`       | Goes to that item instance: `item-id="{{ item.instance }}"` in a repeat over `activeTestpart.items`.   |
 | `<test-section-link section-id="…">` | Goes to that section: `section-id="{{ item.identifier }}"` in a repeat over `activeTestpart.sections`. |
 
+## `<test-lock>` (`@qti-components/extended`)
+
+`<test-lock>` locks the test when the candidate leaves the page. Its attributes, events and parts
+are on the element's documentation; a host calls one method on it:
+
+| Member     | What it is                                                                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `unlock()` | Unlocks the test whatever the code, for a host that unlocks from its own screen (a proctor's action elsewhere). Sends `unlock` when it was locked. |
+
 ## Styling
 
 What you style with, nothing else (qti-theme `CONTRACT.md` §8, §3, §11):
@@ -775,7 +784,9 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   (2026-12-07); `interactions-core` keeps `./elements/*`, one entry per core element.
 - **Events:** internal events are not `composed`, so they never leave `test-container`'s shadow
   root and cannot be heard from outside. `public-events.spec.ts` fails on an undeclared `qc-` event.
-- **Autocomplete:** the custom-elements manifest lists only the members on this page.
+- **Autocomplete:** the custom-elements manifest lists only the members on this page, plus the
+  QTI attributes of QTI elements and the attributes of controls and plugins; no private, protected,
+  `#private` or static member (2026-12-08, `tools/cem/public-members-plugin.spec.ts`).
 - **Deprecations:** `cito-*` aliases and moved properties warn once in development.
 - **Contract stories:** every member on this page has a story whose play function fails when the
   member breaks (#240), plus tests that use the library the way each host does (#251).
@@ -1292,6 +1303,27 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   `ResponseVariableType`) and `TtsContext`; each is on a member that is not on this page.
   Rejected: exporting every forgotten name (it would make internals public) and suppressing the
   warning in the API Extractor config (it hides new ones).
+- **The custom-elements manifest lists only public members** (2026-12-08, user, roadmap 5 phase
+  10): it feeds the JSX types the umbrella and `@qti-components/extended` publish, Storybook's
+  controls and editor autocomplete, so what it lists reads as supported. A plugin
+  (`tools/cem/public-members-plugin.mjs`) drops private, protected, `#private` and static members
+  everywhere. On a QTI element it keeps only the properties behind an attribute (287 of 1,018 public
+  members): the QTI attributes, and `response`, `disabled`, `readonly` and `name` on the
+  form-associated interactions. `value`, `configContext`, `validate()`, `saveResponse()`,
+  `calculate()` and the like are how our elements talk to each other, and a subclass finds them in
+  the types. On our own
+  elements a public member this page does not name is `@internal`, which the analyzer already
+  skips, or a `#private` member where nothing outside the class uses it. The attribute-backed
+  members of a control or plugin (labels, limits) stay as its markup. `<test-lock>`'s `unlock()`
+  is now on this page. The plugin filters only `members`; attributes, events, slots, parts and
+  states stay for the contract specs and the support matrix. An `@internal` on a decorated property
+  takes its attribute along, so `<test-next>` and `<test-prev>` no longer list `disabled`, which
+  they reflect and a host does not set. `tools/cem/public-members-plugin.spec.ts` checks the
+  generated manifest against the reference part of this page (down to Size, without the "may not"
+  table). Rejected: the literal rule, no members at all on
+  a QTI element (only the kebab-case attributes would survive), an allowlist
+  in the CEM config (a second copy of this page), and `@public` tags as the marker (the analyzer
+  drops unknown tags, so it would need an analyze-phase hook).
 
 ### Carried over from the host survey
 

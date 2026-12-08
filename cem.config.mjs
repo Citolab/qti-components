@@ -4,6 +4,7 @@ import { getTsProgram, typeParserPlugin } from '@wc-toolkit/type-parser';
 import { cemSorterPlugin } from '@wc-toolkit/cem-sorter';
 import { cemInheritancePlugin } from '@wc-toolkit/cem-inheritance';
 import { cemValidatorPlugin } from '@wc-toolkit/cem-validator';
+import { publicMembersPlugin } from './tools/cem/public-members-plugin.mjs';
 import { stableSymbolNamesPlugin } from './tools/cem/stable-symbol-names-plugin.mjs';
 
 console.log('Building the custom element manifest...');
@@ -220,6 +221,8 @@ export default {
     typeParserPlugin(),
     cemInheritancePlugin({}),
     elementManifestDefinitionsPlugin(),
+    // After inheritance and the tag names, before the JSX types: what it removes is not published.
+    publicMembersPlugin(),
     // customElementVsCodePlugin({
     //   outdir: outdir + 'dist'
     // }),

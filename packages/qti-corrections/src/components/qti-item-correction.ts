@@ -73,6 +73,8 @@ export class QtiItemCorrection extends QtiItem {
    * a use for a key. An author reviewing their own item plainly wants one, and arguably a tutor
    * does too. If that is ever granted it has to be granted in both places at once, or the same
    * item answers differently depending on whether it is delivered inside a test.
+   *
+   * @internal
    */
   override updateAssessmentItemView(assessmentItem: QtiAssessmentItem, view: View): void {
     this.#applyCorrectResponse(view === 'scorer' || this.#correctResponseShown, assessmentItem);

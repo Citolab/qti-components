@@ -13,7 +13,7 @@ import type { View } from '@citolab/qti-components/qti-base';
  * @public
  */
 export class TestViewToggle extends LitElement {
-  myTemplate: any;
+  #template: any;
 
   protected override createRenderRoot(): HTMLElement | DocumentFragment {
     return this;
@@ -26,29 +26,29 @@ export class TestViewToggle extends LitElement {
     super.connectedCallback();
     const templateElement = this.querySelector<HTMLTemplateElement>('template');
     if (!templateElement) {
-      this.myTemplate = null;
+      this.#template = null;
       return;
     }
-    this.myTemplate = prepareTemplate(templateElement);
+    this.#template = prepareTemplate(templateElement);
   }
 
-  _switchView(view: string) {
+  #switchView(view: string) {
     dispatchPublic(this, 'qc-test-switch-view', view as View);
   }
 
   protected override firstUpdated(_changedProperties: PropertyValues): void {
     this.addEventListener('click', () => {
       if (this.computedContext?.view === 'scorer') {
-        this._switchView('candidate');
+        this.#switchView('candidate');
       } else {
-        this._switchView('scorer');
+        this.#switchView('scorer');
       }
     });
   }
 
   override render() {
-    return html`${this.myTemplate
-      ? this.myTemplate({
+    return html`${this.#template
+      ? this.#template({
           view: this.computedContext?.view
         })
       : nothing}`;

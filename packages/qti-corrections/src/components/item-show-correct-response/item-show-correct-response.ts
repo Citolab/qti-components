@@ -10,6 +10,7 @@ import type { ComputedItemContext } from '@qti-components/base';
 
 /** @public */
 export class ItemShowCorrectResponse extends LitElement {
+  /** @internal */
   @consume({ context: computedItemContext, subscribe: true })
   public computedContext?: ComputedItemContext;
 

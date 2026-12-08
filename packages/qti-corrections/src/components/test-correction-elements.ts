@@ -92,6 +92,7 @@ export class QtiTestCorrection extends QtiTest {
     for (const item of this.#renderedItems()) item.showCandidateCorrection?.(show);
   }
 
+  /** @internal */
   public override updateAssessmentItemView(assessmentItem: QtiAssessmentItem, view: View): void {
     const correctable = assessmentItem as Partial<CorrectionAssessmentItem>;
     correctable.showCorrectResponse?.(view === 'scorer' || this.#correctResponseShown);
