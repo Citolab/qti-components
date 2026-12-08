@@ -90,8 +90,16 @@ describe('a resumed test reads the submitted answers (CitoTestUit)', () => {
 
     // The candidate changes the answer without a new submission: the item reports its typed values.
     const otherChoice = page.getByText('Do not let someone else look after your luggage.');
-    await expect.element(otherChoice).toBeVisible({ timeout: 15000 });
-    await otherChoice.click();
+    await expect.element(otherChoice, { timeout: 15000 }).toBeVisible();
+    // Clicked in the page, not through Playwright: when the `stories` project runs alongside (the
+    // pre-commit hook's `vitest run --changed`), Playwright's lookup in the test iframe never
+    // resolves this locator, although the element is there, connected and visible.
+    (otherChoice.element() as HTMLElement).click();
+    await expect
+      .poll(() => qtiTest.testContext.items[0].variables.find(v => v.identifier === 'RESPONSE')?.value, {
+        timeout: 5000
+      })
+      .not.toBe('ChoiceA');
     await expect
       .poll(() => qtiTest.testContext.items[0].variables.find(v => v.identifier === 'RESPONSE')?.type, {
         timeout: 5000
