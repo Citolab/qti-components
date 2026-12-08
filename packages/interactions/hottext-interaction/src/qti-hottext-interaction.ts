@@ -2,10 +2,11 @@ import { html } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { Interaction } from '@qti-components/base';
-import { ChoicesMixin } from '@qti-components/interactions-core/mixins/choices/choices.mixin';
+import { ChoicesMixin } from '@qti-components/interactions-core/internal';
 
 import styles from './qti-hottext-interaction.styles';
 
+import type { ChoicesInterface } from '@qti-components/interactions-core';
 import type { CSSResultGroup, PropertyValues } from 'lit';
 /**
  * Hottext interaction: candidates select highlighted words within a text block.
@@ -27,7 +28,7 @@ import type { CSSResultGroup, PropertyValues } from 'lit';
  *
  * @public
  */
-export class QtiHottextInteraction extends ChoicesMixin(Interaction, 'qti-hottext') {
+export class QtiHottextInteraction extends ChoicesMixin(Interaction, 'qti-hottext') implements ChoicesInterface {
   static override styles: CSSResultGroup = styles;
 
   override render = () =>

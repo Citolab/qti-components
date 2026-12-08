@@ -32,8 +32,7 @@
     "./internal": {
       "types": "./dist/internal.d.ts",
       "import": "./dist/internal.js"
-    },
-    "./*": "./dist/*"
+    }
   },
   "peerDependencies": {
     "@lit/context": "catalog:",

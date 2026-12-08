@@ -8,6 +8,34 @@ import type { CSSResultGroup } from 'lit';
 import { LitElement } from 'lit';
 import type { PropertyValues } from 'lit';
 import { TemplateResult } from 'lit';
+import type { ValidatableInteraction } from '@qti-components/base';
+
+// @public
+export type Choice = HTMLElement & ChoiceInterface & {
+    internals: ElementInternals;
+};
+
+// @public
+export interface ChoiceInterface {
+    // (undocumented)
+    disabled: boolean;
+    // (undocumented)
+    identifier: string;
+    // (undocumented)
+    readonly: boolean;
+}
+
+// @public
+export interface ChoicesInterface extends ValidatableInteraction {
+    // (undocumented)
+    maxChoices: number;
+    // (undocumented)
+    minChoices: number;
+    // (undocumented)
+    response: string | string[] | null;
+    // (undocumented)
+    value: string | null;
+}
 
 // @public (undocumented)
 export type DropzoneAutoSize = LitElement & {

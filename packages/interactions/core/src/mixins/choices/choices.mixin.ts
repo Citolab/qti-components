@@ -9,10 +9,10 @@ import type { ChoiceInterface } from '../active-element/active-element.mixin';
 
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
 
-/** @internal */
+/** A choice element as the interaction holding it sees it. @public */
 export type Choice = HTMLElement & ChoiceInterface & { internals: ElementInternals };
 
-/** @internal */
+/** The members a choice-based interaction adds to `Interaction`. @public */
 export interface ChoicesInterface extends ValidatableInteraction {
   minChoices: number;
   maxChoices: number;

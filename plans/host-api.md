@@ -633,9 +633,11 @@ the test, session, config or QTI contexts; a host sets them through the properti
 
 Hosts also import these by name. They are public: within a major they keep working as described
 here, and changing one needs a migration note. Found by reading what the hosts import (2026-12-07);
-a package's root entry exports only what this page lists (2026-12-07, roadmap 5 phase 10). Internals other packages of ours share are in `<package>/internal`,
-which carries no compatibility promise: a host that imports from it can break in any release.
-`@qti-components/utilities` has no public names and is internal as a whole.
+a package's root entry exports only what this page lists (2026-12-07, roadmap 5 phase 10), and its
+`exports` map names every entry point, with no `./*` into `dist` (2026-12-07). Internals other
+packages of ours share are in `<package>/internal`, which carries no compatibility promise: a host
+that imports from it can break in any release. `@qti-components/utilities` has no public names and
+is internal as a whole.
 
 **Element classes are public as types.** Every element class (`QtiTest`, `TestContainer`,
 `QtiAssessmentItemRef`, `QtiRubricBlock`, a `Qti*Interaction`, …) stays exported, so a host can type
@@ -681,7 +683,7 @@ are on their way out with what uses them: the `Stored*` and `SessionContext` typ
 | `@qti-components/elements`           | `PublicItemEventName`, `PublicItemEventMap`, `FeedbackEventDetail`, `RubricPlacement`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | `@qti-components/corrections`        | `Correctness`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `@qti-components/extended`           | `StampContext`, `StampItem`, `StampSection`, `TimerScope`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| `@qti-components/interactions-core`  | `DropzoneAutoSize`, `DropzoneAutoSizeTargets`, `MenuAutoSize`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| `@qti-components/interactions-core`  | `DropzoneAutoSize`, `DropzoneAutoSizeTargets`, `MenuAutoSize`, `Choice`, `ChoiceInterface`, `ChoicesInterface`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `@qti-components/choice-interaction` | `Orientation`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ### Editor
@@ -765,6 +767,8 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   entry point could not re-export it: the ones other packages import move to `<package>/internal`,
   the rest are not exported. Done for every package (2026-12-07): `base`, `elements`, `test` and
   `transformers` have an `./internal`. Class members stay, since other packages override them.
+  No `exports` map has a `./*` into `dist`, so a file not named there cannot be imported
+  (2026-12-07); `interactions-core` keeps `./elements/*`, one entry per core element.
 - **Events:** internal events are not `composed`, so they never leave `test-container`'s shadow
   root and cannot be heard from outside. `public-events.spec.ts` fails on an undeclared `qc-` event.
 - **Autocomplete:** the custom-elements manifest lists only the members on this page.
@@ -1260,6 +1264,16 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   entry above. Rejected: `stripInternal` with
   the shared names left untagged (hosts would still see them), not stripping at all, and an API
   Extractor trimmed rollup per entry point (duplicates the declarations).
+- **The `./*` wildcard exports are closed** (2026-12-07, user, roadmap 5 phase 10): every package's
+  `exports` map lists its entry points and nothing reaches into `dist` past them. Only one of our
+  own generated `.d.ts` went through a wildcard, and no day-one host does (host survey).
+  `interactions-core`'s `./mixins/*`, `./internal/*` and `./elements/*/*` patterns went too: the
+  mixins and hotspot helpers other packages share are in its `./internal`. `VocabularyMixin` comes
+  from the root, as the Editor list says. `./elements/*` stays, since it names only the core element
+  classes, which are public as types. `loader` and `utilities` got an `exports` map with `.` only.
+  `Choice`, `ChoiceInterface` and `ChoicesInterface` are public: the choice-based interactions'
+  signatures use them. Rejected: an explicit entry per core element (ten entries, same surface),
+  and closing only the raw `./*`.
 
 ### Carried over from the host survey
 

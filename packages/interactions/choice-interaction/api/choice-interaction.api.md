@@ -4,7 +4,7 @@
 
 ```ts
 
-import type { ChoicesInterface } from '@qti-components/interactions-core/mixins/choices/choices.mixin';
+import type { ChoicesInterface } from '@qti-components/interactions-core';
 import type { CSSResultGroup } from 'lit';
 import { Interaction } from '@qti-components/base';
 import { TemplateResult } from 'lit';

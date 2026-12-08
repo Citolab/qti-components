@@ -5,7 +5,7 @@ import { repeat } from 'lit/directives/repeat.js';
 
 import { Interaction } from '@qti-components/base';
 import { responseAttributeConverter, setState } from '@qti-components/base/internal';
-import { positionShapes } from '@qti-components/interactions-core/internal/hotspots/hotspot';
+import { positionShapes } from '@qti-components/interactions-core/internal';
 
 import styles from './qti-graphic-associate-interaction.styles';
 

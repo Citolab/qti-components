@@ -47,7 +47,6 @@
       "types": "./dist/mixins/drag-drop-observables/index.d.ts",
       "import": "./dist/mixins/drag-drop-observables/index.js"
     },
-    "./*": "./dist/*",
     "./elements": {
       "types": "./dist/elements.d.ts",
       "import": "./dist/elements.js"

@@ -3,13 +3,13 @@ import { property } from 'lit/decorators.js';
 
 import { watch } from '@qti-components/utilities';
 import { Interaction } from '@qti-components/base';
-import { ChoicesMixin } from '@qti-components/interactions-core/mixins/choices/choices.mixin';
-import { findGraphic, positionShapes } from '@qti-components/interactions-core/internal/hotspots/hotspot';
+import { ChoicesMixin, findGraphic, positionShapes } from '@qti-components/interactions-core/internal';
 
 import styles from './qti-graphic-order-interaction.styles';
 
+import type { ChoicesInterface } from '@qti-components/interactions-core';
 import type { QtiHotspotChoice } from '@qti-components/interactions-core/elements/qti-hotspot-choice';
-import type { Choice } from '@qti-components/interactions-core/mixins/choices/choices.mixin';
+import type { Choice } from '@qti-components/interactions-core';
 import type { CSSResultGroup } from 'lit';
 
 type HotspotChoice = Choice & { order: number | null };
@@ -25,7 +25,10 @@ type HotspotChoice = Choice & { order: number | null };
  *
  * @public
  */
-export class QtiGraphicOrderInteraction extends ChoicesMixin(Interaction, 'qti-hotspot-choice') {
+export class QtiGraphicOrderInteraction
+  extends ChoicesMixin(Interaction, 'qti-hotspot-choice')
+  implements ChoicesInterface
+{
   static override styles: CSSResultGroup = styles;
 
   static readonly #LOCATOR_CLASS = 'cito-graphic-order-marker';

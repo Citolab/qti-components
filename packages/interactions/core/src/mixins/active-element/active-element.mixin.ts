@@ -10,7 +10,7 @@ import type { InteractionContext } from '@qti-components/base';
 
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
 
-/** @internal */
+/** What a choice element offers the interaction it is in. @public */
 export interface ChoiceInterface {
   identifier: string;
   disabled: boolean;
