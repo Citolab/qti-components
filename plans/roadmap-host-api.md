@@ -212,6 +212,11 @@ Scope: `packages/qti-item`.
 - [ ] `src`, `xml`, `state`, `view`, `configContext`, `qtiContext`, `disabled`, `readonly`, the transform
       callback on `qti-item`; `item-container` keeps only the registry and the `<template><style>`.
 - [ ] `QtiItemState` round-trips between a test and a standalone item; `qc-item-state-changed`.
+- [ ] `<qti-item>` handles its requests itself, `qc-item-set-outcomes` first: a plugin beside the
+      item sends it to `<qti-item>`, not to the inner item (found in phase 10).
+- [ ] `<qti-item>`'s own `disabled` and `readonly` get their own `.api` story: the contract-stories
+      spec cannot tell them from the inner item's, which `qti-item.api.stories.ts` already names
+      (`NAMED_FOR_ANOTHER_ELEMENT`).
 
 Done when: an item state saved in a test restores into a `qti-item` and back.
 
@@ -277,15 +282,23 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
         `postLoadTransformCallback` on `qti-test` and the item's delivery options (2026-12-08).
   - [x] The `qti-test` events and requests (2026-12-08): `qti-test.events.api.stories.ts` and
         `qti-test.requests.api.stories.ts`; `submit()` with them.
-  - [ ] The rest that is built: the item's `disabled`/`readonly`/`processResponse()`,
-        `qti-item`'s `view`, `qtiContext` and events, the placement elements, `<test-stamp>`'s
-        `debug`, `test.plugins` and `<test-section-link>`, `<test-lock>`'s `unlock()`.
+  - [x] The rest that is built (2026-12-08): the item's `disabled`/`readonly`/`processResponse()`,
+        `qti-item`'s `view`, `qtiContext`, `qc-item-rendered` and `qc-item-response-changed`,
+        `test-container`'s `customElementRegistry` and `<template><style>`, `<test-stamp>`'s
+        `debug`, `test.plugins` and `<test-section-link>`, `<test-lock>`'s `unlock()`; new
+        `test-container` and `test-lock` `.api` files. What is left on the gap list is not built.
   - [ ] Host-shaped tests.
 - [x] Before stripping: `host-api.md` lists what the day-one hosts import today (2026-12-07,
       host-api.md → Types and helpers; entries in each host's file). Found 2026-12-04 for
       CitoTestUit and QTI-Editor, then surveyed for all six hosts.
 
 Done when: CI fails on any change to the public surface that `host-api.md` does not list.
+
+Found (2026-12-08), writing the rest of the stories: `qc-item-set-outcomes` sent by a plugin inside
+`<qti-item>` (beside the item, as host-api.md places item plugins) does nothing. Only the item
+element listens, for the request its own response processing sends from inside. host-api.md said
+"exists"; now "on the inner item only". It stays on the gap list, for phase 8, with the other
+requests of `<qti-item>`.
 
 Found (2026-12-08), writing the event stories: `navigateTo('item', id)` with an id the test does
 not have sends `qc-test-navigation-failed`, but afterwards the item on screen is gone (seen in a

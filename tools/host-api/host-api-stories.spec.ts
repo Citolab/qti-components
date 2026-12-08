@@ -17,7 +17,6 @@ import { filesNaming, membersOf, repoRoot, testFiles } from './host-api-members'
 
 const PHASE_8 = 'not built: roadmap 5 phase 8 (`<qti-item>` has the shape of `<qti-test>`)';
 const PHASE_9 = 'not built: roadmap 5 phase 9 (hooks, `reset`)';
-const LATER_SLICE = 'built, story to write: phase 10, a later slice';
 
 const GAPS: Record<string, string> = {
   'qti-test requestTimeout': 'not built: the property exists, but nothing reads it',
@@ -25,9 +24,6 @@ const GAPS: Record<string, string> = {
   'qti-test reset': PHASE_9,
   'qti-test item': 'not built: `computedContext.itemElement(instance)` today',
   'item refIdentifier': 'not built: `assessmentItemRefId` today',
-  'item disabled': LATER_SLICE,
-  'item readonly': LATER_SLICE,
-  'item processResponse': LATER_SLICE,
   'qti-test qc-item-feedback-show': 'not built under this name: `qc-feedback-show` today',
   'qti-test qc-item-feedback-hidden': 'not built under this name: `qc-feedback-hide` today',
   'qti-test qc-item-answer-key-shown': PHASE_9,
@@ -36,8 +32,6 @@ const GAPS: Record<string, string> = {
   'qti-item src': PHASE_8,
   'qti-item xml': PHASE_8,
   'qti-item state': PHASE_8,
-  'qti-item view': LATER_SLICE,
-  'qti-item qtiContext': LATER_SLICE,
   'qti-item disabled': PHASE_8,
   'qti-item readonly': PHASE_8,
   'qti-item postLoadTransformCallback': PHASE_8,
@@ -46,9 +40,7 @@ const GAPS: Record<string, string> = {
   'qti-item item': PHASE_8,
   'qti-item qc-item-loaded': PHASE_8,
   'qti-item qc-item-load-failed': PHASE_8,
-  'qti-item qc-item-rendered': LATER_SLICE,
   'qti-item qc-item-state-changed': PHASE_8,
-  'qti-item qc-item-response-changed': LATER_SLICE,
   'qti-item qc-item-attempt-ended': PHASE_8,
   'qti-item qc-item-feedback-show': 'not built under this name: `qc-feedback-show` today',
   'qti-item qc-item-feedback-hidden': 'not built under this name: `qc-feedback-hide` today',
@@ -56,17 +48,18 @@ const GAPS: Record<string, string> = {
   'qti-item qc-item-correction-shown': PHASE_9,
   'qti-item qc-item-rubric-place': 'not built under this name: `qc-item-rubric-placement` today',
   'qti-item qc-item-end-attempt': PHASE_8,
-  'qti-item qc-item-set-outcomes': LATER_SLICE,
+  'qti-item qc-item-set-outcomes': PHASE_8,
   'qti-item qc-item-switch-view': 'not built under this name: `item-switch-view` today',
   'qti-item qc-item-show-correct-response': 'not built under this name: `item-show-correct-response` today',
-  'qti-item qc-item-show-candidate-correction': 'not built under this name: `item-show-candidate-correction` today',
-  'test-container customElementRegistry': LATER_SLICE,
-  'test-container <template><style>': LATER_SLICE,
-  'test-stamp debug': LATER_SLICE,
-  'test-stamp test.plugins': LATER_SLICE,
-  'test-stamp <test-section-link section-id="…">': LATER_SLICE,
-  'test-lock unlock': LATER_SLICE
+  'qti-item qc-item-show-candidate-correction': 'not built under this name: `item-show-candidate-correction` today'
 };
+
+/**
+ * Gaps a story names for another element's member of the same name, which the name check cannot
+ * tell apart: the item-handle stories in `qti-item.api.stories.ts` set the inner item's `disabled`
+ * and `readonly`, not `<qti-item>`'s. They stay gaps until their own story exists.
+ */
+const NAMED_FOR_ANOTHER_ELEMENT = new Set(['qti-item disabled', 'qti-item readonly']);
 
 const members = membersOf(readFileSync(resolve(repoRoot, 'plans/host-api.md'), 'utf8'));
 const files = testFiles();
@@ -87,7 +80,11 @@ describe('contract stories for plans/host-api.md', () => {
   });
 
   it('lists no gap that has a story now (take it off the list)', () => {
-    expect(Object.keys(GAPS).filter(id => !uncovered.includes(id))).toEqual([]);
+    expect(Object.keys(GAPS).filter(id => !uncovered.includes(id) && !NAMED_FOR_ANOTHER_ELEMENT.has(id))).toEqual([]);
+  });
+
+  it('keeps every member named for another element on the gap list', () => {
+    expect([...NAMED_FOR_ANOTHER_ELEMENT].filter(id => !(id in GAPS))).toEqual([]);
   });
 
   it('lists no gap that host-api.md no longer has', () => {
