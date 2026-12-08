@@ -662,3 +662,24 @@ state: a JSON array with `''` per open slot (`'["","","A"]'`) under the response
 that stores `state` whole gets the gaps back on resume. A stored 9.x state with `['', '', 'A']` still
 restores with its gaps; its response is saved without them at the next change.
 Evidence: read from qti-components source; the host's code was not searched for readers of an order's response, not run
+
+### A simultaneous part holds its scores until it is submitted (roadmap 5, phase 18)
+
+Status: breaking (10.0) for a host that does not call `submit()`, towards QTI
+Members: item outcomes in `qti-test`'s `state` and `computedContext`, `qc-item-outcomes-changed`,
+the test's outcomes, `qti-printed-variable`, `submit()` / `qc-test-submit`,
+`QtiTestStateItem.pendingOutcomes` (new)
+Do: call `submit()` when the candidate hands in, and read the scores from `state` after it, not before; keep storing `state` whole, its items' `pendingOutcomes` included. Without `submit()` every `SCORE` stays at its default.
+In a part with `submission-mode="simultaneous"` the background scoring of "A simultaneous part is
+a paper exam" above still runs on every answer change and on an item's first showing, but its
+results are held until the part is submitted (QTI 3 info model §2.8.2): before `submit()` or
+time-up, an item's outcomes (`SCORE`, feedback outcomes), a `qti-printed-variable` and the test's
+outcomes keep their default values, and no `qc-item-outcomes-changed` is sent. The held outcomes
+are kept per item in `state` under `pendingOutcomes`, so a part resumed from a saved `state` still
+scores the items the candidate does not open again. `submit()` and time-up set them, with
+`numAttempts` and `completionStatus`, and the test's outcome processing then runs on them. This
+replaces "The saved `state` holds the scores at any moment" in the entry above.
+- The scorer view (`digitaal.tsx:208`) reads `SCORE`; it sees the score only in a state saved
+  after `submit()`.
+
+Evidence: read from qti-components source and the entry above; the host's code was not searched again, not run

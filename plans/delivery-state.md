@@ -64,6 +64,7 @@ Per item instance (`ItemInstanceId` → item):
 | `submitted`         | the variables at the last submission (§7.47), null before the first         | T8d1  |
 | `interactionState`  | opaque per-interaction state (a PCI's `getState()`), by response identifier | T8d1  |
 | `comment`           | the candidate's comment (`allow-comment`), not assessed                     | T8d1  |
+| `pendingOutcomes`   | a simultaneous part: outcomes held from the background run, set at submit   | P18   |
 
 An order keeps its open slots in `interactionState` (plans/qti-decisions.md Q-1): under its
 response identifier, a JSON array with `''` per open slot (`'["","","A"]'`), or `null` when no slot

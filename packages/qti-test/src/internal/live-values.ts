@@ -26,6 +26,8 @@ export interface ItemWrite {
   valid?: boolean;
   /** The candidate's comment; null clears it. */
   comment?: string | null;
+  /** The outcomes a background run gave, held until the part is submitted; null clears them. */
+  pendingOutcomes?: readonly { identifier: string; value: unknown }[] | null;
 }
 
 const KINDS = ['response', 'outcome', 'template', 'context'] as const;
@@ -162,6 +164,14 @@ export class LiveValues {
     if (write.comment !== undefined) {
       if (write.comment === null) delete next.comment;
       else next.comment = write.comment;
+    }
+    if (write.pendingOutcomes !== undefined) {
+      if (write.pendingOutcomes === null) delete next.pendingOutcomes;
+      else
+        next.pendingOutcomes = write.pendingOutcomes.map(({ identifier, value }) => ({
+          identifier,
+          value: deliveryValue(value)
+        }));
     }
     if (write.valid !== undefined) facts.valid = write.valid;
     this.#delivery = { ...this.#delivery, items: { ...this.#delivery.items, [id]: next } };

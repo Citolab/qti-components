@@ -143,6 +143,12 @@ export interface ItemDeliveryState {
   interactionState?: Record<string, string | null>;
   /** The candidate's comment on the item (`allow-comment`); not assessed. */
   comment?: string;
+  /**
+   * In a part with simultaneous submission: the outcomes the item's response processing gave its
+   * responses in the background, held until the part is submitted, when they become the item's
+   * outcomes (QTI 3 info model §2.8.2; `plans/qti-decisions.md` Q-3). Absent elsewhere.
+   */
+  pendingOutcomes?: DeliveryOutcome[];
 }
 
 /** @beta */
@@ -265,7 +271,7 @@ export function parseDeliveryState(value: unknown): DeliveryState {
     if (session.submitted !== null && !isVariables(session.submitted)) {
       fail(`items["${id}"].submitted`, 'null or an array of variables');
     }
-    const { interactionState, comment } = session;
+    const { interactionState, comment, pendingOutcomes } = session;
     if (
       interactionState !== undefined &&
       !(isRecord(interactionState) && Object.values(interactionState).every(v => v === null || typeof v === 'string'))
@@ -273,6 +279,9 @@ export function parseDeliveryState(value: unknown): DeliveryState {
       fail(`items["${id}"].interactionState`, 'an object of strings or null');
     }
     if (comment !== undefined && typeof comment !== 'string') fail(`items["${id}"].comment`, 'a string');
+    if (pendingOutcomes !== undefined && !(Array.isArray(pendingOutcomes) && pendingOutcomes.every(isOutcome))) {
+      fail(`items["${id}"].pendingOutcomes`, 'an array of { identifier, value } with string, string[] or null values');
+    }
   }
   if (!Array.isArray(value.outcomes) || !value.outcomes.every(isOutcome)) {
     fail('outcomes', 'an array of { identifier, value } with string, string[] or null values');

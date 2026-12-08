@@ -560,6 +560,90 @@
           }
         }
       }
+    },
+    {
+      "name": "an item of a simultaneous part with the outcomes held until the part is submitted",
+      "state": {
+        "version": 1,
+        "seed": "s",
+        "startedAt": 0,
+        "current": "Q01",
+        "order": [
+          "Q01"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": null
+          },
+          "testParts": {},
+          "sections": {}
+        },
+        "outcomes": [
+          {
+            "identifier": "TEST_SCORE",
+            "value": "1"
+          },
+          {
+            "identifier": "TAGS",
+            "value": [
+              "a",
+              "b"
+            ]
+          }
+        ],
+        "plugins": {},
+        "items": {
+          "Q01": {
+            "itemRefIdentifier": "Q01",
+            "occurrence": 1,
+            "lifecycle": "suspended",
+            "numAttempts": 1,
+            "completionStatus": "completed",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [
+              {
+                "identifier": "RESPONSE",
+                "type": "response",
+                "value": "ChoiceA"
+              },
+              {
+                "identifier": "SCORE",
+                "type": "outcome",
+                "value": "1"
+              },
+              {
+                "identifier": "numAttempts",
+                "value": "1"
+              }
+            ],
+            "submitted": [
+              {
+                "identifier": "RESPONSE",
+                "type": "response",
+                "value": "ChoiceB"
+              }
+            ],
+            "interactionState": {
+              "RESPONSE": "{\"pci\":1}"
+            },
+            "comment": "Too hard.",
+            "pendingOutcomes": [
+              {
+                "identifier": "SCORE",
+                "value": "1"
+              },
+              {
+                "identifier": "FEEDBACK",
+                "value": null
+              }
+            ]
+          }
+        }
+      }
     }
   ],
   "refused": [
@@ -1908,6 +1992,47 @@
             "variables": [],
             "submitted": null,
             "comment": 3
+          }
+        }
+      },
+      "error": "TypeError"
+    },
+    {
+      "name": "held outcomes that are not a list of outcomes",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": null,
+        "order": [
+          "Q01"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": null
+          },
+          "testParts": {},
+          "sections": {}
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "Q01": {
+            "itemRefIdentifier": "Q01",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null,
+            "pendingOutcomes": {
+              "SCORE": "1"
+            }
           }
         }
       },

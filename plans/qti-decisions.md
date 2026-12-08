@@ -93,10 +93,11 @@ vocab = shared vocabulary.
 - **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) F-10;
   [host-api.md](host-api.md) → Decided ("Order reads only").
 
-### Q-3: A simultaneous part is a paper exam; responses are processed in the background
+### Q-3: A simultaneous part is a paper exam; responses are processed in the background, results held
 
 - **Kind:** deviation
-- **Decided:** 2026-12-01, user (roadmap 1 T6); first presentation 2026-12-03, user.
+- **Decided:** 2026-12-01, user (roadmap 1 T6); first presentation 2026-12-03, user; results held
+  until the part is submitted 2026-12-08, user (roadmap 5 phase 18).
 - **QTI:** info §2.8.2 (in a simultaneous part response processing "cannot take place until the
   qti-test-part is complete"; one attempt per item; no feedback during the test); impl §4.1; info §2.9
   (outcome processing after the part's item-level processing).
@@ -105,15 +106,27 @@ vocab = shared vocabulary.
 - **We do:** in a simultaneous part no attempt ends, nothing locks, and no feedback shows before
   the part is submitted (`rules.mayShowFeedback` false). Every response change runs the item's
   response processing in the background, and so does each item's first presentation, so an item
-  left blank has the outcomes its processing gives with no answer, not only its defaults.
-  Submitting the part (`submitTestPart`) sets each opened item's `numAttempts` to 1, closes its
-  sessions, and then runs outcome processing. Deviation, documented: the background runs happen
-  before the part is complete, which QTI does not allow and the candidate cannot see.
-- **Rejected:** processing only at part end (CitoTestUit's items then show nothing until submit,
-  and an opened item that is never changed keeps its default outcomes); processing on each change
-  that ends an attempt (no attempts end in this model).
+  left blank has the outcomes its processing gives with no answer, not only its defaults. The
+  outcomes of a background run are held, not published: the item's outcome variables, a
+  `qti-printed-variable` and the test's outcomes keep their values until the part is submitted,
+  and no `qc-item-outcomes-changed` is sent. The held outcomes are kept per item in the state
+  (`pendingOutcomes`), so a resumed part still scores the items the candidate does not open
+  again. Submitting the part (`submitTestPart`, or time-up) sets the held outcomes, each opened
+  item's `numAttempts` to 1, closes its sessions, and then runs outcome processing. Deviation,
+  documented, narrowed on 2026-12-08: response processing runs at the response change, not at
+  part end, so an expression that reads the moment it runs (a `duration`) can differ from a run
+  at submission. Nothing of a background run is visible before submission.
+- **Rejected:** processing only at part end (an item's response processing runs on its rendered
+  element, and at part end only the item on screen is rendered, so the others would need loading
+  again; an opened item that is never changed would keep its default outcomes); processing on each change
+  that ends an attempt (no attempts end in this model); publishing the background results as they
+  come (the 2026-12-01 to 2026-12-08 behaviour: printed variables and test outcomes showed scores
+  mid-part).
 - **Recorded also in:** [host-api.md](host-api.md) → Decided ("A simultaneous part is a paper
-  exam"); [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T6; PR #405.
+  exam"); [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T6; PR #405;
+  [delivery-state.md](delivery-state.md) (`pendingOutcomes`); story
+  `conformance/spec/submission/simultaneous.stories.ts`.
+- **Rows:** `qti-test-part@submission-mode`
 
 ### Q-4: An adaptive item in a simultaneous part runs once, without its loop
 

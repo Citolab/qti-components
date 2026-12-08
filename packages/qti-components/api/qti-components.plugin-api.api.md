@@ -266,6 +266,7 @@ export interface QtiTestState {
 export interface QtiTestStateItem {
     comment?: string;
     identifier: string;
+    pendingOutcomes?: QtiTestStateValue[];
     state?: Record<string, string | null>;
     // (undocumented)
     variables: (QtiTestStateValue & {

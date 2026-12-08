@@ -195,6 +195,7 @@ export interface ItemDeliveryState {
     lifecycle: ItemLifecycleState;
     numAttempts: number;
     occurrence: number;
+    pendingOutcomes?: DeliveryOutcome[];
     submitted: DeliveryVariable[] | null;
     variables: DeliveryVariable[];
 }

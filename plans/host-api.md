@@ -283,8 +283,10 @@ The rows from `validationDisplayMode` down are the delivery options, the same as
 Delivery options).
 
 `QtiItemState` is today's `QtiTestStateItem` under a shorter name (`{ identifier, variables, state,
-comment? }`, variables typed `response` / `outcome` / `template`, `state` the per-interaction state
-such as a PCI's, `comment` the candidate's under `allow-comment`). An item stored from a test restores into a `qti-item` and back without conversion.
+comment?, pendingOutcomes? }`, variables typed `response` / `outcome` / `template`, `state` the
+per-interaction state such as a PCI's, `comment` the candidate's under `allow-comment`,
+`pendingOutcomes` the outcomes held in a simultaneous part until it is submitted, Decided "A
+simultaneous part is a paper exam"). An item stored from a test restores into a `qti-item` and back without conversion.
 
 ### `<qti-item>` methods
 
@@ -996,17 +998,21 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   item's response processing in the background without ending the attempt, and so does an item's
   first presentation (decided 2026-12-03), so an item left blank has the outcomes its processing
   gives no answer, not only its defaults: `numAttempts` stays 0,
-  `completionStatus` is not set to `completed`, and a saved state holds the scores (an
-  `external-scored` `SCORE` item is left alone). Nothing ends an
+  `completionStatus` is not set to `completed` (an `external-scored` `SCORE` item is left alone).
+  The results of a background run are held until the part is submitted (decided 2026-12-08,
+  roadmap 5 phase 18): the item's outcomes, a `qti-printed-variable` and the test's outcomes keep
+  their values, no `qc-item-outcomes-changed` is sent, and the saved state keeps the held outcomes
+  per item in `pendingOutcomes`, so a resumed part scores the items not opened again. Nothing ends an
   attempt before submission: `<test-end-attempt>` and `qti-end-attempt-interaction` are disabled,
   `qc-test-end-attempt` is ignored with a warning, and `auto-score-items` adds nothing. `submit()`
   submits the part (`submitTestPart` in `delivery`): each opened item gets `numAttempts` 1, a
   non-adaptive one `completed`, every session closes and locks, an unopened item stays
   `not_attempted`; nothing is processed again, then `qc-test-part-submitted`, then the test's
   outcome processing. Adaptive items are invalid in a simultaneous part (§5.159): they run as one
-  attempt, without their loop; `qti-import` flags them. Deviation, documented: the background runs
-  process before the part is complete (§2.8.2, §4.6), which the candidate cannot see; a
-  `qti-printed-variable` shows the background value. Replaces "`test-end-attempt` in a simultaneous
+  attempt, without their loop; `qti-import` flags them. `submit()` and time-up set the held
+  outcomes first. Deviation, documented (qti-decisions.md Q-3): the background runs process before
+  the part is complete (§2.8.2, §4.6), which the candidate cannot see; only an expression that
+  reads the moment it runs (`duration`) can differ from a run at submission. Replaces "`test-end-attempt` in a simultaneous
   part works as before until T6" (2026-11-28).
 - **`allow-comment` is carried, not rendered** (2026-11-27, roadmap 1 T3c): `sessionControl.allowComment`,
   a `comment` in the item's state and a request to set it, refused unless the item allows comments and
