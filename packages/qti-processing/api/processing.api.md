@@ -564,7 +564,7 @@ export class QtiTruncate extends QtiExpression<number | null> {
     get resultBaseType(): BaseType;
 }
 
-// @public (undocumented)
+// @public
 export class QtiVariable extends QtiExpression<string | string[]> {
     // (undocumented)
     getResult(): string | string[];

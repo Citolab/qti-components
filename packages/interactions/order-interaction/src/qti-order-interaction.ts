@@ -12,8 +12,6 @@ import styles from './qti-order-interaction.styles';
 
 import type { PropertyValueMap } from 'lit';
 
-const SlottedBase = DragDropSlottedMixin(Interaction, `qti-simple-choice`, `[part~='drop']`, `slot[part~='drags']`);
-
 /**
  * Order interaction: candidates arrange choices into a target sequence.
  *
@@ -54,7 +52,12 @@ const SlottedBase = DragDropSlottedMixin(Interaction, `qti-simple-choice`, `[par
  *
  * @public
  */
-export class QtiOrderInteraction extends DragDropSlottedSortableMixin(SlottedBase, '[data-draggable="true"]') {
+export class QtiOrderInteraction extends DragDropSlottedSortableMixin(
+  // In the `extends` clause, not a `const`: the manifest analyzer follows only this form, and an
+  // element behind a `const` inherits no attribute there (tools/cem/attribute-reads.spec.ts).
+  DragDropSlottedMixin(Interaction, `qti-simple-choice`, `[part~='drop']`, `slot[part~='drags']`),
+  '[data-draggable="true"]'
+) {
   static override styles = styles;
   protected childrenMap: Element[];
 

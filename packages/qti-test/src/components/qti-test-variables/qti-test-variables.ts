@@ -7,7 +7,17 @@ import type { QtiAssessmentTest } from '../qti-assessment-test/qti-assessment-te
 import type { SubmittedTestContext, TestContext } from '@qti-components/base';
 import type { QtiExpressionBase } from '@qti-components/base';
 
-/** @public */
+/**
+ * @summary The qti-test-variables expression aggregates one item variable over the item references selected for the test.
+ *
+ * @attr {string} variable-identifier - The item variable to aggregate.
+ * @attr {string} weight-identifier - The item reference weight to multiply each value by; a missing weight is 1.
+ * @attr {string} section-identifier - Count only item references inside the section with this identifier.
+ * @attr {string} include-category - Space-separated categories; count only item references in one of them.
+ * @attr {string} exclude-category - Space-separated categories; leave out item references in any of them.
+ *
+ * @public
+ */
 export class QtiTestVariables extends QtiExpression<number> {
   /** The test context of expressions, inherited: each item's submitted responses (§7.47, T8d3). */
   declare public _testContext?: SubmittedTestContext;

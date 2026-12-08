@@ -163,7 +163,7 @@ export class QtiAssessmentItemRef extends LitElement {
     xmlDoc: DocumentFragment | null;
 }
 
-// @public (undocumented)
+// @public
 export class QtiAssessmentSection extends LitElement {
     // (undocumented)
     connectedCallback(): Promise<void>;
@@ -397,7 +397,7 @@ export interface QtiTestTiming {
     testParts: Record<string, QtiTestStopwatch>;
 }
 
-// @public (undocumented)
+// @public
 export class QtiTestVariables extends QtiExpression<number> {
     constructor();
     // (undocumented)

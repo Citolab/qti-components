@@ -15,6 +15,10 @@ import type { ResponseVariable } from '@qti-components/base';
  * Returns true if numerically equal within specified tolerance, false otherwise.
  * Special cases: Returns NULL if either sub-expression is NULL.
  *
+ * @attr {boolean} [include-lower-bound=true] - With an `absolute` or `relative` tolerance: whether
+ *   a value on the lower bound counts as equal. Only `"false"` turns it off.
+ * @attr {boolean} [include-upper-bound=true] - The same for the upper bound.
+ *
  * @public
  */
 export class QtiEqual extends QtiExpression<boolean> {

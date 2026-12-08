@@ -2,14 +2,15 @@ import { css, html, LitElement } from 'lit';
 
 import type { QtiRuleBase } from '@qti-components/base';
 import type { QtiTemplateConstraint } from '../qti-template-constraint/qti-template-constraint';
-import type { PropertyValueMap } from 'lit';
 
 /**
  * @summary The qti-template-processing element contains template processing rules.
  * @documentation https://www.imsglobal.org/spec/qti/v3p0/impl#h.template-processing
+ *
+ * An item's template processing: its rules set the template variables.
+ *
+ * @public
  */
-
-/** @public */
 export class QtiTemplateProcessing extends LitElement {
   static override styles = [
     css`
@@ -76,14 +77,6 @@ export class QtiTemplateProcessing extends LitElement {
         detail: { iterations }
       })
     );
-  }
-
-  public override firstUpdated(_changedProperties: PropertyValueMap<any> | Map<PropertyKey, unknown>): void {
-    // Template processing doesn't typically use external templates like response processing
-    // But we could add support for common template processing patterns here if needed
-    if (this.getAttribute('template')) {
-      console.info('Template processing with external template not yet implemented');
-    }
   }
 }
 

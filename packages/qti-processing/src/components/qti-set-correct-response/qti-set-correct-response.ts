@@ -7,6 +7,8 @@ import type { QtiExpression, QtiExpressionBase, QtiRuleBase, ResponseVariable } 
 /**
  * Web component that processes `setCorrectResponse` in QTI.
  *
+ * @attr {string} identifier - Required. The response variable whose correct response it sets.
+ *
  * @public
  */
 export class QtiSetCorrectResponse extends QtiRule {

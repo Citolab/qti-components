@@ -46,7 +46,8 @@ export function registrationFiles(root = repoRoot): string[] {
   return files.sort();
 }
 
-function compilerOptions(root: string): ts.CompilerOptions {
+/** The repo's `tsconfig.json` options, so a program resolves the workspace paths. */
+export function compilerOptions(root = repoRoot): ts.CompilerOptions {
   const configPath = resolve(root, 'tsconfig.json');
   const { config } = ts.readConfigFile(configPath, ts.sys.readFile);
   return ts.parseJsonConfigFileContent(config, ts.sys, root, undefined, configPath).options;

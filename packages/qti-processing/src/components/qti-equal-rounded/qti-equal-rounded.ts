@@ -13,6 +13,9 @@ import type { ResponseVariable } from '@qti-components/base';
  * Returns true if equal after specified rounding, false otherwise.
  * Special cases: Returns NULL if either sub-expression is NULL.
  *
+ * @attr {number} figures - Required. How many decimal places or significant figures
+ *   (`rounding-mode`) both values are rounded to.
+ *
  * @public
  */
 export class QtiEqualRounded extends QtiExpression<boolean> {
