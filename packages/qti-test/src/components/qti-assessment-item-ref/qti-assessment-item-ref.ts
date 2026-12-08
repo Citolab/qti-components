@@ -51,8 +51,10 @@ export interface ItemRefTemplateModel {
   itemRef: QtiAssessmentItemRef;
 }
 
-// @customElement('qti-assessment-item-ref')
-/** @public */
+/**
+ * @public
+ * @customElement qti-assessment-item-ref
+ */
 export class QtiAssessmentItemRef extends LitElement {
   @property({ type: String }) category?: string;
   @property({ type: String }) identifier?: string;

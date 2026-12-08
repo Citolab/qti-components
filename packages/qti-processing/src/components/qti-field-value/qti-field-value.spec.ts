@@ -3,7 +3,6 @@ import '@citolab/qti-components';
 import { html, render } from 'lit';
 import { provide } from '@lit/context';
 import { LitElement } from 'lit';
-import { customElement } from 'lit/decorators.js';
 
 import { qtiContext } from '@qti-components/base';
 
@@ -28,7 +27,6 @@ describe('qti-field-value with QTI_CONTEXT', () => {
 
   it('should extract testIdentifier from QTI_CONTEXT', async () => {
     // Create a unique provider for this test
-    @customElement('test-provider-1')
     class TestProvider1 extends LitElement {
       @provide({ context: qtiContext })
       qtiContext: QtiContext = {
@@ -43,6 +41,7 @@ describe('qti-field-value with QTI_CONTEXT', () => {
         return html`<slot></slot>`;
       }
     }
+    customElements.define('test-provider-1', TestProvider1);
 
     const template = () => html`
       <test-provider-1>
@@ -62,7 +61,6 @@ describe('qti-field-value with QTI_CONTEXT', () => {
   });
 
   it('should extract candidateIdentifier from QTI_CONTEXT', async () => {
-    @customElement('test-provider-2')
     class TestProvider2 extends LitElement {
       @provide({ context: qtiContext })
       qtiContext: QtiContext = {
@@ -77,6 +75,7 @@ describe('qti-field-value with QTI_CONTEXT', () => {
         return html`<slot></slot>`;
       }
     }
+    customElements.define('test-provider-2', TestProvider2);
 
     const template = () => html`
       <test-provider-2>
@@ -94,7 +93,6 @@ describe('qti-field-value with QTI_CONTEXT', () => {
   });
 
   it('should extract environmentIdentifier from QTI_CONTEXT', async () => {
-    @customElement('test-provider-3')
     class TestProvider3 extends LitElement {
       @provide({ context: qtiContext })
       qtiContext: QtiContext = {
@@ -109,6 +107,7 @@ describe('qti-field-value with QTI_CONTEXT', () => {
         return html`<slot></slot>`;
       }
     }
+    customElements.define('test-provider-3', TestProvider3);
 
     const template = () => html`
       <test-provider-3>
@@ -127,7 +126,6 @@ describe('qti-field-value with QTI_CONTEXT', () => {
 
   // Continue with the same pattern for other tests...
   it('should work with custom context variables in QTI_CONTEXT', async () => {
-    @customElement('test-provider-4')
     class TestProvider4 extends LitElement {
       @provide({ context: qtiContext })
       qtiContext: QtiContext = {
@@ -144,6 +142,7 @@ describe('qti-field-value with QTI_CONTEXT', () => {
         return html`<slot></slot>`;
       }
     }
+    customElements.define('test-provider-4', TestProvider4);
 
     const template = () => html`
       <test-provider-4>
@@ -160,7 +159,6 @@ describe('qti-field-value with QTI_CONTEXT', () => {
     expect(qtiFieldValue.calculate()).toBe('customValue');
   });
   it('returns null for a field the record does not carry, so qti-is-null can test for it', async () => {
-    @customElement('test-provider-5')
     class TestProvider5 extends LitElement {
       @provide({ context: qtiContext })
       qtiContext: QtiContext = {
@@ -175,6 +173,7 @@ describe('qti-field-value with QTI_CONTEXT', () => {
         return html`<slot></slot>`;
       }
     }
+    customElements.define('test-provider-5', TestProvider5);
 
     const template = () => html`
       <test-provider-5>

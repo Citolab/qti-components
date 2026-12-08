@@ -130,7 +130,7 @@ export type PostLoadTestTransformCallback = (transformer: transformTestApi, test
 // @public
 export type PostLoadTransformCallback = (transformer: transformItemApi, itemRef: QtiAssessmentItemRef) => transformItemApi | Promise<transformItemApi>;
 
-// @public (undocumented)
+// @public
 export class QtiAssessmentItemRef extends LitElement {
     // (undocumented)
     get assessmentItem(): QtiAssessmentItem | null;

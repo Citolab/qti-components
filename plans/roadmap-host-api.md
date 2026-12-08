@@ -53,7 +53,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 10  | Enforcement                                       | 6              | doing   |
 | 11  | Ship the major                                    | 10, 12, 17, 18 | todo    |
 | 12  | Design tokens: one source for the tier-1 inputs   | none           | done    |
-| 13  | Side-effect-free registration                     | G1             | todo    |
+| 13  | Side-effect-free registration                     | G1             | done    |
 | 14  | `qc-` names for our own elements                  | G1             | dropped |
 | 15  | QTI 3 only                                        | none           | todo    |
 | 16  | Docs prose on the Astro site (10.x)               | G1             | todo    |
@@ -370,12 +370,27 @@ tables and the Theming page; VRT unchanged.
 
 Plan: `.claude/rules/lit.md`. Scope: every package with elements.
 
-- [ ] No `@customElement` decorator: a class file never defines its element; `register.ts` /
+- [x] No `@customElement` decorator: a class file never defines its element; `register.ts` /
       `elements.ts` of each package does. The JSDoc `@customElement` tag stays (the CEM reads it).
-- [ ] Importing a class module registers nothing; a spec imports every class module and finds
-      `customElements` unchanged.
+- [x] Importing a class module registers nothing; a spec imports every class module and finds
+      `customElements` unchanged (`packages/qti-components/src/side-effect-free-registration.spec.ts`).
 
 Done when: the corrections and qti-extended subclasses register without a double-define guard.
+
+Found (2026-12-08):
+
+- The library code had no decorators left; only two processing specs (19 fixture elements), an
+  unused import and a commented-out decorator remained. Importing all ~440 class modules defined no
+  tag, so no host breaks and the phase needs no host-migration entry or changeset. The CEM is
+  unchanged (187 elements).
+- One known exception, a feature test and not an element: class modules import the
+  `@qti-components/base` root, whose `register.ts` runs `installCustomStateSetFallback()`, which
+  defines a throwaway `custom-state-support-probe` to classify `:state()` support. The spec loads
+  `@qti-components/base/register` before it takes the snapshot.
+- The `if (!customElements.get(tag))` guards in the `register.ts` files and in `/corrections` stay:
+  they protect a module graph holding two copies of a package (the editor) and the warning when a
+  host imports both entries. The spec shows the subclasses define bare after every class module is
+  imported.
 
 ### 14. `qc-` names for our own elements (dropped)
 
