@@ -15,10 +15,12 @@ import type { QtiTest } from '@qti-components/test';
  * feedback cannot be seen during the test", and the responses "are all submitted together" at the
  * end of the part.
  *
- * Ours (decided 2026-12-01, `plans/host-api.md`): every answer is scored in the background as the
- * candidate changes it, without ending the attempt, so a state saved at any moment holds the scores;
- * submitting the part counts each opened item's one attempt and closes it. Nothing ends an attempt
- * before then: End Attempt is greyed out.
+ * Ours (decided 2026-12-01, `plans/host-api.md`; results held until submission 2026-12-08,
+ * `plans/qti-decisions.md` Q-3): every answer is scored in the background as the candidate changes
+ * it, but nothing is published before the part is submitted. The item's outcomes keep their values
+ * and the results wait in the saved state as `pendingOutcomes`; submitting the part applies them,
+ * counts each opened item's one attempt and closes it. Nothing ends an attempt before then: End
+ * Attempt is greyed out.
  */
 const meta: Meta = {
   title: 'QTI behaviour/Simultaneous submission',
@@ -62,8 +64,17 @@ const candidate = async (canvasElement: HTMLElement) => {
   /** A variable of any item-ref, as the test holds it (also for an item not on screen). */
   const variableOf = (itemRef: string, identifier: string) =>
     test.testContext.items.find(i => i.identifier === itemRef)?.variables.find(v => v.identifier === identifier)?.value;
+  /** A result the background run holds for an item until the part is submitted, as the saved state has it. */
+  const pendingOf = (itemRef: string, identifier: string) =>
+    test.state.test.items.find(i => i.identifier === itemRef)?.pendingOutcomes?.find(v => v.identifier === identifier)
+      ?.value;
+  /** The outcome events items sent, which a host listens to. */
+  const outcomeEvents: string[] = [];
+  test.addEventListener('qc-item-outcomes-changed', () => outcomeEvents.push('qc-item-outcomes-changed'));
   return {
     test,
+    pendingOf,
+    outcomeEvents,
     open: async (itemRef: string, link?: string) => {
       await getAssessmentItemsFromTestContainer(canvasElement);
       if (link) await userEvent.click(await screen.findByShadowText(link));
@@ -125,8 +136,19 @@ export const ChangeAnswersUntilSubmitted: StoryObj = {
   name: 'I can change my answers until I submit, and see no feedback',
   render: simultaneousTest,
   play: async ({ canvasElement, step }) => {
-    const { open, choose, type, endAttemptButton, variableOf, sees, disabled, scoringFeedback, itemButton } =
-      await candidate(canvasElement);
+    const {
+      open,
+      choose,
+      type,
+      endAttemptButton,
+      variableOf,
+      pendingOf,
+      outcomeEvents,
+      sees,
+      disabled,
+      scoringFeedback,
+      itemButton
+    } = await candidate(canvasElement);
 
     await step('Answer question 1 right', async () => {
       await open('ITM-choice');
@@ -137,8 +159,9 @@ export const ChangeAnswersUntilSubmitted: StoryObj = {
       await waitFor(() => expect(endAttemptButton).toBeDisabled());
     });
 
-    await step('The answer is scored in the background, and no attempt has ended', async () => {
-      await waitFor(() => expect(Number(variableOf('ITM-choice', 'SCORE'))).toBe(1));
+    await step('The answer is scored in the background and held: no score yet, no attempt ended', async () => {
+      await waitFor(() => expect(Number(pendingOf('ITM-choice', 'SCORE'))).toBe(1));
+      expect(Number(variableOf('ITM-choice', 'SCORE') ?? 0)).toBe(0);
       expect(variableOf('ITM-choice', 'numAttempts')).toBe('0');
       expect(variableOf('ITM-choice', 'completionStatus')).not.toBe('completed');
     });
@@ -148,14 +171,15 @@ export const ChangeAnswersUntilSubmitted: StoryObj = {
     await step('I change it to a wrong answer: the score follows, the item is not locked', async () => {
       await choose(WRONG);
       expect(disabled()).toBeFalsy();
-      await waitFor(() => expect(Number(variableOf('ITM-choice', 'SCORE'))).toBe(0));
+      await waitFor(() => expect(Number(pendingOf('ITM-choice', 'SCORE'))).toBe(0));
       expect(variableOf('ITM-choice', 'numAttempts')).toBe('0');
     });
 
     await step('Answer question 2 right: its feedback stays hidden', async () => {
       await open('ITM-text_entry', 'Question 2');
       await type('York');
-      await waitFor(() => expect(variableOf('ITM-text_entry', 'FEEDBACK')).toBe('correct'));
+      await waitFor(() => expect(pendingOf('ITM-text_entry', 'FEEDBACK')).toBe('correct'));
+      expect(variableOf('ITM-text_entry', 'FEEDBACK')).not.toBe('correct');
       expect(sees('Correct')).toBe(false);
       expect(variableOf('ITM-text_entry', 'numAttempts')).toBe('0');
     });
@@ -164,6 +188,10 @@ export const ChangeAnswersUntilSubmitted: StoryObj = {
       await open('ITM-hint', 'Question 3');
       await waitFor(async () => expect(await itemButton()).toBeDisabled());
       expect(variableOf('ITM-hint', 'numAttempts')).toBe('0');
+    });
+
+    await step('No item announced a change of outcomes before the part is submitted', () => {
+      expect(outcomeEvents).toEqual([]);
     });
   }
 };
@@ -176,7 +204,7 @@ export const SubmitThePart: StoryObj = {
   name: 'When I submit, every answer counts once and is locked',
   render: simultaneousTest,
   play: async ({ canvasElement, step }) => {
-    const { open, choose, type, submit, variableOf, testOutcome, sees, disabled, scoringFeedback } =
+    const { open, choose, type, submit, variableOf, pendingOf, testOutcome, sees, disabled, scoringFeedback } =
       await candidate(canvasElement);
 
     await step('Answer both questions right', async () => {
@@ -206,6 +234,11 @@ export const SubmitThePart: StoryObj = {
       expect(Number(testOutcome('TEST_SCORE'))).toBe(2);
     });
 
+    await step('Nothing is held any more', () => {
+      expect(pendingOf('ITM-choice', 'SCORE')).toBeUndefined();
+      expect(pendingOf('ITM-text_entry', 'SCORE')).toBeUndefined();
+    });
+
     await step('The item on screen is locked and shows its feedback', async () => {
       await waitFor(() => expect(disabled()).toBe(true));
       await waitFor(() => expect(sees('Correct')).toBe(true));
@@ -223,15 +256,15 @@ export const OpenedButLeftBlank: StoryObj = {
   name: 'A question I opened but left blank is scored as unanswered',
   render: simultaneousTest,
   play: async ({ canvasElement, step }) => {
-    const { open, submit, variableOf, sees } = await candidate(canvasElement);
+    const { open, submit, variableOf, pendingOf, sees } = await candidate(canvasElement);
 
     await step('Open question 2 and leave it blank', async () => {
       await open('ITM-text_entry', 'Question 2');
     });
 
-    await step('It is scored in the background, and no attempt has ended', async () => {
-      await waitFor(() => expect(variableOf('ITM-text_entry', 'FEEDBACK')).toBe('incorrect'));
-      expect(Number(variableOf('ITM-text_entry', 'SCORE'))).toBe(0);
+    await step('It is scored in the background and held, and no attempt has ended', async () => {
+      await waitFor(() => expect(pendingOf('ITM-text_entry', 'FEEDBACK')).toBe('incorrect'));
+      expect(variableOf('ITM-text_entry', 'FEEDBACK')).not.toBe('incorrect');
       expect(variableOf('ITM-text_entry', 'numAttempts')).toBe('0');
       expect(sees('Incorrect')).toBe(false);
     });
@@ -239,14 +272,17 @@ export const OpenedButLeftBlank: StoryObj = {
     await step('Submit: it counts its one attempt and shows it was not right', async () => {
       await submit();
       await waitFor(() => expect(variableOf('ITM-text_entry', 'numAttempts')).toBe('1'));
+      expect(variableOf('ITM-text_entry', 'FEEDBACK')).toBe('incorrect');
+      expect(Number(variableOf('ITM-text_entry', 'SCORE'))).toBe(0);
       await waitFor(() => expect(sees('Incorrect')).toBe(true));
     });
   }
 };
 
 /**
- * The background score is part of the saved state: a candidate who answers, closes the browser and
- * comes back without touching the answer again still gets it scored when the part is submitted.
+ * The held result is part of the saved state: a candidate who answers, moves on, closes the browser
+ * and comes back without opening that question again still gets it scored when the part is
+ * submitted.
  */
 export const RestoreMidPart: StoryObj = {
   name: 'An answer given before the browser closed is scored after a restore',
@@ -257,7 +293,11 @@ export const RestoreMidPart: StoryObj = {
     await step('Answer question 1 right', async () => {
       await first.open('ITM-choice');
       await first.choose(RIGHT);
-      await waitFor(() => expect(Number(first.variableOf('ITM-choice', 'SCORE'))).toBe(1));
+      await waitFor(() => expect(Number(first.pendingOf('ITM-choice', 'SCORE'))).toBe(1));
+    });
+
+    await step('Move on to question 2', async () => {
+      await first.open('ITM-text_entry', 'Question 2');
     });
 
     const saved = JSON.parse(JSON.stringify(first.test.state));
@@ -273,8 +313,8 @@ export const RestoreMidPart: StoryObj = {
 
     const second = await candidate(canvasElement);
 
-    await step('Submit without touching the answer', async () => {
-      await second.open('ITM-choice');
+    await step('Submit from question 2, without opening question 1 again', async () => {
+      await second.open('ITM-text_entry');
       await second.submit();
     });
 
@@ -319,18 +359,20 @@ export const TimeUpSubmitsAndScoresThePart: StoryObj = {
     `;
   },
   play: async ({ canvasElement, step }) => {
-    const { open, choose, variableOf, testOutcome } = await candidate(canvasElement);
+    const { open, choose, variableOf, pendingOf, testOutcome } = await candidate(canvasElement);
 
-    await step('Answer question 1 right; the test is not scored yet', async () => {
+    await step('Answer question 1 right; nothing is scored yet', async () => {
       await open('ITM-choice');
       await choose(RIGHT);
-      await waitFor(() => expect(Number(variableOf('ITM-choice', 'SCORE'))).toBe(1));
+      await waitFor(() => expect(Number(pendingOf('ITM-choice', 'SCORE'))).toBe(1));
+      expect(Number(variableOf('ITM-choice', 'SCORE') ?? 0)).toBe(0);
       expect(Number(testOutcome('TEST_SCORE'))).toBe(0);
     });
 
     await step('A minute passes: the answer counts its one attempt, and the test outcome has it', async () => {
       now += 61_000;
       await waitFor(() => expect(variableOf('ITM-choice', 'numAttempts')).toBe('1'), { timeout: 5000 });
+      expect(Number(variableOf('ITM-choice', 'SCORE'))).toBe(1);
       await waitFor(() => expect(Number(testOutcome('TEST_SCORE'))).toBe(1));
     });
   }

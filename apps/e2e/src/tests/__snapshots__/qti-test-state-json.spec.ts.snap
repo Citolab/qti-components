@@ -4082,6 +4082,16 @@ exports[`qti-test state and testContext JSON > reads the same with a section on 
       "items": [
         {
           "identifier": "item-1",
+          "pendingOutcomes": [
+            {
+              "identifier": "SCORE",
+              "value": "0",
+            },
+            {
+              "identifier": "MAXSCORE",
+              "value": "1",
+            },
+          ],
           "variables": [
             {
               "identifier": "completionStatus",

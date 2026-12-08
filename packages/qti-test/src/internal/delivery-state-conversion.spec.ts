@@ -168,6 +168,33 @@ describe('qtiTestStateFromDeliveryState', () => {
     expect(qtiTestStateFromDeliveryState(delivery)).toEqual(stored);
   });
 
+  it('round-trips the outcomes held for an item of a simultaneous part', () => {
+    const held: QtiTestState = {
+      ...stored,
+      test: {
+        ...stored.test,
+        items: stored.test.items.map(item =>
+          item.identifier === 'item-1'
+            ? {
+                ...item,
+                pendingOutcomes: [
+                  { identifier: 'SCORE', value: '1' },
+                  { identifier: 'FEEDBACK', value: null }
+                ]
+              }
+            : item
+        )
+      }
+    };
+    const delivery = deliveryStateFromQtiTestState(held, inputs);
+    expect(delivery.items['item-1'].pendingOutcomes).toEqual([
+      { identifier: 'SCORE', value: '1' },
+      { identifier: 'FEEDBACK', value: null }
+    ]);
+    expect(delivery.items['item-2'].pendingOutcomes).toBeUndefined();
+    expect(qtiTestStateFromDeliveryState(delivery)).toEqual(held);
+  });
+
   it('writes every item of the order, in that order, and leaves out stored items the order lacks', () => {
     const state: QtiTestState = {
       ...stored,

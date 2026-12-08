@@ -254,10 +254,11 @@ export class TestNavigation extends LitElement {
   /**
    * Submits every test part with simultaneous submission that is not submitted yet, as a paper exam
    * is handed in (QTI 3 info model §2.8.2; decided 2026-12-01, `plans/host-api.md`): each item the
-   * candidate opened gets its one attempt (`numAttempts` 1) and, when it is not adaptive,
-   * `completionStatus` `completed`; every session closes (`submitTestPart`). The responses were
-   * scored in the background as they changed, so nothing is processed again here. The caller runs
-   * the test's outcome processing after it (`submit()`). Sends `qc-test-part-submitted` per part.
+   * candidate opened gets its one attempt (`numAttempts` 1), the outcomes held for it and, when it is
+   * not adaptive, `completionStatus` `completed`; every session closes (`submitTestPart`). The
+   * responses were scored in the background as they changed and the results held, so nothing is
+   * processed again here. The caller runs the test's outcome processing after it (`submit()`).
+   * Sends `qc-test-part-submitted` per part.
    */
   #submitTestParts = (): void => {
     if (!this.#model) return;
@@ -292,7 +293,10 @@ export class TestNavigation extends LitElement {
       this.#sessions.set(item, session);
       if (session.numAttempts === before.numAttempts) continue;
       submitted.push(item);
+      // The results held since the background runs become the item's outcomes now, as QTI has
+      // response processing take place when the part is complete (info model §2.8.2).
       host.updateItemVariables(item, [
+        ...host.takeHeldOutcomes(item),
         { identifier: 'numAttempts', value: String(session.numAttempts) },
         ...(session.adaptive ? [] : [{ identifier: 'completionStatus', value: 'completed' }])
       ]);
@@ -638,13 +642,14 @@ export class TestNavigation extends LitElement {
     const itemRefId = this.#itemRefIdOf(_event.composedPath()[0]);
     if (itemRefId) this.#changed.add(itemRefId);
     // A part with simultaneous submission is a paper exam (decided 2026-12-01): every change is
-    // scored in the background, without ending the attempt, so a saved state always holds the
-    // scores. `auto-score-items` adds nothing there. An item whose `SCORE` is `external-scored` is
-    // left alone, as `auto-score-items` left it: a run would reset the score a scorer gave.
+    // scored in the background, without ending the attempt, and the results are held in the state
+    // until the part is submitted (Q-3), so a saved state always has them. `auto-score-items` adds
+    // nothing there. An item whose `SCORE` is `external-scored` is left alone, as
+    // `auto-score-items` left it: a run would reset the score a scorer gave.
     if (this.#submissionModeOf(itemRefId) === 'simultaneous') {
       const computedItem = this.computedItemFor(itemRefId!);
       if (computedItem?.rules?.done || computedItem?.externalScored) return;
-      this.#assessmentItemFor(itemRefId)?.scoreResponse();
+      this.#holdScore(itemRefId!, this.#assessmentItemFor(itemRefId));
       return;
     }
     // Its time is up: a change is not scored (QTI 3 info model §7.40).
@@ -962,8 +967,16 @@ export class TestNavigation extends LitElement {
       if (this.#submissionModeOf(itemRef.identifier) !== 'simultaneous') continue;
       const computedItem = this.computedItemFor(itemRef.identifier);
       if (!computedItem || computedItem.rules?.done || computedItem.externalScored) continue;
-      if (element.scoreResponse()) this.#scoredOnArrival.add(element);
+      if (this.#holdScore(itemRef.identifier, element)) this.#scoredOnArrival.add(element);
     }
+  }
+
+  /** Scores the item in the background and holds the outcomes until its part is submitted; false without response processing. */
+  #holdScore(itemRefId: string, element: QtiAssessmentItem | null | undefined): boolean {
+    const outcomes = element?.scoreResponse();
+    if (!outcomes) return false;
+    this.#testHost.value?.holdOutcomes(itemRefId, outcomes);
+    return true;
   }
 
   /** The items this navigation disabled because their attempts are used, so it releases only those. */

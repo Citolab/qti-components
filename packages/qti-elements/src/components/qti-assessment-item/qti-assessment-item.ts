@@ -28,11 +28,12 @@ import type { ItemContext } from '@qti-components/base';
  */
 
 /**
- * What the item needs of its response processing: start a run for an attempt. The result comes
- * back as an event.
+ * What the item needs of its response processing: start a run for an attempt. The result of a run
+ * that ends the attempt comes back as an event; a background run returns its outcomes.
  */
 interface ResponseProcessor {
-  processResponse(options: { numAttempts: number; endsAttempt?: boolean }): void;
+  processResponse(options: { numAttempts: number; endsAttempt?: true }): void;
+  processResponse(options: { numAttempts: number; endsAttempt: false }): OutcomeEntry[];
 }
 
 /** @public */
@@ -402,25 +403,18 @@ export class QtiAssessmentItem extends LitElement {
   /**
    * Scores the responses as they are now without ending the attempt, for a part with simultaneous
    * submission, which submits all its items at once (QTI 3 info model §2.8.2; roadmap 1 T6). The run
-   * sees the attempt begun (`numAttempts` one more than ended), starts every outcome from its
-   * default, and leaves `numAttempts` and `completionStatus` as they are; the outcomes are published
-   * as a plain context update, not as an ended attempt. Without response processing nothing happens.
+   * sees the attempt begun (`numAttempts` one more than ended) and starts every outcome from its
+   * default. Nothing is applied or sent: the item keeps its outcomes, and the outcomes the run gave
+   * (without `numAttempts` and `completionStatus`) are returned for the delivery to hold until the
+   * part is submitted (`plans/qti-decisions.md` Q-3).
    *
    * @internal `test-navigation` calls it on every response change in a simultaneous part.
-   * @returns whether the item has response processing.
+   * @returns the outcomes, or null when the item has no response processing.
    */
-  public scoreResponse(): boolean {
+  public scoreResponse(): OutcomeEntry[] | null {
     const processor = this.querySelector<HTMLElement & Partial<ResponseProcessor>>('qti-response-processing');
-    if (typeof processor?.processResponse !== 'function') return false;
-    processor.processResponse({ numAttempts: +this.getVariable('numAttempts')?.value + 1, endsAttempt: false });
-    this.dispatchEvent(
-      new CustomEvent<{ itemContext: ItemContext }>('qti-item-context-updated', {
-        bubbles: true,
-        composed: true,
-        detail: { itemContext: this._context }
-      })
-    );
-    return true;
+    if (typeof processor?.processResponse !== 'function') return null;
+    return processor.processResponse({ numAttempts: +this.getVariable('numAttempts')?.value + 1, endsAttempt: false });
   }
 
   #processResponse(countNumAttempts: boolean, reportValidity: boolean, endedBy?: string): boolean {

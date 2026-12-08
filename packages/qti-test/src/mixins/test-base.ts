@@ -45,6 +45,10 @@ export interface TestBaseInterface extends LitElement {
   submitItems(itemRefIds: readonly string[]): void;
   /** @internal After a restore: every item instance with an attempt counted gets its values as submitted. */
   submitAttemptedItems(): void;
+  /** @internal Holds a background run's outcomes for an item until its part is submitted; null clears them. */
+  holdOutcomes(itemRefID: string, outcomes: readonly { identifier: string; value: unknown }[] | null): void;
+  /** @internal The outcomes held for an item, cleared as they are taken. */
+  takeHeldOutcomes(itemRefID: string): { identifier: string; value: string | string[] | null }[];
 }
 
 /**
@@ -135,6 +139,28 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
 
     #writeItem(id: string, write: ItemWrite): void {
       if (this.#values.writeItem(id, write)) this.#commit();
+    }
+
+    /**
+     * Holds the outcomes a background run gave an item of a part with simultaneous submission, until
+     * the part is submitted (`plans/qti-decisions.md` Q-3); null clears them. They go to the state,
+     * not to the item's variables.
+     * @internal
+     */
+    holdOutcomes(itemRefID: string, outcomes: readonly { identifier: string; value: unknown }[] | null): void {
+      this.#writeItem(itemRefID, { pendingOutcomes: outcomes });
+    }
+
+    /**
+     * The outcomes held for an item, cleared as they are taken: the part is submitted and they become
+     * the item's outcomes. Empty when nothing is held.
+     * @internal
+     */
+    takeHeldOutcomes(itemRefID: string): { identifier: string; value: string | string[] | null }[] {
+      const held = this.#values.delivery.items[itemRefID]?.pendingOutcomes;
+      if (!held) return [];
+      this.#writeItem(itemRefID, { pendingOutcomes: null });
+      return held.map(({ identifier, value }) => ({ identifier, value: Array.isArray(value) ? [...value] : value }));
     }
 
     /**

@@ -8,6 +8,7 @@ import { mapResponse, mapResponsePoint, matchCorrect } from '../../internal/temp
 import { dispatchPublic } from '../../public-events';
 
 import type { ItemContext, OutcomeVariable } from '@qti-components/base';
+import type { OutcomeEntry } from '../../internal/event-types';
 import type { PropertyValueMap } from 'lit';
 
 type OutcomeValue = string | string[] | null | undefined;
@@ -90,10 +91,22 @@ export class QtiResponseProcessing extends LitElement {
    *
    * With `endsAttempt: false` (a part with simultaneous submission scores in the background, roadmap
    * 1 T6) the run scores the responses without ending the attempt: every outcome starts from its
-   * default, adaptive or not, so a run never builds on the last, and neither `numAttempts` nor
-   * `completionStatus` is sent back; the delivery keeps both until the part is submitted.
+   * default, adaptive or not, so a run never builds on the last. Nothing is sent: the outcomes,
+   * without `numAttempts` and `completionStatus`, are returned, and the delivery holds them until the
+   * part is submitted (`plans/qti-decisions.md` Q-3).
    */
-  public processResponse({ numAttempts, endsAttempt = true }: { numAttempts: number; endsAttempt?: boolean }): void {
+  public processResponse(options: { numAttempts: number; endsAttempt?: true }): void;
+  /** Scores in the background without ending the attempt and returns the outcomes; sends nothing. */
+  public processResponse(options: { numAttempts: number; endsAttempt: false }): OutcomeEntry[];
+  /** Either of the two above, decided by `endsAttempt` at run time. */
+  public processResponse(options: { numAttempts: number; endsAttempt?: boolean }): OutcomeEntry[] | void;
+  public processResponse({
+    numAttempts,
+    endsAttempt = true
+  }: {
+    numAttempts: number;
+    endsAttempt?: boolean;
+  }): OutcomeEntry[] | void {
     const copy = this.#copy;
     if (!copy) return;
     const reset = !endsAttempt || this.closest('qti-assessment-item')?.getAttribute('adaptive') !== 'true';
@@ -107,13 +120,16 @@ export class QtiResponseProcessing extends LitElement {
 
     this.#runRules();
 
-    const kept = endsAttempt ? [] : ['numAttempts', 'completionStatus'];
+    if (!endsAttempt) {
+      return copy.variables
+        .filter(v => v.type === 'outcome' && v.identifier !== 'completionStatus')
+        .map(({ identifier, value }) => ({ identifier, value }) as OutcomeEntry);
+    }
     dispatchPublic(this, 'qc-item-set-outcomes', {
       outcomes: copy.variables
         .filter(v => v.type === 'outcome' || v.identifier === 'numAttempts')
-        .filter(v => !kept.includes(v.identifier))
         .map(({ identifier, value }) => ({ identifier, value })),
-      responseProcessed: endsAttempt
+      responseProcessed: true
     });
   }
 

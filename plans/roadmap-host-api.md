@@ -539,8 +539,9 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
 - [x] F-10: order reads only `min-choices` and `max-choices`, no alias (host-api.md → Decided).
 - [x] F-11: gaps are the order's interaction state (`interactionState`), and the response is QTI's,
       without gaps (qti-decisions.md Q-1, decided 2026-12-04 with the user).
-- [ ] Simultaneous part: the background processing before the part is complete, documented as a
-      deviation in T6 (host-api.md → Decided, §2.8.2, §4.6), fixed or re-decided with the user.
+- [x] Simultaneous part: the background processing before the part is complete, documented as a
+      deviation in T6 (host-api.md → Decided, §2.8.2, §4.6), fixed or re-decided with the user:
+      results held until the part is submitted (Q-3, narrowed, decided 2026-12-08).
 - [ ] Q13_L2_D106 (match, `qti-header-hidden`) passes; it is xfail today, which `stories.md` does not
       allow for conformance.
 - [x] The outcome-processing suite (`apps/e2e/src/tests/outcome-processing-lit.spec.ts`) runs again
@@ -602,6 +603,18 @@ identifier (`RESPONSE_cr`), so it never sees the candidate's positions.
 `qti-graphic-order-interaction` has no slots, so no gaps. Q15-L1-D6 now expects `['A']`. Which
 hosts read an order's response was not surveyed in the hosts' code: the entries go to all five,
 read from source.
+
+Found (2026-12-08, simultaneous part): decided with the user to keep the background runs but hold
+their results until the part is submitted, in a new optional per-item state field
+`pendingOutcomes` (`QtiTestState` and `DeliveryState`, with vectors). `processResponse` with
+`endsAttempt: false` returns the outcomes instead of sending `qc-item-set-outcomes`, and
+`test-navigation` holds them; `submit()` and time-up set them with `numAttempts` and
+`completionStatus`. `conformance/spec/submission/simultaneous.stories.ts` asserts the held values,
+the defaults mid-part, no `qc-item-outcomes-changed`, the scores after submit and after time-up,
+and a resume mid-part that submits without reopening the answered item; that story fails with the
+restore of `pendingOutcomes` removed. Q-3 stays a deviation, narrowed: an expression that reads the
+moment it runs (`duration`) can differ from a run at submission. CitoTestUit does not call
+`submit()` at hand-in (its T6 entry), so its saved states now hold default scores until it does.
 
 Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
 remaining deviation has a `Q-` entry.

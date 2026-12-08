@@ -71,6 +71,10 @@ export interface TestHost extends HTMLElement {
    * responses as they are now, until the next submission (`qti-test`'s method, roadmap 1 T8d3).
    */
   submitItems(itemRefIds: readonly string[]): void;
+  /** Holds a background run's outcomes for an item until its part is submitted; null clears them. */
+  holdOutcomes(itemRefID: string, outcomes: readonly { identifier: string; value: unknown }[] | null): void;
+  /** The outcomes held for an item, cleared as they are taken. */
+  takeHeldOutcomes(itemRefID: string): { identifier: string; value: string | string[] | null }[];
   /** Runs the test's outcome processing (`qti-test`'s method); false when the test has none. */
   outcomeProcessing(): boolean;
   /** Sets the candidate's comment on an item-ref; null clears it. `test-navigation` checks `rules.mayComment` first. */

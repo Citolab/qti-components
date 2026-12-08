@@ -42,6 +42,14 @@ export interface QtiTestStateItem {
    * `allow-comment` allows it (QTI 3 `qti-item-session-control`). Not assessed (roadmap 1 T3c).
    */
   comment?: string;
+  /**
+   * In a part with simultaneous submission: the outcomes the item's response processing gave its
+   * responses so far, held until the part is submitted, when they become the item's outcomes (QTI 3
+   * info model §2.8.2: response processing waits for the part). Until then the item's own outcomes
+   * keep their values. Keep it with the state, or a resumed part submits the items not opened again
+   * without their scores.
+   */
+  pendingOutcomes?: QtiTestStateValue[];
 }
 
 /** @public */

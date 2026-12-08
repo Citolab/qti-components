@@ -292,6 +292,7 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
       for (const saved of state.test.items) {
         this.updateItemVariables(saved.identifier, saved.variables, saved.state);
         this.updateItemComment(saved.identifier, typeof saved.comment === 'string' ? saved.comment : null);
+        this.holdOutcomes(saved.identifier, Array.isArray(saved.pendingOutcomes) ? saved.pendingOutcomes : null);
       }
       this.#warnLeftOut(state);
       // A stored state does not say what was submitted (roadmap 1 T8 decision 6): an item with an

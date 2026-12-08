@@ -738,7 +738,7 @@ export class QtiAssessmentItem extends LitElement {
     // @deprecated (undocumented)
     set responses(myResponses: ResponseInteraction[]);
     // @internal
-    scoreResponse(): boolean;
+    scoreResponse(): OutcomeEntry[] | null;
     setOutcomes(outcomes: readonly OutcomeEntry[]): void;
     // @deprecated (undocumented)
     setOutcomeVariable(identifier: string, value: string | string[] | undefined): void;
@@ -2403,10 +2403,18 @@ export class QtiResponseProcessing extends LitElement {
     constructor();
     // (undocumented)
     firstUpdated(_changedProperties: PropertyValueMap<any> | Map<PropertyKey, unknown>): void;
-    processResponse(input: {
+    processResponse(options: {
+        numAttempts: number;
+        endsAttempt?: true;
+    }): void;
+    processResponse(options: {
+        numAttempts: number;
+        endsAttempt: false;
+    }): OutcomeEntry[];
+    processResponse(options: {
         numAttempts: number;
         endsAttempt?: boolean;
-    }): void;
+    }): OutcomeEntry[] | void;
     // (undocumented)
     render(): lit.TemplateResult<1>;
     // (undocumented)
@@ -2804,6 +2812,7 @@ export interface QtiTestState {
 export interface QtiTestStateItem {
     comment?: string;
     identifier: string;
+    pendingOutcomes?: QtiTestStateValue[];
     state?: Record<string, string | null>;
     // (undocumented)
     variables: (QtiTestStateValue & {
