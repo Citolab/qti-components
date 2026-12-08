@@ -87,7 +87,7 @@ flowchart LR
 
   P2["5·2 src on qti-test, start-up"]:::doing
   P6["5·6 options as attributes"]:::done
-  P13["5·13 side-effect-free registration"]:::todo
+  P13["5·13 side-effect-free registration"]:::done
   P15["5·15 QTI 3 only"]:::todo
   G5a["G5, part: every element in the CEM"]:::todo
   P17["5·17 QTI support matrix"]:::todo

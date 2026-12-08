@@ -774,7 +774,7 @@ export class QtiAssessmentItemCorrection extends QtiAssessmentItem {
     showCorrectResponse(show: boolean): void;
 }
 
-// @public (undocumented)
+// @public
 export class QtiAssessmentItemRef extends LitElement {
     // (undocumented)
     get assessmentItem(): QtiAssessmentItem | null;

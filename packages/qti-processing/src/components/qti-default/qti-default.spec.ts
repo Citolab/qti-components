@@ -3,7 +3,6 @@ import '@citolab/qti-components';
 import { html, render } from 'lit';
 import { provide } from '@lit/context';
 import { LitElement } from 'lit';
-import { customElement } from 'lit/decorators.js';
 
 import { type ItemContext } from '@qti-components/base';
 import { itemContext, submittedTestContext } from '@qti-components/base/internal';
@@ -12,7 +11,6 @@ import type { OutcomeVariable, VariableDeclaration, TestContext } from '@qti-com
 import type { QtiDefault } from './qti-default';
 
 // Mock item context provider
-@customElement('mock-item-provider')
 class MockItemProvider extends LitElement {
   @provide({ context: itemContext })
   itemContext: ItemContext = {
@@ -23,9 +21,9 @@ class MockItemProvider extends LitElement {
     return html`<slot></slot>`;
   }
 }
+customElements.define('mock-item-provider', MockItemProvider);
 
 // Mock test context provider
-@customElement('mock-test-provider')
 class MockTestProvider extends LitElement {
   @provide({ context: submittedTestContext })
   testContext: TestContext = {
@@ -36,6 +34,7 @@ class MockTestProvider extends LitElement {
     return html`<slot></slot>`;
   }
 }
+customElements.define('mock-test-provider', MockTestProvider);
 
 describe('qti-default', () => {
   let testContainer: HTMLElement;
@@ -53,7 +52,6 @@ describe('qti-default', () => {
 
   describe('current item context', () => {
     it('should return default value from response variable in item context', async () => {
-      @customElement('test-item-provider-1')
       class TestItemProvider1 extends LitElement {
         @provide({ context: itemContext })
         itemContext: ItemContext = {
@@ -73,6 +71,7 @@ describe('qti-default', () => {
           return html`<slot></slot>`;
         }
       }
+      customElements.define('test-item-provider-1', TestItemProvider1);
 
       const template = () => html`
         <test-item-provider-1>
@@ -88,7 +87,6 @@ describe('qti-default', () => {
     });
 
     it('should return default value from outcome variable', async () => {
-      @customElement('test-item-provider-2')
       class TestItemProvider2 extends LitElement {
         @provide({ context: itemContext })
         itemContext: ItemContext = {
@@ -108,6 +106,7 @@ describe('qti-default', () => {
           return html`<slot></slot>`;
         }
       }
+      customElements.define('test-item-provider-2', TestItemProvider2);
 
       const template = () => html`
         <test-item-provider-2>
@@ -123,7 +122,6 @@ describe('qti-default', () => {
     });
 
     it('should return default value from template variable', async () => {
-      @customElement('test-item-provider-3')
       class TestItemProvider3 extends LitElement {
         @provide({ context: itemContext })
         itemContext: ItemContext = {
@@ -143,6 +141,7 @@ describe('qti-default', () => {
           return html`<slot></slot>`;
         }
       }
+      customElements.define('test-item-provider-3', TestItemProvider3);
 
       const template = () => html`
         <test-item-provider-3>
@@ -158,7 +157,6 @@ describe('qti-default', () => {
     });
 
     it('should return null when variable has no default value', async () => {
-      @customElement('test-item-provider-4')
       class TestItemProvider4 extends LitElement {
         @provide({ context: itemContext })
         itemContext: ItemContext = {
@@ -178,6 +176,7 @@ describe('qti-default', () => {
           return html`<slot></slot>`;
         }
       }
+      customElements.define('test-item-provider-4', TestItemProvider4);
 
       const template = () => html`
         <test-item-provider-4>
@@ -193,7 +192,6 @@ describe('qti-default', () => {
     });
 
     it('should return null when variable is not found', async () => {
-      @customElement('test-item-provider-5')
       class TestItemProvider5 extends LitElement {
         @provide({ context: itemContext })
         itemContext: ItemContext = {
@@ -213,6 +211,7 @@ describe('qti-default', () => {
           return html`<slot></slot>`;
         }
       }
+      customElements.define('test-item-provider-5', TestItemProvider5);
 
       const template = () => html`
         <test-item-provider-5>
@@ -230,7 +229,6 @@ describe('qti-default', () => {
 
   describe('item identifier prefixing (test context)', () => {
     it('should return default value from specific item in test context', async () => {
-      @customElement('test-context-provider-1')
       class TestContextProvider1 extends LitElement {
         @provide({ context: submittedTestContext })
         testContext: TestContext = {
@@ -268,6 +266,7 @@ describe('qti-default', () => {
           return html`<slot></slot>`;
         }
       }
+      customElements.define('test-context-provider-1', TestContextProvider1);
 
       const template = () => html`
         <test-context-provider-1>
@@ -283,7 +282,6 @@ describe('qti-default', () => {
     });
 
     it('should return different default values for different items', async () => {
-      @customElement('test-context-provider-2')
       class TestContextProvider2 extends LitElement {
         @provide({ context: submittedTestContext })
         testContext: TestContext = {
@@ -321,6 +319,7 @@ describe('qti-default', () => {
           return html`<slot></slot>`;
         }
       }
+      customElements.define('test-context-provider-2', TestContextProvider2);
 
       const template = () => html`
         <test-context-provider-2>
@@ -336,7 +335,6 @@ describe('qti-default', () => {
     });
 
     it('should return null when item is not found in test context', async () => {
-      @customElement('test-context-provider-3')
       class TestContextProvider3 extends LitElement {
         @provide({ context: submittedTestContext })
         testContext: TestContext = {
@@ -352,6 +350,7 @@ describe('qti-default', () => {
           return html`<slot></slot>`;
         }
       }
+      customElements.define('test-context-provider-3', TestContextProvider3);
 
       const template = () => html`
         <test-context-provider-3>
@@ -367,7 +366,6 @@ describe('qti-default', () => {
     });
 
     it('should return null when variable is not found in specified item', async () => {
-      @customElement('test-context-provider-4')
       class TestContextProvider4 extends LitElement {
         @provide({ context: submittedTestContext })
         testContext: TestContext = {
@@ -392,6 +390,7 @@ describe('qti-default', () => {
           return html`<slot></slot>`;
         }
       }
+      customElements.define('test-context-provider-4', TestContextProvider4);
 
       const template = () => html`
         <test-context-provider-4>
@@ -455,7 +454,6 @@ describe('qti-default', () => {
 
   describe('error cases', () => {
     it('should return null when identifier attribute is missing', async () => {
-      @customElement('test-item-provider-error-1')
       class TestItemProviderError1 extends LitElement {
         @provide({ context: itemContext })
         itemContext: ItemContext = {
@@ -466,6 +464,7 @@ describe('qti-default', () => {
           return html`<slot></slot>`;
         }
       }
+      customElements.define('test-item-provider-error-1', TestItemProviderError1);
 
       const template = () => html`
         <test-item-provider-error-1>
@@ -491,7 +490,6 @@ describe('qti-default', () => {
     });
 
     it('should return null for invalid identifier format', async () => {
-      @customElement('test-item-provider-error-2')
       class TestItemProviderError2 extends LitElement {
         @provide({ context: itemContext })
         itemContext: ItemContext = {
@@ -502,6 +500,7 @@ describe('qti-default', () => {
           return html`<slot></slot>`;
         }
       }
+      customElements.define('test-item-provider-error-2', TestItemProviderError2);
 
       const template = () => html`
         <test-item-provider-error-2>
@@ -519,7 +518,6 @@ describe('qti-default', () => {
 
   describe('complex default values', () => {
     it('should handle array default values for multiple cardinality', async () => {
-      @customElement('test-item-provider-array')
       class TestItemProviderArray extends LitElement {
         @provide({ context: itemContext })
         itemContext: ItemContext = {
@@ -539,6 +537,7 @@ describe('qti-default', () => {
           return html`<slot></slot>`;
         }
       }
+      customElements.define('test-item-provider-array', TestItemProviderArray);
 
       const template = () => html`
         <test-item-provider-array>
