@@ -7,6 +7,8 @@ import type { QtiExpression, QtiExpressionBase, QtiRuleBase, ResponseVariable } 
 /**
  * Web component that processes `setTemplateValue` in QTI.
  *
+ * @attr {string} identifier - Required. The template variable it sets.
+ *
  * @public
  */
 export class QtiSetTemplateValue extends QtiRule {

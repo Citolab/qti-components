@@ -12,12 +12,6 @@ import styles from './qti-graphic-gap-match-interaction.styles';
 
 import type { Graphic } from '@qti-components/interactions-core/internal';
 import type { CSSResultGroup } from 'lit';
-const SlottedBase = DragDropSlottedMixin(
-  Interaction,
-  'qti-gap-img, qti-gap-text',
-  'qti-associable-hotspot',
-  `slot[part~='bank']`
-);
 
 /**
  * Graphic gap-match interaction: candidates drag choices onto image hotspots.
@@ -36,7 +30,9 @@ const SlottedBase = DragDropSlottedMixin(
  * @public
  */
 export class QtiGraphicGapMatchInteraction extends DragDropSlottedSortableMixin(
-  SlottedBase,
+  // In the `extends` clause, not a `const`: the manifest analyzer follows only this form, and an
+  // element behind a `const` inherits no attribute there (tools/cem/attribute-reads.spec.ts).
+  DragDropSlottedMixin(Interaction, 'qti-gap-img, qti-gap-text', 'qti-associable-hotspot', `slot[part~='bank']`),
   '[data-draggable="true"]'
 ) {
   static override styles: CSSResultGroup = styles;

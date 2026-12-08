@@ -9,6 +9,8 @@
       "@citolab/qti-components/qti-elements": ["./packages/qti-components/src/elements.ts"],
       "@citolab/qti-components/qti-test": ["./packages/qti-components/src/test.ts"],
       "@citolab/qti-components/qti-test/plugin-api": ["./packages/qti-components/src/test-plugin-api.ts"],
+      "@citolab/qti-components/corrections": ["./packages/qti-components/src/corrections.ts"],
+      "@citolab/qti-components/corrections-css": ["./packages/qti-corrections/src/corrections-css.ts"],
       "@qti-components/base": ["./packages/qti-base/src/index.ts"],
       "@qti-components/base/*": ["./packages/qti-base/src/*"],
       "@qti-components/elements": ["./packages/qti-elements/src/index.ts"],

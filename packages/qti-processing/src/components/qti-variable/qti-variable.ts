@@ -1,6 +1,12 @@
 import { QtiExpression } from '@qti-components/base';
 
-/** @public */
+/**
+ * The value of an item, outcome, response or template variable.
+ *
+ * @attr {string} identifier - Required. The variable whose value it returns.
+ *
+ * @public
+ */
 export class QtiVariable extends QtiExpression<string | string[]> {
   public override getResult() {
     const identifier = this.getAttribute('identifier') || '';

@@ -31,7 +31,13 @@ keeps its number and heading as `Q-<n>: (withdrawn: QTI decides, <ref>)`.
 - **We do:** <the behaviour, precise enough to test>
 - **Rejected:** <the alternatives, and why>
 - **Recorded also in:** <host-api.md Decided, roadmap row, host file, test or story that proves it>
+- **Rows:** <deviation only: the support-matrix rows it makes partial, `qti-x` or `qti-x@attr`, comma-separated>
 ```
+
+`Rows:` is read by the QTI support matrix generator (roadmap 5 phase 17,
+[qti-support-matrix.md](qti-support-matrix.md) decision 4): every row it names shows as `partial`
+with a link to the entry. A `deviation` entry without it fails the matrix's drift spec once that
+exists; the entries written before 2026-12-08 get the field in the generator's PR.
 
 Status markers: an entry marked **Open** has no decision yet. A candidate marked **to confirm** was
 registered by a side session, or is a reading the user has not yet confirmed; it must be confirmed

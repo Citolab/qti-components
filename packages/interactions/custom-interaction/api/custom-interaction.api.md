@@ -8,7 +8,7 @@ import type { CSSResultGroup } from 'lit';
 import { Interaction } from '@qti-components/base';
 import { TemplateResult } from 'lit';
 
-// @public (undocumented)
+// @public
 export class QtiCustomInteraction extends Interaction {
     constructor();
     // (undocumented)

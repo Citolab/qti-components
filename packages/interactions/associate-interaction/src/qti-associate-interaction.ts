@@ -12,13 +12,6 @@ import styles from './qti-associate-interaction.styles';
 
 import type { QtiSimpleAssociableChoice } from '@qti-components/interactions-core/elements/qti-simple-associable-choice';
 import type { CSSResultGroup } from 'lit';
-const SlottedBase = DragDropSlottedMixin(
-  Interaction,
-  'qti-simple-associable-choice',
-  `[part~='drop']`,
-  `slot[name='qti-simple-associable-choice']`,
-  'pointerWithin'
-);
 
 /**
  * Drag-and-drop associate interaction: candidates pair associable choices.
@@ -38,7 +31,18 @@ const SlottedBase = DragDropSlottedMixin(
  *
  * @public
  */
-export class QtiAssociateInteraction extends DragDropSlottedSortableMixin(SlottedBase, '[data-draggable="true"]') {
+export class QtiAssociateInteraction extends DragDropSlottedSortableMixin(
+  // In the `extends` clause, not a `const`: the manifest analyzer follows only this form, and an
+  // element behind a `const` inherits no attribute there (tools/cem/attribute-reads.spec.ts).
+  DragDropSlottedMixin(
+    Interaction,
+    'qti-simple-associable-choice',
+    `[part~='drop']`,
+    `slot[name='qti-simple-associable-choice']`,
+    'pointerWithin'
+  ),
+  '[data-draggable="true"]'
+) {
   static override styles: CSSResultGroup = styles;
   @state() protected _childrenMap: Element[] = [];
 

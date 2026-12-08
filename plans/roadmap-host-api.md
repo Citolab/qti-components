@@ -57,7 +57,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 14  | `qc-` names for our own elements                  | G1             | dropped |
 | 15  | QTI 3 only                                        | none           | done    |
 | 16  | Docs prose on the Astro site (10.x)               | G1             | todo    |
-| 17  | QTI support matrix, generated                     | none           | todo    |
+| 17  | QTI support matrix, generated                     | none           | doing   |
 | 18  | Every deviation in what we support fixed          | T8             | todo    |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
@@ -275,8 +275,9 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
       whether `computedContext` is renamed decided ([delivery-state.md](delivery-state.md)): both
       contexts and their types `@deprecated`, `view` a property on `qti-test`, `computedContext`
       kept (2026-12-08).
-- [ ] Contract stories for every member; host-shaped tests (Kennisnet first, then CitoTestUit and
-      Examenkompas, the other day-one hosts; issue #251).
+- [ ] Contract stories for every member; host-shaped tests (Kennisnet first, then Examenkompas;
+      issue #251). CitoTestUit gets none: it is tested by hand online with its team (decided
+      2026-12-08).
   - [x] A spec fails on a member with no story, with a shrink-only list of the gaps
         (`tools/host-api/host-api-stories.spec.ts`); stories for `view` and
         `postLoadTransformCallback` on `qti-test` and the item's delivery options (2026-12-08).
@@ -288,11 +289,41 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
         `debug`, `test.plugins` and `<test-section-link>`, `<test-lock>`'s `unlock()`; new
         `test-container` and `test-lock` `.api` files. What is left on the gap list is not built.
   - [ ] Host-shaped tests.
+    - Kennisnet done (2026-12-08): `apps/e2e/src/tests/hosts/kennisnet.spec.ts`, with the shared
+      `host-harness.ts` for the Examenkompas suite.
+- [ ] The `--button-*` slots in qti-theme `CONTRACT.md` §8 as host API, each reading its old
+      `--test-button-*` name for one major (decided 2026-12-08, host-api.md → Decided).
 - [x] Before stripping: `host-api.md` lists what the day-one hosts import today (2026-12-07,
       host-api.md → Types and helpers; entries in each host's file). Found 2026-12-04 for
       CitoTestUit and QTI-Editor, then surveyed for all six hosts.
 
 Done when: CI fails on any change to the public surface that `host-api.md` does not list.
+
+Found (2026-12-08), writing the Kennisnet host-shaped tests (`apps/e2e/src/tests/hosts/kennisnet.spec.ts`;
+entries in `kennisnet.md`):
+
+- `item.setOutcomes` in `qc-item-rendered` does not stick: the test restores the item from `state`
+  after the event and overwrites the outcomes (run). host-api.md says "decorate it here"; markup
+  stays, variables do not. `qti-test.setOutcomes(outcomes, itemRefId)` works, also for an item not on
+  screen, and is what `kennisnet.md` now recommends. Proposed for phase 9 (a load's lifecycle):
+  restore before `qc-item-rendered`, or say on this event that variables are written through the test.
+- Without `<test-navigation>` nothing ends an attempt: `qc-test-end-attempt` reaches `qti-test`
+  but only `test-navigation` handles it, and used items are not closed (run); `computedContext`
+  is provided there too (read). host-api.md's example and its Deprecated row still say to leave
+  the wrapper out; the fold that would allow that was withdrawn (Decided, 2026-10-30, "not yet
+  revisited"). The host tests place it, as Kennisnet does. Open in host-api.md → Open decisions.
+- With it, Kennisnet's `numAttempts` write through `updateItemVariables` counts: the first Nakijken
+  closes an item with QTI's default `max-attempts` (1), so the `max-attempts="0"` package change in
+  `kennisnet.md` is required.
+- A bug: a resumed item whose attempts are used is `disabled` and its choice interaction is
+  `disabled`, but its choices are not, so a click still changes the response (run). Read from
+  source: `choices.mixin.ts` watches `disabled` with `waitUntilFirstUpdate`, so an interaction
+  disabled from its first render never passes it on. Not fixed here; an `it.todo` in the suite.
+- `navigateTo` to the item on screen fetches and renders it again, so Kennisnet's reload after submit
+  needs no request from the page. `href` is reachable through `qc-test-loaded`'s test element.
+- Four questions that need a decision, in host-api.md → Open decisions: whether `<test-navigation>`
+  is deprecated, "answered" for a host, a verdict for a manually scored open question, and types for
+  the corrections options and methods.
 
 Found (2026-12-08), writing the rest of the stories: `qc-item-set-outcomes` sent by a plugin inside
 `<qti-item>` (beside the item, as host-api.md places item plugins) does nothing. Only the item
@@ -453,17 +484,16 @@ remains is a live example.
 ### 17. QTI support matrix, generated
 
 Decided 2026-12-04 with the user: 10.0 says exactly what it supports, and it is generated, not
-written. Plan: [qti-support-matrix.md](qti-support-matrix.md) (drafted 2026-12-08; its open
-questions go to the user before the generator is built). Scope: `tools/`, `cem.config.mjs`, the docs
-site.
+written. Plan: [qti-support-matrix.md](qti-support-matrix.md) (decided 2026-12-08 with the user).
+Scope: `tools/`, `cem.config.mjs`, the docs site.
 
-- [ ] A generator joins three sources into one table per QTI element and attribute: - the QTI 3 XSD, pinned to the conformance suite's version: what exists in QTI; - the custom-elements manifest: which `qti-*` elements and attributes we implement; - the conformance stories by criterion id (pass, todo, xfail from the vitest run): which
+- [ ] A generator joins three sources into one table per QTI element and attribute: - the QTI 3 XSD, pinned to the conformance suite's version: what exists in QTI; - the custom-elements manifest: which `qti-*` elements and attributes we implement; - the conformance stories by criterion id (pass, todo, xfail from their tags; the run enforces them, plan decision 3): which
       behave as QTI says.
 - [ ] Every XSD element or attribute absent from the CEM is an explicit "not supported" row; partial
       support links to its `Q-` entry in `plans/qti-decisions.md`. Multi-part tests are partial until
       roadmap 1 T7, the built-in `duration` variables until roadmap 1 T9 (Q-50).
-- [ ] The CEM is complete: a check fails when an element registered in a `register.ts` is missing
-      from it (the CEM reads only JSDoc `@customElement` and `@attr`; the part of G5 10.0 needs).
+- [x] The CEM is complete: a check fails when an element registered in a `register.ts` is missing
+      from it (the part of G5 10.0 needs): `tools/cem/registered-elements.spec.ts`.
 - [ ] Attributes read by another element than the one that carries them (a response declaration's,
       read by processing) are annotated in one explicit list, so they do not show as unsupported.
 - [ ] The generated page is checked in and on the site; CI fails when it differs from a fresh run.
@@ -473,6 +503,30 @@ site.
 
 Done when: every QTI 3 element and attribute has a row that says supported, partial (with its `Q-`
 entry) or not supported, and nothing in it is written by hand.
+
+Found (2026-12-08): every registered element was in the CEM already. The analyzer reads the
+`{ tag, ctor }` arrays (`elementManifestDefinitionsPlugin` in `cem.config.mjs`) and Lit's
+`@property`, not only JSDoc; no JSDoc was missing. The check reads those arrays through the
+TypeScript checker, spreads included, and fails when the plugin skipped a class. The correction
+variants re-register the interactions' tags and pass on the interaction's entry. Not covered: an
+attribute an element reads with `getAttribute` but does not declare; 69 of the 135 QTI tags in the
+CEM list no attribute, some of which read QTI attributes (`qti-variable`'s `identifier`). That is a
+question for the phase plan.
+
+Found (2026-12-08, plan decision 2): 20 elements handled an attribute the CEM did not list.
+`tools/cem/attribute-reads.spec.ts` now fails on one: it reads `getAttribute`/`hasAttribute` on
+`this`, one helper call deep (`selectionFrom(this)`), and each tagged element's Lit `@property`
+chain, and compares with the CEM. 16 got `@attr` JSDoc. Associate, graphic gap match and order
+listed none of `Interaction`'s attributes: the analyzer follows a mixin chain only in the `extends`
+clause, not through a `const`, so the chain moved there. `qti-template-processing` read a `template`
+attribute QTI does not define there (info model §5.156 lists none) and only logged it; that read is
+gone. An attribute that is read but does nothing is declared with a description starting
+`Not implemented.`, the convention the CEM already uses, which the generator reads as "not
+supported". Not covered: a mixin whose return type is a cast interface hides its `@property` members
+from the checker (`DragDropSlottedMixin`'s `max-associations`); its elements list them through the
+analyzer anyway. Open: `qti-response-processing` with a standard `template` replaces its own rules
+with the template's, where QTI says the internal rules are preferred when both are given (info model
+§4.6, `template`); not decided yet, so no `Q-` entry.
 
 ### 18. Every deviation in what we support fixed
 

@@ -9,6 +9,8 @@ import type { QtiRuleBase } from '@qti-components/base';
 /**
  * Web component that processes `setOutcomeValue` in QTI.
  *
+ * @attr {string} identifier - Required. The outcome variable it sets.
+ *
  * @public
  */
 export class QtiSetOutcomeValue extends QtiRule {
