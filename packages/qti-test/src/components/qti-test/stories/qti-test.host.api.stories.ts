@@ -1,6 +1,7 @@
 import { ContextEvent } from '@lit/context';
 import { html, render } from 'lit';
 import { expect, fn, spyOn, waitFor, within } from 'storybook/test';
+import { within as withinShadow } from 'shadow-dom-testing-library';
 
 import { computedContext } from '@qti-components/base';
 
@@ -818,5 +819,67 @@ export const ClockMeasuresTimeLimits: StoryObj = {
     await waitFor(() => expect(test.state.session.timing?.test.since).toBe(now));
     now += 5_000;
     expect(test.state.session.timing?.test).toEqual({ spent: 5_000, since: now });
+  }
+};
+
+/**
+ * `view` says who looks at the test, and so which `view`-tagged content shows: the item's
+ * candidate-only rubric block shows to the candidate and hides from a scorer. The host sets it as
+ * an attribute or a property; the element never writes it back.
+ */
+export const ViewShowsTheContentForThatAudience: StoryObj = {
+  parameters: { testTimeout: 60000 },
+  render: () => html`
+    <div data-testid="host">
+      <qti-test navigate="item" view="scorer">
+        <test-navigation>
+          <test-container test-url="/assets/qti-conformance/Basic/T4-T7/assessment.xml"></test-container>
+        </test-navigation>
+      </qti-test>
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const test = testOf(canvasElement)!;
+    await loadedItem(canvasElement, ITEM_1);
+    const rubric = await withinShadow(canvasElement).findByShadowText('candidate rubric block');
+
+    await step('With view="scorer" in the markup, the candidate rubric block is hidden', async () => {
+      expect(test.view).toBe('scorer');
+      await waitFor(() => expect(rubric).not.toBeVisible());
+    });
+
+    await step('view set to candidate: the candidate rubric block shows', async () => {
+      test.view = 'candidate';
+      await waitFor(() => expect(rubric).toBeVisible());
+      expect(test.getAttribute('view')).toBe('scorer');
+    });
+  }
+};
+
+/**
+ * `postLoadTransformCallback` changes each item after it loads and before it shows, with the
+ * item-ref it was loaded for: here it renames the item, and the item on screen has the new title.
+ */
+export const PostLoadTransformCallbackChangesEachItem: StoryObj = {
+  parameters: { testTimeout: 60000 },
+  render: () => html`<div data-testid="host"></div>`,
+  play: async ({ canvasElement, step }) => {
+    const test = document.createElement('qti-test') as QtiTest;
+    test.setAttribute('navigate', 'item');
+    const callback = fn<QtiTest['postLoadTransformCallback'] & {}>((transformer, itemRef) =>
+      transformer.fn(xml => xml.documentElement.setAttribute('title', `Changed for ${itemRef.identifier}`))
+    );
+    test.postLoadTransformCallback = callback;
+    test.innerHTML = `<test-navigation><test-container test-url="/assets/qti-conformance/Basic/T4-T7/assessment.xml"></test-container></test-navigation>`;
+    hostOf(canvasElement).append(test);
+
+    await step('The first item shows under the title the callback gave it', async () => {
+      await loadedItem(canvasElement, 'Changed for t1-test-entry-item1');
+    });
+
+    await step('The callback ran once, for that item-ref', async () => {
+      expect(callback).toHaveBeenCalledTimes(1);
+      expect(callback.mock.calls[0][1].identifier).toBe('t1-test-entry-item1');
+    });
   }
 };

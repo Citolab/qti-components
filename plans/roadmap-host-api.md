@@ -264,11 +264,24 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
       kept (2026-12-08).
 - [ ] Contract stories for every member; host-shaped tests (Kennisnet first, then CitoTestUit and
       Examenkompas, the other day-one hosts; issue #251).
+  - [x] A spec fails on a member with no story, with a shrink-only list of the gaps
+        (`tools/host-api/host-api-stories.spec.ts`); stories for `view` and
+        `postLoadTransformCallback` on `qti-test` and the item's delivery options (2026-12-08).
+  - [ ] The `qti-test` events and requests.
+  - [ ] The rest that is built: `submit()`, the item's `disabled`/`readonly`/`processResponse()`,
+        `qti-item`'s `view`, `qtiContext` and events, the placement elements, `<test-stamp>`'s
+        `debug`, `test.plugins` and `<test-section-link>`, `<test-lock>`'s `unlock()`.
+  - [ ] Host-shaped tests.
 - [x] Before stripping: `host-api.md` lists what the day-one hosts import today (2026-12-07,
       host-api.md → Types and helpers; entries in each host's file). Found 2026-12-04 for
       CitoTestUit and QTI-Editor, then surveyed for all six hosts.
 
 Done when: CI fails on any change to the public surface that `host-api.md` does not list.
+
+Found (2026-12-08), writing the contract-stories spec: `requestTimeout` (`request-timeout`) is a
+property that nothing reads, so nothing ends an item load that hangs (read from source, not run);
+host-api.md listed it as existing. Whether to wire it up or drop it is in host-api.md → Open
+decisions.
 
 Found (2026-12-07), reading every host's imports (CitoTestUit, Examenkompas, Kennisnet,
 Peilinglezen, qti-player, QTI-Editor):

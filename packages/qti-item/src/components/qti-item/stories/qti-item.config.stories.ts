@@ -48,6 +48,42 @@ export const OptionInTheMarkupReachesTheInteraction: StoryObj = {
   }
 };
 
+/**
+ * Every option on the item is an attribute with a reflecting property, as on `<qti-test>`: setting
+ * the property writes the attribute, and `configContext` reads it back.
+ */
+export const OptionPropertiesReflect: StoryObj = {
+  render: () => html`<qti-item></qti-item>`,
+  play: async ({ canvasElement, step }) => {
+    const item = itemOf(canvasElement);
+
+    await step('disableAtMaxChoices switched on shows as a bare attribute', async () => {
+      item.disableAtMaxChoices = true;
+      await item.updateComplete;
+      expect(item.hasAttribute('disable-at-max-choices')).toBe(true);
+    });
+    await step('inlineChoiceAutosize switched off takes false as its value', async () => {
+      item.inlineChoiceAutosize = false;
+      await item.updateComplete;
+      expect(item.getAttribute('inline-choice-autosize')).toBe('false');
+    });
+    await step('pciSandbox and pciAllow are the attributes of every PCI frame', async () => {
+      item.pciSandbox = 'allow-scripts';
+      item.pciAllow = 'microphone';
+      await item.updateComplete;
+      expect(item.getAttribute('pci-sandbox')).toBe('allow-scripts');
+      expect(item.getAttribute('pci-allow')).toBe('microphone');
+    });
+    await step('configContext reads every one of them back', async () => {
+      expect(item.configContext).toMatchObject({
+        disableAtMaxChoices: true,
+        inlineChoiceAutosize: false,
+        pciIframe: { sandbox: 'allow-scripts', allow: 'microphone' }
+      });
+    });
+  }
+};
+
 /** Assigning `configContext` sets the attributes for its keys and keeps the rest. */
 export const AssigningConfigContextMerges: StoryObj = {
   render: () => html`
