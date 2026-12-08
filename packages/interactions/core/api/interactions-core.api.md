@@ -46,10 +46,8 @@ export type DropzoneAutoSize = LitElement & {
     dropzonePropertyTarget(): HTMLElement;
 };
 
-// Warning: (ae-forgotten-export) The symbol "Constructor_2" needs to be exported by the entry point index.d.ts
-//
 // @public
-export const DropzoneAutoSizeMixin: <T extends Constructor_2<LitElement>>(superClass: T, draggablesSelector: string, droppablesSelector: string, dragContainersSelector?: string) => Constructor_2<DropzoneAutoSize> & T;
+export const DropzoneAutoSizeMixin: <T extends abstract new (...args: any[]) => LitElement>(superClass: T, draggablesSelector: string, droppablesSelector: string, dragContainersSelector?: string) => (abstract new (...args: any[]) => DropzoneAutoSize) & T;
 
 // @public
 export interface DropzoneAutoSizeTargets {
@@ -68,10 +66,8 @@ export type MenuAutoSize = LitElement & {
     withMenuMeasurable<T>(measure: () => T): T;
 };
 
-// Warning: (ae-forgotten-export) The symbol "Constructor_3" needs to be exported by the entry point index.d.ts
-//
 // @public
-export const MenuAutoSizeMixin: <T extends Constructor_3<LitElement>>(superClass: T, menuSelector?: string, triggerSelector?: string, customProperty?: string) => Constructor_3<MenuAutoSize> & T;
+export const MenuAutoSizeMixin: <T extends abstract new (...args: any[]) => LitElement>(superClass: T, menuSelector?: string, triggerSelector?: string, customProperty?: string) => (abstract new (...args: any[]) => MenuAutoSize) & T;
 
 // @public
 export class QtiAssociableHotspot extends LitElement {
@@ -216,11 +212,8 @@ export class QtiSimpleChoice extends QtiSimpleChoice_base {
     templateIdentifier: string | null;
 }
 
-// Warning: (ae-forgotten-export) The symbol "Constructor" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "VocabularyInterface" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
-export const VocabularyMixin: <T extends Constructor<LitElement>>(superClass: T, _selector: string) => Constructor<VocabularyInterface> & T;
+export const VocabularyMixin: <T extends abstract new (...args: any[]) => LitElement>(superClass: T, _selector: string) => T;
 
 // (No @packageDocumentation comment for this package)
 

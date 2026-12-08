@@ -21,6 +21,11 @@ import type { TestBaseInterface } from './test-base';
 
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
 
+/**
+ * Changes an item after it is loaded and before it is shown (`postLoadTransformCallback`).
+ *
+ * @public
+ */
 export type PostLoadTransformCallback = (
   transformer: transformItemApi,
   itemRef: QtiAssessmentItemRef

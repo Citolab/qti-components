@@ -6,8 +6,6 @@ import { QtiExtendedTextInteraction } from '@qti-components/extended-text-intera
 import { ActiveElementCorrectionMixin } from '../mixins/active-element-correction.mixin';
 import { correctionPart } from '../styles/correction.styles';
 
-import type { CandidateCorrection } from '../mixins/active-element-correction.mixin';
-
 /**
  * Extended-text, judged from OUTSIDE.
  *
@@ -121,7 +119,7 @@ export class QtiExtendedTextInteractionCorrection extends ActiveElementCorrectio
    * qti-inline-choice-interaction and qti-slider-interaction.
    */
   @property({ attribute: 'candidate-correction', reflect: true, noAccessor: true })
-  declare candidateCorrection: CandidateCorrection;
+  declare candidateCorrection: 'correct' | 'incorrect' | 'partially-correct' | null;
 
   /** The badge goes between the field and the validation message; everything else is the base's. */
   override render() {

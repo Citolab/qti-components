@@ -19,6 +19,8 @@ import type { QtiExpression } from '@qti-components/base';
  * A single branch of a condition (if / else-if / else). It owns the sub-rule
  * processing; subclasses decide whether the branch applies (`shouldProcess`)
  * and which of its children are sub-rules (`getSubRules`).
+ *
+ * @public
  */
 export abstract class QtiConditionBranchBase extends LitElement {
   override render() {
@@ -42,6 +44,8 @@ export abstract class QtiConditionBranchBase extends LitElement {
 
 /**
  * The `else` branch: no condition (always applies), every child is a sub-rule.
+ *
+ * @public
  */
 export abstract class QtiConditionElseBase extends QtiConditionBranchBase {
   public shouldProcess() {
@@ -56,6 +60,8 @@ export abstract class QtiConditionElseBase extends QtiConditionBranchBase {
 /**
  * The `if` / `else-if` branch: first child is the boolean expression, the
  * remaining children are the sub-rules processed when it evaluates to true.
+ *
+ * @public
  */
 export abstract class QtiConditionIfBase extends QtiConditionBranchBase {
   /**
@@ -80,6 +86,8 @@ export abstract class QtiConditionIfBase extends QtiConditionBranchBase {
 /**
  * The condition container: walk branches in order, process the first whose
  * `shouldProcess()` is true, then stop.
+ *
+ * @public
  */
 export abstract class QtiConditionBase extends QtiRule {
   override render() {

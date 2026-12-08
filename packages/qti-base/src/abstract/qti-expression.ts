@@ -113,7 +113,7 @@ export abstract class QtiExpression<T> extends LitElement implements QtiExpressi
     return this.result;
   }
 
-  public get lastVariables(): readonly ExpressionVariable[] {
+  public get lastVariables(): readonly (ResponseVariable | VariableDeclaration<QtiContextType>)[] {
     return this.#lastVariables;
   }
 
@@ -237,7 +237,7 @@ export abstract class QtiExpression<T> extends LitElement implements QtiExpressi
     return findItemVariable(this._testContext?.items ?? [], identifier, this._testContext?.lastSubmitted);
   }
 
-  getVariables = (): ExpressionVariable[] => {
+  getVariables = (): (ResponseVariable | VariableDeclaration<QtiContextType>)[] => {
     // FIXME: if this itself is multiple, this will never enter the qti-multiple switch
     // See this example here: https://github.com/1EdTech/qti-examples/blob/master/qtiv3-examples/packaging/items/Example05-feedbackBlock-adaptive.xml
 

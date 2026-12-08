@@ -272,8 +272,6 @@ export class TestTimeUp extends LitElement {
     protected willUpdate(changed: PropertyValues): void;
 }
 
-// Warning: (ae-forgotten-export) The symbol "TtsButtonBase" needs to be exported by the entry point index.d.ts
-//
 // @public
 export class TestTtsNext extends TtsButtonBase {
     // (undocumented)
@@ -351,8 +349,31 @@ export class TestViewToggle extends LitElement {
     _switchView(view: string): void;
 }
 
-// Warning: (ae-forgotten-export) The symbol "TestZoomControl" needs to be exported by the entry point index.d.ts
-//
+// @public
+export abstract class TestZoomControl extends LitElement {
+    constructor();
+    // (undocumented)
+    protected computedContext?: ComputedContext;
+    // (undocumented)
+    connectedCallback(): void;
+    // (undocumented)
+    disabled: boolean;
+    // (undocumented)
+    protected get level(): number;
+    max: number;
+    min: number;
+    protected abstract next(): number | undefined;
+    // (undocumented)
+    render(): TemplateResult<1>;
+    step: number;
+    // (undocumented)
+    static styles: CSSResult[];
+    // (undocumented)
+    protected updated(): void;
+    // (undocumented)
+    protected willUpdate(): void;
+}
+
 // @public
 export class TestZoomIn extends TestZoomControl {
     // (undocumented)
@@ -377,6 +398,18 @@ export class TestZoomReset extends TestZoomControl {
 
 // @public
 export type TimerScope = 'test' | 'test-part' | 'section' | 'item';
+
+// @public
+export abstract class TtsButtonBase extends LitElement {
+    label?: string;
+    protected get selected(): boolean;
+    // (undocumented)
+    static styles: CSSResult;
+    // (undocumented)
+    protected _tts?: TtsContext;
+    // (undocumented)
+    updated(_changed: PropertyValues): void;
+}
 
 // (No @packageDocumentation comment for this package)
 

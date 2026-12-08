@@ -4,15 +4,24 @@
 
 ```ts
 
-import type { ComputedContext } from '@qti-components/base';
-import type { ComputedItem } from '@qti-components/base';
-import type { ComputedSection } from '@qti-components/base';
-import type { ComputedTestPart } from '@qti-components/base';
+import { BaseType } from '@qti-components/base';
+import { Cardinality } from '@qti-components/base';
+import { ComputedContext } from '@qti-components/base';
+import { ComputedItem } from '@qti-components/base';
+import { ComputedItemContext } from '@qti-components/base';
+import { ComputedSection } from '@qti-components/base';
+import { ComputedTestPart } from '@qti-components/base';
+import { ComputedTimeLimit } from '@qti-components/base';
 import { CSSResult } from 'lit';
-import type { PublicEventDeclaration } from '@qti-components/elements/public-events';
+import { ItemLifecycleState } from '@qti-components/base';
+import { ItemRules } from '@qti-components/base';
+import { PublicEventDeclaration } from '@qti-components/elements/public-events';
+import { SessionControl } from '@qti-components/base';
 import { TemplateResult } from 'lit';
 import type { TimeUp } from '@qti-components/delivery';
-import type { View } from '@qti-components/base';
+import { VariableDeclaration } from '@qti-components/base';
+import { VariableValue } from '@qti-components/base';
+import { View } from '@qti-components/base';
 
 // @public
 export const activeItem: (context: ComputedContext | undefined) => ComputedItem | undefined;
@@ -22,6 +31,8 @@ export const activeSection: (context: ComputedContext | undefined) => ComputedSe
 
 // @public
 export const activeTestPart: (context: ComputedContext | undefined) => ComputedTestPart | undefined;
+
+export { BaseType }
 
 // @public (undocumented)
 const btn: CSSResult;
@@ -46,6 +57,20 @@ const button: CSSResult;
 
 // @public
 const buttonPrimary: CSSResult;
+
+export { Cardinality }
+
+export { ComputedContext }
+
+export { ComputedItem }
+
+export { ComputedItemContext }
+
+export { ComputedSection }
+
+export { ComputedTestPart }
+
+export { ComputedTimeLimit }
 
 // @public
 const control: TemplateResult<1>;
@@ -87,6 +112,10 @@ const hostBox: CSSResult;
 // @public (undocumented)
 const ind: CSSResult;
 
+export { ItemLifecycleState }
+
+export { ItemRules }
+
 // @public
 export const itemsInOrder: (testPart: ComputedTestPart) => ComputedItem[];
 
@@ -118,6 +147,8 @@ export const pluginState: <K extends keyof QtiTestPluginState & string>(context:
 
 // @public (undocumented)
 export const PUBLIC_EVENTS: Record<PublicEventName, PublicEventDeclaration>;
+
+export { PublicEventDeclaration }
 
 // @public (undocumented)
 export interface PublicEventMap {
@@ -193,8 +224,6 @@ export interface QtiTestPluginState {
 
 // @public
 export interface QtiTestState {
-    // Warning: (ae-forgotten-export) The symbol "QtiTestStateSession" needs to be exported by the entry point plugin-api.d.ts
-    //
     // (undocumented)
     session: QtiTestStateSession;
     // (undocumented)
@@ -205,8 +234,60 @@ export interface QtiTestState {
     version: 1;
 }
 
+// @public (undocumented)
+export interface QtiTestStateItem {
+    comment?: string;
+    identifier: string;
+    state?: Record<string, string | null>;
+    // (undocumented)
+    variables: (QtiTestStateValue & {
+        type?: 'response' | 'outcome' | 'template' | 'context';
+    })[];
+}
+
+// @public
+export interface QtiTestStateSession {
+    navItemRefId?: string | null;
+    // (undocumented)
+    navPartId?: string | null;
+    // (undocumented)
+    navSectionId?: string | null;
+    plugins?: Partial<QtiTestPluginState> & Record<string, unknown>;
+    seed?: string | null;
+    timing?: QtiTestTiming;
+}
+
+// @public (undocumented)
+export interface QtiTestStateValue {
+    // (undocumented)
+    identifier: string;
+    // (undocumented)
+    value: string | string[] | null;
+}
+
+// @public (undocumented)
+export interface QtiTestStopwatch {
+    // (undocumented)
+    since: number | null;
+    // (undocumented)
+    spent: number;
+}
+
+// @public
+export interface QtiTestTiming {
+    items: Record<string, QtiTestStopwatch>;
+    // (undocumented)
+    sections: Record<string, QtiTestStopwatch>;
+    // (undocumented)
+    test: QtiTestStopwatch;
+    // (undocumented)
+    testParts: Record<string, QtiTestStopwatch>;
+}
+
 // @public
 export const sectionsInOrder: (testPart: ComputedTestPart) => ComputedSection[];
+
+export { SessionControl }
 
 // @public
 export interface StateRefusal {
@@ -214,10 +295,11 @@ export interface StateRefusal {
     state: unknown;
 }
 
-// Warnings were encountered during analysis:
-//
-// dist/types/qti-test-state.d.ts:23:9 - (ae-forgotten-export) The symbol "QtiTestStateItem" needs to be exported by the entry point plugin-api.d.ts
-// dist/types/qti-test-state.d.ts:25:9 - (ae-forgotten-export) The symbol "QtiTestStateValue" needs to be exported by the entry point plugin-api.d.ts
+export { VariableDeclaration }
+
+export { VariableValue }
+
+export { View }
 
 // (No @packageDocumentation comment for this package)
 

@@ -3,15 +3,14 @@ import { property } from 'lit/decorators.js';
 import type { QtiSimpleChoice } from '../../elements/qti-simple-choice';
 import type { LitElement, PropertyValues } from 'lit';
 
-type Constructor<T = {}> = abstract new (...args: any[]) => T;
-
 type LabelType = 'qti-labels-none' | 'qti-labels-decimal' | 'qti-labels-lower-alpha' | 'qti-labels-upper-alpha';
 type LabelSuffixType = 'qti-labels-suffix-none' | 'qti-labels-suffix-period' | 'qti-labels-suffix-parenthesis';
 
-declare class VocabularyInterface {}
-
 /** @public */
-export const VocabularyMixin = <T extends Constructor<LitElement>>(superClass: T, _selector: string) => {
+export const VocabularyMixin = <T extends abstract new (...args: any[]) => LitElement>(
+  superClass: T,
+  _selector: string
+) => {
   abstract class VocabularyElement extends superClass {
     #classes: string[] = [];
     #allLabels: LabelType[] = [
@@ -174,5 +173,5 @@ export const VocabularyMixin = <T extends Constructor<LitElement>>(superClass: T
       return label;
     }
   }
-  return VocabularyElement as Constructor<VocabularyInterface> & T;
+  return VocabularyElement as unknown as T;
 };

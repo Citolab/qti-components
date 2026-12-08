@@ -45,7 +45,11 @@ export interface TestBaseInterface extends LitElement {
   submitAttemptedItems(): void;
 }
 
-/** A value to set on an item; `type` is only needed for a variable the item does not declare. */
+/**
+ * A value to set on an item; `type` is only needed for a variable the item does not declare.
+ *
+ * @public
+ */
 export type ItemVariableValue = Pick<VariableValue<string | string[] | null>, 'identifier' | 'value'> &
   Partial<Pick<VariableValue<string | string[] | null>, 'type'>>;
 

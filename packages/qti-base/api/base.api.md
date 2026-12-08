@@ -373,12 +373,10 @@ export abstract class QtiExpression<T> extends LitElement implements QtiExpressi
     // (undocumented)
     protected getResult(): Readonly<T>;
     // (undocumented)
-    getVariables: () => ExpressionVariable[];
+    getVariables: () => (ResponseVariable | VariableDeclaration<QtiContextType>)[];
     get lastResult(): Readonly<T> | undefined;
-    // Warning: (ae-forgotten-export) The symbol "ExpressionVariable" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
-    get lastVariables(): readonly ExpressionVariable[];
+    get lastVariables(): readonly (ResponseVariable | VariableDeclaration<QtiContextType>)[];
     // (undocumented)
     protected qtiContext?: QtiContext;
     // (undocumented)

@@ -15,7 +15,7 @@ import type {
  * handles both until the next major, then the field goes. The 7.x names (`qti-interaction-changed`,
  * `qti-outcome-changed`, `qti-rubric:discretionary-placement`) are no longer sent or handled.
  *
- * @internal
+ * @public
  */
 export interface PublicEventDeclaration {
   kind: 'request' | 'notification';

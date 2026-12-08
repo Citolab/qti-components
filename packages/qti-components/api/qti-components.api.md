@@ -41,7 +41,34 @@ export interface Calculate {
 export type Cardinality = 'multiple' | 'ordered' | 'single' | 'record';
 
 // @public
+export type Choice = HTMLElement & ChoiceInterface & {
+    internals: ElementInternals;
+};
+
+// @public
+export interface ChoiceInterface {
+    // (undocumented)
+    disabled: boolean;
+    // (undocumented)
+    identifier: string;
+    // (undocumented)
+    readonly: boolean;
+}
+
+// @public
 export type ChoiceRole = 'radio' | 'checkbox';
+
+// @public
+export interface ChoicesInterface extends ValidatableInteraction {
+    // (undocumented)
+    maxChoices: number;
+    // (undocumented)
+    minChoices: number;
+    // (undocumented)
+    response: string | string[] | null;
+    // (undocumented)
+    value: string | null;
+}
 
 // @public
 export type ComputedContext = {
@@ -137,6 +164,12 @@ export type ComputedTimeLimit = {
     readonly late: boolean;
     readonly minTimeMet: boolean;
 };
+
+// @public
+export interface Condition extends Element {
+    // (undocumented)
+    evaluate(): boolean;
+}
 
 // @public
 export interface ConfigContext {
@@ -240,8 +273,8 @@ export interface IMyQtiTest {
     sessionContext: Readonly<SessionContext>;
     // (undocumented)
     testContext: Readonly<TestContext>;
-    // Warning: (ae-forgotten-export) The symbol "ItemVariableValue" needs to be exported by the entry point index.d.ts
-    updateItemVariables(itemRefID: string, variables: readonly ItemVariableValue[], state?: ItemContext['state']): void;
+    // Warning: (ae-forgotten-export) The symbol "ItemVariableValue_2" needs to be exported by the entry point index.d.ts
+    updateItemVariables(itemRefID: string, variables: readonly ItemVariableValue_2[], state?: ItemContext['state']): void;
 }
 
 // @public
@@ -316,6 +349,11 @@ export abstract class Interaction extends LitElement implements ValidatableInter
     get value(): string | null;
     set value(val: string | null);
 }
+
+// @public
+export type InteractionChangedDetails = ResponseInteraction & {
+    item: string;
+};
 
 // @public
 export interface InteractionContext {
@@ -456,6 +494,9 @@ export class ItemShowCorrectResponse extends LitElement {
 export const itemsInOrder: (testPart: ComputedTestPart) => ComputedItem[];
 
 // @public
+export type ItemVariableValue = Pick<VariableValue<string | string[] | null>, 'identifier' | 'value'> & Partial<Pick<VariableValue<string | string[] | null>, 'type'>>;
+
+// @public
 export interface ITestNavigationMixin {
     // (undocumented)
     getLoadingProgress(): {
@@ -469,14 +510,12 @@ export interface ITestNavigationMixin {
     navigate: 'item' | 'section' | null;
     // (undocumented)
     navigateTo(type: 'item' | 'section', id?: string): void;
-    // Warning: (ae-forgotten-export) The symbol "PostLoadTestTransformCallback" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
-    // Warning: (ae-forgotten-export) The symbol "PostLoadTransformCallback" needs to be exported by the entry point index.d.ts
+    // Warning: (ae-forgotten-export) The symbol "PostLoadTransformCallback_2" needs to be exported by the entry point index.d.ts
     //
     // (undocumented)
-    postLoadTransformCallback: PostLoadTransformCallback | null;
+    postLoadTransformCallback: PostLoadTransformCallback_2 | null;
     // (undocumented)
     requestTimeout: number;
     // (undocumented)
@@ -556,6 +595,32 @@ export interface ModuleResolutionConfig {
 // @public (undocumented)
 export type Orientation = 'horizontal' | 'vertical' | undefined;
 
+// @public
+export interface OutcomeChangedDetails {
+    // (undocumented)
+    item: string;
+    // (undocumented)
+    outcomeIdentifier: string;
+    // (undocumented)
+    value: Readonly<string | string[]>;
+}
+
+// @public
+export interface OutcomeEntry {
+    // (undocumented)
+    identifier: string;
+    // (undocumented)
+    value: Readonly<string | string[] | null | undefined>;
+}
+
+// @public
+export interface OutcomesChangedDetails {
+    // (undocumented)
+    item: string;
+    // (undocumented)
+    outcomes: OutcomeEntry[];
+}
+
 // @public (undocumented)
 export interface OutcomeVariable extends VariableDeclaration<string | string[] | null> {
     // (undocumented)
@@ -570,20 +635,30 @@ export interface OutcomeVariable extends VariableDeclaration<string | string[] |
 // @public
 export const pluginState: <K extends keyof QtiTestPluginState_2 & string>(context: Pick<ComputedContext, "plugins"> | undefined, plugin: K) => QtiTestPluginState_2[K] | undefined;
 
+// @public
+export type PostLoadTestTransformCallback = (transformer: transformTestApi, testElement: QtiAssessmentTest) => transformTestApi | Promise<transformTestApi>;
+
+// @public
+export type PostLoadTransformCallback = (transformer: transformItemApi, itemRef: QtiAssessmentItemRef) => transformItemApi | Promise<transformItemApi>;
+
+// @public
+export interface PublicEventDeclaration {
+    deprecated?: string;
+    // (undocumented)
+    kind: 'request' | 'notification';
+    // (undocumented)
+    scope: 'test' | 'item';
+}
+
 // @public (undocumented)
 export interface PublicItemEventMap {
     'qc-feedback-hide': CustomEvent<FeedbackEventDetail>;
     'qc-feedback-show': CustomEvent<FeedbackEventDetail>;
-    // Warning: (ae-forgotten-export) The symbol "OutcomeChangedDetails" needs to be exported by the entry point index.d.ts
     'qc-item-outcome-changed': CustomEvent<OutcomeChangedDetails>;
-    // Warning: (ae-forgotten-export) The symbol "OutcomesChangedDetails" needs to be exported by the entry point index.d.ts
     'qc-item-outcomes-changed': CustomEvent<OutcomesChangedDetails>;
-    // Warning: (ae-forgotten-export) The symbol "InteractionChangedDetails" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     'qc-item-response-changed': CustomEvent<InteractionChangedDetails>;
     'qc-item-rubric-placement': CustomEvent<RubricPlacement>;
-    // Warning: (ae-forgotten-export) The symbol "SetOutcomesDetails" needs to be exported by the entry point index.d.ts
     'qc-item-set-outcomes': CustomEvent<SetOutcomesDetails>;
 }
 
@@ -662,7 +737,6 @@ export class QtiAssessmentItem extends LitElement {
     set responses(myResponses: ResponseInteraction[]);
     // @internal
     scoreResponse(): boolean;
-    // Warning: (ae-forgotten-export) The symbol "OutcomeEntry" needs to be exported by the entry point index.d.ts
     setOutcomes(outcomes: readonly OutcomeEntry[]): void;
     // @deprecated (undocumented)
     setOutcomeVariable(identifier: string, value: string | string[] | undefined): void;
@@ -845,10 +919,10 @@ export class QtiBaseValue extends QtiExpression<string> {
     getResult(): string;
 }
 
-// Warning: (ae-forgotten-export) The symbol "Condition" needs to be exported by the entry point index.d.ts
+// Warning: (ae-forgotten-export) The symbol "Condition_2" needs to be exported by the entry point index.d.ts
 //
 // @public
-export class QtiBranchRule extends LitElement implements Condition {
+export class QtiBranchRule extends LitElement implements Condition_2 {
     evaluate(): boolean;
     // (undocumented)
     static readonly EXIT_SECTION = "EXIT_SECTION";
@@ -865,7 +939,6 @@ export class QtiBranchRule extends LitElement implements Condition {
 }
 
 // Warning: (ae-forgotten-export) The symbol "QtiChoiceInteraction_base" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "ChoicesInterface" needs to be exported by the entry point index.d.ts
 //
 // @public
 export class QtiChoiceInteraction extends QtiChoiceInteraction_base implements ChoicesInterface {
@@ -886,12 +959,45 @@ export class QtiChoiceInteractionCorrection extends QtiChoiceInteractionCorrecti
 export class QtiCompanionMaterialsInfo extends LitElement {
 }
 
+// @public
+export abstract class QtiConditionBase extends QtiRule {
+    // (undocumented)
+    process(): void;
+    // (undocumented)
+    render(): lit.TemplateResult<1>;
+}
+
+// @public
+export abstract class QtiConditionBranchBase extends LitElement {
+    abstract getSubRules(): QtiRule[];
+    // (undocumented)
+    process(): void;
+    // (undocumented)
+    render(): lit.TemplateResult<1>;
+    abstract shouldProcess(): boolean;
+}
+
+// @public
+export abstract class QtiConditionElseBase extends QtiConditionBranchBase {
+    // (undocumented)
+    getSubRules(): QtiRule[];
+    // (undocumented)
+    shouldProcess(): boolean;
+}
+
 // @public (undocumented)
 export abstract class QtiConditionExpression extends QtiExpression<boolean> {
     // (undocumented)
     calculate(): Readonly<boolean>;
     // (undocumented)
     getResult(): Readonly<boolean>;
+}
+
+// @public
+export abstract class QtiConditionIfBase extends QtiConditionBranchBase {
+    // (undocumented)
+    getSubRules(): QtiRule[];
+    shouldProcess(): boolean;
 }
 
 // @public
@@ -1079,8 +1185,6 @@ export class QtiEqualRounded extends QtiExpression<boolean> {
     roundingMode: 'decimalPlaces' | 'significantFigures';
 }
 
-// Warning: (ae-forgotten-export) The symbol "QtiRule" needs to be exported by the entry point index.d.ts
-//
 // @public
 export class QtiExitResponse extends QtiRule {
     // (undocumented)
@@ -1102,12 +1206,10 @@ export abstract class QtiExpression<T> extends LitElement implements QtiExpressi
     // (undocumented)
     protected getResult(): Readonly<T>;
     // (undocumented)
-    getVariables: () => ExpressionVariable[];
+    getVariables: () => (ResponseVariable | VariableDeclaration<QtiContextType>)[];
     get lastResult(): Readonly<T> | undefined;
-    // Warning: (ae-forgotten-export) The symbol "ExpressionVariable" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
-    get lastVariables(): readonly ExpressionVariable[];
+    get lastVariables(): readonly (ResponseVariable | VariableDeclaration<QtiContextType>)[];
     // (undocumented)
     protected qtiContext?: QtiContext;
     // (undocumented)
@@ -1176,8 +1278,7 @@ export class QtiExtendedTextInteraction extends Interaction {
 //
 // @public
 export class QtiExtendedTextInteractionCorrection extends QtiExtendedTextInteractionCorrection_base {
-    // Warning: (ae-forgotten-export) The symbol "CandidateCorrection" needs to be exported by the entry point index.d.ts
-    candidateCorrection: CandidateCorrection;
+    candidateCorrection: 'correct' | 'incorrect' | 'partially-correct' | null;
     render(): lit.TemplateResult<1>;
     // (undocumented)
     static styles: lit.CSSResultGroup[];
@@ -1378,8 +1479,6 @@ export class QtiGraphicGapMatchInteractionCorrection extends QtiGraphicGapMatchI
 //
 // @public
 export class QtiGraphicOrderInteraction extends QtiGraphicOrderInteraction_base implements ChoicesInterface {
-    // Warning: (ae-forgotten-export) The symbol "Choice" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     protected _choiceElements: Choice[];
     // (undocumented)
@@ -1398,8 +1497,9 @@ export class QtiGraphicOrderInteraction extends QtiGraphicOrderInteraction_base 
     protected refreshLocatorPins(): void;
     // (undocumented)
     render(): lit.TemplateResult<1>;
-    // Warning: (ae-forgotten-export) The symbol "HotspotChoice" needs to be exported by the entry point index.d.ts
-    protected resolvePinColor(_choice: HotspotChoice): string;
+    protected resolvePinColor(_choice: Choice & {
+        order: number | null;
+    }): string;
     // (undocumented)
     static styles: CSSResultGroup;
 }
@@ -1408,10 +1508,10 @@ export class QtiGraphicOrderInteraction extends QtiGraphicOrderInteraction_base 
 //
 // @public
 export class QtiGraphicOrderInteractionCorrection extends QtiGraphicOrderInteractionCorrection_base {
-    // Warning: (ae-forgotten-export) The symbol "OrderedHotspot" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
-    protected resolvePinColor(choice: OrderedHotspot): string;
+    protected resolvePinColor(choice: Choice & {
+        order: number | null;
+    }): string;
     // (undocumented)
     toggleCandidateCorrection(show: boolean): void;
     // (undocumented)
@@ -1556,10 +1656,12 @@ export class QtiInlineChoiceInteraction extends QtiInlineChoiceInteraction_base 
     menuAutoSizeExtraWidth(): number;
     menuAutoSizeRows(): HTMLElement[];
     minChoices: number;
-    // Warning: (ae-forgotten-export) The symbol "OptionType" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
-    protected options: OptionType[];
+    protected options: {
+        content: string | Node[];
+        value: string;
+        selected: boolean;
+    }[];
     // (undocumented)
     render(): lit.TemplateResult<1>;
     protected renderMenu(): unknown;
@@ -1995,8 +2097,6 @@ export class QtiOrderInteractionCorrection extends QtiOrderInteractionCorrection
     toggleCandidateCorrection(show: boolean): void;
 }
 
-// Warning: (ae-forgotten-export) The symbol "QtiConditionBase" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export class QtiOutcomeCondition extends QtiConditionBase {
 }
@@ -2023,8 +2123,6 @@ export class QtiOutcomeDeclaration extends QtiVariableDeclaration {
     static styles: lit.CSSResult[];
 }
 
-// Warning: (ae-forgotten-export) The symbol "QtiConditionElseBase" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export class QtiOutcomeElse extends QtiConditionElseBase {
 }
@@ -2033,8 +2131,6 @@ export class QtiOutcomeElse extends QtiConditionElseBase {
 export class QtiOutcomeElseIf extends QtiOutcomeIf {
 }
 
-// Warning: (ae-forgotten-export) The symbol "QtiConditionIfBase" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export class QtiOutcomeIf extends QtiConditionIfBase {
 }
@@ -2109,9 +2205,8 @@ export class QtiPortableCustomInteraction extends Interaction {
     set responseDeclaration(declaration: PciResponseDeclaration | null);
     // (undocumented)
     get responseDeclaration(): PciResponseDeclaration | null;
-    // Warning: (ae-forgotten-export) The symbol "PciResponseValue" needs to be exported by the entry point index.d.ts
     // Warning: (ae-forgotten-export) The symbol "QtiVariableJSON" needs to be exported by the entry point index.d.ts
-    protected responseVariablesToQtiVariableJSON(input: PciResponseValue, cardinality: Cardinality, baseType: BaseType, fieldBaseTypes?: Record<string, BaseType>): QtiVariableJSON;
+    protected responseVariablesToQtiVariableJSON(input: string | string[] | RecordValue, cardinality: Cardinality, baseType: BaseType, fieldBaseTypes?: Record<string, BaseType>): QtiVariableJSON;
     protected sendMessageToIframe(method: string, params: any): void;
     // Warning: (ae-forgotten-export) The symbol "PciInteractionStatus" needs to be exported by the entry point index.d.ts
     status: PciInteractionStatus;
@@ -2181,7 +2276,7 @@ export class QtiPower extends QtiExpression<number | null> {
 }
 
 // @public
-export class QtiPreCondition extends LitElement implements Condition {
+export class QtiPreCondition extends LitElement implements Condition_2 {
     evaluate(): boolean;
     // (undocumented)
     render(): lit.TemplateResult<1>;
@@ -2349,6 +2444,14 @@ export class QtiRubricBlock extends LitElement {
     use: 'instructions' | 'scoring' | 'navigation';
     // (undocumented)
     view: 'author' | 'candidate' | 'proctor' | 'scorer' | 'testConstructor' | 'tutor';
+}
+
+// @public
+export class QtiRule extends LitElement implements QtiRuleBase {
+    // (undocumented)
+    process(): void;
+    // (undocumented)
+    render(): lit.TemplateResult<1>;
 }
 
 // @public
@@ -2959,6 +3062,14 @@ export type SessionControl = {
 };
 
 // @public
+export interface SetOutcomesDetails {
+    // (undocumented)
+    outcomes: OutcomeEntry[];
+    // (undocumented)
+    responseProcessed?: boolean;
+}
+
+// @public
 export const stateFromContexts: (testContext: Readonly<StoredTestContext> | null | undefined, sessionContext?: Readonly<StoredSessionContext> | null) => QtiTestState;
 
 // @public
@@ -2989,13 +3100,14 @@ export interface StoredTestContext {
 }
 
 // @public
+export type StoredValue = string | number | boolean | null | undefined | readonly (string | number | boolean)[];
+
+// @public
 export interface StoredVariable {
     // (undocumented)
     identifier: string;
     // (undocumented)
     type?: string;
-    // Warning: (ae-forgotten-export) The symbol "StoredValue" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     value?: StoredValue;
 }

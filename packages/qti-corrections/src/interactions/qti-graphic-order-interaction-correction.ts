@@ -21,7 +21,7 @@ type CorrectableOrderedHotspot = OrderedHotspot & {
  * @public
  */
 export class QtiGraphicOrderInteractionCorrection extends CandidateCorrectionMixin(QtiGraphicOrderInteraction) {
-  protected override resolvePinColor(choice: OrderedHotspot): string {
+  protected override resolvePinColor(choice: Choice & { order: number | null }): string {
     const { internals } = choice as CorrectableOrderedHotspot;
     if (hasState(internals.states, 'candidate-incorrect')) return 'var(--qti-incorrect)';
     if (hasState(internals.states, 'candidate-correct')) return 'var(--qti-correct)';

@@ -50,8 +50,10 @@ const applyZoom = (context: ComputedContext | undefined) => {
  * Put the buttons inside `<test-navigation>`. Each is a button (`role="button"`) with its content as the
  * label; `test-zoom-reset` shows the level (`100%`) when it has no content of its own. `step`, `min` and
  * `max` on a button set how far it goes (defaults 0.1, 0.5 and 2); it is `disabled` at its end.
+ *
+ * @public
  */
-abstract class TestZoomControl extends LitElement {
+export abstract class TestZoomControl extends LitElement {
   @consume({ context: computedContext, subscribe: true })
   @property({ attribute: false })
   protected computedContext?: ComputedContext;

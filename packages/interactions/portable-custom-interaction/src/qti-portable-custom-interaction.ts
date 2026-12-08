@@ -469,7 +469,7 @@ export class QtiPortableCustomInteraction extends Interaction {
    * Converts response variables to QtiVariableJSON
    */
   protected responseVariablesToQtiVariableJSON(
-    input: PciResponseValue,
+    input: string | string[] | RecordValue,
     cardinality: Cardinality,
     baseType: BaseType,
     fieldBaseTypes?: Record<string, BaseType>

@@ -106,8 +106,10 @@ const iconContent = (icon: keyof typeof ICONS, label: string) => {
  * Base class shared by all TTS control elements. Consumes `ttsContext` and
  * mirrors the current speech state onto CSS custom states so each child can
  * be styled with `:state(playing)`, `:state(paused)`, `:state(idle)`.
+ *
+ * @public
  */
-abstract class TtsButtonBase extends LitElement {
+export abstract class TtsButtonBase extends LitElement {
   static override styles = css`
     :host {
       display: inline-flex;

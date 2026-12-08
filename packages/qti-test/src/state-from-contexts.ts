@@ -2,8 +2,12 @@ import { QTI_TEST_STATE_VERSION } from './types/qti-test-state.js';
 
 import type { QtiTestState, QtiTestStateItem, QtiTestStateValue } from './types/qti-test-state.js';
 
-/** A value as a 9.x host may have stored it: QTI values are strings, but JSON kept numbers as numbers. */
-type StoredValue = string | number | boolean | null | undefined | readonly (string | number | boolean)[];
+/**
+ * A value as a 9.x host may have stored it: QTI values are strings, but JSON kept numbers as numbers.
+ *
+ * @public
+ */
+export type StoredValue = string | number | boolean | null | undefined | readonly (string | number | boolean)[];
 
 /**
  * A variable as stored: only `identifier`, `value` and `type` are read; declaration metadata is ignored.

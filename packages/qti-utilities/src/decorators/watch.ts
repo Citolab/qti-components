@@ -1,15 +1,18 @@
 import type { LitElement } from 'lit';
 
-type UpdateHandler = (prev?: unknown, next?: unknown) => void;
+/** @internal */
+export type UpdateHandler = (prev?: unknown, next?: unknown) => void;
 
-type NonUndefined<A> = A extends undefined ? never : A;
+/** @internal */
+export type NonUndefined<A> = A extends undefined ? never : A;
 
 /** @internal */
 export type UpdateHandlerFunctionKeys<T extends object> = {
   [K in keyof T]-?: NonUndefined<T[K]> extends UpdateHandler ? K : never;
 }[keyof T];
 
-interface WatchOptions {
+/** @internal */
+export interface WatchOptions {
   /**
    * If true, will only start watching after the initial update/render
    */

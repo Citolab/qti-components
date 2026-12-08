@@ -112,7 +112,7 @@ export class QtiGraphicOrderInteraction
   }
 
   /** Extension hook for packages that add semantic color states to locator pins. */
-  protected resolvePinColor(_choice: HotspotChoice): string {
+  protected resolvePinColor(_choice: Choice & { order: number | null }): string {
     return 'var(--qti-selected-bg)';
   }
 

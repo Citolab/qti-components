@@ -75,3 +75,11 @@ export {
   QtiTruncate,
   QtiVariable
 } from './components';
+// The base classes of the rules and conditions: public as types, not for subclassing.
+export type { QtiRule } from './components/qti-rule/qti-rule';
+export type {
+  QtiConditionBase,
+  QtiConditionBranchBase,
+  QtiConditionElseBase,
+  QtiConditionIfBase
+} from './components/qti-condition/qti-condition-base';
