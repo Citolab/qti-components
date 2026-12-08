@@ -68,7 +68,7 @@ part token; the verdict badge is `::part(correction candidate-correct|candidate-
 | `configContext`                 | —                         | `ConfigContext`                                 | All delivery options as one object: a view over the option attributes (see Delivery options).                                                                                                                                                                                                              | a view since phase 6; deprecated alias on `test-navigation` |
 | `qtiContext`                    | —                         | `QtiContext`                                    | Candidate, environment and the shuffle `seed` for a first start. On resume the seed in `state` wins.                                                                                                                                                                                                       | exists; alias on `test-navigation`                          |
 | `itemData`                      | —                         | `{ identifier, …fields }[]`                     | Your own per-item fields, under `data` on each item that plugins and `<test-stamp>` templates read.                                                                                                                                                                                                        | exists (phase 6)                                            |
-| `requestTimeout`                | `request-timeout`         | `number` (ms, default 30000)                    | How long an item may take to load before `qc-test-navigation-failed`.                                                                                                                                                                                                                                      | property only: nothing reads it yet (2026-12-08)            |
+| `requestTimeout`                | `request-timeout`         | `number` (ms, default 30000)                    | How long an item may take to load before `qc-test-navigation-failed`.                                                                                                                                                                                                                                      | does nothing yet; phase 9 (2026-12-08)                      |
 | `clock`                         | —                         | `{ now(): number }`                             | Where the time spent under `qti-time-limits` is read from, in milliseconds since the epoch (default: the browser's monotonic clock). Set it to `syncedClock(serverNow)` from `@qti-components/delivery` to count on the server's time.                                                                     | new (roadmap 1, T5b)                                        |
 | `postLoadTransformCallback`     | —                         | `(transformer, itemRef) => transformer`         | Change each item's XML after it loads, before it renders.                                                                                                                                                                                                                                                  | exists                                                      |
 | `postLoadTestTransformCallback` | —                         | `(transformer) => transformer`                  | Same, for the test XML.                                                                                                                                                                                                                                                                                    | exists                                                      |
@@ -803,6 +803,20 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 
 ## Decided
 
+- **A load starts, then succeeds or fails, and a failure keeps the screen** (2026-12-08, user,
+  roadmap 5 phase 9). Found in phase 10: `requestTimeout` was read by nothing, and a navigation to
+  an unknown id blanked the screen. One lifecycle for every navigation:
+  `qc-test-navigation-started` and `:state(loading)` on the test, then either
+  `qc-test-navigated` or `qc-test-navigation-failed`, and `:state(loading)` clears on both. An item
+  or stimulus XML that has not arrived after `requestTimeout` milliseconds (default 30000, `0` no
+  limit) is aborted, as one that does not load: the navigation fails (`details` the error, a
+  `TimeoutError` for the timeout) and the item that was on screen stays, usable. In a section, one
+  item that fails fails the whole navigation; no partial section. Images and media inside an item
+  are the browser's and not timed. Retrying is the host's: it calls `navigateTo` again or shows its
+  own message. A test whose XML does not load is `qc-test-load-failed` (#19), in the same phase.
+  Rejected: dropping `requestTimeout` (a host cannot time a load it does not start), retrying
+  inside the test (how a network failure is handled in an exam is the host's call).
+
 - **Time limits are measured from a settable clock** (2026-12-03, user, roadmap 1 T5b): `<qti-test>`
   has a public `clock` (`{ now(): number }`, milliseconds since the epoch), the browser's monotonic
   clock by default. A host that wants the server's time sets `clock = syncedClock(serverNow)`
@@ -1436,10 +1450,6 @@ The order in which this plan is built, and what depends on what, is in [ROADMAP.
 - **The message catalogue's host surface** (roadmap 6 I2, D4): whether hosts may read, translate
   or replace the interaction messages, and through which member. Decided with the catalogue's
   design in roadmap 6 S2, before I2 is built.
-- **`requestTimeout` does nothing** (found 2026-12-08, roadmap 5 phase 10). The property and its
-  attribute exist, but nothing reads them, so nothing ends an item load that hangs. No host's
-  migration file lists it. Either wire it up (abort the load after `requestTimeout` ms and send
-  `qc-test-navigation-failed`), or drop it from this page and deprecate it.
 
 Settled 2026-10-27:
 
