@@ -277,34 +277,20 @@ export abstract class QtiExpression<T> extends LitElement implements QtiExpressi
 
             return this.resolveVariable(identifier);
           }
-          case 'qti-multiple': {
-            const multiple = e as QtiExpression<ResponseVariable[]>;
-
-            const values = multiple.getResult();
-            if (values?.length > 0) {
-              return {
-                identifier: '',
-                baseType: values[0].baseType,
-                value: values.map(v => v.value),
-                cardinality: 'multiple',
-                type: 'response'
-              } as ResponseVariable;
-            }
-            return null;
-          }
+          case 'qti-multiple':
           case 'qti-ordered': {
-            const multiple = e as QtiExpression<ResponseVariable[]>;
-            const values = multiple.getResult();
-            if (values?.length > 0) {
-              return {
-                identifier: '',
-                baseType: values[0].baseType,
-                value: values.map(v => v.value),
-                cardinality: 'ordered',
-                type: 'response'
-              } as ResponseVariable;
-            }
-            return null;
+            // The container's values, already flat (containers cannot contain containers). With no
+            // values the container is NULL, and a NULL operand stays in the list, as in
+            // `variableFromValue`, so `qti-is-null` and `qti-container-size` see it.
+            const container = e as QtiExpression<ResponseVariable[] | null>;
+            const values = container.getResult();
+            return {
+              identifier: '',
+              baseType: values?.[0]?.baseType ?? 'string',
+              value: values?.length ? values.map(v => v.value) : null,
+              cardinality: e.tagName.toLowerCase() === 'qti-ordered' ? 'ordered' : 'multiple',
+              type: 'response'
+            } as ResponseVariable;
           }
           case 'qti-repeat': {
             const repeat = e as QtiExpression<ResponseVariable[]>;

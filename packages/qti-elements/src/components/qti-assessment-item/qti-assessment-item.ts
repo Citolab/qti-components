@@ -673,7 +673,11 @@ export class QtiAssessmentItem extends LitElement {
         console.warn(`Can not set qti-outcome-identifier: ${identifier}, it is not available`);
         continue;
       }
-      values.set(identifier, variable.cardinality === 'single' ? value : Array.isArray(value) ? value : [value]);
+      // A container outcome takes the container; NULL leaves it NULL, not a container of NULL.
+      values.set(
+        identifier,
+        variable.cardinality === 'single' ? value : Array.isArray(value) ? value : value == null ? null : [value]
+      );
     }
     const validChanged = valid !== undefined && valid !== this._context.valid;
     if (values.size === 0 && !validChanged) return;

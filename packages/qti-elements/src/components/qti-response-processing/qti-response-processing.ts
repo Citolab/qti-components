@@ -67,7 +67,8 @@ export class QtiResponseProcessing extends LitElement {
           return;
         }
         const { value } = e.detail;
-        variable.value = variable.cardinality === 'single' ? value : Array.isArray(value) ? value : [value];
+        // A container outcome takes the container; a NULL value leaves it NULL, not a container of NULL.
+        variable.value = variable.cardinality === 'single' || value == null || Array.isArray(value) ? value : [value];
       }
     );
   }

@@ -57,7 +57,7 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
       // wordt aangeroepen vanuit de processingtemplate
       this.addEventListener(
         'qti-set-outcome-value',
-        (e: CustomEvent<{ outcomeIdentifier: string; value: string | string[] }>) => {
+        (e: CustomEvent<{ outcomeIdentifier: string; value: string | string[] | null }>) => {
           const { outcomeIdentifier, value } = e.detail;
           this.#setTestOutcome(outcomeIdentifier, value);
           e.stopPropagation();
@@ -177,13 +177,27 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
             'Use `setOutcomes([{ identifier, value }])` instead.'
         );
       }
-      this.#setTestOutcome(identifier, value);
+      const outcomeVariable = this.getOutcome(identifier);
+      if (!outcomeVariable) {
+        console.warn(`Can not set qti-outcome-identifier: ${identifier}, it is not available`);
+        return;
+      }
+      // Kept as it was: a multiple outcome gets the value appended.
+      this.setTestOutcomeValues([
+        {
+          identifier,
+          value: outcomeVariable.cardinality === 'single' ? value : [...(outcomeVariable.value ?? []), value as string]
+        }
+      ]);
     }
 
     #warnedUpdateOutcomeVariable = false;
 
-    /** What a test's `qti-set-outcome-value` asks: a multiple outcome gets the value added. */
-    #setTestOutcome(identifier: string, value: string | string[] | undefined) {
+    /**
+     * What a test's `qti-set-outcome-value` asks (QTI 3 info model, setValue): the outcome gets the
+     * value. A container outcome takes the container (a single value wrapped); NULL leaves it NULL.
+     */
+    #setTestOutcome(identifier: string, value: string | string[] | null | undefined) {
       const outcomeVariable = this.getOutcome(identifier);
       if (!outcomeVariable) {
         console.warn(`Can not set qti-outcome-identifier: ${identifier}, it is not available`);
@@ -192,7 +206,8 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
       this.setTestOutcomeValues([
         {
           identifier,
-          value: outcomeVariable.cardinality === 'single' ? value : [...outcomeVariable.value, value as string]
+          value:
+            outcomeVariable.cardinality === 'single' || Array.isArray(value) ? value : value == null ? null : [value]
         }
       ]);
     }
