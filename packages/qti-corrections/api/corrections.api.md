@@ -4,7 +4,7 @@
 
 ```ts
 
-import type { Choice } from '@qti-components/interactions-core/mixins/choices/choices.mixin';
+import type { Choice } from '@qti-components/interactions-core';
 import type { ComputedContext } from '@qti-components/base';
 import type { ComputedItem } from '@qti-components/base';
 import type { ComputedItemContext } from '@qti-components/base';

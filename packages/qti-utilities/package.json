@@ -12,6 +12,12 @@
   ],
   "license": "GPL-3.0-only",
   "main": "dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "peerDependencies": {
     "lit": "catalog:"
   },

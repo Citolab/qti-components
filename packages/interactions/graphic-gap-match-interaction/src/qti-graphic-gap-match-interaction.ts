@@ -2,7 +2,7 @@ import { html } from 'lit';
 import { state } from 'lit/decorators.js';
 
 import { Interaction } from '@qti-components/base';
-import { positionShapes } from '@qti-components/interactions-core/internal/hotspots/hotspot';
+import { positionShapes } from '@qti-components/interactions-core/internal';
 import {
   DragDropSlottedMixin,
   DragDropSlottedSortableMixin
@@ -10,7 +10,7 @@ import {
 
 import styles from './qti-graphic-gap-match-interaction.styles';
 
-import type { Graphic } from '@qti-components/interactions-core/internal/hotspots/hotspot';
+import type { Graphic } from '@qti-components/interactions-core/internal';
 import type { CSSResultGroup } from 'lit';
 const SlottedBase = DragDropSlottedMixin(
   Interaction,

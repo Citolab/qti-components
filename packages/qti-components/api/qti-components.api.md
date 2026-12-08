@@ -1377,7 +1377,7 @@ export class QtiGraphicGapMatchInteractionCorrection extends QtiGraphicGapMatchI
 // Warning: (ae-forgotten-export) The symbol "QtiGraphicOrderInteraction_base" needs to be exported by the entry point index.d.ts
 //
 // @public
-export class QtiGraphicOrderInteraction extends QtiGraphicOrderInteraction_base {
+export class QtiGraphicOrderInteraction extends QtiGraphicOrderInteraction_base implements ChoicesInterface {
     // Warning: (ae-forgotten-export) The symbol "Choice" needs to be exported by the entry point index.d.ts
     //
     // (undocumented)
@@ -1455,7 +1455,7 @@ export class QtiHotspotChoiceCorrection extends QtiHotspotChoiceCorrection_base 
 // Warning: (ae-forgotten-export) The symbol "QtiHotspotInteraction_base" needs to be exported by the entry point index.d.ts
 //
 // @public
-export class QtiHotspotInteraction extends QtiHotspotInteraction_base {
+export class QtiHotspotInteraction extends QtiHotspotInteraction_base implements ChoicesInterface {
     // (undocumented)
     connectedCallback(): void;
     // (undocumented)
@@ -1495,7 +1495,7 @@ export class QtiHottextCorrection extends QtiHottextCorrection_base {
 // Warning: (ae-forgotten-export) The symbol "QtiHottextInteraction_base" needs to be exported by the entry point index.d.ts
 //
 // @public
-export class QtiHottextInteraction extends QtiHottextInteraction_base {
+export class QtiHottextInteraction extends QtiHottextInteraction_base implements ChoicesInterface {
     // (undocumented)
     render: () => lit.TemplateResult<1>;
     // (undocumented)

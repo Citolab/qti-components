@@ -251,6 +251,8 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
           `interactions-core`, `corrections`, `extended`, `interactions`, `item`, `processing` and
           the PCI no longer exported from the root, so not from the umbrella either;
           `getItemByUri` public (2026-12-07).
+  - [x] No `./*` wildcard exports: `interactions-core` shares its mixins and hotspot helpers
+        through `./internal`; `loader` and `utilities` have an `exports` map (2026-12-07).
 - [ ] The custom-elements manifest lists only the public members.
 - [ ] `sessionContext` and `testContext` deprecated in 10.0 and removed in 11; `view` an input only;
       whether `computedContext` is renamed decided ([delivery-state.md](delivery-state.md)).

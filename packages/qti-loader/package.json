@@ -13,6 +13,12 @@
   ],
   "license": "GPL-3.0-only",
   "main": "dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "scripts": {
     "attw": "attw --profile esm-only --pack",
     "build": "pnpm run clean && tsc --paths null",

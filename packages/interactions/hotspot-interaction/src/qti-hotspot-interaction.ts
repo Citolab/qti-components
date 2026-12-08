@@ -1,11 +1,11 @@
 import { html } from 'lit';
 
 import { Interaction } from '@qti-components/base';
-import { ChoicesMixin } from '@qti-components/interactions-core/mixins/choices/choices.mixin';
-import { positionShapes } from '@qti-components/interactions-core/internal/hotspots/hotspot';
+import { ChoicesMixin, positionShapes } from '@qti-components/interactions-core/internal';
 
 import styles from './qti-hotspot-interaction.styles';
 
+import type { ChoicesInterface } from '@qti-components/interactions-core';
 import type { QtiHotspotChoice } from '@qti-components/interactions-core/elements/qti-hotspot-choice';
 import type { CSSResultGroup } from 'lit';
 /**
@@ -20,7 +20,7 @@ import type { CSSResultGroup } from 'lit';
  *
  * @public
  */
-export class QtiHotspotInteraction extends ChoicesMixin(Interaction, 'qti-hotspot-choice') {
+export class QtiHotspotInteraction extends ChoicesMixin(Interaction, 'qti-hotspot-choice') implements ChoicesInterface {
   static override styles: CSSResultGroup = styles;
 
   override render() {

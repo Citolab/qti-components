@@ -17,8 +17,7 @@
     "./internal": {
       "types": "./dist/internal.d.ts",
       "import": "./dist/internal.js"
-    },
-    "./*": "./dist/*"
+    }
   },
   "scripts": {
     "build": "pnpm run clean && tsc --paths null",

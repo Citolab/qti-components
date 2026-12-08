@@ -9,6 +9,8 @@ export * from './elements/qti-prompt';
 export * from './elements/qti-simple-associable-choice';
 export * from './elements/qti-simple-choice';
 
+export type { ChoiceInterface } from './mixins/active-element/active-element.mixin';
+export type { Choice, ChoicesInterface } from './mixins/choices/choices.mixin';
 export * from './mixins/vocabulary/vocabulary-mixin';
 
 /*

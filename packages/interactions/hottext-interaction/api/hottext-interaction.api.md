@@ -4,7 +4,7 @@
 
 ```ts
 
-import { ChoicesInterface } from '@qti-components/interactions-core/mixins/choices/choices.mixin';
+import type { ChoicesInterface } from '@qti-components/interactions-core';
 import type { CSSResultGroup } from 'lit';
 import { Interaction } from '@qti-components/base';
 import { TemplateResult } from 'lit';
@@ -12,7 +12,7 @@ import { TemplateResult } from 'lit';
 // Warning: (ae-forgotten-export) The symbol "QtiHottextInteraction_base" needs to be exported by the entry point index.d.ts
 //
 // @public
-export class QtiHottextInteraction extends QtiHottextInteraction_base {
+export class QtiHottextInteraction extends QtiHottextInteraction_base implements ChoicesInterface {
     // (undocumented)
     render: () => TemplateResult<1>;
     // (undocumented)

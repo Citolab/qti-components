@@ -3,7 +3,7 @@ import { QtiGraphicOrderInteraction } from '@qti-components/graphic-order-intera
 
 import { CandidateCorrectionMixin } from '../mixins/candidate-correction.mixin';
 
-import type { Choice } from '@qti-components/interactions-core/mixins/choices/choices.mixin';
+import type { Choice } from '@qti-components/interactions-core';
 
 type OrderedHotspot = Choice & { order: number | null };
 

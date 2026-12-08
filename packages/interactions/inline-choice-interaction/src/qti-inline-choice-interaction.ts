@@ -12,7 +12,7 @@ import styles from './qti-inline-choice-interaction.styles.js';
 
 import type { PropertyValues } from 'lit';
 import type { ConfigContext, ValidityTrigger } from '@qti-components/base';
-import type { ActiveElementMixinInterface } from '@qti-components/interactions-core/mixins/active-element/active-element.mixin';
+import type { ActiveElementMixinInterface } from '@qti-components/interactions-core/internal';
 
 interface OptionType {
   content: string | Node[];

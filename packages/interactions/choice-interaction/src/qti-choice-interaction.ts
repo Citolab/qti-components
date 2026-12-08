@@ -2,12 +2,12 @@ import { html } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { Interaction } from '@qti-components/base';
-import { ChoicesMixin } from '@qti-components/interactions-core/mixins/choices/choices.mixin';
-import { VocabularyMixin } from '@qti-components/interactions-core/mixins/vocabulary/vocabulary-mixin';
+import { ChoicesMixin } from '@qti-components/interactions-core/internal';
+import { VocabularyMixin } from '@qti-components/interactions-core';
 
 import styles from './qti-choice-interaction.styles';
 
-import type { ChoicesInterface } from '@qti-components/interactions-core/mixins/choices/choices.mixin';
+import type { ChoicesInterface } from '@qti-components/interactions-core';
 import type { CSSResultGroup } from 'lit';
 
 /** @public */
