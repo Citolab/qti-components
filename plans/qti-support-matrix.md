@@ -1,8 +1,8 @@
 # QTI support matrix: plan for roadmap 5 phase 17
 
-Status: drafted 2026-12-08 for review. The open questions at the end need the user before the
-generator is built. Phase: [roadmap-host-api.md](roadmap-host-api.md) → 17. Decided 2026-12-04 with
-the user: 10.0 says exactly what it supports, and the table is generated, not written.
+Status: decided 2026-12-08 with the user (the six decisions at the end). Phase:
+[roadmap-host-api.md](roadmap-host-api.md) → 17. Decided 2026-12-04 with the user: 10.0 says exactly
+what it supports, and the table is generated, not written.
 
 ## What comes out
 
@@ -34,7 +34,7 @@ The suite is pinned at commit `b058156e3d7c7bcc45e18b1c5cb334d8e556c5e2`
 | `https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd` | 62    |
 
 (Also the results schema, 8, the content-package manifest, 5, and MathML, 4.) The suite does not
-ship an XSD, so "the suite's version" is one of these two (open question 1). The chosen file is
+ship an XSD, so "the suite's version" is one of these two (decision 1). The chosen file is
 vendored under `tools/qti-support/xsd/` with its URL, the date it was fetched and its SHA-256 in a
 `README`, so the table cannot move when 1EdTech republishes the URL. Roadmap G3 (fixtures validate
 against the XSD) uses the same file.
@@ -63,7 +63,7 @@ by hand: `qti-variable`, `qti-correct` and `qti-set-outcome-value` (`identifier`
 (`href`), `qti-response-processing` (`template`), `qti-field-value` (`field-identifier`), each a
 literal `'<name>'` in its module. `qti-number-presented` and `qti-number-selected` read
 `section-identifier` through a shared helper (`selectionFrom`), so no literal is in their module.
-Without a fix all of them show as `not supported` (open question 2).
+Without a fix all of them show as `not supported` (decision 2).
 
 ### The conformance stories
 
@@ -75,7 +75,7 @@ Without a fix all of them show as `not supported` (open question 2).
   (`vitest.config.ts`), so it cannot report them.
 - `pass` for a story that runs (none of those three tags) and has a play function. The `stories`
   project runs `apps/e2e/src/**` (`.storybook/main.ts`) and CI fails when one fails, so on a green
-  `next` such a story passes: the tags are the status, and the run enforces it (open question 3).
+  `next` such a story passes: the tags are the status, and the run enforces it (decision 3).
 - A story that runs but has no play function asserts nothing: `no assert`, not `pass`. A
   `no-tests` story likewise.
 
@@ -96,8 +96,8 @@ pin moves.
    else `not supported`. Per attribute: `supported` when the element's declaration lists it, or the
    read-by list names it; else `not supported`. An attribute of an unsupported element is not
    listed separately.
-3. `partial` overrides `supported` when a `Q-` entry of kind `deviation` names the row (open
-   question 4). Known today: the built-in `duration` variables until roadmap 1 T9 (Q-50),
+3. `partial` overrides `supported` when a `Q-` entry of kind `deviation` names the row in its `Rows:`
+   field (decision 4). Known today: the built-in `duration` variables until roadmap 1 T9 (Q-50),
    `allow-review` until T7 (Q-38), and whatever phase 18 leaves as a deviation. Multi-part tests are
    partial until T7 too (the roadmap says so), but no `Q-` entry covers them yet: PR 5 adds one,
    marked **to confirm**.
@@ -158,32 +158,34 @@ only when the element's own declaration does not list them.
 
 ## Order of the PRs
 
-1. The manifest check (`chore/cem-registration-check`). Done in its own PR.
-2. This plan (`docs/phase-17-plan`).
-3. Attribute completeness (if open question 2 goes that way): `@attr` JSDoc and the check, a
-   `patch` changeset.
+1. The manifest check (`chore/cem-registration-check`, #482). Done.
+2. This plan (`docs/phase-17-plan`, #480). Done.
+3. Attribute completeness (decision 2): `@attr` JSDoc and the check, a `patch` changeset.
 4. The XSD and `criteria.json` vendored, with the extraction script.
 5. The generator, the read-by list, the page and the drift spec.
 6. The #301 stories, one PR per suite folder, in any order after 4.
 
-## Open questions
+## Decisions
+
+Decided 2026-12-08 with the user, each as recommended. The questions keep their wording; `Decided:`
+is the answer.
 
 1. **Which XSD.** The suite's fixtures use both 3.0 (98) and 3.0.1 (62).
-   _Recommendation:_ 3.0.1 (`imsqti_asiv3p0p1_v1p0.xsd`), the later one; the generator marks a row
+   _Decided:_ 3.0.1 (`imsqti_asiv3p0p1_v1p0.xsd`), the later one; the generator marks a row
    that 3.0 lacks as "3.0.1". Keep the suite pin at `b058156e`; moving it is its own PR.
 2. **Attributes the manifest cannot see.** (a) `@attr` JSDoc on each element that reads an attribute
    by hand, and a check that every literal `getAttribute`/`hasAttribute` name in an element's module
    is in its manifest entry; or (b) the generator scans `getAttribute` calls itself.
-   _Recommendation:_ (a). The manifest then also serves Storybook and the editor, and the check is
+   _Decided:_ (a). The manifest then also serves Storybook and the editor, and the check is
    small. Its own PR before the generator; JSDoc only, no behaviour.
 3. **Story status from tags, not from a run.** The roadmap says pass, todo, xfail "from the vitest
-   run". _Recommendation:_ read the tags; the run already fails CI for a story that does not pass,
+   run". _Decided:_ read the tags; the run already fails CI for a story that does not pass,
    so a stored run would add a browser to the generator and nothing to the table.
-4. **How a `Q-` entry marks a row partial.** _Recommendation:_ one more field in the entry format,
+4. **How a `Q-` entry marks a row partial.** _Decided:_ one more field in the entry format,
    `- **Rows:** qti-order-interaction@min-choices, …`, for `deviation` entries; the generator
    reads it, and a `deviation` entry without rows fails the drift spec. The existing deviation
    entries get the field in PR 5.
 5. **Our own elements on the page.** `qti-test`, `qti-item`, `test-*` and `item-*` are not QTI.
-   _Recommendation:_ leave them out; they are on the API pages.
-6. **#301.** _Recommendation:_ keep it closed and carry its open lines as the phase 17 step that
+   _Decided:_ leave them out; they are on the API pages.
+6. **#301.** _Decided:_ keep it closed and carry its open lines as the phase 17 step that
    already names it; the item-level folders as listed above, the test-level ones stay with roadmap 1.
