@@ -526,9 +526,9 @@ gone. An attribute that is read but does nothing is declared with a description 
 `Not implemented.`, the convention the CEM already uses, which the generator reads as "not
 supported". Not covered: a mixin whose return type is a cast interface hides its `@property` members
 from the checker (`DragDropSlottedMixin`'s `max-associations`); its elements list them through the
-analyzer anyway. Open: `qti-response-processing` with a standard `template` replaces its own rules
-with the template's, where QTI says the internal rules are preferred when both are given (info model
-§4.6, `template`); not decided yet, so no `Q-` entry.
+analyzer anyway. `qti-response-processing` with a standard `template` replaces its own rules with
+the template's, where QTI says the internal rules are preferred when both are given (info model §4.6,
+`template`); recorded as a deviation (qti-decisions.md Q-53), not fixed.
 
 ### 18. Every deviation in what we support fixed
 
