@@ -42,6 +42,12 @@ export const activeSection: (context: ComputedContext | undefined) => ComputedSe
 // @public
 export const activeTestPart: (context: ComputedContext | undefined) => ComputedTestPart | undefined;
 
+// @public
+export interface Condition extends Element {
+    // (undocumented)
+    evaluate(): boolean;
+}
+
 // @public (undocumented)
 export interface IMyQtiTest {
     // (undocumented)
@@ -50,7 +56,6 @@ export interface IMyQtiTest {
     sessionContext: Readonly<SessionContext>;
     // (undocumented)
     testContext: Readonly<TestContext>;
-    // Warning: (ae-forgotten-export) The symbol "ItemVariableValue" needs to be exported by the entry point index.d.ts
     updateItemVariables(itemRefID: string, variables: readonly ItemVariableValue[], state?: ItemContext['state']): void;
 }
 
@@ -60,6 +65,9 @@ export interface IQtiTest extends LitElement, ITestNavigationMixin, ITestProcess
 
 // @public
 export const itemsInOrder: (testPart: ComputedTestPart) => ComputedItem[];
+
+// @public
+export type ItemVariableValue = Pick<VariableValue<string | string[] | null>, 'identifier' | 'value'> & Partial<Pick<VariableValue<string | string[] | null>, 'type'>>;
 
 // @public
 export interface ITestNavigationMixin {
@@ -75,12 +83,8 @@ export interface ITestNavigationMixin {
     navigate: 'item' | 'section' | null;
     // (undocumented)
     navigateTo(type: 'item' | 'section', id?: string): void;
-    // Warning: (ae-forgotten-export) The symbol "PostLoadTestTransformCallback" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
-    // Warning: (ae-forgotten-export) The symbol "PostLoadTransformCallback" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     postLoadTransformCallback: PostLoadTransformCallback | null;
     // (undocumented)
@@ -118,6 +122,12 @@ export interface ITestStateMixin {
 
 // @public
 export const pluginState: <K extends keyof QtiTestPluginState & string>(context: Pick<ComputedContext, "plugins"> | undefined, plugin: K) => QtiTestPluginState[K] | undefined;
+
+// @public
+export type PostLoadTestTransformCallback = (transformer: transformTestApi, testElement: QtiAssessmentTest) => transformTestApi | Promise<transformTestApi>;
+
+// @public
+export type PostLoadTransformCallback = (transformer: transformItemApi, itemRef: QtiAssessmentItemRef) => transformItemApi | Promise<transformItemApi>;
 
 // @public (undocumented)
 export class QtiAssessmentItemRef extends LitElement {
@@ -190,8 +200,6 @@ export class QtiAssessmentTest extends LitElement {
     set title(value: string);
 }
 
-// Warning: (ae-forgotten-export) The symbol "Condition" needs to be exported by the entry point index.d.ts
-//
 // @public
 export class QtiBranchRule extends LitElement implements Condition {
     evaluate(): boolean;
@@ -432,13 +440,14 @@ export interface StoredTestContext {
 }
 
 // @public
+export type StoredValue = string | number | boolean | null | undefined | readonly (string | number | boolean)[];
+
+// @public
 export interface StoredVariable {
     // (undocumented)
     identifier: string;
     // (undocumented)
     type?: string;
-    // Warning: (ae-forgotten-export) The symbol "StoredValue" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     value?: StoredValue;
 }

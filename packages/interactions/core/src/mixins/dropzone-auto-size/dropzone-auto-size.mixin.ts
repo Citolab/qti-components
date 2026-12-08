@@ -2,8 +2,6 @@ import { property } from 'lit/decorators.js';
 
 import type { LitElement } from 'lit';
 
-type Constructor<T = {}> = abstract new (...args: any[]) => T;
-
 /**
  * Measure the chips and publish the result as `--qti-dropzone-min-height` / `--qti-dropzone-min-width`.
  *
@@ -231,7 +229,7 @@ export type DropzoneAutoSize = LitElement & {
  *
  * @public
  */
-export const DropzoneAutoSizeMixin = <T extends Constructor<LitElement>>(
+export const DropzoneAutoSizeMixin = <T extends abstract new (...args: any[]) => LitElement>(
   superClass: T,
   draggablesSelector: string,
   droppablesSelector: string,
@@ -393,5 +391,5 @@ export const DropzoneAutoSizeMixin = <T extends Constructor<LitElement>>(
     }
   }
 
-  return DropzoneAutoSizeElement as Constructor<DropzoneAutoSize> & T;
+  return DropzoneAutoSizeElement as (abstract new (...args: any[]) => DropzoneAutoSize) & T;
 };

@@ -1,7 +1,20 @@
 import './register';
 
 export { dispatchPublic, listenPublic } from './public-events';
-export type { FeedbackEventDetail, PublicItemEventMap, PublicItemEventName, RubricPlacement } from './public-events';
+export type {
+  FeedbackEventDetail,
+  PublicEventDeclaration,
+  PublicItemEventMap,
+  PublicItemEventName,
+  RubricPlacement
+} from './public-events';
+export type {
+  InteractionChangedDetails,
+  OutcomeChangedDetails,
+  OutcomeEntry,
+  OutcomesChangedDetails,
+  SetOutcomesDetails
+} from './internal/event-types';
 
 export * from './components/qti-assessment-item/qti-assessment-item';
 export * from './components/qti-assessment-stimulus/qti-assessment-stimulus';

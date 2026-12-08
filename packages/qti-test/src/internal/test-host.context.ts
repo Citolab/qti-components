@@ -7,9 +7,13 @@ import type { transformTestApi } from '@qti-components/transformers';
 import type { QtiAssessmentTest } from '../components/qti-assessment-test/qti-assessment-test';
 
 /**
+ * Changes the test after it is loaded and before it runs (`postLoadTestTransformCallback`).
+ *
  * Defined here, and re-exported by the navigation mixin under the same name, so this file imports
  * nothing from the mixin: the mixin imports the components that consume this context, and a type
  * import counts as a dependency for madge.
+ *
+ * @public
  */
 export type PostLoadTestTransformCallback = (
   transformer: transformTestApi,

@@ -13,5 +13,31 @@ export type {
 } from './public-events.js';
 export { pluginState } from './plugin-state.js';
 export { activeItem, activeSection, activeTestPart, itemsInOrder, sectionsInOrder } from './computed-tree.js';
-export type { QtiTestPluginState, QtiTestState } from './types/qti-test-state.js';
+export type {
+  QtiTestPluginState,
+  QtiTestState,
+  QtiTestStateItem,
+  QtiTestStateSession,
+  QtiTestStateValue,
+  QtiTestStopwatch,
+  QtiTestTiming
+} from './types/qti-test-state.js';
+// The types the members above use, so a plugin can name them without a second import.
+export type {
+  BaseType,
+  Cardinality,
+  ComputedContext,
+  ComputedItem,
+  ComputedItemContext,
+  ComputedSection,
+  ComputedTestPart,
+  ComputedTimeLimit,
+  ItemLifecycleState,
+  ItemRules,
+  SessionControl,
+  VariableDeclaration,
+  VariableValue,
+  View
+} from '@qti-components/base';
+export type { PublicEventDeclaration } from '@qti-components/elements/public-events';
 export * as controlStyles from './components/styles.js';

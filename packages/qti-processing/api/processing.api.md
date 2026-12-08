@@ -42,6 +42,39 @@ export class QtiBaseValue extends QtiExpression<string> {
 }
 
 // @public
+export abstract class QtiConditionBase extends QtiRule {
+    // (undocumented)
+    process(): void;
+    // (undocumented)
+    render(): TemplateResult<1>;
+}
+
+// @public
+export abstract class QtiConditionBranchBase extends LitElement {
+    abstract getSubRules(): QtiRule[];
+    // (undocumented)
+    process(): void;
+    // (undocumented)
+    render(): TemplateResult<1>;
+    abstract shouldProcess(): boolean;
+}
+
+// @public
+export abstract class QtiConditionElseBase extends QtiConditionBranchBase {
+    // (undocumented)
+    getSubRules(): QtiRule[];
+    // (undocumented)
+    shouldProcess(): boolean;
+}
+
+// @public
+export abstract class QtiConditionIfBase extends QtiConditionBranchBase {
+    // (undocumented)
+    getSubRules(): QtiRule[];
+    shouldProcess(): boolean;
+}
+
+// @public
 export class QtiContainerSize extends QtiExpression<number> {
     // (undocumented)
     getResult(): number;
@@ -120,8 +153,6 @@ export class QtiEqualRounded extends QtiExpression<boolean> {
     roundingMode: 'decimalPlaces' | 'significantFigures';
 }
 
-// Warning: (ae-forgotten-export) The symbol "QtiRule" needs to be exported by the entry point index.d.ts
-//
 // @public
 export class QtiExitResponse extends QtiRule {
     // (undocumented)
@@ -329,14 +360,10 @@ export class QtiOrdered extends QtiExpression<ResponseVariable[]> {
     getResult(): ResponseVariable[];
 }
 
-// Warning: (ae-forgotten-export) The symbol "QtiConditionBase" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export class QtiOutcomeCondition extends QtiConditionBase {
 }
 
-// Warning: (ae-forgotten-export) The symbol "QtiConditionElseBase" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export class QtiOutcomeElse extends QtiConditionElseBase {
 }
@@ -345,8 +372,6 @@ export class QtiOutcomeElse extends QtiConditionElseBase {
 export class QtiOutcomeElseIf extends QtiOutcomeIf {
 }
 
-// Warning: (ae-forgotten-export) The symbol "QtiConditionIfBase" needs to be exported by the entry point index.d.ts
-//
 // @public (undocumented)
 export class QtiOutcomeIf extends QtiConditionIfBase {
 }
@@ -466,6 +491,14 @@ export class QtiRoundTo extends QtiExpression<number | null> {
     get resultBaseType(): BaseType;
     // (undocumented)
     roundingMode: 'decimalPlaces' | 'significantFigures';
+}
+
+// @public
+export class QtiRule extends LitElement implements QtiRuleBase {
+    // (undocumented)
+    process(): void;
+    // (undocumented)
+    render(): TemplateResult<1>;
 }
 
 // @public

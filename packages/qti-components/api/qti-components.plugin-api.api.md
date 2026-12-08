@@ -4,21 +4,105 @@
 
 ```ts
 
-// Warning: (ae-forgotten-export) The symbol "ComputedContext" needs to be exported by the entry point test-plugin-api.d.ts
-// Warning: (ae-forgotten-export) The symbol "ComputedItem" needs to be exported by the entry point test-plugin-api.d.ts
-//
 // @public
 export const activeItem: (context: ComputedContext | undefined) => ComputedItem | undefined;
 
-// Warning: (ae-forgotten-export) The symbol "ComputedSection" needs to be exported by the entry point test-plugin-api.d.ts
-//
 // @public
 export const activeSection: (context: ComputedContext | undefined) => ComputedSection | undefined;
 
-// Warning: (ae-forgotten-export) The symbol "ComputedTestPart" needs to be exported by the entry point test-plugin-api.d.ts
-//
 // @public
 export const activeTestPart: (context: ComputedContext | undefined) => ComputedTestPart | undefined;
+
+// @public (undocumented)
+export type BaseType = 'boolean' | 'directedPair' | 'duration' | 'float' | 'integer' | 'string' | 'identifier' | 'pair' | 'point' | 'record';
+
+// @public (undocumented)
+export type Cardinality = 'multiple' | 'ordered' | 'single' | 'record';
+
+// @public
+export type ComputedContext = {
+    readonly view: View;
+    readonly plugins?: Readonly<Record<string, unknown>>;
+    readonly identifier: string;
+    readonly title: string;
+    readonly time?: ComputedTimeLimit;
+    readonly testParts: readonly ComputedTestPart[];
+    readonly itemElement?: (instance: string) => HTMLElement | null;
+};
+
+// @public
+export type ComputedItem = Readonly<Omit<ComputedItemContext, 'identifier'> & {
+    kind: 'item';
+    instance: string;
+    identifier: string;
+    categories: readonly string[];
+    index: number | null;
+    active: boolean;
+    externalScored?: 'human' | 'externalMachine' | null;
+    sessionControl: Readonly<SessionControl>;
+    numAttempts?: number;
+    valid?: boolean;
+    isDefaultResponse?: boolean;
+    done?: boolean;
+    optimal?: boolean;
+    lifecycle?: ItemLifecycleState;
+    rules?: ItemRules;
+    comment?: string;
+    time?: ComputedTimeLimit;
+    data: Readonly<Record<string, unknown>>;
+}>;
+
+// @public (undocumented)
+export type ComputedItemContext = {
+    identifier: string;
+    href?: string;
+    correct?: boolean;
+    incorrect?: boolean;
+    completed?: boolean;
+    adaptive?: boolean;
+    timeDependent?: boolean;
+    title?: string;
+    label?: string;
+    score?: number;
+    maxScore?: number;
+    completionStatus?: string;
+    variables: ReadonlyArray<VariableDeclaration<string | string[] | null>>;
+};
+
+// @public
+export type ComputedSection = {
+    readonly kind: 'section';
+    readonly identifier: string;
+    readonly title: string;
+    readonly visible: boolean;
+    readonly active: boolean;
+    readonly completed: boolean;
+    readonly time?: ComputedTimeLimit;
+    readonly content: readonly (ComputedSection | ComputedItem)[];
+};
+
+// @public
+export type ComputedTestPart = {
+    readonly identifier: string;
+    readonly navigationMode: 'linear' | 'nonlinear';
+    readonly submissionMode: 'individual' | 'simultaneous';
+    readonly active: boolean;
+    readonly time?: ComputedTimeLimit;
+    readonly sections: readonly ComputedSection[];
+};
+
+// @public
+export type ComputedTimeLimit = {
+    readonly minTime: number | null;
+    readonly maxTime: number | null;
+    readonly allowLateSubmission: boolean;
+    readonly spent: number;
+    readonly remaining: number | null;
+    readonly expired: boolean;
+    readonly timeUp: boolean;
+    readonly late: boolean;
+    readonly minTimeMet: boolean;
+};
 
 // Warning: (ae-missing-release-tag) "styles" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
 //
@@ -29,6 +113,24 @@ export namespace controlStyles {
 
 // @public
 export function dispatchPublic<K extends PublicEventName>(target: EventTarget, name: K, detail: PublicEventMap[K] extends CustomEvent<infer D> ? D : never): void;
+
+// @public
+export type ItemLifecycleState = 'initial' | 'interacting' | 'modalFeedback' | 'suspended' | 'closed' | 'review' | 'solution';
+
+// @public
+export type ItemRules = {
+    readonly attemptsLeft: boolean;
+    readonly attemptsUsed: boolean;
+    readonly interactive: boolean;
+    readonly done: boolean;
+    readonly mayEndAttempt: boolean;
+    readonly maySubmit: boolean;
+    readonly maySkip: boolean;
+    readonly mayShowFeedback: boolean;
+    readonly mayBeginReview: boolean;
+    readonly mayBeginSolution: boolean;
+    readonly mayComment: boolean;
+};
 
 // @public
 export const itemsInOrder: (testPart: ComputedTestPart) => ComputedItem[];
@@ -61,10 +163,17 @@ export interface NavigationTarget {
 // @public
 export const pluginState: <K extends keyof QtiTestPluginState_2 & string>(context: Pick<ComputedContext, "plugins"> | undefined, plugin: K) => QtiTestPluginState_2[K] | undefined;
 
-// Warning: (ae-forgotten-export) The symbol "PublicEventDeclaration" needs to be exported by the entry point test-plugin-api.d.ts
-//
 // @public (undocumented)
 export const PUBLIC_EVENTS: Record<PublicEventName, PublicEventDeclaration>;
+
+// @public
+export interface PublicEventDeclaration {
+    deprecated?: string;
+    // (undocumented)
+    kind: 'request' | 'notification';
+    // (undocumented)
+    scope: 'test' | 'item';
+}
 
 // @public (undocumented)
 export interface PublicEventMap {
@@ -114,8 +223,6 @@ export interface PublicEventMap {
     'qc-test-state-refused': CustomEvent<StateRefusal>;
     'qc-test-submit': CustomEvent<Record<string, never>>;
     'qc-test-submitted': CustomEvent<Record<string, never>>;
-    // Warning: (ae-forgotten-export) The symbol "View" needs to be exported by the entry point test-plugin-api.d.ts
-    //
     // (undocumented)
     'qc-test-switch-view': CustomEvent<View>;
     // Warning: (ae-forgotten-export) The symbol "TimeUp" needs to be exported by the entry point test-plugin-api.d.ts
@@ -145,8 +252,6 @@ export interface QtiTestPluginState {
 
 // @public
 export interface QtiTestState {
-    // Warning: (ae-forgotten-export) The symbol "QtiTestStateSession" needs to be exported by the entry point test-plugin-api.d.ts
-    //
     // (undocumented)
     session: QtiTestStateSession;
     // (undocumented)
@@ -157,8 +262,69 @@ export interface QtiTestState {
     version: 1;
 }
 
+// @public (undocumented)
+export interface QtiTestStateItem {
+    comment?: string;
+    identifier: string;
+    state?: Record<string, string | null>;
+    // (undocumented)
+    variables: (QtiTestStateValue & {
+        type?: 'response' | 'outcome' | 'template' | 'context';
+    })[];
+}
+
+// @public
+export interface QtiTestStateSession {
+    navItemRefId?: string | null;
+    // (undocumented)
+    navPartId?: string | null;
+    // (undocumented)
+    navSectionId?: string | null;
+    plugins?: Partial<QtiTestPluginState> & Record<string, unknown>;
+    seed?: string | null;
+    timing?: QtiTestTiming;
+}
+
+// @public (undocumented)
+export interface QtiTestStateValue {
+    // (undocumented)
+    identifier: string;
+    // (undocumented)
+    value: string | string[] | null;
+}
+
+// @public (undocumented)
+export interface QtiTestStopwatch {
+    // (undocumented)
+    since: number | null;
+    // (undocumented)
+    spent: number;
+}
+
+// @public
+export interface QtiTestTiming {
+    items: Record<string, QtiTestStopwatch>;
+    // (undocumented)
+    sections: Record<string, QtiTestStopwatch>;
+    // (undocumented)
+    test: QtiTestStopwatch;
+    // (undocumented)
+    testParts: Record<string, QtiTestStopwatch>;
+}
+
 // @public
 export const sectionsInOrder: (testPart: ComputedTestPart) => ComputedSection[];
+
+// @public
+export type SessionControl = {
+    maxAttempts: number;
+    showFeedback: boolean;
+    allowReview: boolean;
+    showSolution: boolean;
+    allowComment: boolean;
+    allowSkipping: boolean;
+    validateResponses: boolean;
+};
 
 // @public
 export interface StateRefusal {
@@ -166,10 +332,28 @@ export interface StateRefusal {
     state: unknown;
 }
 
-// Warnings were encountered during analysis:
-//
-// dist/qti-test-state-BvJBC9Lq.d.ts:69:9 - (ae-forgotten-export) The symbol "QtiTestStateItem" needs to be exported by the entry point test-plugin-api.d.ts
-// dist/qti-test-state-BvJBC9Lq.d.ts:71:9 - (ae-forgotten-export) The symbol "QtiTestStateValue" needs to be exported by the entry point test-plugin-api.d.ts
+// @public (undocumented)
+export interface VariableDeclaration<T> extends VariableValue<T> {
+    // (undocumented)
+    baseType?: BaseType;
+    // (undocumented)
+    cardinality?: Cardinality;
+}
+
+// @public (undocumented)
+export interface VariableValue<T> {
+    // (undocumented)
+    defaultValue?: T | null;
+    // (undocumented)
+    identifier: string;
+    // (undocumented)
+    type: 'outcome' | 'response' | 'context' | 'template';
+    // (undocumented)
+    value: Readonly<T>;
+}
+
+// @public (undocumented)
+export type View = 'author' | 'candidate' | 'proctor' | 'scorer' | 'testConstructor' | 'tutor' | '';
 
 // (No @packageDocumentation comment for this package)
 

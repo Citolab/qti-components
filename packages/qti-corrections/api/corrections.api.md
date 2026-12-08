@@ -132,8 +132,7 @@ export class QtiChoiceInteractionCorrection extends QtiChoiceInteractionCorrecti
 //
 // @public
 export class QtiExtendedTextInteractionCorrection extends QtiExtendedTextInteractionCorrection_base {
-    // Warning: (ae-forgotten-export) The symbol "CandidateCorrection" needs to be exported by the entry point index.d.ts
-    candidateCorrection: CandidateCorrection;
+    candidateCorrection: 'correct' | 'incorrect' | 'partially-correct' | null;
     render(): TemplateResult<1>;
     // (undocumented)
     static styles: CSSResultGroup[];
@@ -178,10 +177,10 @@ export class QtiGraphicGapMatchInteractionCorrection extends QtiGraphicGapMatchI
 //
 // @public
 export class QtiGraphicOrderInteractionCorrection extends QtiGraphicOrderInteractionCorrection_base {
-    // Warning: (ae-forgotten-export) The symbol "OrderedHotspot" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
-    protected resolvePinColor(choice: OrderedHotspot): string;
+    protected resolvePinColor(choice: Choice & {
+        order: number | null;
+    }): string;
     // (undocumented)
     toggleCandidateCorrection(show: boolean): void;
     // (undocumented)

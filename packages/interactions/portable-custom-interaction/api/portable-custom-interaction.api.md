@@ -65,9 +65,8 @@ export class QtiPortableCustomInteraction extends Interaction {
     set responseDeclaration(declaration: PciResponseDeclaration | null);
     // (undocumented)
     get responseDeclaration(): PciResponseDeclaration | null;
-    // Warning: (ae-forgotten-export) The symbol "PciResponseValue" needs to be exported by the entry point index.d.ts
     // Warning: (ae-forgotten-export) The symbol "QtiVariableJSON" needs to be exported by the entry point index.d.ts
-    protected responseVariablesToQtiVariableJSON(input: PciResponseValue, cardinality: Cardinality, baseType: BaseType, fieldBaseTypes?: Record<string, BaseType>): QtiVariableJSON;
+    protected responseVariablesToQtiVariableJSON(input: string | string[] | RecordValue, cardinality: Cardinality, baseType: BaseType, fieldBaseTypes?: Record<string, BaseType>): QtiVariableJSON;
     protected sendMessageToIframe(method: string, params: any): void;
     // Warning: (ae-forgotten-export) The symbol "PciInteractionStatus" needs to be exported by the entry point index.d.ts
     status: PciInteractionStatus;

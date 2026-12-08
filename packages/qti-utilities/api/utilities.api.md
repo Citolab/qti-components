@@ -12,11 +12,24 @@ import type { Part } from 'lit';
 // @internal @deprecated
 export function filterArgsForSpread(args: Record<string, unknown>): Record<string, unknown>;
 
-// Warning: (ae-forgotten-export) The symbol "LiveQueryOptions" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "LiveQueryHandlerKeys" needs to be exported by the entry point index.d.ts
-//
 // @internal (undocumented)
 export function liveQuery(querySelector: string, options?: LiveQueryOptions): <ElemClass extends LitElement>(proto: ElemClass, decoratedFnName: LiveQueryHandlerKeys<ElemClass>) => void;
+
+// @internal (undocumented)
+export type LiveQueryHandler = (added: Element[], removed: Element[]) => void;
+
+// @internal (undocumented)
+export type LiveQueryHandlerKeys<T extends object> = {
+    [K in keyof T]-?: T[K] extends LiveQueryHandler ? K : never;
+}[keyof T];
+
+// @internal (undocumented)
+export interface LiveQueryOptions {
+    waitUntilFirstUpdate?: boolean;
+}
+
+// @internal (undocumented)
+export type NonUndefined<A> = A extends undefined ? never : A;
 
 // @internal
 export const spreadArgs: (_spreadData: {
@@ -49,18 +62,21 @@ export class SpreadArgsDirective extends AsyncDirective {
     update(part: Part, input: Parameters<this['render']>): symbol;
 }
 
-// Warning: (ae-forgotten-export) The symbol "NonUndefined" needs to be exported by the entry point index.d.ts
-// Warning: (ae-forgotten-export) The symbol "UpdateHandler" needs to be exported by the entry point index.d.ts
-//
+// @internal (undocumented)
+export type UpdateHandler = (prev?: unknown, next?: unknown) => void;
+
 // @internal (undocumented)
 export type UpdateHandlerFunctionKeys<T extends object> = {
     [K in keyof T]-?: NonUndefined<T[K]> extends UpdateHandler ? K : never;
 }[keyof T];
 
-// Warning: (ae-forgotten-export) The symbol "WatchOptions" needs to be exported by the entry point index.d.ts
-//
 // @internal
 export function watch(propertyName: string | string[], options?: WatchOptions): <ElemClass extends LitElement>(proto: ElemClass, decoratedFnName: UpdateHandlerFunctionKeys<ElemClass> | any) => void;
+
+// @internal (undocumented)
+export interface WatchOptions {
+    waitUntilFirstUpdate?: boolean;
+}
 
 // (No @packageDocumentation comment for this package)
 

@@ -38,3 +38,6 @@ export {
   TestZoomReset
 } from './elements.js';
 export type { StampContext, StampItem, StampSection, TimerScope } from './elements.js';
+// The base classes of the zoom and text-to-speech buttons: public as types, not for subclassing.
+export type { TestZoomControl } from './test-zoom/test-zoom.js';
+export type { TtsButtonBase } from './tts/test-item-to-speech.js';

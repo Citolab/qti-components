@@ -32,8 +32,9 @@ export class QtiGraphicOrderInteraction extends QtiGraphicOrderInteraction_base 
     protected refreshLocatorPins(): void;
     // (undocumented)
     render(): TemplateResult<1>;
-    // Warning: (ae-forgotten-export) The symbol "HotspotChoice" needs to be exported by the entry point index.d.ts
-    protected resolvePinColor(_choice: HotspotChoice): string;
+    protected resolvePinColor(_choice: Choice & {
+        order: number | null;
+    }): string;
     // (undocumented)
     static styles: CSSResultGroup;
 }

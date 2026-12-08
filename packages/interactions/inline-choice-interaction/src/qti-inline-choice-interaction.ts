@@ -78,7 +78,7 @@ export class QtiInlineChoiceInteraction extends MenuAutoSizeMixin(Interaction) {
   }
 
   @state()
-  protected options: OptionType[] = [];
+  protected options: { content: string | Node[]; value: string; selected: boolean }[] = [];
 
   @state()
   protected _dropdownOpen = false;

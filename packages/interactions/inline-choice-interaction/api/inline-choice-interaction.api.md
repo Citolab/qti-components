@@ -36,10 +36,12 @@ export class QtiInlineChoiceInteraction extends QtiInlineChoiceInteraction_base 
     menuAutoSizeExtraWidth(): number;
     menuAutoSizeRows(): HTMLElement[];
     minChoices: number;
-    // Warning: (ae-forgotten-export) The symbol "OptionType" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
-    protected options: OptionType[];
+    protected options: {
+        content: string | Node[];
+        value: string;
+        selected: boolean;
+    }[];
     // (undocumented)
     render(): TemplateResult<1>;
     protected renderMenu(): unknown;

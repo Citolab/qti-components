@@ -39,23 +39,58 @@ export interface FeedbackEventDetail {
     outcomeIdentifier: string;
 }
 
+// @public
+export type InteractionChangedDetails = ResponseInteraction & {
+    item: string;
+};
+
 // @public (undocumented)
 export function listenPublic<K extends PublicItemEventName>(target: EventTarget, name: K, handler: (e: PublicItemEventMap[K]) => void): void;
+
+// @public
+export interface OutcomeChangedDetails {
+    // (undocumented)
+    item: string;
+    // (undocumented)
+    outcomeIdentifier: string;
+    // (undocumented)
+    value: Readonly<string | string[]>;
+}
+
+// @public
+export interface OutcomeEntry {
+    // (undocumented)
+    identifier: string;
+    // (undocumented)
+    value: Readonly<string | string[] | null | undefined>;
+}
+
+// @public
+export interface OutcomesChangedDetails {
+    // (undocumented)
+    item: string;
+    // (undocumented)
+    outcomes: OutcomeEntry[];
+}
+
+// @public
+export interface PublicEventDeclaration {
+    deprecated?: string;
+    // (undocumented)
+    kind: 'request' | 'notification';
+    // (undocumented)
+    scope: 'test' | 'item';
+}
 
 // @public (undocumented)
 export interface PublicItemEventMap {
     'qc-feedback-hide': CustomEvent<FeedbackEventDetail>;
     'qc-feedback-show': CustomEvent<FeedbackEventDetail>;
-    // Warning: (ae-forgotten-export) The symbol "OutcomeChangedDetails" needs to be exported by the entry point index.d.ts
     'qc-item-outcome-changed': CustomEvent<OutcomeChangedDetails>;
-    // Warning: (ae-forgotten-export) The symbol "OutcomesChangedDetails" needs to be exported by the entry point index.d.ts
     'qc-item-outcomes-changed': CustomEvent<OutcomesChangedDetails>;
-    // Warning: (ae-forgotten-export) The symbol "InteractionChangedDetails" needs to be exported by the entry point index.d.ts
-    //
     // (undocumented)
     'qc-item-response-changed': CustomEvent<InteractionChangedDetails>;
     'qc-item-rubric-placement': CustomEvent<RubricPlacement>;
-    // Warning: (ae-forgotten-export) The symbol "SetOutcomesDetails" needs to be exported by the entry point index.d.ts
     'qc-item-set-outcomes': CustomEvent<SetOutcomesDetails>;
 }
 
@@ -100,7 +135,6 @@ export class QtiAssessmentItem extends LitElement {
     set responses(myResponses: ResponseInteraction[]);
     // @internal
     scoreResponse(): boolean;
-    // Warning: (ae-forgotten-export) The symbol "OutcomeEntry" needs to be exported by the entry point index.d.ts
     setOutcomes(outcomes: readonly OutcomeEntry[]): void;
     // @deprecated (undocumented)
     setOutcomeVariable(identifier: string, value: string | string[] | undefined): void;
@@ -365,6 +399,14 @@ export interface RubricPlacement {
     className: string;
     // (undocumented)
     element: Element;
+}
+
+// @public
+export interface SetOutcomesDetails {
+    // (undocumented)
+    outcomes: OutcomeEntry[];
+    // (undocumented)
+    responseProcessed?: boolean;
 }
 
 // (No @packageDocumentation comment for this package)

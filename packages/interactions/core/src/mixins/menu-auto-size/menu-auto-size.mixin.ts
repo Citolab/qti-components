@@ -1,7 +1,5 @@
 import type { LitElement } from 'lit';
 
-type Constructor<T = {}> = abstract new (...args: any[]) => T;
-
 /** @public */
 export type MenuAutoSize = LitElement & {
   updateMenuWidth(): void;
@@ -57,7 +55,7 @@ export type MenuAutoSize = LitElement & {
  *
  * @public
  */
-export const MenuAutoSizeMixin = <T extends Constructor<LitElement>>(
+export const MenuAutoSizeMixin = <T extends abstract new (...args: any[]) => LitElement>(
   superClass: T,
   menuSelector = "[part='menu']",
   triggerSelector = "[part='trigger']",
@@ -272,5 +270,5 @@ export const MenuAutoSizeMixin = <T extends Constructor<LitElement>>(
     }
   }
 
-  return MenuAutoSizeElement as Constructor<MenuAutoSize> & T;
+  return MenuAutoSizeElement as (abstract new (...args: any[]) => MenuAutoSize) & T;
 };

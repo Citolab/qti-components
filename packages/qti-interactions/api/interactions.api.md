@@ -4,6 +4,16 @@
 
 ```ts
 
+import { Choice } from '@qti-components/interactions-core';
+import { ChoiceInterface } from '@qti-components/interactions-core';
+import { ChoicesInterface } from '@qti-components/interactions-core';
+
+export { Choice }
+
+export { ChoiceInterface }
+
+export { ChoicesInterface }
+
 
 export * from "@qti-components/associate-interaction";
 export * from "@qti-components/choice-interaction";
