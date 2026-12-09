@@ -103,7 +103,8 @@ export class QtiTextEntryInteraction extends Interaction {
     }
 
     let kind: 'min' | 'other' = 'other';
-    if (isValid && this.response === '') {
+    // An empty response is NULL (the value setter stores '' as null), so test for both.
+    if (isValid && !this.response) {
       isValid = false;
       kind = 'min';
     }
