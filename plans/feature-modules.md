@@ -70,6 +70,11 @@ T5a already has this shape without the hook: `timeLimitsOf`, `followTiming`, `ti
 
 ## The basic profile
 
+**Parked (user, 2026-12-09): not in 10.0.** After the 10.0 release, the basic profile and the test
+features as modules are an experiment on a branch of their own, not on `next`; what comes of it is
+decided then. Removing a feature from `qti-test` after 10.0 is a break, so a basic that ships
+before 11 is an extra entry point (option (b)). Everything below is kept for that experiment.
+
 Discussed with the user on 2026-12-04; what is in and out is the user's, the rest is proposed.
 
 **Why.** Too much test logic runs in the browser. A time limit kept in the browser can be
@@ -589,9 +594,9 @@ Each is a question for the user, with a recommendation.
 
 ## The 10.0 API is not touched
 
-Written before the basic profile: basic in 10.0 does touch it (an entry point, a hook, selection no
-longer automatic), and those questions are in [host-api.md](host-api.md) → Open decisions. The
-rest of this section holds for feature modules after 10.0.
+Holds again since 2026-12-09: the basic profile is not in 10.0 (parked, above), so 10.0's API is
+not touched by it. Its questions (an entry point, a hook, selection no longer automatic) are kept
+in [host-api.md](host-api.md) → Decided, the basic profile, for the experiment after 10.0.
 
 This must only extend what 10.0 defines in [host-api.md](host-api.md), never change it:
 

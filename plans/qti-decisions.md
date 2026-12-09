@@ -795,3 +795,22 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Recorded also in:** the `@attr template` JSDoc in `qti-response-processing.ts`;
   [roadmap-host-api.md](roadmap-host-api.md) phase 17, Found.
 - **Rows:** `qti-response-processing@template`
+
+### Q-54: A hand-scored interaction takes its verdict from the item's score
+
+- **Kind:** silent
+- **Decided:** 2026-12-09, user (found by the Kennisnet host-shaped tests, roadmap 5 phase 10).
+- **QTI:** info model §4.5 (`qti-outcome-declaration`, `external-scored="human"`): a human scorer
+  sets an outcome from outside the item. `qti-extended-text-interaction` has no correct response
+  to compare with (info model, ExtendedTextInteraction). Marking the candidate's answer right or
+  wrong on screen (candidate correction) is not QTI's.
+- **Open in QTI:** how a delivery system shows a verdict for an answer that only a person can
+  score.
+- **We do:** with candidate correction shown, an interaction without a correct response takes its
+  verdict from the item's `SCORE` against `MAXSCORE`, as set with `setOutcomes` (Q-52): `SCORE`
+  equal to `MAXSCORE` is correct, `0` is incorrect, a value in between is partially correct. One
+  verdict per item, not per interaction. What a missing `SCORE` or `MAXSCORE` shows is settled
+  when it is built (roadmap 5 phase 10), and recorded here.
+- **Rejected:** a verdict attribute on the interaction (`candidate-correction`, or
+  `data-qc-candidate-correction`): a second place to set what the score already says.
+- **Recorded also in:** `plans/host-api.md` → Decided; `plans/host-migration/kennisnet.md`.

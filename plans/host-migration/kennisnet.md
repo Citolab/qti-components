@@ -216,17 +216,18 @@ Status: breaking
 Members: `completionStatus` (item variables, test context, computed context)
 Do: stop reading `completionStatus === 'completed'` as "the candidate answered". It is now `not_attempted`
 until the item is shown, `unknown` while it is shown, and `completed` only after an attempt ended
-(`processResponse()` or end attempt). For "answered", read `valid && !isDefaultResponse` of the item in the
-computed context (or `itemContext.valid` on the item).
+(`processResponse()` or end attempt). For "answered", read `valid && !isDefaultResponse` of each item
+in a `<test-stamp>` template inside `<test-navigation>` (decided 2026-12-09, host-api.md → Decided):
+the template gets `computedContext`, with every item, not only the one on screen.
 
 - `projects/shared/src/lib/player/store/items.ts:74`: the Nakijken button is enabled on `completed`;
   use `valid && !isDefaultResponse`, else it stays disabled until after checking.
 - `selectors.ts:177-200` (`answeredItemIds`) and `items.ts:58,65`: unlocking the next question and the
   nav markers read `completed`; same replacement.
 - The host's own writes of `completed` after backend scoring (`check-item.ts:59`, `submit.ts:49`) keep working.
-- Found 2026-12-08 (host-shaped tests): neither replacement is host API. `computedContext` is for
-  plugins and `itemContext` is not on host-api.md, and the player needs "answered" for every item,
-  not only the one on screen. Open in `host-api.md` → Open decisions ("Answered" for a host).
+- Found 2026-12-08 (host-shaped tests): the player read `computedContext`, which is for plugins, and
+  `itemContext`, which is not on host-api.md. Decided 2026-12-09: the player's existing
+  `<test-stamp>` templates read it, so no plugin of its own and no new member.
   Evidence: read from `projects/shared/src/lib/player/store/`, not run
 
 ### An item is locked once its attempts are used (test-navigation attempts lock)
@@ -773,9 +774,9 @@ Members: `src`, `state` (a promise), `start-at`, `navigateTo`, `setOutcomes`, `u
 `qc-test-state-changed`, `qc-item-rendered`, `qc-item-response-changed`, `qc-item-outcomes-changed`,
 `qc-item-rubric-placement`, `<template><style>`
 Do: keep `<test-navigation>` around `test-container`, as the player has it (`player.ts:37-41`).
-host-api.md lists it as deprecated, but it still ends attempts, closes used items and provides
-`computedContext`; without it Nakijken would never close an item and `<test-end-attempt>` does
-nothing (run). Otherwise nothing beyond the entries above. `apps/e2e/src/tests/hosts/kennisnet.spec.ts`
+It ends attempts, closes used items and provides `computedContext`; without it Nakijken would never
+close an item and `<test-end-attempt>` does nothing (run). host-api.md listed it as deprecated;
+since 2026-12-09 it is not (host-api.md → Decided). Otherwise nothing beyond the entries above. `apps/e2e/src/tests/hosts/kennisnet.spec.ts`
 runs the player's flow in the shape this file describes: start-up with a promised state, resume from a stored 9.x
 session through `stateFromContexts`, the menu and Next/Previous through `navigateTo`, the hidden test
 behind the intro page, the reload of the item on screen after submit (`navigateTo` to the same item
@@ -791,12 +792,16 @@ select-point usage text in `qc-item-rendered`, Nakijken and submit. What it foun
 - The corrections keys the directive sets (`correctResponseMode`, `fullCorrectResponseOnlyWhenIncorrect`,
   `qti-test.ts:72-83`) pass through `configContext`, but its type does not admit them and
   `CorrectionConfig` is `@internal`: a TypeScript host needs a cast. `showCandidateCorrection` and
-  `showCorrectResponse` are typed only on `QtiTestCorrection` (from `/corrections`), which host-api.md
-  does not list.
+  `showCorrectResponse` are typed only on `QtiTestCorrection` (from `/corrections`). Decided
+  2026-12-09: `CorrectionConfig`, `CorrectResponseMode`, `QtiTestCorrection` and `QtiItemCorrection`
+  are public types in 10.0, so the cast can go.
 - A manual score on an open question (`player.ts:260-301`) has no public verdict: the
   extended-text correction takes it in a `candidate-correction` attribute that host-api.md does not
   list, and the player's `document.querySelector('qti-extended-text-interaction')` cannot reach an
-  item inside `test-container`'s shadow root. Open in `host-api.md` → Open decisions.
+  item inside `test-container`'s shadow root. Decided 2026-12-09 (host-api.md → Decided,
+  qti-decisions.md Q-54): the verdict comes from the item's `SCORE` against `MAXSCORE`, which the
+  player sets with `setOutcomes`; the attribute goes. A breaking entry follows when it is built
+  (roadmap 5 phase 10).
 - The test's discretionary rubric block arrives in `qc-item-rubric-placement`, with the block as
   `element`, as `store/events.ts:56-61` expects.
 - Not testable until roadmap 5 phase 9: the "Juiste antwoord" heading (`qc-item-answer-key-shown`),

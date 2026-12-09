@@ -309,7 +309,7 @@ interface Finding {
 - **Q10. The import map** (2026-12-07). Open: the specifier per interaction package (stable, and
   re-registered by `qti-interactions`); whether the three basic interactions are in the core or
   also modules; whether a runtime-injected map works on the baseline; one map or several per page.
-  Before 10.0 only if the basic profile is in 10.0.
+  Not before 10.0: the basic profile is an experiment after the release (decided 2026-12-09).
 
 ## Phases (proposed)
 
