@@ -295,8 +295,6 @@ export const EventChange: Story = {
 
 export const MethodValidate: Story = {
   name: 'Method: validate()',
-  // xfail: the empty-input check (response null, not '') is the same as the Empty Input stories.
-  tags: ['xfail'],
   render: () => html`
     <qti-text-entry-interaction
       pattern-mask="[A-Za-z]{3}"
