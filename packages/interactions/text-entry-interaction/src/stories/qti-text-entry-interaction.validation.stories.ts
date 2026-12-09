@@ -159,7 +159,7 @@ export const PatternMaskEmail: Story = {
 
 export const EmptyInputInvalid: Story = {
   name: 'Empty Input - Invalid',
-  tags: ['xfail'],
+  tags: [],
   render: () => formTemplate(),
   play: async ({ canvasElement }) => {
     const { interaction } = getElements(canvasElement);
@@ -171,7 +171,7 @@ export const EmptyInputInvalid: Story = {
 
 export const EmptyAfterClearing: Story = {
   name: 'Empty After Clearing - Invalid',
-  tags: ['xfail'],
+  tags: [],
   render: () => formTemplate(),
   play: async ({ canvasElement }) => {
     const { interaction, input } = getElements(canvasElement);
