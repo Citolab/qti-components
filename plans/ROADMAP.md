@@ -85,16 +85,15 @@ flowchart LR
   P5["5·5 options against QTI"]:::done
   P12["5·12 design tokens"]:::done
 
-  P2["5·2 src on qti-test, start-up"]:::doing
+  P2["5·2 src on qti-test, start-up"]:::done
   P6["5·6 options as attributes"]:::done
   P13["5·13 side-effect-free registration"]:::done
-  P15["5·15 QTI 3 only"]:::todo
+  P15["5·15 QTI 3 only"]:::done
   G5a["G5, part: every element in the CEM"]:::done
   P17["5·17 QTI support matrix"]:::doing
-  P18["5·18 every deviation fixed<br/>F-10, F-11, show-solution"]:::todo
+  P18["5·18 every deviation fixed<br/>F-10, F-11, show-solution"]:::doing
   P10["5·10 enforcement<br/>(@internal stripped)"]:::todo
   P11{{"5·11 ship 10.0"}}:::todo
-  BASIC{"Basic profile in 10.0?"}:::open
 
   P5 --> P6
   P6 --> P10
@@ -108,7 +107,6 @@ flowchart LR
   P13 --> P11
   P15 --> P11
   P3 --> P11
-  BASIC -. "if yes: entry points, prepare hook,<br/>time module out of qti-test" .-> P11
 ```
 
 **The critical path** is 5·10 → 5·11 (5·6 is done; 5·14 was dropped), with 5·17 and 5·18 next to
@@ -123,15 +121,16 @@ it. 5·2, 5·13, 5·15, 5·17 and 5·18 can run side by side, each in its own wo
 - Every break ships in 10.0, used by a host or not, because 10.x only adds.
 - A renamed member keeps its old name as a deprecated alias for one major.
 
-**Open, and decided before 10.0 ships:**
+**Decided 2026-12-09: the basic profile is not in 10.0.** Sized as roadmap 5 phase 19 (all of (a)
+about 2½ phases, a partial (a) about 1¼), it is too large for 10.0. After the release it is an
+experiment on a branch of its own, with the test features as modules
+([feature-modules.md](feature-modules.md) → The basic profile; [host-api.md](host-api.md) →
+Decided).
 
-- **The basic profile** ([feature-modules.md](feature-modules.md) → The basic profile;
-  [host-api.md](host-api.md) → Open decisions): (a) 10.0's `qti-test` is basic and the rest is
-  opt-in modules or the server, or (b) basic is an extra entry point in 10.x. Already settled for
-  basic with the user: no simultaneous submission, no time (limits and measuring are one module),
-  selection and ordering as a pluggable "prepare" step. Under (a) these leave `qti-test` in 10.0.
-  Leaning (a) (user, 2026-12-08), sized first: nothing is built until the user has seen the counts.
-  Sized 2026-12-08 as roadmap 5 phase 19: all of (a) is about 2½ phases, a partial (a) about 1¼.
+**Decided 2026-12-09, found by the Kennisnet host-shaped tests** ([host-api.md](host-api.md) →
+Decided; built in roadmap 5 phase 10): `<test-navigation>` is not deprecated; a host reads
+"answered" in a `<test-stamp>` template; a hand-scored interaction takes its verdict from the
+score (qti-decisions.md Q-54); the corrections types are public.
 
 **Decided 2026-12-08:** the `--button-*` slots hosts set are host API; the message catalogue has no
 host surface in 10.0, it comes with the catalogue in 10.x ([host-api.md](host-api.md) → Decided).
@@ -192,7 +191,7 @@ flowchart LR
 ```
 
 Roadmap 7 is drawn here but is not tied to a release: `apps/server` is private, so N1–N3 can start
-before 10.0 (its Q2). N4 needs the basic profile decided.
+before 10.0 (its Q2). N4 needs the basic profile, an experiment after 10.0.
 
 **Also in 10.x, from "Found":**
 
@@ -205,8 +204,11 @@ before 10.0 (its Q2). N4 needs the basic profile decided.
   G5;
 - `tsc` runs in CI and passes locally (G4).
 
-**Not in a release yet, to place:** feature modules ([feature-modules.md](feature-modules.md), part
-of it 10.0 if the basic profile goes in), the import checker ([qti-import.md](qti-import.md), I1–I4,
+**After 10.0, an experiment on a branch** (decided 2026-12-09): the basic profile and the feature
+modules ([feature-modules.md](feature-modules.md); roadmap 5 phase 19, parked). A basic that ships
+before 11 is an extra entry point.
+
+**Not in a release yet, to place:** the import checker ([qti-import.md](qti-import.md), I1–I4,
 with a basic profile), and the rows under "Not yet in a sub-roadmap".
 
 ## 11: the removals

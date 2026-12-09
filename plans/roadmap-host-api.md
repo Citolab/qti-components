@@ -34,7 +34,7 @@ graph LR
   P12 --> P11
   P17[17 QTI support matrix] --> P11
   P18[18 Deviations fixed] --> P11
-  P19{"19 Basic profile, decide"} -. "if (a)" .-> P11
+  P11 -. "after 10.0, on a branch" .-> P19["19 Basic profile, experiment"]
 ```
 
 Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, in separate worktrees:
@@ -59,8 +59,8 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 15  | QTI 3 only                                        | none           | done    |
 | 16  | Docs prose on the Astro site (10.x)               | G1             | todo    |
 | 17  | QTI support matrix, generated                     | none           | doing   |
-| 18  | Every deviation in what we support fixed          | T8             | todo    |
-| 19  | The basic profile, if (a)                         | the user       | todo    |
+| 18  | Every deviation in what we support fixed          | T8             | doing   |
+| 19  | The basic profile, an experiment after 10.0       | 11             | parked  |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
 part of G5 that phase 17 needs; phases 4, 8, 9 and 16 and roadmap 1's T7 ship in 10.x (narrowed
@@ -278,7 +278,7 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
       whether `computedContext` is renamed decided ([delivery-state.md](delivery-state.md)): both
       contexts and their types `@deprecated`, `view` a property on `qti-test`, `computedContext`
       kept (2026-12-08).
-- [ ] Contract stories for every member; host-shaped tests for Kennisnet (issue #251). CitoTestUit
+- [x] Contract stories for every member; host-shaped tests for Kennisnet (issue #251). CitoTestUit
       and Examenkompas get none: they run the `10.0.0-next` builds by hand online with their teams
       (decided 2026-12-08).
   - [x] A spec fails on a member with no story, with a shrink-only list of the gaps
@@ -295,6 +295,13 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
         shared `host-harness.ts`.
 - [ ] The `--button-*` slots in qti-theme `CONTRACT.md` §8 as host API, each reading its old
       `--test-button-*` name for one major (decided 2026-12-08, host-api.md → Decided).
+- [ ] The four Kennisnet decisions (2026-12-09, host-api.md → Decided). `<test-navigation>` not
+      deprecated needs no code (the plans say so). Before stripping: `QtiTestCorrection`,
+      `QtiItemCorrection`, `CorrectionConfig` and `CorrectResponseMode` lose `@internal` and are
+      exported as public types. The "answered" `it.todo` in `kennisnet.spec.ts` becomes a test
+      through a `<test-stamp>` template. A hand-scored interaction takes its verdict from `SCORE`
+      against `MAXSCORE` (qti-decisions.md Q-54); the extended-text `candidate-correction`
+      attribute goes, with a breaking entry in `kennisnet.md` and a changeset.
 - [x] Before stripping: `host-api.md` lists what the day-one hosts import today (2026-12-07,
       host-api.md → Types and helpers; entries in each host's file). Found 2026-12-04 for
       CitoTestUit and QTI-Editor, then surveyed for all six hosts.
@@ -619,13 +626,17 @@ moment it runs (`duration`) can differ from a run at submission. CitoTestUit doe
 Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
 remaining deviation has a `Q-` entry.
 
-### 19. The basic profile, if (a)
+### 19. The basic profile, an experiment after 10.0
 
-Sized 2026-12-08; the user decides between (a), a partial (a) and (b) first ([host-api.md](host-api.md)
-→ Open decisions). The sizing, with the evidence and the open shapes, is
-[feature-modules.md](feature-modules.md) → Sizing option (a). Read from source, not run. Needs: the
-decision; roadmap 1 T8 (done). Scope: `qti-test`, `qti-transformers`, `qti-delivery`,
-`qti-extended`, `apps/e2e`, the host-migration files, the site.
+**Parked (user, 2026-12-09).** Not in 10.0: after the release, an experiment on a branch of its
+own, not on `next` ([host-api.md](host-api.md) → Decided). The steps below are the sizing of
+option (a) and stay as the starting point; "10.0" in them reads "the experiment". A basic that
+ships before 11 is an extra entry point, because removing a feature from `qti-test` is a break.
+
+Sized 2026-12-08 ([host-api.md](host-api.md) → Decided, the basic profile). The sizing, with the
+evidence and the open shapes, is [feature-modules.md](feature-modules.md) → Sizing option (a). Read
+from source, not run. Needs: 10.0 released; roadmap 1 T8 (done). Scope: `qti-test`,
+`qti-transformers`, `qti-delivery`, `qti-extended`, `apps/e2e`, the host-migration files, the site.
 
 **Size.** One phase is about the size of phase 18: a handful of PRs. Steps 1 to 3 together are about
 one phase; steps 4 and 5 are about one and a half more, because their code is woven through

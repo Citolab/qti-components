@@ -13,14 +13,16 @@ CONTRACT §3.
 
 You talk to one element: `<qti-test>` for a test, `<qti-item>` for one item on its own. Both have
 the same shape. You set its properties, call its methods and listen to its
-events. Everything else is either something you place (`test-container` or `item-container`, the controls and
-plugins), something you style (parts, states and `--qc-*` variables), or something you
-extend (base classes, transforms, plugins). Anything not on this page may change in a minor.
+events. Everything else is either something you place (`test-navigation` with `test-container`
+inside it, or `item-container`; the controls and plugins), something you style (parts, states and
+`--qc-*` variables), or something you extend (base classes, transforms, plugins). Anything not on this page may change in a minor.
 
 ```html
 <qti-test src="/packages/maths/assessment.xml" navigate="item">
-  <test-container></test-container>
-  <nav><test-prev></test-prev><test-next></test-next></nav>
+  <test-navigation>
+    <test-container></test-container>
+    <nav><test-prev></test-prev><test-next></test-next></nav>
+  </test-navigation>
 </qti-test>
 ```
 
@@ -682,12 +684,13 @@ subclassing.
 
 ### Types
 
-| Name                                   | From                   | What it is                                                                                          |
-| -------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------- |
-| `IQtiTest`, `ITestNavigationMixin`     | `@qti-components/test` | The members of `<qti-test>` as an interface, for typing the element where the class is not at hand. |
-| `ComputedContext`                      | `@qti-components/base` | What `computedContext` holds.                                                                       |
-| `TestContext`, `ItemContext`           | `@qti-components/base` | What `testContext` and an item's context hold; deprecated with `testContext` (10.0, gone in 11).    |
-| `VariableValue`, `VariableDeclaration` | `@qti-components/base` | One variable's value, and its declaration.                                                          |
+| Name                                                                                | From                          | What it is                                                                                                                                            |
+| ----------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `IQtiTest`, `ITestNavigationMixin`                                                  | `@qti-components/test`        | The members of `<qti-test>` as an interface, for typing the element where the class is not at hand.                                                   |
+| `ComputedContext`                                                                   | `@qti-components/base`        | What `computedContext` holds.                                                                                                                         |
+| `TestContext`, `ItemContext`                                                        | `@qti-components/base`        | What `testContext` and an item's context hold; deprecated with `testContext` (10.0, gone in 11).                                                      |
+| `VariableValue`, `VariableDeclaration`                                              | `@qti-components/base`        | One variable's value, and its declaration.                                                                                                            |
+| `QtiTestCorrection`, `QtiItemCorrection`, `CorrectionConfig`, `CorrectResponseMode` | `@qti-components/corrections` | `qti-test` and `qti-item` with the corrections methods, and the corrections keys of `configContext`. `@internal` until phase 10 (decided 2026-12-09). |
 
 ### Types that public signatures use
 
@@ -739,7 +742,6 @@ These still work for one major, then go. Each warns once in development.
 | `updateOutcomeVariable(identifier, value)`                                                                                                                         | `setOutcomes([{ identifier, value }])`                                                                           | On the test and on the item.                                                                                     |
 | `setOutcomeVariable(identifier, value)`                                                                                                                            | `item.setOutcomes([{ identifier, value }])`                                                                      | On the item.                                                                                                     |
 | `qtiContext` (on `test-navigation`)                                                                                                                                | `qti-test.qtiContext`                                                                                            | Already an alias.                                                                                                |
-| `<test-navigation>`                                                                                                                                                | nothing: place children directly in `qti-test`                                                                   | An empty wrapper; its properties forward to `qti-test`.                                                          |
 | `test-url` / `testURL` (on `test-container`)                                                                                                                       | `qti-test` `src`                                                                                                 |                                                                                                                  |
 | `item-url` / `itemURL` (on `item-container`)                                                                                                                       | `qti-item` `src`                                                                                                 |                                                                                                                  |
 | `itemXML` (on `item-container`)                                                                                                                                    | `qti-item` `xml`                                                                                                 |                                                                                                                  |
@@ -812,6 +814,85 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   is unsupported; closing the shadow roots would break hosts today.
 
 ## Decided
+
+- **`<test-navigation>` is not deprecated** (2026-12-09, user, roadmap 5 phase 10; found by the
+  Kennisnet host-shaped tests). It stays the element that handles `qc-test-end-attempt`, closes
+  used items and provides `computedContext`: a host places it inside `qti-test`, around
+  `test-container` and the controls, and plugins sit inside it. The example at the top shows it;
+  its row under Deprecated names is gone. Its properties `configContext`, `initContext`,
+  `qtiContext` and `auto-score-items` stay deprecated aliases of what `qti-test` has. No host
+  changes: every host places it. Rejected for 10.0: reviving the fold into `qti-test` (withdrawn
+  2026-10-30); a fold later only adds, so it needs no major.
+- **"Answered" is read in a `<test-stamp>` template** (2026-12-09, user; found by the Kennisnet
+  host-shaped tests). A host that needs, for every item, whether it is answered reads each item's
+  `valid` and `isDefaultResponse` from `computedContext` in a `<test-stamp>` template inside
+  `<test-navigation>`. No host property, and no plugin of the host's own. `kennisnet.md` says so,
+  and the "answered" `it.todo` in `apps/e2e/src/tests/hosts/kennisnet.spec.ts` becomes a test
+  (roadmap 5 phase 10). Rejected: deriving it from the response in `state` (the host would repeat
+  our rules) and a new host property (more surface in 10.0; it can still come in a minor).
+- **A hand-scored verdict comes from the score** (2026-12-09, user; found by the Kennisnet
+  host-shaped tests; [qti-decisions.md](qti-decisions.md) Q-54). With candidate correction shown,
+  an interaction that has no correct response, such as a hand-scored extended text, takes its
+  verdict from the item's `SCORE` against `MAXSCORE`, which the host sets with `setOutcomes`. One
+  verdict per item, not per interaction. The extended-text correction's `candidate-correction`
+  attribute goes: it was never host API, and a 1EdTech element takes only `data-*` attributes.
+  Kennisnet gets a breaking entry (roadmap 5 phase 10). Rejected: listing the attribute as
+  `data-qc-candidate-correction`.
+- **The corrections types are public** (2026-12-09, user; found by the Kennisnet host-shaped
+  tests). `QtiTestCorrection`, `QtiItemCorrection`, `CorrectionConfig` and `CorrectResponseMode`
+  from `@qti-components/corrections` are public types (Types), so a TypeScript host can type the
+  corrections methods and the corrections keys it passes through `configContext`. They lose
+  `@internal` before phase 10 strips it. The corrections attributes this page promises
+  (`correct-response-mode`, `full-correct-response-only-when-incorrect`, Delivery options) are not
+  built yet; they come in a 10.x minor, which only adds.
+- **The basic profile is not in 10.0; it is an experiment after the release** (2026-12-09, user,
+  roadmap 5 phase 19, parked). 10.0's `qti-test` keeps every feature. The sizing showed that even a
+  partial (a) is about 1¼ phases, and the test features as modules are as large, so neither goes
+  into 10.0. After 10.0 the basic profile and the feature modules are tried on a branch of their
+  own, not on `next`, and what comes of it is decided then. Removing a feature from `qti-test` after
+  10.0 is a break (11), so a basic that ships before 11 is an extra entry point, which is (b) below.
+  The plan, the sizing and the open shapes stay in [feature-modules.md](feature-modules.md) → The
+  basic profile.
+
+  What was discussed (2026-12-04 to 2026-12-08), kept for the experiment: a frontend-only test
+  without simultaneous submission, time limits, selection and ordering, section-refs, branch rules,
+  pre-conditions and `allow-review`; a test that uses them is refused, the server resolves or runs
+  them. Removing behaviour from `qti-test` later is a break, so the choice was:
+
+  - (a) 10.0's `qti-test` is basic; the rest is opt-in entry points or the server.
+  - (b) 10.0 keeps everything; basic is an extra, lighter entry point in a 10.x minor.
+
+  Leaning (a) (user, 2026-12-08) until the sizing; parked 2026-12-09.
+
+  Sized 2026-12-08 ([feature-modules.md](feature-modules.md) → Sizing option (a); roadmap 5 phase
+  19): all of (a) is about 2½ phases. A partial (a) is about 1¼: basic refuses all five features,
+  and selection, section-refs, branch rules and pre-conditions leave its code; time and simultaneous
+  submission, woven through `test-navigation`, follow in 10.x. With the umbrella kept full, no
+  day-one host changes either way. The shapes below have a recommendation there.
+
+  To decide when the experiment ends, for host API:
+
+  - **The entry points:** which package names hosts import for basic and for the advanced profile, and
+    whether the umbrella `@citolab/qti-components` stays full.
+  - **The "prepare" hook:** a `qti-test` member that runs steps on the authored test with the seed,
+    before render (selection and ordering are the first). `postLoadTestTransformCallback` gets no
+    seed and runs after selection, so it does not serve. Name and shape open.
+  - **Selection no longer automatic** (in basic, or everywhere under (a)): host-migration entries
+    for every host whose tests use `qti-selection` or `qti-ordering shuffle="true"`. CitoTestUit
+    has entries for both from T4; its content was not searched. Other hosts not surveyed.
+  - **CitoTestUit is simultaneous:** convert its content to individual with `max-attempts="0"`, or
+    keep it on the advanced profile or the server.
+  - **The refusal:** which error or event a host gets when basic refuses a test, and what it lists.
+  - **Adaptive items** in basic or not.
+  - **Time is a module** (user, 2026-12-04; [feature-modules.md](feature-modules.md) → Time): limits
+    and measuring both leave basic, so `clock`, `timing-save-interval`, `pause-when-hidden`, the
+    time-limit fields of `computedContext`, `test-timer` and `test-time-up` become the module's.
+    Under (a) that removes them from `qti-test` in 10.0, with host-migration entries for every host
+    that uses them. Open: whether measuring (`duration`) goes too (proposed: yes, basic has no clock),
+    and whether basic keeps a stored `timing` unread (proposed) or refuses it.
+  - **"End this now":** a host command that ends the test, the test part or an item, and what basic
+    does then (close, submit what it has, an event). Not about time: the server's time-up and a
+    proctor's stop both use it. Name and shape open.
 
 - **A load starts, then succeeds or fails, and a failure keeps the screen** (2026-12-08, user,
   roadmap 5 phase 9). Found in phase 10: `requestTimeout` was read by nothing, and a navigation to
@@ -1245,6 +1326,7 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   dropped. Not yet revisited: the members this page puts on `qti-test` because of the fold
   (`itemData`, `configContext`, `auto-score-items`, plugins anywhere inside `qti-test`), their rows under
   Deprecated names, the `<test-navigation>` deprecation and the `testHostContext` narrowing.
+  Revisited 2026-12-09 for the deprecation: `<test-navigation>` is not deprecated (Decided).
 - ~~**`test-navigation` folds into `qti-test`**~~ (2026-10-27, withdrawn): `qti-test` provides `computedContext` and
   handles `qc-test-end-attempt` and `qc-test-set-outcomes` itself, so a host needs only `qti-test` and
   `test-container`, and plugins work anywhere inside `qti-test`. `<test-navigation>` stays for one
@@ -1450,72 +1532,6 @@ The order in which this plan is built, and what depends on what, is in [ROADMAP.
   empty slot and marks the response invalid against `min-choices`; TAO only shows an instruction.
   None puts `''` in the response (their source read, not run).
 
-- **A basic profile of `<qti-test>`** (discussed with the user 2026-12-04; the plan is
-  [feature-modules.md](feature-modules.md) → The basic profile). A frontend-only test without
-  simultaneous submission, time limits, selection and ordering, section-refs, branch rules,
-  pre-conditions and `allow-review`; a test that uses them is refused, the server resolves or runs
-  them. Removing behaviour from `qti-test` later is a break, so this is decided before 10.0:
-
-  - (a) 10.0's `qti-test` is basic; the rest is opt-in entry points or the server.
-  - (b) 10.0 keeps everything; basic is an extra, lighter entry point in a 10.x minor.
-
-  Leaning (a) (user, 2026-12-08), sized first: the work (a) adds to 10.0 is counted and put to the
-  user before anything is built.
-
-  Sized 2026-12-08 ([feature-modules.md](feature-modules.md) → Sizing option (a); roadmap 5 phase
-  19): all of (a) is about 2½ phases. A partial (a) is about 1¼: basic refuses all five features,
-  and selection, section-refs, branch rules and pre-conditions leave its code; time and simultaneous
-  submission, woven through `test-navigation`, follow in 10.x. With the umbrella kept full, no
-  day-one host changes either way. The shapes below have a recommendation there.
-
-  To decide with it, for host API:
-
-  - **The entry points:** which package names hosts import for basic and for the advanced profile, and
-    whether the umbrella `@citolab/qti-components` stays full.
-  - **The "prepare" hook:** a `qti-test` member that runs steps on the authored test with the seed,
-    before render (selection and ordering are the first). `postLoadTestTransformCallback` gets no
-    seed and runs after selection, so it does not serve. Name and shape open.
-  - **Selection no longer automatic** (in basic, or everywhere under (a)): host-migration entries
-    for every host whose tests use `qti-selection` or `qti-ordering shuffle="true"`. CitoTestUit
-    has entries for both from T4; its content was not searched. Other hosts not surveyed.
-  - **CitoTestUit is simultaneous:** convert its content to individual with `max-attempts="0"`, or
-    keep it on the advanced profile or the server.
-  - **The refusal:** which error or event a host gets when basic refuses a test, and what it lists.
-  - **Adaptive items** in basic or not.
-  - **Time is a module** (user, 2026-12-04; [feature-modules.md](feature-modules.md) → Time): limits
-    and measuring both leave basic, so `clock`, `timing-save-interval`, `pause-when-hidden`, the
-    time-limit fields of `computedContext`, `test-timer` and `test-time-up` become the module's.
-    Under (a) that removes them from `qti-test` in 10.0, with host-migration entries for every host
-    that uses them. Open: whether measuring (`duration`) goes too (proposed: yes, basic has no clock),
-    and whether basic keeps a stored `timing` unread (proposed) or refuses it.
-  - **"End this now":** a host command that ends the test, the test part or an item, and what basic
-    does then (close, submit what it has, an event). Not about time: the server's time-up and a
-    proctor's stop both use it. Name and shape open.
-
-- **Is `<test-navigation>` deprecated?** (found 2026-12-08, Kennisnet host-shaped tests). This page
-  says to leave it out (the example at the top, Deprecated names), but the fold that would make it
-  an empty wrapper was withdrawn (Decided, 2026-10-30). Without it `qc-test-end-attempt` is not
-  handled and used items are not closed (run), and plugins get no `computedContext` (read from
-  source). Either revive the fold for 10.0, or take the wrapper off Deprecated names and put it
-  back in the example.
-- **"Answered" for a host** (found 2026-12-08, Kennisnet host-shaped tests). Kennisnet enables
-  its check button, unlocks the next question and marks its navigation on "answered", for every item,
-  not only the one on screen. `kennisnet.md` tells it to read `valid && !isDefaultResponse`, but that
-  is in `computedContext` (plugins only) and `itemContext` (not on this page). Either put an item's
-  validity in what a host reads (`state` per item, or the item handle), or say a host derives
-  "answered" from the response in `state` and correct the migration entry.
-- **A verdict for a manually scored open question** (found 2026-12-08, Kennisnet host-shaped
-  tests). Kennisnet marks an extended-text answer right, partly right or wrong after the candidate
-  scores it. The extended-text correction takes that verdict in a `candidate-correction` attribute,
-  which this page does not list, on a 1EdTech element (where our attributes are `data-qc-*`). Either
-  list it (renamed `data-qc-candidate-correction`), or derive it from `SCORE` and `MAXSCORE` after
-  `setOutcomes` when `showCandidateCorrection(true)` is on.
-- **Types for the corrections options and methods** (found 2026-12-08, Kennisnet host-shaped
-  tests). `configContext` passes `correctResponseMode` and `fullCorrectResponseOnlyWhenIncorrect`
-  through, but its type `ConfigContext` does not admit them and `CorrectionConfig` is `@internal`;
-  `showCorrectResponse` and `showCandidateCorrection` are typed only on `QtiTestCorrection`, which
-  Types does not list. Either make `CorrectionConfig` and `QtiTestCorrection` public types, or settle
-  it with the corrections package's own attributes (Delivery options).
 - **PeilingLezen** is surveyed by imports only; survey its 7.14 → 9.x gap before it upgrades.
 
 Settled 2026-10-27:
