@@ -364,7 +364,7 @@ in every shadow root that adopts the theme (an item's own root, `test-container`
 | 2    | **Derived defaults.** Everything that follows from tier 1: tints, the border colour, the focus ring, selection, corrections, the paint contract's resting look (`--qti-component-*`), the rhythm composites.         | Nobody, normally. A host may re-value one when the derived value is wrong for it. | `qti-variables.css`, as `var()`, `calc()` or `color-mix(in oklab, …)` over tier 1.                                                    |
 | 3    | **Handover variables.** A decision the theme makes and a component spends (§7): `--qti-choice-gap`, `--qti-control-display`, `--qti-choice-label-display`, `--qti-choice-align-items`, `--qti-chip-justify-content`. | The theme, on the element that needs it.                                          | Nowhere at the root. The theme sets it on a selector; the component reads it with a fallback that keeps it working without the theme. |
 
-Not a tier: the paint contract's **role slots** (`--drag-*`, `--drop-*`, `--choice-*`, `--text-*`, …), and the `--button-*` slots a test control and a button-like interaction share (`--test-button-*` are their old names, read as fallbacks for one major). A slot is
+Not a tier: the paint contract's **role slots** (`--drag-*`, `--drop-*`, `--choice-*`, `--text-*`, …). The `--button-*` slots are host API, not a tier (below). A slot is
 declared nowhere and read only with a tier-2 fallback (see `@mixin paint`). States and brands switch
 slots; they never re-value a tier-2 token to repaint one role.
 
@@ -396,6 +396,27 @@ slots; they never re-value a tier-2 token to repaint one role.
   name when it has no older one.
 - **Interaction rules read tier 2 and 3.** A rule that needs a value no token offers gets a named
   tier-2 token, not a `calc()` at the call site (see the rhythm contract in `qti-variables.css`).
+
+### The `--button-*` slots: host API
+
+The thirteen `--button-*` slots that a test control and a button-like interaction paint from are
+host API (`plans/host-api.md` → Styling, item 3; decided 2026-12-08). A host promise is the one a
+`--qc-*` input has: set them on `:root` or on a `data-qti-theme` subtree, and they win over the
+theme's resting look.
+
+- The box: `--button-size`, `--button-border-radius`.
+- The neutral look, and the filled look's hover and press: `--button-background-color`,
+  `--button-color`, `--button-border-color`, `--button-hover-background-color`,
+  `--button-active-background-color`.
+- The filled look (`test-next`): `--button-primary-background-color`, `--button-primary-color`,
+  `--button-primary-hover-background-color`, `--button-primary-active-background-color`.
+- A toggle that is on (the TTS pick button): `--button-selected-background-color`,
+  `--button-selected-color`.
+
+Each is read as `var(--button-X, var(--test-button-X, <default>))`. The `--test-button-*` name is a
+fallback for one major, then it goes (§11). Renaming or removing a slot is a major; adding one is a
+minor. The slots are not tier-1 inputs: they are not in `qc.tokens.json`, and nothing declares them
+at the root.
 
 ### One source: `qc.tokens.json`
 
@@ -523,7 +544,9 @@ away), and the default look itself: a changed default is a minor, named under "L
 changeset. A value a host needs and cannot reach through tier 1, a part or a state becomes a new
 `--qc-*` input (§8); a `--qti-*` name is never made public instead.
 A `test-*` control paints itself from the tier and the `--button-*` slots and exposes
-`::part(button)`; that split is deliberate, so a control works on a page that loads no theme.
+`::part(button)`; that split is deliberate, so a control works on a page that loads no theme. The `--button-*` slots
+(§8) are the knobs a host sets on those controls; `--test-button-*` are their old names, for one
+major.
 
 ## 12. See also
 

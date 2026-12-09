@@ -293,7 +293,7 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
         `test-container` and `test-lock` `.api` files. What is left on the gap list is not built.
   - [x] Host-shaped tests (2026-12-08): `apps/e2e/src/tests/hosts/kennisnet.spec.ts`, on the
         shared `host-harness.ts`.
-- [ ] The `--button-*` slots in qti-theme `CONTRACT.md` §8 as host API, each reading its old
+- [x] The `--button-*` slots in qti-theme `CONTRACT.md` §8 as host API, each reading its old
       `--test-button-*` name for one major (decided 2026-12-08, host-api.md → Decided).
 - [ ] The four Kennisnet decisions (2026-12-09, host-api.md → Decided). `<test-navigation>` not
       deprecated needs no code (the plans say so). Before stripping: `QtiTestCorrection`,

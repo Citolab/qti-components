@@ -25,6 +25,19 @@ import type { ComputedContext, ComputedItem } from '@qti-components/base';
  * ```html
  * <test-next></test-next>
  * ```
+ *
+ * @csspart button - The control's box, painted from the `--button-*` slots (the filled look).
+ * @cssprop --button-size - Height of the control.
+ * @cssprop --button-border-radius - Corners of the control.
+ * @cssprop --button-primary-background-color - Fill of the filled control.
+ * @cssprop --button-primary-color - Text of the filled control.
+ * @cssprop --button-primary-hover-background-color - Fill of the filled control on hover.
+ * @cssprop --button-primary-active-background-color - Fill of the filled control while pressed.
+ * @cssprop --button-background-color - Fill of the control, under the filled look.
+ * @cssprop --button-color - Text of the control, under the filled look.
+ * @cssprop --button-border-color - Border of the control, under the filled look.
+ * @cssprop --button-hover-background-color - Fill on hover, under the filled look.
+ * @cssprop --button-active-background-color - Fill while pressed, under the filled look.
  */
 
 /** @public */
