@@ -276,13 +276,13 @@ export const Q13_L2_D105: Story = {
  * displayed." Its Figure 67 shows a table "4 columns wide and 4 rows high", so the whole top row goes,
  * the top-left cell with it. The table is an ARIA grid rather than `role="presentation"`: see D105.
  *
- * Known to fail: qti-header-hidden leaves the top row out with `display: none`, which also takes the
- * column headers out of the accessibility tree, so screen readers cannot identify the columns. Kept
- * that way by decision (2026-10-23).
+ * qti-header-hidden takes the top row out of the grid and paints nothing there, but the column headers
+ * stay in the accessibility tree (visually hidden, not `display: none`): the vocabulary requires them
+ * to be identifiable by screen readers.
  */
 export const Q13_L2_D106: Story = {
   name: 'Q13-L2-D106',
-  tags: ['xfail'],
+  tags: [],
   render,
   play: async ({ canvasElement, step }) => {
     const ctx = getInteraction(canvasElement, 'RESPONSE2');

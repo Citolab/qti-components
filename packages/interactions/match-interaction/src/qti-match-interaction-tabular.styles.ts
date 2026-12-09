@@ -72,13 +72,23 @@ export default [
 
     /*
      * qti-header-hidden (vocabulary §1.2.8.2): "Do not display the top row of the table where the
-     * column headers are displayed." The whole row goes, the top-left cell with it.
+     * column headers are displayed." The row takes no track and paints nothing, the top-left cell
+     * with it. The column headers stay in the accessibility tree (the vocabulary: "they MUST be
+     * identifiable by screen-readers"), so they are visually hidden, not display: none.
      */
     :host(.qti-match-tabular.qti-header-hidden) [part='grid'] {
       grid-template-rows: repeat(var(--qti-match-rows, 1), auto);
     }
-    :host(.qti-match-tabular.qti-header-hidden) :is([part='corner'], [part~='columns']) {
+    :host(.qti-match-tabular.qti-header-hidden) [part='corner'] {
       display: none;
+    }
+    :host(.qti-match-tabular.qti-header-hidden) [part~='columns'] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
     :host(.qti-match-tabular.qti-header-hidden) :is([part~='rows'], [part~='cells']) {
       grid-row: 1 / -1;
