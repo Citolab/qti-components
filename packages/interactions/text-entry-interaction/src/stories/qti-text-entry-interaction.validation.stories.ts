@@ -134,7 +134,7 @@ export const PatternMaskNumeric: Story = {
 
 export const PatternMaskEmail: Story = {
   name: 'Pattern Mask - Email Pattern',
-  tags: ['xfail'],
+  tags: [],
   render: () => formTemplate('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}', 'Please enter a valid email'),
   play: async ({ canvasElement }) => {
     const { interaction, input } = getElements(canvasElement);

@@ -549,7 +549,7 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
 - [x] Simultaneous part: the background processing before the part is complete, documented as a
       deviation in T6 (host-api.md → Decided, §2.8.2, §4.6), fixed or re-decided with the user:
       results held until the part is submitted (Q-3, narrowed, decided 2026-12-08).
-- [ ] Q13_L2_D106 (match, `qti-header-hidden`) passes; it is xfail today, which `stories.md` does not
+- [x] Q13_L2_D106 (match, `qti-header-hidden`) passes; it is xfail today, which `stories.md` does not
       allow for conformance.
 - [x] The outcome-processing suite (`apps/e2e/src/tests/outcome-processing-lit.spec.ts`) runs again
       instead of `describe.skip`, and passes.
