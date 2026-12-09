@@ -1,5 +1,13 @@
 # @qti-components/text-entry-interaction
 
+## 2.0.0-next.9
+
+### Patch Changes
+
+- [#496](https://github.com/Citolab/qti-components/pull/496) [`dfdc0e4`](https://github.com/Citolab/qti-components/commit/dfdc0e40a8e90fadf926dde850e7cbd30faed7ee) Thanks [@herrKlein](https://github.com/herrKlein)! - An empty text entry is invalid when its response is null, as well as when it is the empty string. Before, an untouched or cleared field passed `validate()`.
+
+- [#495](https://github.com/Citolab/qti-components/pull/495) [`9ec593f`](https://github.com/Citolab/qti-components/commit/9ec593fc909e0a4edbe9748aeb5920090dc09837) Thanks [@herrKlein](https://github.com/herrKlein)! - `pattern-mask` is checked in code, not through the input's `pattern` attribute. The browser rejected valid XML Schema regex such as an email pattern with a hyphen at the end of a class, so the constraint was silently dropped. The mask is still matched as a whole (Q-55 in `plans/qti-decisions.md`).
+
 ## 2.0.0-next.8
 
 ### Major Changes
