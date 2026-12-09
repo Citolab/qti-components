@@ -217,7 +217,7 @@ export const CustomValidationMessage: Story = {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 export const ValidationStateTransitions: Story = {
-  tags: ['xfail'],
+  tags: [],
   render: () => formTemplate('[0-9]{4}', 'Enter a 4-digit number'),
   play: async ({ canvasElement, step }) => {
     const { interaction, input } = getElements(canvasElement);
@@ -262,7 +262,7 @@ export const ValidationStateTransitions: Story = {
 
 export const NoPatternMaskAnyInput: Story = {
   name: 'No Pattern Mask - Any Input Valid',
-  tags: ['xfail'],
+  tags: [],
   render: () => html`
     <form data-testid="form" role="form" @submit=${(e: Event) => e.preventDefault()}>
       <qti-text-entry-interaction
@@ -293,7 +293,7 @@ export const NoPatternMaskAnyInput: Story = {
 
 export const FormCheckValidity: Story = {
   name: 'Form checkValidity()',
-  tags: ['xfail'],
+  tags: [],
   render: () => formTemplate(),
   play: async ({ canvasElement }) => {
     const { form, interaction, input } = getElements(canvasElement);
@@ -313,7 +313,7 @@ export const FormCheckValidity: Story = {
 
 export const FormReportValidity: Story = {
   name: 'Form reportValidity()',
-  tags: ['xfail'],
+  tags: [],
   render: () => formTemplate(),
   play: async ({ canvasElement }) => {
     const { form, interaction, input } = getElements(canvasElement);
