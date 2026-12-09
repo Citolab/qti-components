@@ -1,5 +1,11 @@
 # @qti-components/processing
 
+## 2.0.0-next.14
+
+### Patch Changes
+
+- [#493](https://github.com/Citolab/qti-components/pull/493) [`13cd61d`](https://github.com/Citolab/qti-components/commit/13cd61d178be2b606c1a9253f30f2d92dfbc48e4) Thanks [@herrKlein](https://github.com/herrKlein)! - A `qti-response-if`, `qti-response-else-if`, `qti-outcome-if` or `qti-outcome-else-if` whose condition is a boolean variable or base value applies only when it is `true`. Before, `false` was read as the string `'false'`, which is truthy, so `<qti-response-if><qti-variable identifier="HINT"/>` ran whenever HINT had a value. The spec's own adaptive examples test booleans this way. Fixes [#340](https://github.com/Citolab/qti-components/issues/340).
+
 ## 2.0.0-next.13
 
 ### Patch Changes
