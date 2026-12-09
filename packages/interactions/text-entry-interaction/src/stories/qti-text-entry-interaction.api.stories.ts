@@ -163,7 +163,11 @@ export const PropertyPatternMask: Story = {
     const input = interaction.shadowRoot?.querySelector('input') as HTMLInputElement;
 
     expect(interaction.patternMask).toBe('[A-Za-z]{3}');
-    expect(input.pattern).toBe('[A-Za-z]{3}');
+    // The mask is checked in code, not through the input's `pattern` attribute (see the component).
+    fireEvent.keyUp(input, { target: { value: 'abc' } });
+    expect(interaction.validate()).toBe(true);
+    fireEvent.keyUp(input, { target: { value: 'abcd' } });
+    expect(interaction.validate()).toBe(false);
   }
 };
 
@@ -291,6 +295,7 @@ export const EventChange: Story = {
 
 export const MethodValidate: Story = {
   name: 'Method: validate()',
+  // xfail: the empty-input check (response null, not '') is the same as the Empty Input stories.
   tags: ['xfail'],
   render: () => html`
     <qti-text-entry-interaction
