@@ -296,6 +296,9 @@ export class QtiTest extends QtiTest_base {
     qtiContext: QtiContext;
     // (undocumented)
     render(): TemplateResult<1>;
+    // @internal
+    setSolutionState?: ((show: boolean, itemRefId: string) => string | null) | null;
+    showSolution(show: boolean, itemId?: string): void;
     src: string | null;
     timingSaveInterval: number | undefined;
     // (undocumented)

@@ -83,3 +83,16 @@ export function endItemAttempt(previous: ItemSession | undefined, facts: ItemSes
   }
   return { state: ended, numAttempts, adaptive };
 }
+
+/**
+ * The session after the candidate asks to enter (`show` true) or leave the solution state, through
+ * the table's `beginSolution` and `endSolution`: only a `closed` session whose `show-solution` is
+ * true enters it, and only a session in `solution` leaves it (QTI 3 info model §2.2.1, §7.19).
+ * Null when the table refuses, so the caller changes nothing.
+ *
+ * @beta
+ */
+export function showItemSolution(previous: ItemSession, facts: ItemSessionFacts, show: boolean): ItemSession | null {
+  const state = transition(previous.state, show ? 'beginSolution' : 'endSolution', guardsFor(facts));
+  return state === null ? null : { ...previous, state };
+}
