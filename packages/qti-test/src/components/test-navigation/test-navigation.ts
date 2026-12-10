@@ -170,17 +170,23 @@ export class TestNavigation extends LitElement {
     if (this.#linearNextHost && this.#linearNextHost !== host) {
       this.#linearNextHost.beforeLinearNext = null;
       this.#linearNextHost.submitTestParts = null;
+      this.#linearNextHost.currentComputedContext = null;
     }
     this.#linearNextHost = host;
     host.beforeLinearNext = this.#beforeLinearNext;
     host.submitTestParts = this.#submitTestParts;
+    host.currentComputedContext = this.#currentComputedContext;
   }
+
+  /** `TestHost.currentComputedContext`: one function for the life of this element. */
+  #currentComputedContext = (): ComputedContext | undefined => this.computedContext;
 
   override connectedCallback(): void {
     super.connectedCallback();
     if (this.#linearNextHost) {
       this.#linearNextHost.beforeLinearNext = this.#beforeLinearNext;
       this.#linearNextHost.submitTestParts = this.#submitTestParts;
+      this.#linearNextHost.currentComputedContext = this.#currentComputedContext;
     }
     if (this.#model && hasTimeLimits(this.#model)) this.#startTicking();
   }
@@ -189,6 +195,9 @@ export class TestNavigation extends LitElement {
     super.disconnectedCallback();
     if (this.#linearNextHost?.beforeLinearNext === this.#beforeLinearNext) this.#linearNextHost.beforeLinearNext = null;
     if (this.#linearNextHost?.submitTestParts === this.#submitTestParts) this.#linearNextHost.submitTestParts = null;
+    if (this.#linearNextHost?.currentComputedContext === this.#currentComputedContext) {
+      this.#linearNextHost.currentComputedContext = null;
+    }
     this.#stopTicking();
   }
 

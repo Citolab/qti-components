@@ -4,6 +4,19 @@
 
 ```ts
 
+// @beta (undocumented)
+export interface AssessmentResult {
+    // (undocumented)
+    context: ResultContext;
+    // (undocumented)
+    itemResult?: ItemResult[];
+    // (undocumented)
+    testResult?: TestResult;
+}
+
+// @beta
+export function assessmentResultXml(result: AssessmentResult): string;
+
 // @beta
 export interface BranchRuleModel {
     target: string;
@@ -296,6 +309,42 @@ export interface ItemRefPlace {
 // @beta
 export function itemRefsInOrder(sections: SectionContent[]): ItemRefModel[];
 
+// @beta (undocumented)
+export interface ItemResult {
+    // (undocumented)
+    candidateComment?: string;
+    datestamp: string;
+    identifier: string;
+    // (undocumented)
+    outcomeVariables?: OutcomeVariableResult[];
+    // (undocumented)
+    responseVariables?: ResponseVariableResult[];
+    sequenceIndex?: number;
+    // (undocumented)
+    sessionStatus: ResultSessionStatus;
+    // (undocumented)
+    templateVariables?: OutcomeVariableResult[];
+}
+
+// @beta
+export function itemResult(input: ItemResultInput): ItemResult;
+
+// @beta (undocumented)
+export interface ItemResultInput {
+    // (undocumented)
+    comment?: string;
+    // (undocumented)
+    datestamp: string;
+    // (undocumented)
+    identifier: string;
+    // (undocumented)
+    sequenceIndex?: number;
+    // (undocumented)
+    sessionStatus: ResultSessionStatus;
+    // (undocumented)
+    variables: readonly ResultVariableInput[];
+}
+
 // @beta
 export interface ItemRules {
     readonly attemptsLeft: boolean;
@@ -337,6 +386,9 @@ export interface ItemSessionFacts extends ItemLifecycleSeedInput, Pick<ItemLifec
     // (undocumented)
     submissionMode: ItemLifecycleInput['submissionMode'];
 }
+
+// @beta
+export function itemSessionStatus(lifecycle: ItemLifecycleState, held?: boolean): ResultSessionStatus;
 
 // @beta
 export interface NavigationRules {
@@ -385,6 +437,21 @@ export interface NextItem {
 export function nextItem(model: TestModel, current: ItemInstanceId, evaluate: EvaluateRule): NextItem;
 
 // @beta
+export interface OutcomeVariableResult {
+    // (undocumented)
+    baseType?: ResultBaseType;
+    // (undocumented)
+    cardinality: ResultCardinality;
+    // (undocumented)
+    identifier: string;
+    // (undocumented)
+    value?: ResultValue[];
+}
+
+// @beta
+export function outcomeVariableResult(input: ResultVariableInput): OutcomeVariableResult;
+
+// @beta
 export const ownItemRefs: (section: SectionModel) => ItemRefModel[];
 
 // @beta
@@ -431,6 +498,69 @@ export type RandomSource = SeededRandomSource | (() => number);
 
 // @beta
 export function readItemFacts(item: XmlElement): ItemFacts;
+
+// @beta (undocumented)
+export interface ResponseVariableResult {
+    // (undocumented)
+    baseType?: ResultBaseType;
+    // (undocumented)
+    candidateResponse: {
+        value?: ResultValue[];
+    };
+    // (undocumented)
+    cardinality: ResultCardinality;
+    // (undocumented)
+    identifier: string;
+}
+
+// @beta
+export function responseVariableResult(input: ResultVariableInput): ResponseVariableResult;
+
+// @beta (undocumented)
+export const RESULT_NAMESPACE = "http://www.imsglobal.org/xsd/imsqti_result_v3p0";
+
+// @beta (undocumented)
+export type ResultBaseType = 'boolean' | 'directedPair' | 'duration' | 'file' | 'float' | 'identifier' | 'integer' | 'pair' | 'point' | 'string' | 'uri';
+
+// @beta (undocumented)
+export type ResultCardinality = 'single' | 'multiple' | 'ordered' | 'record';
+
+// @beta (undocumented)
+export interface ResultContext {
+    // (undocumented)
+    sessionIdentifiers?: {
+        sourceID: string;
+        identifier: string;
+    }[];
+    sourcedId?: string;
+}
+
+// @beta
+export type ResultSessionStatus = 'initial' | 'pendingSubmission' | 'pendingResponseProcessing' | 'pendingExternalScoring' | 'final';
+
+// @beta
+export interface ResultValue {
+    // (undocumented)
+    baseType?: ResultBaseType;
+    // (undocumented)
+    fieldIdentifier?: string;
+    // (undocumented)
+    value: string;
+}
+
+// @beta
+export interface ResultVariableInput {
+    // (undocumented)
+    baseType?: ResultBaseType | 'record';
+    // (undocumented)
+    cardinality?: ResultCardinality;
+    // (undocumented)
+    identifier: string;
+    // (undocumented)
+    type?: 'response' | 'outcome' | 'template' | 'context';
+    // (undocumented)
+    value: DeliveryValue | Readonly<DeliveryValue>;
+}
 
 // @beta
 export function resumeTiming<S extends StoredTiming>(state: S): S;
@@ -603,6 +733,15 @@ export interface TestPartModel {
     // (undocumented)
     submissionMode: 'individual' | 'simultaneous';
     timeLimits?: TimeLimits;
+}
+
+// @beta (undocumented)
+export interface TestResult {
+    // (undocumented)
+    datestamp: string;
+    identifier: string;
+    // (undocumented)
+    outcomeVariables?: OutcomeVariableResult[];
 }
 
 // @beta

@@ -103,6 +103,7 @@ relates to them, is under Delivery options.
 | `item(identifier)`               | `QtiAssessmentItem \| undefined` | The rendered item for an item-ref, or `undefined` when it is not rendered.                                                                    | `computedContext.itemElement(instance)`  |
 | `setOutcomes(outcomes, itemId?)` | `void`                           | Apply scores from a backend or a human scorer: on the test, or on one item with `itemId`.                                                     | exists (phase 6)                         |
 | `getOutcome(identifier)`         | `OutcomeVariable`                | A test-level outcome.                                                                                                                         | exists                                   |
+| `assessmentResult(options?)`     | `AssessmentResult`               | The candidate's results as QTI 3 Results Reporting: test outcomes and an `itemResult` per item; `assessmentResultXml()` writes the document.  | new (roadmap 4 A1)                       |
 | `showCorrectResponse(show)`      | `void`                           | Show the answer key in every rendered item. Added by `@qti-components/corrections`, on the elements it registers; the core does not know it.  | exists (corrections package)             |
 | `showCandidateCorrection(show)`  | `void`                           | Mark the candidate's answers right or wrong in every rendered item. Added by `@qti-components/corrections`.                                   | exists (corrections package)             |
 
@@ -815,6 +816,13 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 
 ## Decided
 
+- **Results are read from `qti-test`, as QTI 3 Results Reporting** (2026-12-10, user, roadmap 4 A1).
+  `qtiTest.assessmentResult(options?)` gives the candidate's `assessmentResult` as an object in the
+  Results Reporting XSD's names, which the IMS CAT 1.0 JSON binding shares, so a host passes it to a
+  CAT engine's `submitResults` unchanged; `assessmentResultXml(result)` writes the XML document.
+  Results come from `qti-test`, not `qti-item`: a standalone item has no test session to report.
+  `sourcedId` defaults to `qtiContext`'s `candidateIdentifier`. Not yet: a record's fields (a
+  delivery keeps no record values), `duration` unless the item declares it, `pendingExternalScoring`.
 - **`<test-navigation>` is not deprecated** (2026-12-09, user, roadmap 5 phase 10; found by the
   Kennisnet host-shaped tests). It stays the element that handles `qc-test-end-attempt`, closes
   used items and provides `computedContext`: a host places it inside `qti-test`, around
