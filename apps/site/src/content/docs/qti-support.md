@@ -567,7 +567,7 @@ Totals: supported 342, partial 9, not supported 200.
 
 ## Conformance criteria
 
-Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (`criteria.json`). Status from the story's tags: `pass` runs and has a play function; `todo`, `xfail` and `no assert` are not passing yet; `no story` has none. 231 criteria: 144 pass, 22 todo, 0 xfail, 0 no assert, 65 no story.
+Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (`criteria.json`). Status from the story's tags: `pass` runs and has a play function; `todo`, `xfail` and `no assert` are not passing yet; `no story` has none. 231 criteria: 144 pass, 23 todo, 0 xfail, 0 no assert, 64 no story.
 
 | Criterion | Profile | Suite folder | Status | Story |
 | --- | --- | --- | --- | --- |
@@ -776,7 +776,7 @@ Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (
 | `Q20-L1-D109` | Basic | Q20 - Text Entry Interaction/baseType-string | pass | [basic/Q20-TextEntryInteraction/basetype-string-vocabulary.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/Q20-TextEntryInteraction/basetype-string-vocabulary.stories.ts) |
 | `Q20-L1-D110` | Basic | Q20 - Text Entry Interaction/baseType-string | pass | [basic/Q20-TextEntryInteraction/basetype-string-vocabulary.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/Q20-TextEntryInteraction/basetype-string-vocabulary.stories.ts) |
 | `Q20-L1-D111` | Basic | Q20 - Text Entry Interaction/baseType-string | pass | [basic/Q20-TextEntryInteraction/basetype-string-vocabulary.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/Q20-TextEntryInteraction/basetype-string-vocabulary.stories.ts) |
-| `Q20-L1-D112` | Basic | Q20 - Text Entry Interaction/baseType-string | no story |  |
+| `Q20-L1-D112` | Basic | Q20 - Text Entry Interaction/baseType-string | todo | [basic/Q20-TextEntryInteraction/basetype-string-vocabulary.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/Q20-TextEntryInteraction/basetype-string-vocabulary.stories.ts) |
 | `Q20-L1-D113` | Basic | Q20 - Text Entry Interaction/baseType-string | pass | [basic/Q20-TextEntryInteraction/basetype-string-vocabulary.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/Q20-TextEntryInteraction/basetype-string-vocabulary.stories.ts) |
 | `Q20-L1-D114` | Basic | Q20 - Text Entry Interaction/baseType-string | pass | [basic/Q20-TextEntryInteraction/basetype-string-vocabulary.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/Q20-TextEntryInteraction/basetype-string-vocabulary.stories.ts) |
 | `Q20-L1-D115` | Basic | Q20 - Text Entry Interaction/baseType-string | pass | [basic/Q20-TextEntryInteraction/basetype-string-vocabulary.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/Q20-TextEntryInteraction/basetype-string-vocabulary.stories.ts) |
