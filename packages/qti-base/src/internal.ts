@@ -6,6 +6,7 @@
 export { DeliveryOptionsMixin, SHARED_DELIVERY_OPTIONS } from './mixins/delivery-options.mixin';
 export { interactionContext } from './context/interaction.context';
 export { itemContext } from './context/item.context';
+export { computedItemContext } from './context/computed-item.context';
 export { itemContextVariables } from './context/types/item.types';
 export { INITIAL_SESSION_CONTEXT } from './context/session.context';
 export { INITIAL_TEST_CONTEXT, submittedTestContext } from './context/test.context';

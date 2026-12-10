@@ -268,10 +268,10 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
         Decided "The shrink"); qti-player's plugins and the stamp's item fields are added with
         their `.api` stories, and Styling, CONTRACT §11 and the site's styling guide say tokens
         only.
-  - [ ] Built from the shrink, for the tagging PR: `computedItemContext` to
-        `@qti-components/base/internal`; `--qc-color-order-placed*` out of `qc.tokens.json`;
-        `hasCorrectResponse` on a stamp item; `tokens.spec.ts` accepting `@cssprop` component
-        tokens.
+  - [x] Built from the shrink: `computedItemContext` to `@qti-components/base/internal`;
+        `--qc-color-order-placed*` out of `qc.tokens.json`; `hasCorrectResponse` typed on a
+        computed item (it was there, untyped); `tokens.spec.ts` accepting `@cssprop` component
+        tokens (2026-12-10).
   - [ ] Every unlisted export and class member tagged `@internal`; the Editor names on an
         internal entry point.
   - [ ] The published `.d.ts` trimmed: API Extractor `dtsRollup` with `publicTrimmedFilePath`

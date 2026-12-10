@@ -184,11 +184,12 @@ shows another text. It is not in `plans/host-api.md` → Test plugins.
 Evidence: read from `examples/examenkompas/index.html:186` against
 `packages/qti-extended/src/test-scoring-feedback/test-scoring-feedback.ts`, not run
 
-### Two stamp fields the examples read do not exist (roadmap 5 phase 10)
+### `maxAttempts` is not a stamp field (roadmap 5 phase 10)
 
 Status: bug in the examples
 Members: `activeItem.maxAttempts`, `activeItem.hasCorrectResponse` in `<test-stamp>` templates
-Do: read `activeItem.sessionControl.maxAttempts`; `hasCorrectResponse` is public but not built yet,
-so the "show the answer" branch in `formatief` never shows until it is.
+Do: read `activeItem.sessionControl.maxAttempts`. `hasCorrectResponse` was there at runtime, once
+the item is fetched, but not typed; it is typed and documented from this release (true when a
+response declaration has something to mark against), so the `formatief` branch needs no change.
 Evidence: read from `examples/formatief/index.html:172,179` and `adaptief-*`, `rekenen` against
 `StampItem`, not run

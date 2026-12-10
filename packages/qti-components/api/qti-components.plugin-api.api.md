@@ -39,6 +39,7 @@ export type ComputedItem = Readonly<Omit<ComputedItemContext, 'identifier'> & {
     index: number | null;
     active: boolean;
     externalScored?: 'human' | 'externalMachine' | null;
+    hasCorrectResponse?: boolean;
     sessionControl: Readonly<SessionControl>;
     numAttempts?: number;
     valid?: boolean;

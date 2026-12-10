@@ -45,8 +45,9 @@
       }
     }
     /* A placed chip, and the editor's fake-drag projected into the drop-target shadow. Its hover,
-       and ring are in the states layer below. The three --drag-* slots take a brand's placed-chip
-       look (--qc-color-order-placed*); unset, they are invalid and the chip keeps its own. */
+       and ring are in the states layer below. The three --drag-* slots take a preset's placed-chip
+       look (the internal --qti-order-placed-*, not host API since 2026-12-10); unset, they are
+       invalid and the chip keeps its own. */
     &::part(chip) {
       @mixin drag;
       --drag-background-color: var(--qti-order-placed-fill);
@@ -127,7 +128,7 @@
     /* `align-self` on a populated drop, and the drops' and drag's `overflow: visible` that let a
        chip's shadow escape its column, are laid out in qti-order-interaction.styles.ts. */
     /* The placed order chip's INVERTED look (white fill, dark text, a border) is a brand choice —
-       Kennisnet's — made through the --qc-color-order-placed* inputs on ::part(chip) above. In the
+       Kennisnet's — made through the internal --qti-order-placed-* names on ::part(chip) above. In the
        base theme a placed chip is just the neutral chip (@mixin drag), and its corrections route
        through --drag-* like every other chip. */
     & qti-simple-choice {
