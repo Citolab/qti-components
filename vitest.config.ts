@@ -214,14 +214,15 @@ export default defineConfig({
           ],
           // Assert old-browser behaviour, so they run only in the `legacy` project below.
           // `@qti-components/delivery` has no DOM, so its specs run in the `node` project instead, and so do
-          // the build, manifest and host-api scripts' specs, which read the repo with `fs`.
+          // the build, manifest, host-api and qti-support scripts' specs, which read the repo with `fs`.
           exclude: [
             '**/node_modules/**',
             '**/*.legacy.spec.ts',
             'packages/qti-delivery/**',
             'tools/build/**',
             'tools/cem/**',
-            'tools/host-api/**'
+            'tools/host-api/**',
+            'tools/qti-support/**'
           ],
           globals: true,
           typecheck: {
@@ -249,7 +250,8 @@ export default defineConfig({
             'packages/qti-delivery/**/*.spec.ts',
             'tools/build/**/*.spec.ts',
             'tools/cem/**/*.spec.ts',
-            'tools/host-api/**/*.spec.ts'
+            'tools/host-api/**/*.spec.ts',
+            'tools/qti-support/**/*.spec.ts'
           ],
           environment: 'node',
           globals: true
