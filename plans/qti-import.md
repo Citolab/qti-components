@@ -177,6 +177,23 @@ Where a rule follows from `delivery`, the checker asks `delivery` (`buildTestMod
 session control, `readItemFacts`, the item rules) instead of repeating the logic, so the warning and
 the player cannot drift apart.
 
+### 3. Alternate text for images (a note, 2026-12-10)
+
+Asked by the user, found in roadmap 5 phase 17: the conformance suite's A1 "Alternate Text for
+Graphics" has a delivery criterion and an import criterion.
+
+- **A1-L1-D1 (delivery):** an `img` carries its alternate text in `alt`. All the player can do is
+  not drop the author's `alt`; a conformance story checks that, and the support matrix keeps the
+  criterion.
+- **A1-L1-I1 (import):** the alternate text remains associated with the image. That belongs here:
+  whether `alt` is there is a check at import or authoring time, where it can still be fixed. So
+  this package warns about an `img` with no `alt` or an empty one, and keeps each `alt` on its own
+  image through the chain.
+
+Fixture: `public/assets/qti-conformance/Basic/A1/alternate-text-for-graphics.xml`. Not in a phase
+yet, and no finding code chosen. To decide with it: an empty `alt` (`alt=""`) is how HTML marks a
+decorative image, so whether it warns, or warns more softly than a missing one, is an open question.
+
 ## Runtime and reuse
 
 Plain TypeScript with no browser globals, like `@qti-components/delivery`: under Node with
