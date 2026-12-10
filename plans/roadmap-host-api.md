@@ -62,7 +62,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 15  | QTI 3 only                                        | none           | done    |
 | 16  | Docs prose on the Astro site (10.x)               | G1             | todo    |
 | 17  | QTI support matrix, generated                     | none           | doing   |
-| 18  | Every deviation in what we support fixed          | T8             | doing   |
+| 18  | Every deviation in what we support fixed          | T8             | done    |
 | 19  | The basic profile, an experiment after 10.0       | 11             | parked  |
 | 20  | Kennisnet's formative flow on QTI                 | 18, 21         | todo    |
 | 21  | Backend scoring hook; requests as hooks           | none           | todo    |
@@ -561,9 +561,9 @@ the template's, where QTI says the internal rules are preferred when both are gi
 
 ### 18. Every deviation in what we support fixed
 
-Decided 2026-12-04 with the user: what 10.0 supports works as QTI says. Each item gets a story or
-spec that fails before the fix; a deviation that stays after all is a `Q-` entry in
-`plans/qti-decisions.md` and a "partial" row in phase 17, never silent.
+Done 2026-12-10 (#495–#519). Decided 2026-12-04 with the user: what 10.0 supports works as QTI
+says. Each item gets a story or spec that fails before the fix; a deviation that stays after all
+is a `Q-` entry in `plans/qti-decisions.md` and a "partial" row in phase 17, never silent.
 
 - [x] F-10: order reads only `min-choices` and `max-choices`, no alias (host-api.md → Decided).
 - [x] F-11: gaps are the order's interaction state (`interactionState`), and the response is QTI's,
