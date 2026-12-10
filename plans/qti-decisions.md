@@ -880,5 +880,8 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   corrections package did, and what four hosts' migration entries describe); a core attribute
   choosing between QTI and the corrections look (a non-QTI switch); tying right/wrong marks to
   `show-solution` (they are the host's `showCandidateCorrection()`).
-- **Recorded also in:** `plans/host-api.md` → Decided, "The solution state"; roadmap 5 phase 18.
+- **Built:** in two parts (2026-12-10, user): 10.0 enters and leaves the state
+  (`qti-test.showSolution()`, #508); what the interactions show in it comes in 10.x
+  ([show-solution.md](show-solution.md)). Until then the corrections package's old look stays.
+- **Recorded also in:** `plans/host-api.md` → Decided, "The solution state"; `plans/show-solution.md`.
 - **Rows:** `qti-item-session-control@show-solution`

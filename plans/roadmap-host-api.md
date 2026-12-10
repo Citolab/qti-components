@@ -574,32 +574,11 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
       running once (qti-decisions.md Q-4), and `qti-import` warns about them before delivery
       (`behaviour.adaptive-in-simultaneous`, its I3), which starts now and does not hold up 10.0
       (ROADMAP.md → Before 10.0). The "partial" row is phase 17's, linked to Q-4.
-- [ ] `show-solution` works as QTI says (decided 2026-12-10 with the user; qti-decisions.md Q-56,
-      host-api.md → Decided, "The solution state"). Found in phase 3: the correct response the
-      corrections package shows once a session is closed is taken away when the candidate leaves the
-      item and comes back. Reading QTI showed the whole design differs: QTI's solution state is
-      entered on request, replaces the candidate's responses with the correct ones for as long as it
-      lasts, and is the delivery engine's, not an optional package's (info model §2.2.1, §2.3,
-      §7.19). Each step starts with a story that fails.
-  - [x] The core: `showSolution(show)` on `qti-test` (the active item, or `itemId`) enters or
-        leaves the `solution` state of a closed item whose `show-solution` is true (`delivery`'s
-        `beginSolution`); anything else is refused with a warning and changes nothing. `qti-item`
-        gets it in phase 8 (decided 2026-12-10 with the user).
-  - [ ] Each interaction can display a value without changing its response or form value: in the
-        solution state the declared correct response (none declared: empty), disabled; leaving it
-        shows the candidate's response again. One story per interaction, in its `.behavior` file;
-        an interaction that cannot is a `Q-` entry and a "partial" row.
-  - [ ] `<test-show-solution>`: a control that enters and leaves the solution state, enabled only
-        when the active item may enter it (the computed context's "may enter `solution` now").
-  - [ ] Corrections: nothing shows by itself on `show-solution` any more. Its `qti-test` and
-        `qti-item` get `solution-display`: `replace` (default, QTI's) or `overlay` (the answer key
-        next to the candidate's response, today's look) for the solution state. Right/wrong marks
-        come only from `showCandidateCorrection()`. The phase 3 bug is gone with it; a story leaves
-        the item and comes back in the solution state.
-  - [ ] Host-migration entries for CitoTestUit, Examenkompas, Kennisnet and Peilinglezen, whose
-        "With `show-solution`, the correct response shows once the attempts are used" no longer
-        holds: the solution shows on request; for the old behaviour a host sets
-        `solution-display="overlay"` and calls `showSolution(true)` when the item closes.
+- `show-solution` works as QTI says: **moved to 10.x** on 2026-12-10, with the user
+  ([show-solution.md](show-solution.md); qti-decisions.md Q-56, host-api.md → Decided, "The solution
+  state"). 10.0 has the state itself: `qti-test.showSolution(show, itemId?)` enters and leaves it
+  (#508). What the interactions show in it, `<test-show-solution>`, the corrections package's
+  `solution-display`, the host-migration entries and `qti-item.showSolution` are that file's.
 - [ ] Decide with the user: once an adaptive item is `completed`, are its interactions read-only
       too? Its end-attempt buttons already close (issue #342, f99bbd07); QTI says the session closes,
       and what review allows is `allow-review`'s. A `Q-` entry either way.

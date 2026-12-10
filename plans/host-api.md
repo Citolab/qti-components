@@ -101,7 +101,7 @@ relates to them, is under Delivery options.
 | `submit()`                       | `boolean`                        | Submit each simultaneous part, score the test (outcome processing from the declared defaults), then send `qc-test-submitted`.                                                                                                                                                                            | exists; parts from roadmap 1 T6          |
 | `reset(itemId?)`                 | `void`                           | Reset the current (or given) item, as `qti-item.reset()` does: responses, outcomes and attempts back to their defaults; template values stay.                                                                                                                                                            | new (#244)                               |
 | `item(identifier)`               | `QtiAssessmentItem \| undefined` | The rendered item for an item-ref, or `undefined` when it is not rendered.                                                                                                                                                                                                                               | `computedContext.itemElement(instance)`  |
-| `showSolution(show, itemId?)`    | `void`                           | Enter or leave the solution state of the current (or given) item, as QTI defines it (§2.2.1, §2.3): only a closed item whose `show-solution` is true; the interactions show the correct response, disabled, and the candidate's responses come back on leaving. Anything else is refused with a warning. | new (phase 18)                           |
+| `showSolution(show, itemId?)`    | `void`                           | Enter or leave the solution state of the current (or given) item, as QTI defines it (§2.2.1, §2.3): only a closed item whose `show-solution` is true; the interactions show the correct response, disabled, and the candidate's responses come back on leaving. Anything else is refused with a warning. | new (10.0: the state; on screen in 10.x) |
 | `setOutcomes(outcomes, itemId?)` | `void`                           | Apply scores from a backend or a human scorer: on the test, or on one item with `itemId`.                                                                                                                                                                                                                | exists (phase 6)                         |
 | `getOutcome(identifier)`         | `OutcomeVariable`                | A test-level outcome.                                                                                                                                                                                                                                                                                    | exists                                   |
 | `showCorrectResponse(show)`      | `void`                           | Show the answer key in every rendered item. Added by `@qti-components/corrections`, on the elements it registers; the core does not know it.                                                                                                                                                             | exists (corrections package)             |
@@ -239,7 +239,7 @@ attribute is `undefined` (the interaction decides). The others are plain boolean
 
 **The corrections package adds its own** to its elements, the same way: `correct-response-mode`,
 `full-correct-response-only-when-incorrect` and `solution-display` (`replace`, the default, or
-`overlay`: how the solution state shows; phase 18) (its documentation lists them).
+`overlay`: how the solution state shows; 10.x, [show-solution.md](show-solution.md)) (its documentation lists them).
 
 ## `<qti-item>`: one item on its own
 
@@ -830,6 +830,9 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   a `show-solution-method` attribute on the core with `qti`, `correction` and `full` (a non-QTI
   switch in the core, named like a QTI attribute; `full` collides with the corrections term);
   showing the solution automatically when the item closes (QTI says the system may offer a way in).
+  Built in two parts (2026-12-10, user): 10.0 has `qti-test.showSolution()`, which enters and
+  leaves the state; what it shows, `<test-show-solution>`, `solution-display` and the host-migration
+  entries come in 10.x ([show-solution.md](show-solution.md)).
 
 - **`<test-navigation>` is not deprecated** (2026-12-09, user, roadmap 5 phase 10; found by the
   Kennisnet host-shaped tests). It stays the element that handles `qc-test-end-attempt`, closes
