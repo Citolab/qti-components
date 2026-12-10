@@ -1,5 +1,23 @@
 # @qti-components/corrections
 
+## 1.0.0-next.25
+
+### Major Changes
+
+- [#509](https://github.com/Citolab/qti-components/pull/509) [`3bfb166`](https://github.com/Citolab/qti-components/commit/3bfb1666eb1d2bbf678729e33e5d262d1dfd8ec9) Thanks [@herrKlein](https://github.com/herrKlein)! - A hand-scored extended text takes its verdict from the item's score. With `showCandidateCorrection(true)`, the item compares `SCORE` with `MAXSCORE` (set with `setOutcomes`): at or above `MAXSCORE` correct, `0` or below incorrect, in between partially correct, and no verdict when either is missing or `MAXSCORE` is `0`. A score set while the verdicts show updates them, and a changed answer takes the verdict away.
+
+  Breaking: the `candidate-correction` attribute on `qti-extended-text-interaction` (corrections build) is removed. Set the score with `setOutcomes` instead. See `plans/host-migration/kennisnet.md`, "A hand-scored open question takes its verdict from the score".
+
+  `CorrectionConfig` and `CorrectResponseMode` are now public types of `@qti-components/corrections`, so a host can type the corrections keys it passes through `configContext` without a cast.
+
+### Patch Changes
+
+- Updated dependencies [[`341faa1`](https://github.com/Citolab/qti-components/commit/341faa163716161d8153461094b673113d0af9df), [`29adfc9`](https://github.com/Citolab/qti-components/commit/29adfc997f30402918bc20554cf069c4383331f5), [`7b5ee68`](https://github.com/Citolab/qti-components/commit/7b5ee684e4c05bbba1721124d931117393da5fa3)]:
+  - @qti-components/extended-text-interaction@2.0.0-next.9
+  - @qti-components/text-entry-interaction@2.0.0-next.10
+  - @qti-components/interactions-core@3.0.0-next.14
+  - @qti-components/test@2.0.0-next.52
+
 ## 1.0.0-next.24
 
 ### Patch Changes

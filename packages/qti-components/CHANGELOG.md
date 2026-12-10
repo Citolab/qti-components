@@ -1,5 +1,25 @@
 # @citolab/qti-components
 
+## 10.0.0-next.70
+
+### Major Changes
+
+- [#509](https://github.com/Citolab/qti-components/pull/509) [`3bfb166`](https://github.com/Citolab/qti-components/commit/3bfb1666eb1d2bbf678729e33e5d262d1dfd8ec9) Thanks [@herrKlein](https://github.com/herrKlein)! - A hand-scored extended text takes its verdict from the item's score. With `showCandidateCorrection(true)`, the item compares `SCORE` with `MAXSCORE` (set with `setOutcomes`): at or above `MAXSCORE` correct, `0` or below incorrect, in between partially correct, and no verdict when either is missing or `MAXSCORE` is `0`. A score set while the verdicts show updates them, and a changed answer takes the verdict away.
+
+  Breaking: the `candidate-correction` attribute on `qti-extended-text-interaction` (corrections build) is removed. Set the score with `setOutcomes` instead. See `plans/host-migration/kennisnet.md`, "A hand-scored open question takes its verdict from the score".
+
+  `CorrectionConfig` and `CorrectResponseMode` are now public types of `@qti-components/corrections`, so a host can type the corrections keys it passes through `configContext` without a cast.
+
+### Minor Changes
+
+- [#508](https://github.com/Citolab/qti-components/pull/508) [`29adfc9`](https://github.com/Citolab/qti-components/commit/29adfc997f30402918bc20554cf069c4383331f5) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-test` has `showSolution(show, itemId?)`: a closed item whose `show-solution` is true enters QTI's solution state on request, and leaves it with `showSolution(false)`; the state holds while the candidate goes to other items and back. Anything else is refused with a warning. `delivery` has `showItemSolution`, the lifecycle table's `beginSolution` and `endSolution` for one item session. What the interactions show in the solution state comes in a later change (roadmap 5 phase 18; qti-decisions.md Q-56).
+
+### Patch Changes
+
+- [#502](https://github.com/Citolab/qti-components/pull/502) [`341faa1`](https://github.com/Citolab/qti-components/commit/341faa163716161d8153461094b673113d0af9df) Thanks [@herrKlein](https://github.com/herrKlein)! - Extended text checks `pattern-mask` the way text entry does: whether or not the item has a `data-patternmask-message`, against the whole response (an alternation such as `cat|dog` no longer matches `cats`), and a mask that is not a regular expression accepts no response instead of throwing (Q-55 in `plans/qti-decisions.md`). The check is shared from the interactions core.
+
+- [#501](https://github.com/Citolab/qti-components/pull/501) [`7b5ee68`](https://github.com/Citolab/qti-components/commit/7b5ee684e4c05bbba1721124d931117393da5fa3) Thanks [@herrKlein](https://github.com/herrKlein)! - `<test-next>` and `<test-prev>` document their `--button-*` slots and the `button` part. The slots are host API (CONTRACT §8); the old `--test-button-*` names still work for one major.
+
 ## 10.0.0-next.69
 
 ### Patch Changes
