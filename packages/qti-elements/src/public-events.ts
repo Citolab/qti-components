@@ -148,7 +148,7 @@ export function listenDeclared(
   }
 }
 
-/** @public */
+/** @internal */
 export function dispatchPublic<K extends PublicItemEventName>(
   target: EventTarget,
   name: K,
@@ -158,7 +158,7 @@ export function dispatchPublic<K extends PublicItemEventName>(
   return dispatchDeclared(target, PUBLIC_ITEM_EVENTS, name, detail, cancelable);
 }
 
-/** @public */
+/** @internal */
 export function listenPublic<K extends PublicItemEventName>(
   target: EventTarget,
   name: K,

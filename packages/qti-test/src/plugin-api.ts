@@ -3,6 +3,8 @@
  * and their helpers, the typed read of plugin state, the state types, and the look of the test
  * controls. `@qti-components/extended` is the consumer; a plugin of your own may use it too.
  */
+import * as styles from './components/styles.js';
+
 export { dispatchPublic, listenPublic, PUBLIC_EVENTS } from './public-events.js';
 export type {
   NavigationFailure,
@@ -40,4 +42,8 @@ export type {
   View
 } from '@qti-components/base';
 export type { PublicEventDeclaration } from '@qti-components/elements/public-events';
-export * as controlStyles from './components/styles.js';
+/**
+ * The look of the test controls, for our plugins in `@qti-components/extended`.
+ * @internal
+ */
+export const controlStyles = styles;

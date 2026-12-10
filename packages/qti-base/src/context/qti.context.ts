@@ -60,5 +60,5 @@ export interface QtiContext {
   QTI_CONTEXT: QtiContextType;
 }
 
-/** @public */
+/** @internal */
 export const qtiContext = createContext<Readonly<QtiContext>>(Symbol('qtiContext'));

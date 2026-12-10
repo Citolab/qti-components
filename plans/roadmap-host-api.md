@@ -257,9 +257,9 @@ Done when: the Kennisnet table in Hooks has a story per row.
 
 Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
 
-- [ ] Members not in `host-api.md` are `@internal`, the published `.d.ts` is trimmed to what it
-      lists, and CI fails on a public name it does not list (reworded 2026-12-10, user; host-api.md
-      → Decided "As private as possible in 10.0; four hosts").
+- [x] Exports not in `host-api.md` are `@internal`, and CI fails on a public name it does not
+      list (reworded 2026-12-10, user; host-api.md → Decided "As private as possible in 10.0; four
+      hosts"). No `.d.ts` trim and no member tags (narrowed the same day, user).
   - [x] Check Kennisnet's items for response processing and qti-player's members
         (`host-migration/qti-player.md`) against `host-api.md`, before anything is trimmed:
         an unlisted member breaks qti-player's build (2026-12-10).
@@ -272,11 +272,12 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
         `--qc-color-order-placed*` out of `qc.tokens.json`; `hasCorrectResponse` typed on a
         computed item (it was there, untyped); `tokens.spec.ts` accepting `@cssprop` component
         tokens (2026-12-10).
-  - [ ] Every unlisted export and class member tagged `@internal`; the Editor names on an
-        internal entry point.
-  - [ ] The published `.d.ts` trimmed: API Extractor `dtsRollup` with `publicTrimmedFilePath`
-        per entry point, our own build keeping the full `.d.ts`; and a CI gate that fails when
-        an API report has a public name `host-api.md` does not list.
+  - [x] Every unlisted export tagged `@internal`, checked by `host-api-reports.spec.ts`; the
+        Editor names stay public where they are (2026-12-10, user). API Extractor fails on a
+        public signature that uses an `@internal` name (`ae-incompatible-release-tags`).
+  - [x] ~~Every unlisted class member tagged `@internal`~~ and ~~the published `.d.ts` trimmed~~:
+        dropped (2026-12-10, user). A class's members are public only where `host-api.md` lists
+        them, as the page says; the gate (`pnpm run test`, `tools/host-api`) runs in CI.
   - [x] API Extractor reports in CI (`pnpm run api`, the `package` job); `qti-base` and `qti-test`
         tagged `@public` / `@internal` (2026-12-07).
   - [x] `qti-item`, `qti-transformers` and `qti-loader` tagged and reported (2026-12-07).
@@ -334,8 +335,9 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
       host-api.md → Types and helpers; entries in each host's file). Found 2026-12-04 for
       CitoTestUit and QTI-Editor, then surveyed for all six hosts.
 
-Done when: CI fails on any change to the public surface that `host-api.md` does not list, and the
-published `.d.ts` hold only what it lists.
+Done when: CI fails on any change to the public surface that `host-api.md` does not list
+(reworded 2026-12-10, user: no `.d.ts` trim). The steps are done; the phase waits on phase 20,
+which shrinks what Kennisnet uses.
 
 Found (2026-12-08), writing the Kennisnet host-shaped tests (`apps/e2e/src/tests/hosts/kennisnet.spec.ts`;
 entries in `kennisnet.md`):
@@ -784,7 +786,7 @@ CI, which is new tooling for this phase.
 ### 20. Kennisnet's formative flow on QTI
 
 Plan: [host-api.md](host-api.md) → Decided "Kennisnet's formative flow moves onto QTI"
-(2026-12-10). Shrinks the members Kennisnet uses before phase 10 trims the rest.
+(2026-12-10). Shrinks the members Kennisnet uses.
 
 - [ ] Check: do Kennisnet's items carry response processing, or does only its backend score?
       (`setOutcomes` stays for hand-scored items, Q-54.) Our copy of its demonstration test
