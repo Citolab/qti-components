@@ -839,3 +839,29 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Recorded also in:** `packages/interactions/text-entry-interaction/src/qti-text-entry-interaction.ts`
   (`matchesPatternMask`); the email story in `qti-text-entry-interaction.validation.stories.ts`.
 - **Rows:** `qti-text-entry-interaction@pattern-mask`
+
+### Q-56: The solution state is entered on request, and corrections may overlay it
+
+- **Kind:** decision
+- **Decided:** 2026-12-10, user (roadmap 5 phase 18).
+- **QTI:** info model §7.19 `show-solution`: "controls whether or not the system may provide the
+  candidate with a way of entering the solution state", default false. §2.2.1: in the solution state
+  "the candidate's responses are temporarily replaced by the correct values supplied in the
+  corresponding response declarations (or NULL if none was declared)". §2.3: the body may be shown
+  in the solution state, "in which case the correct values of the response variables must be visible
+  and the associated interactions disabled".
+- **Open in QTI:** how the candidate enters and leaves the state; how an interaction shows a correct
+  value it cannot hold as a response (a `qti-correct-response` with more values than `max-choices`);
+  whether the state survives leaving the item.
+- **We do:** the delivery engine owns the state. A closed item whose `show-solution` is true enters
+  it only on request (`showSolution(true)`, `<test-show-solution>`), never by itself. Each
+  interaction shows the declared correct response, disabled, without changing the response or the
+  form value, and shows the candidate's again on leaving. The state is the item session's, so it
+  holds when the candidate leaves the item and comes back. The corrections package can draw the
+  state as its answer-key overlay instead (`solution-display="overlay"`), its own option, not QTI's.
+- **Rejected:** showing the correct response automatically when the attempts are used (what the
+  corrections package did, and what four hosts' migration entries describe); a core attribute
+  choosing between QTI and the corrections look (a non-QTI switch); tying right/wrong marks to
+  `show-solution` (they are the host's `showCandidateCorrection()`).
+- **Recorded also in:** `plans/host-api.md` → Decided, "The solution state"; roadmap 5 phase 18.
+- **Rows:** `qti-item-session-control@show-solution`
