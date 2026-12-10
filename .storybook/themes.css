@@ -72,9 +72,10 @@ html[data-qti-theme]:not([data-qti-theme='default']) body {
   --qc-icon-drag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 16'%3E%3Ccircle cx='3' cy='3' r='1.4'/%3E%3Ccircle cx='7' cy='3' r='1.4'/%3E%3Ccircle cx='3' cy='8' r='1.4'/%3E%3Ccircle cx='7' cy='8' r='1.4'/%3E%3Ccircle cx='3' cy='13' r='1.4'/%3E%3Ccircle cx='7' cy='13' r='1.4'/%3E%3C/svg%3E"); /* six dots, a mask */
   --qc-size-drag-icon: 0.75em; /* this two-column icon keeps the box the theme's one-column default no longer needs */
   --qc-shadow-chip: 0 3px color-mix(in oklab, var(--qc-color-primary) 50%, transparent); /* at rest */
-  --qc-color-order-placed: oklch(100% 0 none); /* an order interaction's placed chip, when it gets its own look */
-  --qc-color-order-placed-content: var(--qc-color-base-content);
-  --qc-color-order-placed-border: var(--qc-color-border);
+  /* An order interaction's placed chip gets its own look: internal names, set only by our presets */
+  --qti-order-placed-fill: oklch(100% 0 none);
+  --qti-order-placed-color: var(--qc-color-base-content);
+  --qti-order-placed-border-color: var(--qc-color-border);
 
   /* States: the answer key, correct, partially correct (and validation), incorrect */
   --qc-color-info: oklch(56.14% 0.1437 245.8);
@@ -145,9 +146,7 @@ html[data-qti-theme][data-qti-theme='kennisnet'] body {
   --qc-icon-drag: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 16'%3E%3Ccircle cx='2' cy='3' r='1.4'/%3E%3Ccircle cx='2' cy='8' r='1.4'/%3E%3Ccircle cx='2' cy='13' r='1.4'/%3E%3C/svg%3E"); /* the theme's three dots */
   --qc-size-drag-icon: 0.25em;
   --qc-shadow-chip: 0 3px 0 oklch(90% 0 none); /* a flat grey lift under the white card, as on the screenshot */
-  /* --qc-color-order-placed: unset — the placed chip keeps the chip look */
-  /* --qc-color-order-placed-content: unset */
-  /* --qc-color-order-placed-border: unset */
+  /* the placed order chip keeps the chip look */
 
   /* States: cito.nl's --c-info, --c-success, --c-warning, --c-error */
   --qc-color-info: oklch(53.46% 0.1196 238.57); /* #0075aa, the logo's dark blue: the answer key */

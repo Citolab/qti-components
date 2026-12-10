@@ -2,7 +2,6 @@ import './context/context-root';
 import './register';
 
 // Public: listed in plans/host-api.md. Shared internals are in ./internal.
-export { computedItemContext } from './context/computed-item.context';
 export type { ComputedItemContext } from './context/types/computed-item.types';
 export { computedContext } from './context/computed.context';
 export type {

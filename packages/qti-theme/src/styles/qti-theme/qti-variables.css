@@ -61,9 +61,6 @@
         color-mix(in oklab, var(--qti-color-base-content) calc(var(--qti-depth) * 20%), transparent)
     )
   );
-  --qti-order-placed-fill: var(--qc-color-order-placed, var(--cito-color-order-placed));
-  --qti-order-placed-color: var(--qc-color-order-placed-content, var(--cito-color-order-placed-content));
-  --qti-order-placed-border-color: var(--qc-color-order-placed-border, var(--cito-color-order-placed-border));
   --qti-border-color: var(
     --qc-color-border,
     var(--cito-color-border, color-mix(in oklab, var(--qti-color-base-content) 45%, var(--qti-color-base-100)))

@@ -55,9 +55,7 @@ export const ShowsNoResponseUntilTheCandidateAnswers: Story = {
   }
 };
 
-// xfail: the item publishes valid=false for a valid single choice (max-choices=1), so the feedback says no response; no issue number yet.
 export const ShowsCorrectWhenTheEndedAnswerIsRight: Story = {
-  tags: ['xfail'],
   render: () =>
     html`<qti-test navigate="item" src=${GETTING_STARTED_TEST}>
       <test-navigation>
@@ -75,9 +73,11 @@ export const ShowsCorrectWhenTheEndedAnswerIsRight: Story = {
     await canvas.findByShadowText('Which energy source does photosynthesis use?', {}, { timeout: 10000 });
 
     await step(
-      'The candidate chooses Light, the correct answer, and ends the attempt: the feedback says Correct',
+      'The candidate chooses Light, the correct answer, types oxygen and ends the attempt: the feedback says Correct',
       async () => {
+        // The item has two interactions; it is valid only when both are answered.
         await userEvent.click(await canvas.findByShadowText('Light'));
+        await userEvent.type(canvas.getByShadowRole('textbox'), 'oxygen');
         await userEvent.click(canvas.getByText('End attempt'));
         expect(await canvas.findByShadowText('Correct')).toBeVisible();
       }
@@ -85,9 +85,7 @@ export const ShowsCorrectWhenTheEndedAnswerIsRight: Story = {
   }
 };
 
-// xfail: the item publishes valid=false for a valid single choice (max-choices=1), so the feedback says no response; no issue number yet.
 export const ShowsIncorrectWhenTheEndedAnswerIsWrong: Story = {
-  tags: ['xfail'],
   render: () =>
     html`<qti-test navigate="item" src=${GETTING_STARTED_TEST}>
       <test-navigation>
@@ -105,9 +103,11 @@ export const ShowsIncorrectWhenTheEndedAnswerIsWrong: Story = {
     await canvas.findByShadowText('Which energy source does photosynthesis use?', {}, { timeout: 10000 });
 
     await step(
-      'The candidate chooses Heat, a wrong answer, and ends the attempt: the feedback says Incorrect',
+      'The candidate chooses Heat, a wrong answer, types oxygen and ends the attempt: the feedback says Incorrect',
       async () => {
+        // The item has two interactions; it is valid only when both are answered.
         await userEvent.click(await canvas.findByShadowText('Heat'));
+        await userEvent.type(canvas.getByShadowRole('textbox'), 'oxygen');
         await userEvent.click(canvas.getByText('End attempt'));
         expect(await canvas.findByShadowText('Incorrect')).toBeVisible();
       }

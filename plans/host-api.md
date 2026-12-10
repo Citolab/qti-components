@@ -466,7 +466,7 @@ The fields of an item (`StampItem`), in `activeTestpart.items`, a section's `ite
 | `sessionControl.maxAttempts` | The attempts allowed, resolved from its `qti-item-session-control`; `0` is unlimited.                       |
 | `valid`                      | Its responses meet the interactions' constraints.                                                           |
 | `isDefaultResponse`          | Every response still has its default: the candidate has not answered.                                       |
-| `hasCorrectResponse`         | Every response declares a correct response or a mapping, so it can be marked. Not built: undefined today.   |
+| `hasCorrectResponse`         | A response declaration has a correct response or a mapping: something to mark against. Unset until fetched. |
 | `score`                      | `SCORE`; `null` before it is set.                                                                           |
 | `maxScore`                   | `MAXSCORE`; `null` when the item declares none.                                                             |
 | `optimal`                    | The last ended attempt reached the best achievable outcome (`SCORE` = `MAXSCORE`, or the correct response). |
@@ -909,9 +909,10 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
     also `numAttempts`, `maxAttempts`, `optimal`, `done`, `score`, `maxScore`, `valid`,
     `isDefaultResponse`, `hasCorrectResponse`, `categories` and `title`. `StampItem` lists them
     itself, so it no longer leans on `computedContext`. Found in the shrink (2026-12-10, read from
-    source): `maxAttempts` and `hasCorrectResponse` are not fields; qti-player's templates read
-    `undefined` (`examples/formatief/index.html:172,179`). The attempts allowed are
-    `sessionControl.maxAttempts`; `hasCorrectResponse` is to build.
+    source): `maxAttempts` is not a field; qti-player's templates read `undefined`
+    (`examples/formatief/index.html:172`). The attempts allowed are `sessionControl.maxAttempts`.
+    `hasCorrectResponse` was there once the item is fetched (the item's facts), but untyped; typed
+    on `ComputedItem` the same day.
   - **`computedContext` is internal** (narrowed the same day, see "The shrink" above: hosts may
     read it, not consume it). Elements that read it are written by us: a host places our plugins
     and does not write its own. `@qti-components/test/plugin-api` (`dispatchPublic`,

@@ -195,7 +195,7 @@ export const SectionLinksGoToThatSection: Story = {
 /**
  * Every field a template reads of an item in `activeTestpart.items` (`index`, `active`, `instance`,
  * `data`, `numAttempts`, `maxAttempts` on the item's session control, `optimal`, `done`, `score`,
- * `maxScore`, `valid`, `isDefaultResponse`, `categories`, `title`): the template shows each one per item,
+ * `maxScore`, `valid`, `isDefaultResponse`, `hasCorrectResponse`, `categories`, `title`): the template shows each one per item,
  * and the story follows them while the candidate answers and ends an attempt.
  */
 export const ItemFieldsFollowTheCandidate: Story = {
@@ -225,6 +225,7 @@ export const ItemFieldsFollowTheCandidate: Story = {
                 <span>maxScore {{ item.maxScore }}</span>
                 <span>valid {{ item.valid }}</span>
                 <span>isDefaultResponse {{ item.isDefaultResponse }}</span>
+                <span>hasCorrectResponse {{ item.hasCorrectResponse }}</span>
                 <span>categories {{ item.categories }}</span>
                 <span>title {{ item.title }}</span>
               </p>
@@ -249,6 +250,8 @@ export const ItemFieldsFollowTheCandidate: Story = {
       expect(shown('GS-photosynthesis', 'numAttempts')).toBe('0');
       expect(shown('GS-photosynthesis', 'maxAttempts')).toBe('0');
       expect(shown('GS-photosynthesis', 'isDefaultResponse')).toBe('true');
+      // The item declares a correct response for its choice, so it can be marked.
+      expect(shown('GS-photosynthesis', 'hasCorrectResponse')).toBe('true');
       expect(shown('GS-leaf', 'active')).toBe('false');
       expect(shown('GS-leaf', 'data')).toBe('green');
     });
@@ -278,10 +281,11 @@ export const ItemFieldsFollowTheCandidate: Story = {
   }
 };
 
-/** `valid` says whether the item's answer is valid; a single choice with an answer is. */
-// xfail: the item publishes valid=false for a valid single choice (max-choices=1); no issue number yet.
-export const ValidIsTrueOnceTheCandidateChoosesAnAnswer: Story = {
-  tags: ['xfail'],
+/**
+ * `valid` says whether the item's answer is valid: every interaction answered. This item has a choice
+ * and a text entry, so it is valid only when both are.
+ */
+export const ValidIsTrueOnceEveryInteractionIsAnswered: Story = {
   render: () =>
     html`<qti-test navigate="item" src=${GETTING_STARTED_TEST}>
       <test-navigation>
@@ -299,9 +303,17 @@ export const ValidIsTrueOnceTheCandidateChoosesAnAnswer: Story = {
     const canvas = within(canvasElement);
     await canvas.findByShadowText('Which energy source does photosynthesis use?', {}, { timeout: 10000 });
 
-    await step('The candidate chooses Light: the item says its answer is valid', async () => {
+    /** What the stamp shows for the item's `valid`. */
+    const valid = () => canvas.getByText(/^GS-photosynthesis valid/).textContent;
+
+    await step('The candidate chooses Light: the text entry is still empty, so the answer is not valid', async () => {
       await userEvent.click(await canvas.findByShadowText('Light'));
-      await waitFor(() => expect(canvas.getByText(/^GS-photosynthesis valid/).textContent).toMatch(/valid true/));
+      await waitFor(() => expect(valid()).toMatch(/valid false/));
+    });
+
+    await step('The candidate types oxygen: both interactions are answered, the answer is valid', async () => {
+      await userEvent.type(canvas.getByShadowRole('textbox'), 'oxygen');
+      await waitFor(() => expect(valid()).toMatch(/valid true/));
     });
   }
 };

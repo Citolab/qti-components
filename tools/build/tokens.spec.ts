@@ -43,6 +43,17 @@ const flat = (path: string) => read(path).replace(/\s+/g, ' ').replace(/\( /g, '
 const readsOf = (name: string) => new RegExp(`var\\(${name}(?![a-z0-9-])`);
 const NAME = /--qc-[a-z0-9]+(?:-[a-z0-9]+)*/g;
 
+/**
+ * Component tokens: a `--qc-*` knob of one element, documented on it with `@cssprop` (CONTRACT §8).
+ * Host API like the inputs, but not tier 1, so not in qc.tokens.json.
+ */
+const CSSPROP = /@cssprop\s+(--qc-[a-z0-9]+(?:-[a-z0-9]+)*)/g;
+const componentTokens = new Map(
+  files
+    .filter(path => path.startsWith('packages/') && path.endsWith('.ts'))
+    .flatMap(path => [...read(path).matchAll(CSSPROP)].map(([, name]) => [name, path] as const))
+);
+
 describe('qc.tokens.json, the one source of the tier-1 inputs', () => {
   it('builds the theme line from the input, its old names and its default', () => {
     expect(readChain({ name: '--qc-a', aliases: ['--cito-a'], default: '1px' })).toBe(
@@ -58,9 +69,18 @@ describe('qc.tokens.json, the one source of the tier-1 inputs', () => {
 
   it('holds every --qc- name that is set or read anywhere', () => {
     const unknown = files.flatMap(path =>
-      [...new Set(read(path).match(NAME) ?? [])].filter(name => !byName.has(name)).map(name => `${path}: ${name}`)
+      [...new Set(read(path).match(NAME) ?? [])]
+        .filter(name => !byName.has(name) && !componentTokens.has(name))
+        .map(name => `${path}: ${name}`)
     );
     expect(unknown).toEqual([]);
+  });
+
+  it("a component token is one element's, never also a tier-1 input", () => {
+    expect(CSSPROP.test(' * @cssprop --qc-color-bookmark - The bookmark mark.')).toBe(true);
+    CSSPROP.lastIndex = 0;
+    const both = [...componentTokens].filter(([name]) => byName.has(name)).map(([name, path]) => `${path}: ${name}`);
+    expect(both).toEqual([]);
   });
 
   it('every read of an input falls back to its old names, in order', () => {

@@ -1,7 +1,7 @@
 import { consume } from '@lit/context';
 import { css, html, LitElement } from 'lit';
 
-import { computedItemContext } from '@qti-components/base';
+import { computedItemContext } from '@qti-components/base/internal';
 
 import type { ResponseVariable } from '@qti-components/base';
 import type { ComputedItemContext } from '@qti-components/base';

@@ -95,6 +95,7 @@ export type ComputedItem = Readonly<Omit<ComputedItemContext, 'identifier'> & {
     index: number | null;
     active: boolean;
     externalScored?: 'human' | 'externalMachine' | null;
+    hasCorrectResponse?: boolean;
     sessionControl: Readonly<SessionControl>;
     numAttempts?: number;
     valid?: boolean;
@@ -123,11 +124,6 @@ export type ComputedItemContext = {
     maxScore?: number;
     completionStatus?: string;
     variables: ReadonlyArray<VariableDeclaration<string | string[] | null>>;
-};
-
-// @public (undocumented)
-export const computedItemContext: {
-    __context__: Readonly<ComputedItemContext>;
 };
 
 // @public
