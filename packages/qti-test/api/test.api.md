@@ -27,6 +27,7 @@ import type { SubmittedTestContext } from '@qti-components/base';
 import type { TemplateFunction } from '@heximal/templates';
 import { TemplateResult } from 'lit';
 import type { TestContext } from '@qti-components/base';
+import type { TimeUp } from '@qti-components/delivery';
 import type { transformItemApi } from '@qti-components/transformers';
 import type { transformTestApi } from '@qti-components/transformers';
 import { VariableDeclaration } from '@qti-components/base';
@@ -121,7 +122,27 @@ export interface ITestStateMixin {
     updateTiming(timing: QtiTestTiming | null): void;
 }
 
+// @public (undocumented)
+export interface NavigationFailure {
+    // (undocumented)
+    details?: unknown;
+    // (undocumented)
+    itemId?: string;
+    // (undocumented)
+    message: string;
+    // (undocumented)
+    sectionId?: string;
+}
+
 // @public
+export interface NavigationTarget {
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    type: 'item' | 'section';
+}
+
+// @internal
 export const pluginState: <K extends keyof QtiTestPluginState & string>(context: Pick<ComputedContext, "plugins"> | undefined, plugin: K) => QtiTestPluginState[K] | undefined;
 
 // @public
@@ -129,6 +150,74 @@ export type PostLoadTestTransformCallback = (transformer: transformTestApi, test
 
 // @public
 export type PostLoadTransformCallback = (transformer: transformItemApi, itemRef: QtiAssessmentItemRef) => transformItemApi | Promise<transformItemApi>;
+
+// @public (undocumented)
+export interface PublicEventMap {
+    // (undocumented)
+    'qc-item-ref-connected': CustomEvent<{
+        identifier: string;
+        href: string;
+        category: string;
+    }>;
+    'qc-test-end-attempt': CustomEvent<{
+        itemId?: string;
+    }>;
+    // (undocumented)
+    'qc-test-end-reached': CustomEvent<Record<string, never>>;
+    // (undocumented)
+    'qc-test-items-skipped': CustomEvent<{
+        ids: string[];
+    }>;
+    // (undocumented)
+    'qc-test-navigate': CustomEvent<NavigationTarget>;
+    // (undocumented)
+    'qc-test-navigated': CustomEvent<NavigationTarget>;
+    // (undocumented)
+    'qc-test-navigation-failed': CustomEvent<NavigationFailure>;
+    // (undocumented)
+    'qc-test-navigation-started': CustomEvent<NavigationTarget>;
+    'qc-test-part-submitted': CustomEvent<{
+        testPart: string;
+        items: string[];
+    }>;
+    // (undocumented)
+    'qc-test-rendered': CustomEvent<{
+        identifier: string;
+        element: Element;
+    }[]>;
+    'qc-test-set-outcomes': CustomEvent<{
+        outcomes: {
+            identifier: string;
+            value: string | string[] | null | undefined;
+        }[];
+        itemId?: string;
+    }>;
+    // (undocumented)
+    'qc-test-state-changed': CustomEvent<QtiTestState>;
+    'qc-test-state-refused': CustomEvent<StateRefusal>;
+    'qc-test-submit': CustomEvent<Record<string, never>>;
+    'qc-test-submitted': CustomEvent<Record<string, never>>;
+    // (undocumented)
+    'qc-test-switch-view': CustomEvent<View>;
+    'qc-test-time-up': CustomEvent<TimeUp>;
+    'qc-test-update-comment': CustomEvent<{
+        itemId: string;
+        comment: string | null;
+    }>;
+    // @deprecated (undocumented)
+    'qc-test-update-outcome': CustomEvent<{
+        assessmentItemRefId: string;
+        outcomeVariableId: string;
+        value: number | string;
+    }>;
+    'qc-test-update-plugin-state': CustomEvent<{
+        plugin: string;
+        value: unknown;
+    }>;
+}
+
+// @public (undocumented)
+export type PublicEventName = keyof PublicEventMap;
 
 // @public
 export class QtiAssessmentItemRef extends LitElement {
@@ -416,6 +505,12 @@ export const sectionsInOrder: (testPart: ComputedTestPart) => ComputedSection[];
 
 // @public
 export const stateFromContexts: (testContext: Readonly<StoredTestContext> | null | undefined, sessionContext?: Readonly<StoredSessionContext> | null) => QtiTestState;
+
+// @public
+export interface StateRefusal {
+    message: string;
+    state: unknown;
+}
 
 // @public
 export interface StoredSessionContext {

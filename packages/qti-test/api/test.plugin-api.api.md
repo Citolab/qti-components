@@ -34,30 +34,6 @@ export const activeTestPart: (context: ComputedContext | undefined) => ComputedT
 
 export { BaseType }
 
-// @public (undocumented)
-const btn: CSSResult;
-
-// @public
-const btnActive: CSSResult;
-
-// @public
-const btnInteractive: CSSResult;
-
-// @public
-const btnPrimary: CSSResult;
-
-// @public (undocumented)
-const btnPrimaryActive: CSSResult;
-
-// @public (undocumented)
-const btnPrimaryInteractive: CSSResult;
-
-// @public
-const button: CSSResult;
-
-// @public
-const buttonPrimary: CSSResult;
-
 export { Cardinality }
 
 export { ComputedContext }
@@ -72,45 +48,13 @@ export { ComputedTestPart }
 
 export { ComputedTimeLimit }
 
-// @public
-const control: TemplateResult<1>;
+// Warning: (ae-forgotten-export) The symbol "styles" needs to be exported by the entry point plugin-api.d.ts
+//
+// @internal
+export const controlStyles: typeof styles;
 
-declare namespace controlStyles {
-    export {
-        hostBox,
-        form,
-        btn,
-        btnPrimary,
-        btnInteractive,
-        btnPrimaryInteractive,
-        btnActive,
-        btnPrimaryActive,
-        focusRing,
-        dis,
-        ind,
-        control,
-        button,
-        buttonPrimary
-    }
-}
-
-// @public (undocumented)
-const dis: CSSResult;
-
-// @public
+// @internal
 export function dispatchPublic<K extends PublicEventName>(target: EventTarget, name: K, detail: PublicEventMap[K] extends CustomEvent<infer D> ? D : never): void;
-
-// @public
-const focusRing: CSSResult;
-
-// @public
-const form: CSSResult;
-
-// @public
-const hostBox: CSSResult;
-
-// @public (undocumented)
-const ind: CSSResult;
 
 export { ItemLifecycleState }
 
@@ -119,7 +63,7 @@ export { ItemRules }
 // @public
 export const itemsInOrder: (testPart: ComputedTestPart) => ComputedItem[];
 
-// @public
+// @internal
 export function listenPublic<K extends PublicEventName>(target: EventTarget, name: K, handler: (e: PublicEventMap[K]) => void): void;
 
 // @public (undocumented)
@@ -142,10 +86,10 @@ export interface NavigationTarget {
     type: 'item' | 'section';
 }
 
-// @public
+// @internal
 export const pluginState: <K extends keyof QtiTestPluginState & string>(context: Pick<ComputedContext, "plugins"> | undefined, plugin: K) => QtiTestPluginState[K] | undefined;
 
-// @public (undocumented)
+// @internal (undocumented)
 export const PUBLIC_EVENTS: Record<PublicEventName, PublicEventDeclaration>;
 
 export { PublicEventDeclaration }

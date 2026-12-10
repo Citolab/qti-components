@@ -81,7 +81,7 @@ export type ComputedContext = {
     readonly itemElement?: (instance: string) => HTMLElement | null;
 };
 
-// @public (undocumented)
+// @internal (undocumented)
 export const computedContext: {
     __context__: Readonly<ComputedContext>;
 };
@@ -191,7 +191,7 @@ export interface ConfigContext {
     validationDisplayMode?: ValidationDisplayMode;
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export const configContext: {
     __context__: Readonly<ConfigContext>;
 };
@@ -241,7 +241,7 @@ export interface DeliveryOptionsInterface {
     validationDisplayMode: ValidationDisplayMode | undefined;
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export function dispatchPublic<K extends PublicItemEventName>(target: EventTarget, name: K, detail: PublicItemEventMap[K] extends CustomEvent<infer D> ? D : never, cancelable?: boolean): boolean;
 
 // @public
@@ -264,7 +264,7 @@ export interface FormAssociatedInteraction extends HTMLElement {
     readonly internals: ElementInternals;
 }
 
-// @public
+// @internal
 export const getItemByUri: (itemUri: string) => Promise<QtiAssessmentItem>;
 
 // @public (undocumented)
@@ -559,7 +559,7 @@ export interface ITestStateMixin {
     updateTiming(timing: QtiTestTiming_2 | null): void;
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export function listenPublic<K extends PublicItemEventName>(target: EventTarget, name: K, handler: (e: PublicItemEventMap[K]) => void): void;
 
 // @public (undocumented)
@@ -575,7 +575,7 @@ export type ManifestInfo = {
     }[];
 };
 
-// @public (undocumented)
+// @public
 export interface ModuleResolutionConfig {
     // (undocumented)
     catchError?: boolean;
@@ -596,6 +596,26 @@ export interface ModuleResolutionConfig {
     urlArgs?: string;
     // (undocumented)
     waitSeconds?: number;
+}
+
+// @public (undocumented)
+export interface NavigationFailure {
+    // (undocumented)
+    details?: unknown;
+    // (undocumented)
+    itemId?: string;
+    // (undocumented)
+    message: string;
+    // (undocumented)
+    sectionId?: string;
+}
+
+// @public
+export interface NavigationTarget {
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    type: 'item' | 'section';
 }
 
 // @public (undocumented)
@@ -638,7 +658,7 @@ export interface OutcomeVariable extends VariableDeclaration<string | string[] |
 
 // Warning: (ae-forgotten-export) The symbol "QtiTestPluginState_2" needs to be exported by the entry point index.d.ts
 //
-// @public
+// @internal
 export const pluginState: <K extends keyof QtiTestPluginState_2 & string>(context: Pick<ComputedContext, "plugins"> | undefined, plugin: K) => QtiTestPluginState_2[K] | undefined;
 
 // @public
@@ -655,6 +675,75 @@ export interface PublicEventDeclaration {
     // (undocumented)
     scope: 'test' | 'item';
 }
+
+// @public (undocumented)
+export interface PublicEventMap {
+    // (undocumented)
+    'qc-item-ref-connected': CustomEvent<{
+        identifier: string;
+        href: string;
+        category: string;
+    }>;
+    'qc-test-end-attempt': CustomEvent<{
+        itemId?: string;
+    }>;
+    // (undocumented)
+    'qc-test-end-reached': CustomEvent<Record<string, never>>;
+    // (undocumented)
+    'qc-test-items-skipped': CustomEvent<{
+        ids: string[];
+    }>;
+    // (undocumented)
+    'qc-test-navigate': CustomEvent<NavigationTarget>;
+    // (undocumented)
+    'qc-test-navigated': CustomEvent<NavigationTarget>;
+    // (undocumented)
+    'qc-test-navigation-failed': CustomEvent<NavigationFailure>;
+    // (undocumented)
+    'qc-test-navigation-started': CustomEvent<NavigationTarget>;
+    'qc-test-part-submitted': CustomEvent<{
+        testPart: string;
+        items: string[];
+    }>;
+    // (undocumented)
+    'qc-test-rendered': CustomEvent<{
+        identifier: string;
+        element: Element;
+    }[]>;
+    'qc-test-set-outcomes': CustomEvent<{
+        outcomes: {
+            identifier: string;
+            value: string | string[] | null | undefined;
+        }[];
+        itemId?: string;
+    }>;
+    // (undocumented)
+    'qc-test-state-changed': CustomEvent<QtiTestState_2>;
+    'qc-test-state-refused': CustomEvent<StateRefusal>;
+    'qc-test-submit': CustomEvent<Record<string, never>>;
+    'qc-test-submitted': CustomEvent<Record<string, never>>;
+    // (undocumented)
+    'qc-test-switch-view': CustomEvent<View>;
+    // Warning: (ae-forgotten-export) The symbol "TimeUp" needs to be exported by the entry point index.d.ts
+    'qc-test-time-up': CustomEvent<TimeUp>;
+    'qc-test-update-comment': CustomEvent<{
+        itemId: string;
+        comment: string | null;
+    }>;
+    // @deprecated (undocumented)
+    'qc-test-update-outcome': CustomEvent<{
+        assessmentItemRefId: string;
+        outcomeVariableId: string;
+        value: number | string;
+    }>;
+    'qc-test-update-plugin-state': CustomEvent<{
+        plugin: string;
+        value: unknown;
+    }>;
+}
+
+// @public (undocumented)
+export type PublicEventName = keyof PublicEventMap;
 
 // @public (undocumented)
 export interface PublicItemEventMap {
@@ -1038,7 +1127,7 @@ export interface QtiContext {
     QTI_CONTEXT: QtiContextType;
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export const qtiContext: {
     __context__: Readonly<QtiContext>;
 };
@@ -3071,7 +3160,7 @@ export interface SessionContext {
     view?: View;
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export const sessionContext: {
     __context__: Readonly<SessionContext>;
 };
@@ -3097,6 +3186,12 @@ export interface SetOutcomesDetails {
 
 // @public
 export const stateFromContexts: (testContext: Readonly<StoredTestContext> | null | undefined, sessionContext?: Readonly<StoredSessionContext> | null) => QtiTestState;
+
+// @public
+export interface StateRefusal {
+    message: string;
+    state: unknown;
+}
 
 // @public
 export interface StoredSessionContext {
@@ -3189,7 +3284,7 @@ export interface TestContext {
     testOutcomeVariables?: VariableDeclaration<string | string[] | null>[];
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export const testContext: {
     __context__: Readonly<TestContext>;
 };

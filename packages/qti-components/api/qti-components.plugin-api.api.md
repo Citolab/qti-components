@@ -105,14 +105,12 @@ export type ComputedTimeLimit = {
     readonly minTimeMet: boolean;
 };
 
-// Warning: (ae-missing-release-tag) "styles" is part of the package's API, but it is missing a release tag (@alpha, @beta, @public, or @internal)
+// Warning: (ae-forgotten-export) The symbol "styles" needs to be exported by the entry point test-plugin-api.d.ts
 //
-// @public (undocumented)
-export namespace controlStyles {
-    export { styles_btn as btn, styles_btnActive as btnActive, styles_btnInteractive as btnInteractive, styles_btnPrimary as btnPrimary, styles_btnPrimaryActive as btnPrimaryActive, styles_btnPrimaryInteractive as btnPrimaryInteractive, styles_button as button, styles_buttonPrimary as buttonPrimary, styles_control as control, styles_dis as dis, styles_focusRing as focusRing, styles_form as form, styles_hostBox as hostBox, styles_ind as ind };
-}
+// @internal
+export const controlStyles: typeof styles;
 
-// @public
+// @internal
 export function dispatchPublic<K extends PublicEventName>(target: EventTarget, name: K, detail: PublicEventMap[K] extends CustomEvent<infer D> ? D : never): void;
 
 // @public
@@ -136,7 +134,7 @@ export type ItemRules = {
 // @public
 export const itemsInOrder: (testPart: ComputedTestPart) => ComputedItem[];
 
-// @public
+// @internal
 export function listenPublic<K extends PublicEventName>(target: EventTarget, name: K, handler: (e: PublicEventMap[K]) => void): void;
 
 // @public (undocumented)
@@ -161,10 +159,10 @@ export interface NavigationTarget {
 
 // Warning: (ae-forgotten-export) The symbol "QtiTestPluginState_2" needs to be exported by the entry point test-plugin-api.d.ts
 //
-// @public
+// @internal
 export const pluginState: <K extends keyof QtiTestPluginState_2 & string>(context: Pick<ComputedContext, "plugins"> | undefined, plugin: K) => QtiTestPluginState_2[K] | undefined;
 
-// @public (undocumented)
+// @internal (undocumented)
 export const PUBLIC_EVENTS: Record<PublicEventName, PublicEventDeclaration>;
 
 // @public

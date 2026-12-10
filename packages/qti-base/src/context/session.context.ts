@@ -34,5 +34,5 @@ export interface SessionContext {
 /** @internal */
 export const INITIAL_SESSION_CONTEXT: Readonly<SessionContext> = { view: 'candidate' };
 
-/** @public */
+/** @internal */
 export const sessionContext = createContext<Readonly<SessionContext>>(Symbol('sessionContext'));

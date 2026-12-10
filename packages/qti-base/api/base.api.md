@@ -41,7 +41,7 @@ export type ComputedContext = {
     readonly itemElement?: (instance: string) => HTMLElement | null;
 };
 
-// @public (undocumented)
+// @internal (undocumented)
 export const computedContext: {
     __context__: Readonly<ComputedContext>;
 };
@@ -145,7 +145,7 @@ export interface ConfigContext {
     validationDisplayMode?: ValidationDisplayMode;
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export const configContext: {
     __context__: Readonly<ConfigContext>;
 };
@@ -345,7 +345,7 @@ export interface QtiContext {
     QTI_CONTEXT: QtiContextType;
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export const qtiContext: {
     __context__: Readonly<QtiContext>;
 };
@@ -521,7 +521,7 @@ export interface SessionContext {
     view?: View;
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export const sessionContext: {
     __context__: Readonly<SessionContext>;
 };
@@ -563,7 +563,7 @@ export interface TestContext {
     testOutcomeVariables?: VariableDeclaration<string | string[] | null>[];
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export const testContext: {
     __context__: Readonly<TestContext>;
 };

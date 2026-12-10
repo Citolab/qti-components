@@ -6,7 +6,7 @@ import type { QtiTestPluginState } from './types/qti-test-state';
  * plugin has stored anything. Read it from `computedContext`; write it by dispatching
  * `qc-test-update-plugin-state` (`dispatchPublic`).
  *
- * @public
+ * @internal
  */
 export const pluginState = <K extends keyof QtiTestPluginState & string>(
   context: Pick<ComputedContext, 'plugins'> | undefined,

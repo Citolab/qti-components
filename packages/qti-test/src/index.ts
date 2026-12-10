@@ -28,6 +28,14 @@ export * from './types/iqti-test.js';
 export type { ItemVariableValue } from './mixins/test-base.js';
 export type { PostLoadTestTransformCallback, PostLoadTransformCallback } from './mixins/test-navigation.mixin.js';
 export type { Condition } from './internal/evaluate-condition.js';
+// The details of the public events, and the event map `HTMLElementEventMap` extends with them.
+export type {
+  NavigationFailure,
+  NavigationTarget,
+  PublicEventMap,
+  PublicEventName,
+  StateRefusal
+} from './public-events.js';
 export type {
   QtiTestPluginState,
   QtiTestState,
