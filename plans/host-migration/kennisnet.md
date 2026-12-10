@@ -225,7 +225,11 @@ comes from `@qti-components/extended` (see "The test plugins moved"), for exampl
 <test-stamp>
   <template>
     <template type="repeat" repeat="{{ activeTestpart.items }}">
-      <span data-item="{{ item.identifier }}" data-valid="{{ item.valid }}" data-default="{{ item.isDefaultResponse }}"></span>
+      <span
+        data-item="{{ item.identifier }}"
+        data-valid="{{ item.valid }}"
+        data-default="{{ item.isDefaultResponse }}"
+      ></span>
     </template>
   </template>
 </test-stamp>
@@ -870,3 +874,13 @@ verdict away, as it does for every other interaction; and an item whose `SCORE` 
 shows "wrong" if the verdicts are shown before the score is set, so set the score first.
 Evidence: run in `apps/e2e/src/tests/hosts/kennisnet.spec.ts` against our copy of the
 demonstration test (ITEM005); the host itself not run
+
+### Fields inherit the text size (roadmap 5 phase 10, tokens only)
+
+Status: recommended; nothing breaks on upgrade
+Members: `::part(input)` and `::part(textarea)` `font-size: 1rem`
+Do: drop the `font-size` rules on the parts. The text entry's and extended text's field inherit the
+size around them, so `font-size` on `qti-test` (or the item's container) sets every field. Hosts
+style with tokens only (`plans/host-api.md` → Decided, 2026-12-10).
+Evidence: read from `shell/src/lib/styles/qti/text-entry-interaction.scss:23` and
+`extended-text-interaction.scss:8` (PrototypesQTI checkout), not run

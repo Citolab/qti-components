@@ -418,6 +418,26 @@ fallback for one major, then it goes (§11). Renaming or removing a slot is a ma
 minor. The slots are not tier-1 inputs: they are not in `qc.tokens.json`, and nothing declares them
 at the root.
 
+### What a host's look needs beyond tier 1
+
+A host styles with tokens only (`plans/host-api.md` → Decided, 2026-12-10). Tier 1 stays small: at
+most one new core input. A knob a host needs takes the first of these that fits:
+
+- **Inherit it.** Text size is not a token: every field and button inherits `font-size`, so a host
+  sets it on `qti-test` or `qti-item`. `--qc-font-size` is added only if inheriting cannot work.
+- **An existing input.** `--qc-color-primary` is "selected or active"; there is no
+  `--qc-color-selected`.
+- **Tier 2, with an optional input.** The hover tint (from primary and base) and the radio dot
+  (from `--qc-size-selector`) are derived. Each gets an optional tier-1 input defaulting to its
+  derivation, the `--qc-color-focus` pattern, only when a host's look cannot be had otherwise.
+- **A sheet token.** The answer-key outline belongs to the corrections sheet and is documented
+  there, not in tier 1.
+- **A component token.** A knob of one element (`--qc-color-bookmark` on `<test-bookmark>`,
+  `--qc-size-sheet` on `<test-character-sheet>`, both `@qti-components/extended`) is documented
+  on that element with `@cssprop`. Like the `--button-*` slots it is host API outside
+  `qc.tokens.json`: adding one is a minor, renaming or removing one a major with the old name
+  aliased for that major.
+
 ### One source: `qc.tokens.json`
 
 `packages/qti-theme/src/tokens/qc.tokens.json` is the only place a tier-1 name or default is
