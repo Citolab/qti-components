@@ -575,7 +575,7 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
       allow for conformance.
 - [x] The outcome-processing suite (`apps/e2e/src/tests/outcome-processing-lit.spec.ts`) runs again
       instead of `describe.skip`, and passes.
-- [ ] The text-entry xfail stories (validation, pattern mask) pass, or the feature is "not
+- [x] The text-entry xfail stories (validation, pattern mask) pass, or the feature is "not
       supported" in phase 17; text entry's form data is not null.
 - [x] Test outcome processing after each submission, not only on `submit()`: roadmap 1 T8.
 - [x] A test-level `qti-set-outcome-value` on a `multiple` or `ordered` outcome sets the value (info
@@ -647,6 +647,14 @@ and a resume mid-part that submits without reopening the answered item; that sto
 restore of `pendingOutcomes` removed. Q-3 stays a deviation, narrowed: an expression that reads the
 moment it runs (`duration`) can differ from a run at submission. CitoTestUit does not call
 `submit()` at hand-in (its T6 entry), so its saved states now hold default scores until it does.
+
+Found (2026-12-10, text entry): the pattern mask is matched in code, not through the input's
+`pattern` attribute, which the browser compiles with the `v` flag (Q-55); an empty response is
+`null`, so the empty check tests for both; an interaction's `name` reflects, so the form data follows
+a change of name. Several stories were `xfail` only because of the story itself: their tags were
+stale, and the overview story spread `disabled: false` as an attribute (`stories.md` now says a
+boolean attribute is present or absent). The three text-entry accessibility stories stay `xfail`
+until the accessibility work (decided with the user 2026-12-09).
 
 Found (2026-12-10, the solution state, core on `qti-test`): `qti-test.showSolution(show, itemId?)`
 asks `test-navigation`, which keeps the item sessions, to move one through `delivery`'s new
