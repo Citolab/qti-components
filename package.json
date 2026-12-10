@@ -43,6 +43,7 @@
     "tsc": "tsc --noEmit",
     "clean": "pnpm -r run clean",
     "cem": "custom-elements-manifest analyze --config cem.config.mjs",
+    "qti-support": "node tools/qti-support/generate.mjs",
     "build": "pnpm -r run build",
     "attw": "env NPM_CONFIG_CACHE=/tmp/qti-components-npm-cache pnpm -r run attw",
     "consumer-types": "node tools/testing/consumer-types.mjs",

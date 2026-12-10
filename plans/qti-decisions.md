@@ -92,6 +92,7 @@ vocab = shared vocabulary.
   reading kept alive).
 - **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) F-10;
   [host-api.md](host-api.md) → Decided ("Order reads only").
+- **Rows:** `qti-order-interaction@min-choices`, `qti-order-interaction@max-choices`
 
 ### Q-3: A simultaneous part is a paper exam; responses are processed in the background, results held
 
@@ -132,17 +133,20 @@ vocab = shared vocabulary.
 
 - **Kind:** deviation
 - **Decided:** 2026-12-01 (roadmap 1 T6, user); in the 10.0 narrowing (PR #413, 2026-12-04, roadmap
-  5 phase 18 "new step").
+  5 phase 18 "new step"); kept 2026-12-10, user (roadmap 5 phase 18), with `qti-import` warning
+  about it (its I3, next to 10.0, not holding it up).
 - **QTI:** info §5.159 (adaptive items are not compatible with simultaneous parts; confirmed by the
   TestPart class text).
 - **Open in QTI:** the spec forbids the combination; it does not say what a player does with an
   item that is there anyway.
 - **We do:** the item runs as one attempt, without its adaptive loop. `qti-import` flags such
-  items (its Q1 check). Deviation, documented.
+  items (`behaviour.adaptive-in-simultaneous`, its I3). Deviation, documented.
 - **Rejected:** refusing to load the test (stricter than the 10.0 scope, which is "what the
-  day-one hosts need"); running the adaptive loop (no attempt-per-loop model exists in a paper exam).
+  day-one hosts need"; on 2026-12-10 a warning before delivery was chosen instead, which needs no
+  new host API); showing an error in place of the item (also a new host-facing signal); running the adaptive loop (no attempt-per-loop model exists in a paper exam).
 - **Recorded also in:** PR #415 (candidate list, "a deviation"); [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T6
   "Found in T6"; `plans/qti-import.md` Q1.
+- **Rows:** `qti-assessment-item@adaptive`
 
 ### Q-5: An item's `duration` counts only while its session is interacting
 
@@ -161,6 +165,7 @@ vocab = shared vocabulary.
 - **Confirmed 2026-12-04, user:** kept as a deviation, as written above.
 - **Recorded also in:** [host-api.md](host-api.md) → Decided ("What a time limit measures and
   ends"); PR #415 candidate list. A `spec/` story for the rule to be confirmed (to verify).
+- **Rows:** `qti-outcome-declaration`
 
 ### Q-6: `min-time` is reported, never enforced
 
@@ -449,6 +454,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Rejected:** removing it in 10.0 (a break for hosts that use it, CTU, EK, PL).
 - **Recorded also in:** [host-api.md](host-api.md) → Decided (options table, `auto-score-items`);
   roadmap 5 phase 6.
+- **Rows:** `qti-test-part@submission-mode`
 
 ### Q-26: Validity is reported when an attempt ends or a part is submitted
 
@@ -597,6 +603,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Rejected:** enforcing it now (T7 owns it).
 - **Recorded also in:** [host-api.md](host-api.md) → Decided ("`allow-review` is reported");
   roadmap 5 phase 6.
+- **Rows:** `qti-item-session-control@allow-review`
 
 ### Q-39: `auto-score-items` lifts the `max-attempts` limit
 
@@ -609,6 +616,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **We do:** with `auto-score-items`, the limit is lifted. Deviation, documented; removed with
   `auto-score-items` in 11.
 - **Recorded also in:** [host-api.md](host-api.md) → Decided (attempts, "A closed item is disabled").
+- **Rows:** `qti-item-session-control@max-attempts`
 
 ### Q-40: Keyboard sequences for place, order and pair
 
@@ -734,6 +742,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Recorded also in:** [ROADMAP.md](ROADMAP.md) → Found and Releases;
   [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T9;
   [roadmap-host-api.md](roadmap-host-api.md) phase 17.
+- **Rows:** `qti-outcome-declaration`
 
 ### Q-51: An end-attempt interaction without `count-attempt` counts the attempt
 
@@ -837,3 +846,29 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Recorded also in:** `packages/interactions/text-entry-interaction/src/qti-text-entry-interaction.ts`
   (`matchesPatternMask`); the email story in `qti-text-entry-interaction.validation.stories.ts`.
 - **Rows:** `qti-text-entry-interaction@pattern-mask`
+
+### Q-56: The solution state is entered on request, and corrections may overlay it
+
+- **Kind:** decision
+- **Decided:** 2026-12-10, user (roadmap 5 phase 18).
+- **QTI:** info model §7.19 `show-solution`: "controls whether or not the system may provide the
+  candidate with a way of entering the solution state", default false. §2.2.1: in the solution state
+  "the candidate's responses are temporarily replaced by the correct values supplied in the
+  corresponding response declarations (or NULL if none was declared)". §2.3: the body may be shown
+  in the solution state, "in which case the correct values of the response variables must be visible
+  and the associated interactions disabled".
+- **Open in QTI:** how the candidate enters and leaves the state; how an interaction shows a correct
+  value it cannot hold as a response (a `qti-correct-response` with more values than `max-choices`);
+  whether the state survives leaving the item.
+- **We do:** the delivery engine owns the state. A closed item whose `show-solution` is true enters
+  it only on request (`showSolution(true)`, `<test-show-solution>`), never by itself. Each
+  interaction shows the declared correct response, disabled, without changing the response or the
+  form value, and shows the candidate's again on leaving. The state is the item session's, so it
+  holds when the candidate leaves the item and comes back. The corrections package can draw the
+  state as its answer-key overlay instead (`solution-display="overlay"`), its own option, not QTI's.
+- **Rejected:** showing the correct response automatically when the attempts are used (what the
+  corrections package did, and what four hosts' migration entries describe); a core attribute
+  choosing between QTI and the corrections look (a non-QTI switch); tying right/wrong marks to
+  `show-solution` (they are the host's `showCandidateCorrection()`).
+- **Recorded also in:** `plans/host-api.md` → Decided, "The solution state"; roadmap 5 phase 18.
+- **Rows:** `qti-item-session-control@show-solution`

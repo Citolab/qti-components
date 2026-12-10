@@ -565,14 +565,38 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
       wrong (also the 1EdTech `adaptive_mh1` item). Spec cases for a container argument, a mix, NULL
       arguments and all-NULL (the result is NULL), also after `qti-set-outcome-value`. Found
       2026-12-07; `qti-ordered` has the same code, read from source, not run.
-- [ ] Adaptive items in a part with simultaneous submission are invalid (info model §5.159; found
+- [x] Adaptive items in a part with simultaneous submission are invalid (info model §5.159; found
       in T6). Today they run once, without their loop: rejected with a story that asserts it, or a
-      `Q-` entry and a "partial" row in phase 17.
-- [ ] `show-solution` (QTI 3 `qti-item-session-control`): the correct response the corrections
-      package shows once an item session is closed is taken away again when the candidate leaves the
-      item and comes back, because the view hook re-applies "scorer view or the host's
-      `showCorrectResponse`" to the item it renders. Found in phase 3, not run; first a story that
-      fails, then the fix or a `Q-` entry. Touches the corrections package.
+      `Q-` entry and a "partial" row in phase 17. Decided 2026-12-10 with the user: they keep
+      running once (qti-decisions.md Q-4), and `qti-import` warns about them before delivery
+      (`behaviour.adaptive-in-simultaneous`, its I3), which starts now and does not hold up 10.0
+      (ROADMAP.md → Before 10.0). The "partial" row is phase 17's, linked to Q-4.
+- [ ] `show-solution` works as QTI says (decided 2026-12-10 with the user; qti-decisions.md Q-56,
+      host-api.md → Decided, "The solution state"). Found in phase 3: the correct response the
+      corrections package shows once a session is closed is taken away when the candidate leaves the
+      item and comes back. Reading QTI showed the whole design differs: QTI's solution state is
+      entered on request, replaces the candidate's responses with the correct ones for as long as it
+      lasts, and is the delivery engine's, not an optional package's (info model §2.2.1, §2.3,
+      §7.19). Each step starts with a story that fails.
+  - [ ] The core: `showSolution(show)` on `qti-test` (the active item, or `itemId`) and on
+        `qti-item` enters or leaves the `solution` state of a closed item whose `show-solution` is
+        true (`delivery`'s `beginSolution`); anything else is refused with a warning and changes
+        nothing.
+  - [ ] Each interaction can display a value without changing its response or form value: in the
+        solution state the declared correct response (none declared: empty), disabled; leaving it
+        shows the candidate's response again. One story per interaction, in its `.behavior` file;
+        an interaction that cannot is a `Q-` entry and a "partial" row.
+  - [ ] `<test-show-solution>`: a control that enters and leaves the solution state, enabled only
+        when the active item may enter it (the computed context's "may enter `solution` now").
+  - [ ] Corrections: nothing shows by itself on `show-solution` any more. Its `qti-test` and
+        `qti-item` get `solution-display`: `replace` (default, QTI's) or `overlay` (the answer key
+        next to the candidate's response, today's look) for the solution state. Right/wrong marks
+        come only from `showCandidateCorrection()`. The phase 3 bug is gone with it; a story leaves
+        the item and comes back in the solution state.
+  - [ ] Host-migration entries for CitoTestUit, Examenkompas, Kennisnet and Peilinglezen, whose
+        "With `show-solution`, the correct response shows once the attempts are used" no longer
+        holds: the solution shows on request; for the old behaviour a host sets
+        `solution-display="overlay"` and calls `showSolution(true)` when the item closes.
 - [ ] Decide with the user: once an adaptive item is `completed`, are its interactions read-only
       too? Its end-attempt buttons already close (issue #342, f99bbd07); QTI says the session closes,
       and what review allows is `allow-review`'s. A `Q-` entry either way.
