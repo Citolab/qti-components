@@ -546,6 +546,9 @@ export interface SessionControl {
 }
 
 // @beta
+export function showItemSolution(previous: ItemSession, facts: ItemSessionFacts, show: boolean): ItemSession | null;
+
+// @beta
 export function shuffleKeepingFixed<T extends {
     fixed: boolean;
 }>(units: T[], random: RandomSource): T[];

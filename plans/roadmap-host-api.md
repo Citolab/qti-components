@@ -220,6 +220,9 @@ Scope: `packages/qti-item`.
 - [ ] `<qti-item>`'s own `disabled` and `readonly` get their own `.api` story: the contract-stories
       spec cannot tell them from the inner item's, which `qti-item.api.stories.ts` already names
       (`NAMED_FOR_ANOTHER_ELEMENT`).
+- [ ] `<qti-item>` gets `showSolution(show)`, as on `qti-test`, once it has an item session: a
+      standalone item has no item session control and no lifecycle to gate it (moved from phase 18,
+      decided 2026-12-10 with the user).
 
 Done when: an item state saved in a test restores into a `qti-item` and back.
 
@@ -578,10 +581,10 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
       entered on request, replaces the candidate's responses with the correct ones for as long as it
       lasts, and is the delivery engine's, not an optional package's (info model §2.2.1, §2.3,
       §7.19). Each step starts with a story that fails.
-  - [ ] The core: `showSolution(show)` on `qti-test` (the active item, or `itemId`) and on
-        `qti-item` enters or leaves the `solution` state of a closed item whose `show-solution` is
-        true (`delivery`'s `beginSolution`); anything else is refused with a warning and changes
-        nothing.
+  - [x] The core: `showSolution(show)` on `qti-test` (the active item, or `itemId`) enters or
+        leaves the `solution` state of a closed item whose `show-solution` is true (`delivery`'s
+        `beginSolution`); anything else is refused with a warning and changes nothing. `qti-item`
+        gets it in phase 8 (decided 2026-12-10 with the user).
   - [ ] Each interaction can display a value without changing its response or form value: in the
         solution state the declared correct response (none declared: empty), disabled; leaving it
         shows the candidate's response again. One story per interaction, in its `.behavior` file;
@@ -646,6 +649,16 @@ and a resume mid-part that submits without reopening the answered item; that sto
 restore of `pendingOutcomes` removed. Q-3 stays a deviation, narrowed: an expression that reads the
 moment it runs (`duration`) can differ from a run at submission. CitoTestUit does not call
 `submit()` at hand-in (its T6 entry), so its saved states now hold default scores until it does.
+
+Found (2026-12-10, the solution state, core on `qti-test`): `qti-test.showSolution(show, itemId?)`
+asks `test-navigation`, which keeps the item sessions, to move one through `delivery`'s new
+`showItemSolution` (the table's `beginSolution`/`endSolution`); a refusal warns and changes nothing,
+and so does a test without `<test-navigation>`. `qti-test.solution.api.stories.ts` asserts entering,
+holding across navigation, leaving, by `itemId`, and the refusals. `qti-item` has no item session control
+and no lifecycle, so nothing gates a standalone item: its `showSolution` moves to phase 8 (decided
+with the user). Not covered: a state restored or assigned from `QtiTestState` seeds every
+session again, and seeding never gives `solution`, so the state does not survive a restore (the
+version 1 state cannot hold it, roadmap 1 T3d).
 
 Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
 remaining deviation has a `Q-` entry.
