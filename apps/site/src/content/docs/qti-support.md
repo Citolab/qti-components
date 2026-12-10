@@ -567,7 +567,7 @@ Totals: supported 341, partial 10, not supported 200.
 
 ## Conformance criteria
 
-Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (`criteria.json`). Status from the story's tags: `pass` runs and has a play function; `todo`, `xfail` and `no assert` are not passing yet; `no story` has none. 231 criteria: 145 pass, 23 todo, 0 xfail, 0 no assert, 63 no story.
+Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (`criteria.json`). Status from the story's tags: `pass` runs and has a play function; `todo`, `xfail` and `no assert` are not passing yet; `no story` has none. 231 criteria: 150 pass, 23 todo, 0 xfail, 0 no assert, 58 no story.
 
 | Criterion | Profile | Suite folder | Status | Story |
 | --- | --- | --- | --- | --- |
@@ -797,11 +797,11 @@ Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (
 | `Q5-L1-D104` | Basic | Q5 - Extended Text Entry Interaction/baseType-string | pass | [basic/Q5-ExtendedTextEntryInteraction/basetype-string.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/Q5-ExtendedTextEntryInteraction/basetype-string.stories.ts) |
 | `Q5-L1-D1` | Basic | Q5 - Extended Text Entry Interaction/baseType-string | no story |  |
 | `Q5-L1-D2` | Basic | Q5 - Extended Text Entry Interaction/baseType-string | no story |  |
-| `T14-L1-D1` | Basic | T4 and T7 - Test Structures | no story |  |
-| `T4-L1-D1` | Basic | T4 and T7 - Test Structures | no story |  |
-| `T4-L1-D2` | Basic | T4 and T7 - Test Structures | no story |  |
-| `T7-L1-D1` | Basic | T4 and T7 - Test Structures | no story |  |
-| `T7-L1-D2` | Basic | T4 and T7 - Test Structures | no story |  |
+| `T14-L1-D1` | Basic | T4 and T7 - Test Structures | pass | [basic/T4-T7/qti-test-interactive.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/T4-T7/qti-test-interactive.stories.ts) |
+| `T4-L1-D1` | Basic | T4 and T7 - Test Structures | pass | [basic/T4-T7/qti-test-interactive.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/T4-T7/qti-test-interactive.stories.ts) |
+| `T4-L1-D2` | Basic | T4 and T7 - Test Structures | pass | [basic/T4-T7/qti-test-interactive.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/T4-T7/qti-test-interactive.stories.ts) |
+| `T7-L1-D1` | Basic | T4 and T7 - Test Structures | pass | [basic/T4-T7/qti-test-interactive.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/T4-T7/qti-test-interactive.stories.ts) |
+| `T7-L1-D2` | Basic | T4 and T7 - Test Structures | pass | [basic/T4-T7/qti-test-interactive.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/T4-T7/qti-test-interactive.stories.ts) |
 
 ## Stories not in the suite at the pin
 
@@ -887,7 +887,6 @@ Stories whose ID is no Basic or Advanced delivery criterion at the pin. They sta
 | `Q4-L1-D5` | [advanced/Q4-AssociateInteraction/associate-interaction.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/Q4-AssociateInteraction/associate-interaction.stories.ts) |
 | `Q5_L1_D1` | [basic/Q5-ExtendedTextEntryInteraction/basetype-string.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/Q5-ExtendedTextEntryInteraction/basetype-string.stories.ts) |
 | `Q5_L1_D2` | [basic/Q5-ExtendedTextEntryInteraction/basetype-string.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/Q5-ExtendedTextEntryInteraction/basetype-string.stories.ts) |
-| `T4-L1-D1, T4-L1-D2, T7-L1-D1, T7-L1-D2, T14-L1-D1` | [basic/T4-T7/qti-test-interactive.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/T4-T7/qti-test-interactive.stories.ts) |
 | `The navigation mode of each test part` | [elective/T4-test-parts/t4-test-parts.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/elective/T4-test-parts/t4-test-parts.stories.ts) |
 | `When I submit, every answer counts once and is locked` | [spec/submission/simultaneous.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/spec/submission/simultaneous.stories.ts) |
 | `With allow-comment, my comment is kept with the question` | [spec/session-control/session-control.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/spec/session-control/session-control.stories.ts) |
