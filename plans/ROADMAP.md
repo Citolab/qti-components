@@ -97,7 +97,7 @@ flowchart LR
   P15["5·15 QTI 3 only"]:::done
   G5a["G5, part: every element in the CEM"]:::done
   P17["5·17 QTI support matrix"]:::doing
-  P18["5·18 every deviation fixed<br/>F-10, F-11, show-solution"]:::doing
+  P18["5·18 every deviation fixed<br/>F-10, F-11"]:::doing
   P10["5·10 enforcement<br/>(@internal stripped)"]:::todo
   P11{{"5·11 ship 10.0"}}:::todo
 
@@ -216,7 +216,11 @@ before 10.0 (its Q2). N4 needs the basic profile, an experiment after 10.0.
   cleared verdict stays cleared on `qti-item` with `showCandidateCorrection(true)`;
 - the CEM gets `qti-test`'s mixin properties (`clock`, `state`, `requestTimeout`), with the rest of
   G5;
-- `tsc` runs in CI and passes locally (G4).
+- `tsc` runs in CI and passes locally (G4);
+- the solution state shows on screen ([show-solution.md](show-solution.md), moved from roadmap 5
+  phase 18 on 2026-12-10): the interactions show the correct response, `<test-show-solution>`, the
+  corrections package's `solution-display`, and the host-migration entries. 10.0 has
+  `qti-test.showSolution()`, which enters the state but changes nothing on screen yet.
 
 **After 10.0, an experiment on a branch** (decided 2026-12-09): the basic profile and the feature
 modules ([feature-modules.md](feature-modules.md); roadmap 5 phase 19, parked). A basic that ships
@@ -469,7 +473,8 @@ documented, and the banner reports readiness against what the test actually need
 - 2026-12-04: roadmap 5 phase 3 (PR 4) found, for 10.x: `test-show-correct-response` does not show
   what a host asked with `qtiTest.showCorrectResponse(true)` (it still reads "Show"), and on a
   `qti-item` with `showCandidateCorrection(true)` in force, verdicts a changed answer cleared come
-  back on the next view change. The `show-solution` gap it found is a phase 18 step (10.0).
+  back on the next view change. The `show-solution` gap it found is a phase 18 step (10.0), moved to 10.x
+  with the rest of the solution state ([show-solution.md](show-solution.md), 2026-12-10).
 - 2026-12-04: roadmap 1 T5 and T6 left, besides the steps now in T7, T8 and phases 6 and 18:
   time limits run in `<test-navigation>`, so a `<qti-test>` without one measures nothing and ends
   nothing; the test's stopwatch runs only while an item is current, so time before the first item
