@@ -1,5 +1,11 @@
 # @citolab/qti-components
 
+## 10.0.0-next.71
+
+### Patch Changes
+
+- [#500](https://github.com/Citolab/qti-components/pull/500) [`b7b8ba8`](https://github.com/Citolab/qti-components/commit/b7b8ba8f7ec1889891a52f8ae86cbc2eaac97639) Thanks [@herrKlein](https://github.com/herrKlein)! - An interaction's `name` property reflects to the `name` attribute, as a native form control's does, so the form data follows a change of name. Before, setting `.name` left the form field under the old name.
+
 ## 10.0.0-next.70
 
 ### Major Changes
