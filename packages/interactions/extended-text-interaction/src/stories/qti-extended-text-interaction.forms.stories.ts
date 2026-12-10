@@ -123,3 +123,71 @@ export const EmptyWaitsForSubmit: Story = {
     });
   }
 };
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// PATTERN MASK
+// ═══════════════════════════════════════════════════════════════════════════════
+
+/** An extended text interaction with only a pattern-mask: no custom message. */
+const maskTemplate = (patternMask: string) => html`
+  <form role="form" @submit=${(e: Event) => e.preventDefault()}>
+    <qti-extended-text-interaction
+      name="RESPONSE"
+      response-identifier="RESPONSE"
+      pattern-mask=${patternMask}
+      data-testid="interaction"
+    ></qti-extended-text-interaction>
+  </form>
+`;
+
+const answer = async (canvasElement: HTMLElement, value: string) => {
+  const interaction = within(canvasElement).getByTestId<QtiExtendedTextInteraction>('interaction');
+  await interaction.updateComplete;
+  const textarea = within(interaction).getByShadowRole<HTMLTextAreaElement>('textbox');
+  // As getElements' type(): userEvent cannot focus a textarea inside the shadow root.
+  textarea.value = value;
+  await fireEvent.keyUp(textarea, { target: { value } });
+  await interaction.updateComplete;
+  return interaction;
+};
+
+export const PatternMaskWithoutMessage: Story = {
+  name: 'Pattern mask - checked also without a custom message',
+  render: () => maskTemplate('[A-Za-z]{3}'),
+  play: async ({ canvasElement, step }) => {
+    await step('Candidate types 123 (pattern-mask: three letters): the response is invalid', async () => {
+      const interaction = await answer(canvasElement, '123');
+      expect(interaction.internals.validity.valid).toBe(false);
+    });
+    await step('Candidate types abc: the response is valid', async () => {
+      const interaction = await answer(canvasElement, 'abc');
+      expect(interaction.internals.validity.valid).toBe(true);
+    });
+  }
+};
+
+export const PatternMaskWholeValue: Story = {
+  name: 'Pattern mask - matches the whole response, also with alternatives',
+  render: () => maskTemplate('cat|dog'),
+  play: async ({ canvasElement, step }) => {
+    await step('Candidate types cats (pattern-mask: cat or dog): the response is invalid', async () => {
+      const interaction = await answer(canvasElement, 'cats');
+      expect(interaction.internals.validity.valid).toBe(false);
+    });
+    await step('Candidate types dog: the response is valid', async () => {
+      const interaction = await answer(canvasElement, 'dog');
+      expect(interaction.internals.validity.valid).toBe(true);
+    });
+  }
+};
+
+export const PatternMaskNotCompilable: Story = {
+  name: 'Pattern mask - one that cannot be read accepts no response',
+  render: () => maskTemplate('[a-z'),
+  play: async ({ canvasElement, step }) => {
+    await step('Candidate types abc (pattern-mask is not a regular expression): the response is invalid', async () => {
+      const interaction = await answer(canvasElement, 'abc');
+      expect(interaction.internals.validity.valid).toBe(false);
+    });
+  }
+};

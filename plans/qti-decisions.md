@@ -819,21 +819,31 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 
 - **Kind:** deviation
 - **Decided:** 2026-12-09, user (chose the JavaScript check over converting the pattern).
-- **QTI:** info model §5.162 and `qti-text-entry-interaction` `pattern-mask`: a regular expression in
+- **QTI:** info model §5.162 and §5.48, `pattern-mask` on `qti-text-entry-interaction` and
+  `qti-extended-text-interaction`: a regular expression in
   the language of XML Schema Part 2 Appendix F. Appendix F implicitly anchors a pattern at both ends,
   so `^` and `$` are literals, and a hyphen at the end of a character class is a literal
-  (`XmlCharIncDash` excludes only `[` and `]`). Read from the Recommendation by a subagent
-  (https://www.w3.org/TR/xmlschema-2/#regexs); to verify against the page by a person.
+  (`XmlCharIncDash` excludes only `[` and `]`). Read from the Recommendation
+  (https://www.w3.org/TR/xmlschema-2/#regexs) and checked again against the page text on 2026-12-10:
+  the anchoring is stated in Appendix F's note; `^` and `$` are literals by the grammar (not in the
+  metacharacter list, not excluded by `Char` [10]), not by one sentence; the trailing hyphen follows
+  from `XmlCharIncDash` [22] and the rule that `-` is a range only at the start or end of a group.
+  Both readings were made by an agent; a person has not checked the page.
 - **Open in QTI:** nothing about the mask's meaning. XML Schema regex has constructs JavaScript does
   not (`\i`, `\c`, character-class subtraction, Unicode block escapes), and `.` differs.
 - **We do:** the mask is tested in code as `^(?:mask)$` with no flags. The input has no `pattern`
   attribute, because the browser compiles that with the `v` flag, which rejects valid XML Schema
   regex (the email pattern `[a-zA-Z0-9._%+-]`). A mask JavaScript cannot compile matches nothing,
-  so the item is invalid. An empty answer is left to the empty-response check. The message is
-  `data-patternmask-message`, else `Invalid value.`.
+  so the item is invalid. An empty answer is left to the empty-response check (`min-strings` for
+  extended text). The mask is checked whether or not the item has a `data-patternmask-message`;
+  the message is that attribute, else `Invalid value.`. Extended text did the same from 2026-12-10;
+  before, it checked the mask only with a message and anchored it as `^mask$`, which left an
+  alternation (`cat|dog`) half open.
 - **Rejected:** converting the mask to the `v` dialect (a full translator, each mapping a QTI
   decision); keeping the `pattern` attribute (drops a valid mask silently); stripping the `^`/`$`
   that amp-up strips (Appendix F makes them literals).
-- **Recorded also in:** `packages/interactions/text-entry-interaction/src/qti-text-entry-interaction.ts`
-  (`matchesPatternMask`); the email story in `qti-text-entry-interaction.validation.stories.ts`.
-- **Rows:** `qti-text-entry-interaction@pattern-mask`
+- **Recorded also in:** `packages/interactions/core/src/internal/pattern-mask/pattern-mask.ts`
+  (`matchesPatternMask`, with its spec), used by both interactions; the email story in
+  `qti-text-entry-interaction.validation.stories.ts`; the pattern-mask stories in
+  `qti-extended-text-interaction.forms.stories.ts`.
+- **Rows:** `qti-text-entry-interaction@pattern-mask`, `qti-extended-text-interaction@pattern-mask`
