@@ -187,12 +187,12 @@ Graphics" has a delivery criterion and an import criterion.
   criterion.
 - **A1-L1-I1 (import):** the alternate text remains associated with the image. That belongs here:
   whether `alt` is there is a check at import or authoring time, where it can still be fixed. So
-  this package warns about an `img` with no `alt` or an empty one, and keeps each `alt` on its own
+  this package warns about an `img` with no `alt`, and keeps each `alt` on its own
   image through the chain.
 
 Fixture: `public/assets/qti-conformance/Basic/A1/alternate-text-for-graphics.xml`. Not in a phase
-yet, and no finding code chosen. To decide with it: an empty `alt` (`alt=""`) is how HTML marks a
-decorative image, so whether it warns, or warns more softly than a missing one, is an open question.
+yet, and no finding code chosen. Decided 2026-12-10 with the user: only a missing `alt` warns. An
+empty `alt` (`alt=""`) is how HTML marks a decorative image, so it does not warn.
 
 ## Runtime and reuse
 
