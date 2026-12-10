@@ -1,7 +1,7 @@
 # `qti-import`: how a package will come out in our player
 
-Roadmap entry: a row in [ROADMAP.md](ROADMAP.md) → "Not yet in a sub-roadmap"; the phases below
-are a proposal until it gets a slot. Decisions go into this file until the package ships; then the
+Roadmap entry: roadmap I in [ROADMAP.md](ROADMAP.md) → The sub-roadmaps: I1–I3 start now, next to
+10.0, without holding it up; I4 with the basic profile after it (placed 2026-12-10, with the user). Decisions go into this file until the package ships; then the
 API goes into its README and this file is deleted.
 
 ## Goal
@@ -41,6 +41,16 @@ chain, so the step is opt-in and tree-shakable.
 The custom elements manifest (`custom-elements.json`) describes what the player supports. The
 checker walks every QTI document in the package and compares it with a **support profile** built
 from the CEM:
+
+**Decided 2026-12-10, with the user: the profile is the support matrix.** Roadmap 5 phase 17
+generates one row per QTI 3 element and attribute (supported, partial with its `Q-` entry, or not
+supported) from the XSD, the CEM, the conformance stories and `qti-decisions.md`
+(`tools/qti-support`, `buildMatrix()`, PR #504). I1 writes those rows into this package's `dist` at
+build, so a release reports exactly what its matrix says, deterministically, and the site page and
+the checker cannot disagree. A `partial` row gives a finding that links its `Q-` entry. Two things
+the matrix does not cover stay here: values (`unsupported.value`, where the CEM types a union) and
+the HTML and MathML the player renders. A wrong row (an attribute read by another element and not
+yet annotated, phase 17's open step) is fixed in the matrix, never in this package.
 
 | Code                    | Finding                                                                                            |
 | ----------------------- | -------------------------------------------------------------------------------------------------- |
@@ -261,10 +271,12 @@ interface Finding {
 
 ## Questions (not decided)
 
-- **Q1. Adaptive items in a simultaneous part.** Info model §5.159 (`submission-mode`): "For this
-  reason, adaptive items are not compatible with the simultaneous mode." §2.8.2 and impl. guide §4.1
-  carry the same paragraph without that sentence; T6's plan says the spec does not forbid it. Here it
-  is a warning either way; whether it is invalid QTI is qti-convert's, and T6's text should cite §5.159.
+- **Q1. Adaptive items in a simultaneous part.** Answered 2026-12-10, with the user: the player
+  keeps running the item once, without its loop (qti-decisions.md Q-4), and this package warns about
+  it (`behaviour.adaptive-in-simultaneous`, I3); that is why I1–I3 start now. Info model §5.159
+  (`submission-mode`): "For this reason, adaptive items are not compatible with the simultaneous
+  mode." §2.8.2 and impl. guide §4.1 carry the same paragraph without that sentence. Whether it is
+  invalid QTI is qti-convert's.
 - **Q2. Where supported but unregistered elements are declared** (`qti-selection`, `qti-ordering`,
   `qti-time-limits`, `qti-assessment-section-ref`). Recommended: in the CEM, so "the CEM describes
   what is supported" holds without exceptions, not in a list exported by `delivery`.
@@ -313,12 +325,15 @@ interface Finding {
 
 ## Phases (proposed)
 
-| #   | Phase                                                                                                                                  | Needs                       |
-| --- | -------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
-| I1  | The support profile: CEM gaps closed (Q2), the HTML/MathML list, the profile generated at build, the registered-elements spec          | none                        |
-| I2  | The package, `Finding`, the chain (`qtiImportItem`/`qtiImportTest`), `checkPackage`, the CLI, `unsupported.*`, run over fixtures in CI | I1                          |
-| I3  | The `behaviour.*` rules, asking `delivery`                                                                                             | I2, T6; Q1, Q3, Q4 answered |
-| I4  | The `basic` profile: `profile.*` findings, severity `error`, read from the modules' declarations                                       | I2; basic decided; Q2, Q7   |
+| #   | Phase                                                                                                                                  | Needs                     |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------- |
+| I1  | The support profile: the phase 17 matrix rows written at build, values from the CEM, the HTML/MathML list, Q2                          | roadmap 5 phase 17        |
+| I2  | The package, `Finding`, the chain (`qtiImportItem`/`qtiImportTest`), `checkPackage`, the CLI, `unsupported.*`, run over fixtures in CI | I1                        |
+| I3  | The `behaviour.*` rules, asking `delivery`                                                                                             | I2, T6; Q3, Q4 answered   |
+| I4  | The `basic` profile: `profile.*` findings, severity `error`, read from the modules' declarations                                       | I2; basic decided; Q2, Q7 |
+
+I1–I3 start now, next to 10.0; the release does not wait for them, since the package is opt-in and
+on its own version line. I4 waits for the basic profile, after 10.0 (decided 2026-12-10). Q6, the package name, is answered before I2 publishes it; Q3 and Q4 before I3.
 
 Each phase is one PR into `next` with a changeset (the package starts at 0.x on its own version line,
 like `delivery`). Specs are node specs over small XML strings and our fixtures.

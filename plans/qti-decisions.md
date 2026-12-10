@@ -132,15 +132,17 @@ vocab = shared vocabulary.
 
 - **Kind:** deviation
 - **Decided:** 2026-12-01 (roadmap 1 T6, user); in the 10.0 narrowing (PR #413, 2026-12-04, roadmap
-  5 phase 18 "new step").
+  5 phase 18 "new step"); kept 2026-12-10, user (roadmap 5 phase 18), with `qti-import` warning
+  about it (its I3, next to 10.0, not holding it up).
 - **QTI:** info §5.159 (adaptive items are not compatible with simultaneous parts; confirmed by the
   TestPart class text).
 - **Open in QTI:** the spec forbids the combination; it does not say what a player does with an
   item that is there anyway.
 - **We do:** the item runs as one attempt, without its adaptive loop. `qti-import` flags such
-  items (its Q1 check). Deviation, documented.
+  items (`behaviour.adaptive-in-simultaneous`, its I3). Deviation, documented.
 - **Rejected:** refusing to load the test (stricter than the 10.0 scope, which is "what the
-  day-one hosts need"); running the adaptive loop (no attempt-per-loop model exists in a paper exam).
+  day-one hosts need"; on 2026-12-10 a warning before delivery was chosen instead, which needs no
+  new host API); showing an error in place of the item (also a new host-facing signal); running the adaptive loop (no attempt-per-loop model exists in a paper exam).
 - **Recorded also in:** PR #415 (candidate list, "a deviation"); [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T6
   "Found in T6"; `plans/qti-import.md` Q1.
 

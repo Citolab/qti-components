@@ -565,9 +565,12 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
       wrong (also the 1EdTech `adaptive_mh1` item). Spec cases for a container argument, a mix, NULL
       arguments and all-NULL (the result is NULL), also after `qti-set-outcome-value`. Found
       2026-12-07; `qti-ordered` has the same code, read from source, not run.
-- [ ] Adaptive items in a part with simultaneous submission are invalid (info model §5.159; found
+- [x] Adaptive items in a part with simultaneous submission are invalid (info model §5.159; found
       in T6). Today they run once, without their loop: rejected with a story that asserts it, or a
-      `Q-` entry and a "partial" row in phase 17.
+      `Q-` entry and a "partial" row in phase 17. Decided 2026-12-10 with the user: they keep
+      running once (qti-decisions.md Q-4), and `qti-import` warns about them before delivery
+      (`behaviour.adaptive-in-simultaneous`, its I3), which starts now and does not hold up 10.0
+      (ROADMAP.md → Before 10.0). The "partial" row is phase 17's, linked to Q-4.
 - [ ] `show-solution` (QTI 3 `qti-item-session-control`): the correct response the corrections
       package shows once an item session is closed is taken away again when the candidate leaves the
       item and comes back, because the view hook re-applies "scorer view or the host's
