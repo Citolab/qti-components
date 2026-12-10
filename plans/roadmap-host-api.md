@@ -35,6 +35,9 @@ graph LR
   P17[17 QTI support matrix] --> P11
   P18[18 Deviations fixed] --> P11
   P11 -. "after 10.0, on a branch" .-> P19["19 Basic profile, experiment"]
+  P21[21 Backend scoring hook] --> P20[20 Kennisnet flow on QTI]
+  P18 --> P20
+  P20 --> P10
 ```
 
 Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, in separate worktrees:
@@ -51,7 +54,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 6   | Options as attributes, `configContext` as a view  | 5              | done    |
 | 8   | `<qti-item>` has the shape of `<qti-test>` (10.x) | 2, 6           | todo    |
 | 9   | Hooks, `:state(loading)`, `reset` (10.x)          | 2, 3           | todo    |
-| 10  | Enforcement                                       | 6              | doing   |
+| 10  | Enforcement                                       | 6, 20          | doing   |
 | 11  | Ship the major                                    | 10, 12, 17, 18 | todo    |
 | 12  | Design tokens: one source for the tier-1 inputs   | none           | done    |
 | 13  | Side-effect-free registration                     | G1             | done    |
@@ -61,6 +64,8 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 17  | QTI support matrix, generated                     | none           | doing   |
 | 18  | Every deviation in what we support fixed          | T8             | doing   |
 | 19  | The basic profile, an experiment after 10.0       | 11             | parked  |
+| 20  | Kennisnet's formative flow on QTI                 | 18, 21         | todo    |
+| 21  | Backend scoring through a hook                    | none           | todo    |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
 part of G5 that phase 17 needs; phases 4, 8, 9 and 16 and roadmap 1's T7 ship in 10.x (narrowed
@@ -252,7 +257,19 @@ Done when: the Kennisnet table in Hooks has a story per row.
 
 Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
 
-- [ ] Members not in `host-api.md` are `@internal` and stripped from the `.d.ts`; an API report in CI.
+- [ ] Members not in `host-api.md` are `@internal`, the published `.d.ts` is trimmed to what it
+      lists, and CI fails on a public name it does not list (reworded 2026-12-10, user; host-api.md
+      → Decided "As private as possible in 10.0; four hosts").
+  - [ ] Check Kennisnet's items for response processing and qti-player's members
+        (`host-migration/qti-player.md`) against `host-api.md`, before anything is trimmed:
+        an unlisted member breaks qti-player's build.
+  - [ ] `host-api.md` shrinks to what Examenkompas, CitoTestUit, Kennisnet and qti-player use;
+        QTI-Editor's names (Editor) and Peilinglezen leave the public promise.
+  - [ ] Every unlisted export and class member tagged `@internal`; the Editor names on an
+        internal entry point.
+  - [ ] The published `.d.ts` trimmed: API Extractor `dtsRollup` with `publicTrimmedFilePath`
+        per entry point, our own build keeping the full `.d.ts`; and a CI gate that fails when
+        an API report has a public name `host-api.md` does not list.
   - [x] API Extractor reports in CI (`pnpm run api`, the `package` job); `qti-base` and `qti-test`
         tagged `@public` / `@internal` (2026-12-07).
   - [x] `qti-item`, `qti-transformers` and `qti-loader` tagged and reported (2026-12-07).
@@ -310,7 +327,8 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
       host-api.md → Types and helpers; entries in each host's file). Found 2026-12-04 for
       CitoTestUit and QTI-Editor, then surveyed for all six hosts.
 
-Done when: CI fails on any change to the public surface that `host-api.md` does not list.
+Done when: CI fails on any change to the public surface that `host-api.md` does not list, and the
+published `.d.ts` hold only what it lists.
 
 Found (2026-12-08), writing the Kennisnet host-shaped tests (`apps/e2e/src/tests/hosts/kennisnet.spec.ts`;
 entries in `kennisnet.md`):
@@ -755,3 +773,42 @@ of the modules steps 2 and 3 move out; under partial (a), basic's public type ha
 members step 1a moves. For 10.x (steps 4 and 5, or all of them under (a) in 10.0): the bundle has
 none of the time and simultaneous modules either. The bundle check reads the build's metafile in
 CI, which is new tooling for this phase.
+
+### 20. Kennisnet's formative flow on QTI
+
+Plan: [host-api.md](host-api.md) → Decided "Kennisnet's formative flow moves onto QTI"
+(2026-12-10). Shrinks the members Kennisnet uses before phase 10 trims the rest.
+
+- [ ] Check: do Kennisnet's items carry response processing, or does only its backend score?
+      (`setOutcomes` stays for hand-scored items, Q-54.) Our copy of its demonstration test
+      (`public/assets/api/kennisnet/`, 2026-12-10): 16 of 17 items carry response processing, the
+      open question (ITEM005) none; their real packages not checked.
+- [ ] Check: does QTI's solution state match what Kennisnet shows after Nakijken, or does it need
+      the corrections overlay (`solution-display="overlay"`)?
+- [ ] Session control in the package through `postLoadTestTransformCallback`
+      (`<qti-item-session-control max-attempts="…" show-solution="true"/>`); `kennisnet.spec.ts`
+      already does it for `max-attempts="0"`.
+- [ ] Nakijken ends the attempt through `<test-navigation>`; the `updateItemVariables` writes of
+      `numAttempts` and `completionStatus` go. Marks with `showCandidateCorrection(true)`, the
+      answer with `showSolution(true)` or the overlay.
+- [ ] Breaking entries in `kennisnet.md`; `kennisnet.spec.ts` runs the new flow.
+
+Done when: `kennisnet.spec.ts` runs Nakijken and review without `updateItemVariables`, and
+`kennisnet.md` lists only members `host-api.md` keeps.
+
+### 21. Backend scoring through a hook
+
+Plan: [host-api.md](host-api.md) → Decided "Backend scoring through a hook" (2026-12-10, a
+proposal to design).
+
+- [ ] Design, in `host-api.md`: the cancelable event (plain verb, for example
+      `qc-item-response-process`) with `detail.respondWith(promise of outcomes)`, against a
+      callback property; where it fires (every ended attempt, and `submit()` of a simultaneous
+      part, likely in a batch form).
+- [ ] Not caught: the item's own response processing runs as now. Caught: the library waits,
+      applies the outcomes, ends the attempt and sends `qc-item-attempt-ended` (dispatched for
+      the first time).
+- [ ] An `.api` story per path, and the Kennisnet host test scoring through it.
+
+Done when: a host scores through its backend with the hook alone, and `qc-item-attempt-ended`
+is sent after every ended attempt.

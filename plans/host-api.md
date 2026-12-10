@@ -687,12 +687,12 @@ subclassing.
 
 ### Types
 
-| Name                                                                                | From                          | What it is                                                                                                                                            |
-| ----------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `IQtiTest`, `ITestNavigationMixin`                                                  | `@qti-components/test`        | The members of `<qti-test>` as an interface, for typing the element where the class is not at hand.                                                   |
-| `ComputedContext`                                                                   | `@qti-components/base`        | What `computedContext` holds.                                                                                                                         |
-| `TestContext`, `ItemContext`                                                        | `@qti-components/base`        | What `testContext` and an item's context hold; deprecated with `testContext` (10.0, gone in 11).                                                      |
-| `VariableValue`, `VariableDeclaration`                                              | `@qti-components/base`        | One variable's value, and its declaration.                                                                                                            |
+| Name                                                                                | From                          | What it is                                                                                                                                                 |
+| ----------------------------------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `IQtiTest`, `ITestNavigationMixin`                                                  | `@qti-components/test`        | The members of `<qti-test>` as an interface, for typing the element where the class is not at hand.                                                        |
+| `ComputedContext`                                                                   | `@qti-components/base`        | What `computedContext` holds.                                                                                                                              |
+| `TestContext`, `ItemContext`                                                        | `@qti-components/base`        | What `testContext` and an item's context hold; deprecated with `testContext` (10.0, gone in 11).                                                           |
+| `VariableValue`, `VariableDeclaration`                                              | `@qti-components/base`        | One variable's value, and its declaration.                                                                                                                 |
 | `QtiTestCorrection`, `QtiItemCorrection`, `CorrectionConfig`, `CorrectResponseMode` | `@qti-components/corrections` | `qti-test` and `qti-item` with the corrections methods, and the corrections keys of `configContext`. Public since roadmap 5 phase 10 (decided 2026-12-09). |
 
 ### Types that public signatures use
@@ -817,6 +817,36 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   is unsupported; closing the shadow roots would break hosts today.
 
 ## Decided
+
+- **As private as possible in 10.0; four hosts** (2026-12-10, user, roadmap 5 phase 10). The public
+  API is what Examenkompas, CitoTestUit, Kennisnet and qti-player use; it can broaden in a minor.
+  qti-player is a host like the others: it uses only members this page lists. QTI-Editor becomes
+  internal: the names under Editor (the mixins, `static styles`, `/styles`) move to an internal
+  entry point and are `@internal`. Peilinglezen is not named and gets no public promise. Every
+  member this page does not list is tagged `@internal`, and the published `.d.ts` is trimmed: API
+  Extractor's `dtsRollup` with `publicTrimmedFilePath`, while our own build keeps the full `.d.ts`
+  that packages compile against. A CI gate fails when an API report has a public name this page
+  does not list. This takes the place of "class members stay" under How this is enforced, and needs
+  several PRs (roadmap 5 phase 10). Rejected: a gate alone, which leaves the hosts seeing every
+  member; `stripInternal`, which breaks our own build (phase 10 → Found).
+- **Kennisnet's formative flow moves onto QTI** (2026-12-10, user, roadmap 5 phase 20), to shrink
+  what it uses. Session control: its player inserts `<qti-item-session-control max-attempts="…"
+show-solution="true"/>` with `postLoadTestTransformCallback`, so its packages do not change.
+  Attempts: Nakijken ends the attempt through `<test-navigation>`, so `numAttempts` and
+  `completionStatus` follow from QTI and its `updateItemVariables` writes go. Marks stay
+  `showCandidateCorrection(true)`; the answer is `showSolution(true)`, or the corrections overlay
+  (`solution-display="overlay"`) if it wants the key beside the answer. Breaking entries in
+  `kennisnet.md`. To check first: whether its items carry response processing or only its backend
+  scores (`setOutcomes` stays for hand-scored items, Q-54), and whether QTI's solution state matches
+  what it shows after Nakijken.
+- **Backend scoring through a hook** (2026-12-10, user proposal, to design in roadmap 5 phase 21).
+  A cancelable event named with the plain verb (for example `qc-item-response-process`): the host
+  calls `preventDefault()` and `detail.respondWith(promise of outcomes)`. Not caught, the item's own
+  response processing runs as now. Caught, the library waits, applies the outcomes, ends the
+  attempt and sends `qc-item-attempt-ended` (listed under Hooks, not dispatched yet). An event that
+  lets a host do something else and stop our default is the pattern for hooks in general. To weigh:
+  a callback property instead; whether it fires on every ended attempt and also at `submit()` of a
+  simultaneous part, where it likely needs a batch form.
 
 - **The solution state** (2026-12-10, user, roadmap 5 phase 18; qti-decisions.md Q-56).
   `show-solution` follows QTI: it allows the candidate to enter the solution state of a closed
