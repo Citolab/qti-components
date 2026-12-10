@@ -15,6 +15,7 @@ const meta: Meta<QtiAssessmentItem> = {
 export default meta;
 
 export const A1L1D1: Story = {
+  name: 'A1-L1-D1',
   render: (_args, { loaded: { xml } }: { argTypes: ArgTypes; loaded: Record<'xml', Element> }) => {
     let item: QtiAssessmentItem;
     const onInteractionChangedAction = action('qc-item-response-changed');

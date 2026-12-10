@@ -161,10 +161,10 @@ only when the element's own declaration does not list them.
 1. The manifest check (`chore/cem-registration-check`, #482). Done.
 2. This plan (`docs/phase-17-plan`, #480). Done.
 3. Attribute completeness (decision 2): `@attr` JSDoc and the check, a `patch` changeset.
-4. The XSD and `criteria.json` vendored, with the extraction script. Done (branch
-   `claude/phase-17-matrix-98c267`, PR not yet open).
-5. The generator, the read-by list, the page and the drift spec.
-6. The #301 stories, one PR per suite folder, in any order after 4.
+4. The XSD and `criteria.json` vendored, with the extraction script. Done (#504).
+5. The generator, the read-by list, the page and the drift spec. Done (#504).
+6. The #301 stories, one PR per suite folder, in any order after 4. Q13 needed none; Q20 (#507)
+   and A1 done; T4/T7, Q5 and Q2 open.
 
 ## Decisions
 
@@ -190,3 +190,25 @@ is the answer.
    _Decided:_ leave them out; they are on the API pages.
 6. **#301.** _Decided:_ keep it closed and carry its open lines as the phase 17 step that
    already names it; the item-level folders as listed above, the test-level ones stay with roadmap 1.
+
+Decided 2026-12-10 with the user, while building PR 5 and starting PR 6.
+
+7. **Typos in the suite's criterion IDs.** `Q22-L1-D2`..`D7` and `Q2-L1-DI08` do not match the
+   IDs the suite uses elsewhere. _Decided:_ `criteria.json` keeps them as the suite has them; an
+   alias list in the generator (`tools/qti-support/aliases.mjs`) maps them, each with its evidence.
+8. **Our story IDs that are not suite IDs.** _Decided:_ rename a story to the suite ID where the
+   folder and the criterion text match (A1-L1-D1 was only missing its `name`). A story with no
+   suite criterion stays, listed as "not in the suite at the pin"; nothing is deleted.
+9. **Which criteria the page shows.** _Decided:_ Basic and Advanced DELIVERY. Import, export,
+   authoring and Elective stay in `criteria.json`.
+10. **Duration deviations (Q-5, Q-50).** _Decided:_ their `Rows:` name `qti-outcome-declaration`.
+11. **Global attributes.** _Decided:_ ARIA (`role`, `aria-*`) and the HTML5 globals (`id`,
+    `class`, `lang`, `xml:lang`, `xml:base`, `dir`, `data-*`) get no rows; the page says so. This
+    drops the vocabulary `class` rows, with no separate table. `label` keeps its rows, as QTI
+    defines it on several elements.
+12. **When the #301 stories land.** _Decided:_ before 10.0 (phase 11 needs phase 17), one PR per
+    suite folder. A criterion where the suite contradicts itself is a `todo` story pointing at the
+    suite issue (Q20-L1-D112, qti-conformance#206).
+13. **Alt text (A1).** _Decided:_ A1-L1-D1 stays on the matrix (the player keeps the author's
+    `alt`); checking that an `img` has alt text belongs in import (A1-L1-I1), noted in the
+    qti-import plan.
