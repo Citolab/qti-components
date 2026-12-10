@@ -151,7 +151,7 @@ Totals: supported 340, partial 11, not supported 200.
 | `qti-extended-text-interaction@base` | not supported |  |
 | `qti-extended-text-interaction@expected-length` | supported |  |
 | `qti-extended-text-interaction@expected-lines` | supported |  |
-| `qti-extended-text-interaction@format` | partial | [Q-57](https://github.com/Citolab/qti-components/blob/next/plans/qti-decisions.md#q-57-formatxhtml-on-extended-text-renders-as-plain-text) |
+| `qti-extended-text-interaction@format` | partial | [Q-58](https://github.com/Citolab/qti-components/blob/next/plans/qti-decisions.md#q-58-formatxhtml-on-extended-text-renders-as-plain-text) |
 | `qti-extended-text-interaction@label` | not supported |  |
 | `qti-extended-text-interaction@max-strings` | not supported |  |
 | `qti-extended-text-interaction@min-strings` | supported |  |

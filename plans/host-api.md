@@ -818,6 +818,52 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 
 ## Decided
 
+- **What a host may use, after the qti-player check** (2026-12-10, user, roadmap 5 phase 10;
+  found reading qti-player's source, not run).
+
+  - **The stamp's item fields are public.** A `<test-stamp>` template may use every field of an
+    item in its view to decide what to show: besides `index`, `active`, `instance` and `data`,
+    also `numAttempts`, `maxAttempts`, `optimal`, `done`, `score`, `maxScore`, `valid`,
+    `isDefaultResponse`, `hasCorrectResponse`, `categories` and `title`. `StampItem` lists them
+    itself, so it no longer leans on `computedContext`.
+  - **`computedContext` is internal.** Elements that read it are written by us: a host places our
+    plugins and does not write its own. `@qti-components/test/plugin-api` (`dispatchPublic`,
+    `controlStyles`) is internal with it; qti-player's `test-color-scheme` example gets a
+    migration entry. Rejected for now: a plugin API for hosts; it can come in a minor.
+  - **`<template><style>` in `test-container` and `item-container` stays**, for our own sheets
+    that must reach inside the shadow root (`corrections-css`). Tokens set on `qti-test` or
+    `qti-item` reach the items without it.
+  - **Hosts style with tokens only.** A host sets the design tokens, the tier-1 `--qc-*` inputs
+    and the `--button-*` slots, and nothing else: no `::part()`, no `:state()`, no selectors on our
+    tags. Parts and states stay our own vocabulary (CONTRACT §3), for the theme and our packages'
+    sheets. Where a host's look cannot be had with tokens, we add a token rather than open a part.
+    This changes CONTRACT §11 and Styling → What we promise. Found, reading the four hosts' CSS
+    (2026-12-10, from source, not run; their checkouts are on 7.x and 9.3): most of their part and
+    state rules are colours, radii and borders the existing tokens cover. Not covered, candidates
+    for new tokens, to decide: `--qc-font-size` (fields and buttons; Kennisnet, Examenkompas,
+    qti-player), `--qc-color-hover` (Kennisnet, Examenkompas), `--qc-color-selected`
+    (Examenkompas), `--qc-size-selector-mark` (the radio dot; Kennisnet, Examenkompas),
+    `--qc-outline-answer-key` (CitoTestUit turns it off), `--qc-color-bookmark` and
+    `--qc-size-sheet` (qti-player's Examenkompas example). Not a token matter, so lost to hosts:
+    layout and hiding of parts (Kennisnet hides the order's drag bank, Examenkompas sticky
+    columns), icons, decoration (Examenkompas's correct-answer gradient), and focus rings removed
+    with `:focus` (a library fix: `:focus-visible`). Styling the item's own content (tables,
+    images, vocabulary classes) is not ours and stays theirs. A `--qc-*` set below the root does
+    not re-derive tier-2 values (CONTRACT §8), which element-scoped overrides run into.
+  - **Every element qti-player places is public**, in the package it comes from:
+    `<test-view-toggle>`, `<test-show-correct-response>` with its text attributes, the zoom
+    buttons, `<test-character-sheet>`, `<test-scoring-buttons>` and `<test-scoring-feedback>`,
+    `<test-bookmark>`, `<test-submit>` and `<test-end-attempt>`. They get rows in the tables in the
+    phase 10 shrink.
+  - **The request events are the hooks.** A request a plugin sends (`qc-test-navigate`,
+    `qc-test-end-attempt`, `qc-test-submit`, `qc-test-switch-view`, `qc-test-set-outcomes`, and
+    the item's requests) is cancelable and bubbles to `qti-test` (or `qti-item`) before we act on
+    it: a host that calls `preventDefault()` stops our default and does it itself, for example
+    asking about unanswered questions before `qc-test-submit`. Not caught, we act as now. A method
+    the host calls itself sends no request, so it is not a hook. qti-player already listens to
+    these requests this way. Rejected: a second, cancelable event per action next to the request
+    (two names for one moment). The backend-scoring hook (phase 21) follows the same pattern.
+
 - **As private as possible in 10.0; four hosts** (2026-12-10, user, roadmap 5 phase 10). The public
   API is what Examenkompas, CitoTestUit, Kennisnet and qti-player use; it can broaden in a minor.
   qti-player is a host like the others: it uses only members this page lists. QTI-Editor becomes

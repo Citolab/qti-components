@@ -170,7 +170,7 @@ export const Q5L2D131: Story = {
 
 // ─── NOT YET: rich text and counters (10.x) ──────────────────────────────────
 
-/** Play for an sv-3 interaction that needs rich text entry: `format="xhtml"` renders as plain (Q-57). */
+/** Play for an sv-3 interaction that needs rich text entry: `format="xhtml"` renders as plain (Q-58). */
 const xhtml =
   (responseIdentifier: string, lines: number): Story['play'] =>
   async ({ canvasElement, step }) => {
@@ -200,21 +200,21 @@ const counter =
     });
   };
 
-// todo: 10.x, rich text entry (plans/ROADMAP.md → Also in 10.x; Q-57)
+// todo: 10.x, rich text entry (plans/ROADMAP.md → Also in 10.x; Q-58)
 export const Q5L2D104: Story = {
   name: 'Q5-L2-D104',
   tags: ['todo'],
   ...sv3,
   play: xhtml('RESPONSE4', 3)
 };
-// todo: 10.x, rich text entry (plans/ROADMAP.md → Also in 10.x; Q-57)
+// todo: 10.x, rich text entry (plans/ROADMAP.md → Also in 10.x; Q-58)
 export const Q5L2D105: Story = {
   name: 'Q5-L2-D105',
   tags: ['todo'],
   ...sv3,
   play: xhtml('RESPONSE5', 6)
 };
-// todo: 10.x, rich text entry (plans/ROADMAP.md → Also in 10.x; Q-57)
+// todo: 10.x, rich text entry (plans/ROADMAP.md → Also in 10.x; Q-58)
 export const Q5L2D106: Story = {
   name: 'Q5-L2-D106',
   tags: ['todo'],
@@ -235,14 +235,14 @@ export const Q5L2D108: Story = {
   ...sv3,
   play: counter('RESPONSE8', 'up')
 };
-// todo: 10.x, character counters and rich text entry (plans/ROADMAP.md → Also in 10.x; Q-57)
+// todo: 10.x, character counters and rich text entry (plans/ROADMAP.md → Also in 10.x; Q-58)
 export const Q5L2D109: Story = {
   name: 'Q5-L2-D109',
   tags: ['todo'],
   ...sv3,
   play: counter('RESPONSE9', 'down')
 };
-// todo: 10.x, character counters and rich text entry (plans/ROADMAP.md → Also in 10.x; Q-57)
+// todo: 10.x, character counters and rich text entry (plans/ROADMAP.md → Also in 10.x; Q-58)
 export const Q5L2D110: Story = {
   name: 'Q5-L2-D110',
   tags: ['todo'],
