@@ -73,7 +73,7 @@ adaptive section and its engine.
       `external-scored="externalMachine"`, kept through outcome processing).
 - [x] A failed call is a `qc-test-navigation-failed`, not a stuck test.
 - [x] A section that ends before its engine ended it (time-up, test submitted, left for good)
-      sends the engine its last results (`endSection`, qti-decisions Q-61).
+      sends the engine its last results (`endSection`, qti-decisions Q-65).
 
 Done when: a story with a mocked CAT engine runs an adaptive section to its end.
 

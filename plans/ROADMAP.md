@@ -2,7 +2,7 @@
 
 What we build, in which release, and what is still to decide. The sub-roadmaps hold the phases; this
 file holds the overview, the release rules, what every phase follows, and what was found. Updated
-2026-12-04.
+2026-12-10.
 
 ## At a glance
 
@@ -35,6 +35,7 @@ flowchart LR
 | 7   | [The server harness, `apps/server`](server-harness.md)              | N1–N5  | none: a private app, never released      | not tied to a release; N5 after roadmap 3 | todo   |
 | G   | Guardrails (below)                                                  | G1–G5  | G1, the part of G5 phase 17 needs (done) | G2, G3, G4, the rest of G5                | doing  |
 | B   | Browser compatibility (below)                                       | B1–B3  | none                                     | all                                       | todo   |
+| I   | [The import checker, `qti-import`](qti-import.md)                   | I1–I4  | none: starts now, next to it             | I1–I3 as they land (0.x), I4 with basic   | todo   |
 
 The numbers stay as they were (the plans and code comments name them). What each roadmap does:
 
@@ -58,6 +59,11 @@ The numbers stay as they were (the plans and code comments name them). What each
   custom elements and under Node, checked by scoring vectors every engine runs (the .NET one too).
 - **4** adds `qti-adaptive-selection`: a section whose items an external CAT engine chooses (IMS
   CAT 1.0), on 1's model and lifecycle.
+- **I** is the import checker (placed 2026-12-10, with the user): an optional step in the loading
+  chain that warns which elements, attributes and combinations our player does not support or runs
+  differently, such as an adaptive item in a simultaneous part (qti-decisions.md Q-4). Its support
+  profile is the support matrix (roadmap 5 phase 17), so what it reports as supported is what the
+  matrix says. I1–I3 start now and do not hold up 10.0; I4 is the basic profile's, after it.
 - **7** is the server harness (added 2026-12-04, with the user): `apps/server`, a private reference
   server in the monorepo that runs `delivery` behind HTTP and scores with today's processing in
   JSDOM, later with roadmap 3's pure processing, checked against the same scoring vectors that
@@ -91,7 +97,7 @@ flowchart LR
   P15["5·15 QTI 3 only"]:::done
   G5a["G5, part: every element in the CEM"]:::done
   P17["5·17 QTI support matrix"]:::doing
-  P18["5·18 every deviation fixed<br/>F-10, F-11, show-solution"]:::doing
+  P18["5·18 every deviation fixed<br/>F-10, F-11"]:::done
   P10["5·10 enforcement<br/>(@internal stripped)"]:::todo
   P11{{"5·11 ship 10.0"}}:::todo
 
@@ -109,8 +115,8 @@ flowchart LR
   P3 --> P11
 ```
 
-**The critical path** is 5·10 → 5·11 (5·6 is done; 5·14 was dropped), with 5·17 and 5·18 next to
-it. 5·2, 5·13, 5·15, 5·17 and 5·18 can run side by side, each in its own worktree.
+**The critical path** is 5·10 → 5·11 (5·6 is done; 5·14 was dropped), with 5·17 next to it (5·18
+is done). 5·2, 5·13, 5·15 and 5·17 can run side by side, each in its own worktree.
 
 **Decided for 10.0:**
 
@@ -120,6 +126,14 @@ it. 5·2, 5·13, 5·15, 5·17 and 5·18 can run side by side, each in its own wo
   2026-12-04; `host-api.md` → Open decisions, the order-response entry).
 - Every break ships in 10.0, used by a host or not, because 10.x only adds.
 - A renamed member keeps its old name as a deprecated alias for one major.
+
+**Decided 2026-12-10: the import checker starts now, next to 10.0, and does not hold it up.** An
+adaptive item in a simultaneous part, which QTI says is not compatible (info model §5.159), keeps
+running as one attempt without its loop (qti-decisions.md Q-4); `qti-import` warns about it before
+the test is delivered (`behaviour.adaptive-in-simultaneous`, I3), and so about every other case T6
+runs differently. It is opt-in, on its own 0.x version line, and no player package depends on it,
+so shipping it after 10.0 breaks nothing. Its support profile is the support matrix (phase 17), so
+the two cannot disagree. I4 is the basic profile's and waits for it.
 
 **Decided 2026-12-09: the basic profile is not in 10.0.** Sized as roadmap 5 phase 19 (all of (a)
 about 2½ phases, a partial (a) about 1¼), it is too large for 10.0. After the release it is an
@@ -202,14 +216,23 @@ before 10.0 (its Q2). N4 needs the basic profile, an experiment after 10.0.
   cleared verdict stays cleared on `qti-item` with `showCandidateCorrection(true)`;
 - the CEM gets `qti-test`'s mixin properties (`clock`, `state`, `requestTimeout`), with the rest of
   G5;
-- `tsc` runs in CI and passes locally (G4).
+- `tsc` runs in CI and passes locally (G4);
+- the solution state shows on screen ([show-solution.md](show-solution.md), moved from roadmap 5
+  phase 18 on 2026-12-10): the interactions show the correct response, `<test-show-solution>`, the
+  corrections package's `solution-display`, and the host-migration entries. 10.0 has
+  `qti-test.showSolution()`, which enters the state but changes nothing on screen yet.
+- extended text gets rich text entry for `format="xhtml"` (today plain, Q-58) and the character
+  counters of the shared vocabulary (`qti-counter-up`, `qti-counter-down`, vocabulary §1.2.3.2,
+  counting from `expected-length`, only the characters the candidate typed); the todo stories
+  Q5-L2-D104 to D110 pass when it is done.
 
 **After 10.0, an experiment on a branch** (decided 2026-12-09): the basic profile and the feature
 modules ([feature-modules.md](feature-modules.md); roadmap 5 phase 19, parked). A basic that ships
 before 11 is an extra entry point.
 
-**Not in a release yet, to place:** the import checker ([qti-import.md](qti-import.md), I1–I4,
-with a basic profile), and the rows under "Not yet in a sub-roadmap".
+**After 10.0, with the basic profile:** the import checker's I4 ([qti-import.md](qti-import.md)).
+
+**Not in a release yet, to place:** the rows under "Not yet in a sub-roadmap".
 
 ## 11: the removals
 
@@ -282,7 +305,6 @@ Not QTI features, but slots of their own:
 | `test-container` holding only the current item, not the whole test                                                                                                                                                                                                                   | the whole test is in the DOM            | roadmap 2 (CitoTestUit)    |
 | A .NET port of `delivery`, checked against roadmap 1's test vectors                                                                                                                                                                                                                  | none                                    | after roadmap 2            |
 | [Feature modules](feature-modules.md): load only the QTI a test uses; to investigate, API-neutral                                                                                                                                                                                    | every feature always bundled            | decide with T8; after 10.0 |
-| The import checker, `@qti-components/import` ([qti-import.md](qti-import.md))                                                                                                                                                                                                        | none: nothing warns at runtime          | not decided; needs T6      |
 | Keep loaded items in the navigation instead of fetching each again (issue #242); without the #85 race                                                                                                                                                                                | every navigation fetches the item       | 10.x, after roadmap 1 T7   |
 | Corrections options as attributes on the corrections elements (`correct-response-mode`, `full-correct-response-only-when-incorrect`, `host-api.md` → Delivery options); then revisit whether `configContext` still passes unknown keys through (`host-api.md` → Decided, 2026-12-07) | keys of `configContext`, passed through | not decided; after 5·6     |
 | A comment plugin in `qti-extended` (`qc-item-comment`): one per item in a `<template item-ref>`, or following the current item among the controls; from PR #381                                                                                                                      | T3c carries `allow-comment`, no UI      | after roadmap 1 T3c        |
@@ -422,6 +444,10 @@ documented, and the banner reports readiness against what the test actually need
 
 ## Found
 
+- 2026-12-10: the Q5 stories (roadmap 5 phase 17) found that extended text renders
+  `format="xhtml"` as plain text and has no `qti-counter-up`/`qti-counter-down`. Both go to 10.x
+  (user): `xhtml` is a deviation until then (Q-58, the support matrix shows `@format` partial); the
+  counters are not supported yet, so no deviation.
 - 2026-12-07: roadmap 5 phase 14 dropped (user). Nothing is renamed: our elements (`test-*`,
   `item-*`, `qti-test`, `qti-item`), the `qti-` events we send, the `data-qti-*` attributes and the
   `--qti-*` properties keep their names. A rename of our 38 elements to `qc-` with aliases was built
@@ -455,7 +481,8 @@ documented, and the banner reports readiness against what the test actually need
 - 2026-12-04: roadmap 5 phase 3 (PR 4) found, for 10.x: `test-show-correct-response` does not show
   what a host asked with `qtiTest.showCorrectResponse(true)` (it still reads "Show"), and on a
   `qti-item` with `showCandidateCorrection(true)` in force, verdicts a changed answer cleared come
-  back on the next view change. The `show-solution` gap it found is a phase 18 step (10.0).
+  back on the next view change. The `show-solution` gap it found is a phase 18 step (10.0), moved to 10.x
+  with the rest of the solution state ([show-solution.md](show-solution.md), 2026-12-10).
 - 2026-12-04: roadmap 1 T5 and T6 left, besides the steps now in T7, T8 and phases 6 and 18:
   time limits run in `<test-navigation>`, so a `<qti-test>` without one measures nothing and ends
   nothing; the test's stopwatch runs only while an item is current, so time before the first item

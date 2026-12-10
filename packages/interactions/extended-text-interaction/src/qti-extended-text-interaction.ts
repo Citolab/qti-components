@@ -4,6 +4,7 @@ import { property, state } from 'lit/decorators.js';
 
 import { watch } from '@qti-components/utilities';
 import { Interaction } from '@qti-components/base';
+import { matchesPatternMask } from '@qti-components/interactions-core/internal';
 
 import styles from './qti-extended-text-interaction.styles';
 
@@ -194,22 +195,17 @@ export class QtiExtendedTextInteraction extends Interaction {
     let validityMessage = '';
     let isValid = false;
 
-    if (this.patternMask && this.dataPatternmaskMessage) {
-      // Clear any custom error initially
-      textarea.setCustomValidity('');
-      const patternSource =
-        this.patternMask.startsWith('^') && this.patternMask.endsWith('$') ? this.patternMask : `^${this.patternMask}$`;
+    textarea.setCustomValidity('');
+    isValid = textarea.checkValidity();
 
-      const pattern = new RegExp(patternSource);
-      isValid = textarea.checkValidity() && pattern.test(textarea.value);
-
-      if (!isValid) {
-        // Set custom error if invalid
-        validityMessage = this.dataPatternmaskMessage;
-        textarea.setCustomValidity(this.dataPatternmaskMessage);
+    // pattern-mask is checked whether or not the item gives a custom message, as text entry does
+    // (Q-55): the whole value must match, and an empty value is left to min-strings below.
+    if (isValid && this.patternMask && textarea.value !== '') {
+      if (!matchesPatternMask(this.patternMask, textarea.value)) {
+        isValid = false;
+        validityMessage = this.dataPatternmaskMessage || 'Invalid value.';
+        textarea.setCustomValidity(validityMessage);
       }
-    } else {
-      isValid = textarea.checkValidity();
     }
 
     let kind: 'min' | 'other' = 'other';

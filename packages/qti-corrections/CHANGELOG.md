@@ -1,5 +1,39 @@
 # @qti-components/corrections
 
+## 1.0.0-next.26
+
+### Patch Changes
+
+- [#527](https://github.com/Citolab/qti-components/pull/527) [`a7fb880`](https://github.com/Citolab/qti-components/commit/a7fb88086a8ec7fb98d2a1f1fbf6ce8456459ef4) Thanks [@herrKlein](https://github.com/herrKlein)! - What the host API shrink (roadmap 5, phase 10) takes out of the public surface, and one field it adds. All of it came in during the 10.0 prereleases, so nothing needs an alias.
+
+  - `ComputedItem.hasCorrectResponse` is typed and documented: true when a response declaration of the item has a correct response, or a mapping or area mapping with an entry. It was already set once the item is fetched; `<test-stamp>` templates read it as `item.hasCorrectResponse`.
+  - `computedItemContext` moves from `@qti-components/base` to `@qti-components/base/internal` and leaves the umbrella's root: it is internal, like consuming `computedContext` as a Lit context. Our item plugins import it from there.
+  - `--qc-color-order-placed`, `--qc-color-order-placed-content` and `--qc-color-order-placed-border` are no longer tier-1 inputs. A placed order chip keeps the chip's look; tokens only, so a host has no other knob for it (`plans/host-api.md` → Decided, "The shrink").
+
+  Host-migration entries: `plans/host-migration/qti-player.md` (stamp fields).
+
+- Updated dependencies [[`a7fb880`](https://github.com/Citolab/qti-components/commit/a7fb88086a8ec7fb98d2a1f1fbf6ce8456459ef4)]:
+  - @qti-components/base@3.0.0-next.30
+  - @qti-components/item@2.0.0-next.16
+
+## 1.0.0-next.25
+
+### Major Changes
+
+- [#509](https://github.com/Citolab/qti-components/pull/509) [`3bfb166`](https://github.com/Citolab/qti-components/commit/3bfb1666eb1d2bbf678729e33e5d262d1dfd8ec9) Thanks [@herrKlein](https://github.com/herrKlein)! - A hand-scored extended text takes its verdict from the item's score. With `showCandidateCorrection(true)`, the item compares `SCORE` with `MAXSCORE` (set with `setOutcomes`): at or above `MAXSCORE` correct, `0` or below incorrect, in between partially correct, and no verdict when either is missing or `MAXSCORE` is `0`. A score set while the verdicts show updates them, and a changed answer takes the verdict away.
+
+  Breaking: the `candidate-correction` attribute on `qti-extended-text-interaction` (corrections build) is removed. Set the score with `setOutcomes` instead. See `plans/host-migration/kennisnet.md`, "A hand-scored open question takes its verdict from the score".
+
+  `CorrectionConfig` and `CorrectResponseMode` are now public types of `@qti-components/corrections`, so a host can type the corrections keys it passes through `configContext` without a cast.
+
+### Patch Changes
+
+- Updated dependencies [[`341faa1`](https://github.com/Citolab/qti-components/commit/341faa163716161d8153461094b673113d0af9df), [`29adfc9`](https://github.com/Citolab/qti-components/commit/29adfc997f30402918bc20554cf069c4383331f5), [`7b5ee68`](https://github.com/Citolab/qti-components/commit/7b5ee684e4c05bbba1721124d931117393da5fa3)]:
+  - @qti-components/extended-text-interaction@2.0.0-next.9
+  - @qti-components/text-entry-interaction@2.0.0-next.10
+  - @qti-components/interactions-core@3.0.0-next.14
+  - @qti-components/test@2.0.0-next.52
+
 ## 1.0.0-next.24
 
 ### Patch Changes

@@ -2,6 +2,7 @@
 // for all formative-assessment concerns — both the mixin protocol and
 // the concrete correction classes.
 export { Correctness } from './mixins/correct-response.mixin';
+export type { CorrectionConfig, CorrectResponseMode } from './context/correction-config';
 
 export * from './elements/index';
 export * from './components/qti-assessment-item-correction';

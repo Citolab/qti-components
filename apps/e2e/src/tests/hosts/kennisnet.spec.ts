@@ -1,4 +1,5 @@
 import '@citolab/qti-components/corrections';
+import '@qti-components/extended/register';
 import correctionsCss from '@citolab/qti-components/corrections-css';
 import { afterEach, describe, expect, it } from 'vitest';
 import { stateFromContexts } from '@citolab/qti-components';
@@ -19,7 +20,8 @@ import {
 } from './host-harness';
 
 import type { QtiAssessmentItem, QtiAssessmentTest, QtiTestState } from '@citolab/qti-components';
-import type { QtiTestCorrection } from '@citolab/qti-components/corrections';
+import type { ConfigContext } from '@citolab/qti-components';
+import type { CorrectionConfig, QtiTestCorrection } from '@citolab/qti-components/corrections';
 
 /**
  * Host: Kennisnet (Wikiwijs Toetsen player, Angular). These tests use `<qti-test>` the way that
@@ -75,12 +77,13 @@ const placeKennisnet = (options: Partial<PlaceOptions> = {}): KennisnetTest =>
       ...options.attributes
     },
     before: test => {
-      // The corrections keys pass through `configContext` (host-api.md → Delivery options), but its
-      // type does not admit them and `CorrectionConfig` is internal: a gap (kennisnet.md).
-      test.configContext = {
+      // The corrections keys pass through `configContext` (host-api.md → Delivery options), typed
+      // with the public `CorrectionConfig`.
+      const config: ConfigContext & CorrectionConfig = {
         correctResponseMode: 'full',
         fullCorrectResponseOnlyWhenIncorrect: true
-      } as QtiTestCorrection['configContext'];
+      };
+      test.configContext = config;
       test.postLoadTransformCallback = transformer => transformer.extendElementName('qti-modal-feedback', 'custom');
       options.before?.(test);
     }
@@ -412,8 +415,55 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
       expect(item1.disabled).toBeFalsy();
     });
 
-    it.todo('marks a manually scored open question right, partly or wrong (open: host-api.md, extended-text verdict)');
-    it.todo('enables Nakijken and the nav markers on "answered" (open: host-api.md, answered without computedContext)');
+    it('marks a manually scored open question right, partly or wrong from the score it sets', async () => {
+      // `player.ts:260-301`: a person scores the open question and the player shows the verdict. In
+      // 9.x it set `candidate-correction` on the interaction; now it puts the score in the item with
+      // `setOutcomes` and the verdict follows `SCORE` against `MAXSCORE` (qti-decisions.md Q-54).
+      // ITEM005's MAXSCORE is 1.
+      const kennisnet = placeKennisnet();
+      await itemOpened(kennisnet, 'ITEM001');
+      kennisnet.test.navigateTo('item', 'ITEM005');
+      const item5 = await itemOpened(kennisnet, 'ITEM005');
+      const essay = item5.querySelector('qti-extended-text-interaction')!;
+      const verdict = () =>
+        ['candidate-correct', 'candidate-partial', 'candidate-incorrect'].filter(name =>
+          essay.matches(`:state(${name})`)
+        );
+
+      kennisnet.test.setOutcomes([{ identifier: 'SCORE', value: '1' }], 'ITEM005');
+      kennisnet.test.showCandidateCorrection(true);
+      await expect.poll(verdict).toEqual(['candidate-correct']);
+
+      // A score set again while the verdicts show updates them.
+      kennisnet.test.setOutcomes([{ identifier: 'SCORE', value: '0.5' }], 'ITEM005');
+      await expect.poll(verdict).toEqual(['candidate-partial']);
+
+      kennisnet.test.setOutcomes([{ identifier: 'SCORE', value: '0' }], 'ITEM005');
+      await expect.poll(verdict).toEqual(['candidate-incorrect']);
+      expect(savedValue(kennisnet.test.state as QtiTestState, 'ITEM005', 'SCORE')).toBe('0');
+    });
+
+    it('enables Nakijken and the nav markers on "answered", read in a <test-stamp> template', async () => {
+      // `navigation.ts`: the menu marks each answered item and Nakijken is enabled once the item on
+      // screen is answered. The player reads it per item in a `<test-stamp>` template inside
+      // `<test-navigation>` (host-api.md → Decided): `valid` and `isDefaultResponse` of each item.
+      const kennisnet = placeKennisnet({
+        children: `<test-stamp><template><template type="repeat" repeat="{{ activeTestpart.items }}"><span data-item="{{ item.identifier }}" data-valid="{{ item.valid }}" data-default="{{ item.isDefaultResponse }}"></span></template></template></test-stamp>`
+      });
+      const marker = (refId: string) => document.querySelector<HTMLElement>(`test-stamp [data-item="${refId}"]`);
+      const answered = (refId: string) => {
+        const data = marker(refId)?.dataset;
+        return data?.valid === 'true' && data?.default === 'false';
+      };
+
+      const item1 = await itemOpened(kennisnet, 'ITEM001');
+      await expect.poll(() => marker('ITEM001')).not.toBeNull();
+      expect(answered('ITEM001'), 'nothing chosen yet').toBe(false);
+
+      choose(item1, 'choice2');
+      await expect.poll(() => answered('ITEM001')).toBe(true);
+      expect(answered('ITEM002'), 'an item not opened is not answered').toBe(false);
+    });
   });
 
   describe('submit and review (summative)', () => {

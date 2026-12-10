@@ -28,7 +28,7 @@ export type areaShape = 'default' | 'circle' | 'rect' | 'ellipse' | 'poly';
 // @public
 export const asSeed: (value: unknown) => Seed | undefined;
 
-// @beta (undocumented)
+// @public (undocumented)
 export interface AssessmentResult {
     // (undocumented)
     context: ResultContext;
@@ -47,7 +47,7 @@ export interface AssessmentResultOptions {
     sourcedId?: string;
 }
 
-// @beta
+// @public
 export function assessmentResultXml(result: AssessmentResult): string;
 
 // @public (undocumented)
@@ -64,15 +64,12 @@ export type Cardinality = 'multiple' | 'ordered' | 'single' | 'record';
 
 // @public
 export interface CatEngine {
-    // Warning: (ae-incompatible-release-tags) The symbol "endSection" is marked as @public, but its signature references "AssessmentResult" which is marked as @beta
     endSection?(sectionIdentifier: string, results: AssessmentResult): Promise<Pick<CatNextItems, 'assessmentResult'> | void>;
-    // Warning: (ae-incompatible-release-tags) The symbol "nextItems" is marked as @public, but its signature references "AssessmentResult" which is marked as @beta
     nextItems(sectionIdentifier: string, results: AssessmentResult): Promise<CatNextItems>;
 }
 
 // @public
 export interface CatNextItems {
-    // Warning: (ae-incompatible-release-tags) The symbol "assessmentResult" is marked as @public, but its signature references "AssessmentResult" which is marked as @beta
     assessmentResult?: AssessmentResult;
     itemIdentifiers: string[];
 }
@@ -118,7 +115,7 @@ export type ComputedContext = {
     readonly itemElement?: (instance: string) => HTMLElement | null;
 };
 
-// @public (undocumented)
+// @internal (undocumented)
 export const computedContext: {
     __context__: Readonly<ComputedContext>;
 };
@@ -132,6 +129,7 @@ export type ComputedItem = Readonly<Omit<ComputedItemContext, 'identifier'> & {
     index: number | null;
     active: boolean;
     externalScored?: 'human' | 'externalMachine' | null;
+    hasCorrectResponse?: boolean;
     sessionControl: Readonly<SessionControl>;
     numAttempts?: number;
     valid?: boolean;
@@ -160,11 +158,6 @@ export type ComputedItemContext = {
     maxScore?: number;
     completionStatus?: string;
     variables: ReadonlyArray<VariableDeclaration<string | string[] | null>>;
-};
-
-// @public (undocumented)
-export const computedItemContext: {
-    __context__: Readonly<ComputedItemContext>;
 };
 
 // @public
@@ -232,10 +225,16 @@ export interface ConfigContext {
     validationDisplayMode?: ValidationDisplayMode;
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export const configContext: {
     __context__: Readonly<ConfigContext>;
 };
+
+// @public
+export interface CorrectionConfig {
+    correctResponseMode?: CorrectResponseMode;
+    fullCorrectResponseOnlyWhenIncorrect?: boolean;
+}
 
 // @public (undocumented)
 export enum Correctness {
@@ -246,6 +245,9 @@ export enum Correctness {
     // (undocumented)
     PartiallyCorrect = "partially-correct"
 }
+
+// @public
+export type CorrectResponseMode = 'internal' | 'full';
 
 // @public
 export type CustomOperator = (values: CustomOperatorValue[]) => CustomOperatorValue;
@@ -273,7 +275,7 @@ export interface DeliveryOptionsInterface {
     validationDisplayMode: ValidationDisplayMode | undefined;
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export function dispatchPublic<K extends PublicItemEventName>(target: EventTarget, name: K, detail: PublicItemEventMap[K] extends CustomEvent<infer D> ? D : never, cancelable?: boolean): boolean;
 
 // @public
@@ -296,7 +298,7 @@ export interface FormAssociatedInteraction extends HTMLElement {
     readonly internals: ElementInternals;
 }
 
-// @public
+// @internal
 export const getItemByUri: (itemUri: string) => Promise<QtiAssessmentItem>;
 
 // @public (undocumented)
@@ -340,7 +342,6 @@ export abstract class Interaction extends LitElement implements ValidatableInter
     protected _internals: ElementInternals;
     // (undocumented)
     get isInline(): boolean;
-    // (undocumented)
     name: any;
     // (undocumented)
     readonly: boolean;
@@ -469,7 +470,7 @@ export class ItemPrintVariables extends LitElement {
     static styles: lit.CSSResult;
 }
 
-// @beta (undocumented)
+// @public (undocumented)
 export interface ItemResult {
     // (undocumented)
     candidateComment?: string;
@@ -599,7 +600,6 @@ export interface ITestProcessingMixin {
 // @public (undocumented)
 export interface ITestStateMixin {
     // Warning: (ae-forgotten-export) The symbol "AssessmentResultOptions_2" needs to be exported by the entry point index.d.ts
-    // Warning: (ae-incompatible-release-tags) The symbol "assessmentResult" is marked as @public, but its signature references "AssessmentResult" which is marked as @beta
     assessmentResult(options?: AssessmentResultOptions_2): AssessmentResult;
     // Warning: (ae-forgotten-export) The symbol "Clock" needs to be exported by the entry point index.d.ts
     clock: Clock;
@@ -618,7 +618,7 @@ export interface ITestStateMixin {
     updateTiming(timing: QtiTestTiming_2 | null): void;
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export function listenPublic<K extends PublicItemEventName>(target: EventTarget, name: K, handler: (e: PublicItemEventMap[K]) => void): void;
 
 // @public (undocumented)
@@ -634,7 +634,7 @@ export type ManifestInfo = {
     }[];
 };
 
-// @public (undocumented)
+// @public
 export interface ModuleResolutionConfig {
     // (undocumented)
     catchError?: boolean;
@@ -655,6 +655,26 @@ export interface ModuleResolutionConfig {
     urlArgs?: string;
     // (undocumented)
     waitSeconds?: number;
+}
+
+// @public (undocumented)
+export interface NavigationFailure {
+    // (undocumented)
+    details?: unknown;
+    // (undocumented)
+    itemId?: string;
+    // (undocumented)
+    message: string;
+    // (undocumented)
+    sectionId?: string;
+}
+
+// @public
+export interface NavigationTarget {
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    type: 'item' | 'section';
 }
 
 // @public (undocumented)
@@ -695,7 +715,7 @@ export interface OutcomeVariable extends VariableDeclaration<string | string[] |
     matchTable?: Map<number, string>;
 }
 
-// @beta
+// @public
 export interface OutcomeVariableResult {
     // (undocumented)
     baseType?: ResultBaseType;
@@ -710,7 +730,7 @@ export interface OutcomeVariableResult {
 
 // Warning: (ae-forgotten-export) The symbol "QtiTestPluginState_2" needs to be exported by the entry point index.d.ts
 //
-// @public
+// @internal
 export const pluginState: <K extends keyof QtiTestPluginState_2 & string>(context: Pick<ComputedContext, "plugins"> | undefined, plugin: K) => QtiTestPluginState_2[K] | undefined;
 
 // @public
@@ -727,6 +747,75 @@ export interface PublicEventDeclaration {
     // (undocumented)
     scope: 'test' | 'item';
 }
+
+// @public (undocumented)
+export interface PublicEventMap {
+    // (undocumented)
+    'qc-item-ref-connected': CustomEvent<{
+        identifier: string;
+        href: string;
+        category: string;
+    }>;
+    'qc-test-end-attempt': CustomEvent<{
+        itemId?: string;
+    }>;
+    // (undocumented)
+    'qc-test-end-reached': CustomEvent<Record<string, never>>;
+    // (undocumented)
+    'qc-test-items-skipped': CustomEvent<{
+        ids: string[];
+    }>;
+    // (undocumented)
+    'qc-test-navigate': CustomEvent<NavigationTarget>;
+    // (undocumented)
+    'qc-test-navigated': CustomEvent<NavigationTarget>;
+    // (undocumented)
+    'qc-test-navigation-failed': CustomEvent<NavigationFailure>;
+    // (undocumented)
+    'qc-test-navigation-started': CustomEvent<NavigationTarget>;
+    'qc-test-part-submitted': CustomEvent<{
+        testPart: string;
+        items: string[];
+    }>;
+    // (undocumented)
+    'qc-test-rendered': CustomEvent<{
+        identifier: string;
+        element: Element;
+    }[]>;
+    'qc-test-set-outcomes': CustomEvent<{
+        outcomes: {
+            identifier: string;
+            value: string | string[] | null | undefined;
+        }[];
+        itemId?: string;
+    }>;
+    // (undocumented)
+    'qc-test-state-changed': CustomEvent<QtiTestState_2>;
+    'qc-test-state-refused': CustomEvent<StateRefusal>;
+    'qc-test-submit': CustomEvent<Record<string, never>>;
+    'qc-test-submitted': CustomEvent<Record<string, never>>;
+    // (undocumented)
+    'qc-test-switch-view': CustomEvent<View>;
+    // Warning: (ae-forgotten-export) The symbol "TimeUp" needs to be exported by the entry point index.d.ts
+    'qc-test-time-up': CustomEvent<TimeUp>;
+    'qc-test-update-comment': CustomEvent<{
+        itemId: string;
+        comment: string | null;
+    }>;
+    // @deprecated (undocumented)
+    'qc-test-update-outcome': CustomEvent<{
+        assessmentItemRefId: string;
+        outcomeVariableId: string;
+        value: number | string;
+    }>;
+    'qc-test-update-plugin-state': CustomEvent<{
+        plugin: string;
+        value: unknown;
+    }>;
+}
+
+// @public (undocumented)
+export type PublicEventName = keyof PublicEventMap;
 
 // @public (undocumented)
 export interface PublicItemEventMap {
@@ -842,9 +931,9 @@ export class QtiAssessmentItem extends LitElement {
 
 // @public
 export class QtiAssessmentItemCorrection extends QtiAssessmentItem {
+    constructor();
     // (undocumented)
     protected afterResponseVariableUpdated(): void;
-    // (undocumented)
     showCandidateCorrection(show: boolean): void;
     // (undocumented)
     showCorrectResponse(show: boolean): void;
@@ -1110,7 +1199,7 @@ export interface QtiContext {
     QTI_CONTEXT: QtiContextType;
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export const qtiContext: {
     __context__: Readonly<QtiContext>;
 };
@@ -1356,6 +1445,7 @@ export class QtiExtendedTextInteraction extends Interaction {
 //
 // @public
 export class QtiExtendedTextInteractionCorrection extends QtiExtendedTextInteractionCorrection_base {
+    // @internal
     candidateCorrection: 'correct' | 'incorrect' | 'partially-correct' | null;
     render(): lit.TemplateResult<1>;
     // (undocumented)
@@ -2825,6 +2915,9 @@ export class QtiTest extends QtiTest_base {
     qtiContext: QtiContext;
     // (undocumented)
     render(): lit.TemplateResult<1>;
+    // @internal
+    setSolutionState?: ((show: boolean, itemRefId: string) => string | null) | null;
+    showSolution(show: boolean, itemId?: string): void;
     src: string | null;
     timingSaveInterval: number | undefined;
     // (undocumented)
@@ -3105,7 +3198,7 @@ export interface ResponseVariable extends VariableDeclaration<string | string[] 
     mapping?: QtiMapping;
 }
 
-// @beta (undocumented)
+// @public (undocumented)
 export interface ResponseVariableResult {
     // (undocumented)
     baseType?: ResultBaseType;
@@ -3119,13 +3212,13 @@ export interface ResponseVariableResult {
     identifier: string;
 }
 
-// @beta (undocumented)
+// @public (undocumented)
 export type ResultBaseType = 'boolean' | 'directedPair' | 'duration' | 'file' | 'float' | 'identifier' | 'integer' | 'pair' | 'point' | 'string' | 'uri';
 
-// @beta (undocumented)
+// @public (undocumented)
 export type ResultCardinality = 'single' | 'multiple' | 'ordered' | 'record';
 
-// @beta (undocumented)
+// @public (undocumented)
 export interface ResultContext {
     // (undocumented)
     sessionIdentifiers?: {
@@ -3135,10 +3228,10 @@ export interface ResultContext {
     sourcedId?: string;
 }
 
-// @beta
+// @public
 export type ResultSessionStatus = 'initial' | 'pendingSubmission' | 'pendingResponseProcessing' | 'pendingExternalScoring' | 'final';
 
-// @beta
+// @public
 export interface ResultValue {
     // (undocumented)
     baseType?: ResultBaseType;
@@ -3182,7 +3275,7 @@ export interface SessionContext {
     view?: View;
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export const sessionContext: {
     __context__: Readonly<SessionContext>;
 };
@@ -3208,6 +3301,12 @@ export interface SetOutcomesDetails {
 
 // @public
 export const stateFromContexts: (testContext: Readonly<StoredTestContext> | null | undefined, sessionContext?: Readonly<StoredSessionContext> | null) => QtiTestState;
+
+// @public
+export interface StateRefusal {
+    message: string;
+    state: unknown;
+}
 
 // @public
 export interface StoredSessionContext {
@@ -3300,7 +3399,7 @@ export interface TestContext {
     testOutcomeVariables?: VariableDeclaration<string | string[] | null>[];
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export const testContext: {
     __context__: Readonly<TestContext>;
 };
@@ -3324,6 +3423,22 @@ export class TestEndAttempt extends LitElement {
     static styles: lit.CSSResult;
     // (undocumented)
     willUpdate(_changedProperties: Map<string | number | symbol, unknown>): void;
+}
+
+// @public
+export class TestFeedback extends LitElement {
+    constructor();
+    access: 'atEnd' | 'during';
+    // (undocumented)
+    disconnectedCallback(): void;
+    // (undocumented)
+    render(): lit.TemplateResult<1>;
+    // (undocumented)
+    static styles: lit.CSSResult;
+    // @internal
+    protected testContext?: Readonly<TestContext>;
+    // (undocumented)
+    protected updated(): void;
 }
 
 // @public (undocumented)
@@ -3419,7 +3534,7 @@ export class TestPrev extends LitElement {
     willUpdate(_changedProperties: Map<string | number | symbol, unknown>): void;
 }
 
-// @beta (undocumented)
+// @public (undocumented)
 export interface TestResult {
     // (undocumented)
     datestamp: string;

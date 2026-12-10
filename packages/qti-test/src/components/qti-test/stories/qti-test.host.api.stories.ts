@@ -38,10 +38,7 @@ const ITEM_3 = 'T1 - Text Entry Interaction';
 
 const STIMULUS_TEST = '/assets/qti-test-package-stimulus/assessment.xml';
 
-const testMarkup = (
-  navigate: 'item' | 'section' = 'item',
-  testUrl = '/assets/qti-conformance/Basic/T4-T7/assessment.xml'
-) => html`
+const testMarkup = (navigate: 'item' | 'section' = 'item', testUrl = '/assets/test-entry/assessment.xml') => html`
   <qti-test navigate=${navigate}>
     <test-navigation>
       <test-container test-url=${testUrl}></test-container>
@@ -540,7 +537,7 @@ const REQUIRED_TEST = `<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/
   <qti-test-part identifier="tp" navigation-mode="nonlinear" submission-mode="individual">
     <qti-assessment-section identifier="s" title="S" visible="true">
       <qti-assessment-item-ref identifier="REQ" href="/assets/api/kennisnet/ITEM001.xml"/>
-      <qti-assessment-item-ref identifier="FREE" href="/assets/qti-conformance/Basic/T4-T7/items/text-entry.xml"/>
+      <qti-assessment-item-ref identifier="FREE" href="/assets/test-entry/items/text-entry.xml"/>
     </qti-assessment-section>
   </qti-test-part>
 </qti-assessment-test>`;
@@ -621,7 +618,7 @@ const NESTED_TEST = `<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/im
           <qti-item-session-control show-feedback="true"/>
         </qti-assessment-item-ref>
       </qti-assessment-section>
-      <qti-assessment-item-ref identifier="FREE" href="/assets/qti-conformance/Basic/T4-T7/items/text-entry.xml"/>
+      <qti-assessment-item-ref identifier="FREE" href="/assets/test-entry/items/text-entry.xml"/>
     </qti-assessment-section>
   </qti-test-part>
 </qti-assessment-test>`;
@@ -841,7 +838,7 @@ export const ClockMeasuresTimeLimits: StoryObj = {
         limits.setAttribute('max-time', '600');
         assessmentTest.insertBefore(limits, assessmentTest.querySelector('qti-test-part'));
       })) as QtiTest['postLoadTestTransformCallback'];
-    test.innerHTML = `<test-navigation><test-container test-url="/assets/qti-conformance/Basic/T4-T7/assessment.xml"></test-container></test-navigation>`;
+    test.innerHTML = `<test-navigation><test-container test-url="/assets/test-entry/assessment.xml"></test-container></test-navigation>`;
     hostOf(canvasElement).append(test);
     await loadedItem(canvasElement, ITEM_1);
 
@@ -862,7 +859,7 @@ export const ViewShowsTheContentForThatAudience: StoryObj = {
     <div data-testid="host">
       <qti-test navigate="item" view="scorer">
         <test-navigation>
-          <test-container test-url="/assets/qti-conformance/Basic/T4-T7/assessment.xml"></test-container>
+          <test-container test-url="/assets/test-entry/assessment.xml"></test-container>
         </test-navigation>
       </qti-test>
     </div>
@@ -899,7 +896,7 @@ export const PostLoadTransformCallbackChangesEachItem: StoryObj = {
       transformer.fn(xml => xml.documentElement.setAttribute('title', `Changed for ${itemRef.identifier}`))
     );
     test.postLoadTransformCallback = callback;
-    test.innerHTML = `<test-navigation><test-container test-url="/assets/qti-conformance/Basic/T4-T7/assessment.xml"></test-container></test-navigation>`;
+    test.innerHTML = `<test-navigation><test-container test-url="/assets/test-entry/assessment.xml"></test-container></test-navigation>`;
     hostOf(canvasElement).append(test);
 
     await step('The first item shows under the title the callback gave it', async () => {

@@ -599,3 +599,13 @@ scores the items the candidate does not open again. `submit()` and time-up set t
 `numAttempts` and `completionStatus`, and the test's outcome processing then runs on them. This
 replaces "The saved `state` holds the scores at any moment" in the entry above.
 Evidence: read from qti-components source; the host was surveyed by imports only, not run
+
+### No public promise (roadmap 5 phase 10)
+
+Status: informational; nothing here is promised from 10.0
+Members: the old part names (`ch`, `slot`, `dropslot`, `correct-option`), `[dragging]`,
+`<test-view-toggle>`
+Do: nothing is guaranteed for Peilinglezen (`plans/host-api.md` → Decided, "As private as
+possible"). It may use what the four hosts use (`plans/host-api.md`), but parts, states and
+attributes on our elements are internal and may change in any release.
+Evidence: decision, 2026-12-10

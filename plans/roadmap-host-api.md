@@ -35,6 +35,9 @@ graph LR
   P17[17 QTI support matrix] --> P11
   P18[18 Deviations fixed] --> P11
   P11 -. "after 10.0, on a branch" .-> P19["19 Basic profile, experiment"]
+  P21[21 Backend scoring hook] --> P20[20 Kennisnet flow on QTI]
+  P18 --> P20
+  P20 --> P10
 ```
 
 Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, in separate worktrees:
@@ -51,16 +54,18 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 6   | Options as attributes, `configContext` as a view  | 5              | done    |
 | 8   | `<qti-item>` has the shape of `<qti-test>` (10.x) | 2, 6           | todo    |
 | 9   | Hooks, `:state(loading)`, `reset` (10.x)          | 2, 3           | todo    |
-| 10  | Enforcement                                       | 6              | doing   |
+| 10  | Enforcement                                       | 6, 20          | doing   |
 | 11  | Ship the major                                    | 10, 12, 17, 18 | todo    |
 | 12  | Design tokens: one source for the tier-1 inputs   | none           | done    |
 | 13  | Side-effect-free registration                     | G1             | done    |
 | 14  | `qc-` names for our own elements                  | G1             | dropped |
 | 15  | QTI 3 only                                        | none           | done    |
 | 16  | Docs prose on the Astro site (10.x)               | G1             | todo    |
-| 17  | QTI support matrix, generated                     | none           | doing   |
-| 18  | Every deviation in what we support fixed          | T8             | doing   |
+| 17  | QTI support matrix, generated                     | none           | done    |
+| 18  | Every deviation in what we support fixed          | T8             | done    |
 | 19  | The basic profile, an experiment after 10.0       | 11             | parked  |
+| 20  | Kennisnet's formative flow on QTI                 | 18, 21         | todo    |
+| 21  | Backend scoring hook; requests as hooks           | none           | todo    |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
 part of G5 that phase 17 needs; phases 4, 8, 9 and 16 and roadmap 1's T7 ship in 10.x (narrowed
@@ -220,6 +225,9 @@ Scope: `packages/qti-item`.
 - [ ] `<qti-item>`'s own `disabled` and `readonly` get their own `.api` story: the contract-stories
       spec cannot tell them from the inner item's, which `qti-item.api.stories.ts` already names
       (`NAMED_FOR_ANOTHER_ELEMENT`).
+- [ ] `<qti-item>` gets `showSolution(show)`, as on `qti-test`, once it has an item session: a
+      standalone item has no item session control and no lifecycle to gate it (moved from phase 18,
+      decided 2026-12-10 with the user).
 
 Done when: an item state saved in a test restores into a `qti-item` and back.
 
@@ -249,7 +257,27 @@ Done when: the Kennisnet table in Hooks has a story per row.
 
 Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
 
-- [ ] Members not in `host-api.md` are `@internal` and stripped from the `.d.ts`; an API report in CI.
+- [x] Exports not in `host-api.md` are `@internal`, and CI fails on a public name it does not
+      list (reworded 2026-12-10, user; host-api.md → Decided "As private as possible in 10.0; four
+      hosts"). No `.d.ts` trim and no member tags (narrowed the same day, user).
+  - [x] Check Kennisnet's items for response processing and qti-player's members
+        (`host-migration/qti-player.md`) against `host-api.md`, before anything is trimmed:
+        an unlisted member breaks qti-player's build (2026-12-10).
+  - [x] `host-api.md` shrinks to what Examenkompas, CitoTestUit, Kennisnet and qti-player use;
+        QTI-Editor's names (Editor) and Peilinglezen leave the public promise (2026-12-10,
+        Decided "The shrink"); qti-player's plugins and the stamp's item fields are added with
+        their `.api` stories, and Styling, CONTRACT §11 and the site's styling guide say tokens
+        only.
+  - [x] Built from the shrink: `computedItemContext` to `@qti-components/base/internal`;
+        `--qc-color-order-placed*` out of `qc.tokens.json`; `hasCorrectResponse` typed on a
+        computed item (it was there, untyped); `tokens.spec.ts` accepting `@cssprop` component
+        tokens (2026-12-10).
+  - [x] Every unlisted export tagged `@internal`, checked by `host-api-reports.spec.ts`; the
+        Editor names stay public where they are (2026-12-10, user). API Extractor fails on a
+        public signature that uses an `@internal` name (`ae-incompatible-release-tags`).
+  - [x] ~~Every unlisted class member tagged `@internal`~~ and ~~the published `.d.ts` trimmed~~:
+        dropped (2026-12-10, user). A class's members are public only where `host-api.md` lists
+        them, as the page says; the gate (`pnpm run test`, `tools/host-api`) runs in CI.
   - [x] API Extractor reports in CI (`pnpm run api`, the `package` job); `qti-base` and `qti-test`
         tagged `@public` / `@internal` (2026-12-07).
   - [x] `qti-item`, `qti-transformers` and `qti-loader` tagged and reported (2026-12-07).
@@ -293,20 +321,23 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
         `test-container` and `test-lock` `.api` files. What is left on the gap list is not built.
   - [x] Host-shaped tests (2026-12-08): `apps/e2e/src/tests/hosts/kennisnet.spec.ts`, on the
         shared `host-harness.ts`.
-- [ ] The `--button-*` slots in qti-theme `CONTRACT.md` §8 as host API, each reading its old
+- [x] The `--button-*` slots in qti-theme `CONTRACT.md` §8 as host API, each reading its old
       `--test-button-*` name for one major (decided 2026-12-08, host-api.md → Decided).
-- [ ] The four Kennisnet decisions (2026-12-09, host-api.md → Decided). `<test-navigation>` not
+- [x] The four Kennisnet decisions (2026-12-09, host-api.md → Decided). `<test-navigation>` not
       deprecated needs no code (the plans say so). Before stripping: `QtiTestCorrection`,
       `QtiItemCorrection`, `CorrectionConfig` and `CorrectResponseMode` lose `@internal` and are
       exported as public types. The "answered" `it.todo` in `kennisnet.spec.ts` becomes a test
       through a `<test-stamp>` template. A hand-scored interaction takes its verdict from `SCORE`
       against `MAXSCORE` (qti-decisions.md Q-54); the extended-text `candidate-correction`
-      attribute goes, with a breaking entry in `kennisnet.md` and a changeset.
+      attribute goes, with a breaking entry in `kennisnet.md` and a changeset. Built 2026-12-10;
+      no verdict without `SCORE` or `MAXSCORE` (user), and `qti-import` warns about it.
 - [x] Before stripping: `host-api.md` lists what the day-one hosts import today (2026-12-07,
       host-api.md → Types and helpers; entries in each host's file). Found 2026-12-04 for
       CitoTestUit and QTI-Editor, then surveyed for all six hosts.
 
-Done when: CI fails on any change to the public surface that `host-api.md` does not list.
+Done when: CI fails on any change to the public surface that `host-api.md` does not list
+(reworded 2026-12-10, user: no `.d.ts` trim). The steps are done; the phase waits on phase 20,
+which shrinks what Kennisnet uses.
 
 Found (2026-12-08), writing the Kennisnet host-shaped tests (`apps/e2e/src/tests/hosts/kennisnet.spec.ts`;
 entries in `kennisnet.md`):
@@ -496,17 +527,17 @@ Decided 2026-12-04 with the user: 10.0 says exactly what it supports, and it is 
 written. Plan: [qti-support-matrix.md](qti-support-matrix.md) (decided 2026-12-08 with the user).
 Scope: `tools/`, `cem.config.mjs`, the docs site.
 
-- [ ] A generator joins three sources into one table per QTI element and attribute: - the QTI 3 XSD, pinned to the conformance suite's version: what exists in QTI; - the custom-elements manifest: which `qti-*` elements and attributes we implement; - the conformance stories by criterion id (pass, todo, xfail from their tags; the run enforces them, plan decision 3): which
+- [x] A generator joins three sources into one table per QTI element and attribute: - the QTI 3 XSD, pinned to the conformance suite's version: what exists in QTI; - the custom-elements manifest: which `qti-*` elements and attributes we implement; - the conformance stories by criterion id (pass, todo, xfail from their tags; the run enforces them, plan decision 3): which
       behave as QTI says.
-- [ ] Every XSD element or attribute absent from the CEM is an explicit "not supported" row; partial
+- [x] Every XSD element or attribute absent from the CEM is an explicit "not supported" row; partial
       support links to its `Q-` entry in `plans/qti-decisions.md`. Multi-part tests are partial until
-      roadmap 1 T7, the built-in `duration` variables until roadmap 1 T9 (Q-50).
+      roadmap 1 T7 (Q-60), the built-in `duration` variables until roadmap 1 T9 (Q-50).
 - [x] The CEM is complete: a check fails when an element registered in a `register.ts` is missing
       from it (the part of G5 10.0 needs): `tools/cem/registered-elements.spec.ts`.
-- [ ] Attributes read by another element than the one that carries them (a response declaration's,
+- [x] Attributes read by another element than the one that carries them (a response declaration's,
       read by processing) are annotated in one explicit list, so they do not show as unsupported.
-- [ ] The generated page is checked in and on the site; CI fails when it differs from a fresh run.
-- [ ] Every Basic and Advanced criterion of the 1EdTech delivery suite has a conformance story (issue
+- [x] The generated page is checked in and on the site; CI fails when it differs from a fresh run.
+- [x] Every Basic and Advanced criterion of the 1EdTech delivery suite has a conformance story (issue
       #301): the item-level Advanced criteria have no owner phase today, so their rows come from
       here, tagged `todo` where they do not pass. S5 rubric blocks stay out (roadmap 1).
 
@@ -539,9 +570,9 @@ the template's, where QTI says the internal rules are preferred when both are gi
 
 ### 18. Every deviation in what we support fixed
 
-Decided 2026-12-04 with the user: what 10.0 supports works as QTI says. Each item gets a story or
-spec that fails before the fix; a deviation that stays after all is a `Q-` entry in
-`plans/qti-decisions.md` and a "partial" row in phase 17, never silent.
+Done 2026-12-10 (#495–#519). Decided 2026-12-04 with the user: what 10.0 supports works as QTI
+says. Each item gets a story or spec that fails before the fix; a deviation that stays after all
+is a `Q-` entry in `plans/qti-decisions.md` and a "partial" row in phase 17, never silent.
 
 - [x] F-10: order reads only `min-choices` and `max-choices`, no alias (host-api.md → Decided).
 - [x] F-11: gaps are the order's interaction state (`interactionState`), and the response is QTI's,
@@ -553,7 +584,7 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
       allow for conformance.
 - [x] The outcome-processing suite (`apps/e2e/src/tests/outcome-processing-lit.spec.ts`) runs again
       instead of `describe.skip`, and passes.
-- [ ] The text-entry xfail stories (validation, pattern mask) pass, or the feature is "not
+- [x] The text-entry xfail stories (validation, pattern mask) pass, or the feature is "not
       supported" in phase 17; text entry's form data is not null.
 - [x] Test outcome processing after each submission, not only on `submit()`: roadmap 1 T8.
 - [x] A test-level `qti-set-outcome-value` on a `multiple` or `ordered` outcome sets the value (info
@@ -565,17 +596,24 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
       wrong (also the 1EdTech `adaptive_mh1` item). Spec cases for a container argument, a mix, NULL
       arguments and all-NULL (the result is NULL), also after `qti-set-outcome-value`. Found
       2026-12-07; `qti-ordered` has the same code, read from source, not run.
-- [ ] Adaptive items in a part with simultaneous submission are invalid (info model §5.159; found
+- [x] Adaptive items in a part with simultaneous submission are invalid (info model §5.159; found
       in T6). Today they run once, without their loop: rejected with a story that asserts it, or a
-      `Q-` entry and a "partial" row in phase 17.
-- [ ] `show-solution` (QTI 3 `qti-item-session-control`): the correct response the corrections
-      package shows once an item session is closed is taken away again when the candidate leaves the
-      item and comes back, because the view hook re-applies "scorer view or the host's
-      `showCorrectResponse`" to the item it renders. Found in phase 3, not run; first a story that
-      fails, then the fix or a `Q-` entry. Touches the corrections package.
-- [ ] Decide with the user: once an adaptive item is `completed`, are its interactions read-only
+      `Q-` entry and a "partial" row in phase 17. Decided 2026-12-10 with the user: they keep
+      running once (qti-decisions.md Q-4), and `qti-import` warns about them before delivery
+      (`behaviour.adaptive-in-simultaneous`, its I3), which starts now and does not hold up 10.0
+      (ROADMAP.md → Before 10.0). The "partial" row is phase 17's, linked to Q-4.
+- `show-solution` works as QTI says: **moved to 10.x** on 2026-12-10, with the user
+  ([show-solution.md](show-solution.md); qti-decisions.md Q-56, host-api.md → Decided, "The solution
+  state"). 10.0 has the state itself: `qti-test.showSolution(show, itemId?)` enters and leaves it
+  (#508). What the interactions show in it, `<test-show-solution>`, the corrections package's
+  `solution-display`, the host-migration entries and `qti-item.showSolution` are that file's.
+- [x] Decide with the user: once an adaptive item is `completed`, are its interactions read-only
       too? Its end-attempt buttons already close (issue #342, f99bbd07); QTI says the session closes,
-      and what review allows is `allow-review`'s. A `Q-` entry either way.
+      and what review allows is `allow-review`'s. A `Q-` entry either way. Decided 2026-12-09 with
+      the user: read-only (qti-decisions.md Q-57). It already was: `delivery` closes the session
+      once `completionStatus` is `completed` and `test-navigation` disables the item; the story
+      `Completed Item Is Read Only` (`adaptive-item.stories.ts`) now holds it, and fails with that
+      lock switched off.
 
 Found (2026-12-08): the outcome-processing suite was skipped because it never registered the
 elements; it now scores through `setOutcomes(…, itemId)` and asserts the QTI total (1, where its
@@ -622,6 +660,33 @@ and a resume mid-part that submits without reopening the answered item; that sto
 restore of `pendingOutcomes` removed. Q-3 stays a deviation, narrowed: an expression that reads the
 moment it runs (`duration`) can differ from a run at submission. CitoTestUit does not call
 `submit()` at hand-in (its T6 entry), so its saved states now hold default scores until it does.
+
+Found (2026-12-10, text entry): the pattern mask is matched in code, not through the input's
+`pattern` attribute, which the browser compiles with the `v` flag (Q-55); an empty response is
+`null`, so the empty check tests for both; an interaction's `name` reflects, so the form data follows
+a change of name. Several stories were `xfail` only because of the story itself: their tags were
+stale, and the overview story spread `disabled: false` as an attribute (`stories.md` now says a
+boolean attribute is present or absent). The three text-entry accessibility stories stay `xfail`
+until the accessibility work (decided with the user 2026-12-09).
+
+Found (2026-12-10, the solution state, core on `qti-test`): `qti-test.showSolution(show, itemId?)`
+asks `test-navigation`, which keeps the item sessions, to move one through `delivery`'s new
+`showItemSolution` (the table's `beginSolution`/`endSolution`); a refusal warns and changes nothing,
+and so does a test without `<test-navigation>`. `qti-test.solution.api.stories.ts` asserts entering,
+holding across navigation, leaving, by `itemId`, and the refusals. `qti-item` has no item session control
+and no lifecycle, so nothing gates a standalone item: its `showSolution` moves to phase 8 (decided
+with the user). Not covered: a state restored or assigned from `QtiTestState` seeds every
+session again, and seeding never gives `solution`, so the state does not survive a restore (the
+version 1 state cannot hold it, roadmap 1 T3d).
+
+Found (2026-12-10, the last `xfail` stories): six choice stories were `xfail` with no reason. The
+four vertical-writing stories (`qti-choice-interaction.vocabulary.stories.ts`) passed: stale tags.
+`Event Detail Content` rendered no `response-identifier`, which QTI requires, and `Disabled
+Individual Choice` used a `disabled` attribute that `qti-simple-choice` does not have (its
+`disabled` property reads `aria-disabled`); both stories are fixed, not the interaction. What stays
+`xfail` after this: the three text-entry accessibility stories (click on the label focuses the
+input, tab focus, read-only still focusable), deferred with the user on 2026-12-09 to the
+accessibility work (roadmap 6), so they do not hold up "Done when".
 
 Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
 remaining deviation has a `Q-` entry.
@@ -717,3 +782,45 @@ of the modules steps 2 and 3 move out; under partial (a), basic's public type ha
 members step 1a moves. For 10.x (steps 4 and 5, or all of them under (a) in 10.0): the bundle has
 none of the time and simultaneous modules either. The bundle check reads the build's metafile in
 CI, which is new tooling for this phase.
+
+### 20. Kennisnet's formative flow on QTI
+
+Plan: [host-api.md](host-api.md) → Decided "Kennisnet's formative flow moves onto QTI"
+(2026-12-10). Shrinks the members Kennisnet uses.
+
+- [ ] Check: do Kennisnet's items carry response processing, or does only its backend score?
+      (`setOutcomes` stays for hand-scored items, Q-54.) Our copy of its demonstration test
+      (`public/assets/api/kennisnet/`, 2026-12-10): 16 of 17 items carry response processing, the
+      open question (ITEM005) none; their real packages not checked.
+- [ ] Check: does QTI's solution state match what Kennisnet shows after Nakijken, or does it need
+      the corrections overlay (`solution-display="overlay"`)?
+- [ ] Session control in the package through `postLoadTestTransformCallback`
+      (`<qti-item-session-control max-attempts="…" show-solution="true"/>`); `kennisnet.spec.ts`
+      already does it for `max-attempts="0"`.
+- [ ] Nakijken ends the attempt through `<test-navigation>`; the `updateItemVariables` writes of
+      `numAttempts` and `completionStatus` go. Marks with `showCandidateCorrection(true)`, the
+      answer with `showSolution(true)` or the overlay.
+- [ ] Breaking entries in `kennisnet.md`; `kennisnet.spec.ts` runs the new flow.
+
+Done when: `kennisnet.spec.ts` runs Nakijken and review without `updateItemVariables`, and
+`kennisnet.md` lists only members `host-api.md` keeps.
+
+### 21. Backend scoring through a hook; requests as hooks
+
+Plan: [host-api.md](host-api.md) → Decided "Backend scoring through a hook" (2026-12-10, a
+proposal to design).
+
+- [ ] Design, in `host-api.md`: the cancelable event (plain verb, for example
+      `qc-item-response-process`) with `detail.respondWith(promise of outcomes)`, against a
+      callback property; where it fires (every ended attempt, and `submit()` of a simultaneous
+      part, likely in a batch form).
+- [ ] Not caught: the item's own response processing runs as now. Caught: the library waits,
+      applies the outcomes, ends the attempt and sends `qc-item-attempt-ended` (dispatched for
+      the first time).
+- [ ] An `.api` story per path, and the Kennisnet host test scoring through it.
+- [ ] The request events are hooks (host-api.md → Decided, 2026-12-10): every request is
+      cancelable, and `qti-test` and `qti-item` skip their default when a host called
+      `preventDefault()`; an `.api` story per request.
+
+Done when: a host scores through its backend with the hook alone, and `qc-item-attempt-ended`
+is sent after every ended attempt.

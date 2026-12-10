@@ -1,5 +1,43 @@
 # @qti-components/test
 
+## 2.0.0-next.54
+
+### Minor Changes
+
+- [#530](https://github.com/Citolab/qti-components/pull/530) [`991362c`](https://github.com/Citolab/qti-components/commit/991362cb7e781eb42d31ea41b3fcd756f4f42dd5) Thanks [@herrKlein](https://github.com/herrKlein)! - `<test-feedback>` shows the test's feedback (`qti-test-feedback`) where the host places it. With `access="atEnd"` (the default) it shows the end-of-test feedback that applies once the test is submitted; with `access="during"` the during-the-test feedback after each run of outcome processing. It shows a copy of the feedback's content, styled by the page, and is hidden while nothing applies. Before, a host had to read `getTestFeedback()` and render the feedback itself. Feedback on a test part counts for the whole test until test parts get their boundaries (roadmap 1 T7).
+
+## 2.0.0-next.53
+
+### Minor Changes
+
+- [#528](https://github.com/Citolab/qti-components/pull/528) [`31b5648`](https://github.com/Citolab/qti-components/commit/31b56489048c0087379ab6c01c4b8cbb2b75758b) Thanks [@herrKlein](https://github.com/herrKlein)! - Every exported name `plans/host-api.md` does not list is tagged `@internal` (roadmap 5, phase 10); nothing changes at runtime, and the published `.d.ts` keeps them: the tag says a host cannot rely on them.
+
+  - `@internal`: the Lit context objects `computedContext`, `configContext`, `qtiContext`, `sessionContext` and `testContext` (a host sets the contexts through the properties of the same name); `getItemByUri`; `dispatchPublic`, `listenPublic`, `PUBLIC_EVENTS`, `pluginState` and `controlStyles` from the plugin API, and the item events' `dispatchPublic` / `listenPublic`.
+  - `@qti-components/test` now also exports the details of its public events, `NavigationTarget`, `NavigationFailure` and `StateRefusal`, with `PublicEventMap` and `PublicEventName`. Until now only the plugin API did.
+  - `ModuleResolutionConfig` stays public: CitoTestUit imports it for `configurePci`.
+  - The mixins QTI-Editor builds on and each interaction's `/styles` entry stay public where they are.
+
+  Host-migration entries: `plans/host-migration/qti-player.md` (`test-color-scheme` and the plugin API).
+
+### Patch Changes
+
+- Updated dependencies [[`31b5648`](https://github.com/Citolab/qti-components/commit/31b56489048c0087379ab6c01c4b8cbb2b75758b)]:
+  - @qti-components/base@3.0.0-next.31
+  - @qti-components/elements@2.0.0-next.18
+  - @qti-components/transformers@2.0.0-next.9
+
+## 2.0.0-next.52
+
+### Minor Changes
+
+- [#508](https://github.com/Citolab/qti-components/pull/508) [`29adfc9`](https://github.com/Citolab/qti-components/commit/29adfc997f30402918bc20554cf069c4383331f5) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-test` has `showSolution(show, itemId?)`: a closed item whose `show-solution` is true enters QTI's solution state on request, and leaves it with `showSolution(false)`; the state holds while the candidate goes to other items and back. Anything else is refused with a warning. `delivery` has `showItemSolution`, the lifecycle table's `beginSolution` and `endSolution` for one item session. What the interactions show in the solution state comes in a later change (roadmap 5 phase 18; qti-decisions.md Q-56).
+
+### Patch Changes
+
+- [#501](https://github.com/Citolab/qti-components/pull/501) [`7b5ee68`](https://github.com/Citolab/qti-components/commit/7b5ee684e4c05bbba1721124d931117393da5fa3) Thanks [@herrKlein](https://github.com/herrKlein)! - `<test-next>` and `<test-prev>` document their `--button-*` slots and the `button` part. The slots are host API (CONTRACT §8); the old `--test-button-*` names still work for one major.
+- Updated dependencies [[`29adfc9`](https://github.com/Citolab/qti-components/commit/29adfc997f30402918bc20554cf069c4383331f5)]:
+  - @qti-components/delivery@0.1.0-next.17
+
 ## 2.0.0-next.51
 
 ### Major Changes

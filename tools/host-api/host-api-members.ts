@@ -71,6 +71,11 @@ export const SECTIONS: Section[] = [
     heading: '`<test-lock>` (`@qti-components/extended`)',
     owner: 'test-lock',
     testedIn: /\/test-lock(\.[\w-]+)?\.api\.stories\.ts$/
+  },
+  {
+    heading: 'Test plugins',
+    owner: 'test-plugins',
+    testedIn: /\/test-[\w-]+(\.[\w-]+)?\.api\.stories\.ts$/
   }
 ];
 

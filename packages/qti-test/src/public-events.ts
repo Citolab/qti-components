@@ -111,7 +111,7 @@ export interface PublicEventMap {
 /** @public */
 export type PublicEventName = keyof PublicEventMap;
 
-/** @public */
+/** @internal */
 export const PUBLIC_EVENTS: Record<PublicEventName, PublicEventDeclaration> = {
   'qc-test-navigate': { kind: 'request', scope: 'test', deprecated: 'cito-test-navigate' },
   'qc-test-end-attempt': { kind: 'request', scope: 'test', deprecated: 'cito-test-end-attempt' },
@@ -148,7 +148,7 @@ declare global {
  * Dispatch a public event, and its deprecated name with the same `detail` object. The detail is
  * always an object so `listenPublic` can tell the two apart from one dispatch.
  *
- * @public
+ * @internal
  */
 export function dispatchPublic<K extends PublicEventName>(
   target: EventTarget,
@@ -162,7 +162,7 @@ export function dispatchPublic<K extends PublicEventName>(
  * Listen for a public event and its deprecated name; the handler runs once for a sender that
  * dispatched both. See `listenDeclared`.
  *
- * @public
+ * @internal
  */
 export function listenPublic<K extends PublicEventName>(
   target: EventTarget,

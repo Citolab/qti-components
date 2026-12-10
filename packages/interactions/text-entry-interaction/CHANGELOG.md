@@ -1,5 +1,13 @@
 # @qti-components/text-entry-interaction
 
+## 2.0.0-next.10
+
+### Patch Changes
+
+- [#502](https://github.com/Citolab/qti-components/pull/502) [`341faa1`](https://github.com/Citolab/qti-components/commit/341faa163716161d8153461094b673113d0af9df) Thanks [@herrKlein](https://github.com/herrKlein)! - Extended text checks `pattern-mask` the way text entry does: whether or not the item has a `data-patternmask-message`, against the whole response (an alternation such as `cat|dog` no longer matches `cats`), and a mask that is not a regular expression accepts no response instead of throwing (Q-55 in `plans/qti-decisions.md`). The check is shared from the interactions core.
+- Updated dependencies [[`341faa1`](https://github.com/Citolab/qti-components/commit/341faa163716161d8153461094b673113d0af9df)]:
+  - @qti-components/interactions-core@3.0.0-next.14
+
 ## 2.0.0-next.9
 
 ### Patch Changes

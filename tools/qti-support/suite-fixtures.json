@@ -1,0 +1,1060 @@
+{
+  "suite": "b058156e3d7c7bcc45e18b1c5cb334d8e556c5e2",
+  "files": [
+    {
+      "path": "Advanced/Q10-hotspot/hotspot-interaction-multiple.xml",
+      "from": "qti3.0/Advanced/Q10 - Hotspot/hotspot-interaction-multiple.xml",
+      "sha": "197d9f3ced1feae175254edba0dc10d408b5b573"
+    },
+    {
+      "path": "Advanced/Q10-hotspot/hotspot-interaction-shapes.xml",
+      "from": "qti3.0/Advanced/Q10 - Hotspot/hotspot-interaction-shapes.xml",
+      "sha": "6d7cd9d1a05c0fef4c5e1375e49c4699fec4729f"
+    },
+    {
+      "path": "Advanced/Q10-hotspot/hotspot-interaction-single.xml",
+      "from": "qti3.0/Advanced/Q10 - Hotspot/hotspot-interaction-single.xml",
+      "sha": "eb6f8ddd74c5d46b9461c765a384ef7c568c4110"
+    },
+    {
+      "path": "Advanced/Q10-hotspot/hotspot-sv-1.xml",
+      "from": "qti3.0/Advanced/Q10 - Hotspot/hotspot-sv-1.xml",
+      "sha": "f5716d9af4ea4d06460f26e8bd9455c4179a3ebb"
+    },
+    {
+      "path": "Advanced/Q10-hotspot/hotspot-sv-2.xml",
+      "from": "qti3.0/Advanced/Q10 - Hotspot/hotspot-sv-2.xml",
+      "sha": "37b438dc39f54a74b527c5a0b056a585d950a39d"
+    },
+    {
+      "path": "Advanced/Q10-hotspot/images/plants.svg",
+      "from": "qti3.0/Advanced/Q10 - Hotspot/images/plants.svg",
+      "sha": "3d5fbd6363a738edec0f55146e587e235469f34a"
+    },
+    {
+      "path": "Advanced/Q10-hotspot/images/ukair.png",
+      "from": "qti3.0/Advanced/Q10 - Hotspot/images/ukair.png",
+      "sha": "2ce5e2da7130651809b4a5fe44b636d8048fe5df"
+    },
+    {
+      "path": "Advanced/Q11-hottext/hot-text-interaction-1.xml",
+      "from": "qti3.0/Advanced/Q11 - Hot-text Interaction/hot-text-interaction-1.xml",
+      "sha": "1f82e9e815340db616734af3b63a7f5979f54dd9"
+    },
+    {
+      "path": "Advanced/Q11-hottext/hot-text-interaction-2.xml",
+      "from": "qti3.0/Advanced/Q11 - Hot-text Interaction/hot-text-interaction-2.xml",
+      "sha": "ed09068d2d25bf57feb255069cd25c157468398e"
+    },
+    {
+      "path": "Advanced/Q11-hottext/hottext-sv-1.xml",
+      "from": "qti3.0/Advanced/Q11 - Hot-text Interaction/hottext-sv-1.xml",
+      "sha": "b9ebea45168e85ed0df2419ac1432ea8817894a7"
+    },
+    {
+      "path": "Advanced/Q11-hottext/hottext-sv-2.xml",
+      "from": "qti3.0/Advanced/Q11 - Hot-text Interaction/hottext-sv-2.xml",
+      "sha": "8662dc0efc50d3daa1153bbe9bdf3a957c588e92"
+    },
+    {
+      "path": "Advanced/Q12-inline-choice/inline-choice-composite.xml",
+      "from": "qti3.0/Advanced/Q12 - Inline Choice Interaction/inline-choice-composite.xml",
+      "sha": "9b71d7c27a3415023e71f578c9fbc7ff7c99970c"
+    },
+    {
+      "path": "Advanced/Q12-inline-choice/inline-choice-invalid.xml",
+      "from": "qti3.0/Advanced/Q12 - Inline Choice Interaction/inline-choice-invalid.xml",
+      "sha": "11c13fa86e8bfc15a8c91cdac689d6bc26d089ed"
+    },
+    {
+      "path": "Advanced/Q12-inline-choice/inline-choice-mathml.xml",
+      "from": "qti3.0/Advanced/Q12 - Inline Choice Interaction/inline-choice-mathml.xml",
+      "sha": "38cec908651792d8e43800790108e106cd1aaa64"
+    },
+    {
+      "path": "Advanced/Q12-inline-choice/inline-choice-sv-1.xml",
+      "from": "qti3.0/Advanced/Q12 - Inline Choice Interaction/inline-choice-sv-1.xml",
+      "sha": "608ec1311d0177d52bde0039e95b9995382f1d8d"
+    },
+    {
+      "path": "Advanced/Q12-inline-choice/inline-choice-sv-2.xml",
+      "from": "qti3.0/Advanced/Q12 - Inline Choice Interaction/inline-choice-sv-2.xml",
+      "sha": "7db5e46ec8d7606bfc98e684cebc4e5ccfdd1185"
+    },
+    {
+      "path": "Advanced/Q12-inline-choice/inline-choice-sv-3.xml",
+      "from": "qti3.0/Advanced/Q12 - Inline Choice Interaction/inline-choice-sv-3.xml",
+      "sha": "4eb8df0affb6d8b44b8907f312048bec52c8d511"
+    },
+    {
+      "path": "Advanced/Q12-inline-choice/inline-choice.xml",
+      "from": "qti3.0/Advanced/Q12 - Inline Choice Interaction/inline-choice.xml",
+      "sha": "332a010496964974361e94a18ec98fe3ecc682c5"
+    },
+    {
+      "path": "Advanced/Q13/match-example-1.xml",
+      "from": "qti3.0/Advanced/Q13 - Match Interaction/match-example-1.xml",
+      "sha": "5e587b710d5766af4c92a87e8c7ff90bf2082027"
+    },
+    {
+      "path": "Advanced/Q13/match-example-2.xml",
+      "from": "qti3.0/Advanced/Q13 - Match Interaction/match-example-2.xml",
+      "sha": "6899ef42f5a9419aaef1e84d1cf53164f5f77d77"
+    },
+    {
+      "path": "Advanced/Q13/match-example-sv-1.xml",
+      "from": "qti3.0/Advanced/Q13 - Match Interaction/match-example-sv-1.xml",
+      "sha": "bb76424a3e2ee43c5f4656b4088ee3dd4257f1ad"
+    },
+    {
+      "path": "Advanced/Q13/match-example-sv-2.xml",
+      "from": "qti3.0/Advanced/Q13 - Match Interaction/match-example-sv-2.xml",
+      "sha": "9382d6559d547fd7347b9111b9ba60898d998484"
+    },
+    {
+      "path": "Advanced/Q13/match-example-sv-3.xml",
+      "from": "qti3.0/Advanced/Q13 - Match Interaction/match-example-sv-3.xml",
+      "sha": "2122ca4adf398d8ce92c5db27cccd3d8199eb82d"
+    },
+    {
+      "path": "Advanced/Q2/choice-interaction-invalid-cardinality.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/single-cardinality/choice-interaction-invalid-cardinality.xml",
+      "sha": "7061b5907078db585f333fba86c2f5177f13c420"
+    },
+    {
+      "path": "Advanced/Q2/choice-interaction-invalid-minchoices.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/single-cardinality/choice-interaction-invalid-minchoices.xml",
+      "sha": "a0f689e63518431c931f3c160ff6546e75cb47dc"
+    },
+    {
+      "path": "Advanced/Q2/images/sign.png",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/single-cardinality/images/sign.png",
+      "sha": "72200caa61f5e1deb327958753a6ddc4b6d0418f"
+    },
+    {
+      "path": "Advanced/Q2/multiple-cardinality-sv-4a.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-4a.xml",
+      "sha": "adcb36a261f574c09da162ba4936c1273d75f84c"
+    },
+    {
+      "path": "Advanced/Q2/multiple-cardinality-sv-4b.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-4b.xml",
+      "sha": "f9a0809222b3a8f439650e8d225310851e27f48c"
+    },
+    {
+      "path": "Advanced/Q2/multiple-cardinality-sv-4c.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-4c.xml",
+      "sha": "52c905b0e421d459a00cb3c49f294b476743928b"
+    },
+    {
+      "path": "Advanced/Q2/multiple-cardinality-sv-4d.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-4d.xml",
+      "sha": "472c15e753dae45ad7085aeff443819a297e18ec"
+    },
+    {
+      "path": "Advanced/Q2/single-cardinality-sv-4a.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-4a.xml",
+      "sha": "75b224b8e28a06497d92920cec1d58df3acb02a2"
+    },
+    {
+      "path": "Advanced/Q2/single-cardinality-sv-4b.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-4b.xml",
+      "sha": "6fb04ed8268c04d1ae9b55cdc66b83b0a40ff165"
+    },
+    {
+      "path": "Advanced/Q2/single-cardinality-sv-4c.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-4c.xml",
+      "sha": "1e54c8e5d57d6604ecd611410e67cf7b9bfd0873"
+    },
+    {
+      "path": "Advanced/Q2/single-cardinality-sv-4d.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-4d.xml",
+      "sha": "c529dd1a67a6f5de6a25f100c5b51fd2ac0a753e"
+    },
+    {
+      "path": "Advanced/Q5/extended-text-sv-3.xml",
+      "from": "qti3.0/Advanced/Q5 - Extended Text Entry Interaction/baseType-string/extended-text-sv-3.xml",
+      "sha": "320870cf953f8d900135c1154d09da41467608aa"
+    },
+    {
+      "path": "Advanced/Q5/extended-text-sv-4.xml",
+      "from": "qti3.0/Advanced/Q5 - Extended Text Entry Interaction/baseType-string/extended-text-sv-4.xml",
+      "sha": "757a1d9f98df941cef6284611b117fb38f58eedd"
+    },
+    {
+      "path": "Advanced/Q5/images/postcard.png",
+      "from": "qti3.0/Advanced/Q5 - Extended Text Entry Interaction/baseType-string/images/postcard.png",
+      "sha": "763abec338a7fcd51d580cc46ced5dce5d87caac"
+    },
+    {
+      "path": "Advanced/Q6/gap-match-example-1.xml",
+      "from": "qti3.0/Advanced/Q6 - Gap Match Interaction/gap-match-example-1.xml",
+      "sha": "bd49615b34662f60a5fd8fbd40b768ef48a10e9c"
+    },
+    {
+      "path": "Advanced/Q6/gap-match-example-2.xml",
+      "from": "qti3.0/Advanced/Q6 - Gap Match Interaction/gap-match-example-2.xml",
+      "sha": "c5e9a698ea74f7534fdafe24a311c101ad6e2708"
+    },
+    {
+      "path": "Advanced/Q6/gap-match-example-3.xml",
+      "from": "qti3.0/Advanced/Q6 - Gap Match Interaction/gap-match-example-3.xml",
+      "sha": "6ef09a048967ce32cbdb58f9bfc717ad01258c8a"
+    },
+    {
+      "path": "Advanced/Q6/gap-match-sv-1.xml",
+      "from": "qti3.0/Advanced/Q6 - Gap Match Interaction/gap-match-sv-1.xml",
+      "sha": "975086503e6a2ddd4977f01b4e240590265cb8a6"
+    },
+    {
+      "path": "Advanced/Q6/gap-match-sv-2.xml",
+      "from": "qti3.0/Advanced/Q6 - Gap Match Interaction/gap-match-sv-2.xml",
+      "sha": "8508cab3fc30ebae05e82bbe81b693824cae0ccf"
+    },
+    {
+      "path": "Advanced/Q6/gap-match-sv-3.xml",
+      "from": "qti3.0/Advanced/Q6 - Gap Match Interaction/gap-match-sv-3.xml",
+      "sha": "bfdc9b7724bc4ac29e60a57396ec3916365f6c64"
+    },
+    {
+      "path": "Advanced/Q6/gap-match-sv-4.xml",
+      "from": "qti3.0/Advanced/Q6 - Gap Match Interaction/gap-match-sv-4.xml",
+      "sha": "b94fddc7b60575d835416a3dc9d02df31fbe2f71"
+    },
+    {
+      "path": "Advanced/Q8/assessment.xml",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/assessment.xml",
+      "sha": "f55065f2081b0783051ab0a6678a08661b23b360"
+    },
+    {
+      "path": "Advanced/Q8/graphic-gap-match-interaction-1.xml",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/graphic-gap-match-interaction-1.xml",
+      "sha": "e770ce009714d21a384ad3a945fa8f364782c39c"
+    },
+    {
+      "path": "Advanced/Q8/graphic-gap-match-interaction-2.xml",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/graphic-gap-match-interaction-2.xml",
+      "sha": "db66eff996c8e5fb3f0baac3c4653e3ca0b37f00"
+    },
+    {
+      "path": "Advanced/Q8/graphic-gap-match-sv-1.xml",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/graphic-gap-match-sv-1.xml",
+      "sha": "11af7570078d1e8dd9976617882c496b7209b1bc"
+    },
+    {
+      "path": "Advanced/Q8/graphic-gap-match-sv-2.xml",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/graphic-gap-match-sv-2.xml",
+      "sha": "8ffbe922ad8421b7fdabba94cdeba23d1ff448ae"
+    },
+    {
+      "path": "Advanced/Q8/graphic-gap-match-sv-3.xml",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/graphic-gap-match-sv-3.xml",
+      "sha": "89b919b5c6b5ce2f80f602e0a3a6ce3640d4392f"
+    },
+    {
+      "path": "Advanced/Q8/graphic-gap-match-sv-4.xml",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/graphic-gap-match-sv-4.xml",
+      "sha": "b9bcfa0ac5ccee465c99898a6e47e508760ac654"
+    },
+    {
+      "path": "Advanced/Q8/images/a-cw.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/a-cw.png",
+      "sha": "2b080a0f139a85ab64dc09609a61b72424635055"
+    },
+    {
+      "path": "Advanced/Q8/images/b-ww2.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/b-ww2.png",
+      "sha": "4206b21d26ad398dac5fa8e9625dd7f9f2cf0f43"
+    },
+    {
+      "path": "Advanced/Q8/images/c-vietnam.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/c-vietnam.png",
+      "sha": "23e00961e0ba306befd57d0ea74c07a5640e9810"
+    },
+    {
+      "path": "Advanced/Q8/images/cbg.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/cbg.png",
+      "sha": "144b29296376ee2cda0de1d2202a5213e988906d"
+    },
+    {
+      "path": "Advanced/Q8/images/d-bay.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/d-bay.png",
+      "sha": "43c59806cb3fca91e0dcddde6c21b9957e146de5"
+    },
+    {
+      "path": "Advanced/Q8/images/ebg.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/ebg.png",
+      "sha": "38af8170a20d7701e9c43c1b2d21cde1fe9cbaf9"
+    },
+    {
+      "path": "Advanced/Q8/images/edi.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/edi.png",
+      "sha": "557365c9780707ecbcbe0af2b4930808f163cd08"
+    },
+    {
+      "path": "Advanced/Q8/images/gla.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/gla.png",
+      "sha": "49eec0f2eccfb769689c052377f7c052607c9dad"
+    },
+    {
+      "path": "Advanced/Q8/images/man.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/man.png",
+      "sha": "c7f957f2f7733ec8366b9baf370a074f1542cd20"
+    },
+    {
+      "path": "Advanced/Q8/images/mch.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/mch.png",
+      "sha": "b72dc0f517faf68e92f76d96b5e796e660123fda"
+    },
+    {
+      "path": "Advanced/Q8/images/timeline-558.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/timeline-558.png",
+      "sha": "d3e4159ec8fe20e57ece0092e84cc9abccc75df0"
+    },
+    {
+      "path": "Advanced/Q8/images/ukairtags.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/ukairtags.png",
+      "sha": "a01ddc1b777b74fc327f95b9fe5fa035209c8472"
+    },
+    {
+      "path": "Advanced/Q8/imsmanifest.xml",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/imsmanifest.xml",
+      "sha": "def5e1a35881c44b47e43c0e64f3bc3410efaf66"
+    },
+    {
+      "path": "Advanced/S3-S4/imsmanifest.xml",
+      "from": "qti3.0/Advanced/S3 and S4/imsmanifest.xml",
+      "sha": "b0db7e2dc34ff0313c12aafed6a64725d183fab3"
+    },
+    {
+      "path": "Advanced/S3-S4/items/item-1.xml",
+      "from": "qti3.0/Advanced/S3 and S4/items/item-1.xml",
+      "sha": "ea066942db1d999d8a073be75fe2339037283029"
+    },
+    {
+      "path": "Advanced/S3-S4/items/item-2.xml",
+      "from": "qti3.0/Advanced/S3 and S4/items/item-2.xml",
+      "sha": "656a6311ed8bb4b1662dbbd9780791402278b73a"
+    },
+    {
+      "path": "Advanced/S3-S4/items/item-3.xml",
+      "from": "qti3.0/Advanced/S3 and S4/items/item-3.xml",
+      "sha": "dddb59a2857a4ffbe8e4991ab86bb87148ef77f2"
+    },
+    {
+      "path": "Advanced/S3-S4/items/item-4.xml",
+      "from": "qti3.0/Advanced/S3 and S4/items/item-4.xml",
+      "sha": "18e2894cade339b88e4fb262030e4044535940a2"
+    },
+    {
+      "path": "Advanced/S3-S4/items/item-5.xml",
+      "from": "qti3.0/Advanced/S3 and S4/items/item-5.xml",
+      "sha": "5210f2b6831a776fd88daaf2cbb26b1d0cda25f1"
+    },
+    {
+      "path": "Advanced/S3-S4/items/item-6.xml",
+      "from": "qti3.0/Advanced/S3 and S4/items/item-6.xml",
+      "sha": "4492d324a19f1d36fa6d807f751e5242c84ecded"
+    },
+    {
+      "path": "Advanced/S3-S4/readme.md",
+      "from": "qti3.0/Advanced/S3 and S4/readme.md",
+      "sha": "b4c557c34360f759e7909cd256defa655258529d"
+    },
+    {
+      "path": "Advanced/S3-S4/s3selection_s4ordering.xml",
+      "from": "qti3.0/Advanced/S3 and S4/s3selection_s4ordering.xml",
+      "sha": "f9e2d1e8b226dc6e4946cba77c45f2dfb9c96afd"
+    },
+    {
+      "path": "Advanced/T1/assessment.xml",
+      "from": "qti3.0/Advanced/T1 - Outcome Declaration/assessment.xml",
+      "sha": "caae7cdf19af7d019f3910c695f9eec9ec0aa624"
+    },
+    {
+      "path": "Advanced/T1/items/item-1.xml",
+      "from": "qti3.0/Advanced/T1 - Outcome Declaration/items/item-1.xml",
+      "sha": "b78748a14a716a6902571b3e964d8dfeb80e1276"
+    },
+    {
+      "path": "Advanced/T1/items/item-2.xml",
+      "from": "qti3.0/Advanced/T1 - Outcome Declaration/items/item-2.xml",
+      "sha": "138eb9027d218d290ea360f3c25f1395f2013224"
+    },
+    {
+      "path": "Advanced/T1/items/item-3.xml",
+      "from": "qti3.0/Advanced/T1 - Outcome Declaration/items/item-3.xml",
+      "sha": "a4b1b078b88ba79981c408fdba97488fdca6b683"
+    },
+    {
+      "path": "Advanced/T12/README.md",
+      "from": "qti3.0/Advanced/T12 - Sections/README.md",
+      "sha": "6ff6a1619ec350cea96a34859d66395a2c7efdd4"
+    },
+    {
+      "path": "Advanced/T12/assessment.xml",
+      "from": "qti3.0/Advanced/T12 - Sections/assessment.xml",
+      "sha": "d0d26efcb202084c1d64aa7283475fb8a60750f1"
+    },
+    {
+      "path": "Advanced/T12/imsmanifest.xml",
+      "from": "qti3.0/Advanced/T12 - Sections/imsmanifest.xml",
+      "sha": "6b6f249e3dec963b425d8dfddc936639385e53d1"
+    },
+    {
+      "path": "Advanced/T12/items/item-1.xml",
+      "from": "qti3.0/Advanced/T12 - Sections/items/item-1.xml",
+      "sha": "2ce07ff7f79bc160b1b688a1857f2b1a883477b2"
+    },
+    {
+      "path": "Advanced/T12/items/item-2.xml",
+      "from": "qti3.0/Advanced/T12 - Sections/items/item-2.xml",
+      "sha": "0764b8d6b26e2f799b32dfdc7d04aa9ae73b3b13"
+    },
+    {
+      "path": "Advanced/T12/items/item-3.xml",
+      "from": "qti3.0/Advanced/T12 - Sections/items/item-3.xml",
+      "sha": "e1657f26a11e64643dd5e6dca801c1d8f8c0b6dd"
+    },
+    {
+      "path": "Advanced/T12/items/item-4.xml",
+      "from": "qti3.0/Advanced/T12 - Sections/items/item-4.xml",
+      "sha": "2309f6a7912ad9dcc6b91e46807bb84c4189a0b7"
+    },
+    {
+      "path": "Advanced/T12/items/item-5.xml",
+      "from": "qti3.0/Advanced/T12 - Sections/items/item-5.xml",
+      "sha": "39d61215476a86b6e24169337744581af9ca569e"
+    },
+    {
+      "path": "Advanced/T12/items/item-6.xml",
+      "from": "qti3.0/Advanced/T12 - Sections/items/item-6.xml",
+      "sha": "e9d668aadbcb8e81f5e86ab6f5ba676f67962c4e"
+    },
+    {
+      "path": "Advanced/T12/items/item-7.xml",
+      "from": "qti3.0/Advanced/T12 - Sections/items/item-7.xml",
+      "sha": "a858fdb0584462f1c95776a6e43ed40971d93ed4"
+    },
+    {
+      "path": "Advanced/T12/items/item-8.xml",
+      "from": "qti3.0/Advanced/T12 - Sections/items/item-8.xml",
+      "sha": "4a50e06ca52a7173df2c7103c4c403035c793fbc"
+    },
+    {
+      "path": "Advanced/T12/section3.xml",
+      "from": "qti3.0/Advanced/T12 - Sections/section3.xml",
+      "sha": "c8ff1e4880d5de7064ab62829cb50d67e65976b0"
+    },
+    {
+      "path": "Advanced/T5/README.md",
+      "from": "qti3.0/Advanced/T5 - Test Parts - Item Session Control/README.md",
+      "sha": "49ae42d286ef531879dff01e2468bda58d1b64ac"
+    },
+    {
+      "path": "Advanced/T5/assessment.xml",
+      "from": "qti3.0/Advanced/T5 - Test Parts - Item Session Control/assessment.xml",
+      "sha": "51bd73d1bda8f41cf753af79f6d285076cdbf43b"
+    },
+    {
+      "path": "Advanced/T5/imsmanifest.xml",
+      "from": "qti3.0/Advanced/T5 - Test Parts - Item Session Control/imsmanifest.xml",
+      "sha": "65764c6461cdbd8dc68f63ddbc9fcb81fe504f36"
+    },
+    {
+      "path": "Advanced/T5/items/item-1.xml",
+      "from": "qti3.0/Advanced/T5 - Test Parts - Item Session Control/items/item-1.xml",
+      "sha": "020dac80debaf82e34e5eb978d9204ba4a07ffdf"
+    },
+    {
+      "path": "Advanced/T5/items/item-2.xml",
+      "from": "qti3.0/Advanced/T5 - Test Parts - Item Session Control/items/item-2.xml",
+      "sha": "72546a5a42d4bd9803297ae2ebca434873b57b90"
+    },
+    {
+      "path": "Advanced/T5/items/item-3.xml",
+      "from": "qti3.0/Advanced/T5 - Test Parts - Item Session Control/items/item-3.xml",
+      "sha": "0389480a3cde7d835a33f214a136a799fb74cb4d"
+    },
+    {
+      "path": "Basic/A1/alternate-text-for-graphics.xml",
+      "from": "qti3.0/Basic/A1 - Alternate Text for Graphics/alternate-text-for-graphics.xml",
+      "sha": "f35506b189a232266b5a80f3245a6c4196b6f019"
+    },
+    {
+      "path": "Basic/A1/images/exemplarSection01_flamingos.png",
+      "from": "qti3.0/Basic/A1 - Alternate Text for Graphics/images/exemplarSection01_flamingos.png",
+      "sha": "0bd6d94d89514cd08c28ec409e7ed39333ac2559"
+    },
+    {
+      "path": "Basic/I9b/map-response-identifier.xml",
+      "from": "qti3.0/Basic/I9b - Response Processing Fixed Template/map-response-identifier/map-response-identifier.xml",
+      "sha": "ecde6dda38d3f16f89af25916475afd551cfbef3"
+    },
+    {
+      "path": "Basic/I9b/match-correct-identifier.xml",
+      "from": "qti3.0/Basic/I9b - Response Processing Fixed Template/match-correct-identifier/match-correct-identifier.xml",
+      "sha": "d6703d79f03bde47fe31427ac624dadd258c2fad"
+    },
+    {
+      "path": "Basic/Q2/images/sign.png",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/images/sign.png",
+      "sha": "72200caa61f5e1deb327958753a6ddc4b6d0418f"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-1.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-1.xml",
+      "sha": "55a462a0ae99a42c46b8eb1b7d1a2d136c6f6ba9"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-2a.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-2a.xml",
+      "sha": "3190567ea6ddaedabb7dac309b5520d99870b92d"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-2b.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-2b.xml",
+      "sha": "35b61565316f1e75ce71a2c131368ed28089f052"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-2c.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-2c.xml",
+      "sha": "30753a69135c013e687310fae12fe98b4f32a016"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-2d.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-2d.xml",
+      "sha": "6af3f8b3b8909d151677a0db5ec7328c55cafaf3"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-3a.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-3a.xml",
+      "sha": "acea75df424490033d701d0b5886602448151315"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-3b.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-3b.xml",
+      "sha": "7b354efbe5eebce35ea4f2f2bcf9ab5fe15ec744"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-3c.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-3c.xml",
+      "sha": "eb026f28537c77398e269e297eaa29caa83ff78c"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-3d.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-3d.xml",
+      "sha": "45d27d648ce370640aa3ed534399c598a4db4e48"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-3e.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-3e.xml",
+      "sha": "66ab9a69ca5c1eb47b294c078fcd14bdcbf5a421"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-3f.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-3f.xml",
+      "sha": "77f695b7dc0c34f0bcacb048ab2002cf5ebc75b5"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-3g.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-3g.xml",
+      "sha": "21963649b289e819907eb04cba2430bfda20f9fb"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-3h.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-3h.xml",
+      "sha": "cd0592e0bb24d501ef2910ba7a196563af2a0d8a"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-3i.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-3i.xml",
+      "sha": "940c71ebe5f2a12649e496a9de0961cd63b7aa53"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-3j.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-3j.xml",
+      "sha": "cff1f7179f314b1f715279d6d500ee21f556c5f5"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-3k.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-3k.xml",
+      "sha": "25cf203f5133570c32339c5adb5bc2df9da16a5f"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality-sv-3l.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-3l.xml",
+      "sha": "078652c614f10844544e3d4a7a506a4cdc74a353"
+    },
+    {
+      "path": "Basic/Q2/multiple-cardinality.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality.xml",
+      "sha": "25835d990339f3f8b7637acea815bb3ee485cfac"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-invalid.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-invalid.xml",
+      "sha": "ccb2ddd1aef84aa010db540d8d4215fae656bca4"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-1.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-1.xml",
+      "sha": "e3a9b71a05d40bc83aedf19a5fa8345ea41de6ec"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-2a.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-2a.xml",
+      "sha": "325c432e5e721a3d70c9089395cf235eeb58b691"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-2b.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-2b.xml",
+      "sha": "3e990712cf354142cf821f11ef6172642000d684"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-2c.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-2c.xml",
+      "sha": "c704e442229bc43d0430bde394d4b604bdf0c3b3"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-2d.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-2d.xml",
+      "sha": "341f1797597a709161a479b2aaf0fd614e8267ec"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-3a.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-3a.xml",
+      "sha": "f69ac5e11ce49a8a31419006c59d6c9b11203134"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-3b.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-3b.xml",
+      "sha": "6a5f7a67be263731b7539e35d37de695df13cb7c"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-3c.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-3c.xml",
+      "sha": "ba9545828dcf80c74572a9b49ad45938fd0b2f45"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-3d.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-3d.xml",
+      "sha": "1b5da1672a1d86f087777a358913b27d05eb07eb"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-3e.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-3e.xml",
+      "sha": "0db48d7d837691cd16cffe874081235a56cdbf95"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-3f.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-3f.xml",
+      "sha": "1854f09f6c95057bfaf8c11121765d2408b8968d"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-3g.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-3g.xml",
+      "sha": "e84c37a8d9096b9de7508e912a3524168a28017e"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-3h.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-3h.xml",
+      "sha": "e287d456e751ee48f1f45a7097febaca1f1edd4c"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-3i.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-3i.xml",
+      "sha": "0787af0382249eb710c608ea17768b01079afd5d"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-3j.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-3j.xml",
+      "sha": "56af24197526ef4e4fba1a8f30a19ca678838ad3"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-3k.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-3k.xml",
+      "sha": "e00fb4ee9b90f6916eca65f0a9523de21d3b3ee0"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality-sv-3l.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-3l.xml",
+      "sha": "0d09a9fd29e3cde960fa93fa122431782e20bef6"
+    },
+    {
+      "path": "Basic/Q2/single-cardinality.xml",
+      "from": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/single-cardinality.xml",
+      "sha": "bb295c6ff333a854d8c591a76ab7a8d96ca77098"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-1.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-1.xml",
+      "sha": "1363af82d1ee9ad50af06000e0c6808e06b30f66"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-2a.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-2a.xml",
+      "sha": "12e9226d632a6313f56c088ea39a1536745b60f5"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-2b.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-2b.xml",
+      "sha": "19a42edd2442569fe1d6194f156840a4c84de0dc"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-2c.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-2c.xml",
+      "sha": "593c2e33b417fe32907a65fe537ea979ae8fbff3"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-2d.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-2d.xml",
+      "sha": "e12b34ecbf45d7881ded6027082d5ebd987cc9a6"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-2e.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-2e.xml",
+      "sha": "db17c320d437d766e366096b111d3c3f8a33da2a"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-2f.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-2f.xml",
+      "sha": "91763347023b81b4f5ce468bf69ff6a8c8a0fbd2"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-2g.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-2g.xml",
+      "sha": "b249ce5c0d9689ef0c579814ed2ae5aa8e2ed83a"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-2h.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-2h.xml",
+      "sha": "6579ec713511fc03da5414ddbed423e2909f680e"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-2i.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-2i.xml",
+      "sha": "cc8550eacf8010ae475d6420f258af579e938a85"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-2j.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-2j.xml",
+      "sha": "2a952502d93c4299a694b5d27e984d91c8eccc41"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-2k.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-2k.xml",
+      "sha": "236a691e2efb4e08c6dc5af6ae8fffd5e8ca66d8"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-2l.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-2l.xml",
+      "sha": "6259966a51c743fafdcd962a2030bf5f3fdc4abe"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-2m.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-2m.xml",
+      "sha": "fefc9bd4d02d50f67cb7e35e2b9c8b171ee545d3"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-2n.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-2n.xml",
+      "sha": "16877d5da5b4c7512a21c992e3692ed7caa248ce"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-2o.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-2o.xml",
+      "sha": "31b56b34d27fcddbe38eb27031244a6c91c0cb3d"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-2p.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-2p.xml",
+      "sha": "a970e54821530f9ea0ef74dfd206842d37fb29a9"
+    },
+    {
+      "path": "Basic/Q20/text-entry-sv-3.xml",
+      "from": "qti3.0/Basic/Q20 - Text Entry Interaction/baseType-string/text-entry-sv-3.xml",
+      "sha": "fad7ad38926e3151eefcd7339bbc147d33182e9a"
+    },
+    {
+      "path": "Basic/Q5/base-type-string-invalid.xml",
+      "from": "qti3.0/Basic/Q5 - Extended Text Entry Interaction/baseType-string/base-type-string-invalid.xml",
+      "sha": "43692ab070d3d27ccfbd5b3b066b6686f94bcf30"
+    },
+    {
+      "path": "Basic/Q5/base-type-string.xml",
+      "from": "qti3.0/Basic/Q5 - Extended Text Entry Interaction/baseType-string/base-type-string.xml",
+      "sha": "3506ea4551293bb60c1c1b07214d7fdc2f478c81"
+    },
+    {
+      "path": "Basic/Q5/extended-text-sv-1.xml",
+      "from": "qti3.0/Basic/Q5 - Extended Text Entry Interaction/baseType-string/extended-text-sv-1.xml",
+      "sha": "02eea5a5813daec83b87145c5fbde77d3db0b394"
+    },
+    {
+      "path": "Basic/Q5/extended-text-sv-2a.xml",
+      "from": "qti3.0/Basic/Q5 - Extended Text Entry Interaction/baseType-string/extended-text-sv-2a.xml",
+      "sha": "7d390bbcfe53b83f60753b76ec790a348dcd6dee"
+    },
+    {
+      "path": "Basic/Q5/extended-text-sv-2b.xml",
+      "from": "qti3.0/Basic/Q5 - Extended Text Entry Interaction/baseType-string/extended-text-sv-2b.xml",
+      "sha": "2a6be5722dc9024dd20c3bd6e48d50c84117c6d1"
+    },
+    {
+      "path": "Basic/Q5/extended-text-sv-2c.xml",
+      "from": "qti3.0/Basic/Q5 - Extended Text Entry Interaction/baseType-string/extended-text-sv-2c.xml",
+      "sha": "ad11b4fc832d9803f7be8eba6be8232066428568"
+    },
+    {
+      "path": "Basic/T4-T7/assessment.xml",
+      "from": "qti3.0/Basic/T4 and T7 - Test Structures/assessment.xml",
+      "sha": "1d2ebb2246e19312fbb3983197e22d9319356321"
+    },
+    {
+      "path": "Basic/T4-T7/imsmanifest.xml",
+      "from": "qti3.0/Basic/T4 and T7 - Test Structures/imsmanifest.xml",
+      "sha": "76dec6dbc4b88935cc89143ebf9e126a29c39cb9"
+    },
+    {
+      "path": "Basic/T4-T7/items/choice-multiple-cardinality.xml",
+      "from": "qti3.0/Basic/T4 and T7 - Test Structures/items/choice-multiple-cardinality.xml",
+      "sha": "4baa1cce307177609a866a7d79aaad2645fcaff2"
+    },
+    {
+      "path": "Basic/T4-T7/items/choice-single-cardinality.xml",
+      "from": "qti3.0/Basic/T4 and T7 - Test Structures/items/choice-single-cardinality.xml",
+      "sha": "1358037f70531798d085ea64a4dc70176f99ce29"
+    },
+    {
+      "path": "Basic/T4-T7/items/extended-text.xml",
+      "from": "qti3.0/Basic/T4 and T7 - Test Structures/items/extended-text.xml",
+      "sha": "5e2201334b3420320391de1a7ecdd5096a844970"
+    },
+    {
+      "path": "Basic/T4-T7/items/text-entry.xml",
+      "from": "qti3.0/Basic/T4 and T7 - Test Structures/items/text-entry.xml",
+      "sha": "5e52823255828f990e7ced771a8d49fb68645464"
+    },
+    {
+      "path": "Elective/T4-test-parts/README.md",
+      "from": "qti3.0/Elective/T4 - Test Parts/README.md",
+      "sha": "3ebef59e56bf9b24f2fe5d63792c5663ac6b9d0d"
+    },
+    {
+      "path": "Elective/T4-test-parts/items/item-1.xml",
+      "from": "qti3.0/Elective/T4 - Test Parts/items/item-1.xml",
+      "sha": "56bc65f499bc25169e853110a54ed0201c12d598"
+    },
+    {
+      "path": "Elective/T4-test-parts/items/item-2.xml",
+      "from": "qti3.0/Elective/T4 - Test Parts/items/item-2.xml",
+      "sha": "20214c4fa485a9a74fe6d2bd8db9f1af136a825a"
+    },
+    {
+      "path": "Elective/T4-test-parts/items/item-3.xml",
+      "from": "qti3.0/Elective/T4 - Test Parts/items/item-3.xml",
+      "sha": "54e0f150f117eeca4f13d0f3a19c41350c13c6dc"
+    },
+    {
+      "path": "Elective/T4-test-parts/items/item-4.xml",
+      "from": "qti3.0/Elective/T4 - Test Parts/items/item-4.xml",
+      "sha": "26a223cbed607dda3825e1f34fca4ce77744dc30"
+    },
+    {
+      "path": "Elective/T4-test-parts/items/item-5.xml",
+      "from": "qti3.0/Elective/T4 - Test Parts/items/item-5.xml",
+      "sha": "84e2464f011a86e2b302d05f76406a052deb23f3"
+    },
+    {
+      "path": "Elective/T4-test-parts/items/item-6.xml",
+      "from": "qti3.0/Elective/T4 - Test Parts/items/item-6.xml",
+      "sha": "1eb978e14efa864533bb5cde2e9ca5773b599a50"
+    },
+    {
+      "path": "Elective/T4-test-parts/test-parts.xml",
+      "from": "qti3.0/Elective/T4 - Test Parts/test-parts.xml",
+      "sha": "889b8479d0e0579f00ebc72c3b0034a3c5d567a5"
+    },
+    {
+      "path": "Elective/T7-nested-sections/README.md",
+      "from": "qti3.0/Elective/T7 - Nested Sections/README.md",
+      "sha": "08d874c1133b5c68e980fcf3f1883f01cf1f1354"
+    },
+    {
+      "path": "Elective/T7-nested-sections/items/item-1-a.xml",
+      "from": "qti3.0/Elective/T7 - Nested Sections/items/item-1-a.xml",
+      "sha": "0913aa2f9e48e94afcc01daf0cffc9d33066b6b8"
+    },
+    {
+      "path": "Elective/T7-nested-sections/items/item-2-a.xml",
+      "from": "qti3.0/Elective/T7 - Nested Sections/items/item-2-a.xml",
+      "sha": "45d14f28e24575ff80961c33b0ae2f38580c655d"
+    },
+    {
+      "path": "Elective/T7-nested-sections/items/item-3-a.xml",
+      "from": "qti3.0/Elective/T7 - Nested Sections/items/item-3-a.xml",
+      "sha": "a18f59300fb946c83ba7343f46b7620cf9231f5a"
+    },
+    {
+      "path": "Elective/T7-nested-sections/items/item-4.xml",
+      "from": "qti3.0/Elective/T7 - Nested Sections/items/item-4.xml",
+      "sha": "8bde90b79cd1e9efee74cd0d712f3fdc8e085ba1"
+    },
+    {
+      "path": "Elective/T7-nested-sections/items/item-5-b.xml",
+      "from": "qti3.0/Elective/T7 - Nested Sections/items/item-5-b.xml",
+      "sha": "d79b35a6febe72acb04538ad07f57e68661adafd"
+    },
+    {
+      "path": "Elective/T7-nested-sections/items/item-6-b.xml",
+      "from": "qti3.0/Elective/T7 - Nested Sections/items/item-6-b.xml",
+      "sha": "1fffd80e017f2148ca838a98d3e8541fb671577f"
+    },
+    {
+      "path": "Elective/T7-nested-sections/items/item-7-b.xml",
+      "from": "qti3.0/Elective/T7 - Nested Sections/items/item-7-b.xml",
+      "sha": "0e285488c8c1eaee8e6cb4015e5f2e79d79d9cbe"
+    },
+    {
+      "path": "Elective/T7-nested-sections/items/item-8.xml",
+      "from": "qti3.0/Elective/T7 - Nested Sections/items/item-8.xml",
+      "sha": "1475296c9031b95b5696ab3cfc6d95942ca4d6de"
+    },
+    {
+      "path": "Elective/T7-nested-sections/sections.xml",
+      "from": "qti3.0/Elective/T7 - Nested Sections/sections.xml",
+      "sha": "282e27da769ce25dc8a0fcca639bb8165f9ef2d8"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/assets/a-cw.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/a-cw.png",
+      "sha": "2b080a0f139a85ab64dc09609a61b72424635055"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/assets/b-ww2.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/b-ww2.png",
+      "sha": "4206b21d26ad398dac5fa8e9625dd7f9f2cf0f43"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/assets/c-vietnam.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/c-vietnam.png",
+      "sha": "23e00961e0ba306befd57d0ea74c07a5640e9810"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/assets/d-bay.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/d-bay.png",
+      "sha": "43c59806cb3fca91e0dcddde6c21b9957e146de5"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/assets/sign.png",
+      "from": "qti3.0/Advanced/P7 - QTI Metadata/lom/images/sign.png",
+      "sha": "72200caa61f5e1deb327958753a6ddc4b6d0418f"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/assets/timeline-558.png",
+      "from": "qti3.0/Advanced/Q8 - Graphic Gap Match Interaction/images/timeline-558.png",
+      "sha": "d3e4159ec8fe20e57ece0092e84cc9abccc75df0"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/assets/ukair.png",
+      "from": "qti3.0/Advanced/Q10 - Hotspot/images/ukair.png",
+      "sha": "2ce5e2da7130651809b4a5fe44b636d8048fe5df"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/rr-choice-multiple-1.xml",
+      "from": "qti3.0/Elective/Results Reporting/Test Case 2/items/rr-choice-multiple-1.xml",
+      "sha": "cde140d36be7b9d1eea5e8968c42dd6c5803052a"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/rr-choice-single-1.xml",
+      "from": "qti3.0/Elective/Results Reporting/Test Case 2/items/rr-choice-single-1.xml",
+      "sha": "60725de4843fbf0f985c1def1dfc6071cbc11170"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/rr-composite-ic-te-1.xml",
+      "from": "qti3.0/Elective/Results Reporting/Test Case 2/items/rr-composite-ic-te-1.xml",
+      "sha": "06c1c7f5d7193071d11cad7abc520b14ad9a9bd5"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/rr-extended-text-1.xml",
+      "from": "qti3.0/Elective/Results Reporting/Test Case 2/items/rr-extended-text-1.xml",
+      "sha": "38e08d22c59a0f386d15836c2bab00951a2b0bff"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/rr-gap-match-1.xml",
+      "from": "qti3.0/Elective/Results Reporting/Test Case 2/items/rr-gap-match-1.xml",
+      "sha": "3171ee404e7542003a02140fc03c13ca713b9a4d"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/rr-graphic-gap-match-1.xml",
+      "from": "qti3.0/Elective/Results Reporting/Test Case 2/items/rr-graphic-gap-match-1.xml",
+      "sha": "fbd475cc7d3754f02f1fd1e7fd44750c51f82ab6"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/rr-hot-text-multiple-1.xml",
+      "from": "qti3.0/Elective/Results Reporting/Test Case 2/items/rr-hot-text-multiple-1.xml",
+      "sha": "0d42cb53f39494b94739969fc3eb5ae063afa6cc"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/rr-hot-text-single-1.xml",
+      "from": "qti3.0/Elective/Results Reporting/Test Case 2/items/rr-hot-text-single-1.xml",
+      "sha": "3a8d78cff069c557af9681e9fb8d484726b711fa"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/rr-hotspot-multiple-1.xml",
+      "from": "qti3.0/Elective/Results Reporting/Test Case 2/items/rr-hotspot-multiple-1.xml",
+      "sha": "3ea8794692f5910dfea5d30f21bcd9a42b36f5e5"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/rr-match-1.xml",
+      "from": "qti3.0/Elective/Results Reporting/Test Case 2/items/rr-match-1.xml",
+      "sha": "7f587ad4941330f95a2d265cff12c9a4ce8c9520"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/items/rr-order-1.xml",
+      "from": "qti3.0/Elective/Results Reporting/Test Case 2/items/rr-order-1.xml",
+      "sha": "782d79da0424b127e804ff950f52a54a7c739b66"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/reference/test-run-1.xml",
+      "from": "qti3.0/Elective/Results Reporting/Reference Results/Conformance Use Case 2/test-run-1.xml",
+      "sha": "cd820f0b1add2b03f6da7804904120a406bd745f"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/reference/test-run-2.xml",
+      "from": "qti3.0/Elective/Results Reporting/Reference Results/Conformance Use Case 2/test-run-2.xml",
+      "sha": "e2da12646c1dce277a80ff3720c4a898216b35e2"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/reference/test-run-3.xml",
+      "from": "qti3.0/Elective/Results Reporting/Reference Results/Conformance Use Case 2/test-run-3.xml",
+      "sha": "1479ee25b3523c604b400592cd434e802470fbe2"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/reference/test-run-4.xml",
+      "from": "qti3.0/Elective/Results Reporting/Reference Results/Conformance Use Case 2/test-run-4.xml",
+      "sha": "e8c1ca66686a123d79a9db121a68dcab3f576393"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/reference/test-run-5.xml",
+      "from": "qti3.0/Elective/Results Reporting/Reference Results/Conformance Use Case 2/test-run-5.xml",
+      "sha": "b0651ba22472d7acc437e72bf6560f84c590ee6e"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/reference/test-run-6.xml",
+      "from": "qti3.0/Elective/Results Reporting/Reference Results/Conformance Use Case 2/test-run-6.xml",
+      "sha": "b2a512a6e0c101cd5b33a60859345e5d4be2a388"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/reference/test-run-7.xml",
+      "from": "qti3.0/Elective/Results Reporting/Reference Results/Conformance Use Case 2/test-run-7.xml",
+      "sha": "110d46a9cb364c39511fa04e9acd9f00e21f9bd5"
+    },
+    {
+      "path": "Elective/results-reporting-uc2/reference/test-run-8.xml",
+      "from": "qti3.0/Elective/Results Reporting/Reference Results/Conformance Use Case 2/test-run-8.xml",
+      "sha": "edfcbec601e67171e4d14eef5426fe343a96f816"
+    }
+  ]
+}

@@ -132,5 +132,5 @@ export interface ConfigContext {
   pauseWhenHidden?: boolean;
 }
 
-/** @public */
+/** @internal */
 export const configContext = createContext<Readonly<ConfigContext>>(Symbol('configContext'));

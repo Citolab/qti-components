@@ -92,7 +92,7 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
       // QTI starts every run of the test's outcome processing from the declared defaults, so an
       // accumulating rule (`SCORE_TOTAL = sum + SCORE_TOTAL`) gives the same total on every run. An
       // `external-scored` outcome is not the rules' to compute: a person or a machine outside the test
-      // (a CAT engine) set it, and it keeps its value, which the rules may read (qti-decisions Q-60).
+      // (a CAT engine) set it, and it keeps its value, which the rules may read (qti-decisions Q-64).
       this.setTestOutcomeValues(
         (this.testOutcomes as readonly OutcomeVariable[])
           .filter(v => !v.externalScored)

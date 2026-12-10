@@ -1,6 +1,7 @@
+import { TestFeedback } from '../components/test-feedback/test-feedback';
 import { TestSubmit } from '../components/test-submit/test-submit';
 
-export { TestSubmit };
+export { TestFeedback, TestSubmit };
 
 /**
  * The plugins' `{ tag, ctor }` pairs, so a scoped registry (an item-ref template is stamped into
@@ -10,4 +11,7 @@ export { TestSubmit };
  *
  * @internal
  */
-export const pluginElements = [{ tag: 'test-submit', ctor: TestSubmit }] as const;
+export const pluginElements = [
+  { tag: 'test-submit', ctor: TestSubmit },
+  { tag: 'test-feedback', ctor: TestFeedback }
+] as const;

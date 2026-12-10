@@ -1,5 +1,7 @@
-// Type definition for module resolution config
-/** @public */
+/**
+ * The module resolution config a PCI's `require.js` setup reads, as `configurePci` gets it.
+ * @public
+ */
 export interface ModuleResolutionConfig {
   waitSeconds?: number;
   context?: string;

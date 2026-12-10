@@ -16,7 +16,8 @@ const meta: Meta = {
   title: 'Corrections/Visual regression suite',
   // The VRT baselines are named after the story id; keep the id it had under its old title.
   id: 'corrections-kennisnet-suite',
-  // Kennisnet's look comes from its theme preset (.storybook/themes.css), tier-1 tokens only.
+  // Kennisnet's look comes from its theme preset (.storybook/themes.css): tier-1 tokens, plus our
+  // internal placed-order-chip names.
   globals: { theme: 'Kennisnet' },
   tags: ['autodocs', 'no-tests', 'vrt'],
   // Later decorators wrap earlier ones: the fixed width sits outside the correction shadow host.

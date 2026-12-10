@@ -15,16 +15,20 @@ Read `.claude/rules/theme.md` and the CONTRACT.md sections the change touches.
 - Layout (size, flex, grid, position, `flex-shrink` too) → the component's `*.styles.ts`.
 - Paint → `qti-theme`, in the right layer (CONTRACT §1–2): resting look in `interactions.base`,
   live state in `interactions.states`, answer key and verdicts in `interactions.corrections`.
-- A new knob for hosts → a tier-1 `--qc-*` input (CONTRACT §8), on the Theming page; never a public
-  `--qti-*`.
+- A new knob for hosts → a tier-1 `--qc-*` input, or a component token (`@cssprop`) when it is one
+  element's (CONTRACT §8), on the site's styling page; never a public `--qti-*`.
 - A new part or state → a name from the vocabulary (CONTRACT §3), `@csspart`/`@cssstate` on the
   element that exposes it.
 
 ## 2. Classify for hosts
 
-- Rename or removal of a `--qc-*` input, part, state or the brand layer → major (`next`), old name
-  aliased for one major, host-migration entries.
-- New input, part or state → minor. Changed default look → minor, under "Look" in the changeset.
+Hosts style with tokens only (`plans/host-api.md` → Decided, 2026-12-10): the `--qc-*` inputs, the
+`--button-*` slots and the component tokens are host API; parts, states and the layers (brand
+included) are ours.
+
+- Rename or removal of a token → major (`next`), old name aliased for one major, host-migration
+  entries. A part, state or layer change is no break for hosts.
+- New token → minor. Changed default look → minor, under "Look" in the changeset.
 
 ## 3. Verify
 

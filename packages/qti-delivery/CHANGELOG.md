@@ -1,5 +1,11 @@
 # @qti-components/delivery
 
+## 0.1.0-next.17
+
+### Minor Changes
+
+- [#508](https://github.com/Citolab/qti-components/pull/508) [`29adfc9`](https://github.com/Citolab/qti-components/commit/29adfc997f30402918bc20554cf069c4383331f5) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-test` has `showSolution(show, itemId?)`: a closed item whose `show-solution` is true enters QTI's solution state on request, and leaves it with `showSolution(false)`; the state holds while the candidate goes to other items and back. Anything else is refused with a warning. `delivery` has `showItemSolution`, the lifecycle table's `beginSolution` and `endSolution` for one item session. What the interactions show in the solution state comes in a later change (roadmap 5 phase 18; qti-decisions.md Q-56).
+
 ## 0.1.0-next.16
 
 ### Minor Changes

@@ -312,8 +312,14 @@ export const EventOnEachSelection: Story = {
 
 export const EventDetail: Story = {
   name: 'Event Detail Content',
-  tags: ['behavior', 'specific', 'xfail'],
-  render: () => baseTemplate({ maxChoices: 4 }),
+  tags: ['behavior', 'specific'],
+  // QTI requires `response-identifier` on an interaction; the event carries it.
+  render: () => html`
+    <qti-choice-interaction name="RESPONSE" response-identifier="RESPONSE" max-choices="4" data-testid="interaction">
+      <qti-simple-choice identifier="A">Option A</qti-simple-choice>
+      <qti-simple-choice identifier="B">Option B</qti-simple-choice>
+    </qti-choice-interaction>
+  `,
   play: async ({ canvasElement }) => {
     const { interaction, choices } = getElements(canvasElement);
 
@@ -323,7 +329,7 @@ export const EventDetail: Story = {
     });
 
     await fireEvent.click(choices.A);
-    expect(lastEvent?.detail.responseIdentifier).toBeDefined();
+    expect(lastEvent?.detail.responseIdentifier).toBe('RESPONSE');
     expect(lastEvent?.detail.response).toContain('A');
 
     await fireEvent.click(choices.B);
@@ -394,12 +400,16 @@ export const DisabledInteraction: Story = {
   }
 };
 
+/**
+ * One choice switched off: `qti-simple-choice` has no `disabled` attribute in QTI, so the choice
+ * takes `aria-disabled="true"` (its `disabled` property), which the interaction honours.
+ */
 export const DisabledChoice: Story = {
   name: 'Disabled Individual Choice',
-  tags: ['behavior', 'specific', 'xfail'],
+  tags: ['behavior', 'specific'],
   render: () => html`
     <qti-choice-interaction name="RESPONSE" max-choices="4" data-testid="interaction">
-      <qti-simple-choice identifier="A" disabled>Option A (disabled)</qti-simple-choice>
+      <qti-simple-choice identifier="A" aria-disabled="true">Option A</qti-simple-choice>
       <qti-simple-choice identifier="B">Option B</qti-simple-choice>
     </qti-choice-interaction>
   `,

@@ -6,7 +6,7 @@
 
 import type { QtiAssessmentItem } from '@qti-components/elements';
 
-// @public
+// @internal
 export const getItemByUri: (itemUri: string) => Promise<QtiAssessmentItem>;
 
 // @public (undocumented)

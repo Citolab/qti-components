@@ -484,7 +484,8 @@ const dragDrop = [
 
 /* Corrections: the candidate's answer marked, and the answer key below it. Attributes are written as
    a string because show-candidate-correction is read when the element connects. Extended text has
-   no answer key: its verdict comes from a grader, through the candidate-correction attribute. */
+   no answer key: its verdict comes from the item's score (Q-54). Without an item around it, the
+   specimen gets the verdict set on the element after it renders (gradeEssay). */
 const corrected = [
   [
     'Choice',
@@ -496,7 +497,7 @@ const corrected = [
   ],
   [
     'Extended text, partially correct',
-    `<qti-extended-text-interaction response-identifier="E" response="Zon en wind vullen elkaar aan." candidate-correction="partially-correct"></qti-extended-text-interaction>`
+    `<qti-extended-text-interaction response-identifier="E" response="Zon en wind vullen elkaar aan."></qti-extended-text-interaction>`
   ],
   [
     'Gap match',
@@ -507,6 +508,13 @@ const corrected = [
     `<qti-order-interaction response-identifier="O" shuffle="false" response="data,hypothese,conclusie" correct-response="hypothese,data,conclusie" ${correction}><qti-simple-choice identifier="hypothese">Hypothese</qti-simple-choice><qti-simple-choice identifier="data">Data</qti-simple-choice><qti-simple-choice identifier="conclusie">Conclusie</qti-simple-choice></qti-order-interaction>`
   ]
 ] as const;
+
+/** The extended-text specimen's verdict, as its item would hand it in from a partial score. */
+const gradeEssay = (root: ShadowRoot) => {
+  for (const essay of root.querySelectorAll('qti-extended-text-interaction')) {
+    (essay as Element & { candidateCorrection?: string }).candidateCorrection = 'partially-correct';
+  }
+};
 
 /* ── The page ─────────────────────────────────────────────────────────────────────────────────── */
 
@@ -569,6 +577,7 @@ ${css.length
   shadow.adoptedStyleSheets = [itemSheet, correctionsSheet, chromeSheet];
   shadow.innerHTML = `<div>${markup}</div>`;
   showFeedback(shadow);
+  gradeEssay(shadow);
   return host;
 };
 

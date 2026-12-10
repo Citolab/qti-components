@@ -41,7 +41,7 @@ export type ComputedContext = {
     readonly itemElement?: (instance: string) => HTMLElement | null;
 };
 
-// @public (undocumented)
+// @internal (undocumented)
 export const computedContext: {
     __context__: Readonly<ComputedContext>;
 };
@@ -55,6 +55,7 @@ export type ComputedItem = Readonly<Omit<ComputedItemContext, 'identifier'> & {
     index: number | null;
     active: boolean;
     externalScored?: 'human' | 'externalMachine' | null;
+    hasCorrectResponse?: boolean;
     sessionControl: Readonly<SessionControl>;
     numAttempts?: number;
     valid?: boolean;
@@ -83,11 +84,6 @@ export type ComputedItemContext = {
     maxScore?: number;
     completionStatus?: string;
     variables: ReadonlyArray<VariableDeclaration<string | string[] | null>>;
-};
-
-// @public (undocumented)
-export const computedItemContext: {
-    __context__: Readonly<ComputedItemContext>;
 };
 
 // @public
@@ -149,7 +145,7 @@ export interface ConfigContext {
     validationDisplayMode?: ValidationDisplayMode;
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export const configContext: {
     __context__: Readonly<ConfigContext>;
 };
@@ -215,7 +211,6 @@ export abstract class Interaction extends LitElement implements ValidatableInter
     protected _internals: ElementInternals;
     // (undocumented)
     get isInline(): boolean;
-    // (undocumented)
     name: any;
     // (undocumented)
     readonly: boolean;
@@ -350,7 +345,7 @@ export interface QtiContext {
     QTI_CONTEXT: QtiContextType;
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export const qtiContext: {
     __context__: Readonly<QtiContext>;
 };
@@ -526,7 +521,7 @@ export interface SessionContext {
     view?: View;
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export const sessionContext: {
     __context__: Readonly<SessionContext>;
 };
@@ -568,7 +563,7 @@ export interface TestContext {
     testOutcomeVariables?: VariableDeclaration<string | string[] | null>[];
 }
 
-// @public (undocumented)
+// @internal (undocumented)
 export const testContext: {
     __context__: Readonly<TestContext>;
 };

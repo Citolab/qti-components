@@ -887,8 +887,23 @@ are kept per item in `state` under `pendingOutcomes`, so a part resumed from a s
 scores the items the candidate does not open again. `submit()` and time-up set them, with
 `numAttempts` and `completionStatus`, and the test's outcome processing then runs on them. This
 replaces "The saved `state` holds the scores at any moment" in the entry above.
+
 - The hand-in (`useAssessmentQueries.ts:300`) does not call `submit()` (entry above), so this
   is the case CTU is in today. The scorer view and anything that reads `SCORE` from a saved state
   needs the state saved after `submit()`.
 
 Evidence: read from qti-components source and the entry above; the host's code was not searched again, not run
+
+### Hosts style with tokens only; parts and states are internal (roadmap 5 phase 10)
+
+Status: breaking in 10.0; supersedes the part and state advice in the entries above
+Members: `::part(button)`, `::part(textarea)`, `::part(input)`, `:state(show-correct-response)`,
+`::part(correction …)`, `:state(answer-key)`, `:state(selected)`
+Do: style with tokens on `qti-test` (`plans/host-api.md` → Styling, decided 2026-12-10): item
+typography is `--qc-font-family`, `--qc-line-height` and `font-size`; the student brand values are
+`--qc-color-primary`, `--qc-color-border`, `--qc-border-width`; the TTS buttons the `--button-*`
+slots. Turning off the answer-key outline is a corrections-sheet token still to build. The question
+card on `qti-assessment-item-ref` stays: QTI element names may still be selected. Keep the
+corrections sheet in the `<template><style>`.
+Evidence: read from `PrototypesQTI/CitoTestUit/frontend/packages/ui/src/qti/item.css` and
+`assessment-player/*.ts` (the host styling survey, 2026-12-10), not run

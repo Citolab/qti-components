@@ -26,7 +26,8 @@
     "compilerMessageReporting": { "default": { "logLevel": "warning" } },
     "extractorMessageReporting": {
       "default": { "logLevel": "warning", "addToApiReportFile": true },
-      "ae-internal-missing-underscore": { "logLevel": "none", "addToApiReportFile": false }
+      "ae-internal-missing-underscore": { "logLevel": "none", "addToApiReportFile": false },
+      "ae-incompatible-release-tags": { "logLevel": "error", "addToApiReportFile": false }
     },
     "tsdocMessageReporting": { "default": { "logLevel": "none" } }
   }

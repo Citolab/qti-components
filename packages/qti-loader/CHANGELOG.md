@@ -1,5 +1,22 @@
 # @qti-components/loader
 
+## 2.0.0-next.6
+
+### Patch Changes
+
+- [#528](https://github.com/Citolab/qti-components/pull/528) [`31b5648`](https://github.com/Citolab/qti-components/commit/31b56489048c0087379ab6c01c4b8cbb2b75758b) Thanks [@herrKlein](https://github.com/herrKlein)! - Every exported name `plans/host-api.md` does not list is tagged `@internal` (roadmap 5, phase 10); nothing changes at runtime, and the published `.d.ts` keeps them: the tag says a host cannot rely on them.
+
+  - `@internal`: the Lit context objects `computedContext`, `configContext`, `qtiContext`, `sessionContext` and `testContext` (a host sets the contexts through the properties of the same name); `getItemByUri`; `dispatchPublic`, `listenPublic`, `PUBLIC_EVENTS`, `pluginState` and `controlStyles` from the plugin API, and the item events' `dispatchPublic` / `listenPublic`.
+  - `@qti-components/test` now also exports the details of its public events, `NavigationTarget`, `NavigationFailure` and `StateRefusal`, with `PublicEventMap` and `PublicEventName`. Until now only the plugin API did.
+  - `ModuleResolutionConfig` stays public: CitoTestUit imports it for `configurePci`.
+  - The mixins QTI-Editor builds on and each interaction's `/styles` entry stay public where they are.
+
+  Host-migration entries: `plans/host-migration/qti-player.md` (`test-color-scheme` and the plugin API).
+
+- Updated dependencies [[`31b5648`](https://github.com/Citolab/qti-components/commit/31b56489048c0087379ab6c01c4b8cbb2b75758b)]:
+  - @qti-components/elements@2.0.0-next.18
+  - @qti-components/transformers@2.0.0-next.9
+
 ## 2.0.0-next.5
 
 ### Major Changes

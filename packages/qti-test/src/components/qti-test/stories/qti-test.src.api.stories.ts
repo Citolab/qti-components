@@ -5,7 +5,7 @@ import {
   getAssessmentItemFromTestContainerByDataTitle,
   getAssessmentItemsFromTestContainer
 } from '../../../../../../tools/testing/test-utils';
-import { CONFORMANCE_T4_T7_TEST, STIMULUS_TEST } from '../test-src.fixtures';
+import { ENTRY_TEST, STIMULUS_TEST } from '../test-src.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import type { QtiTest } from '../qti-test';
@@ -47,7 +47,7 @@ const deprecationWarnings = (warn: ReturnType<typeof spyOn>) =>
 export const SrcLoadsTheTest: StoryObj = {
   parameters: { testTimeout: 60000 },
   render: () => html`
-    <qti-test src=${CONFORMANCE_T4_T7_TEST} navigate="item">
+    <qti-test src=${ENTRY_TEST} navigate="item">
       <test-container></test-container>
     </qti-test>
   `,
@@ -56,7 +56,7 @@ export const SrcLoadsTheTest: StoryObj = {
       await loadedItem(canvasElement, CONFORMANCE_FIRST_ITEM);
     });
     await step('src reads back the URL the test was loaded from', async () => {
-      expect(testOf(canvasElement).src).toBe(CONFORMANCE_T4_T7_TEST);
+      expect(testOf(canvasElement).src).toBe(ENTRY_TEST);
     });
   }
 };
@@ -65,7 +65,7 @@ export const SrcLoadsTheTest: StoryObj = {
 export const ChangingSrcLoadsAnotherTest: StoryObj = {
   parameters: { testTimeout: 60000 },
   render: () => html`
-    <qti-test src=${CONFORMANCE_T4_T7_TEST} navigate="item">
+    <qti-test src=${ENTRY_TEST} navigate="item">
       <test-container></test-container>
     </qti-test>
   `,
@@ -91,7 +91,7 @@ export const DeprecatedTestUrlStillLoads: StoryObj = {
       const host = within(canvasElement).getByTestId('host');
       host.innerHTML = `
         <qti-test navigate="item">
-          <test-container test-url="${CONFORMANCE_T4_T7_TEST}"></test-container>
+          <test-container test-url="${ENTRY_TEST}"></test-container>
         </qti-test>`;
 
       await step('The test opens on its first item', async () => {
@@ -116,7 +116,7 @@ export const SrcWinsOverTestUrl: StoryObj = {
   parameters: { testTimeout: 60000 },
   render: () => html`
     <qti-test src=${STIMULUS_TEST} navigate="item">
-      <test-container test-url=${CONFORMANCE_T4_T7_TEST}></test-container>
+      <test-container test-url=${ENTRY_TEST}></test-container>
     </qti-test>
   `,
   play: async ({ canvasElement, step }) => {

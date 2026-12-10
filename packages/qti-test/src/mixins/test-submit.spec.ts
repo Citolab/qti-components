@@ -60,7 +60,7 @@ describe('test submit', () => {
     expect(Number(qtiTest.getOutcome('TOTAL').value)).toBe(1);
   });
 
-  it('leaves an external-scored outcome as the scorer set it (qti-decisions Q-60)', () => {
+  it('leaves an external-scored outcome as the scorer set it (qti-decisions Q-64)', () => {
     qtiTest.setOutcomes([
       { identifier: 'THETA', value: '0.5' },
       { identifier: 'RATING', value: '3' }

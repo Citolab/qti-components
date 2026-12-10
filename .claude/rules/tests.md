@@ -46,6 +46,9 @@ paths:
   response and outcome variables after processing, not only what renders.
 - The fixture validates against the QTI 3 XSD (planned, roadmap G3; not enforced yet). An Invalid Example passes when the item
   is rejected, by the XSD or by the runtime, and the story asserts the rejection. Never `xfail`.
+  Validity is qti-convert's, not the player's (`plans/qti-import.md`): when nothing of ours rejects
+  the item, the story is `todo` with a `Citolab/qti-convert` issue; never add the check to
+  `qti-transformers`.
 - A criterion we do not pass yet: the story exists, tagged `todo` with `// todo: #n` or `phase N`.
   Never deleted.
 - When the suite and the spec disagree, follow `.claude/rules/qti-spec.md`.

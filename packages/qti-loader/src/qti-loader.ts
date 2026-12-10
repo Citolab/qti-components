@@ -52,7 +52,7 @@ export const getManifestInfo = async (manifestURL: string): Promise<ManifestInfo
  * Fetches an item's XML, runs it through the item transformer and returns the
  * `qti-assessment-item` element, not yet connected.
  *
- * @public
+ * @internal
  */
 export const getItemByUri = async (itemUri: string): Promise<QtiAssessmentItem> => {
   return qtiTransformItem()
