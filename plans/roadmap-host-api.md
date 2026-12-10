@@ -65,7 +65,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 18  | Every deviation in what we support fixed          | T8             | doing   |
 | 19  | The basic profile, an experiment after 10.0       | 11             | parked  |
 | 20  | Kennisnet's formative flow on QTI                 | 18, 21         | todo    |
-| 21  | Backend scoring through a hook                    | none           | todo    |
+| 21  | Backend scoring hook; requests as hooks           | none           | todo    |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
 part of G5 that phase 17 needs; phases 4, 8, 9 and 16 and roadmap 1's T7 ship in 10.x (narrowed
@@ -783,7 +783,7 @@ Plan: [host-api.md](host-api.md) → Decided "Kennisnet's formative flow moves o
 Done when: `kennisnet.spec.ts` runs Nakijken and review without `updateItemVariables`, and
 `kennisnet.md` lists only members `host-api.md` keeps.
 
-### 21. Backend scoring through a hook
+### 21. Backend scoring through a hook; requests as hooks
 
 Plan: [host-api.md](host-api.md) → Decided "Backend scoring through a hook" (2026-12-10, a
 proposal to design).
@@ -796,6 +796,9 @@ proposal to design).
       applies the outcomes, ends the attempt and sends `qc-item-attempt-ended` (dispatched for
       the first time).
 - [ ] An `.api` story per path, and the Kennisnet host test scoring through it.
+- [ ] The request events are hooks (host-api.md → Decided, 2026-12-10): every request is
+      cancelable, and `qti-test` and `qti-item` skip their default when a host called
+      `preventDefault()`; an `.api` story per request.
 
 Done when: a host scores through its backend with the hook alone, and `qc-item-attempt-ended`
 is sent after every ended attempt.
