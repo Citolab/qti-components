@@ -679,7 +679,17 @@ are kept per item in `state` under `pendingOutcomes`, so a part resumed from a s
 scores the items the candidate does not open again. `submit()` and time-up set them, with
 `numAttempts` and `completionStatus`, and the test's outcome processing then runs on them. This
 replaces "The saved `state` holds the scores at any moment" in the entry above.
+
 - The scorer view (`digitaal.tsx:208`) reads `SCORE`; it sees the score only in a state saved
   after `submit()`.
 
 Evidence: read from qti-components source and the entry above; the host's code was not searched again, not run
+
+### Fields inherit the text size (roadmap 5 phase 10, tokens only)
+
+Status: recommended; nothing breaks on upgrade
+Members: `::part(textarea)`, `::part(input)`, `::part(select)` font rules
+Do: set `font-size` on `qti-test` instead of on the parts. The text entry's and extended text's
+field inherit the size around them, like the inline choice and the buttons. Hosts style with tokens
+only (`plans/host-api.md` → Decided, 2026-12-10).
+Evidence: read from `src/lib/ui/components/examen/info-texts.tsx:34-47` (PrototypesQTI checkout), not run

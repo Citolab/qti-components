@@ -19,7 +19,9 @@ the whole design system.
   the QTI shared vocabulary classes an item carries; `@layer qti-components.interactions.brand`, the
   one layer a host may name.
 - Internal: `--qti-*`, the other layers, the mixins, the shadow-DOM structure. A knob a host needs
-  becomes a new `--qc-*` input, never a public `--qti-*`.
+  is never a public `--qti-*`: it inherits, reuses an input, derives in tier 2, or becomes a sheet
+  or component token (`@cssprop`) before it becomes a new `--qc-*` input (CONTRACT §8, "What a
+  host's look needs beyond tier 1").
 - Renaming or removing a `--qc-*` input, part, state or the brand layer is a major (old name
   aliased for that major); a new one is a minor; a changed default look is a minor, named under
   "Look" in its changeset. A rename or removal of a `--button-*` slot is a major too, with the old name aliased for that major.
