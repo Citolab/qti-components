@@ -221,6 +221,10 @@ before 10.0 (its Q2). N4 needs the basic profile, an experiment after 10.0.
   phase 18 on 2026-12-10): the interactions show the correct response, `<test-show-solution>`, the
   corrections package's `solution-display`, and the host-migration entries. 10.0 has
   `qti-test.showSolution()`, which enters the state but changes nothing on screen yet.
+- extended text gets rich text entry for `format="xhtml"` (today plain, Q-58) and the character
+  counters of the shared vocabulary (`qti-counter-up`, `qti-counter-down`, vocabulary §1.2.3.2,
+  counting from `expected-length`, only the characters the candidate typed); the todo stories
+  Q5-L2-D104 to D110 pass when it is done.
 
 **After 10.0, an experiment on a branch** (decided 2026-12-09): the basic profile and the feature
 modules ([feature-modules.md](feature-modules.md); roadmap 5 phase 19, parked). A basic that ships
@@ -440,6 +444,10 @@ documented, and the banner reports readiness against what the test actually need
 
 ## Found
 
+- 2026-12-10: the Q5 stories (roadmap 5 phase 17) found that extended text renders
+  `format="xhtml"` as plain text and has no `qti-counter-up`/`qti-counter-down`. Both go to 10.x
+  (user): `xhtml` is a deviation until then (Q-58, the support matrix shows `@format` partial); the
+  counters are not supported yet, so no deviation.
 - 2026-12-07: roadmap 5 phase 14 dropped (user). Nothing is renamed: our elements (`test-*`,
   `item-*`, `qti-test`, `qti-item`), the `qti-` events we send, the `data-qti-*` attributes and the
   `--qti-*` properties keep their names. A rename of our 38 elements to `qc-` with aliases was built

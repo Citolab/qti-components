@@ -1,223 +1,149 @@
-import { action } from 'storybook/actions';
-import { expect } from 'storybook/test';
-import { fireEvent, screen, userEvent } from 'storybook/test';
+import { expect, userEvent, within as withinLight } from 'storybook/test';
 import { html } from 'lit';
+import { within } from 'shadow-dom-testing-library';
 
 import { getItemByUri } from '@qti-components/loader';
 
-import type { QtiExtendedTextInteraction } from '@qti-components/interactions';
+import { Q5_BASIC } from './q5.fixtures';
+
 import type { QtiAssessmentItem } from '@qti-components/elements';
+import type { QtiExtendedTextInteraction } from '@qti-components/interactions';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
 type Story = StoryObj;
 
+/**
+ * The DELIVER criteria of the suite's "Q5 - Extended Text Entry Interaction/baseType-string"
+ * (Basic profile), run against the suite's own items, unmodified.
+ */
 const meta: Meta<QtiAssessmentItem> = {
   title: 'Testing/Conformance/basic/Q5 - Extended Text Interaction/baseType-string',
-  beforeEach: async () => {}
+  parameters: { controls: { disable: true } }
 };
 export default meta;
 
-export const Q5_L1_D1: Story = {
-  name: 'Q5_L1_D1',
-  render: (_args, { loaded: { xml } }) => {
-    let item: QtiAssessmentItem;
-    const onItemConnected = ({ detail: qtiAssessmentItem }) => {
-      item = qtiAssessmentItem;
-      action('qti-assessment-item-connected');
-    };
+// ─── HELPERS ─────────────────────────────────────────────────────────────────
 
-    return html`
-      <div class="item" @qti-assessment-item-connected=${onItemConnected}>${xml}</div>
-      <button @click=${() => item?.processResponse()}>Submit</button>
-    `;
-  },
-  play: async ({ canvasElement }) => {
-    const submitButton = screen.getByRole('button', { name: 'Submit' });
-    const assessmentItem = canvasElement.querySelector<QtiAssessmentItem>('qti-assessment-item');
-    const extendedTextInteraction = assessmentItem.querySelector<QtiExtendedTextInteraction>(
-      'qti-extended-text-interaction'
-    );
-    const textarea = extendedTextInteraction.shadowRoot.querySelector('textarea');
-    // Add a space to the input field
-    await userEvent.type(textarea, 'T');
-    // Remove the space
-    await userEvent.keyboard('{backspace}');
+const loadItem = (file: string) => async () => ({ xml: await getItemByUri(`${Q5_BASIC}${file}`) });
 
-    const classes = textarea.classList;
-    const containsHeightClass = !!Array.from(classes).find(c => c.startsWith('qti-height-lines-'));
-    expect(containsHeightClass).toBeFalsy();
+/** The item, and a Submit button that ends the attempt. */
+const render: Story['render'] = (_, { loaded: { xml } }) => html`
+  <div>${xml}</div>
+  <button
+    @click=${(e: Event) =>
+      (e.target as HTMLElement)
+        .parentElement!.querySelector<QtiAssessmentItem>('qti-assessment-item')!
+        .processResponse()}
+  >
+    Submit
+  </button>
+`;
 
-    fireEvent.click(submitButton);
-
-    const response = assessmentItem.variables.find(v => v.identifier === 'RESPONSE');
-    expect(response.value).toBe('');
-  },
-  loaders: [async () => ({ xml: await getItemByUri('assets/qti-conformance/Basic/Q5/base-type-string.xml') })]
+/** The item's one extended text interaction and its text area. */
+const candidate = async (canvasElement: HTMLElement) => {
+  // query-exception: the item element, whose public variables the story reads.
+  const item = canvasElement.querySelector<QtiAssessmentItem>('qti-assessment-item')!;
+  // query-exception: the interaction is not a form control in the light DOM; its class is the vocabulary under test.
+  const interaction = item.querySelector<QtiExtendedTextInteraction>('qti-extended-text-interaction')!;
+  await interaction.updateComplete;
+  const textarea = await within(interaction).findByShadowRole<HTMLTextAreaElement>('textbox');
+  return {
+    interaction,
+    textarea,
+    type: (text: string) => userEvent.type(textarea, text),
+    submit: () => userEvent.click(withinLight(canvasElement).getByRole('button', { name: 'Submit' })),
+    response: () => item.variables.find(v => v.identifier === 'RESPONSE')
+  };
 };
 
-export const Q5_L1_D2: Story = {
-  name: 'Q5_L1_D2',
-  render: (_args, { loaded: { xml } }) => {
-    let item: QtiAssessmentItem;
-    const onItemConnected = ({ detail: qtiAssessmentItem }) => {
-      item = qtiAssessmentItem;
-      action('qti-assessment-item-connected');
-    };
+const HAIKU = `Leaves fall, softly gold,
+Wind whispers through empty trees,
+Autumn's quiet song.`;
 
-    return html`
-      <div class="item" @qti-assessment-item-connected=${onItemConnected}>${xml}</div>
-      <button @click=${() => item?.processResponse()}>Submit</button>
-    `;
-  },
-  play: async ({ canvasElement }) => {
-    const submitButton = screen.getByRole('button', { name: 'Submit' });
-    const assessmentItem = canvasElement.querySelector<QtiAssessmentItem>('qti-assessment-item');
-    const extendedTextInteraction = assessmentItem.querySelector<QtiExtendedTextInteraction>(
-      'qti-extended-text-interaction'
-    );
-    const textarea = extendedTextInteraction.shadowRoot.querySelector('textarea');
-    // Add a space to the input field
-    await userEvent.type(textarea, 'response');
+/** Play for a `qti-height-lines-N` item: the field is N lines high, and the text typed is the response. */
+const heightLines =
+  (lines: number): Story['play'] =>
+  async ({ canvasElement, step }) => {
+    const c = await candidate(canvasElement);
+    await step(`The text area is ${lines} lines high (qti-height-lines-${lines})`, async () => {
+      expect(c.interaction.classList.contains(`qti-height-lines-${lines}`)).toBe(true);
+      expect(c.textarea.rows).toBe(lines);
+    });
+    await step('Candidate types a haiku and submits: the response is the haiku', async () => {
+      await c.type(HAIKU);
+      await c.submit();
+      expect(c.response()?.value).toBe(HAIKU);
+    });
+  };
 
-    fireEvent.click(submitButton);
+// ─── STORIES ─────────────────────────────────────────────────────────────────
 
-    const response = assessmentItem.variables.find(v => v.identifier === 'RESPONSE');
-    expect(response.value).toBe('response');
-  },
-  loaders: [async () => ({ xml: await getItemByUri('assets/qti-conformance/Basic/Q5/base-type-string.xml') })]
+export const Q5L1D1: Story = {
+  name: 'Q5-L1-D1',
+  render,
+  loaders: [loadItem('base-type-string.xml')],
+  play: async ({ canvasElement, step }) => {
+    const c = await candidate(canvasElement);
+    await step('Candidate types a letter, removes it and submits: the response is empty', async () => {
+      await c.type('T');
+      await userEvent.keyboard('{Backspace}');
+      await c.submit();
+      // The item declares RESPONSE string, single: an empty response is NULL or "".
+      expect([null, '']).toContain(c.response()?.value);
+    });
+  }
+};
+
+export const Q5L1D2: Story = {
+  name: 'Q5-L1-D2',
+  render,
+  loaders: [loadItem('base-type-string.xml')],
+  play: async ({ canvasElement, step }) => {
+    const c = await candidate(canvasElement);
+    await step('Candidate types "response" and submits: the response is "response"', async () => {
+      await c.type('response');
+      await c.submit();
+      // The item declares RESPONSE string, single: one string, not a list.
+      expect(c.response()?.value).toBe('response');
+    });
+  }
+};
+
+export const Q5L1D101: Story = {
+  name: 'Q5-L1-D101',
+  render,
+  loaders: [loadItem('extended-text-sv-1.xml')],
+  play: async ({ canvasElement, step }) => {
+    const c = await candidate(canvasElement);
+    await step('No qti-height-lines class: the text area is shown at the player default size', async () => {
+      expect([...c.interaction.classList].some(name => name.startsWith('qti-height-lines-'))).toBe(false);
+      expect(c.textarea).toBeVisible();
+    });
+    await step('Candidate types a haiku and submits: the response is the haiku', async () => {
+      await c.type(HAIKU);
+      await c.submit();
+      expect(c.response()?.value).toBe(HAIKU);
+    });
+  }
 };
 
 export const Q5L1D102: Story = {
   name: 'Q5-L1-D102',
-  render: (_args, { loaded: { xml } }) => {
-    let item: QtiAssessmentItem;
-    const onItemConnected = ({ detail: qtiAssessmentItem }) => {
-      item = qtiAssessmentItem;
-      action('qti-assessment-item-connected');
-    };
-
-    return html`
-      <div class="item" @qti-assessment-item-connected=${onItemConnected}>${xml}</div>
-      <button @click=${() => item?.processResponse()}>Submit</button>
-    `;
-  },
-  play: async ({ canvasElement }) => {
-    const lorem = `Leaves fall, softly gold,
-Wind whispers through empty trees,
-Autumn’s quiet song.`;
-    const submitButton = screen.getByRole('button', { name: 'Submit' });
-    const assessmentItem = canvasElement.querySelector<QtiAssessmentItem>('qti-assessment-item');
-    const extendedTextInteraction = assessmentItem.querySelector<QtiExtendedTextInteraction>(
-      'qti-extended-text-interaction'
-    );
-    const textarea = extendedTextInteraction.shadowRoot.querySelector('textarea');
-    // Add a space to the input field
-    await userEvent.type(textarea, lorem);
-    fireEvent.click(submitButton);
-
-    expect(textarea.rows).toBe(3);
-    expect(extendedTextInteraction.classList.contains('qti-height-lines-3')).toBeTruthy();
-    const response = assessmentItem.variables.find(v => v.identifier === 'RESPONSE');
-    expect(response.value).toBe(lorem);
-  },
-  loaders: [async () => ({ xml: await getItemByUri('assets/qti-conformance/Basic/Q5/extended-text-sv-2a.xml') })]
+  render,
+  loaders: [loadItem('extended-text-sv-2a.xml')],
+  play: heightLines(3)
 };
 
-export const Q5_L1_D103: Story = {
+export const Q5L1D103: Story = {
   name: 'Q5-L1-D103',
-  render: (_args, { loaded: { xml } }) => {
-    let item: QtiAssessmentItem;
-    const onItemConnected = ({ detail: qtiAssessmentItem }) => {
-      item = qtiAssessmentItem;
-      action('qti-assessment-item-connected');
-    };
-
-    return html`
-      <div class="item" @qti-assessment-item-connected=${onItemConnected}>${xml}</div>
-      <button @click=${() => item?.processResponse()}>Submit</button>
-    `;
-  },
-  play: async ({ canvasElement }) => {
-    const lorem = `Thank you for the card!
-My town is small, peaceful too.
-The nicest part? The lake.
-In the evenings, I stroll there,
-Watching sunsets paint the sky.
-Wish you could see it too!`;
-    const submitButton = screen.getByRole('button', { name: 'Submit' });
-    const assessmentItem = canvasElement.querySelector<QtiAssessmentItem>('qti-assessment-item');
-    const extendedTextInteraction = assessmentItem.querySelector<QtiExtendedTextInteraction>(
-      'qti-extended-text-interaction'
-    );
-    const textarea = extendedTextInteraction.shadowRoot.querySelector('textarea');
-    // Add a space to the input field
-    await userEvent.type(textarea, lorem);
-    fireEvent.click(submitButton);
-    expect(textarea.rows).toBe(6);
-    //
-    expect(extendedTextInteraction.classList.contains('qti-height-lines-6')).toBeTruthy();
-    const response = assessmentItem.variables.find(v => v.identifier === 'RESPONSE');
-    expect(response.value).toBe(lorem);
-  },
-  loaders: [
-    async () => ({
-      xml: await getItemByUri('assets/qti-conformance/Basic/Q5/extended-text-sv-2b.xml')
-    })
-  ]
+  render,
+  loaders: [loadItem('extended-text-sv-2b.xml')],
+  play: heightLines(6)
 };
 
-export const Q5_L1_D104: Story = {
+export const Q5L1D104: Story = {
   name: 'Q5-L1-D104',
-  render: (_args, { loaded: { xml } }) => {
-    let item: QtiAssessmentItem;
-    const onItemConnected = ({ detail: qtiAssessmentItem }) => {
-      item = qtiAssessmentItem;
-      action('qti-assessment-item-connected');
-    };
-
-    return html`
-      <div class="item" @qti-assessment-item-connected=${onItemConnected}>${xml}</div>
-      <button @click=${() => item?.processResponse()}>Submit</button>
-    `;
-  },
-  play: async ({ canvasElement }) => {
-    const lorem = `Thanks so much for the postcard!
-It's lovely to see a glimpse of your town,
-A reminder of places I've yet to visit.
-Mine is a small, cozy place
-With winding streets and friendly faces.
-The nicest part, I'd say, is the lake,
-Where sunsets turn the water gold.
-On evenings, I often stroll along the shore,
-Listening to the gentle waves lap the sand.
-Sometimes, there's music in the park,
-And people gather, laughter filling the air.
-In winter, lights hang from every tree,
-Making even the darkest nights feel warm.
-I hope someday you can visit,
-So I can show you around myself!`;
-    const submitButton = screen.getByRole('button', { name: 'Submit' });
-    const assessmentItem = canvasElement.querySelector<QtiAssessmentItem>('qti-assessment-item');
-    const extendedTextInteraction = assessmentItem.querySelector<QtiExtendedTextInteraction>(
-      'qti-extended-text-interaction'
-    );
-    const textarea = extendedTextInteraction.shadowRoot.querySelector('textarea');
-    // Add a space to the input field
-    await userEvent.type(textarea, lorem);
-    fireEvent.click(submitButton);
-
-    expect(textarea.rows).toBe(15);
-    expect(extendedTextInteraction.classList.contains('qti-height-lines-15')).toBeTruthy();
-    const response = assessmentItem.variables.find(v => v.identifier === 'RESPONSE');
-    expect(response.value).toBe(lorem);
-  },
-  loaders: [
-    async () => ({
-      xml: await getItemByUri('assets/qti-conformance/Basic/Q5/extended-text-sv-2c.xml')
-    })
-  ]
+  render,
+  loaders: [loadItem('extended-text-sv-2c.xml')],
+  play: heightLines(15)
 };
-
-// Q5-L1-D103: File extended-text-entry-sv-2b.xml uses the class qti-height-lines-6 in the qti-text-entry-interaction element. When the example is visually presented it MUST display the text input area at least 6 lines high.
-
-// Q5-L1-D104: File extended-text-entry-sv-2c.xml uses the class qti-height-lines-15 in the qti-text-entry-interaction element. When the example is visually presented it MUST display the text input area at least 15 lines high.
