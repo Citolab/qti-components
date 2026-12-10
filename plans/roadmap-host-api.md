@@ -670,6 +670,15 @@ with the user). Not covered: a state restored or assigned from `QtiTestState` se
 session again, and seeding never gives `solution`, so the state does not survive a restore (the
 version 1 state cannot hold it, roadmap 1 T3d).
 
+Found (2026-12-10, the last `xfail` stories): six choice stories were `xfail` with no reason. The
+four vertical-writing stories (`qti-choice-interaction.vocabulary.stories.ts`) passed: stale tags.
+`Event Detail Content` rendered no `response-identifier`, which QTI requires, and `Disabled
+Individual Choice` used a `disabled` attribute that `qti-simple-choice` does not have (its
+`disabled` property reads `aria-disabled`); both stories are fixed, not the interaction. What stays
+`xfail` after this: the three text-entry accessibility stories (click on the label focuses the
+input, tab focus, read-only still focusable), deferred with the user on 2026-12-09 to the
+accessibility work (roadmap 6), so they do not hold up "Done when".
+
 Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
 remaining deviation has a `Q-` entry.
 
