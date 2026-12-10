@@ -22,6 +22,15 @@ import type { ComputedContext, ComputedItem } from '@qti-components/base';
  * ```html
  * <test-prev></test-prev>
  * ```
+ *
+ * @csspart button - The control's box, painted from the `--button-*` slots (the neutral look).
+ * @cssprop --button-size - Height of the control.
+ * @cssprop --button-border-radius - Corners of the control.
+ * @cssprop --button-background-color - Fill of the control.
+ * @cssprop --button-color - Text of the control.
+ * @cssprop --button-border-color - Border of the control.
+ * @cssprop --button-hover-background-color - Fill on hover.
+ * @cssprop --button-active-background-color - Fill while pressed.
  */
 
 /** @public */
