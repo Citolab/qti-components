@@ -67,6 +67,18 @@ test.showCandidateCorrection(true); // the candidate's answers marked right or w
 item rendered later, after navigation, arrives with it. Scorer view shows the answer key whatever
 was asked, and a changed answer clears its item's verdicts.
 
+A hand-scored extended text has no correct response, so it is marked from the item's score: put the score in with `setOutcomes`, and `SCORE` against `MAXSCORE` gives the verdict
+(at or above `MAXSCORE` right, `0` wrong, in between partly right; no mark when either is missing).
+A score set while the marks show updates them.
+
+```js
+test.setOutcomes([{ identifier: 'SCORE', value: '0.5' }], 'ITEM005');
+test.showCandidateCorrection(true);
+```
+
+The corrections keys a host passes through `configContext` are typed by `CorrectionConfig`, and the
+two methods by `QtiTestCorrection` and `QtiItemCorrection`, all from `@qti-components/corrections`.
+
 ## `@qti-components/loader`
 
 Small standalone fetch helpers that don't require mounting any component: `getManifestInfo(manifestURL)` walks an `imsmanifest.xml` to a fully-resolved test structure (identifier, items, hrefs), and `getItemByUri(itemUri)` fetches and transforms a single item. Useful if you need a test's structure (e.g. to build a custom table of contents) before deciding what to render.

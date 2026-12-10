@@ -215,7 +215,6 @@ export abstract class Interaction extends LitElement implements ValidatableInter
     protected _internals: ElementInternals;
     // (undocumented)
     get isInline(): boolean;
-    // (undocumented)
     name: any;
     // (undocumented)
     readonly: boolean;

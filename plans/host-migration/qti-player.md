@@ -138,3 +138,15 @@ scores the items the candidate does not open again. `submit()` and time-up set t
 `numAttempts` and `completionStatus`, and the test's outcome processing then runs on them.
 Evidence: read from `facet/index.html:64-196` and `examen/index.html:60-113` (no `submit()` or
 `<test-submit>` in either), not run
+
+### Theme buttons read `--button-*` (roadmap 5, phase 10)
+
+Status: recommended; old names read as fallbacks for one major
+Members: `--test-button-*` (eleven names, set in the player's examples), `::part(button)`
+Do: rename the `--test-button-*` values to `--button-*` (`--button-size`, `--button-border-radius`,
+`--button-background-color`, `--button-color`, `--button-border-color`,
+`--button-hover-background-color`, `--button-active-background-color`, `--button-primary-*`,
+`--button-selected-*`); the same names as CitoTestUit and Kennisnet (see their entries). The slots
+are host API (CONTRACT §8, `plans/host-api.md` → Styling item 3): a rename or removal is a major.
+Evidence: the host survey in `plans/host-api.md` → Decided (2026-12-08), not re-read here; the
+qti-player source is not in this checkout.

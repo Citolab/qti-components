@@ -8,6 +8,7 @@ import {
   closedByTimeUp,
   endItemAttempt,
   followItemSession,
+  showItemSolution,
   followTiming,
   itemRefsInOrder,
   readItemFacts,
@@ -170,10 +171,12 @@ export class TestNavigation extends LitElement {
     if (this.#linearNextHost && this.#linearNextHost !== host) {
       this.#linearNextHost.beforeLinearNext = null;
       this.#linearNextHost.submitTestParts = null;
+      this.#linearNextHost.setSolutionState = null;
     }
     this.#linearNextHost = host;
     host.beforeLinearNext = this.#beforeLinearNext;
     host.submitTestParts = this.#submitTestParts;
+    host.setSolutionState = this.#setSolutionState;
   }
 
   override connectedCallback(): void {
@@ -181,6 +184,7 @@ export class TestNavigation extends LitElement {
     if (this.#linearNextHost) {
       this.#linearNextHost.beforeLinearNext = this.#beforeLinearNext;
       this.#linearNextHost.submitTestParts = this.#submitTestParts;
+      this.#linearNextHost.setSolutionState = this.#setSolutionState;
     }
     if (this.#model && hasTimeLimits(this.#model)) this.#startTicking();
   }
@@ -189,6 +193,7 @@ export class TestNavigation extends LitElement {
     super.disconnectedCallback();
     if (this.#linearNextHost?.beforeLinearNext === this.#beforeLinearNext) this.#linearNextHost.beforeLinearNext = null;
     if (this.#linearNextHost?.submitTestParts === this.#submitTestParts) this.#linearNextHost.submitTestParts = null;
+    if (this.#linearNextHost?.setSolutionState === this.#setSolutionState) this.#linearNextHost.setSolutionState = null;
     this.#stopTicking();
   }
 
@@ -307,6 +312,28 @@ export class TestNavigation extends LitElement {
       dispatchPublic(host, 'qc-test-part-submitted', { testPart, items: submitted });
     return submitted;
   }
+
+  /**
+   * Enters (`show` true) or leaves the solution state of one item session through the lifecycle
+   * table (`showItemSolution`): only a closed session whose `show-solution` is true enters it
+   * (QTI 3 info model §2.2.1, §7.19). The state is the session's, so it holds while the candidate
+   * goes to other items and back. Answers why it refused, or null.
+   */
+  #setSolutionState = (show: boolean, itemRefId: string): string | null => {
+    this.#followSessions();
+    const previous = this.#sessions.get(itemRefId);
+    const facts = this.#sessionFacts().get(itemRefId);
+    if (!previous || !facts) return `${itemRefId} is not an item of this test.`;
+    const next = showItemSolution(previous, facts, show);
+    if (!next) {
+      return show
+        ? `${itemRefId} is ${previous.state}: only a closed item whose show-solution is true enters the solution state.`
+        : `${itemRefId} is ${previous.state}, not in the solution state.`;
+    }
+    this.#sessions.set(itemRefId, next);
+    this.requestUpdate();
+    return null;
+  };
 
   /**
    * Next in a linear individual part leaves the item for good (implementation guide §4.1), so it

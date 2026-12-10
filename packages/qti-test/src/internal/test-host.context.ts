@@ -61,6 +61,12 @@ export interface TestHost extends HTMLElement {
    * (roadmap 1, T6). T5 (a part's time limit) and T7 (leaving a part) submit through it too.
    */
   submitTestParts?: (() => void) | null;
+  /**
+   * Set by `test-navigation`, which keeps the item sessions: asked by `showSolution()` to enter
+   * (`show` true) or leave the solution state of `itemRefId`. Answers why it refused, or null when
+   * the session changed (roadmap 5 phase 18).
+   */
+  setSolutionState?: ((show: boolean, itemRefId: string) => string | null) | null;
   /** Sets values on one item-ref, in the test context and on the item if it is on screen (`qti-test`'s method). */
   updateItemVariables(
     itemRefId: string,

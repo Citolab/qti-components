@@ -110,6 +110,15 @@ A feedback applies when its `outcome-identifier` holds its `identifier` (`show-h
 
 A button that ends an attempt: it dispatches `qc-test-end-attempt` (bubbles), picked up by `<test-navigation>`, which processes the item's response. In the toolbar it ends the attempt of the item on screen; stamped into an item (`<template item-ref>`) or with an `item` attribute, that item's. It disables itself when the item's session is over (its attempts used up, a completed adaptive item) or while its answer may not be submitted (`allow-skipping="false"` with no answer, `validate-responses` with an invalid one), and, with `require-answer`, while the response is not valid yet or still the default. A right answer does not disable it: `max-attempts` decides how many attempts there are. In a part with simultaneous submission it is always disabled: the part is submitted as a whole. To also show a scorer's rubric afterwards, switch the view with `<test-view-toggle>`.
 
+## The solution state: `showSolution()`
+
+QTI's `show-solution` on `qti-item-session-control` does not show anything by itself: it allows a closed item (its attempts used, or its time up) to enter the solution state when the candidate asks for it. The host asks with `qtiTest.showSolution(true)` for the item on screen, or `qtiTest.showSolution(true, itemId)` for another, and `showSolution(false)` leaves it. The state belongs to the item session, so it holds while the candidate goes to other items and back. An item that is not closed, or whose `show-solution` is false, is refused with a console warning and nothing changes; so is a test without `<test-navigation>`, which keeps the item sessions. Each item's state is `lifecycle` in `computedContext` (`'solution'`).
+
+```js
+qtiTest.showSolution(true); // the closed item on screen enters the solution state
+qtiTest.showSolution(false); // and leaves it
+```
+
 The scoring helpers below are plugins from `@qti-components/extended`, a package installed next to `@citolab/qti-components` (`import '@qti-components/extended'`); the umbrella does not register them.
 
 ## `test-scoring-buttons`

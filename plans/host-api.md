@@ -94,17 +94,18 @@ relates to them, is under Delivery options.
 
 ## `<qti-test>` methods
 
-| Method                           | Returns                          | What it does                                                                                                                                  | Now                                      |
-| -------------------------------- | -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
-| `navigateTo(type, id?)`          | `void`                           | Go to an item or section. Linear tests may refuse; listen to `qc-test-navigated` or `-failed`.                                                | exists                                   |
-| `endAttempt(itemId?)`            | `void`                           | End the attempt on the current (or given) item, as QTI defines it (§2.5): `numAttempts` + 1, response processing, feedback.                   | request event `qc-test-end-attempt` only |
-| `submit()`                       | `boolean`                        | Submit each simultaneous part, score the test (outcome processing from the declared defaults), then send `qc-test-submitted`.                 | exists; parts from roadmap 1 T6          |
-| `reset(itemId?)`                 | `void`                           | Reset the current (or given) item, as `qti-item.reset()` does: responses, outcomes and attempts back to their defaults; template values stay. | new (#244)                               |
-| `item(identifier)`               | `QtiAssessmentItem \| undefined` | The rendered item for an item-ref, or `undefined` when it is not rendered.                                                                    | `computedContext.itemElement(instance)`  |
-| `setOutcomes(outcomes, itemId?)` | `void`                           | Apply scores from a backend or a human scorer: on the test, or on one item with `itemId`.                                                     | exists (phase 6)                         |
-| `getOutcome(identifier)`         | `OutcomeVariable`                | A test-level outcome.                                                                                                                         | exists                                   |
-| `showCorrectResponse(show)`      | `void`                           | Show the answer key in every rendered item. Added by `@qti-components/corrections`, on the elements it registers; the core does not know it.  | exists (corrections package)             |
-| `showCandidateCorrection(show)`  | `void`                           | Mark the candidate's answers right or wrong in every rendered item. Added by `@qti-components/corrections`.                                   | exists (corrections package)             |
+| Method                           | Returns                          | What it does                                                                                                                                                                                                                                                                                             | Now                                      |
+| -------------------------------- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `navigateTo(type, id?)`          | `void`                           | Go to an item or section. Linear tests may refuse; listen to `qc-test-navigated` or `-failed`.                                                                                                                                                                                                           | exists                                   |
+| `endAttempt(itemId?)`            | `void`                           | End the attempt on the current (or given) item, as QTI defines it (§2.5): `numAttempts` + 1, response processing, feedback.                                                                                                                                                                              | request event `qc-test-end-attempt` only |
+| `submit()`                       | `boolean`                        | Submit each simultaneous part, score the test (outcome processing from the declared defaults), then send `qc-test-submitted`.                                                                                                                                                                            | exists; parts from roadmap 1 T6          |
+| `reset(itemId?)`                 | `void`                           | Reset the current (or given) item, as `qti-item.reset()` does: responses, outcomes and attempts back to their defaults; template values stay.                                                                                                                                                            | new (#244)                               |
+| `item(identifier)`               | `QtiAssessmentItem \| undefined` | The rendered item for an item-ref, or `undefined` when it is not rendered.                                                                                                                                                                                                                               | `computedContext.itemElement(instance)`  |
+| `showSolution(show, itemId?)`    | `void`                           | Enter or leave the solution state of the current (or given) item, as QTI defines it (§2.2.1, §2.3): only a closed item whose `show-solution` is true; the interactions show the correct response, disabled, and the candidate's responses come back on leaving. Anything else is refused with a warning. | new (phase 18)                           |
+| `setOutcomes(outcomes, itemId?)` | `void`                           | Apply scores from a backend or a human scorer: on the test, or on one item with `itemId`.                                                                                                                                                                                                                | exists (phase 6)                         |
+| `getOutcome(identifier)`         | `OutcomeVariable`                | A test-level outcome.                                                                                                                                                                                                                                                                                    | exists                                   |
+| `showCorrectResponse(show)`      | `void`                           | Show the answer key in every rendered item. Added by `@qti-components/corrections`, on the elements it registers; the core does not know it.                                                                                                                                                             | exists (corrections package)             |
+| `showCandidateCorrection(show)`  | `void`                           | Mark the candidate's answers right or wrong in every rendered item. Added by `@qti-components/corrections`.                                                                                                                                                                                              | exists (corrections package)             |
 
 `setOutcomes` takes `[{ identifier, value }]`, the shape `qc-item-outcomes-changed` sends, so a
 backend result goes back in unchanged.
@@ -236,8 +237,9 @@ core does what QTI says. `configContext.pciIframe` stays as the object over `pci
 because a bare attribute can only switch something on; their property is `boolean | undefined`, and no
 attribute is `undefined` (the interaction decides). The others are plain boolean attributes.
 
-**The corrections package adds its own** to its elements, the same way: `correct-response-mode` and
-`full-correct-response-only-when-incorrect` (its documentation lists them).
+**The corrections package adds its own** to its elements, the same way: `correct-response-mode`,
+`full-correct-response-only-when-incorrect` and `solution-display` (`replace`, the default, or
+`overlay`: how the solution state shows; phase 18) (its documentation lists them).
 
 ## `<qti-item>`: one item on its own
 
@@ -298,6 +300,7 @@ simultaneous part is a paper exam"). An item stored from a test restores into a 
 | `setOutcomes(outcomes)`         | `void`                           | Apply scores from a backend or a human scorer.                                                                                   | exists (phase 6)                                   |
 | `getOutcome(identifier)`        | `OutcomeVariable`                | One outcome.                                                                                                                     | on the inner element                               |
 | `reset()`                       | `void`                           | Back to the declared defaults: responses, outcomes, attempts. Template values stay.                                              | `resetResponses()` on the inner element            |
+| `showSolution(show)`            | `void`                           | Enter or leave the item's solution state, as on `qti-test`.                                                                      | new (phase 8)                                      |
 | `showCorrectResponse(show)`     | `void`                           | Show the answer key. Added by `@qti-components/corrections`, on the elements it registers; the core does not know it.            | exists (corrections package)                       |
 | `showCandidateCorrection(show)` | `void`                           | Mark the candidate's answers right or wrong. Added by `@qti-components/corrections`.                                             | exists (corrections package)                       |
 | `item` (getter)                 | `QtiAssessmentItem \| undefined` | The rendered item: the same handle `qti-test.item(id)` returns.                                                                  | reachable only through `item-container.shadowRoot` |
@@ -690,7 +693,7 @@ subclassing.
 | `ComputedContext`                                                                   | `@qti-components/base`        | What `computedContext` holds.                                                                                                                         |
 | `TestContext`, `ItemContext`                                                        | `@qti-components/base`        | What `testContext` and an item's context hold; deprecated with `testContext` (10.0, gone in 11).                                                      |
 | `VariableValue`, `VariableDeclaration`                                              | `@qti-components/base`        | One variable's value, and its declaration.                                                                                                            |
-| `QtiTestCorrection`, `QtiItemCorrection`, `CorrectionConfig`, `CorrectResponseMode` | `@qti-components/corrections` | `qti-test` and `qti-item` with the corrections methods, and the corrections keys of `configContext`. `@internal` until phase 10 (decided 2026-12-09). |
+| `QtiTestCorrection`, `QtiItemCorrection`, `CorrectionConfig`, `CorrectResponseMode` | `@qti-components/corrections` | `qti-test` and `qti-item` with the corrections methods, and the corrections keys of `configContext`. Public since roadmap 5 phase 10 (decided 2026-12-09). |
 
 ### Types that public signatures use
 
@@ -814,6 +817,19 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   is unsupported; closing the shadow roots would break hosts today.
 
 ## Decided
+
+- **The solution state** (2026-12-10, user, roadmap 5 phase 18; qti-decisions.md Q-56).
+  `show-solution` follows QTI: it allows the candidate to enter the solution state of a closed
+  item; it shows nothing by itself. The core enters and leaves it (`showSolution(show)` on
+  `qti-test` and `qti-item`, the `<test-show-solution>` control); there each interaction shows the
+  declared correct response in place of the candidate's, disabled, without changing the response,
+  and leaving it brings the candidate's back. No core option changes this. The corrections package
+  keeps its own look as its own option, `solution-display="overlay"` on its elements; right/wrong
+  marks are only `showCandidateCorrection()`, never tied to `show-solution`. Hosts that relied on
+  the correct response appearing when the attempts were used get a host-migration entry. Rejected:
+  a `show-solution-method` attribute on the core with `qti`, `correction` and `full` (a non-QTI
+  switch in the core, named like a QTI attribute; `full` collides with the corrections term);
+  showing the solution automatically when the item closes (QTI says the system may offer a way in).
 
 - **`<test-navigation>` is not deprecated** (2026-12-09, user, roadmap 5 phase 10; found by the
   Kennisnet host-shaped tests). It stays the element that handles `qc-test-end-attempt`, closes

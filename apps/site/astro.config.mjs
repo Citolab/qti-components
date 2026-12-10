@@ -18,6 +18,7 @@ export default defineConfig({
           ]
         },
         { label: 'CitoLab QTI Landscape', slug: 'qti-landscape' },
+        { label: 'QTI Support Matrix', slug: 'qti-support' },
         {
           label: 'Guides',
           items: [

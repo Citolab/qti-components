@@ -42,6 +42,12 @@ import { TemplateResult } from 'lit';
 import { TestNavigation } from '@qti-components/test/elements';
 import type { View } from '@qti-components/base';
 
+// @public
+export interface CorrectionConfig {
+    correctResponseMode?: CorrectResponseMode;
+    fullCorrectResponseOnlyWhenIncorrect?: boolean;
+}
+
 // @public (undocumented)
 export enum Correctness {
     // (undocumented)
@@ -51,6 +57,9 @@ export enum Correctness {
     // (undocumented)
     PartiallyCorrect = "partially-correct"
 }
+
+// @public
+export type CorrectResponseMode = 'internal' | 'full';
 
 // @public (undocumented)
 export class ItemCorrectResponseMode extends LitElement {
@@ -107,9 +116,9 @@ export class ItemShowCorrectResponse extends LitElement {
 
 // @public
 export class QtiAssessmentItemCorrection extends QtiAssessmentItem {
+    constructor();
     // (undocumented)
     protected afterResponseVariableUpdated(): void;
-    // (undocumented)
     showCandidateCorrection(show: boolean): void;
     // (undocumented)
     showCorrectResponse(show: boolean): void;
@@ -132,6 +141,7 @@ export class QtiChoiceInteractionCorrection extends QtiChoiceInteractionCorrecti
 //
 // @public
 export class QtiExtendedTextInteractionCorrection extends QtiExtendedTextInteractionCorrection_base {
+    // @internal
     candidateCorrection: 'correct' | 'incorrect' | 'partially-correct' | null;
     render(): TemplateResult<1>;
     // (undocumented)

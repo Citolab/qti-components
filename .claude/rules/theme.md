@@ -14,7 +14,7 @@ the whole design system.
 
 ## What a host may rely on (frozen, CONTRACT §11)
 
-- The tier-1 `--qc-*` inputs; parts and states (`::part()`, `:state()`); QTI element names
+- The tier-1 `--qc-*` inputs and the thirteen `--button-*` slots (CONTRACT §8); parts and states (`::part()`, `:state()`); QTI element names
   (`qti-assessment-item-ref`, `qti-item-body`, `qti-feedback-block`, an interaction's own box) and
   the QTI shared vocabulary classes an item carries; `@layer qti-components.interactions.brand`, the
   one layer a host may name.
@@ -22,7 +22,7 @@ the whole design system.
   becomes a new `--qc-*` input, never a public `--qti-*`.
 - Renaming or removing a `--qc-*` input, part, state or the brand layer is a major (old name
   aliased for that major); a new one is a minor; a changed default look is a minor, named under
-  "Look" in its changeset. The `--button-*` slots are undecided until phase 10.
+  "Look" in its changeset. A rename or removal of a `--button-*` slot is a major too, with the old name aliased for that major.
 
 ## Always true
 

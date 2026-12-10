@@ -200,6 +200,12 @@ export const configContext: {
     __context__: Readonly<ConfigContext>;
 };
 
+// @public
+export interface CorrectionConfig {
+    correctResponseMode?: CorrectResponseMode;
+    fullCorrectResponseOnlyWhenIncorrect?: boolean;
+}
+
 // @public (undocumented)
 export enum Correctness {
     // (undocumented)
@@ -209,6 +215,9 @@ export enum Correctness {
     // (undocumented)
     PartiallyCorrect = "partially-correct"
 }
+
+// @public
+export type CorrectResponseMode = 'internal' | 'full';
 
 // @public
 export type CustomOperator = (values: CustomOperatorValue[]) => CustomOperatorValue;
@@ -303,7 +312,6 @@ export abstract class Interaction extends LitElement implements ValidatableInter
     protected _internals: ElementInternals;
     // (undocumented)
     get isInline(): boolean;
-    // (undocumented)
     name: any;
     // (undocumented)
     readonly: boolean;
@@ -766,9 +774,9 @@ export class QtiAssessmentItem extends LitElement {
 
 // @public
 export class QtiAssessmentItemCorrection extends QtiAssessmentItem {
+    constructor();
     // (undocumented)
     protected afterResponseVariableUpdated(): void;
-    // (undocumented)
     showCandidateCorrection(show: boolean): void;
     // (undocumented)
     showCorrectResponse(show: boolean): void;
@@ -1280,6 +1288,7 @@ export class QtiExtendedTextInteraction extends Interaction {
 //
 // @public
 export class QtiExtendedTextInteractionCorrection extends QtiExtendedTextInteractionCorrection_base {
+    // @internal
     candidateCorrection: 'correct' | 'incorrect' | 'partially-correct' | null;
     render(): lit.TemplateResult<1>;
     // (undocumented)
@@ -2749,6 +2758,9 @@ export class QtiTest extends QtiTest_base {
     qtiContext: QtiContext;
     // (undocumented)
     render(): lit.TemplateResult<1>;
+    // @internal
+    setSolutionState?: ((show: boolean, itemRefId: string) => string | null) | null;
+    showSolution(show: boolean, itemId?: string): void;
     src: string | null;
     timingSaveInterval: number | undefined;
     // (undocumented)

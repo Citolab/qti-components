@@ -121,6 +121,30 @@ export class QtiTest extends TestNavigationMixin(
   @property({ attribute: false })
   public itemData: { identifier: string; [field: string]: unknown }[] = [];
 
+  /**
+   * Set by `test-navigation` (`TestHost.setSolutionState`): enters or leaves an item's solution
+   * state. Internal; not host API.
+   * @internal
+   */
+  declare setSolutionState?: ((show: boolean, itemRefId: string) => string | null) | null;
+
+  /**
+   * Enters (`show` true) or leaves the solution state of the current item, or of the item-ref
+   * `itemId`, as QTI defines it (info model §2.2.1, §2.3, §7.19): only a closed item whose
+   * `show-solution` is true enters it, and it holds while the candidate goes to other items and
+   * back. `show-solution` only allows this; nothing enters the state by itself. Anything else, or a
+   * test without `<test-navigation>`, is refused with a warning and changes nothing.
+   */
+  public showSolution(show: boolean, itemId?: string): void {
+    const itemRefId = itemId ?? this.sessionContext?.navItemRefId;
+    const refusal = !itemRefId
+      ? 'no item is on screen and no itemId was given.'
+      : this.setSolutionState
+        ? this.setSolutionState(show, itemRefId)
+        : 'the item sessions are kept by <test-navigation>, which this test does not have.';
+    if (refusal) console.warn(`qti-test.showSolution(${show}) refused: ${refusal}`);
+  }
+
   protected override updated(changed: PropertyValues): void {
     super.updated(changed);
     // The provided value is this element, whose identity never changes: force the notification.

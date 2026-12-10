@@ -319,6 +319,9 @@ importers:
         specifier: 'catalog:'
         version: 3.3.3
     devDependencies:
+      '@qti-components/extended':
+        specifier: workspace:^
+        version: link:../../packages/qti-extended
       '@qti-components/theme':
         specifier: workspace:^
         version: link:../../packages/qti-theme

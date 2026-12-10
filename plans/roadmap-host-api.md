@@ -220,6 +220,9 @@ Scope: `packages/qti-item`.
 - [ ] `<qti-item>`'s own `disabled` and `readonly` get their own `.api` story: the contract-stories
       spec cannot tell them from the inner item's, which `qti-item.api.stories.ts` already names
       (`NAMED_FOR_ANOTHER_ELEMENT`).
+- [ ] `<qti-item>` gets `showSolution(show)`, as on `qti-test`, once it has an item session: a
+      standalone item has no item session control and no lifecycle to gate it (moved from phase 18,
+      decided 2026-12-10 with the user).
 
 Done when: an item state saved in a test restores into a `qti-item` and back.
 
@@ -293,15 +296,16 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
         `test-container` and `test-lock` `.api` files. What is left on the gap list is not built.
   - [x] Host-shaped tests (2026-12-08): `apps/e2e/src/tests/hosts/kennisnet.spec.ts`, on the
         shared `host-harness.ts`.
-- [ ] The `--button-*` slots in qti-theme `CONTRACT.md` §8 as host API, each reading its old
+- [x] The `--button-*` slots in qti-theme `CONTRACT.md` §8 as host API, each reading its old
       `--test-button-*` name for one major (decided 2026-12-08, host-api.md → Decided).
-- [ ] The four Kennisnet decisions (2026-12-09, host-api.md → Decided). `<test-navigation>` not
+- [x] The four Kennisnet decisions (2026-12-09, host-api.md → Decided). `<test-navigation>` not
       deprecated needs no code (the plans say so). Before stripping: `QtiTestCorrection`,
       `QtiItemCorrection`, `CorrectionConfig` and `CorrectResponseMode` lose `@internal` and are
       exported as public types. The "answered" `it.todo` in `kennisnet.spec.ts` becomes a test
       through a `<test-stamp>` template. A hand-scored interaction takes its verdict from `SCORE`
       against `MAXSCORE` (qti-decisions.md Q-54); the extended-text `candidate-correction`
-      attribute goes, with a breaking entry in `kennisnet.md` and a changeset.
+      attribute goes, with a breaking entry in `kennisnet.md` and a changeset. Built 2026-12-10;
+      no verdict without `SCORE` or `MAXSCORE` (user), and `qti-import` warns about it.
 - [x] Before stripping: `host-api.md` lists what the day-one hosts import today (2026-12-07,
       host-api.md → Types and helpers; entries in each host's file). Found 2026-12-04 for
       CitoTestUit and QTI-Editor, then surveyed for all six hosts.
@@ -565,14 +569,38 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
       wrong (also the 1EdTech `adaptive_mh1` item). Spec cases for a container argument, a mix, NULL
       arguments and all-NULL (the result is NULL), also after `qti-set-outcome-value`. Found
       2026-12-07; `qti-ordered` has the same code, read from source, not run.
-- [ ] Adaptive items in a part with simultaneous submission are invalid (info model §5.159; found
+- [x] Adaptive items in a part with simultaneous submission are invalid (info model §5.159; found
       in T6). Today they run once, without their loop: rejected with a story that asserts it, or a
-      `Q-` entry and a "partial" row in phase 17.
-- [ ] `show-solution` (QTI 3 `qti-item-session-control`): the correct response the corrections
-      package shows once an item session is closed is taken away again when the candidate leaves the
-      item and comes back, because the view hook re-applies "scorer view or the host's
-      `showCorrectResponse`" to the item it renders. Found in phase 3, not run; first a story that
-      fails, then the fix or a `Q-` entry. Touches the corrections package.
+      `Q-` entry and a "partial" row in phase 17. Decided 2026-12-10 with the user: they keep
+      running once (qti-decisions.md Q-4), and `qti-import` warns about them before delivery
+      (`behaviour.adaptive-in-simultaneous`, its I3), which starts now and does not hold up 10.0
+      (ROADMAP.md → Before 10.0). The "partial" row is phase 17's, linked to Q-4.
+- [ ] `show-solution` works as QTI says (decided 2026-12-10 with the user; qti-decisions.md Q-56,
+      host-api.md → Decided, "The solution state"). Found in phase 3: the correct response the
+      corrections package shows once a session is closed is taken away when the candidate leaves the
+      item and comes back. Reading QTI showed the whole design differs: QTI's solution state is
+      entered on request, replaces the candidate's responses with the correct ones for as long as it
+      lasts, and is the delivery engine's, not an optional package's (info model §2.2.1, §2.3,
+      §7.19). Each step starts with a story that fails.
+  - [x] The core: `showSolution(show)` on `qti-test` (the active item, or `itemId`) enters or
+        leaves the `solution` state of a closed item whose `show-solution` is true (`delivery`'s
+        `beginSolution`); anything else is refused with a warning and changes nothing. `qti-item`
+        gets it in phase 8 (decided 2026-12-10 with the user).
+  - [ ] Each interaction can display a value without changing its response or form value: in the
+        solution state the declared correct response (none declared: empty), disabled; leaving it
+        shows the candidate's response again. One story per interaction, in its `.behavior` file;
+        an interaction that cannot is a `Q-` entry and a "partial" row.
+  - [ ] `<test-show-solution>`: a control that enters and leaves the solution state, enabled only
+        when the active item may enter it (the computed context's "may enter `solution` now").
+  - [ ] Corrections: nothing shows by itself on `show-solution` any more. Its `qti-test` and
+        `qti-item` get `solution-display`: `replace` (default, QTI's) or `overlay` (the answer key
+        next to the candidate's response, today's look) for the solution state. Right/wrong marks
+        come only from `showCandidateCorrection()`. The phase 3 bug is gone with it; a story leaves
+        the item and comes back in the solution state.
+  - [ ] Host-migration entries for CitoTestUit, Examenkompas, Kennisnet and Peilinglezen, whose
+        "With `show-solution`, the correct response shows once the attempts are used" no longer
+        holds: the solution shows on request; for the old behaviour a host sets
+        `solution-display="overlay"` and calls `showSolution(true)` when the item closes.
 - [ ] Decide with the user: once an adaptive item is `completed`, are its interactions read-only
       too? Its end-attempt buttons already close (issue #342, f99bbd07); QTI says the session closes,
       and what review allows is `allow-review`'s. A `Q-` entry either way.
@@ -630,6 +658,16 @@ a change of name. Several stories were `xfail` only because of the story itself:
 stale, and the overview story spread `disabled: false` as an attribute (`stories.md` now says a
 boolean attribute is present or absent). The three text-entry accessibility stories stay `xfail`
 until the accessibility work (decided with the user 2026-12-09).
+
+Found (2026-12-10, the solution state, core on `qti-test`): `qti-test.showSolution(show, itemId?)`
+asks `test-navigation`, which keeps the item sessions, to move one through `delivery`'s new
+`showItemSolution` (the table's `beginSolution`/`endSolution`); a refusal warns and changes nothing,
+and so does a test without `<test-navigation>`. `qti-test.solution.api.stories.ts` asserts entering,
+holding across navigation, leaving, by `itemId`, and the refusals. `qti-item` has no item session control
+and no lifecycle, so nothing gates a standalone item: its `showSolution` moves to phase 8 (decided
+with the user). Not covered: a state restored or assigned from `QtiTestState` seeds every
+session again, and seeding never gives `solution`, so the state does not survive a restore (the
+version 1 state cannot hold it, roadmap 1 T3d).
 
 Done when: no story or spec in a feature phase 17 calls supported is xfail or skipped, and every
 remaining deviation has a `Q-` entry.

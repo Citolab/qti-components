@@ -1,5 +1,17 @@
 # @qti-components/test
 
+## 2.0.0-next.52
+
+### Minor Changes
+
+- [#508](https://github.com/Citolab/qti-components/pull/508) [`29adfc9`](https://github.com/Citolab/qti-components/commit/29adfc997f30402918bc20554cf069c4383331f5) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-test` has `showSolution(show, itemId?)`: a closed item whose `show-solution` is true enters QTI's solution state on request, and leaves it with `showSolution(false)`; the state holds while the candidate goes to other items and back. Anything else is refused with a warning. `delivery` has `showItemSolution`, the lifecycle table's `beginSolution` and `endSolution` for one item session. What the interactions show in the solution state comes in a later change (roadmap 5 phase 18; qti-decisions.md Q-56).
+
+### Patch Changes
+
+- [#501](https://github.com/Citolab/qti-components/pull/501) [`7b5ee68`](https://github.com/Citolab/qti-components/commit/7b5ee684e4c05bbba1721124d931117393da5fa3) Thanks [@herrKlein](https://github.com/herrKlein)! - `<test-next>` and `<test-prev>` document their `--button-*` slots and the `button` part. The slots are host API (CONTRACT §8); the old `--test-button-*` names still work for one major.
+- Updated dependencies [[`29adfc9`](https://github.com/Citolab/qti-components/commit/29adfc997f30402918bc20554cf069c4383331f5)]:
+  - @qti-components/delivery@0.1.0-next.17
+
 ## 2.0.0-next.51
 
 ### Major Changes
