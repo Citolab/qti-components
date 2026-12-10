@@ -1024,3 +1024,78 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   could not choose where.
 - **Recorded also in:** [host-api.md](host-api.md) → Test plugins and Decided;
   [roadmap-qti-navigation.md](roadmap-qti-navigation.md) → T7; `test-feedback.api.stories.ts`.
+
+### Q-63: An adaptive section's item-refs are the engine's pool; results go once per stage
+
+- **Kind:** silent
+- **Decided:** 2026-12-10, user (roadmap 4 A3)
+- **QTI:** info model §5.3 `qti-adaptive-selection`, §2.8.4 (the CAT sequencing steps); impl
+  §4.5 ("the external CAT engine is invoked to control all aspects of selection and sequencing of
+  items within a section").
+- **Open in QTI:** when the engine is first asked, what the section's own item-refs are when an
+  engine selects, what a delivery does without an engine, and when "this step may be deferred"
+  applies.
+- **We do:** with a `catEngine`, the section's item-refs are the pool the engine selects from and
+  none is delivered until it selects it. The engine is first asked when the candidate reaches the
+  section (at the test's start when it comes first). The items an answer names are added to the end
+  of the section in its order; an identifier the pool does not have (or had and gave) fails the
+  navigation. The results of the items given and not sent yet go to the engine when the candidate
+  leaves the last item given (a stage is sent once). An answer without items ends the section and
+  the candidate goes on after it. The pre-conditions and branch rules of the section's item-refs do
+  not count (CAT §6: "should ignore"). The engine's `testResult` outcomes set only the test outcomes
+  declared `external-scored="externalMachine"` (CAT §4.3.2 requires that declaration); outcome
+  processing leaves them as they are (Q-64), so the rules can read them; one set by another
+  section's engine is not overwritten
+  ("may not overwrite"). The results report them with `external-scored`. Without a `catEngine` the
+  item-refs are delivered in order, with their rules, as before.
+- **Rejected:** taking engine outcomes into any declared test outcome (CAT asks for the
+  `external-scored` declaration); leaving them to the host to set (it has nothing to add, and the
+  results must report them as externally scored);
+  asking at load for every section (the engine would hear of candidates who never
+  reach the section); submitting after each item inside a stage (§2.8.4 allows the deferral, and it
+  keeps one call per stage); refusing a test with an adaptive section and no engine (breaks hosts
+  that deliver such tests today).
+- **Recorded also in:** `host-api.md` Decided ("A CAT engine is a host-given object with one call");
+  `qti-test.adaptive.api.stories.ts`.
+
+### Q-64: Outcome processing leaves an `external-scored` test outcome as it is
+
+- **Kind:** silent
+- **Decided:** 2026-12-10, user (roadmap 4 A3)
+- **QTI:** info model §4.5 `qti-outcome-declaration@external-scored` ("whether or not the value for
+  this outcome is produced by human or by machine scoring"); impl §4.7 ("the values of a test's
+  outcome variables are always reset to their defaults prior to carrying out the instructions
+  described by the outcome rules"); info model §2.8.4 step 4 and IMS CAT 1.0 §4.3.2 (a CAT engine's
+  outcomes merge into the test outcomes, declared `external-scored="externalMachine"`).
+- **Open in QTI:** whether the reset before each run of the test's outcome processing also covers an
+  outcome whose value is produced outside the test.
+- **We do:** the reset covers only the outcomes the test computes. An `external-scored` test outcome
+  (`externalMachine`, such as a CAT engine's estimate, or `human`) keeps the value its scorer set;
+  the rules may read it.
+- **Rejected:** resetting it with the others (a CAT engine's estimate would be lost at the next item,
+  and a person's score at the next submission); keeping the engine's values apart and setting them
+  again after each reset (the same result, with a second copy of the values).
+- **Recorded also in:** `test-processing.mixin.ts` (`outcomeProcessing`); `test-submit.spec.ts`;
+  `qti-test.adaptive.api.stories.ts`.
+
+### Q-65: An adaptive section that ends before its engine ended it sends the engine its last results
+
+- **Kind:** silent
+- **Decided:** 2026-12-10, user (roadmap 4 A3)
+- **QTI:** info model §2.8.4 step 3 (results may be deferred "until there are no more unpresented
+  items, or the delivery engine opts to proceed to the next stage"); IMS CAT 1.0 End Session
+  (optional for a delivery engine); info model §7.40 (time limits).
+- **Open in QTI:** what a delivery tells the CAT engine when the adaptive section ends before the
+  engine ended it: its time is up, the test is submitted, or the candidate leaves it.
+- **We do:** the results of the presented items the engine has not had go to the host's optional
+  `catEngine.endSection`, once per section, when a time-up covers the section (the test, its test
+  part, the section or a section around it), when the test is submitted, or when the candidate
+  leaves it for good (to another test part, or out of a linear part). Its outcomes are taken as
+  `nextItems`'s are. Leaving it within a nonlinear part does not end it. A failed call leaves the
+  section open, so the next of those moments tries again. Items given but never presented are not
+  sent; the engine knows what it gave.
+- **Rejected:** sending nothing (the stage's deferred results and the final estimate would be lost);
+  a second `nextItems` call with a flag (the engine would have to tell a last call from a step);
+  waiting for the engine before the test ends (a down engine would hold the candidate).
+- **Recorded also in:** `host-api.md` Decided ("A CAT engine is a host-given object with one
+  call"); `adaptive-sections.spec.ts`; `qti-test.adaptive.api.stories.ts`.

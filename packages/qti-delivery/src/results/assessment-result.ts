@@ -77,6 +77,8 @@ export interface OutcomeVariableResult {
   identifier: string;
   cardinality: ResultCardinality;
   baseType?: ResultBaseType;
+  /** `external-scored`: the value comes from outside the delivery, a person or a machine (a CAT engine). */
+  externalScored?: 'human' | 'externalMachine';
   value?: ResultValue[];
 }
 
@@ -128,6 +130,8 @@ export interface ResultVariableInput {
   type?: 'response' | 'outcome' | 'template' | 'context';
   cardinality?: ResultCardinality;
   baseType?: ResultBaseType | 'record';
+  /** The declaration's `external-scored`. */
+  externalScored?: 'human' | 'externalMachine' | null;
   value: DeliveryValue | Readonly<DeliveryValue>;
 }
 
@@ -200,7 +204,13 @@ export function outcomeVariableResult(input: ResultVariableInput): OutcomeVariab
   const variable = declared(input);
   const cardinality = cardinalityOf(variable);
   const value = values(variable, cardinality);
-  return { identifier: variable.identifier, cardinality, ...baseTypeOf(variable), ...(value ? { value } : {}) };
+  return {
+    identifier: variable.identifier,
+    cardinality,
+    ...baseTypeOf(variable),
+    ...(variable.externalScored ? { externalScored: variable.externalScored } : {}),
+    ...(value ? { value } : {})
+  };
 }
 
 /**
@@ -275,7 +285,12 @@ const responseXml = (variable: ResponseVariableResult, indent: string): string =
 const outcomeXml = (name: string, variable: OutcomeVariableResult, indent: string): string =>
   element(
     name,
-    attributes({ identifier: variable.identifier, cardinality: variable.cardinality, baseType: variable.baseType }),
+    attributes({
+      identifier: variable.identifier,
+      cardinality: variable.cardinality,
+      baseType: variable.baseType,
+      'external-scored': variable.externalScored
+    }),
     valueXml(variable.value, `${indent}  `),
     indent
   );

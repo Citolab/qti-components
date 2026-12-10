@@ -37,6 +37,8 @@ export interface TestBaseInterface extends LitElement {
   updateItemComment(itemRefID: string, comment: string | null): void;
   /** @internal The live values (roadmap 1 T8d2); write through the commands. */
   readonly deliveryState: Readonly<DeliveryState>;
+  /** @internal The test-level outcome declarations, with their live values. */
+  readonly testOutcomes: readonly VariableDeclaration<string | string[] | null>[];
   /** @internal A test-level outcome declaration registers itself, with its value. */
   registerTestOutcome(declaration: VariableDeclaration<string | string[] | null>): void;
   /** @internal Sets test outcomes by identifier; one the test does not declare is ignored. */
@@ -49,7 +51,17 @@ export interface TestBaseInterface extends LitElement {
   holdOutcomes(itemRefID: string, outcomes: readonly { identifier: string; value: unknown }[] | null): void;
   /** @internal The outcomes held for an item, cleared as they are taken. */
   takeHeldOutcomes(itemRefID: string): { identifier: string; value: string | string[] | null }[];
+  /** @internal Item-refs added after the test loaded (a CAT engine's selection) join the test's items. */
+  appendItemRefs(itemRefs: readonly Element[]): void;
 }
+
+/** What the live values keep of an item-ref. */
+const refFacts = (itemRef: QtiAssessmentItemRef) => ({
+  href: itemRef.href ?? itemRef.getAttribute('href') ?? undefined,
+  identifier: itemRef.identifier ?? itemRef.getAttribute('identifier') ?? '',
+  category: itemRef.category ?? itemRef.getAttribute('category') ?? undefined,
+  simultaneous: itemRef.closest('qti-test-part')?.getAttribute('submission-mode') === 'simultaneous'
+});
 
 /**
  * A value to set on an item; `type` is only needed for a variable the item does not declare.
@@ -99,6 +111,11 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
     /** @internal */
     get deliveryState(): Readonly<DeliveryState> {
       return this.#values.delivery;
+    }
+
+    /** @internal */
+    get testOutcomes(): readonly VariableDeclaration<string | string[] | null>[] {
+      return this.#testContext.testOutcomeVariables ?? [];
     }
 
     /** @internal */
@@ -252,14 +269,8 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
        */
       listenPublic(this, 'qc-test-loaded', (e: CustomEvent<QtiAssessmentTest>) => {
         this._testElement = e.detail;
-        const refs = Array.from(this._testElement.querySelectorAll('qti-assessment-item-ref')).map(itemRef => ({
-          href: itemRef.href,
-          identifier: itemRef.identifier,
-          category: itemRef.category,
-          simultaneous: itemRef.closest('qti-test-part')?.getAttribute('submission-mode') === 'simultaneous'
-        }));
         // Each item is `not_attempted` until it is presented.
-        this.#values.start(refs);
+        this.#values.start(Array.from(this._testElement.querySelectorAll('qti-assessment-item-ref')).map(refFacts));
         this.#commit();
       });
 
@@ -281,6 +292,11 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
           e.detail.itemContext.valid
         );
       });
+    }
+
+    appendItemRefs(itemRefs: readonly Element[]): void {
+      this.#values.append(itemRefs.map(itemRef => refFacts(itemRef as QtiAssessmentItemRef)));
+      this.#commit();
     }
 
     private _updateItemVariablesInTestContext(

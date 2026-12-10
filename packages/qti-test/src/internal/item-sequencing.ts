@@ -24,11 +24,14 @@ const RULE_TAG: Record<SequencingRule['kind'], string> = {
  * not there, or has no expression, does not hold up the test: a pre-condition passes, a branch rule
  * does not branch.
  */
-export function domRuleEvaluator(test: Element): EvaluateRule {
+export function domRuleEvaluator(test: Element, ignored?: (itemRef: Element) => boolean): EvaluateRule {
   return rule => {
     const owner = Array.from(test.querySelectorAll(OWNER_TAG[rule.level])).find(
       element => element.getAttribute('identifier') === rule.owner
     );
+    // An item-ref whose rules do not count (in an adaptive section the CAT engine sequences): its
+    // pre-conditions pass and its branch rules do not branch.
+    if (owner && rule.level === 'itemRef' && ignored?.(owner)) return rule.kind === 'preCondition';
     const element = Array.from(owner?.children ?? []).filter(child => child.localName === RULE_TAG[rule.kind])[
       rule.index
     ] as (Element & { evaluate?: () => boolean }) | undefined;
@@ -48,13 +51,22 @@ const withoutWarnings = ({ id, skipped, warnings }: NextItem): Pick<NextItem, 'i
  * The item to present after `current` in the rendered test: branch rules, then pre-conditions, as
  * implementation guide §4.5.3 orders them (roadmap 1, T8). The order and the rules come from the
  * test model (`@qti-components/delivery`), not from walking the DOM; only the expressions are
- * evaluated by their elements.
+ * evaluated by their elements. The rules of an item-ref `ignored` names do not count.
  */
-export function resolveNextItem(test: Element, current: string): Pick<NextItem, 'id' | 'skipped'> {
-  return withoutWarnings(nextItem(buildTestModel(test as unknown as XmlElement), current, domRuleEvaluator(test)));
+export function resolveNextItem(
+  test: Element,
+  current: string,
+  ignored?: (itemRef: Element) => boolean
+): Pick<NextItem, 'id' | 'skipped'> {
+  return withoutWarnings(
+    nextItem(buildTestModel(test as unknown as XmlElement), current, domRuleEvaluator(test, ignored))
+  );
 }
 
 /** The first item to present: the first whose test part, sections and own pre-conditions pass. */
-export function resolveFirstItem(test: Element): Pick<NextItem, 'id' | 'skipped'> {
-  return withoutWarnings(firstItem(buildTestModel(test as unknown as XmlElement), domRuleEvaluator(test)));
+export function resolveFirstItem(
+  test: Element,
+  ignored?: (itemRef: Element) => boolean
+): Pick<NextItem, 'id' | 'skipped'> {
+  return withoutWarnings(firstItem(buildTestModel(test as unknown as XmlElement), domRuleEvaluator(test, ignored)));
 }

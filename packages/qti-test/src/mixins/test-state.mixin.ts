@@ -232,7 +232,7 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
         computedContext: this.currentComputedContext?.(),
         delivery: this.deliveryState,
         testIdentifier: this._testElement?.identifier ?? '',
-        testOutcomes: this.testContext.testOutcomeVariables ?? [],
+        testOutcomes: this.testOutcomes,
         context: {
           ...(sourcedId ? { sourcedId } : {}),
           ...(options.sessionIdentifiers?.length

@@ -169,6 +169,7 @@ export class TestContainer extends LitElement {
    * of the new `qti-assessment-test` connects.
    */
   #setTestDoc(testDoc: DocumentFragment, seed: string): void {
+    this.testHost?.takeAdaptivePools(testDoc);
     this.testDoc = testDoc;
     this.dispatchEvent(
       new CustomEvent('qti-testdoc-loaded', {

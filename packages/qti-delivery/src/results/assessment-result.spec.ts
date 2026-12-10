@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ITEM_LIFECYCLE_STATES } from '../lifecycle/item-lifecycle';
-import { assessmentResultXml, itemResult, itemSessionStatus } from './assessment-result';
+import { assessmentResultXml, itemResult, itemSessionStatus, outcomeVariableResult } from './assessment-result';
 
 import type { AssessmentResult, ResultVariableInput } from './assessment-result';
 
@@ -128,7 +128,15 @@ describe('assessmentResultXml', () => {
     testResult: {
       identifier: 'T',
       datestamp: DATESTAMP,
-      outcomeVariables: [{ identifier: 'THETA', cardinality: 'single', baseType: 'float', value: [{ value: '0.5' }] }]
+      outcomeVariables: [
+        outcomeVariableResult({
+          identifier: 'THETA',
+          cardinality: 'single',
+          baseType: 'float',
+          externalScored: 'externalMachine',
+          value: '0.5'
+        })
+      ]
     },
     itemResult: [
       itemResult({
@@ -149,7 +157,7 @@ describe('assessmentResultXml', () => {
     <sessionIdentifier sourceID="https://example.org" identifier="s&lt;1&gt;"/>
   </context>
   <testResult identifier="T" datestamp="${DATESTAMP}">
-    <outcomeVariable identifier="THETA" cardinality="single" baseType="float">
+    <outcomeVariable identifier="THETA" cardinality="single" baseType="float" external-scored="externalMachine">
       <value>0.5</value>
     </outcomeVariable>
   </testResult>

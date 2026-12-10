@@ -68,6 +68,18 @@ export interface AssessmentResultOptions {
 export { assessmentResultXml }
 
 // @public
+export interface CatEngine {
+    endSection?(sectionIdentifier: string, results: AssessmentResult): Promise<Pick<CatNextItems, 'assessmentResult'> | void>;
+    nextItems(sectionIdentifier: string, results: AssessmentResult): Promise<CatNextItems>;
+}
+
+// @public
+export interface CatNextItems {
+    assessmentResult?: AssessmentResult;
+    itemIdentifiers: string[];
+}
+
+// @public
 export interface Condition extends Element {
     // (undocumented)
     evaluate(): boolean;
@@ -99,6 +111,9 @@ export type ItemVariableValue = Pick<VariableValue<string | string[] | null>, 'i
 
 // @public
 export interface ITestNavigationMixin {
+    catEngine: CatEngine | null;
+    // @internal (undocumented)
+    continuesAdaptively(itemRefId: string): string | null;
     // (undocumented)
     getLoadingProgress(): {
         expectedItems: number;
@@ -119,6 +134,8 @@ export interface ITestNavigationMixin {
     requestTimeout: number;
     // (undocumented)
     startAt: string | null;
+    // @internal (undocumented)
+    takeAdaptivePools(testDoc: DocumentFragment): void;
 }
 
 // @public (undocumented)
@@ -717,6 +734,8 @@ export class TestNext extends LitElement {
     protected _requestItem(identifier: string): void;
     // (undocumented)
     static styles: CSSResult[];
+    // @internal
+    protected testHost?: TestHost;
     // (undocumented)
     willUpdate(_changedProperties: Map<string | number | symbol, unknown>): void;
 }

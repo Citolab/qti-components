@@ -68,6 +68,23 @@ export interface TestHost extends HTMLElement {
    */
   currentComputedContext?: (() => ComputedContext | undefined) | null;
   /**
+   * Called by `test-container` with a test document before it renders: with a `catEngine`, the
+   * item-refs of each adaptive section (`qti-adaptive-selection`) are taken out, as the pool the
+   * engine selects from.
+   */
+  takeAdaptivePools(testDoc: DocumentFragment): void;
+  /**
+   * Asked by `test-next`: the adaptive section whose CAT session goes on after this item, the last
+   * one the engine gave there; null when there is none. Next stays available there: the engine
+   * selects the item after it.
+   */
+  continuesAdaptively(itemRefId: string): string | null;
+  /**
+   * Set by `test-navigation`: the item-refs of an adaptive section changed (the engine selected
+   * items, or the session ended), so the test is read again.
+   */
+  adaptiveSectionsChanged?: (() => void) | null;
+  /**
    * Set by `test-navigation`, which keeps the item sessions: asked by `showSolution()` to enter
    * (`show` true) or leave the solution state of `itemRefId`. Answers why it refused, or null when
    * the session changed (roadmap 5 phase 18).

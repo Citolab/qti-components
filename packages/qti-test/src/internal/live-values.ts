@@ -124,6 +124,35 @@ export class LiveValues {
     this.#submittedAt.clear();
   }
 
+  /**
+   * Item instances added after the start, at the end of the order: the items a CAT engine selected
+   * for an adaptive section. Each is `not_attempted` until it is presented; the rest stays.
+   */
+  append(refs: readonly ItemRefFacts[]): void {
+    const added = refs.filter(ref => !Object.hasOwn(this.#delivery.items, ref.identifier));
+    if (!added.length) return;
+    const { items } = createDeliveryState({
+      clock: { now: () => this.#delivery.startedAt },
+      order: added.map(ref => ref.identifier)
+    });
+    for (const item of Object.values(items)) {
+      item.variables = [{ identifier: 'completionStatus', type: 'outcome', value: 'not_attempted' }];
+    }
+    this.#delivery = {
+      ...this.#delivery,
+      order: [...this.#delivery.order, ...Object.keys(items)],
+      items: { ...this.#delivery.items, ...items }
+    };
+    this.#refs = [...this.#refs, ...added.map(ref => ({ ...ref }))];
+    for (const ref of added) {
+      this.#items.set(ref.identifier, {
+        declarations: new Map<string, Declaration>([
+          ['completionStatus', { identifier: 'completionStatus', type: 'outcome' } as Declaration]
+        ])
+      });
+    }
+  }
+
   /** A test-level outcome declaration, with its value. */
   registerOutcome(declaration: Declaration): void {
     this.#outcomes = [...this.#outcomes, declaration];

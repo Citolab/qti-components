@@ -29,6 +29,7 @@ export type { ItemVariableValue } from './mixins/test-base.js';
 export type { PostLoadTestTransformCallback, PostLoadTransformCallback } from './mixins/test-navigation.mixin.js';
 export type { Condition } from './internal/evaluate-condition.js';
 export type { AssessmentResultOptions } from './mixins/test-state.mixin.js';
+export type { CatEngine, CatNextItems } from './types/cat-engine.js';
 export { assessmentResultXml } from '@qti-components/delivery';
 export type {
   AssessmentResult,

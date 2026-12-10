@@ -442,6 +442,7 @@ export interface OutcomeVariableResult {
     baseType?: ResultBaseType;
     // (undocumented)
     cardinality: ResultCardinality;
+    externalScored?: 'human' | 'externalMachine';
     // (undocumented)
     identifier: string;
     // (undocumented)
@@ -554,6 +555,7 @@ export interface ResultVariableInput {
     baseType?: ResultBaseType | 'record';
     // (undocumented)
     cardinality?: ResultCardinality;
+    externalScored?: 'human' | 'externalMachine' | null;
     // (undocumented)
     identifier: string;
     // (undocumented)
