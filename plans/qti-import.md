@@ -21,6 +21,18 @@ tool that already ran the check on upload) leaves it out of the chain and pays n
 spec text) and converting QTI 2.x. That is [qti-convert](https://github.com/Citolab/qti-convert),
 which may use the XSD validator. `qti-import` assumes valid QTI 3 and says nothing about validity.
 
+Who checks what (user, 2026-12-10):
+
+| Tool                                                  | Its job                                                                              | Not its job                       |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------- |
+| [qti-convert](https://github.com/Citolab/qti-convert) | Whether a package is valid QTI 3 (XSD, rules from the spec text); converting QTI 2.x |                                   |
+| `qti-import` (this package)                           | Warn about what our player does not support, from the CEM                            | Validity                          |
+| `qti-transformers`                                    | Convert QTI XML to the HTML the player renders, with small XML edits                 | Validity: it is a plain converter |
+
+A validity rule we find missing goes to qti-convert as an issue. The binding check the transform
+already has (`validateBindings()`, cardinality against `max-choices`) stays: it does no harm, but
+it is not the transform's job, and no new rule is added there.
+
 No player package depends on `@qti-components/import`; a spec asserts it. The host composes the
 chain, so the step is opt-in and tree-shakable.
 
@@ -322,7 +334,9 @@ interface Finding {
   no warning.
 - **Q5. Invalid Examples.** `.claude/rules/tests.md` says an Invalid Example passes when it is
   rejected "by the XSD or by the runtime". With no runtime checks and validity in qti-convert, who
-  rejects them in our conformance stories?
+  rejects them in our conformance stories? Answered 2026-12-10, with the user: qti-convert. A story
+  whose item the transform already rejects passes; any other is `todo` with a qti-convert issue
+  (first: Q2-L2-D52, min-choices above max-choices, Citolab/qti-convert#1).
 - **Q6. The name.** qti-convert already publishes `@citolab/qti-browser-import` (browser-side package
   import). `@qti-components/import` sits close to it; `@qti-components/player-profile` or
   `@qti-components/support-check` say better what this does.

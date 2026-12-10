@@ -3210,6 +3210,14 @@
       "text": "File single-cardinality-sv-3l.xml uses the class qti-labels-suffix-parenthesis in the qti-choice-interaction element which MUST be stored in association with the interaction."
     },
     {
+      "id": "Q2-L1D215",
+      "profile": "Basic",
+      "capability": "DELIVERY",
+      "folder": "Q2 - Choice Interaction/single-cardinality",
+      "readme": "qti3.0/Basic/Q2 - Choice Interaction/single-cardinality/README.md",
+      "text": "File single-cardinality-sv-3j.xml uses the class qti-labels-suffix-none in the qti-choice-interaction element. When the example is visually presented it MUST NOT display any visual suffix labels associated with any of the simple-choices. In this example, the label is not specified and is at the discretion of the delivery platform."
+    },
+    {
       "id": "Q20-L1-A1",
       "profile": "Basic",
       "capability": "AUTHORING",

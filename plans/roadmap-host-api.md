@@ -528,7 +528,7 @@ Scope: `tools/`, `cem.config.mjs`, the docs site.
 - [ ] Attributes read by another element than the one that carries them (a response declaration's,
       read by processing) are annotated in one explicit list, so they do not show as unsupported.
 - [ ] The generated page is checked in and on the site; CI fails when it differs from a fresh run.
-- [ ] Every Basic and Advanced criterion of the 1EdTech delivery suite has a conformance story (issue
+- [x] Every Basic and Advanced criterion of the 1EdTech delivery suite has a conformance story (issue
       #301): the item-level Advanced criteria have no owner phase today, so their rows come from
       here, tagged `todo` where they do not pass. S5 rubric blocks stay out (roadmap 1).
 

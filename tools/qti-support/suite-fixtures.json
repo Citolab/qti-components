@@ -117,6 +117,61 @@
       "sha": "2122ca4adf398d8ce92c5db27cccd3d8199eb82d"
     },
     {
+      "path": "Advanced/Q2/choice-interaction-invalid-cardinality.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/single-cardinality/choice-interaction-invalid-cardinality.xml",
+      "sha": "7061b5907078db585f333fba86c2f5177f13c420"
+    },
+    {
+      "path": "Advanced/Q2/choice-interaction-invalid-minchoices.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/single-cardinality/choice-interaction-invalid-minchoices.xml",
+      "sha": "a0f689e63518431c931f3c160ff6546e75cb47dc"
+    },
+    {
+      "path": "Advanced/Q2/images/sign.png",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/single-cardinality/images/sign.png",
+      "sha": "72200caa61f5e1deb327958753a6ddc4b6d0418f"
+    },
+    {
+      "path": "Advanced/Q2/multiple-cardinality-sv-4a.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-4a.xml",
+      "sha": "adcb36a261f574c09da162ba4936c1273d75f84c"
+    },
+    {
+      "path": "Advanced/Q2/multiple-cardinality-sv-4b.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-4b.xml",
+      "sha": "f9a0809222b3a8f439650e8d225310851e27f48c"
+    },
+    {
+      "path": "Advanced/Q2/multiple-cardinality-sv-4c.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-4c.xml",
+      "sha": "52c905b0e421d459a00cb3c49f294b476743928b"
+    },
+    {
+      "path": "Advanced/Q2/multiple-cardinality-sv-4d.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/multiple-cardinality/multiple-cardinality-sv-4d.xml",
+      "sha": "472c15e753dae45ad7085aeff443819a297e18ec"
+    },
+    {
+      "path": "Advanced/Q2/single-cardinality-sv-4a.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-4a.xml",
+      "sha": "75b224b8e28a06497d92920cec1d58df3acb02a2"
+    },
+    {
+      "path": "Advanced/Q2/single-cardinality-sv-4b.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-4b.xml",
+      "sha": "6fb04ed8268c04d1ae9b55cdc66b83b0a40ff165"
+    },
+    {
+      "path": "Advanced/Q2/single-cardinality-sv-4c.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-4c.xml",
+      "sha": "1e54c8e5d57d6604ecd611410e67cf7b9bfd0873"
+    },
+    {
+      "path": "Advanced/Q2/single-cardinality-sv-4d.xml",
+      "from": "qti3.0/Advanced/Q2 - Choice Interaction/single-cardinality/single-cardinality-sv-4d.xml",
+      "sha": "c529dd1a67a6f5de6a25f100c5b51fd2ac0a753e"
+    },
+    {
       "path": "Advanced/Q5/extended-text-sv-3.xml",
       "from": "qti3.0/Advanced/Q5 - Extended Text Entry Interaction/baseType-string/extended-text-sv-3.xml",
       "sha": "320870cf953f8d900135c1154d09da41467608aa"

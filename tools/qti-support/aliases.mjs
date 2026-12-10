@@ -40,5 +40,10 @@ export const ALIASES = [
     from: 'Q2-L1-DI08',
     to: 'Q2-L1-I208',
     evidence: 'Basic Q2 single-cardinality README: "Q2-L1-DI08" (sv-3c) between I207 and I209; IMPORT, not on the page'
+  },
+  {
+    from: 'Q2-L1D215',
+    to: 'Q2-L1-D215',
+    evidence: 'Basic Q2 single-cardinality README: "Q2-L1D215" under DELIVERY, between Q2-L1-D214 and D216'
   }
 ];
