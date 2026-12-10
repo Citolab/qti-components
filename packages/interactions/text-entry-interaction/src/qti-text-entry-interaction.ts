@@ -12,6 +12,19 @@ import type { CSSResultGroup } from 'lit';
 import type { ValidityTrigger } from '@qti-components/base';
 
 /**
+ * Whether `value` matches the whole of a QTI pattern-mask. XML Schema regex is implicitly anchored at
+ * both ends (Appendix F), so `^` and `$` are literals and the mask is wrapped, not stripped. A mask
+ * JavaScript cannot compile matches nothing: the item is invalid, and the candidate cannot answer it.
+ */
+function matchesPatternMask(mask: string, value: string): boolean {
+  try {
+    return new RegExp(`^(?:${mask})$`).test(value);
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Text-entry interaction: single-line inline text input.
  *
  * @customElement qti-text-entry-interaction
@@ -75,23 +88,23 @@ export class QtiTextEntryInteraction extends Interaction {
   public override validate(): boolean {
     if (!this._input) return false;
     let validityMessage = '';
-    let isValid = false;
+    this._input.setCustomValidity(''); // Clear the custom message
+    let isValid = this._input.checkValidity();
 
-    if (this.patternMask && this.dataPatternmaskMessage) {
-      // Clear any custom error if the this._input is valid
-      this._input.setCustomValidity(''); // Clear the custom message
-      isValid = this._input.checkValidity();
-      if (!isValid) {
-        // Set custom error if invalid
-        validityMessage = this.dataPatternmaskMessage;
-        this._input.setCustomValidity(this.dataPatternmaskMessage); // Set custom message only if invalid
+    // pattern-mask is checked here, not through the `pattern` attribute: the browser compiles that
+    // with the v flag and rejects valid XML Schema regex (a hyphen at the end of a class). An empty
+    // value is left to the empty-response check below.
+    if (isValid && this.patternMask && this._input.value !== '') {
+      if (!matchesPatternMask(this.patternMask, this._input.value)) {
+        isValid = false;
+        validityMessage = this.dataPatternmaskMessage || 'Invalid value.';
+        this._input.setCustomValidity(validityMessage);
       }
-    } else {
-      isValid = this._input.checkValidity();
     }
 
     let kind: 'min' | 'other' = 'other';
-    if (isValid && this.response === '') {
+    // An empty response is NULL (the value setter stores '' as null), so test for both.
+    if (isValid && !this.response) {
       isValid = false;
       kind = 'min';
     }
@@ -131,7 +144,6 @@ export class QtiTextEntryInteraction extends Interaction {
       type="${this.patternMask == '[0-9]*' ? 'number' : 'text'}"
       placeholder="${ifDefined(this.placeholderText ? this.placeholderText : undefined)}"
       .value="${this.response}"
-      pattern="${ifDefined(this.patternMask ? this.patternMask : undefined)}"
       maxlength=${1000}
       ?disabled="${this.disabled}"
       ?readonly="${this.readonly}"

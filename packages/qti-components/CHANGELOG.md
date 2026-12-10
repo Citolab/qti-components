@@ -1,5 +1,11 @@
 # @citolab/qti-components
 
+## 10.0.0-next.69
+
+### Patch Changes
+
+- [#496](https://github.com/Citolab/qti-components/pull/496) [`dfdc0e4`](https://github.com/Citolab/qti-components/commit/dfdc0e40a8e90fadf926dde850e7cbd30faed7ee) Thanks [@herrKlein](https://github.com/herrKlein)! - An empty text entry is invalid when its response is null, as well as when it is the empty string. Before, an untouched or cleared field passed `validate()`.
+
 ## 10.0.0-next.68
 
 ### Patch Changes

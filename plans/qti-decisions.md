@@ -814,3 +814,26 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Rejected:** a verdict attribute on the interaction (`candidate-correction`, or
   `data-qc-candidate-correction`): a second place to set what the score already says.
 - **Recorded also in:** `plans/host-api.md` → Decided; `plans/host-migration/kennisnet.md`.
+
+### Q-55: A pattern-mask is checked as a JavaScript regex, not the input's `pattern` attribute (deviation)
+
+- **Kind:** deviation
+- **Decided:** 2026-12-09, user (chose the JavaScript check over converting the pattern).
+- **QTI:** info model §5.162 and `qti-text-entry-interaction` `pattern-mask`: a regular expression in
+  the language of XML Schema Part 2 Appendix F. Appendix F implicitly anchors a pattern at both ends,
+  so `^` and `$` are literals, and a hyphen at the end of a character class is a literal
+  (`XmlCharIncDash` excludes only `[` and `]`). Read from the Recommendation by a subagent
+  (https://www.w3.org/TR/xmlschema-2/#regexs); to verify against the page by a person.
+- **Open in QTI:** nothing about the mask's meaning. XML Schema regex has constructs JavaScript does
+  not (`\i`, `\c`, character-class subtraction, Unicode block escapes), and `.` differs.
+- **We do:** the mask is tested in code as `^(?:mask)$` with no flags. The input has no `pattern`
+  attribute, because the browser compiles that with the `v` flag, which rejects valid XML Schema
+  regex (the email pattern `[a-zA-Z0-9._%+-]`). A mask JavaScript cannot compile matches nothing,
+  so the item is invalid. An empty answer is left to the empty-response check. The message is
+  `data-patternmask-message`, else `Invalid value.`.
+- **Rejected:** converting the mask to the `v` dialect (a full translator, each mapping a QTI
+  decision); keeping the `pattern` attribute (drops a valid mask silently); stripping the `^`/`$`
+  that amp-up strips (Appendix F makes them literals).
+- **Recorded also in:** `packages/interactions/text-entry-interaction/src/qti-text-entry-interaction.ts`
+  (`matchesPatternMask`); the email story in `qti-text-entry-interaction.validation.stories.ts`.
+- **Rows:** `qti-text-entry-interaction@pattern-mask`
