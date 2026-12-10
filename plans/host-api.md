@@ -693,7 +693,7 @@ subclassing.
 | `ComputedContext`                                                                   | `@qti-components/base`        | What `computedContext` holds.                                                                                                                         |
 | `TestContext`, `ItemContext`                                                        | `@qti-components/base`        | What `testContext` and an item's context hold; deprecated with `testContext` (10.0, gone in 11).                                                      |
 | `VariableValue`, `VariableDeclaration`                                              | `@qti-components/base`        | One variable's value, and its declaration.                                                                                                            |
-| `QtiTestCorrection`, `QtiItemCorrection`, `CorrectionConfig`, `CorrectResponseMode` | `@qti-components/corrections` | `qti-test` and `qti-item` with the corrections methods, and the corrections keys of `configContext`. `@internal` until phase 10 (decided 2026-12-09). |
+| `QtiTestCorrection`, `QtiItemCorrection`, `CorrectionConfig`, `CorrectResponseMode` | `@qti-components/corrections` | `qti-test` and `qti-item` with the corrections methods, and the corrections keys of `configContext`. Public since roadmap 5 phase 10 (decided 2026-12-09). |
 
 ### Types that public signatures use
 

@@ -167,6 +167,7 @@ roadmap 1 (T6's plan) and QTI:
 | `behaviour.attempts-on-adaptive`             | `max-attempts` resolving onto an adaptive item                                     | ignores it; `completionStatus` ends the item | info model §7.19                         |
 | `behaviour.branching-in-nonlinear`           | `qti-pre-condition` or `qti-branch-rule` on an item or section of a nonlinear part | ignores them                                 | info model §5.6; T8                      |
 | `behaviour.solution-without-answer`          | `show-solution="true"` on an item with no correct response or mapping              | has no solution to show                      | `readItemFacts().hasCorrectResponse`; T3 |
+| `behaviour.score-undeclared`                 | an item with response processing, or a hand-scored one, without a `SCORE` or `MAXSCORE` declaration | cannot tell right from wrong: a hand-scored interaction shows no verdict | info model §2.2.2.3 ("should"); Q-54 |
 
 Candidates to check before they become rules: `allow-review="false"` in a linear part,
 `max-attempts="0"` with `validate-responses` in an individual linear part, `qti-time-limits` with

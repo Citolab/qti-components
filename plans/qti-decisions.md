@@ -818,8 +818,15 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **We do:** with candidate correction shown, an interaction without a correct response takes its
   verdict from the item's `SCORE` against `MAXSCORE`, as set with `setOutcomes` (Q-52): `SCORE`
   equal to `MAXSCORE` is correct, `0` is incorrect, a value in between is partially correct. One
-  verdict per item, not per interaction. What a missing `SCORE` or `MAXSCORE` shows is settled
-  when it is built (roadmap 5 phase 10), and recorded here.
+  verdict per item, not per interaction. Built for the extended text, the one correction element
+  with no correct response (roadmap 5 phase 10): a `SCORE` above `MAXSCORE` is correct too, below
+  `0` incorrect. A score set with `setOutcomes` while the verdict shows updates it; a changed
+  response takes it away.
+- **Missing score** (2026-12-10, user): no verdict when `SCORE` or `MAXSCORE` is not declared or
+  has no number, or `MAXSCORE` is not above `0`. QTI makes both a "should" (info model §2.2.2.3),
+  so an item may leave them out: `qti-import` warns about it (qti-import.md, Combinations).
+  Not decided: a numeric `SCORE` with no default starts at `0` (info model §2.2.2.3), so an item
+  shown with its verdict before a person scores it reads as incorrect.
 - **Rejected:** a verdict attribute on the interaction (`candidate-correction`, or
   `data-qc-candidate-correction`): a second place to set what the score already says.
 - **Recorded also in:** `plans/host-api.md` → Decided; `plans/host-migration/kennisnet.md`.

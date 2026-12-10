@@ -298,13 +298,14 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
         shared `host-harness.ts`.
 - [x] The `--button-*` slots in qti-theme `CONTRACT.md` §8 as host API, each reading its old
       `--test-button-*` name for one major (decided 2026-12-08, host-api.md → Decided).
-- [ ] The four Kennisnet decisions (2026-12-09, host-api.md → Decided). `<test-navigation>` not
+- [x] The four Kennisnet decisions (2026-12-09, host-api.md → Decided). `<test-navigation>` not
       deprecated needs no code (the plans say so). Before stripping: `QtiTestCorrection`,
       `QtiItemCorrection`, `CorrectionConfig` and `CorrectResponseMode` lose `@internal` and are
       exported as public types. The "answered" `it.todo` in `kennisnet.spec.ts` becomes a test
       through a `<test-stamp>` template. A hand-scored interaction takes its verdict from `SCORE`
       against `MAXSCORE` (qti-decisions.md Q-54); the extended-text `candidate-correction`
-      attribute goes, with a breaking entry in `kennisnet.md` and a changeset.
+      attribute goes, with a breaking entry in `kennisnet.md` and a changeset. Built 2026-12-10;
+      no verdict without `SCORE` or `MAXSCORE` (user), and `qti-import` warns about it.
 - [x] Before stripping: `host-api.md` lists what the day-one hosts import today (2026-12-07,
       host-api.md → Types and helpers; entries in each host's file). Found 2026-12-04 for
       CitoTestUit and QTI-Editor, then surveyed for all six hosts.

@@ -7,10 +7,11 @@ import itemCss from '@qti-components/theme/item-css';
 import { QtiExtendedTextInteractionCorrection } from './qti-extended-text-interaction-correction';
 
 /**
- * Extended-text is the one interaction judged from OUTSIDE — it cannot compute a verdict for free
- * prose, so `candidate-correction` is pushed in and everything else follows from it.
+ * Extended-text is the one interaction judged from OUTSIDE: it cannot compute a verdict for free
+ * prose, so the item hands it one from its score (qti-assessment-item-correction.score.spec.ts) and
+ * everything else follows from it. Here the verdict is set on the element directly.
  *
- * This tests the wiring the theme cannot: attribute → custom state → part token. The theme half (what
+ * This tests the wiring the theme cannot: verdict → custom state → part token. The theme half (what
  * those states paint) is covered by candidate-correction-paint.spec.ts, which sets the states by
  * hand; if only that existed, the component could stop publishing them entirely and both suites would
  * still be green.
@@ -43,7 +44,7 @@ if (!customElements.get('qti-extended-text-interaction')) {
   customElements.define('qti-extended-text-interaction', QtiExtendedTextInteractionCorrection);
 }
 
-const mount = async (markup: string) => {
+const mount = async (markup: string, verdict: Corrected['candidateCorrection'] = null) => {
   document.querySelectorAll('style[data-corr-spec]').forEach(s => s.remove());
   for (const css of [normalizeCss, itemCss, correctionsCss]) {
     const style = document.createElement('style');
@@ -53,7 +54,12 @@ const mount = async (markup: string) => {
   }
   document.body.innerHTML = `<qti-item-body>${markup}</qti-item-body>`;
   await settle();
-  return document.querySelector('qti-extended-text-interaction') as unknown as Corrected;
+  const el = document.querySelector('qti-extended-text-interaction') as unknown as Corrected;
+  if (verdict) {
+    el.candidateCorrection = verdict;
+    await settle();
+  }
+  return el;
 };
 
 const badgeOf = (el: Corrected) => el.shadowRoot?.querySelector('[part~="correction"]') as HTMLElement | null;
@@ -63,31 +69,36 @@ describe('extended-text, corrected from outside', () => {
     document.body.innerHTML = '';
   });
 
-  test('the attribute publishes the matching custom state', async () => {
+  test('the verdict publishes the matching custom state', async () => {
     const el = await mount(
-      `<qti-extended-text-interaction response-identifier="R" candidate-correction="partially-correct"></qti-extended-text-interaction>`
+      `<qti-extended-text-interaction response-identifier="R"></qti-extended-text-interaction>`,
+      'partially-correct'
     );
 
-    expect(el.internals.states.has('candidate-partial'), 'attribute reached internals').toBe(true);
+    expect(el.internals.states.has('candidate-partial'), 'verdict reached internals').toBe(true);
     expect(el.internals.states.has('candidate-partially-correct'), 'old name still set for one major').toBe(true);
     expect(el.internals.states.has('candidate-correct')).toBe(false);
     expect(el.internals.states.has('candidate-incorrect')).toBe(false);
   });
 
-  test('the property is the same channel, and reflects', async () => {
-    const el = await mount(`<qti-extended-text-interaction response-identifier="R"></qti-extended-text-interaction>`);
+  test('there is no verdict attribute: the score is the one place it is set (Q-54)', async () => {
+    const el = await mount(
+      `<qti-extended-text-interaction response-identifier="R" candidate-correction="correct"></qti-extended-text-interaction>`
+    );
 
-    expect(el.internals.states.has('candidate-incorrect'), 'nothing until told').toBe(false);
+    expect(el.internals.states.has('candidate-correct'), 'the attribute is not read').toBe(false);
+    expect(el.candidateCorrection).toBeNull();
 
     el.candidateCorrection = 'incorrect';
     await settle();
     expect(el.internals.states.has('candidate-incorrect')).toBe(true);
-    expect(el.getAttribute('candidate-correction'), 'property reflects to the attribute').toBe('incorrect');
+    expect(el.getAttribute('candidate-correction'), 'nor written back by the verdict').toBe('correct');
   });
 
   test('a new verdict replaces the old one rather than stacking', async () => {
     const el = await mount(
-      `<qti-extended-text-interaction response-identifier="R" candidate-correction="correct"></qti-extended-text-interaction>`
+      `<qti-extended-text-interaction response-identifier="R"></qti-extended-text-interaction>`,
+      'correct'
     );
     expect(el.internals.states.has('candidate-correct')).toBe(true);
 
@@ -100,7 +111,8 @@ describe('extended-text, corrected from outside', () => {
 
   test('clearing the verdict removes every state and hides the badge', async () => {
     const el = await mount(
-      `<qti-extended-text-interaction response-identifier="R" candidate-correction="correct"></qti-extended-text-interaction>`
+      `<qti-extended-text-interaction response-identifier="R"></qti-extended-text-interaction>`,
+      'correct'
     );
 
     el.candidateCorrection = null;
@@ -120,7 +132,8 @@ describe('extended-text, corrected from outside', () => {
    */
   test('a partially-correct verdict paints both the textarea and the badge', async () => {
     const el = await mount(
-      `<qti-extended-text-interaction response-identifier="R" candidate-correction="partially-correct"></qti-extended-text-interaction>`
+      `<qti-extended-text-interaction response-identifier="R"></qti-extended-text-interaction>`,
+      'partially-correct'
     );
 
     const AMBER = tokenColor('--qti-partially-correct');
@@ -133,7 +146,10 @@ describe('extended-text, corrected from outside', () => {
     expect(badgeStyle.getPropertyValue('mask-image'), 'and masked with the partial glyph').toContain('url(');
 
     const textarea = el.shadowRoot!.querySelector('[part~="textarea"]') as HTMLElement;
-    expect(getComputedStyle(textarea).borderTopColor, 'the field takes the amber edge').toBe(AMBER);
+    // Set after mount, so the field's colour transition runs: wait for it to end.
+    await expect
+      .poll(() => getComputedStyle(textarea).borderTopColor, { message: 'the field takes the amber edge' })
+      .toBe(AMBER);
   });
 
   /**
@@ -150,7 +166,8 @@ describe('extended-text, corrected from outside', () => {
     ['with a prompt', '<div slot="prompt">Leg uit waarom landen overstappen op een energiemix.</div>']
   ])('the badge stays over the textarea (%s)', async (_label, prompt) => {
     const el = await mount(
-      `<qti-extended-text-interaction response-identifier="R" candidate-correction="incorrect">${prompt}</qti-extended-text-interaction>`
+      `<qti-extended-text-interaction response-identifier="R">${prompt}</qti-extended-text-interaction>`,
+      'incorrect'
     );
 
     const badge = badgeOf(el)!.getBoundingClientRect();

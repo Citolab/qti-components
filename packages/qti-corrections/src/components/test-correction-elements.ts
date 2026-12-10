@@ -86,6 +86,7 @@ export class QtiTestCorrection extends QtiTest {
   /**
    * Marks the candidate's answers right or wrong in every rendered item, or takes the marks away.
    * It holds until the next call, also for an item rendered later.
+   * A hand-scored extended text, which has no correct response, is marked from its item's `SCORE` against `MAXSCORE`, as set with `setOutcomes` (no mark when either is missing).
    */
   public showCandidateCorrection(show: boolean): void {
     this.#candidateCorrectionShown = show;

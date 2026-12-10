@@ -218,7 +218,21 @@ Do: stop reading `completionStatus === 'completed'` as "the candidate answered".
 until the item is shown, `unknown` while it is shown, and `completed` only after an attempt ended
 (`processResponse()` or end attempt). For "answered", read `valid && !isDefaultResponse` of each item
 in a `<test-stamp>` template inside `<test-navigation>` (decided 2026-12-09, host-api.md → Decided):
-the template gets `computedContext`, with every item, not only the one on screen.
+the template gets `computedContext`, with every item, not only the one on screen. `<test-stamp>`
+comes from `@qti-components/extended` (see "The test plugins moved"), for example:
+
+```html
+<test-stamp>
+  <template>
+    <template type="repeat" repeat="{{ activeTestpart.items }}">
+      <span data-item="{{ item.identifier }}" data-valid="{{ item.valid }}" data-default="{{ item.isDefaultResponse }}"></span>
+    </template>
+  </template>
+</test-stamp>
+```
+
+An item is answered when `data-valid` is `true` and `data-default` is `false`, so an item not
+yet opened is not answered. Run in `apps/e2e/src/tests/hosts/kennisnet.spec.ts` (roadmap 5 phase 10).
 
 - `projects/shared/src/lib/player/store/items.ts:74`: the Nakijken button is enabled on `completed`;
   use `valid && !isDefaultResponse`, else it stays disabled until after checking.
@@ -790,18 +804,12 @@ select-point usage text in `qc-item-rendered`, Nakijken and submit. What it foun
 - The corrections keys in `configContext` take effect: in full mode a wrong answer gets the full
   answer key next to it, a right one none.
 - The corrections keys the directive sets (`correctResponseMode`, `fullCorrectResponseOnlyWhenIncorrect`,
-  `qti-test.ts:72-83`) pass through `configContext`, but its type does not admit them and
-  `CorrectionConfig` is `@internal`: a TypeScript host needs a cast. `showCandidateCorrection` and
-  `showCorrectResponse` are typed only on `QtiTestCorrection` (from `/corrections`). Decided
-  2026-12-09: `CorrectionConfig`, `CorrectResponseMode`, `QtiTestCorrection` and `QtiItemCorrection`
-  are public types in 10.0, so the cast can go.
-- A manual score on an open question (`player.ts:260-301`) has no public verdict: the
-  extended-text correction takes it in a `candidate-correction` attribute that host-api.md does not
-  list, and the player's `document.querySelector('qti-extended-text-interaction')` cannot reach an
-  item inside `test-container`'s shadow root. Decided 2026-12-09 (host-api.md → Decided,
-  qti-decisions.md Q-54): the verdict comes from the item's `SCORE` against `MAXSCORE`, which the
-  player sets with `setOutcomes`; the attribute goes. A breaking entry follows when it is built
-  (roadmap 5 phase 10).
+  `qti-test.ts:72-83`) pass through `configContext`. `CorrectionConfig`, `CorrectResponseMode`,
+  `QtiTestCorrection` and `QtiItemCorrection` are public types of `@qti-components/corrections`
+  (decided 2026-12-09, built in roadmap 5 phase 10): type the object as
+  `ConfigContext & CorrectionConfig` and assign it without a cast (run).
+- A manual score on an open question (`player.ts:260-301`): see "A hand-scored open question takes
+  its verdict from the score" below (run).
 - The test's discretionary rubric block arrives in `qc-item-rubric-placement`, with the block as
   `element`, as `store/events.ts:56-61` expects.
 - Not testable until roadmap 5 phase 9: the "Juiste antwoord" heading (`qc-item-answer-key-shown`),
@@ -845,3 +853,20 @@ scores the items the candidate does not open again. `submit()` and time-up set t
 `numAttempts` and `completionStatus`, and the test's outcome processing then runs on them. This
 replaces "The saved `state` holds the scores at any moment" in the entry above.
 Evidence: read from qti-components source; the host's tests were not searched for simultaneous parts, not run
+
+### A hand-scored open question takes its verdict from the score (roadmap 5, phase 10)
+
+Status: breaking (10.0)
+Members: `showCandidateCorrection`, `setOutcomes`; removed: the `candidate-correction` attribute
+and its reflection on `qti-extended-text-interaction` (corrections build)
+Do: stop setting `candidate-correction` on the open question (`player.ts:260-301`, which also
+cannot reach an item inside `test-container`'s shadow root). Put the manual score in the item with
+`qtiTest.setOutcomes([{ identifier: 'SCORE', value }], itemRefId)` and show the verdicts with
+`qtiTest.showCandidateCorrection(true)`. The item compares `SCORE` with `MAXSCORE`
+(qti-decisions.md Q-54): at or above `MAXSCORE` right, `0` or below wrong, in between partly
+right. No verdict when the item declares no `SCORE` or `MAXSCORE`, or `MAXSCORE` is `0`. A score
+set while the verdicts show updates them. Two changes from 9.x: a changed answer now takes the
+verdict away, as it does for every other interaction; and an item whose `SCORE` defaults to `0`
+shows "wrong" if the verdicts are shown before the score is set, so set the score first.
+Evidence: run in `apps/e2e/src/tests/hosts/kennisnet.spec.ts` against our copy of the
+demonstration test (ITEM005); the host itself not run
