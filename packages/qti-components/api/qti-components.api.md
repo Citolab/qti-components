@@ -63,6 +63,21 @@ export interface Calculate {
 export type Cardinality = 'multiple' | 'ordered' | 'single' | 'record';
 
 // @public
+export interface CatEngine {
+    // Warning: (ae-incompatible-release-tags) The symbol "endSection" is marked as @public, but its signature references "AssessmentResult" which is marked as @beta
+    endSection?(sectionIdentifier: string, results: AssessmentResult): Promise<Pick<CatNextItems, 'assessmentResult'> | void>;
+    // Warning: (ae-incompatible-release-tags) The symbol "nextItems" is marked as @public, but its signature references "AssessmentResult" which is marked as @beta
+    nextItems(sectionIdentifier: string, results: AssessmentResult): Promise<CatNextItems>;
+}
+
+// @public
+export interface CatNextItems {
+    // Warning: (ae-incompatible-release-tags) The symbol "assessmentResult" is marked as @public, but its signature references "AssessmentResult" which is marked as @beta
+    assessmentResult?: AssessmentResult;
+    itemIdentifiers: string[];
+}
+
+// @public
 export type Choice = HTMLElement & ChoiceInterface & {
     internals: ElementInternals;
 };
@@ -539,6 +554,10 @@ export type ItemVariableValue = Pick<VariableValue<string | string[] | null>, 'i
 
 // @public
 export interface ITestNavigationMixin {
+    // Warning: (ae-forgotten-export) The symbol "CatEngine_2" needs to be exported by the entry point index.d.ts
+    catEngine: CatEngine_2 | null;
+    // @internal (undocumented)
+    continuesAdaptively(itemRefId: string): string | null;
     // (undocumented)
     getLoadingProgress(): {
         expectedItems: number;
@@ -561,6 +580,8 @@ export interface ITestNavigationMixin {
     requestTimeout: number;
     // (undocumented)
     startAt: string | null;
+    // @internal (undocumented)
+    takeAdaptivePools(testDoc: DocumentFragment): void;
 }
 
 // @public (undocumented)
@@ -680,6 +701,7 @@ export interface OutcomeVariableResult {
     baseType?: ResultBaseType;
     // (undocumented)
     cardinality: ResultCardinality;
+    externalScored?: 'human' | 'externalMachine';
     // (undocumented)
     identifier: string;
     // (undocumented)
@@ -3374,6 +3396,8 @@ export class TestNext extends LitElement {
     protected _requestItem(identifier: string): void;
     // (undocumented)
     static styles: lit.CSSResult[];
+    // @internal
+    protected testHost?: TestHost;
     // (undocumented)
     willUpdate(_changedProperties: Map<string | number | symbol, unknown>): void;
 }

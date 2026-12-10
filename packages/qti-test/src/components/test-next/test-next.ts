@@ -9,8 +9,10 @@ import { navigationRules } from '@qti-components/delivery';
 import * as styles from '../styles';
 import { dispatchPublic } from '../../public-events';
 import { activeTestPart, itemsInOrder } from '../../computed-tree';
+import { testHostContext } from '../../internal/test-host.context';
 
 import type { ComputedContext, ComputedItem } from '@qti-components/base';
+import type { TestHost } from '../../internal/test-host.context';
 
 /**
  * Represents a custom element for navigating to the next test item.
@@ -38,6 +40,12 @@ export class TestNext extends LitElement {
 
   #sectionItems: ComputedItem[];
   #itemIndex: number;
+  /** The adaptive section whose CAT session goes on after the current item, or null. */
+  #adaptiveSection: string | null = null;
+
+  /** @internal The test, asked whether a CAT engine may still select an item after this one. */
+  @consume({ context: testHostContext })
+  protected testHost?: TestHost;
 
   /** @internal */
   @watch('computedContext')
@@ -61,7 +69,12 @@ export class TestNext extends LitElement {
 
     this.addEventListener('click', e => {
       e.preventDefault();
-      if (!this._internalDisabled) this._requestItem(this.#sectionItems[this.#itemIndex + 1].instance);
+      if (this._internalDisabled) return;
+      const next = this.#sectionItems[this.#itemIndex + 1];
+      if (next) this._requestItem(next.instance);
+      // The last item a CAT engine gave: the engine selects the next one in its adaptive section.
+      else if (this.#adaptiveSection)
+        dispatchPublic(this, 'qc-test-navigate', { type: 'section', id: this.#adaptiveSection });
     });
   }
 
@@ -81,14 +94,17 @@ export class TestNext extends LitElement {
     // and the context can already have arrived then (a test-next added to a running test).
     this.#sectionItems = itemsInOrder(testPart);
     this.#itemIndex = this.#sectionItems.findIndex(item => item.active);
-    const current = this.#sectionItems?.[this.#itemIndex]?.rules;
+    const currentItem = this.#sectionItems?.[this.#itemIndex];
+    const current = currentItem?.rules;
+    // After the last item a CAT engine gave, the engine may still select more.
+    this.#adaptiveSection = currentItem ? (this.testHost?.continuesAdaptively(currentItem.instance) ?? null) : null;
     // In a linear individual part Next ends the attempt and leaves the item for good, so it waits
     // while the item's responses may not be submitted (`allow-skipping`, `validate-responses`).
     const { mayGoNext } = navigationRules({
       navigationMode: testPart.navigationMode,
       submissionMode: testPart.submissionMode,
       index: this.#itemIndex,
-      count: this.#sectionItems?.length ?? 0,
+      count: (this.#sectionItems?.length ?? 0) + (this.#adaptiveSection ? 1 : 0),
       current: { maySubmit: current?.maySubmit ?? true, interactive: current?.interactive ?? false }
     });
     this._internalDisabled = !this.computedContext || !mayGoNext;

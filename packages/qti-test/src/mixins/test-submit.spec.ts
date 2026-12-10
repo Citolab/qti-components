@@ -7,6 +7,7 @@ import type { QtiTest } from '../components/qti-test/qti-test';
 /**
  * QTI starts each run of the test's outcome processing from the declared defaults. `TOTAL` adds 1 to
  * itself, as the 1EdTech suite's `SCORE_TOTAL` does, so it shows whether a run starts from the default.
+ * `THETA` is scored outside the test (a CAT engine), `RATING` by a person: no run resets them.
  */
 const assessmentTest = html`
   <qti-test navigate="item">
@@ -15,6 +16,18 @@ const assessmentTest = html`
         <qti-outcome-declaration identifier="TOTAL" cardinality="single" base-type="float">
           <qti-default-value><qti-value>0</qti-value></qti-default-value>
         </qti-outcome-declaration>
+        <qti-outcome-declaration
+          identifier="THETA"
+          cardinality="single"
+          base-type="float"
+          external-scored="externalMachine"
+        ></qti-outcome-declaration>
+        <qti-outcome-declaration
+          identifier="RATING"
+          cardinality="single"
+          base-type="integer"
+          external-scored="human"
+        ></qti-outcome-declaration>
         <qti-test-part identifier="P1" navigation-mode="nonlinear" submission-mode="simultaneous">
           <qti-assessment-section identifier="S1" title="S1" visible="true"> </qti-assessment-section>
         </qti-test-part>
@@ -44,6 +57,19 @@ describe('test submit', () => {
     qtiTest.outcomeProcessing();
     qtiTest.outcomeProcessing();
 
+    expect(Number(qtiTest.getOutcome('TOTAL').value)).toBe(1);
+  });
+
+  it('leaves an external-scored outcome as the scorer set it (qti-decisions Q-60)', () => {
+    qtiTest.setOutcomes([
+      { identifier: 'THETA', value: '0.5' },
+      { identifier: 'RATING', value: '3' }
+    ]);
+    qtiTest.outcomeProcessing();
+    qtiTest.outcomeProcessing();
+
+    expect(qtiTest.getOutcome('THETA').value).toBe('0.5');
+    expect(qtiTest.getOutcome('RATING').value).toBe('3');
     expect(Number(qtiTest.getOutcome('TOTAL').value)).toBe(1);
   });
 

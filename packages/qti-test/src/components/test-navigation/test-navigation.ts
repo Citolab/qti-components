@@ -171,12 +171,21 @@ export class TestNavigation extends LitElement {
       this.#linearNextHost.beforeLinearNext = null;
       this.#linearNextHost.submitTestParts = null;
       this.#linearNextHost.currentComputedContext = null;
+      this.#linearNextHost.adaptiveSectionsChanged = null;
     }
     this.#linearNextHost = host;
     host.beforeLinearNext = this.#beforeLinearNext;
     host.submitTestParts = this.#submitTestParts;
     host.currentComputedContext = this.#currentComputedContext;
+    host.adaptiveSectionsChanged = this.#adaptiveSectionsChanged;
   }
+
+  /** `TestHost.adaptiveSectionsChanged`: the test's item-refs changed, so its model is read again. */
+  #adaptiveSectionsChanged = (): void => {
+    if (!this.#testElement) return;
+    this.#model = buildTestModel(renderedMarkup(this.#testElement));
+    this.computedContext = this.#derive();
+  };
 
   /** `TestHost.currentComputedContext`: one function for the life of this element. */
   #currentComputedContext = (): ComputedContext | undefined => this.computedContext;
@@ -187,6 +196,7 @@ export class TestNavigation extends LitElement {
       this.#linearNextHost.beforeLinearNext = this.#beforeLinearNext;
       this.#linearNextHost.submitTestParts = this.#submitTestParts;
       this.#linearNextHost.currentComputedContext = this.#currentComputedContext;
+      this.#linearNextHost.adaptiveSectionsChanged = this.#adaptiveSectionsChanged;
     }
     if (this.#model && hasTimeLimits(this.#model)) this.#startTicking();
   }
@@ -197,6 +207,9 @@ export class TestNavigation extends LitElement {
     if (this.#linearNextHost?.submitTestParts === this.#submitTestParts) this.#linearNextHost.submitTestParts = null;
     if (this.#linearNextHost?.currentComputedContext === this.#currentComputedContext) {
       this.#linearNextHost.currentComputedContext = null;
+    }
+    if (this.#linearNextHost?.adaptiveSectionsChanged === this.#adaptiveSectionsChanged) {
+      this.#linearNextHost.adaptiveSectionsChanged = null;
     }
     this.#stopTicking();
   }

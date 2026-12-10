@@ -66,6 +66,23 @@ export interface TestHost extends HTMLElement {
    * lifecycle state and declared variables. `assessmentResult()` reports the item sessions from it.
    */
   currentComputedContext?: (() => ComputedContext | undefined) | null;
+  /**
+   * Called by `test-container` with a test document before it renders: with a `catEngine`, the
+   * item-refs of each adaptive section (`qti-adaptive-selection`) are taken out, as the pool the
+   * engine selects from.
+   */
+  takeAdaptivePools(testDoc: DocumentFragment): void;
+  /**
+   * Asked by `test-next`: the adaptive section whose CAT session goes on after this item, the last
+   * one the engine gave there; null when there is none. Next stays available there: the engine
+   * selects the item after it.
+   */
+  continuesAdaptively(itemRefId: string): string | null;
+  /**
+   * Set by `test-navigation`: the item-refs of an adaptive section changed (the engine selected
+   * items, or the session ended), so the test is read again.
+   */
+  adaptiveSectionsChanged?: (() => void) | null;
   /** Sets values on one item-ref, in the test context and on the item if it is on screen (`qti-test`'s method). */
   updateItemVariables(
     itemRefId: string,

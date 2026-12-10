@@ -4,6 +4,7 @@ import { property, state } from 'lit/decorators.js';
 import { readItemFacts } from '@qti-components/delivery';
 import { qtiTransformItem } from '@qti-components/transformers';
 
+import { AdaptiveSections } from '../internal/adaptive-sections';
 import { itemFactsContext } from '../internal/item-facts.context';
 import { idOf, resolveFirstItem, resolveNextItem } from '../internal/item-sequencing';
 import { dispatchPublic, listenPublic } from '../public-events';
@@ -18,6 +19,9 @@ import type { TestContainer } from '../components/test-container/test-container'
 import type { LinearNextRefusal, PostLoadTestTransformCallback } from '../internal/test-host.context';
 import type { ItemFactsByRef } from '../internal/item-facts.context';
 import type { TestBaseInterface } from './test-base';
+import type { AssessmentResult } from '@qti-components/delivery';
+import type { CatEngine } from '../types/cat-engine';
+import type { QtiTestState } from '../types/qti-test-state';
 
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
 
@@ -63,6 +67,12 @@ export interface ITestNavigationMixin {
   requestTimeout: number;
   postLoadTransformCallback: PostLoadTransformCallback | null;
   postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
+  /** The CAT engine that selects the items of the test's adaptive sections; see `qti-test`. */
+  catEngine: CatEngine | null;
+  /** @internal */
+  takeAdaptivePools(testDoc: DocumentFragment): void;
+  /** @internal */
+  continuesAdaptively(itemRefId: string): string | null;
   navigateTo(type: 'item' | 'section', id?: string): void;
   getLoadingProgress(): {
     expectedItems: number;
@@ -106,6 +116,82 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     @property({ type: Number }) requestTimeout: number = 30000;
     @property({ attribute: false }) postLoadTransformCallback: PostLoadTransformCallback | null = null;
     @property({ attribute: false }) postLoadTestTransformCallback: PostLoadTestTransformCallback | null = null;
+
+    /**
+     * The CAT engine that selects the items of the test's adaptive sections (`qti-adaptive-selection`):
+     * asked for the next items when the candidate reaches such a section and each time they leave the
+     * last item it gave, with the item results it has not had. The items it answers are added to the
+     * end of the section; none ends it. The engine protocol (IMS CAT 1.0 sessions, URL, credentials)
+     * is the host's. Set it before the test loads. Without one, an adaptive section's item-refs are
+     * delivered in order, as before.
+     */
+    @property({ attribute: false }) catEngine: CatEngine | null = null;
+
+    #adaptive = new AdaptiveSections({
+      engine: () => this.catEngine,
+      results: () => (this as unknown as { assessmentResult(): AssessmentResult }).assessmentResult(),
+      added: itemRefs => this.appendItemRefs(itemRefs),
+      changed: () => this.adaptiveSectionsChanged?.(),
+      outcomes: (section, result) => this.#takeEngineOutcomes(section, result)
+    });
+
+    /** The section whose CAT engine set each test outcome. */
+    #engineOutcomeSections = new Map<string, string>();
+
+    /**
+     * The engine's `testResult` outcomes set the test outcomes declared
+     * `external-scored="externalMachine"` (IMS CAT 1.0 §4.3.2, QTI 3 info model §2.8.4 step 4), which
+     * outcome processing leaves as they are. One another section's engine set is left as it is: a
+     * later engine may not overwrite it.
+     */
+    #takeEngineOutcomes(section: string, result: AssessmentResult): void {
+      const values = (result.testResult?.outcomeVariables ?? []).flatMap(variable => {
+        const declaration = [...(this._testElement?.children ?? [])].find(
+          child =>
+            child.localName === 'qti-outcome-declaration' && child.getAttribute('identifier') === variable.identifier
+        );
+        if (declaration?.getAttribute('external-scored') !== 'externalMachine') return [];
+        const owner = this.#engineOutcomeSections.get(variable.identifier);
+        if (owner !== undefined && owner !== section) return [];
+        this.#engineOutcomeSections.set(variable.identifier, section);
+        const list = (variable.value ?? []).map(v => v.value);
+        const single = declaration.getAttribute('cardinality') === 'single';
+        return [{ identifier: variable.identifier, value: single ? (list[0] ?? null) : list.length ? list : null }];
+      });
+      if (values.length) this.setTestOutcomeValues(values);
+    }
+
+    /** From `TestStateMixin`, below this one in `qti-test`: where the candidate is. */
+    declare readonly state: QtiTestState;
+
+    /**
+     * Set by `test-navigation` (`TestHost.adaptiveSectionsChanged`): reads the test again.
+     * @internal
+     */
+    declare adaptiveSectionsChanged?: (() => void) | null;
+
+    /** @internal `TestHost.takeAdaptivePools`, called by `test-container`. */
+    takeAdaptivePools(testDoc: DocumentFragment): void {
+      this.#engineOutcomeSections.clear();
+      this.#adaptive.take(this.catEngine ? testDoc : document.createDocumentFragment());
+    }
+
+    /** @internal `TestHost.continuesAdaptively`, asked by `test-next`. */
+    continuesAdaptively(itemRefId: string): string | null {
+      return this.#adaptive.continuesAfter(this.#itemRef(itemRefId));
+    }
+
+    /** An adaptive section's end runs on; a failed engine call is reported, and the section stays open. */
+    #ending(end: Promise<void>): void {
+      end.catch(error => console.warn('[qti-test] The CAT engine could not end the adaptive section:', error));
+    }
+
+    #itemRef(identifier: string | undefined): QtiAssessmentItemRef | null {
+      if (!identifier || !this._testElement) return null;
+      return this._testElement.querySelector<QtiAssessmentItemRef>(
+        `qti-assessment-item-ref[identifier="${CSS.escape(identifier)}"]`
+      );
+    }
 
     public _testElement: QtiAssessmentTest;
 
@@ -171,6 +257,14 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     private _bindEventHandlers(): void {
       listenPublic(this, 'qc-test-navigate', this._handleNavigationRequest.bind(this));
       listenPublic(this, 'qc-test-loaded', this._handleTestConnected.bind(this));
+      // An adaptive section that ends before its CAT engine ended it gets the engine's last call.
+      listenPublic(this, 'qc-test-time-up', e => {
+        if (this._testElement)
+          this.#ending(this.#adaptive.endAtTimeUp(this._testElement, e.detail.scope, e.detail.identifier));
+      });
+      listenPublic(this, 'qc-test-submitted', () => {
+        if (this._testElement) this.#ending(this.#adaptive.end(this._testElement, () => true));
+      });
       this.addEventListener('qti-assessment-item-connected', this._handleItemConnected.bind(this));
       this.addEventListener('qti-assessment-stimulus-ref-connected', this._handleStimulusRefConnected.bind(this));
     }
@@ -178,7 +272,16 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     private _handleTestConnected(e: CustomEvent<QtiAssessmentTest>): void {
       this._testElement = e.detail;
       this.itemFacts = new Map();
-      this._initializeNavigation();
+      if (!this.#adaptive.active) {
+        this._initializeNavigation();
+        return;
+      }
+      // An adaptive section the candidate reaches first starts its CAT session before the test does.
+      const test = this._testElement;
+      this.#adaptive.advance(test, null).then(
+        () => this._testElement === test && this._initializeNavigation(),
+        error => this._handleNavigationError(error, 'item', '')
+      );
     }
 
     /**
@@ -286,7 +389,7 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
       if (this.navigate === 'item' && this._testElement && !this.sessionContext?.navItemRefId) {
         // A fresh start: the first test part's pre-conditions always count, and in a linear part
         // those of its first sections and item too (impl. guide §4.5.3).
-        const first = resolveFirstItem(this._testElement);
+        const first = resolveFirstItem(this._testElement, ref => this.#adaptive.selects(ref));
         if (first.skipped.length) dispatchPublic(this, 'qc-test-items-skipped', { ids: first.skipped });
         if (first.id !== null) {
           id = first.id;
@@ -408,7 +511,7 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
       }
       if (!refs[from + 1] || idOf(refs[from + 1]) !== id) return undefined;
 
-      const next = resolveNextItem(this._testElement, idOf(refs[from]));
+      const next = resolveNextItem(this._testElement, idOf(refs[from]), ref => this.#adaptive.selects(ref));
       if (next.id === id) return undefined;
 
       return next;
@@ -417,13 +520,21 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     /**
      * Main navigation request handler with proper lifecycle management
      */
-    private async _handleNavigationRequest({ detail }: CustomEvent<{ type: 'item' | 'section'; id: string }>) {
+    private async _handleNavigationRequest(event: CustomEvent<{ type: 'item' | 'section'; id: string }>) {
+      let detail = event.detail;
       if (!detail?.id) return;
+
+      // Next from the last item a CAT engine gave in an adaptive section asks for that section: the
+      // engine selects what comes after it (`test-next`).
+      const current = this.#itemRef(this.state.session.navItemRefId);
+      const continuing = detail.type === 'section' && !!current && this.#adaptive.continuesAfter(current) === detail.id;
+      const linear = current?.closest('qti-test-part')?.getAttribute('navigation-mode') === 'linear';
 
       // A Next in a linear part leaves the current item for good: its attempt ends now, while it is
       // rendered, or the navigation is refused (roadmap 1, T3b2b). Before the end-of-test check, so
       // the last item is submitted too.
-      const leaving = this._linearNextLeaves(detail.type, detail.id);
+      const leaving =
+        this._linearNextLeaves(detail.type, detail.id) ?? (continuing && linear ? idOf(current) : undefined);
       const refusal = leaving ? (this.beforeLinearNext?.(leaving) ?? null) : null;
       if (refusal) {
         const error = Object.assign(
@@ -432,6 +543,31 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
         );
         this._handleNavigationError(error, detail.type, detail.id);
         return;
+      }
+
+      // A Next out of an adaptive section's last given item, or into an adaptive section, goes by
+      // the CAT engine first (QTI 3 info model §2.8.4 steps 3–6): the next item is then the first it
+      // selected, or the one after the section once its session ended.
+      const refs = this._testElement ? [...this._testElement.querySelectorAll('qti-assessment-item-ref')] : [];
+      const after = current ? refs[refs.indexOf(current) + 1] : undefined;
+      const stepping = !!current && (continuing || (detail.type === 'item' && !!after && idOf(after) === detail.id));
+      if (this.#adaptive.active && stepping) {
+        let added: boolean;
+        try {
+          added = await this.#adaptive.advance(this._testElement, current);
+        } catch (error) {
+          this._handleNavigationError(error, detail.type, detail.id);
+          return;
+        }
+        if (added || continuing) {
+          const all = [...this._testElement.querySelectorAll('qti-assessment-item-ref')];
+          const next = all[all.indexOf(current) + 1];
+          if (!next) {
+            dispatchPublic(this, 'qc-test-end-reached', {});
+            return;
+          }
+          detail = { type: 'item', id: idOf(next) };
+        }
       }
 
       const resolved = this._resolveNext(detail.type, detail.id);
@@ -456,6 +592,21 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
         const what = detail.type === 'item' ? 'Item' : 'Section';
         this._handleNavigationError(new Error(`${what} with identifier "${target}" not found`), detail.type, target);
         return;
+      }
+
+      // Leaving an open adaptive section for good (out of a linear part, or to another test part)
+      // ends it before its engine did: the engine gets the results it has not had.
+      const open = this.#adaptive.openSectionOf(current);
+      if (open) {
+        const destination =
+          detail.type === 'item'
+            ? this._testElement.querySelector(`qti-assessment-item-ref[identifier="${CSS.escape(target)}"]`)
+            : this._findSection(target);
+        const leavesForGood =
+          !!destination &&
+          !open.contains(destination) &&
+          (linear || destination.closest('qti-test-part') !== open.closest('qti-test-part'));
+        if (leavesForGood) this.#ending(this.#adaptive.end(this._testElement, section => section === open));
       }
 
       this._cancelPreviousNavigation();

@@ -74,6 +74,7 @@ part token; the verdict badge is `::part(correction candidate-correct|candidate-
 | `clock`                         | —                         | `{ now(): number }`                             | Where the time spent under `qti-time-limits` is read from, in milliseconds since the epoch (default: the browser's monotonic clock). Set it to `syncedClock(serverNow)` from `@qti-components/delivery` to count on the server's time.                                                                     | new (roadmap 1, T5b)                                        |
 | `postLoadTransformCallback`     | —                         | `(transformer, itemRef) => transformer`         | Change each item's XML after it loads, before it renders.                                                                                                                                                                                                                                                  | exists                                                      |
 | `postLoadTestTransformCallback` | —                         | `(transformer) => transformer`                  | Same, for the test XML.                                                                                                                                                                                                                                                                                    | exists                                                      |
+| `catEngine`                     | —                         | `CatEngine` (`nextItems`, `endSection?`)        | The CAT engine that selects the items of a `qti-adaptive-selection` section: `nextItems(section, results)` answers the item-refs to deliver next and the engine's outcomes; `endSection(section, results)` gets the last results of a section that ended otherwise. The host owns the engine protocol. Without one, the item-refs come in order. | new (roadmap 4 A3)                                          |
 | `validationDisplayMode`         | `validation-display-mode` | `'inline' \| 'native' \| 'both' \| 'none'`      | Where validity messages show (default `inline`).                                                                                                                                                                                                                                                           | attribute (phase 6)                                         |
 | `disableAtMaxChoices`           | `disable-at-max-choices`  | `boolean`                                       | Disable the other choices once `max-choices` is reached.                                                                                                                                                                                                                                                   | attribute (phase 6)                                         |
 | `allowReorder`                  | `allow-reorder`           | `boolean \| undefined`                          | Let placed chips be reordered (default per interaction).                                                                                                                                                                                                                                                   | attribute (phase 6)                                         |
@@ -816,6 +817,23 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 
 ## Decided
 
+- **A CAT engine is a host-given object with one call** (2026-12-10, user, roadmap 4 A3).
+  `qtiTest.catEngine = { nextItems(sectionIdentifier, results) }` answers `{ itemIdentifiers,
+assessmentResult? }`: the item-refs to deliver next (none ends the section) and the outcomes the
+  engine computed. An optional `endSection(sectionIdentifier, results)` gets the results not sent
+  yet when the section ends before the engine ended it (time-up, test submitted, left for good) and
+  answers `{ assessmentResult? }`; the host calls IMS CAT `submitResults`, and `endSession` when the
+  engine wants it (qti-decisions Q-61). The test does not wait for it. The engine protocol is the host's: with IMS CAT 1.0 its `createSession` and
+  `submitResults`, the session and `sessionState`, the candidate data `createSession` takes, the
+  engine's section identifiers (from `createSection`), URL and credentials; in a browser the host's
+  own backend holds the credentials and calls the engine. `@citolab/cat` is the
+  place for a ready adapter. The outcomes go through `qti-test`: it sets the test outcomes declared
+  `external-scored="externalMachine"`, which outcome processing leaves as they are (qti-decisions
+  Q-60), and reports them as externally scored (QTI 3 info model §2.8.4 step 4, CAT §4.3.2). Rejected: an endpoint URL and token on `qti-test` (the test would own authentication
+  and the section mapping); the two IMS CAT calls on the object (`qti-test` would carry the
+  protocol's session and state for no gain to a host). The results sent are `assessmentResult()`'s.
+  Not yet: the engine's progress in `state`, so a resumed test does not continue the adaptive path
+  (A4).
 - **Results are read from `qti-test`, as QTI 3 Results Reporting** (2026-12-10, user, roadmap 4 A1).
   `qtiTest.assessmentResult(options?)` gives the candidate's `assessmentResult` as an object in the
   Results Reporting XSD's names, which the IMS CAT 1.0 JSON binding shares, so a host passes it to a

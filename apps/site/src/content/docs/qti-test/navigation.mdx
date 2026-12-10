@@ -81,6 +81,53 @@ navigates once by itself, in the unit `navigate` names (`item` by default, or `s
 
 The navigation lifecycle dispatches (in order): `qc-test-navigation-started`, then either `qc-test-rendered` (with the loaded item ref(s) in `detail`) or `qc-test-navigation-failed` (with a `NavigationError`), and finally `qti-navigation-loading-ended` — all bubbling and composed, so a page can show a loading spinner without reaching into internals.
 
+## Adaptive sections (CAT)
+
+A section with `qti-adaptive-selection` gets its items from a CAT engine. Give the test an object
+with `nextItems(sectionIdentifier, results)`, which answers the identifiers of the section's
+item-refs to deliver next (none ends the section) and the outcomes the engine computed, and
+optionally `endSection(sectionIdentifier, results)`, for a section that ends before the engine
+ended it. The engine protocol and its credentials stay with you: in a browser, call your own
+backend, which calls the engine. With IMS Computer Adaptive Testing 1.0 behind such a backend
+(`api` stands for your calls to it):
+
+```js
+const sessions = {};
+const outcomes = response => ({ assessmentResult: response.assessmentResult });
+qtiTest.catEngine = {
+  async nextItems(section, assessmentResult) {
+    const session = sessions[section];
+    const response = session
+      ? await api.submitResults(section, session.id, { assessmentResult, sessionState: session.state })
+      : await api.createSession(section);
+    sessions[section] = { id: session?.id ?? response.sessionIdentifier, state: response.sessionState };
+    return { itemIdentifiers: response.nextItems?.itemIdentifiers ?? [], ...outcomes(response) };
+  },
+  async endSection(section, assessmentResult) {
+    const session = sessions[section];
+    if (!session) return;
+    const response = await api.submitResults(section, session.id, { assessmentResult, sessionState: session.state });
+    await api.endSession(section, session.id); // when the engine wants it; optional in IMS CAT 1.0
+    return outcomes(response);
+  }
+};
+```
+
+Set it before the test loads. The section's item-refs are then the pool the engine selects from; their
+pre-conditions and branch rules do not count. `nextItems` is called when the candidate reaches the
+section, and again when they leave the last item it gave, with the results of the items it has not
+had, as `qtiTest.assessmentResult()` reports them. The items it answers are added to the end of the
+section. `endSection` is called when the section ends otherwise: its time is up (`qc-test-time-up`),
+the test is submitted, or the candidate leaves it for good (to the next test part, or out of a linear
+section); it gets the results not sent yet. The test does not wait for it, so read the final results
+after your own call resolves.
+
+The engine's outcomes set the test outcomes declared `external-scored="externalMachine"`. The
+test's outcome processing does not reset an `external-scored` outcome, so its rules can read them,
+and the results report them as externally scored. A failed `nextItems` is a
+`qc-test-navigation-failed` and the candidate stays on the item; Next tries again. Without a
+`catEngine` the item-refs come in order. A resumed test does not continue the adaptive path yet.
+
 ## Built-in navigation controls
 
 All of these read `computedContext` to know the active test part/section/item and disable themselves automatically at the start/end of a section.
