@@ -15,9 +15,12 @@ const meta: Meta<QtiTest> = {
 };
 export default meta;
 
-// one Test Element
+// The suite's test part is linear (restored from the suite), so this walk back with Previous no
+// longer applies; the T4/T7 PR replaces it with one story per criterion.
+// todo: phase 17
 export const T4_T7: Story = {
   name: 'T4-L1-D1, T4-L1-D2, T7-L1-D1, T7-L1-D2, T14-L1-D1',
+  tags: ['todo'],
   render: (
     _args,
     { loaded: { manifestInfo } }: { argTypes: ArgTypes; loaded: Record<'manifestInfo', ManifestInfo> }

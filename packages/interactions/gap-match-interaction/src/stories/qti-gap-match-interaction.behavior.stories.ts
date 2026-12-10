@@ -497,7 +497,7 @@ export const DraggableContainerHasDropInDication: Story = {
   },
   loaders: [
     async () => ({
-      xml: await getItemByUri(`/assets/qti-conformance/Advanced/Q6/gap-match-example-1-removed.xml`)
+      xml: await getItemByUri(`/assets/qti-item/gap-match-example-1-removed.xml`)
     })
   ]
 };

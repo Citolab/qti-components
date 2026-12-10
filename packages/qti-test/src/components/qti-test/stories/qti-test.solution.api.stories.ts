@@ -31,7 +31,7 @@ const SOLUTION_TEST = `<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/
     <qti-item-session-control max-attempts="1" show-solution="true"/>
     <qti-assessment-section identifier="s" title="S" visible="true">
       <qti-assessment-item-ref identifier="REQ" href="/assets/api/kennisnet/ITEM001.xml"/>
-      <qti-assessment-item-ref identifier="FREE" href="/assets/qti-conformance/Basic/T4-T7/items/text-entry.xml">
+      <qti-assessment-item-ref identifier="FREE" href="/assets/test-entry/items/text-entry.xml">
         <qti-item-session-control show-solution="false"/>
       </qti-assessment-item-ref>
     </qti-assessment-section>

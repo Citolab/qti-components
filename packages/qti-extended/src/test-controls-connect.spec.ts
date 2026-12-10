@@ -11,7 +11,7 @@ import '@citolab/qti-components';
 import './register';
 import { qtiExtendedElements } from './elements';
 
-const TEST_URL = '/assets/qti-conformance/Basic/T4-T7/assessment.xml';
+const TEST_URL = '/assets/test-entry/assessment.xml';
 
 /** Every element the package registers. */
 const CONTROLS = qtiExtendedElements.map(({ tag }) => tag);

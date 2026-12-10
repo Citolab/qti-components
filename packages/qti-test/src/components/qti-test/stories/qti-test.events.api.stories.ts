@@ -19,7 +19,7 @@ const meta: Meta = {
 };
 export default meta;
 
-const BASIC_TEST = '/assets/qti-conformance/Basic/T4-T7/assessment.xml';
+const BASIC_TEST = '/assets/test-entry/assessment.xml';
 const EXIT_TEST = '/assets/qti-test-package/assessment-linear-exit-test.xml';
 const LINEAR_TEST = '/assets/qti-test-package/assessment-linear-precondition.xml';
 const SIMULTANEOUS_TEST = '/assets/qti-test-package/assessment-simultaneous.xml';
