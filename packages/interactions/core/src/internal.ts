@@ -8,3 +8,4 @@ export type { ActiveElementMixinInterface, ActiveElementOptions } from './mixins
 export { ChoicesMixin } from './mixins/choices/choices.mixin';
 export { findGraphic, positionShapes } from './internal/hotspots/hotspot';
 export type { Graphic } from './internal/hotspots/hotspot';
+export { matchesPatternMask } from './internal/pattern-mask/pattern-mask';

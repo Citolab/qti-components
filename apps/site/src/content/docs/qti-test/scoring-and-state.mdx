@@ -1,6 +1,6 @@
 ---
 title: Scoring & state
-description: Outcome processing and per-item state — qti-outcome-processing, qti-test-variables, test-end-attempt, test-scoring-buttons, test-scoring-feedback.
+description: Outcome processing and per-item state — qti-outcome-processing, qti-test-variables, test feedback, test-end-attempt, test-scoring-buttons, test-scoring-feedback.
 ---
 
 ## `<qti-outcome-processing>`
@@ -91,24 +91,50 @@ item; prefer, in this order:
    `qc-test-loaded`. Outcome processing then reads them like any other value. (`itemData` on
    `qti-test` cannot carry them: it only feeds the computed context.)
 
-## `qti-test-feedback`
+## `qti-test-feedback` and `<test-feedback>`
 
-Test-level feedback, declared in `<qti-assessment-test>`. It renders nothing where it is declared: where
-and when to show it is the host's decision. After `outcomeProcessing()`, `qtiTest.getTestFeedback(access)`
-returns the ones that apply — `access` is `atEnd` (the default) or `during`, and leaving it out returns
-both:
+Test-level feedback is declared in `<qti-assessment-test>` as `qti-test-feedback`, which renders nothing
+where it is declared. QTI decides when a feedback applies: one with `access="during"` after each run of
+the test's outcome processing, one with `access="atEnd"` when the test is complete. Where it shows is
+yours: place `<test-feedback>` where it should appear.
 
-```js
-qtiTest.outcomeProcessing();
-const atEnd = qtiTest.getTestFeedback('atEnd').map(feedback => feedback.innerHTML);
+```html
+<qti-test src="assessment.xml">
+  <test-navigation>
+    <test-container></test-container>
+    <test-submit>Submit test</test-submit>
+    <test-feedback></test-feedback>
+    <test-feedback access="during"></test-feedback>
+  </test-navigation>
+</qti-test>
 ```
 
-A feedback applies when its `outcome-identifier` holds its `identifier` (`show-hide="show"`), or does not
-(`show-hide="hide"`); `feedback.matches(value)` answers that for any value.
+- `<test-feedback>` (or `access="atEnd"`) shows the end-of-test feedback whose outcome matches once the
+  test is submitted (`<test-submit>`, `qtiTest.submit()`), and follows the test's outcomes after that.
+- `<test-feedback access="during">` shows the during-the-test feedback whose outcome matches, after each
+  run of outcome processing (each time the candidate submits an item).
+
+It shows a copy of the feedback's content, so your page's CSS styles it, and a `qti-printed-variable` in
+it prints the test's outcome (`<qti-printed-variable identifier="TEST_SCORE"/>`). Anything inside the
+element is replaced, and it is hidden (no `:state(shown)`) while nothing applies. A feedback on a test
+part counts for the whole test for now.
+
+From code, `qtiTest.getTestFeedback(access)` returns the `qti-test-feedback` elements that apply, and
+`feedback.matches(value)` answers whether one applies for a value: its `outcome-identifier` holds its
+`identifier` (`show-hide="show"`), or does not (`show-hide="hide"`).
 
 ## `<test-end-attempt>`
 
 A button that ends an attempt: it dispatches `qc-test-end-attempt` (bubbles), picked up by `<test-navigation>`, which processes the item's response. In the toolbar it ends the attempt of the item on screen; stamped into an item (`<template item-ref>`) or with an `item` attribute, that item's. It disables itself when the item's session is over (its attempts used up, a completed adaptive item) or while its answer may not be submitted (`allow-skipping="false"` with no answer, `validate-responses` with an invalid one), and, with `require-answer`, while the response is not valid yet or still the default. A right answer does not disable it: `max-attempts` decides how many attempts there are. In a part with simultaneous submission it is always disabled: the part is submitted as a whole. To also show a scorer's rubric afterwards, switch the view with `<test-view-toggle>`.
+
+## The solution state: `showSolution()`
+
+QTI's `show-solution` on `qti-item-session-control` does not show anything by itself: it allows a closed item (its attempts used, or its time up) to enter the solution state when the candidate asks for it. The host asks with `qtiTest.showSolution(true)` for the item on screen, or `qtiTest.showSolution(true, itemId)` for another, and `showSolution(false)` leaves it. The state belongs to the item session, so it holds while the candidate goes to other items and back. An item that is not closed, or whose `show-solution` is false, is refused with a console warning and nothing changes; so is a test without `<test-navigation>`, which keeps the item sessions. Each item's state is `lifecycle` in `computedContext` (`'solution'`).
+
+```js
+qtiTest.showSolution(true); // the closed item on screen enters the solution state
+qtiTest.showSolution(false); // and leaves it
+```
 
 The scoring helpers below are plugins from `@qti-components/extended`, a package installed next to `@citolab/qti-components` (`import '@qti-components/extended'`); the umbrella does not register them.
 

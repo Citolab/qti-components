@@ -5,24 +5,12 @@ import { createRef } from 'lit/directives/ref.js';
 
 import { watch } from '@qti-components/utilities';
 import { Interaction } from '@qti-components/base';
+import { matchesPatternMask } from '@qti-components/interactions-core/internal';
 
 import styles from './qti-text-entry-interaction.styles';
 
 import type { CSSResultGroup } from 'lit';
 import type { ValidityTrigger } from '@qti-components/base';
-
-/**
- * Whether `value` matches the whole of a QTI pattern-mask. XML Schema regex is implicitly anchored at
- * both ends (Appendix F), so `^` and `$` are literals and the mask is wrapped, not stripped. A mask
- * JavaScript cannot compile matches nothing: the item is invalid, and the candidate cannot answer it.
- */
-function matchesPatternMask(mask: string, value: string): boolean {
-  try {
-    return new RegExp(`^(?:${mask})$`).test(value);
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Text-entry interaction: single-line inline text input.

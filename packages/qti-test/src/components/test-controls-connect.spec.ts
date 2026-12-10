@@ -10,7 +10,7 @@ import { html, render } from 'lit';
 import '../register';
 import { pluginElements } from '../plugins/elements';
 
-const TEST_URL = '/assets/qti-conformance/Basic/T4-T7/assessment.xml';
+const TEST_URL = '/assets/test-entry/assessment.xml';
 
 /**
  * The controls a host places in a test; the structural `test-container` and `test-navigation` are

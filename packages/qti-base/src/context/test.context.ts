@@ -17,7 +17,7 @@ export interface TestContext {
 /** @internal */
 export const INITIAL_TEST_CONTEXT: Readonly<TestContext> = { items: [], testOutcomeVariables: [] };
 
-/** @public */
+/** @internal */
 export const testContext = createContext<Readonly<TestContext>>(Symbol('testContext'));
 
 /**

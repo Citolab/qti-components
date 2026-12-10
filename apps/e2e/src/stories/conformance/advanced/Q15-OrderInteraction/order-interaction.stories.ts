@@ -34,7 +34,7 @@ const getResponse = (assessmentItem: QtiAssessmentItem) =>
   assessmentItem.variables.find(v => v.identifier === 'RESPONSE')?.value;
 
 const loader = async () => ({
-  xml: await getItemByUri('/assets/qti-conformance/Advanced/Q15/order-interaction.xml')
+  xml: await getItemByUri('/assets/qti-item/order-interaction.xml')
 });
 
 const settle = async () => {

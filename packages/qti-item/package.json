@@ -1,7 +1,7 @@
 {
   "name": "@qti-components/item",
   "description": "QTI item utilities",
-  "version": "2.0.0-next.15",
+  "version": "2.0.0-next.16",
   "author": "",
   "dependencies": {
     "@qti-components/base": "workspace:^",

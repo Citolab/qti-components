@@ -49,8 +49,8 @@ on its own, so a reload or a throttled tab shows the right time.
 - `warn-at`: from this many seconds left it sets the state `warning`; when the time is over,
   `expired`.
 - The content is the label; the time is a `role="timer"` labelled by it, so a screen reader can ask
-  for it without hearing every second. Style it through the parts `label` and `time` and the states
-  `:state(warning)` and `:state(expired)`.
+  for it without hearing every second. It paints its warning and expired looks from the
+  tokens (`--qc-color-warning`, `--qc-color-error`); its parts and states are not host API.
 
 ## When time is up
 

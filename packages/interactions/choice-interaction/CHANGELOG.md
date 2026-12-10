@@ -1,5 +1,11 @@
 # @qti-components/choice-interaction
 
+## 2.0.0-next.8
+
+### Patch Changes
+
+- [#524](https://github.com/Citolab/qti-components/pull/524) [`198fb1f`](https://github.com/Citolab/qti-components/commit/198fb1fa505be312562692f5d1548d10a05ae7c5) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-choices-stacking-N` with `qti-orientation-vertical` keeps to N columns when the choices do not divide evenly: 4 choices in 3 columns now take 2 rows, filled top to bottom, instead of 4 columns (1EdTech Q2-L2-D214).
+
 ## 2.0.0-next.7
 
 ### Major Changes

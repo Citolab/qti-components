@@ -1,5 +1,25 @@
 # @qti-components/theme
 
+## 3.0.0-next.11
+
+### Patch Changes
+
+- [#527](https://github.com/Citolab/qti-components/pull/527) [`a7fb880`](https://github.com/Citolab/qti-components/commit/a7fb88086a8ec7fb98d2a1f1fbf6ce8456459ef4) Thanks [@herrKlein](https://github.com/herrKlein)! - What the host API shrink (roadmap 5, phase 10) takes out of the public surface, and one field it adds. All of it came in during the 10.0 prereleases, so nothing needs an alias.
+
+  - `ComputedItem.hasCorrectResponse` is typed and documented: true when a response declaration of the item has a correct response, or a mapping or area mapping with an entry. It was already set once the item is fetched; `<test-stamp>` templates read it as `item.hasCorrectResponse`.
+  - `computedItemContext` moves from `@qti-components/base` to `@qti-components/base/internal` and leaves the umbrella's root: it is internal, like consuming `computedContext` as a Lit context. Our item plugins import it from there.
+  - `--qc-color-order-placed`, `--qc-color-order-placed-content` and `--qc-color-order-placed-border` are no longer tier-1 inputs. A placed order chip keeps the chip's look; tokens only, so a host has no other knob for it (`plans/host-api.md` → Decided, "The shrink").
+
+  Host-migration entries: `plans/host-migration/qti-player.md` (stamp fields).
+
+## 3.0.0-next.10
+
+### Minor Changes
+
+- [#521](https://github.com/Citolab/qti-components/pull/521) [`d719d62`](https://github.com/Citolab/qti-components/commit/d719d621d8c5bcb7627b1770acd49ae1a5734d49) Thanks [@herrKlein](https://github.com/herrKlein)! - The text entry's and extended text's field inherit the text size around them (it was a fixed `1rem`), like the buttons and the inline choice already did. A host sets `font-size` on `qti-test` or `qti-item` and every field follows; there is no size token (CONTRACT §8).
+
+  Look: a field in text set larger or smaller than `1rem` now writes at that size.
+
 ## 3.0.0-next.9
 
 ### Patch Changes

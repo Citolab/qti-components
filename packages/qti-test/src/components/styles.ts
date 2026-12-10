@@ -52,7 +52,7 @@ const borderWidth = css`var(--qti-border-width, var(--qc-border-width, var(--cit
  * or without a reset. The host keeps only what a reset leaves alone: its display, the radius its focus ring
  * follows, and the cursor.
  *
- * @public
+ * @internal
  */
 export const hostBox = css`
   display: inline-flex;
@@ -64,7 +64,7 @@ export const hostBox = css`
 /**
  * The box of the control itself: the inner element.
  *
- * @public
+ * @internal
  */
 export const form = css`
   display: flex;
@@ -82,7 +82,7 @@ export const form = css`
   border-radius: ${radius};
 `;
 
-/** @public */
+/** @internal */
 export const btn = css`
   ${form};
   background-color: var(--button-background-color, var(--test-button-background-color, ${surface}));
@@ -97,7 +97,7 @@ export const btn = css`
 /**
  * The filled look: the neutral colour, its content colour on top. Same box as `btn`, so the two sit level.
  *
- * @public
+ * @internal
  */
 export const btnPrimary = css`
   background-color: var(--button-primary-background-color, var(--test-button-primary-background-color, ${neutral}));
@@ -108,7 +108,7 @@ export const btnPrimary = css`
 /**
  * Hover; paint only, so the box never moves.
  *
- * @public
+ * @internal
  */
 export const btnInteractive = css`
   background-color: var(
@@ -117,7 +117,7 @@ export const btnInteractive = css`
   );
 `;
 
-/** @public */
+/** @internal */
 export const btnPrimaryInteractive = css`
   background-color: var(
     --button-primary-hover-background-color,
@@ -131,7 +131,7 @@ export const btnPrimaryInteractive = css`
 /**
  * Pressed: the same mix, twice as far. Paint only, so a click never moves the button.
  *
- * @public
+ * @internal
  */
 export const btnActive = css`
   background-color: var(
@@ -140,7 +140,7 @@ export const btnActive = css`
   );
 `;
 
-/** @public */
+/** @internal */
 export const btnPrimaryActive = css`
   background-color: var(
     --button-primary-active-background-color,
@@ -154,20 +154,20 @@ export const btnPrimaryActive = css`
 /**
  * The theme's one focus ring (qti-theme `@mixin foc`), so a page shows one kind of ring.
  *
- * @public
+ * @internal
  */
 export const focusRing = css`
   outline: var(--qti-focus-border-width, 2px) solid var(--qti-focus-color, Highlight);
   outline-offset: var(--qti-focus-offset, 2px);
 `;
 
-/** @public */
+/** @internal */
 export const dis = css`
   cursor: not-allowed;
   opacity: 0.45;
 `;
 
-/** @public */
+/** @internal */
 export const ind = css`
   ${form};
   border: ${borderWidth} solid var(--qti-border-color, GrayText);
@@ -176,7 +176,7 @@ export const ind = css`
 /**
  * What a test control renders: the inner element that carries the look (see `hostBox`).
  *
- * @public
+ * @internal
  */
 export const control = html`<span class="control" part="button"><slot></slot></span>`;
 
@@ -184,7 +184,7 @@ export const control = html`<span class="control" part="button"><slot></slot></s
  * The stylesheet of a neutral test control: the host box, the look on `.control`, and its hover, press,
  * focus and disabled states. A control with its own content (a bookmark's icon) adds to it.
  *
- * @public
+ * @internal
  */
 export const button = css`
   :host {
@@ -225,7 +225,7 @@ export const button = css`
 /**
  * The filled look of `test-next`: add after `button`, so its rules win at equal specificity.
  *
- * @public
+ * @internal
  */
 export const buttonPrimary = css`
   .control {

@@ -174,7 +174,8 @@ export abstract class Interaction extends LitElement implements ValidatableInter
 
   @property({ reflect: true, type: Boolean }) readonly = false;
 
-  @property({ type: String }) name;
+  /** The form field name, reflected like a native control's `name`, so the form data follows a change. */
+  @property({ type: String, reflect: true }) name;
 
   /** Extension point used by wrappers that should not register as candidate inputs. */
   protected get registersWithItem(): boolean {

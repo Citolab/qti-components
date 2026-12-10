@@ -679,7 +679,31 @@ are kept per item in `state` under `pendingOutcomes`, so a part resumed from a s
 scores the items the candidate does not open again. `submit()` and time-up set them, with
 `numAttempts` and `completionStatus`, and the test's outcome processing then runs on them. This
 replaces "The saved `state` holds the scores at any moment" in the entry above.
+
 - The scorer view (`digitaal.tsx:208`) reads `SCORE`; it sees the score only in a state saved
   after `submit()`.
 
 Evidence: read from qti-components source and the entry above; the host's code was not searched again, not run
+
+### Fields inherit the text size (roadmap 5 phase 10, tokens only)
+
+Status: recommended; nothing breaks on upgrade
+Members: `::part(textarea)`, `::part(input)`, `::part(select)` font rules
+Do: set `font-size` on `qti-test` instead of on the parts. The text entry's and extended text's
+field inherit the size around them, like the inline choice and the buttons. Hosts style with tokens
+only (`plans/host-api.md` → Decided, 2026-12-10).
+Evidence: read from `src/lib/ui/components/examen/info-texts.tsx:34-47` (PrototypesQTI checkout), not run
+
+### Hosts style with tokens only; parts and states are internal (roadmap 5 phase 10)
+
+Status: breaking in 10.0; supersedes the part and state advice in the entries above
+Members: `::part(textarea)`, `::part(input)`, `::part(select)`, `::part(ch)`, `::part(cha)`,
+`::part(drags)`, `:state(…)` on hottext and hotspot, `@layer qti-components` overrides
+Do: style with tokens on `qti-test` (`plans/host-api.md` → Styling, decided 2026-12-10): the radio
+colour is `--qc-color-primary` (there is no `--qc-color-selected`); field borders and fills
+`--qc-color-border`, `--qc-color-base-100`; the control size `--qc-size-selector`; text size
+`font-size`. The radio dot and the hover tint are tier-2 tokens still to build (CONTRACT §8). The
+correct-answer gradient and the sticky columns are not a token matter: ask. Remove the
+`@layer qti-components` overrides.
+Evidence: read from `PrototypesQTI/examenkompas/apps/examenkompas/src/lib/ui/components/examen/`
+(the host styling survey, 2026-12-10), not run

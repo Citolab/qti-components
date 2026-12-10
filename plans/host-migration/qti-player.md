@@ -138,3 +138,58 @@ scores the items the candidate does not open again. `submit()` and time-up set t
 `numAttempts` and `completionStatus`, and the test's outcome processing then runs on them.
 Evidence: read from `facet/index.html:64-196` and `examen/index.html:60-113` (no `submit()` or
 `<test-submit>` in either), not run
+
+### Theme buttons read `--button-*` (roadmap 5, phase 10)
+
+Status: recommended; old names read as fallbacks for one major
+Members: `--test-button-*` (eleven names, set in the player's examples), `::part(button)`
+Do: rename the `--test-button-*` values to `--button-*` (`--button-size`, `--button-border-radius`,
+`--button-background-color`, `--button-color`, `--button-border-color`,
+`--button-hover-background-color`, `--button-active-background-color`, `--button-primary-*`,
+`--button-selected-*`); the same names as CitoTestUit and Kennisnet (see their entries). The slots
+are host API (CONTRACT §8, `plans/host-api.md` → Styling item 3): a rename or removal is a major.
+Evidence: the host survey in `plans/host-api.md` → Decided (2026-12-08), not re-read here; the
+qti-player source is not in this checkout.
+
+### Buttons and fields inherit the text size (roadmap 5 phase 10, tokens only)
+
+Status: recommended; nothing breaks on upgrade
+Members: `test-zoom-reset::part(button)` and `test-character-sheet::part(button)` `font-size`
+Do: set `font-size` on the element (or `qti-test`) instead of on the part; buttons and the text
+fields inherit it. Hosts style with tokens only (`plans/host-api.md` → Decided, 2026-12-10).
+Evidence: read from `examples/examenkompas/index.html:63,66`, not run
+
+### Hosts style with tokens only; plugin-api is internal (roadmap 5 phase 10)
+
+Status: breaking in 10.0; supersedes "`dispatchPublic` and `controlStyles` are public" above
+Members: `::part(button)`, `::part(feedback)`, `::part(sheet)`, `--qti-bookmark-color`,
+`dispatchPublic`, `controlStyles` (`@qti-components/test/plugin-api`), `qc-item-rubric-placement`,
+`qc-feedback-show`
+Do: style the examples with tokens only (`plans/host-api.md` → Styling, decided 2026-12-10): the
+buttons with the `--button-*` slots (rename `--test-button-*`), feedback colours with
+`--qc-color-info`, `-success`, `-warning`; `--qc-color-bookmark` and `--qc-size-sheet` are
+component tokens still to build. `plugin-api` is internal: move `test-color-scheme` into our
+packages or drop it from the examples. `qc-feedback-show` and `qc-item-rubric-placement` are
+renamed `qc-item-feedback-show` and `qc-item-rubric-place` (decided in `plans/host-api.md`, not
+built yet); listen to the new names once they ship; the old names stay as aliases for one major.
+Evidence: read from `examples/*/index.html` and `examples/minimal/test-color-scheme.js`
+(2026-12-10), not run
+
+### `data-text-partially-correct` does nothing (roadmap 5 phase 10)
+
+Status: bug in the examples
+Members: `<test-scoring-feedback data-text-partially-correct>`
+Do: drop it, or ask for it: `<test-scoring-feedback>` does not read it, so a partly correct answer
+shows another text. It is not in `plans/host-api.md` → Test plugins.
+Evidence: read from `examples/examenkompas/index.html:186` against
+`packages/qti-extended/src/test-scoring-feedback/test-scoring-feedback.ts`, not run
+
+### `maxAttempts` is not a stamp field (roadmap 5 phase 10)
+
+Status: bug in the examples
+Members: `activeItem.maxAttempts`, `activeItem.hasCorrectResponse` in `<test-stamp>` templates
+Do: read `activeItem.sessionControl.maxAttempts`. `hasCorrectResponse` was there at runtime, once
+the item is fetched, but not typed; it is typed and documented from this release (true when a
+response declaration has something to mark against), so the `formatief` branch needs no change.
+Evidence: read from `examples/formatief/index.html:172,179` and `adaptief-*`, `rekenen` against
+`StampItem`, not run

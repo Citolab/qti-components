@@ -1,5 +1,36 @@
 # @qti-components/base
 
+## 3.0.0-next.31
+
+### Patch Changes
+
+- [#528](https://github.com/Citolab/qti-components/pull/528) [`31b5648`](https://github.com/Citolab/qti-components/commit/31b56489048c0087379ab6c01c4b8cbb2b75758b) Thanks [@herrKlein](https://github.com/herrKlein)! - Every exported name `plans/host-api.md` does not list is tagged `@internal` (roadmap 5, phase 10); nothing changes at runtime, and the published `.d.ts` keeps them: the tag says a host cannot rely on them.
+
+  - `@internal`: the Lit context objects `computedContext`, `configContext`, `qtiContext`, `sessionContext` and `testContext` (a host sets the contexts through the properties of the same name); `getItemByUri`; `dispatchPublic`, `listenPublic`, `PUBLIC_EVENTS`, `pluginState` and `controlStyles` from the plugin API, and the item events' `dispatchPublic` / `listenPublic`.
+  - `@qti-components/test` now also exports the details of its public events, `NavigationTarget`, `NavigationFailure` and `StateRefusal`, with `PublicEventMap` and `PublicEventName`. Until now only the plugin API did.
+  - `ModuleResolutionConfig` stays public: CitoTestUit imports it for `configurePci`.
+  - The mixins QTI-Editor builds on and each interaction's `/styles` entry stay public where they are.
+
+  Host-migration entries: `plans/host-migration/qti-player.md` (`test-color-scheme` and the plugin API).
+
+## 3.0.0-next.30
+
+### Minor Changes
+
+- [#527](https://github.com/Citolab/qti-components/pull/527) [`a7fb880`](https://github.com/Citolab/qti-components/commit/a7fb88086a8ec7fb98d2a1f1fbf6ce8456459ef4) Thanks [@herrKlein](https://github.com/herrKlein)! - What the host API shrink (roadmap 5, phase 10) takes out of the public surface, and one field it adds. All of it came in during the 10.0 prereleases, so nothing needs an alias.
+
+  - `ComputedItem.hasCorrectResponse` is typed and documented: true when a response declaration of the item has a correct response, or a mapping or area mapping with an entry. It was already set once the item is fetched; `<test-stamp>` templates read it as `item.hasCorrectResponse`.
+  - `computedItemContext` moves from `@qti-components/base` to `@qti-components/base/internal` and leaves the umbrella's root: it is internal, like consuming `computedContext` as a Lit context. Our item plugins import it from there.
+  - `--qc-color-order-placed`, `--qc-color-order-placed-content` and `--qc-color-order-placed-border` are no longer tier-1 inputs. A placed order chip keeps the chip's look; tokens only, so a host has no other knob for it (`plans/host-api.md` → Decided, "The shrink").
+
+  Host-migration entries: `plans/host-migration/qti-player.md` (stamp fields).
+
+## 3.0.0-next.29
+
+### Patch Changes
+
+- [#500](https://github.com/Citolab/qti-components/pull/500) [`b7b8ba8`](https://github.com/Citolab/qti-components/commit/b7b8ba8f7ec1889891a52f8ae86cbc2eaac97639) Thanks [@herrKlein](https://github.com/herrKlein)! - An interaction's `name` property reflects to the `name` attribute, as a native form control's does, so the form data follows a change of name. Before, setting `.name` left the form field under the old name.
+
 ## 3.0.0-next.28
 
 ### Patch Changes

@@ -163,11 +163,15 @@
 
 /* ── Fields ──────────────────────────────────────────────────────────────────────────────────── */
 
-/* A text field's type: the candidate's own words, in the page's font at the field line height. */
+/*
+ * A text field's type: the candidate's own words, in the page's font and size at the field line
+ * height. The size inherits (it was 1rem), so a host sets `font-size` on qti-test or qti-item and
+ * the fields follow, like the buttons and the inline choice already did; there is no size token.
+ */
 @define-mixin field-typography {
   color: var(--qti-fg);
   font-family: inherit;
-  font-size: 1rem;
+  font-size: inherit;
   line-height: var(--qti-field-line-height);
 }
 

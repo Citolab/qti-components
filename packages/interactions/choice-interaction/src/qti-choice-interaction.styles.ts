@@ -64,6 +64,18 @@ export default [
       grid-template-rows: repeat(calc(var(--item-count) / var(--stacking-count)), 1fr);
     }
 
+    /*
+     * As many rows as it takes to keep within the stacking count: 4 choices in 3 columns need 2
+     * rows, not 4 / 3 rounded to 1 (which put every choice in its own column). Behind @supports:
+     * a declaration with var() fails only at computed-value time, so in a browser without round()
+     * (Chrome before 125) a second declaration would not fall back to the one above.
+     */
+    @supports (width: round(up, 1.5px, 1px)) {
+      :host(.qti-orientation-vertical[class*='qti-choices-stacking-']) [part~='choices'] {
+        grid-template-rows: repeat(round(up, var(--item-count) / var(--stacking-count), 1), 1fr);
+      }
+    }
+
     :host(.qti-orientation-horizontal[class*='qti-choices-stacking-']) [part~='choices'] {
       grid-auto-flow: row;
       grid-template-columns: repeat(var(--stacking-count), 1fr);

@@ -2,8 +2,7 @@ import { provide } from '@lit/context';
 import { html, LitElement } from 'lit';
 import { state } from 'lit/decorators.js';
 
-import { computedItemContext } from '@qti-components/base';
-import { DeliveryOptionsMixin } from '@qti-components/base/internal';
+import { computedItemContext, DeliveryOptionsMixin } from '@qti-components/base/internal';
 import { qtiContext } from '@qti-components/base';
 
 import { ItemViewMixin } from '../../mixins/item-view.mixin';

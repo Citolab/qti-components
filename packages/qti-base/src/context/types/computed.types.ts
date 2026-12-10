@@ -133,6 +133,12 @@ export type ComputedItem = Readonly<
      * decides scoring itself sets the attribute in `postLoadTransformCallback`.
      */
     externalScored?: 'human' | 'externalMachine' | null;
+    /**
+     * A response declaration of the item has a correct response, or a mapping or area mapping with an
+     * entry: something to mark a response against. Read from the item when it is fetched: unset until
+     * then.
+     */
+    hasCorrectResponse?: boolean;
     /** The item's `qti-item-session-control`, resolved (see `SessionControl`). */
     sessionControl: Readonly<SessionControl>;
     numAttempts?: number;

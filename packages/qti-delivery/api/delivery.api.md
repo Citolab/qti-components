@@ -4,7 +4,7 @@
 
 ```ts
 
-// @beta (undocumented)
+// @public (undocumented)
 export interface AssessmentResult {
     // (undocumented)
     context: ResultContext;
@@ -14,7 +14,7 @@ export interface AssessmentResult {
     testResult?: TestResult;
 }
 
-// @beta
+// @public
 export function assessmentResultXml(result: AssessmentResult): string;
 
 // @beta
@@ -309,7 +309,7 @@ export interface ItemRefPlace {
 // @beta
 export function itemRefsInOrder(sections: SectionContent[]): ItemRefModel[];
 
-// @beta (undocumented)
+// @public (undocumented)
 export interface ItemResult {
     // (undocumented)
     candidateComment?: string;
@@ -436,7 +436,7 @@ export interface NextItem {
 // @beta
 export function nextItem(model: TestModel, current: ItemInstanceId, evaluate: EvaluateRule): NextItem;
 
-// @beta
+// @public
 export interface OutcomeVariableResult {
     // (undocumented)
     baseType?: ResultBaseType;
@@ -499,7 +499,7 @@ export type RandomSource = SeededRandomSource | (() => number);
 // @beta
 export function readItemFacts(item: XmlElement): ItemFacts;
 
-// @beta (undocumented)
+// @public (undocumented)
 export interface ResponseVariableResult {
     // (undocumented)
     baseType?: ResultBaseType;
@@ -519,13 +519,13 @@ export function responseVariableResult(input: ResultVariableInput): ResponseVari
 // @beta (undocumented)
 export const RESULT_NAMESPACE = "http://www.imsglobal.org/xsd/imsqti_result_v3p0";
 
-// @beta (undocumented)
+// @public (undocumented)
 export type ResultBaseType = 'boolean' | 'directedPair' | 'duration' | 'file' | 'float' | 'identifier' | 'integer' | 'pair' | 'point' | 'string' | 'uri';
 
-// @beta (undocumented)
+// @public (undocumented)
 export type ResultCardinality = 'single' | 'multiple' | 'ordered' | 'record';
 
-// @beta (undocumented)
+// @public (undocumented)
 export interface ResultContext {
     // (undocumented)
     sessionIdentifiers?: {
@@ -535,10 +535,10 @@ export interface ResultContext {
     sourcedId?: string;
 }
 
-// @beta
+// @public
 export type ResultSessionStatus = 'initial' | 'pendingSubmission' | 'pendingResponseProcessing' | 'pendingExternalScoring' | 'final';
 
-// @beta
+// @public
 export interface ResultValue {
     // (undocumented)
     baseType?: ResultBaseType;
@@ -676,6 +676,9 @@ export interface SessionControl {
 }
 
 // @beta
+export function showItemSolution(previous: ItemSession, facts: ItemSessionFacts, show: boolean): ItemSession | null;
+
+// @beta
 export function shuffleKeepingFixed<T extends {
     fixed: boolean;
 }>(units: T[], random: RandomSource): T[];
@@ -735,7 +738,7 @@ export interface TestPartModel {
     timeLimits?: TimeLimits;
 }
 
-// @beta (undocumented)
+// @public (undocumented)
 export interface TestResult {
     // (undocumented)
     datestamp: string;

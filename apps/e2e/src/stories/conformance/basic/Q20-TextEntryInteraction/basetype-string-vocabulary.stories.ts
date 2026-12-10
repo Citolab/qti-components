@@ -168,37 +168,39 @@ export const Q20_L1_D105: Story = {
   }
 };
 
-// THIS ONE SHOULD TESTS A CLASS THAT IS NOT DESCRIBED IN THE SPECS
+// The suite text says the input must be at least 4 characters wide, but the class it names
+// is qti-input-width-5, which the spec does not describe. Todo until the suite and the spec agree.
+export const Q20_L1_D112: Story = {
+  name: 'Q20-L1-D112',
+  // todo: https://github.com/1EdTech/qti-conformance/issues/206
+  tags: ['todo'],
+  loaders: [
+    async () => ({
+      xml: await getItemByUri('assets/qti-conformance/Basic/Q20/text-entry-sv-2j.xml')
+    })
+  ],
+  render: (args, { argTypes, loaded: { xml } }) => {
+    let item;
+    const onItemConnected = ({ detail: qtiAssessmentItem }) => {
+      item = qtiAssessmentItem;
+    };
 
-// export const Q20_L1_D112: Story = {
-//   name: 'Q20-L1-D112',
-//   loaders: [
-//     async () => ({
-//       xml: await getItemByUri('assets/qti-conformance/Basic/Q20/text-entry-sv-2j.xml')
-//     })
-//   ],
-//   render: (args, { argTypes, loaded: { xml } }) => {
-//     let item;
-//     const onItemConnected = ({ detail: qtiAssessmentItem }) => {
-//       item = qtiAssessmentItem;
-//     };
+    return html` <div class="item" @qti-assessment-item-connected=${onItemConnected}>${xml}</div> `;
+  },
+  play: async ({ canvasElement }) => {
+    const assessmentItem = canvasElement.querySelector('qti-assessment-item');
+    const textEntryInteraction = assessmentItem.querySelector('qti-text-entry-interaction');
+    const input = textEntryInteraction.shadowRoot.querySelector('input');
 
-//     return html` <div class="item" @qti-assessment-item-connected=${onItemConnected}>${xml}</div> `;
-//   },
-//   play: async ({ canvasElement }) => {
-//     const assessmentItem = canvasElement.querySelector('qti-assessment-item');
-//     const textEntryInteraction = assessmentItem.querySelector('qti-text-entry-interaction');
-//     const input = textEntryInteraction.shadowRoot.querySelector('input');
-
-//     // Check if input has a width of at least 5 characters
-//     expect(textEntryInteraction.classList.contains('qti-input-width-5')).toBeTruthy();
-//     const chars = getInputString(5);
-//     await userEvent.type(input, chars);
-//     const width = input.clientWidth;
-//     const contentWidth = input.scrollWidth;
-//     expect(contentWidth).toBeLessThanOrEqual(width);
-//   }
-// };
+    // Check if input has a width of at least 5 characters
+    expect(textEntryInteraction.classList.contains('qti-input-width-5')).toBeTruthy();
+    const chars = 'a'.repeat(5);
+    await userEvent.type(input, chars);
+    const width = input.clientWidth;
+    const contentWidth = input.scrollWidth;
+    expect(contentWidth).toBeLessThanOrEqual(width);
+  }
+};
 
 export const Q20_L1_D106: Story = {
   name: 'Q20-L1-D106',

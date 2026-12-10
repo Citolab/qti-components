@@ -106,7 +106,7 @@ export const ConnectsIntoRunningTest: Story = {
   render: () => html`
     <qti-test navigate="item">
       <test-navigation>
-        <test-container test-url="/assets/qti-conformance/Basic/T4-T7/assessment.xml"> </test-container>
+        <test-container test-url="/assets/test-entry/assessment.xml"> </test-container>
         <test-next>volgende</test-next>
       </test-navigation>
     </qti-test>

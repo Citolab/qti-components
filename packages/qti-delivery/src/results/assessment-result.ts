@@ -14,10 +14,10 @@ import type { DeliveryValue } from '../state/delivery-state.js';
 /** @beta */
 export const RESULT_NAMESPACE = 'http://www.imsglobal.org/xsd/imsqti_result_v3p0';
 
-/** @beta */
+/** @public */
 export type ResultCardinality = 'single' | 'multiple' | 'ordered' | 'record';
 
-/** @beta */
+/** @public */
 export type ResultBaseType =
   | 'boolean'
   | 'directedPair'
@@ -40,7 +40,7 @@ export type ResultBaseType =
  * - `pendingExternalScoring`: response processing done, outcomes awaiting an external scorer;
  * - `final`: the values at the end of an attempt, after response processing.
  *
- * @beta
+ * @public
  */
 export type ResultSessionStatus =
   | 'initial'
@@ -52,7 +52,7 @@ export type ResultSessionStatus =
 /**
  * One `value`. A record's field carries its `fieldIdentifier` and `baseType`.
  *
- * @beta
+ * @public
  */
 export interface ResultValue {
   value: string;
@@ -60,7 +60,7 @@ export interface ResultValue {
   baseType?: ResultBaseType;
 }
 
-/** @beta */
+/** @public */
 export interface ResponseVariableResult {
   identifier: string;
   cardinality: ResultCardinality;
@@ -71,7 +71,7 @@ export interface ResponseVariableResult {
 /**
  * An `outcomeVariable` or a `templateVariable`.
  *
- * @beta
+ * @public
  */
 export interface OutcomeVariableResult {
   identifier: string;
@@ -80,7 +80,7 @@ export interface OutcomeVariableResult {
   value?: ResultValue[];
 }
 
-/** @beta */
+/** @public */
 export interface ItemResult {
   /** The `qti-assessment-item-ref` identifier. */
   identifier: string;
@@ -95,7 +95,7 @@ export interface ItemResult {
   candidateComment?: string;
 }
 
-/** @beta */
+/** @public */
 export interface TestResult {
   /** The `qti-assessment-test` identifier. */
   identifier: string;
@@ -103,14 +103,14 @@ export interface TestResult {
   outcomeVariables?: OutcomeVariableResult[];
 }
 
-/** @beta */
+/** @public */
 export interface ResultContext {
   /** The candidate, as the host identifies them. */
   sourcedId?: string;
   sessionIdentifiers?: { sourceID: string; identifier: string }[];
 }
 
-/** @beta */
+/** @public */
 export interface AssessmentResult {
   context: ResultContext;
   testResult?: TestResult;
@@ -283,7 +283,7 @@ const outcomeXml = (name: string, variable: OutcomeVariableResult, indent: strin
 /**
  * The result as a QTI 3 Results Reporting XML document.
  *
- * @beta
+ * @public
  */
 export function assessmentResultXml(result: AssessmentResult): string {
   const { context, testResult } = result;

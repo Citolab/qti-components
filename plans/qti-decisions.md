@@ -92,6 +92,7 @@ vocab = shared vocabulary.
   reading kept alive).
 - **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) F-10;
   [host-api.md](host-api.md) → Decided ("Order reads only").
+- **Rows:** `qti-order-interaction@min-choices`, `qti-order-interaction@max-choices`
 
 ### Q-3: A simultaneous part is a paper exam; responses are processed in the background, results held
 
@@ -132,17 +133,20 @@ vocab = shared vocabulary.
 
 - **Kind:** deviation
 - **Decided:** 2026-12-01 (roadmap 1 T6, user); in the 10.0 narrowing (PR #413, 2026-12-04, roadmap
-  5 phase 18 "new step").
+  5 phase 18 "new step"); kept 2026-12-10, user (roadmap 5 phase 18), with `qti-import` warning
+  about it (its I3, next to 10.0, not holding it up).
 - **QTI:** info §5.159 (adaptive items are not compatible with simultaneous parts; confirmed by the
   TestPart class text).
 - **Open in QTI:** the spec forbids the combination; it does not say what a player does with an
   item that is there anyway.
 - **We do:** the item runs as one attempt, without its adaptive loop. `qti-import` flags such
-  items (its Q1 check). Deviation, documented.
+  items (`behaviour.adaptive-in-simultaneous`, its I3). Deviation, documented.
 - **Rejected:** refusing to load the test (stricter than the 10.0 scope, which is "what the
-  day-one hosts need"); running the adaptive loop (no attempt-per-loop model exists in a paper exam).
+  day-one hosts need"; on 2026-12-10 a warning before delivery was chosen instead, which needs no
+  new host API); showing an error in place of the item (also a new host-facing signal); running the adaptive loop (no attempt-per-loop model exists in a paper exam).
 - **Recorded also in:** PR #415 (candidate list, "a deviation"); [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T6
   "Found in T6"; `plans/qti-import.md` Q1.
+- **Rows:** `qti-assessment-item@adaptive`
 
 ### Q-5: An item's `duration` counts only while its session is interacting
 
@@ -161,6 +165,7 @@ vocab = shared vocabulary.
 - **Confirmed 2026-12-04, user:** kept as a deviation, as written above.
 - **Recorded also in:** [host-api.md](host-api.md) → Decided ("What a time limit measures and
   ends"); PR #415 candidate list. A `spec/` story for the rule to be confirmed (to verify).
+- **Rows:** `qti-outcome-declaration`
 
 ### Q-6: `min-time` is reported, never enforced
 
@@ -449,6 +454,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Rejected:** removing it in 10.0 (a break for hosts that use it, CTU, EK, PL).
 - **Recorded also in:** [host-api.md](host-api.md) → Decided (options table, `auto-score-items`);
   roadmap 5 phase 6.
+- **Rows:** `qti-test-part@submission-mode`
 
 ### Q-26: Validity is reported when an attempt ends or a part is submitted
 
@@ -597,6 +603,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Rejected:** enforcing it now (T7 owns it).
 - **Recorded also in:** [host-api.md](host-api.md) → Decided ("`allow-review` is reported");
   roadmap 5 phase 6.
+- **Rows:** `qti-item-session-control@allow-review`
 
 ### Q-39: `auto-score-items` lifts the `max-attempts` limit
 
@@ -609,6 +616,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **We do:** with `auto-score-items`, the limit is lifted. Deviation, documented; removed with
   `auto-score-items` in 11.
 - **Recorded also in:** [host-api.md](host-api.md) → Decided (attempts, "A closed item is disabled").
+- **Rows:** `qti-item-session-control@max-attempts`
 
 ### Q-40: Keyboard sequences for place, order and pair
 
@@ -714,7 +722,16 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   knows its content complies leaves the step out. Whether a package is valid QTI 3 (the XSD, rules
   from the spec) is qti-convert's.
 - **Rejected:** a check inside the player that refuses or alters content.
-- **Recorded also in:** [qti-import.md](qti-import.md).
+- **Also decided:** 2026-12-10, user (roadmap 5 phase 17, the Q2 stories): `qti-transformers` are
+  plain XML-to-HTML converters and get no new validity rule; the binding check they already have
+  (`validateBindings()`, cardinality against `max-choices`) stays. A rule we find missing goes to
+  qti-convert as an issue. An Invalid Example of the suite that nothing of ours rejects is a `todo`
+  story pointing at that issue: so far Q2-L2-D52 (`min-choices` above `max-choices`, info model
+  §5.30: it "must be less than or equal to the limit imposed by max-choices"),
+  [Citolab/qti-convert#1](https://github.com/Citolab/qti-convert/issues/1). Until then our player
+  renders such an item, where the suite says it MUST show a validation error.
+- **Recorded also in:** [qti-import.md](qti-import.md) ("Who checks what", Q5);
+  `.claude/rules/tests.md` (Conformance).
 
 ### Q-50: The built-in `duration` variables read NULL until 10.x (deviation)
 
@@ -734,6 +751,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Recorded also in:** [ROADMAP.md](ROADMAP.md) → Found and Releases;
   [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T9;
   [roadmap-host-api.md](roadmap-host-api.md) phase 17.
+- **Rows:** `qti-outcome-declaration`
 
 ### Q-51: An end-attempt interaction without `count-attempt` counts the attempt
 
@@ -809,8 +827,15 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **We do:** with candidate correction shown, an interaction without a correct response takes its
   verdict from the item's `SCORE` against `MAXSCORE`, as set with `setOutcomes` (Q-52): `SCORE`
   equal to `MAXSCORE` is correct, `0` is incorrect, a value in between is partially correct. One
-  verdict per item, not per interaction. What a missing `SCORE` or `MAXSCORE` shows is settled
-  when it is built (roadmap 5 phase 10), and recorded here.
+  verdict per item, not per interaction. Built for the extended text, the one correction element
+  with no correct response (roadmap 5 phase 10): a `SCORE` above `MAXSCORE` is correct too, below
+  `0` incorrect. A score set with `setOutcomes` while the verdict shows updates it; a changed
+  response takes it away.
+- **Missing score** (2026-12-10, user): no verdict when `SCORE` or `MAXSCORE` is not declared or
+  has no number, or `MAXSCORE` is not above `0`. QTI makes both a "should" (info model §2.2.2.3),
+  so an item may leave them out: `qti-import` warns about it (qti-import.md, Combinations).
+  Not decided: a numeric `SCORE` with no default starts at `0` (info model §2.2.2.3), so an item
+  shown with its verdict before a person scores it reads as incorrect.
 - **Rejected:** a verdict attribute on the interaction (`candidate-correction`, or
   `data-qc-candidate-correction`): a second place to set what the score already says.
 - **Recorded also in:** `plans/host-api.md` → Decided; `plans/host-migration/kennisnet.md`.
@@ -819,21 +844,183 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 
 - **Kind:** deviation
 - **Decided:** 2026-12-09, user (chose the JavaScript check over converting the pattern).
-- **QTI:** info model §5.162 and `qti-text-entry-interaction` `pattern-mask`: a regular expression in
+- **QTI:** info model §5.162 and §5.48, `pattern-mask` on `qti-text-entry-interaction` and
+  `qti-extended-text-interaction`: a regular expression in
   the language of XML Schema Part 2 Appendix F. Appendix F implicitly anchors a pattern at both ends,
   so `^` and `$` are literals, and a hyphen at the end of a character class is a literal
-  (`XmlCharIncDash` excludes only `[` and `]`). Read from the Recommendation by a subagent
-  (https://www.w3.org/TR/xmlschema-2/#regexs); to verify against the page by a person.
+  (`XmlCharIncDash` excludes only `[` and `]`). Read from the Recommendation
+  (https://www.w3.org/TR/xmlschema-2/#regexs) and checked again against the page text on 2026-12-10:
+  the anchoring is stated in Appendix F's note; `^` and `$` are literals by the grammar (not in the
+  metacharacter list, not excluded by `Char` [10]), not by one sentence; the trailing hyphen follows
+  from `XmlCharIncDash` [22] and the rule that `-` is a range only at the start or end of a group.
+  Both readings were made by an agent; a person has not checked the page.
 - **Open in QTI:** nothing about the mask's meaning. XML Schema regex has constructs JavaScript does
   not (`\i`, `\c`, character-class subtraction, Unicode block escapes), and `.` differs.
 - **We do:** the mask is tested in code as `^(?:mask)$` with no flags. The input has no `pattern`
   attribute, because the browser compiles that with the `v` flag, which rejects valid XML Schema
   regex (the email pattern `[a-zA-Z0-9._%+-]`). A mask JavaScript cannot compile matches nothing,
-  so the item is invalid. An empty answer is left to the empty-response check. The message is
-  `data-patternmask-message`, else `Invalid value.`.
+  so the item is invalid. An empty answer is left to the empty-response check (`min-strings` for
+  extended text). The mask is checked whether or not the item has a `data-patternmask-message`;
+  the message is that attribute, else `Invalid value.`. Extended text did the same from 2026-12-10;
+  before, it checked the mask only with a message and anchored it as `^mask$`, which left an
+  alternation (`cat|dog`) half open.
 - **Rejected:** converting the mask to the `v` dialect (a full translator, each mapping a QTI
   decision); keeping the `pattern` attribute (drops a valid mask silently); stripping the `^`/`$`
   that amp-up strips (Appendix F makes them literals).
-- **Recorded also in:** `packages/interactions/text-entry-interaction/src/qti-text-entry-interaction.ts`
-  (`matchesPatternMask`); the email story in `qti-text-entry-interaction.validation.stories.ts`.
-- **Rows:** `qti-text-entry-interaction@pattern-mask`
+- **Recorded also in:** `packages/interactions/core/src/internal/pattern-mask/pattern-mask.ts`
+  (`matchesPatternMask`, with its spec), used by both interactions; the email story in
+  `qti-text-entry-interaction.validation.stories.ts`; the pattern-mask stories in
+  `qti-extended-text-interaction.forms.stories.ts`.
+- **Rows:** `qti-text-entry-interaction@pattern-mask`, `qti-extended-text-interaction@pattern-mask`
+
+### Q-56: The solution state is entered on request, and corrections may overlay it
+
+- **Kind:** decision
+- **Decided:** 2026-12-10, user (roadmap 5 phase 18).
+- **QTI:** info model §7.19 `show-solution`: "controls whether or not the system may provide the
+  candidate with a way of entering the solution state", default false. §2.2.1: in the solution state
+  "the candidate's responses are temporarily replaced by the correct values supplied in the
+  corresponding response declarations (or NULL if none was declared)". §2.3: the body may be shown
+  in the solution state, "in which case the correct values of the response variables must be visible
+  and the associated interactions disabled".
+- **Open in QTI:** how the candidate enters and leaves the state; how an interaction shows a correct
+  value it cannot hold as a response (a `qti-correct-response` with more values than `max-choices`);
+  whether the state survives leaving the item.
+- **We do:** the delivery engine owns the state. A closed item whose `show-solution` is true enters
+  it only on request (`showSolution(true)`, `<test-show-solution>`), never by itself. Each
+  interaction shows the declared correct response, disabled, without changing the response or the
+  form value, and shows the candidate's again on leaving. The state is the item session's, so it
+  holds when the candidate leaves the item and comes back. The corrections package can draw the
+  state as its answer-key overlay instead (`solution-display="overlay"`), its own option, not QTI's.
+- **Rejected:** showing the correct response automatically when the attempts are used (what the
+  corrections package did, and what four hosts' migration entries describe); a core attribute
+  choosing between QTI and the corrections look (a non-QTI switch); tying right/wrong marks to
+  `show-solution` (they are the host's `showCandidateCorrection()`).
+- **Built:** in two parts (2026-12-10, user): 10.0 enters and leaves the state
+  (`qti-test.showSolution()`, #508); what the interactions show in it comes in 10.x
+  ([show-solution.md](show-solution.md)). Until then the corrections package's old look stays.
+- **Recorded also in:** `plans/host-api.md` → Decided, "The solution state"; `plans/show-solution.md`.
+- **Rows:** `qti-item-session-control@show-solution`
+
+### Q-57: A completed adaptive item is read-only
+
+- **Kind:** decision
+- **Decided:** 2026-12-09, user (roadmap 5 phase 18).
+- **QTI:** info model §2.2.2.3: an adaptive item ends itself by setting `completionStatus` to
+  `completed`, which closes its session. §2.3: in the closed and review states the item body may be
+  shown, with its interactions disabled. §7.19: `allow-review` says whether a closed item may be
+  reviewed, not whether its responses may change.
+- **Open in QTI:** nothing about the interactions once the session is closed; what reads as open is
+  only whether the end-attempt controls of a completed adaptive item still act.
+- **We do:** once its response processing sets `completionStatus` to `completed`, the item session is
+  closed (`hasAttemptsLeft` in `delivery`) and `test-navigation` disables the item, as it does an item
+  whose `max-attempts` are used; its End Attempt closes too (issue #342). Before that, an adaptive
+  item stays open whatever `max-attempts` says.
+- **Rejected:** keeping a completed adaptive item answerable until the candidate leaves it (the
+  session is closed, so a change would never be processed).
+- **Recorded also in:** roadmap 5 phase 18; the story `Completed Item Is Read Only` in
+  `packages/qti-test/src/components/test-navigation/adaptive-item.stories.ts`.
+- **Rows:** `qti-assessment-item@adaptive`
+
+### Q-58: `format="xhtml"` on extended text renders as plain text (deviation)
+
+- **Kind:** deviation
+- **Decided:** 2026-12-10, user (keep it for 10.0, fix in 10.x; roadmap 5 phase 17, the Q5 stories).
+- **QTI:** info model §5.48 `qti-extended-text-interaction@format` (`plain`, `preformatted`,
+  `xhtml`; default `plain`): it "controls the way it should be captured in the delivery engine" and
+  how response processing reads the value. Implementation guide §3.2.4 lists "Plain or Rich Text
+  options". Suite criteria Q5-L2-D104 to D106, D109 and D110 (`extended-text-sv-3.xml`) require
+  "xhtml text entry".
+- **Open in QTI:** which formatting a rich text field offers, and how the XHTML is stored in the
+  string response.
+- **We do:** `format="xhtml"` is accepted and reflected, logs one console warning, and renders the
+  same `<textarea>` as `plain`: the candidate cannot format, and the response is the plain text.
+- **Rejected:** a rich text editor for 10.0 (no day-one host uses `xhtml`; it is planned for 10.x,
+  `plans/ROADMAP.md` → "Also in 10.x"); rejecting the item (it is valid QTI).
+- **Recorded also in:** the JSDoc of `format` in `qti-extended-text-interaction.ts`; the todo stories
+  Q5-L2-D104 to D106, D109 and D110 in
+  `apps/e2e/src/stories/conformance/advanced/Q5-ExtendedTextEntryInteraction/basetype-string.stories.ts`.
+- **Rows:** `qti-extended-text-interaction@format`
+
+### Q-59: Vertical stacking with choices that do not fill the columns
+
+- **Kind:** silent
+- **Decided:** 2026-12-10 (roadmap 5 phase 17, the Q2 stories; the fix to `qti-choice-interaction`).
+- **QTI:** shared vocabulary `qti-choices-stacking-N`: N columns "when the horizontal window space
+  allows"; with `qti-orientation-vertical` the choices run in "reverse N" order, top to bottom, then
+  the next column. Suite criteria Q2-L2-D112, D113 and D213 to D216 (`*-cardinality-sv-4c.xml`).
+- **Open in QTI:** how the choices are spread when their count is not a multiple of N (4 choices,
+  stacking-3).
+- **We do:** at most N columns, each as tall as N columns need (the rows are the count divided by N,
+  rounded up), filled top to bottom: 4 choices in stacking-3 are 2 columns of 2, and the third
+  column stays empty. Before, the rows were rounded down, so 4 choices took 4 columns.
+- **Rejected:** spreading the choices over all N columns (2, 1, 1): the reading order is no longer
+  one fixed column height, and CSS grid cannot do it without per-choice placement.
+- **Recorded also in:** the changeset `choice-stacking-vertical-rows.md`; the stories Q2-L2-D113 and
+  D214 in `apps/e2e/src/stories/conformance/advanced/Q2-ChoiceInteraction/choice-interaction.stories.ts`.
+
+### Q-60: Test parts have no boundaries until 10.x (deviation)
+
+- **Kind:** deviation
+- **Decided:** 2026-12-10, user (roadmap 5 phase 17 closes with this row; roadmap 1 T7, 10.x, removes
+  it).
+- **QTI:** info model §5.159 `qti-test-part`: "a major division of the test", whose
+  `submission-mode="simultaneous"` submits all responses "together at the end of the testPart", and
+  where, with nonlinear navigation and individual submission, "Test delivery systems need to make it
+  clear to candidates that there are unsubmitted responses … at the end of the test part"; its
+  `qti-test-feedback` children are "Test-level feedback specific to this part of the test". §2.8.2
+  carries the same text.
+- **Open in QTI:** whether a candidate may go back to an earlier part once it has ended; QTI does not
+  say so in words, and T7 reads the end of a part as final.
+- **We do:** the item-refs of all parts are one flat list. Navigation is not held inside the current
+  part, leaving a part does not end it, a simultaneous part is submitted only by `submit()` or a
+  time-up, unsubmitted responses at the end of a nonlinear individual part are not signalled, and
+  `getTestFeedback()` knows the whole test only, not a part. A single-part test, the common case, is
+  not affected.
+- **Rejected:** building the boundaries into 10.0 (moved to 10.x on 2026-12-04; a change towards
+  QTI, so a minor).
+- **Recorded also in:** [roadmap-qti-navigation.md](roadmap-qti-navigation.md) → QTI test support
+  ("Test parts in order", "Unsubmitted responses", "`qti-test-feedback` on a test part") and T7;
+  [roadmap-host-api.md](roadmap-host-api.md) → 17.
+- **Rows:** `qti-test-part`
+
+### Q-61: A printed variable in test-level content prints the test's outcome
+
+- **Kind:** silent
+- **Decided:** 2026-12-10, user (Citolab/qti-components#529 into `main`; found with #197)
+- **QTI:** info model §7.30 `qti-printed-variable`: "The outcome variable or template variable must
+  have been defined"; it is allowed in `qti-test-feedback` content (TestFeedbackFlowContentBody) and
+  in a test's rubric blocks. Impl. guide §4.6.2: for `qti-test-feedback` "the outcome variable would
+  normally be defined at test level".
+- **Open in QTI:** which variables an `identifier` names in content that sits outside every item.
+- **We do:** inside an item, the item's variable (as before). Outside every item, in test-level
+  content such as `qti-test-feedback` or what `<test-feedback>` shows of it, the test's outcome of
+  that identifier. An identifier the test does not declare prints nothing.
+- **Rejected:** printing nothing outside an item (what we did): a test feedback that says
+  "You got <TEST_SCORE> right" is the common case.
+- **Recorded also in:** the changeset `printed-variable-test-outcomes.md` on `main`;
+  `qti-printed-variable.spec.ts` ("qti-printed-variable in test-level content").
+
+### Q-62: Where and when test feedback shows
+
+- **Kind:** silent
+- **Decided:** 2026-12-10, user (the `<test-feedback>` element; #197, issue #322)
+- **QTI:** impl. guide §4.6.2: `during` feedback is shown or hidden "after each iteration of outcome
+  processing", `atEnd` "after the final outcome processing of the associated test or test part –
+  when the test or test part is complete". Info model §5.157 `qti-test-feedback@title`: a delivery
+  engine may present the title "as the title of a modal pop-up window or sub-heading in a combined
+  report"; test feedback is "very similar to modal feedback", whose display "is left to the
+  delivery platform".
+- **Open in QTI:** where test feedback appears, and what marks the end of the test.
+- **We do:** `qti-test-feedback` renders nothing where it is declared. `<test-feedback>` shows the
+  content of the feedback that applies where the host places it: with `access="atEnd"` once the test
+  is submitted (`submit()`, `qc-test-submitted`) and again when the test's outcomes change after
+  that; with `access="during"` after each change of the test's outcomes, which follows each run of
+  outcome processing. The title is not shown. A feedback on a test part counts for the whole test
+  until roadmap 1 T7 (Q-60).
+- **Rejected:** feedback as a navigation target that replaces the item on screen, with a
+  `<test-show-feedback>` button (#197): feedback is not an item or a section, and the host decides
+  where it shows. Showing `qti-test-feedback` in place, inside the test's own rendering: the host
+  could not choose where.
+- **Recorded also in:** [host-api.md](host-api.md) → Test plugins and Decided;
+  [roadmap-qti-navigation.md](roadmap-qti-navigation.md) → T7; `test-feedback.api.stories.ts`.

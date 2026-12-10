@@ -14,15 +14,20 @@ the whole design system.
 
 ## What a host may rely on (frozen, CONTRACT §11)
 
-- The tier-1 `--qc-*` inputs; parts and states (`::part()`, `:state()`); QTI element names
-  (`qti-assessment-item-ref`, `qti-item-body`, `qti-feedback-block`, an interaction's own box) and
-  the QTI shared vocabulary classes an item carries; `@layer qti-components.interactions.brand`, the
-  one layer a host may name.
-- Internal: `--qti-*`, the other layers, the mixins, the shadow-DOM structure. A knob a host needs
-  becomes a new `--qc-*` input, never a public `--qti-*`.
-- Renaming or removing a `--qc-*` input, part, state or the brand layer is a major (old name
-  aliased for that major); a new one is a minor; a changed default look is a minor, named under
-  "Look" in its changeset. The `--button-*` slots are undecided until phase 10.
+Hosts style with tokens only (decided 2026-12-10, `plans/host-api.md` → Decided).
+
+- The tier-1 `--qc-*` inputs, the thirteen `--button-*` slots and the component tokens an element
+  documents with `@cssprop` (CONTRACT §8); `font-size` and `color-scheme` inherited from `qti-test`
+  or `qti-item`; QTI element names (`qti-assessment-item-ref`, `qti-item-body`,
+  `qti-feedback-block`) and the QTI shared vocabulary classes an item carries.
+- Ours, not host API: parts and states (still documented, for the theme and our sheets), selectors
+  on our tags, `--qti-*`, every layer (the brand layer too), the mixins, the shadow-DOM structure. A
+  knob a host needs is never a public `--qti-*` or part: it inherits, reuses an input, derives in
+  tier 2, or becomes a sheet or component token (`@cssprop`) before it becomes a new `--qc-*` input
+  (CONTRACT §8, "What a host's look needs beyond tier 1").
+- Renaming or removing a `--qc-*` input, a `--button-*` slot or a component token is a major (old
+  name aliased for that major); a new one is a minor; a changed default look is a minor, named
+  under "Look" in its changeset.
 
 ## Always true
 

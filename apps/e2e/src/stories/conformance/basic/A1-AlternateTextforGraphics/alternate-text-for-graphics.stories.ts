@@ -15,6 +15,7 @@ const meta: Meta<QtiAssessmentItem> = {
 export default meta;
 
 export const A1L1D1: Story = {
+  name: 'A1-L1-D1',
   render: (_args, { loaded: { xml } }: { argTypes: ArgTypes; loaded: Record<'xml', Element> }) => {
     let item: QtiAssessmentItem;
     const onInteractionChangedAction = action('qc-item-response-changed');
@@ -43,7 +44,7 @@ export const A1L1D1: Story = {
     const canvas = within(canvasElement);
 
     // const qtiAssessmentItem = canvasElement.querySelector('qti-assessment-item') as QtiAssessmentItem;
-    const image = canvas.getByAltText('Here the alt text');
+    const image = canvas.getByAltText('Flamingos coming to life out of a picture in a book.');
     // Assert if the element is visible
     expect(image).toBeInTheDocument();
     expect(image).toBeVisible();

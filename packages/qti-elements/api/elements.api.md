@@ -26,7 +26,7 @@ import type { TemplateVariable } from '@qti-components/base';
 import type { VariableDeclaration } from '@qti-components/base';
 import type { VariableValue } from '@qti-components/base';
 
-// @public (undocumented)
+// @internal (undocumented)
 export function dispatchPublic<K extends PublicItemEventName>(target: EventTarget, name: K, detail: PublicItemEventMap[K] extends CustomEvent<infer D> ? D : never, cancelable?: boolean): boolean;
 
 // @public
@@ -44,7 +44,7 @@ export type InteractionChangedDetails = ResponseInteraction & {
     item: string;
 };
 
-// @public (undocumented)
+// @internal (undocumented)
 export function listenPublic<K extends PublicItemEventName>(target: EventTarget, name: K, handler: (e: PublicItemEventMap[K]) => void): void;
 
 // @public

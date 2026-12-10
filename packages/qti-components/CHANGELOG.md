@@ -1,5 +1,76 @@
 # @citolab/qti-components
 
+## 10.0.0-next.76
+
+### Minor Changes
+
+- [#530](https://github.com/Citolab/qti-components/pull/530) [`991362c`](https://github.com/Citolab/qti-components/commit/991362cb7e781eb42d31ea41b3fcd756f4f42dd5) Thanks [@herrKlein](https://github.com/herrKlein)! - `<test-feedback>` shows the test's feedback (`qti-test-feedback`) where the host places it. With `access="atEnd"` (the default) it shows the end-of-test feedback that applies once the test is submitted; with `access="during"` the during-the-test feedback after each run of outcome processing. It shows a copy of the feedback's content, styled by the page, and is hidden while nothing applies. Before, a host had to read `getTestFeedback()` and render the feedback itself. Feedback on a test part counts for the whole test until test parts get their boundaries (roadmap 1 T7).
+
+## 10.0.0-next.75
+
+### Minor Changes
+
+- [#528](https://github.com/Citolab/qti-components/pull/528) [`31b5648`](https://github.com/Citolab/qti-components/commit/31b56489048c0087379ab6c01c4b8cbb2b75758b) Thanks [@herrKlein](https://github.com/herrKlein)! - Every exported name `plans/host-api.md` does not list is tagged `@internal` (roadmap 5, phase 10); nothing changes at runtime, and the published `.d.ts` keeps them: the tag says a host cannot rely on them.
+
+  - `@internal`: the Lit context objects `computedContext`, `configContext`, `qtiContext`, `sessionContext` and `testContext` (a host sets the contexts through the properties of the same name); `getItemByUri`; `dispatchPublic`, `listenPublic`, `PUBLIC_EVENTS`, `pluginState` and `controlStyles` from the plugin API, and the item events' `dispatchPublic` / `listenPublic`.
+  - `@qti-components/test` now also exports the details of its public events, `NavigationTarget`, `NavigationFailure` and `StateRefusal`, with `PublicEventMap` and `PublicEventName`. Until now only the plugin API did.
+  - `ModuleResolutionConfig` stays public: CitoTestUit imports it for `configurePci`.
+  - The mixins QTI-Editor builds on and each interaction's `/styles` entry stay public where they are.
+
+  Host-migration entries: `plans/host-migration/qti-player.md` (`test-color-scheme` and the plugin API).
+
+## 10.0.0-next.74
+
+### Minor Changes
+
+- [#527](https://github.com/Citolab/qti-components/pull/527) [`a7fb880`](https://github.com/Citolab/qti-components/commit/a7fb88086a8ec7fb98d2a1f1fbf6ce8456459ef4) Thanks [@herrKlein](https://github.com/herrKlein)! - What the host API shrink (roadmap 5, phase 10) takes out of the public surface, and one field it adds. All of it came in during the 10.0 prereleases, so nothing needs an alias.
+
+  - `ComputedItem.hasCorrectResponse` is typed and documented: true when a response declaration of the item has a correct response, or a mapping or area mapping with an entry. It was already set once the item is fetched; `<test-stamp>` templates read it as `item.hasCorrectResponse`.
+  - `computedItemContext` moves from `@qti-components/base` to `@qti-components/base/internal` and leaves the umbrella's root: it is internal, like consuming `computedContext` as a Lit context. Our item plugins import it from there.
+  - `--qc-color-order-placed`, `--qc-color-order-placed-content` and `--qc-color-order-placed-border` are no longer tier-1 inputs. A placed order chip keeps the chip's look; tokens only, so a host has no other knob for it (`plans/host-api.md` → Decided, "The shrink").
+
+  Host-migration entries: `plans/host-migration/qti-player.md` (stamp fields).
+
+## 10.0.0-next.73
+
+### Patch Changes
+
+- [#524](https://github.com/Citolab/qti-components/pull/524) [`198fb1f`](https://github.com/Citolab/qti-components/commit/198fb1fa505be312562692f5d1548d10a05ae7c5) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-choices-stacking-N` with `qti-orientation-vertical` keeps to N columns when the choices do not divide evenly: 4 choices in 3 columns now take 2 rows, filled top to bottom, instead of 4 columns (1EdTech Q2-L2-D214).
+
+## 10.0.0-next.72
+
+### Minor Changes
+
+- [#521](https://github.com/Citolab/qti-components/pull/521) [`d719d62`](https://github.com/Citolab/qti-components/commit/d719d621d8c5bcb7627b1770acd49ae1a5734d49) Thanks [@herrKlein](https://github.com/herrKlein)! - The text entry's and extended text's field inherit the text size around them (it was a fixed `1rem`), like the buttons and the inline choice already did. A host sets `font-size` on `qti-test` or `qti-item` and every field follows; there is no size token (CONTRACT §8).
+
+  Look: a field in text set larger or smaller than `1rem` now writes at that size.
+
+## 10.0.0-next.71
+
+### Patch Changes
+
+- [#500](https://github.com/Citolab/qti-components/pull/500) [`b7b8ba8`](https://github.com/Citolab/qti-components/commit/b7b8ba8f7ec1889891a52f8ae86cbc2eaac97639) Thanks [@herrKlein](https://github.com/herrKlein)! - An interaction's `name` property reflects to the `name` attribute, as a native form control's does, so the form data follows a change of name. Before, setting `.name` left the form field under the old name.
+
+## 10.0.0-next.70
+
+### Major Changes
+
+- [#509](https://github.com/Citolab/qti-components/pull/509) [`3bfb166`](https://github.com/Citolab/qti-components/commit/3bfb1666eb1d2bbf678729e33e5d262d1dfd8ec9) Thanks [@herrKlein](https://github.com/herrKlein)! - A hand-scored extended text takes its verdict from the item's score. With `showCandidateCorrection(true)`, the item compares `SCORE` with `MAXSCORE` (set with `setOutcomes`): at or above `MAXSCORE` correct, `0` or below incorrect, in between partially correct, and no verdict when either is missing or `MAXSCORE` is `0`. A score set while the verdicts show updates them, and a changed answer takes the verdict away.
+
+  Breaking: the `candidate-correction` attribute on `qti-extended-text-interaction` (corrections build) is removed. Set the score with `setOutcomes` instead. See `plans/host-migration/kennisnet.md`, "A hand-scored open question takes its verdict from the score".
+
+  `CorrectionConfig` and `CorrectResponseMode` are now public types of `@qti-components/corrections`, so a host can type the corrections keys it passes through `configContext` without a cast.
+
+### Minor Changes
+
+- [#508](https://github.com/Citolab/qti-components/pull/508) [`29adfc9`](https://github.com/Citolab/qti-components/commit/29adfc997f30402918bc20554cf069c4383331f5) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-test` has `showSolution(show, itemId?)`: a closed item whose `show-solution` is true enters QTI's solution state on request, and leaves it with `showSolution(false)`; the state holds while the candidate goes to other items and back. Anything else is refused with a warning. `delivery` has `showItemSolution`, the lifecycle table's `beginSolution` and `endSolution` for one item session. What the interactions show in the solution state comes in a later change (roadmap 5 phase 18; qti-decisions.md Q-56).
+
+### Patch Changes
+
+- [#502](https://github.com/Citolab/qti-components/pull/502) [`341faa1`](https://github.com/Citolab/qti-components/commit/341faa163716161d8153461094b673113d0af9df) Thanks [@herrKlein](https://github.com/herrKlein)! - Extended text checks `pattern-mask` the way text entry does: whether or not the item has a `data-patternmask-message`, against the whole response (an alternation such as `cat|dog` no longer matches `cats`), and a mask that is not a regular expression accepts no response instead of throwing (Q-55 in `plans/qti-decisions.md`). The check is shared from the interactions core.
+
+- [#501](https://github.com/Citolab/qti-components/pull/501) [`7b5ee68`](https://github.com/Citolab/qti-components/commit/7b5ee684e4c05bbba1721124d931117393da5fa3) Thanks [@herrKlein](https://github.com/herrKlein)! - `<test-next>` and `<test-prev>` document their `--button-*` slots and the `button` part. The slots are host API (CONTRACT §8); the old `--test-button-*` names still work for one major.
+
 ## 10.0.0-next.69
 
 ### Patch Changes

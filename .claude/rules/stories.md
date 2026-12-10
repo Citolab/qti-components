@@ -61,6 +61,9 @@ Applies to every package (`packages/**`); `apps/e2e` has its own layout (`.claud
   `.response` or dispatch synthetic events to drive a story.
 - **Assert the contract, not only the look**: every behaviour story also checks the
   `ElementInternals` form value and validity and the accessible state.
+- **Boolean attributes are present or absent**: `disabled="false"` disables the element. Do not
+  `spread(args)` into a template when the args carry boolean defaults (`disabled: false`,
+  `readonly: false`); write the attributes out, or leave the boolean args out.
 
 ### Readable for an assessment expert
 

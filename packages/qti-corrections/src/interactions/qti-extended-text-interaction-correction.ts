@@ -1,5 +1,4 @@
 import { css, html } from 'lit';
-import { property } from 'lit/decorators.js';
 
 import { QtiExtendedTextInteraction } from '@qti-components/extended-text-interaction/elements';
 
@@ -10,29 +9,22 @@ import { correctionPart } from '../styles/correction.styles';
  * Extended-text, judged from OUTSIDE.
  *
  * Every other correction class in this folder derives its verdict: it is handed a `correct-response`
- * and compares. Extended-text cannot — the response is free prose, there is nothing to compare it
- * to, and that is exactly why the base component extends `Interaction` directly and carries no
- * correction machinery (correct-response.mixin.ts says so for extended-text, upload and media).
+ * and compares. Extended-text cannot. The response is free prose with nothing to compare it to, which
+ * is why the base component extends `Interaction` directly and carries no correction machinery
+ * (correct-response.mixin.ts says so for extended-text, upload and media).
  *
- * But an extended-text answer is still judged; just not here. A teacher, a marking service, or an app
- * that already knows the score decides, and then has to tell the component. This class is that
- * channel and nothing more: it computes no correctness, it only accepts one.
+ * A person scores it instead, and the host puts that score in the item with `setOutcomes`. With
+ * candidate correction shown, the item turns its `SCORE` against `MAXSCORE` into a verdict and
+ * hands it to this element (`QtiAssessmentItemCorrection`, qti-decisions.md Q-54). This class
+ * computes no correctness; it only shows the one it is given.
  *
  * Hence `ActiveElementCorrectionMixin` rather than `CandidateCorrectionMixin`. The two are otherwise
- * the same bookkeeping — clear the three `candidate-*` states, add one, expose `correctionPart` — but
+ * the same bookkeeping (clear the three `candidate-*` states, add one, expose `correctionPart`), but
  * `CandidateCorrectionMixin` sits on top of `CorrectResponseMixin` and drives everything off a
- * computed `correctness` getter with no setter. `ActiveElementCorrectionMixin` is the settable one,
- * written for chips whose parent interaction pushes a verdict into them. An externally-graded essay
- * is the same shape: something else knows the answer.
+ * computed `correctness` getter with no setter. `ActiveElementCorrectionMixin` is the settable one.
  *
- * Two consequences worth knowing:
- *
- *   - The `item-show-candidate-correction` button will not drive this. It disables itself unless a
- *     response variable declares a correctResponse / mapping / areaMapping, which a prose item never
- *     does. Correct: the verdict comes from the host application, which sets the attribute.
- *   - The verdict survives typing. It is a property, not the `showCandidateCorrection` toggle, so
- *     `afterResponseVariableUpdated()` does not clear it. If a stale grade should be dropped when the
- *     candidate edits their answer, that is an explicit decision for the host app to make.
+ * There is no attribute for the verdict: the score is the one place it is set (Q-54 rejected a
+ * second one). The verdict goes when the candidate changes the answer, as every verdict does.
  *
  * @cssstate candidate-correct - The verdict pushed in is `correct`.
  * @cssstate candidate-incorrect - The verdict pushed in is `incorrect`.
@@ -111,14 +103,11 @@ export class QtiExtendedTextInteractionCorrection extends ActiveElementCorrectio
   ];
 
   /**
-   * The verdict, pushed in from outside: `correct`, `partially-correct`, `incorrect`, or absent.
+   * The verdict the item hands in: `correct`, `partially-correct`, `incorrect`, or null. Set by
+   * `QtiAssessmentItemCorrection.showCandidateCorrection` from the item's score; not host API.
    *
-   * `noAccessor` because the mixin already owns the accessor — its setter is what writes the
-   * `:state(candidate-*)` custom states — and Lit would otherwise replace it with a generated one and
-   * silently drop that bookkeeping. Same pattern as the `response` attribute on
-   * qti-inline-choice-interaction and qti-slider-interaction.
+   * @internal
    */
-  @property({ attribute: 'candidate-correction', reflect: true, noAccessor: true })
   declare candidateCorrection: 'correct' | 'incorrect' | 'partially-correct' | null;
 
   /** The badge goes between the field and the validation message; everything else is the base's. */
