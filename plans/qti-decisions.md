@@ -892,3 +892,23 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   ([show-solution.md](show-solution.md)). Until then the corrections package's old look stays.
 - **Recorded also in:** `plans/host-api.md` → Decided, "The solution state"; `plans/show-solution.md`.
 - **Rows:** `qti-item-session-control@show-solution`
+
+### Q-57: `format="xhtml"` on extended text renders as plain text (deviation)
+
+- **Kind:** deviation
+- **Decided:** 2026-12-10, user (keep it for 10.0, fix in 10.x; roadmap 5 phase 17, the Q5 stories).
+- **QTI:** info model §5.48 `qti-extended-text-interaction@format` (`plain`, `preformatted`,
+  `xhtml`; default `plain`): it "controls the way it should be captured in the delivery engine" and
+  how response processing reads the value. Implementation guide §3.2.4 lists "Plain or Rich Text
+  options". Suite criteria Q5-L2-D104 to D106, D109 and D110 (`extended-text-sv-3.xml`) require
+  "xhtml text entry".
+- **Open in QTI:** which formatting a rich text field offers, and how the XHTML is stored in the
+  string response.
+- **We do:** `format="xhtml"` is accepted and reflected, logs one console warning, and renders the
+  same `<textarea>` as `plain`: the candidate cannot format, and the response is the plain text.
+- **Rejected:** a rich text editor for 10.0 (no day-one host uses `xhtml`; it is planned for 10.x,
+  `plans/ROADMAP.md` → "Also in 10.x"); rejecting the item (it is valid QTI).
+- **Recorded also in:** the JSDoc of `format` in `qti-extended-text-interaction.ts`; the todo stories
+  Q5-L2-D104 to D106, D109 and D110 in
+  `apps/e2e/src/stories/conformance/advanced/Q5-ExtendedTextEntryInteraction/basetype-string.stories.ts`.
+- **Rows:** `qti-extended-text-interaction@format`

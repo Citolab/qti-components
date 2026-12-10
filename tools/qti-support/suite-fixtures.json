@@ -117,6 +117,21 @@
       "sha": "2122ca4adf398d8ce92c5db27cccd3d8199eb82d"
     },
     {
+      "path": "Advanced/Q5/extended-text-sv-3.xml",
+      "from": "qti3.0/Advanced/Q5 - Extended Text Entry Interaction/baseType-string/extended-text-sv-3.xml",
+      "sha": "320870cf953f8d900135c1154d09da41467608aa"
+    },
+    {
+      "path": "Advanced/Q5/extended-text-sv-4.xml",
+      "from": "qti3.0/Advanced/Q5 - Extended Text Entry Interaction/baseType-string/extended-text-sv-4.xml",
+      "sha": "757a1d9f98df941cef6284611b117fb38f58eedd"
+    },
+    {
+      "path": "Advanced/Q5/images/postcard.png",
+      "from": "qti3.0/Advanced/Q5 - Extended Text Entry Interaction/baseType-string/images/postcard.png",
+      "sha": "763abec338a7fcd51d580cc46ced5dce5d87caac"
+    },
+    {
       "path": "Advanced/Q6/gap-match-example-1.xml",
       "from": "qti3.0/Advanced/Q6 - Gap Match Interaction/gap-match-example-1.xml",
       "sha": "bd49615b34662f60a5fd8fbd40b768ef48a10e9c"
