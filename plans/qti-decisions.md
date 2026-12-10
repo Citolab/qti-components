@@ -722,7 +722,16 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   knows its content complies leaves the step out. Whether a package is valid QTI 3 (the XSD, rules
   from the spec) is qti-convert's.
 - **Rejected:** a check inside the player that refuses or alters content.
-- **Recorded also in:** [qti-import.md](qti-import.md).
+- **Also decided:** 2026-12-10, user (roadmap 5 phase 17, the Q2 stories): `qti-transformers` are
+  plain XML-to-HTML converters and get no new validity rule; the binding check they already have
+  (`validateBindings()`, cardinality against `max-choices`) stays. A rule we find missing goes to
+  qti-convert as an issue. An Invalid Example of the suite that nothing of ours rejects is a `todo`
+  story pointing at that issue: so far Q2-L2-D52 (`min-choices` above `max-choices`, info model
+  §5.30: it "must be less than or equal to the limit imposed by max-choices"),
+  [Citolab/qti-convert#1](https://github.com/Citolab/qti-convert/issues/1). Until then our player
+  renders such an item, where the suite says it MUST show a validation error.
+- **Recorded also in:** [qti-import.md](qti-import.md) ("Who checks what", Q5);
+  `.claude/rules/tests.md` (Conformance).
 
 ### Q-50: The built-in `duration` variables read NULL until 10.x (deviation)
 
@@ -932,3 +941,20 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   Q5-L2-D104 to D106, D109 and D110 in
   `apps/e2e/src/stories/conformance/advanced/Q5-ExtendedTextEntryInteraction/basetype-string.stories.ts`.
 - **Rows:** `qti-extended-text-interaction@format`
+
+### Q-59: Vertical stacking with choices that do not fill the columns
+
+- **Kind:** silent
+- **Decided:** 2026-12-10 (roadmap 5 phase 17, the Q2 stories; the fix to `qti-choice-interaction`).
+- **QTI:** shared vocabulary `qti-choices-stacking-N`: N columns "when the horizontal window space
+  allows"; with `qti-orientation-vertical` the choices run in "reverse N" order, top to bottom, then
+  the next column. Suite criteria Q2-L2-D112, D113 and D213 to D216 (`*-cardinality-sv-4c.xml`).
+- **Open in QTI:** how the choices are spread when their count is not a multiple of N (4 choices,
+  stacking-3).
+- **We do:** at most N columns, each as tall as N columns need (the rows are the count divided by N,
+  rounded up), filled top to bottom: 4 choices in stacking-3 are 2 columns of 2, and the third
+  column stays empty. Before, the rows were rounded down, so 4 choices took 4 columns.
+- **Rejected:** spreading the choices over all N columns (2, 1, 1): the reading order is no longer
+  one fixed column height, and CSS grid cannot do it without per-choice placement.
+- **Recorded also in:** the changeset `choice-stacking-vertical-rows.md`; the stories Q2-L2-D113 and
+  D214 in `apps/e2e/src/stories/conformance/advanced/Q2-ChoiceInteraction/choice-interaction.stories.ts`.

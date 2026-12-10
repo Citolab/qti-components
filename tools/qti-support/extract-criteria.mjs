@@ -51,8 +51,9 @@ const capabilityOf = heading => {
 };
 
 // A criterion is a bullet (`*` or `-`, indented or not) starting with its ID, bold or not, then a
-// colon, a space or the end of the bold run. `OPTIONAL` is a prefix some Advanced folders use.
-const CRITERION = /^\s*[*-]\s+(?:OPTIONAL\s+)?\*{0,2}([A-Za-z0-9]+-L\d-[A-Za-z]+\d+[a-z]?)\*{0,2}\s*[:\s]\s*(.*)$/;
+// colon, a space or the end of the bold run. `OPTIONAL` is a prefix some Advanced folders use. The
+// dash after the level is optional because a README misses one (`Q2-L1D215`); `aliases.mjs` maps it.
+const CRITERION = /^\s*[*-]\s+(?:OPTIONAL\s+)?\*{0,2}([A-Za-z0-9]+-L\d-?[A-Za-z]+\d+[a-z]?)\*{0,2}\s*[:\s]\s*(.*)$/;
 
 const criteria = [];
 for (const entry of readmes) {

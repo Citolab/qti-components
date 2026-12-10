@@ -165,7 +165,7 @@ only when the element's own declaration does not list them.
 5. The generator, the read-by list, the page and the drift spec. Done (#504).
 6. The #301 stories, one PR per suite folder, in any order after 4. Q13 needed none; Q20 (#507)
    and A1 done; T4/T7 (#516) done; Q5 done, seven of its criteria todo for 10.x (Q-58, counters);
-   Q2 open.
+   Q2 done, D52 todo on Citolab/qti-convert#1. Done: every criterion has a story (2026-12-10).
 
 ## Decisions
 
