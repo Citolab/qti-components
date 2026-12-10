@@ -567,7 +567,7 @@ Totals: supported 342, partial 9, not supported 200.
 
 ## Conformance criteria
 
-Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (`criteria.json`). Status from the story's tags: `pass` runs and has a play function; `todo`, `xfail` and `no assert` are not passing yet; `no story` has none. 231 criteria: 144 pass, 23 todo, 0 xfail, 0 no assert, 64 no story.
+Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (`criteria.json`). Status from the story's tags: `pass` runs and has a play function; `todo`, `xfail` and `no assert` are not passing yet; `no story` has none. 231 criteria: 145 pass, 23 todo, 0 xfail, 0 no assert, 63 no story.
 
 | Criterion | Profile | Suite folder | Status | Story |
 | --- | --- | --- | --- | --- |
@@ -710,7 +710,7 @@ Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (
 | `T2-L2-D1` | Advanced | T12 - Sections | pass | [advanced/T12-Sections/t12-sections.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/T12-Sections/t12-sections.stories.ts) |
 | `T5-L2-D1` | Advanced | T5 - Test Parts - Item Session Control | pass | [advanced/T5-TestPartsItemSessionControl/t5-test-parts-item-session-control.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/T5-TestPartsItemSessionControl/t5-test-parts-item-session-control.stories.ts) |
 | `T9-L2-D1` | Advanced | T1 - Outcome Declaration | pass | [advanced/T1-OutcomeDeclaration/outcome-declaration.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/T1-OutcomeDeclaration/outcome-declaration.stories.ts) |
-| `A1-L1-D1` | Basic | A1 - Alternate Text for Graphics | no story |  |
+| `A1-L1-D1` | Basic | A1 - Alternate Text for Graphics | pass | [basic/A1-AlternateTextforGraphics/alternate-text-for-graphics.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/A1-AlternateTextforGraphics/alternate-text-for-graphics.stories.ts) |
 | `I9-L1-D10` | Basic | I9b - Response Processing Fixed Template/map-response-identifier | pass | [basic/I9b-ResponseProcessingFixedTemplate/map-response-identifier.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/I9b-ResponseProcessingFixedTemplate/map-response-identifier.stories.ts) |
 | `I9-L1-D11` | Basic | I9b - Response Processing Fixed Template/map-response-identifier | pass | [basic/I9b-ResponseProcessingFixedTemplate/map-response-identifier.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/I9b-ResponseProcessingFixedTemplate/map-response-identifier.stories.ts) |
 | `I9-L1-D12` | Basic | I9b - Response Processing Fixed Template/match-correct-identifier | pass | [basic/I9b-ResponseProcessingFixedTemplate/match-correct-identifier.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/basic/I9b-ResponseProcessingFixedTemplate/match-correct-identifier.stories.ts) |
