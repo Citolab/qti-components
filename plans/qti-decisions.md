@@ -92,6 +92,7 @@ vocab = shared vocabulary.
   reading kept alive).
 - **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) F-10;
   [host-api.md](host-api.md) → Decided ("Order reads only").
+- **Rows:** `qti-order-interaction@min-choices`, `qti-order-interaction@max-choices`
 
 ### Q-3: A simultaneous part is a paper exam; responses are processed in the background, results held
 
@@ -145,6 +146,7 @@ vocab = shared vocabulary.
   new host API); showing an error in place of the item (also a new host-facing signal); running the adaptive loop (no attempt-per-loop model exists in a paper exam).
 - **Recorded also in:** PR #415 (candidate list, "a deviation"); [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T6
   "Found in T6"; `plans/qti-import.md` Q1.
+- **Rows:** `qti-assessment-item@adaptive`
 
 ### Q-5: An item's `duration` counts only while its session is interacting
 
@@ -163,6 +165,7 @@ vocab = shared vocabulary.
 - **Confirmed 2026-12-04, user:** kept as a deviation, as written above.
 - **Recorded also in:** [host-api.md](host-api.md) → Decided ("What a time limit measures and
   ends"); PR #415 candidate list. A `spec/` story for the rule to be confirmed (to verify).
+- **Rows:** `qti-outcome-declaration`
 
 ### Q-6: `min-time` is reported, never enforced
 
@@ -451,6 +454,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Rejected:** removing it in 10.0 (a break for hosts that use it, CTU, EK, PL).
 - **Recorded also in:** [host-api.md](host-api.md) → Decided (options table, `auto-score-items`);
   roadmap 5 phase 6.
+- **Rows:** `qti-test-part@submission-mode`
 
 ### Q-26: Validity is reported when an attempt ends or a part is submitted
 
@@ -599,6 +603,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Rejected:** enforcing it now (T7 owns it).
 - **Recorded also in:** [host-api.md](host-api.md) → Decided ("`allow-review` is reported");
   roadmap 5 phase 6.
+- **Rows:** `qti-item-session-control@allow-review`
 
 ### Q-39: `auto-score-items` lifts the `max-attempts` limit
 
@@ -611,6 +616,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **We do:** with `auto-score-items`, the limit is lifted. Deviation, documented; removed with
   `auto-score-items` in 11.
 - **Recorded also in:** [host-api.md](host-api.md) → Decided (attempts, "A closed item is disabled").
+- **Rows:** `qti-item-session-control@max-attempts`
 
 ### Q-40: Keyboard sequences for place, order and pair
 
@@ -736,6 +742,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Recorded also in:** [ROADMAP.md](ROADMAP.md) → Found and Releases;
   [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T9;
   [roadmap-host-api.md](roadmap-host-api.md) phase 17.
+- **Rows:** `qti-outcome-declaration`
 
 ### Q-51: An end-attempt interaction without `count-attempt` counts the attempt
 

@@ -161,7 +161,8 @@ only when the element's own declaration does not list them.
 1. The manifest check (`chore/cem-registration-check`, #482). Done.
 2. This plan (`docs/phase-17-plan`, #480). Done.
 3. Attribute completeness (decision 2): `@attr` JSDoc and the check, a `patch` changeset.
-4. The XSD and `criteria.json` vendored, with the extraction script.
+4. The XSD and `criteria.json` vendored, with the extraction script. Done (branch
+   `claude/phase-17-matrix-98c267`, PR not yet open).
 5. The generator, the read-by list, the page and the drift spec.
 6. The #301 stories, one PR per suite folder, in any order after 4.
 
