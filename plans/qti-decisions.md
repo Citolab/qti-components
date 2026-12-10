@@ -892,3 +892,23 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   ([show-solution.md](show-solution.md)). Until then the corrections package's old look stays.
 - **Recorded also in:** `plans/host-api.md` → Decided, "The solution state"; `plans/show-solution.md`.
 - **Rows:** `qti-item-session-control@show-solution`
+
+### Q-57: A completed adaptive item is read-only
+
+- **Kind:** decision
+- **Decided:** 2026-12-09, user (roadmap 5 phase 18).
+- **QTI:** info model §2.2.2.3: an adaptive item ends itself by setting `completionStatus` to
+  `completed`, which closes its session. §2.3: in the closed and review states the item body may be
+  shown, with its interactions disabled. §7.19: `allow-review` says whether a closed item may be
+  reviewed, not whether its responses may change.
+- **Open in QTI:** nothing about the interactions once the session is closed; what reads as open is
+  only whether the end-attempt controls of a completed adaptive item still act.
+- **We do:** once its response processing sets `completionStatus` to `completed`, the item session is
+  closed (`hasAttemptsLeft` in `delivery`) and `test-navigation` disables the item, as it does an item
+  whose `max-attempts` are used; its End Attempt closes too (issue #342). Before that, an adaptive
+  item stays open whatever `max-attempts` says.
+- **Rejected:** keeping a completed adaptive item answerable until the candidate leaves it (the
+  session is closed, so a change would never be processed).
+- **Recorded also in:** roadmap 5 phase 18; the story `Completed Item Is Read Only` in
+  `packages/qti-test/src/components/test-navigation/adaptive-item.stories.ts`.
+- **Rows:** `qti-assessment-item@adaptive`

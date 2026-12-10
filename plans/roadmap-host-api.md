@@ -598,9 +598,13 @@ spec that fails before the fix; a deviation that stays after all is a `Q-` entry
   state"). 10.0 has the state itself: `qti-test.showSolution(show, itemId?)` enters and leaves it
   (#508). What the interactions show in it, `<test-show-solution>`, the corrections package's
   `solution-display`, the host-migration entries and `qti-item.showSolution` are that file's.
-- [ ] Decide with the user: once an adaptive item is `completed`, are its interactions read-only
+- [x] Decide with the user: once an adaptive item is `completed`, are its interactions read-only
       too? Its end-attempt buttons already close (issue #342, f99bbd07); QTI says the session closes,
-      and what review allows is `allow-review`'s. A `Q-` entry either way.
+      and what review allows is `allow-review`'s. A `Q-` entry either way. Decided 2026-12-09 with
+      the user: read-only (qti-decisions.md Q-57). It already was: `delivery` closes the session
+      once `completionStatus` is `completed` and `test-navigation` disables the item; the story
+      `Completed Item Is Read Only` (`adaptive-item.stories.ts`) now holds it, and fails with that
+      lock switched off.
 
 Found (2026-12-08): the outcome-processing suite was skipped because it never registered the
 elements; it now scores through `setOutcomes(…, itemId)` and asserts the QTI total (1, where its
