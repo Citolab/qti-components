@@ -260,11 +260,18 @@ Plan: [host-api.md](host-api.md) → How this is enforced (#240, #251).
 - [ ] Members not in `host-api.md` are `@internal`, the published `.d.ts` is trimmed to what it
       lists, and CI fails on a public name it does not list (reworded 2026-12-10, user; host-api.md
       → Decided "As private as possible in 10.0; four hosts").
-  - [ ] Check Kennisnet's items for response processing and qti-player's members
+  - [x] Check Kennisnet's items for response processing and qti-player's members
         (`host-migration/qti-player.md`) against `host-api.md`, before anything is trimmed:
-        an unlisted member breaks qti-player's build.
-  - [ ] `host-api.md` shrinks to what Examenkompas, CitoTestUit, Kennisnet and qti-player use;
-        QTI-Editor's names (Editor) and Peilinglezen leave the public promise.
+        an unlisted member breaks qti-player's build (2026-12-10).
+  - [x] `host-api.md` shrinks to what Examenkompas, CitoTestUit, Kennisnet and qti-player use;
+        QTI-Editor's names (Editor) and Peilinglezen leave the public promise (2026-12-10,
+        Decided "The shrink"); qti-player's plugins and the stamp's item fields are added with
+        their `.api` stories, and Styling, CONTRACT §11 and the site's styling guide say tokens
+        only.
+  - [ ] Built from the shrink, for the tagging PR: `computedItemContext` to
+        `@qti-components/base/internal`; `--qc-color-order-placed*` out of `qc.tokens.json`;
+        `hasCorrectResponse` on a stamp item; `tokens.spec.ts` accepting `@cssprop` component
+        tokens.
   - [ ] Every unlisted export and class member tagged `@internal`; the Editor names on an
         internal entry point.
   - [ ] The published `.d.ts` trimmed: API Extractor `dtsRollup` with `publicTrimmedFilePath`

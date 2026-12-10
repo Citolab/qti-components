@@ -1,9 +1,9 @@
 ---
 title: Styling and theming
-description: Set the theme's inputs, override a part or a state, and get your CSS to where the items render.
+description: Style the items with the theme's tokens, and load the corrections sheet where the items render.
 ---
 
-`item.css` (the [theme package](/packages/#qti-componentstheme)) paints every item, interaction and test control. A host changes that look at three levels, from the cheapest to the most specific: set the theme's inputs, write a rule on a part or a state, or put a whole stylesheet next to the items.
+`item.css` (the [theme package](/packages/#qti-componentstheme)) paints every item, interaction and test control. A host changes that look with tokens only: the theme's inputs, the test controls' `--button-*` slots, and two inherited CSS properties. Parts and states are not host API.
 
 ## Set the theme inputs
 
@@ -95,52 +95,17 @@ Every input, with its default. The core ones make a complete theme; the optional
 
 The inputs used to carry the `--cito-` prefix. Those names still work for this major: the theme reads `--qc-*` first and falls back to `--cito-*`.
 
-## Override anything else
+## Text size and light or dark
 
-Every component exposes its look through **parts** and **states**, and those are its styling API. A part is a role inside the shadow root (`control`, `label`, `chip`, `drop`, `bank`, `button`, `message`, `correction`, …); a state says what the element is right now (`checked`, `disabled`, `readonly`, `open`, `filled`, `full`, `lifted`, `used`, `candidate-correct`, `answer-key`, …). A state on a part is a second token with the same name: `::part(drop filled)`. The full tables are in the theme's contract, [`packages/qti-theme/CONTRACT.md` §3](https://github.com/Citolab/qti-components/blob/main/packages/qti-theme/CONTRACT.md); each element lists its own under `@csspart` / `@cssstate`.
+Two CSS properties inherit into every item: set `font-size` on `qti-test` (or `qti-item`) and every field and button follows it, and `color-scheme: dark` (or `light dark`) switches every default to its dark value. Neither is a token.
 
-Write plain CSS on `<tag>::part(name)` and `<tag>:state(name)`:
+## What else you may select
 
-```css
-qti-gap::part(chip) {
-  background: oklch(95% 0.03 250);
-}
-qti-simple-choice:state(checked)::part(control) {
-  border-color: oklch(64% 0.26 5);
-}
-qti-gap:state(filled)::part(drop) {
-  border-style: solid;
-}
-```
-
-The whole theme is layered (`@layer qti-base, qti-components, qti-extended`), so an unlayered rule of yours wins over the theme at any specificity; you never need `!important` or a heavier selector to beat it. `@layer qti-extended` is the theme's last, empty layer, there for a host that wants to keep its own rules in a layer and still sit above the theme.
-
-## Put the CSS where the items render
-
-Items render inside the shadow root of `test-container` and `item-container`. Custom properties cross that boundary; a document stylesheet does not, so a `::part()` rule in the page's CSS reaches nothing inside. Both containers adopt a `<template>` child into their shadow root, so a `<style>` in it lands next to the items:
-
-```html
-<qti-test>
-  <test-container test-url="/tests/demo/assessment.xml">
-    <template>
-      <style>
-        qti-gap::part(chip) {
-          background: oklch(95% 0.03 250);
-        }
-        qti-simple-choice:state(checked)::part(control) {
-          border-color: oklch(64% 0.26 5);
-        }
-      </style>
-    </template>
-  </test-container>
-</qti-test>
-```
-
-An unlayered rule in that `<style>` beats the theme as it does on the page. If you do write it in a layer, restate the theme's layer statement first (`@layer qti-base, qti-components, qti-extended;`): a `<style>` in a shadow root cascades before the adopted theme, so a layer first named there would otherwise rank lowest. The Storybook story `ItemWithKennisnetOverlay` in `packages/qti-item/src/components/item-container/item-container.stories.ts` is a working example of a brand overlay delivered this way.
+The names that are 1EdTech's, not ours: QTI element names (`qti-assessment-item-ref`, `qti-item-body`, `qti-feedback-block`, `qti-rubric-block`) and the QTI shared vocabulary classes an item carries (`.qti-well`, `.qti-layout-row`, …). They are the item's content. An interaction's own box is not on that list.
 
 ## Show corrections
 
-The theme paints what QTI defines. The verdicts, the answer key and the correction badges come from `@qti-components/corrections`, so a host that shows corrections loads that package's sheet in the same `<template><style>`. It is published as a string for exactly this:
+The theme paints what QTI defines. The verdicts, the answer key and the correction badges come from `@qti-components/corrections`, so a host that shows corrections loads that package's sheet into the container where the items render. Items render inside the shadow root of `test-container` and `item-container`, which a document stylesheet does not cross; both adopt a `<template>` child into that shadow root. The sheet is published as a string for exactly this:
 
 ```js
 import correctionsCss from '@citolab/qti-components/corrections-css';
@@ -152,8 +117,11 @@ import correctionsCss from '@citolab/qti-components/corrections-css';
 
 ## What is not API
 
-- Never read a `--qti-*` token. They are the theme's own derived values and may change in a minor release; the `--qc-*` inputs, the parts and the states are what is stable.
-- Never depend on a theme sublayer (`qti-components.interactions.states`, `.corrections`, …). Write unlayered CSS, or in `qti-extended`. The one theme layer you may write into is `qti-components.interactions.brand`: a resting look that the theme's state and correction paint must still beat (a chip colour that a used-up chip still turns into a hole) goes there, as the `ItemWithKennisnetOverlay` story does.
-- Never expect a mixin. The theme's mixins are compiled away; the published CSS contains only parts, states and tokens.
+You style with the tokens only: the `--qc-*` inputs above and the `--button-*` slots below.
 
-The test controls (`test-next`, `test-prev`, the item links, the text-to-speech buttons) are the one exception to "the theme paints everything": they paint themselves, so they look the same without `item.css`. Each exposes `::part(button)` and reads the `--button-*` slots the theme's own buttons read (`--button-background-color`, `--button-color`, `--button-border-color`, `--button-hover-background-color`, `--button-active-background-color`, `--button-primary-*` for the filled Next button, `--button-selected-*` for a toggle that is on, `--button-size`, `--button-border-radius`). These slots are host API: a rename or removal is a major. The older `--test-button-*` names are aliases for this major.
+- **Parts and states** (`::part()`, `:state()`) are the theme's own vocabulary. The elements document them, but a host does not select them: they may change in any release. Where a look cannot be had with a token, ask for a token.
+- **`--qti-*` tokens** are the theme's derived values and may change in any release.
+- **The theme's layers**, `qti-components.interactions.brand` included, and its mixins.
+- **Selectors on our tags** and anything inside a shadow root.
+
+The test controls (`test-next`, `test-prev`, the item links, the text-to-speech buttons) are the one exception to "the theme paints everything": they paint themselves, so they look the same without `item.css`. Each reads the `--button-*` slots the theme's own buttons read (`--button-background-color`, `--button-color`, `--button-border-color`, `--button-hover-background-color`, `--button-active-background-color`, `--button-primary-*` for the filled Next button, `--button-selected-*` for a toggle that is on, `--button-size`, `--button-border-radius`). These slots are host API: a rename or removal is a major. The older `--test-button-*` names are aliases for this major.

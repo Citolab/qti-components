@@ -44,7 +44,9 @@ const UMBRELLA_BASE = /^@citolab\/qti-components\/qti-(base|elements)$/; // comp
 const HOST_REGISTRATION = /^@citolab\/qti-components$/; // a spec registers everything the way a host does
 const EXTENDED_REGISTRATION = /^\.\.\/register$/; // a spec registers the extended plugins the way a host does
 const DEMO_TEST_FROM_EXTENDED = /^(?:\.\.\/){1,2}(?:showcase|getting-started)\.fixtures$/; // from the plugin's folder or its stories/
+const OWN_FIXTURES_FROM_STORIES = /^\.\.\/test-[\w-]+\.fixtures$/; // a plugin's own fixtures, from its stories/
 const EXTENDED = [
+  OWN_FIXTURES_FROM_STORIES,
   TEST_PLUGIN_API,
   TEST_ELEMENTS,
   UMBRELLA_BASE,

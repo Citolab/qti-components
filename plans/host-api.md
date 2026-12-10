@@ -14,8 +14,9 @@ CONTRACT §3.
 You talk to one element: `<qti-test>` for a test, `<qti-item>` for one item on its own. Both have
 the same shape. You set its properties, call its methods and listen to its
 events. Everything else is either something you place (`test-navigation` with `test-container`
-inside it, or `item-container`; the controls and plugins), something you style (parts, states and
-`--qc-*` variables), or something you extend (base classes, transforms, plugins). Anything not on this page may change in a minor.
+inside it, or `item-container`; our controls and plugins), something you style (the design tokens:
+`--qc-*` and `--button-*`), or something you extend (base classes, transforms). Anything not on this
+page is internal and may change in any release.
 
 ```html
 <qti-test src="/packages/maths/assessment.xml" navigate="item">
@@ -38,25 +39,20 @@ The contract for implementers, in one table. "May" is supported: it keeps workin
 changes only with a migration note. "May not" works today in places but is internal: it can break in
 any minor, without notice.
 
-|                  | You may                                                                                                                                                                                                                                                                  | You may not                                                                                                                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Access**       | `<qti-test>` and `<qti-item>`; the item handle from `item(id)` / `qti-item.item`; `computedContext` and `computedItemContext` from a plugin; the entry points of each package                                                                                            | query our shadow roots; read `internals` or `internals.states` from script; consume `testContext`, `sessionContext`, `configContext` or `qtiContext` as a component; import below an entry point |
-| **Call and set** | the properties, attributes and methods on this page; `configContext` as a whole object                                                                                                                                                                                   | other public-looking members (`getLoadingProgress`, `updateAssessmentItemView`, `_testElement`, …); mutate `state`, `configContext` or a context object in place                                 |
-| **Listen**       | the `qc-*` events on this page, on `<qti-test>` or `<qti-item>`                                                                                                                                                                                                          | `qti-*` and other internal events; `cito-*` after the next major                                                                                                                                 |
-| **Send**         | the `qc-*` requests, from a plugin inside `<qti-test>` or `<qti-item>`                                                                                                                                                                                                   | requests from the host page (call the method instead); internal events                                                                                                                           |
-| **Style**        | `--qc-*` variables; `::part()` and `:state()` names from CONTRACT §3; QTI element names and the QTI shared vocabulary classes an item carries; unlayered CSS in a container's `<template><style>`; `@layer qti-components.interactions.brand` for a brand's resting look | `--qti-*` variables; our class names or attributes (`.full-correct-response`, `[dragging]`, `data-draggable`, …); the structure inside our shadow roots; our other cascade layers; `@mixin`s     |
-| **Alter**        | item and test XML through the transform callbacks; which element renders a QTI tag (`extendElementName`); feedback and rubric placement through the cancelable events                                                                                                    | nodes inside our shadow roots: add, remove or rewrite them; attributes we set on our own elements                                                                                                |
-| **Add**          | markup next to an interaction or item (in `qc-item-rendered`, `qc-item-answer-key-shown`, `qc-item-correction-shown`); per-item markup with `<template item-ref>`; plugins                                                                                               | markup inside an interaction; MutationObservers on our DOM (use a hook; if one is missing, that is our bug)                                                                                      |
-| **Extend**       | subclass `Interaction`, `QtiFeedback`, a `Qti*Interaction` or `Qti*InteractionCorrection` class, overriding their documented members                                                                                                                                     | override private (`#`) or undocumented members; register your elements under a `qti-` or `qc-` name                                                                                              |
+|                  | You may                                                                                                                                                                                                                                                                                                            | You may not                                                                                                                                                                                                                                                                                 |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Access**       | `<qti-test>` and `<qti-item>`; the item handle from `item(id)` / `qti-item.item`; read `qti-test.computedContext` and pass it to the functions from `@qti-components/test`; the entry points this page names                                                                                                       | query our shadow roots; read `internals` or `internals.states` from script; consume `computedContext`, `computedItemContext`, `testContext`, `sessionContext`, `configContext` or `qtiContext` as a Lit context (write your own plugin element); import `/internal` or below an entry point |
+| **Call and set** | the properties, attributes and methods on this page; `configContext` as a whole object                                                                                                                                                                                                                             | other public-looking members (`getLoadingProgress`, `updateAssessmentItemView`, `_testElement`, …); mutate `state`, `configContext` or a context object in place                                                                                                                            |
+| **Listen**       | the `qc-*` events on this page, on `<qti-test>` or `<qti-item>`                                                                                                                                                                                                                                                    | `qti-*` and other internal events; `cito-*` after the next major                                                                                                                                                                                                                            |
+| **Send**         | nothing: call the method; our plugins send the `qc-*` requests, and you may `preventDefault()` one to do it yourself (Hooks)                                                                                                                                                                                       | requests from the host page (call the method instead); internal events                                                                                                                                                                                                                      |
+| **Style**        | the design tokens: `--qc-*` inputs, the `--button-*` slots, and the component tokens an element documents; `font-size` and `color-scheme` on `qti-test` / `qti-item`; QTI element names and the QTI shared vocabulary classes an item carries; our sheets (`corrections-css`) in a container's `<template><style>` | `::part()` and `:state()` (they are ours, CONTRACT §3); selectors on our tags; `--qti-*` variables; our class names or attributes (`.full-correct-response`, `[dragging]`, `data-draggable`, …); the structure inside our shadow roots; our cascade layers; `@mixin`s                       |
+| **Alter**        | item and test XML through the transform callbacks; which element renders a QTI tag (`extendElementName`); feedback and rubric placement through the cancelable events                                                                                                                                              | nodes inside our shadow roots: add, remove or rewrite them; attributes we set on our own elements                                                                                                                                                                                           |
+| **Add**          | markup next to an interaction or item (in `qc-item-rendered`, `qc-item-answer-key-shown`, `qc-item-correction-shown`); per-item markup with `<template item-ref>`; our plugins (Test plugins)                                                                                                                      | markup inside an interaction; MutationObservers on our DOM (use a hook; if one is missing, that is our bug)                                                                                                                                                                                 |
+| **Extend**       | subclass `Interaction`, `QtiFeedback`, a `Qti*Interaction` or `Qti*InteractionCorrection` class, overriding their documented members                                                                                                                                                                               | override private (`#`) or undocumented members; register your elements under a `qti-` or `qc-` name                                                                                                                                                                                         |
 
-**Parts and states are named by rule** (CONTRACT §3), so a name can be guessed from its meaning: one
-name per meaning and one meaning per name; roles are nouns (`chip`, `drop`, `bank`, `choice`,
-`control`, `label`, `message`), states are adjectives or participles (`checked`, `full`, `lifted`,
-`used`, `drag-over`, `drag-active`); a state is a `:state()` wherever the element has internals and
-a part token with the same name only where it cannot; no prefix on parts and states; full words;
-every public part and state is documented with `@csspart` / `@cssstate` on its element. Settled
-words: `chip` is the item you drag (`drag` is the action); `answer-key` is the key, as state and as
-part token; the verdict badge is `::part(correction candidate-correct|candidate-incorrect|candidate-partial)`.
+**Parts and states are ours.** Our elements expose them (CONTRACT §3) for the theme and our own
+sheets; they are documented, but they are not host API (decided 2026-12-10, Decided "Hosts style
+with tokens only"). Where a look cannot be had with the tokens, ask for a token.
 
 ## `<qti-test>` properties and attributes
 
@@ -341,7 +337,8 @@ For item plugins, the controls placed inside `<qti-item>` (`item-show-correct-re
 | `qc-item-show-correct-response`     | `showCorrectResponse(show)`     | `{ show, mode? }` | `item-show-correct-response`, plus `item-switch-correct-response-mode` for `mode` |
 | `qc-item-show-candidate-correction` | `showCandidateCorrection(show)` | `{ show }`        | `item-show-candidate-correction`                                                  |
 
-Item plugins read `computedItemContext`, which `<qti-item>` provides; it is not a host property.
+The item plugins are ours. They read `computedItemContext`, which `<qti-item>` provides; it is
+internal (`@qti-components/base/internal`), not host API.
 
 ## Hooks
 
@@ -366,13 +363,14 @@ are the third kind. Everything on this list is already in the tables above. This
 | `qc-item-answer-key-shown`                                 | event            | the answer key has rendered            | Decorate the answer key: a heading, an icon.                                                    |
 | `qc-item-correction-shown`                                 | event            | the candidate's verdicts have rendered | Decorate the verdicts.                                                                          |
 | `<template item-ref>` in `qti-test`                        | template         | each item renders                      | Your markup per item.                                                                           |
-| `<template><style>` in `test-container` / `item-container` | template         | the container's shadow root is created | Your CSS (see Styling).                                                                         |
+| `<template><style>` in `test-container` / `item-container` | template         | the container's shadow root is created | Our sheets that must reach inside it, such as `corrections-css` (see Styling).                  |
 | `qc-item-attempt-ended`                                    | event            | an attempt ended, outcomes are final   | Act on the result: switch the view, show the answer key, log the attempt.                       |
+| the requests (`qc-test-*`, `qc-item-*` you send)           | cancelable event | one of our plugins asks for an action  | `preventDefault()` and do it yourself: ask before `qc-test-submit`. Not built (phase 21).       |
 
 Not hooks: `qc-test-state-changed`, `qc-item-response-changed` and `qc-item-outcomes-changed` report
-only; the request events are commands from plugins; subclassing `Interaction` or `QtiFeedback` is
+only; a method you call yourself sends no request; subclassing `Interaction` or `QtiFeedback` is
 Extending. There is deliberately no hook that puts markup inside an interaction's shadow root: what a
-host wants there is an input (a `--qc-*` icon, a part, a state) or belongs next to the interaction.
+host wants there is a token (a `--qc-*` icon) or belongs next to the interaction.
 
 **After an attempt: `qc-item-attempt-ended`** (2026-10-28, replaces `<test-check-item>`). The
 removed `<test-check-item>` ended the attempt of the item on screen and then switched the test to the
@@ -390,8 +388,9 @@ It covers every way an attempt ends: `<test-end-attempt>`, a QTI end-attempt int
 `endAttempt()` from script, and it runs once the outcomes are final. Not built yet: the event is not
 dispatched. Until it is, a host listens for `qc-test-state-changed` and sets `view` itself.
 
-A candidate, not decided: a cancelable `qc-test-navigation-started`, so a host can stop a navigation
-("you have unanswered questions"). No surveyed host needs it yet.
+Stopping a navigation ("you have unanswered questions") is `preventDefault()` on the
+`qc-test-navigate` request a plugin sends (decided 2026-12-10, "The request events are the hooks");
+a cancelable `qc-test-navigation-started` is not needed.
 
 ### Checked against Kennisnet
 
@@ -400,12 +399,12 @@ Every place Kennisnet patches our DOM today, read from `projects/shared/src/lib/
 
 | Kennisnet today                                                            | How                                                                                                                           | With this API                                                                                        |
 | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Own CSS for the test                                                       | appends a `<style>` to `test-container`'s shadow root (`player.ts:189-226`)                                                   | `<template><style>` in `test-container`                                                              |
+| Own CSS for the test                                                       | appends a `<style>` to `test-container`'s shadow root (`player.ts:189-226`)                                                   | tokens on `qti-test`; `<template><style>` only for `corrections-css`                                 |
 | Modal feedback as a Bootstrap modal                                        | `extendElementName('qti-modal-feedback', 'custom')` and a subclass                                                            | still works; simpler: cancel `qc-item-feedback-show` and open its own modal                          |
 | Delivery options                                                           | writes `configContext` once the shadow root exists (`qti-test.ts`)                                                            | attributes on `qti-test`                                                                             |
 | Font Awesome drag handle on chips                                          | inserts an `<i>` into each chip (`draggables.ts`)                                                                             | `--qc-icon-drag`; no markup                                                                          |
-| Verdict classes and check / cross / minus icons on chips and extended text | reads `internals.states`, adds classes, injects icons (`draggables.ts`, `qti-extended-text-interaction.ts`)                   | style `:state(candidate-correct)` and the other verdict states; icons in `qc-item-correction-shown`  |
-| Select-point marker drawn as a pin with a verdict icon                     | one MutationObserver per interaction inside its shadow root (`select-point-interaction.ts`)                                   | `--qc-icon-marker` and `::part(point candidate-correct)`; a pin per verdict needs icon inputs (open) |
+| Verdict classes and check / cross / minus icons on chips and extended text | reads `internals.states`, adds classes, injects icons (`draggables.ts`, `qti-extended-text-interaction.ts`)                   | the verdict tokens (`--qc-color-success`, `-warning`, `-error`); icons in `qc-item-correction-shown` |
+| Select-point marker drawn as a pin with a verdict icon                     | one MutationObserver per interaction inside its shadow root (`select-point-interaction.ts`)                                   | `--qc-icon-marker` and the verdict tokens; a pin per verdict needs icon inputs (open)                |
 | "Juiste antwoord" heading above the answer key                             | inserts an `<h2>` (`response-heading.ts`)                                                                                     | add it in `qc-item-answer-key-shown`                                                                 |
 | Usage text next to every select-point interaction                          | inserts a `div.select-point-info` after it (`select-point-interaction.ts:77-85`)                                              | add it in `qc-item-rendered`: the text never changes, so once per render is enough (below)           |
 | Re-run all of the above when scoring reveals verdicts                      | an Angular effect on its store plus a timed rescan, because verdicts change states without adding nodes (`test-container.ts`) | gone: `qc-item-answer-key-shown` and `qc-item-correction-shown` say when                             |
@@ -432,7 +431,7 @@ you do not talk to them. They keep one property and one slot:
 | Member                             | What it is                                                                 |
 | ---------------------------------- | -------------------------------------------------------------------------- |
 | `customElementRegistry` (property) | A scoped registry for the shadow root. Set it before the element connects. |
-| `<template><style>` (child)        | Your CSS, adopted into the shadow root (see Styling).                      |
+| `<template><style>` (child)        | Our sheets (`corrections-css`), adopted into the shadow root (Styling).    |
 
 ## `<test-stamp>` (`@qti-components/extended`)
 
@@ -446,11 +445,32 @@ part the candidate is in (`StampContext`). A template, or a host listening to th
 | `view`                     | Who is looking: `candidate`, `scorer`, …                                                                                                                                  |
 | `test.title`               | The test's title.                                                                                                                                                         |
 | `test.plugins`             | What test plugins keep, by plugin name (`test.plugins.bookmarks`, `test.plugins.zoom`).                                                                                   |
-| `activeTestpart.items`     | Every item of the part once, in the order the candidate takes them; each is its `computedContext` entry without `variables` (`index`, `active`, `instance`, `data`, …).   |
+| `activeTestpart.items`     | Every item of the part once, in the order the candidate takes them, with the fields below.                                                                                |
 | `activeTestpart.sections`  | Every section of the part once, flat, a section before its subsections: `identifier`, `title`, `visible`, `active`, `completed`, `parentId`, `depth` and its own `items`. |
 | `activeItem`               | The item the candidate is on, the same shape; `{}` when a whole section is shown.                                                                                         |
 | `StampContext` (type)      | The view's type, with `StampItem` and `StampSection`; from `@qti-components/extended`.                                                                                    |
 | `qc-stamp-context-updated` | Sent after every update, `detail` the view; bubbles, not composed. `qti-stamp-context-updated` is its alias until the next major.                                         |
+
+The fields of an item (`StampItem`), in `activeTestpart.items`, a section's `items` and
+`activeItem` (decided 2026-12-10: a template decides what to show from them):
+
+| Field                        | What it is                                                                                                  |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `index`                      | Its question number in document order; `null` for an info item (`info-item-category`).                      |
+| `active`                     | The candidate is on it.                                                                                     |
+| `instance`                   | The item-ref instance (`#2` for a clone), for `<test-item-link item-id>`.                                   |
+| `data`                       | The host's own fields from `itemData`.                                                                      |
+| `title`                      | The item's title.                                                                                           |
+| `categories`                 | The item-ref's `category` values.                                                                           |
+| `numAttempts`                | Attempts ended so far.                                                                                      |
+| `sessionControl.maxAttempts` | The attempts allowed, resolved from its `qti-item-session-control`; `0` is unlimited.                       |
+| `valid`                      | Its responses meet the interactions' constraints.                                                           |
+| `isDefaultResponse`          | Every response still has its default: the candidate has not answered.                                       |
+| `hasCorrectResponse`         | Every response declares a correct response or a mapping, so it can be marked. Not built: undefined today.   |
+| `score`                      | `SCORE`; `null` before it is set.                                                                           |
+| `maxScore`                   | `MAXSCORE`; `null` when the item declares none.                                                             |
+| `optimal`                    | The last ended attempt reached the best achievable outcome (`SCORE` = `MAXSCORE`, or the correct response). |
+| `done`                       | The item session is closed, or in review or solution; never decided by the score.                           |
 
 Other keys in the view (`activeSection`, the part's `identifier`, `navigationMode`,
 `submissionMode` and `active`, and `test.identifier`) are kept but not part of this contract.
@@ -472,47 +492,82 @@ are on the element's documentation; a host calls one method on it:
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `unlock()` | Unlocks the test whatever the code, for a host that unlocks from its own screen (a proctor's action elsewhere). Sends `unlock` when it was locked. |
 
+## Test plugins
+
+The controls a host places inside `<test-navigation>` (decided 2026-12-10: every element qti-player
+places is public). Each acts on the test through a request, which you may stop (Hooks). Their other
+attributes are on the element's documentation; a host relies on these:
+
+| Member                         | From                          | What it is                                                                        |
+| ------------------------------ | ----------------------------- | --------------------------------------------------------------------------------- |
+| `<test-end-attempt>`           | `@qti-components/test`        | Ends the attempt on the item on screen (`qc-test-end-attempt`).                   |
+| `<test-submit>`                | `@qti-components/test`        | Submits the test (`qc-test-submit`).                                              |
+| `<test-bookmark>`              | `@qti-components/extended`    | Marks the item on screen; the marks are in `state` (`session.plugins.bookmarks`). |
+| `<test-view-toggle>`           | `@qti-components/extended`    | Switches `view` between candidate and scorer (`qc-test-switch-view`).             |
+| `<test-zoom-in>`               | `@qti-components/extended`    | Zooms the items in.                                                               |
+| `<test-zoom-out>`              | `@qti-components/extended`    | Zooms them out.                                                                   |
+| `<test-zoom-reset>`            | `@qti-components/extended`    | Back to the normal size.                                                          |
+| `<test-character-sheet>`       | `@qti-components/extended`    | A sheet of characters the candidate can type into a text field.                   |
+| `characters`                   | its attribute                 | The characters it offers, separated by spaces.                                    |
+| `<test-scoring-buttons>`       | `@qti-components/extended`    | Lets a scorer give the item on screen its score.                                  |
+| `<test-scoring-feedback>`      | `@qti-components/extended`    | Says how the item on screen scored, in the texts below.                           |
+| `data-text-correct`            | its attribute                 | The text for a correct answer.                                                    |
+| `data-text-incorrect`          | its attribute                 | For an incorrect answer.                                                          |
+| `data-text-no-response`        | its attribute                 | When the candidate gave no answer.                                                |
+| `data-informational`           | its attribute                 | For an item that earns no points.                                                 |
+| `data-score-unknown`           | its attribute                 | When the score is not known yet (hand-scored).                                    |
+| `data-in-progress`             | its attribute                 | While the score is being worked out.                                              |
+| `<test-show-correct-response>` | `@qti-components/corrections` | Shows or hides the answer key of the item on screen.                              |
+| `showcorrecttext`              | its attribute                 | Its label while the key is hidden.                                                |
+| `hidecorrecttext`              | its attribute                 | Its label while the key is shown.                                                 |
+| `nocorrectresponsetext`        | its attribute                 | Its label when the item has no correct response.                                  |
+
+The component tokens `--qc-color-bookmark` (on `<test-bookmark>`) and `--qc-size-sheet` (on
+`<test-character-sheet>`) are decided, not built (CONTRACT §8).
+
 ## Styling
 
-What you style with, nothing else (qti-theme `CONTRACT.md` §8, §3, §11):
+What you style with, nothing else: the design tokens (qti-theme `CONTRACT.md` §8, §11).
 
 1. **`--qc-*` variables** on `:root`, or on any element with `data-qti-theme` for a subtree. The
    tables below are all of them. Each also reads its old `--cito-*` name for one major. Most hosts
    need nothing else.
-2. **Parts and states** (`::part(…)`, `:state(…)`) for anything a variable does not reach, written
-   unlayered.
-3. **The `--button-*` slots** on the `test-*` controls and plugins (decided 2026-12-08, below):
+2. **The `--button-*` slots** on the `test-*` controls and plugins (decided 2026-12-08, below):
    `--button-size`, `--button-color`, `--button-background-color`, `--button-border-color`,
    `--button-border-radius`, `--button-hover-background-color`, `--button-active-background-color`,
    `--button-selected-color`, `--button-selected-background-color`, `--button-primary-color`,
    `--button-primary-background-color`, `--button-primary-hover-background-color` and
    `--button-primary-active-background-color`. Each also reads its old `--test-button-*` name for one
    major.
-4. **QTI element names and the QTI shared vocabulary classes.** `qti-assessment-item-ref`,
-   `qti-item-body`, `qti-feedback-block`, `qti-rubric-block`, an interaction's own box, and the
-   `qti-*` classes an item's XML carries (`.qti-well`, `.qti-layout-row`, …). The names are
-   1EdTech's, so they do not change with us. Classes an author invents are the author's.
-5. **Where that CSS goes:** in a `<template><style>` inside `test-container` or `item-container`,
-   which it adopts into its shadow root. A brand's resting look that state and correction paint must
-   still beat goes in `@layer qti-components.interactions.brand`; everything else unlayered.
+3. **Component tokens** an element documents with `@cssprop` (`--qc-color-bookmark` on
+   `<test-bookmark>`, `--qc-size-sheet` on `<test-character-sheet>`; decided, not built).
+4. **Inherited CSS properties** on `qti-test` or `qti-item`: `font-size` (fields and buttons follow
+   it), `font-family` through `--qc-font-family`, and `color-scheme` for light and dark.
+5. **QTI element names and the QTI shared vocabulary classes.** `qti-assessment-item-ref`,
+   `qti-item-body`, `qti-feedback-block`, `qti-rubric-block`, and the `qti-*` classes an item's XML
+   carries (`.qti-well`, `.qti-layout-row`, …): the item's content and 1EdTech's names, so they do
+   not change with us. Classes an author invents are the author's. Not an interaction's own box:
+   that is ours.
 6. **The correction paint is not in the theme.** A host that shows corrections puts the corrections
-   package's sheet in that same `<template><style>`: `@citolab/qti-components/corrections-css` is
-   it as a string (`/corrections.css` as a file). Without it corrections work, unpainted.
+   package's sheet in a `<template><style>` inside `test-container` or `item-container`, which it
+   adopts into its shadow root: `@citolab/qti-components/corrections-css` is it as a string
+   (`/corrections.css` as a file). Without it corrections work, unpainted.
 
-`--qti-*` variables, class names and structure inside our shadow roots, and the theme's other layers
-are not API. When a host needs a value no `--qc-*` variable reaches, and a part or state cannot
-reach it either, that is a missing `--qc-*` variable: ask for it. It is added as a new input, never
-by making a `--qti-*` public.
+Not host API (decided 2026-12-10, "Hosts style with tokens only"): `::part()` and `:state()`, which
+are ours (CONTRACT §3); selectors on our tags; `--qti-*` variables; class names and structure inside
+our shadow roots; the theme's layers, `@layer qti-components.interactions.brand` included. When a
+host needs a look the tokens cannot give, that is a missing token: ask for it. It comes as a new
+input, a sheet or a component token (CONTRACT §8), never by making a `--qti-*` or a part public.
 
 ### What we promise
 
-| Kind of change                                                                                   | Released as                                                    |
-| ------------------------------------------------------------------------------------------------ | -------------------------------------------------------------- |
-| Rename or remove a `--qc-*` variable, a part, a state, or the brand layer; change what one means | Major, with the old name working and warning for that major    |
-| Move a part or state to another element; stop reaching a QTI element or vocabulary class         | Major                                                          |
-| A new `--qc-*` variable, part or state                                                           | Minor                                                          |
-| A different default look (a tier-2 value, a default shadow, spacing)                             | Minor, named under "Look" in the changeset; VRT baselines move |
-| Paint that was wrong (a state not painted, a token not read)                                     | Patch                                                          |
+| Kind of change                                                                                     | Released as                                                    |
+| -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Rename or remove a `--qc-*` input, a `--button-*` slot or a component token; change what one means | Major, with the old name working and warning for that major    |
+| Stop reaching a QTI element or vocabulary class                                                    | Major                                                          |
+| A new `--qc-*` input, slot or component token                                                      | Minor                                                          |
+| A different default look (a tier-2 value, a default shadow, spacing)                               | Minor, named under "Look" in the changeset; VRT baselines move |
+| Paint that was wrong (a state not painted, a token not read)                                       | Patch                                                          |
 
 Always true, in every release:
 
@@ -520,22 +575,17 @@ Always true, in every release:
   colour, border and shadow, never a box's size or place (CONTRACT §7).
 - **The components work without the theme.** Load no `item.css` and every interaction is still laid
   out and usable; only the paint is gone.
-- **Your unlayered rule beats the theme** at any specificity, because the theme is entirely
-  layered.
+- **A token you set wins** over the theme's default, on `:root` or on a `data-qti-theme` subtree.
 - **Light and dark follow `color-scheme`**, and `prefers-reduced-motion` turns motion off.
 
-Not promised: the exact pixels of the default look, the specificity of our own rules, `--qti-*`, our
-other layers and mixins, and anything inside a shadow root that is not a part.
+Not promised: the exact pixels of the default look, parts and states, the specificity of our own
+rules, `--qti-*`, our layers and mixins, and anything inside a shadow root.
 
 **States of the host elements.** `qti-test` and `qti-item` carry `:state(loading)` while the test
 or an item loads, so a loading indicator needs CSS only (#243; replaces the never-set
-`navItemLoading` / `navTestLoading`).
-
-**Browser support for `:state()`.** Native from Chrome and Edge 125 and Safari 17.4. Older browsers
-get the same names through a shim that mirrors each state into `data-state`, and the theme carries
-`[data-state~=…]` fallbacks. A host's own `:state()` rules do not reach those browsers; write the
-`[data-state~=…]` arm as well where they matter (#326). Placed drag chips show no verdict colour
-there.
+`navItemLoading` / `navTestLoading`). Kennisnet and CitoTestUit use it. Open: the one `:state()` a
+host may still select under tokens only, or internal with a `qc-test-navigation-started` /
+`qc-test-navigated` pair to drive a host's own indicator.
 
 ### `--qc-*` variables
 
@@ -619,14 +669,6 @@ Set the core groups for a complete brand; the optional ones only when the brand 
 | `--qc-size-drag-icon`    | The handle's width                     | `0.25em`                         |
 | `--qc-color-drag-icon`   | The handle's colour                    | `currentColor`                   |
 
-**Optional: order interaction**
-
-| Variable                          | What it sets                | Default    |
-| --------------------------------- | --------------------------- | ---------- |
-| `--qc-color-order-placed`         | Background of a placed chip | the chip's |
-| `--qc-color-order-placed-content` | Text of a placed chip       | the chip's |
-| `--qc-color-order-placed-border`  | Edge of a placed chip       | the chip's |
-
 **Optional: select point**
 
 | Variable             | What it sets                                       | Default   |
@@ -644,11 +686,13 @@ Plus `color-scheme` (a CSS property, not a variable): every light / dark default
 | write your own interaction            | subclass `Interaction` from `@citolab/qti-components/qti-base` (guide: Extending interactions) |
 | replace feedback rendering            | subclass `QtiFeedback`, or cancel `qc-item-feedback-show`                                      |
 | add a review or stats view            | subclass a `Qti*Interaction` or `Qti*InteractionCorrection` class                              |
-| build a control or panel              | a plugin inside `<qti-test>`: reads `computedContext`, sends the requests above                |
+| build a navigation or overview        | `<test-stamp>` with a template; or read `qti-test.computedContext` with the functions above    |
 | render a per-item template            | `<template item-ref>` inside `qti-test`                                                        |
 
-`computedContext` is the one context a plugin reads; `qti-test` provides it. Components do not consume
-the test, session, config or QTI contexts; a host sets them through the properties above.
+Writing a plugin element of your own, one that consumes `computedContext` or `computedItemContext`
+as a Lit context and sends requests, is not supported (decided 2026-12-10): the plugins are ours,
+and a host places them. A host sets the test, session, config and QTI contexts through the properties
+above.
 
 ## Types and helpers
 
@@ -672,18 +716,14 @@ subclassing.
 
 ### Helpers
 
-| Name                                                                                                                            | From                                                  | What it is                                                                                                                                                                                            |
-| ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `qtiTransformItem()`, `qtiTransformTest()`                                                                                      | `@qti-components/transformers`                        | The chainable item and test XML transformers, for use outside the transform callbacks.                                                                                                                |
-| `transformItemApi`, `transformTestApi`                                                                                          | `@qti-components/transformers`                        | Their types: what the `postLoadTransformCallback` and `postLoadTestTransformCallback` receive.                                                                                                        |
-| `getManifestInfo(url)`, `ManifestInfo`                                                                                          | `@qti-components/loader`                              | Reads an `imsmanifest.xml`: the test and its items.                                                                                                                                                   |
-| `getItemByUri(itemUri)`                                                                                                         | `@qti-components/loader`                              | Fetches one item, transforms it and returns its `qti-assessment-item`, not yet connected.                                                                                                             |
-| `asSeed(value)`                                                                                                                 | `@qti-components/base`                                | Checks a stored seed and types it as a `Seed`; `undefined` when it is not one.                                                                                                                        |
-| `registerCustomOperator(definition, operator)`, `unregisterCustomOperator(definition)`, `CustomOperator`, `CustomOperatorValue` | `@qti-components/base`                                | Supplies what a `<qti-custom-operator definition="…">` does, or overrides a built-in; the operator gets the child expressions' values.                                                                |
-| Everything `plugin-api` exports                                                                                                 | `@qti-components/test/plugin-api`                     | For plugins: `dispatchPublic` and `listenPublic` (a `qc-*` event with its alias), `PUBLIC_EVENTS` and its types, `pluginState`, the state types, and `controlStyles` (the look of the test controls). |
-| `dispatchPublic`, `listenPublic` (item events)                                                                                  | `@qti-components/elements/public-events`              | The same pair for the `qc-item-*` events, for a plugin inside `<qti-item>`.                                                                                                                           |
-| `ModuleResolutionConfig`                                                                                                        | `@qti-components/custom-interaction`                  | The shape of a PCI's module resolution file.                                                                                                                                                          |
-| `CustomElements`                                                                                                                | `@citolab/qti-components/react` (generated JSX types) | Every element and its attributes, for `JSX.IntrinsicElements`.                                                                                                                                        |
+| Name                                                                                                                            | From                                                  | What it is                                                                                                                             |
+| ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `qtiTransformItem()`, `qtiTransformTest()`                                                                                      | `@qti-components/transformers`                        | The chainable item and test XML transformers, for use outside the transform callbacks.                                                 |
+| `transformItemApi`, `transformTestApi`                                                                                          | `@qti-components/transformers`                        | Their types: what the `postLoadTransformCallback` and `postLoadTestTransformCallback` receive.                                         |
+| `getManifestInfo(url)`, `ManifestInfo`                                                                                          | `@qti-components/loader`                              | Reads an `imsmanifest.xml`: the test and its items.                                                                                    |
+| `asSeed(value)`                                                                                                                 | `@qti-components/base`                                | Checks a stored seed and types it as a `Seed`; `undefined` when it is not one.                                                         |
+| `registerCustomOperator(definition, operator)`, `unregisterCustomOperator(definition)`, `CustomOperator`, `CustomOperatorValue` | `@qti-components/base`                                | Supplies what a `<qti-custom-operator definition="…">` does, or overrides a built-in; the operator gets the child expressions' values. |
+| `CustomElements`                                                                                                                | `@citolab/qti-components/react` (generated JSX types) | Every element and its attributes, for `JSX.IntrinsicElements`.                                                                         |
 
 ### Types
 
@@ -712,17 +752,20 @@ are on their way out with what uses them: the `Stored*` and `SessionContext` typ
 | `@qti-components/interactions-core`  | `DropzoneAutoSize`, `DropzoneAutoSizeTargets`, `MenuAutoSize`, `Choice`, `ChoiceInterface`, `ChoicesInterface`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `@qti-components/choice-interaction` | `Orientation`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
-### Editor
+### The theme
 
-What an authoring tool (QTI-Editor) builds on, to show and edit items with our look. Public like
-the rest of this page.
+| Name                                                                 | What it is                                                       |
+| -------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| `@qti-components/theme/item.css`, `@citolab/qti-components/item.css` | The theme as a file, for the page.                               |
+| `@qti-components/theme/item-css`                                     | The same as a string, for a container's `<template><style>`.     |
+| `@qti-components/theme/native.css`                                   | The native-control look.                                         |
+| `@qti-components/theme/tokens.json`                                  | The tier-1 inputs in the W3C design-tokens format (CONTRACT §8). |
+| `@citolab/qti-components/corrections-css`, `/corrections.css`        | The correction paint (Styling, item 6).                          |
 
-| Name                                                                                                                                    | From                                                                                          |
-| --------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `MenuAutoSizeMixin`, `DropzoneAutoSizeMixin`, `VocabularyMixin`                                                                         | `@qti-components/interactions-core`, `…/mixins/menu-auto-size`, `…/mixins/dropzone-auto-size` |
-| `static styles` of `QtiGap`, `QtiGapText`, `QtiHottext`, `QtiInlineChoice`, `QtiPrompt`, `QtiSimpleAssociableChoice`, `QtiSimpleChoice` | `@qti-components/interactions-core`                                                           |
-| Each interaction's styles                                                                                                               | `@qti-components/<interaction>/styles`                                                        |
-| The theme                                                                                                                               | `@qti-components/theme`, `/item.css`, `/item-css`, `/native.css`, `/tokens.json`              |
+**QTI-Editor is internal** (decided 2026-12-10, "As private as possible"). The mixins it builds on
+(`MenuAutoSizeMixin`, `DropzoneAutoSizeMixin`, `VocabularyMixin`), the `static styles` of the core
+elements and each interaction's `/styles` entry move to an internal entry point, tagged `@internal`;
+the editor imports them from there, with no compatibility promise.
 
 ## Experimental packages
 
@@ -748,7 +791,7 @@ These still work for one major, then go. Each warns once in development.
 | `test-url` / `testURL` (on `test-container`)                                                                                                                       | `qti-test` `src`                                                                                                 |                                                                                                                  |
 | `item-url` / `itemURL` (on `item-container`)                                                                                                                       | `qti-item` `src`                                                                                                 |                                                                                                                  |
 | `itemXML` (on `item-container`)                                                                                                                                    | `qti-item` `xml`                                                                                                 |                                                                                                                  |
-| `computedContext` (property on `qti-item`)                                                                                                                         | —                                                                                                                | Stays as the provider of `computedItemContext` for plugins; not a host property.                                 |
+| `computedContext` (property on `qti-item`)                                                                                                                         | —                                                                                                                | Internal: it provides `computedItemContext` to our item plugins.                                                 |
 | `processResponse()` (on the inner item)                                                                                                                            | `qti-item.endAttempt()`                                                                                          | The inner item keeps it for `qti-test`.                                                                          |
 | `resetResponses()` (on the inner item)                                                                                                                             | `qti-item.reset()`                                                                                               |                                                                                                                  |
 | `item-switch-view`, `item-show-correct-response`, `item-show-candidate-correction`, `item-switch-correct-response-mode`                                            | the `qc-item-*` requests                                                                                         | Internal names today; handled next to the new ones.                                                              |
@@ -769,14 +812,15 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 
 ## Size
 
-| Surface                  | Today                                            | `<qti-test>`                               | `<qti-item>`               |
-| ------------------------ | ------------------------------------------------ | ------------------------------------------ | -------------------------- |
-| Elements a host talks to | test: 3, item: 2, plus the inner item            | 1 (+ item handle)                          | 1 (+ item handle)          |
-| Properties               | ~14 over the test elements, 6 over the item ones | 10, plus 8 delivery options                | 9, plus 7 delivery options |
-| Methods                  | ~12, two names for setting an outcome            | 8 (+ 2 on the item)                        | 7                          |
-| Events to listen to      | 18, plus `cito-*` aliases                        | 14                                         | 10 (shared `qc-item-*`)    |
-| Requests                 | 7 public, 4 internal item names                  | 6, plugins only                            | 5, plugins only            |
-| CSS variables            | 37 `--qc-*`, `--qti-*` reachable                 | 37 `--qc-*` (25 core, 12 optional), shared |                            |
+| Surface                  | Today                                            | `<qti-test>`                                                  | `<qti-item>`               |
+| ------------------------ | ------------------------------------------------ | ------------------------------------------------------------- | -------------------------- |
+| Elements a host talks to | test: 3, item: 2, plus the inner item            | 1 (+ item handle)                                             | 1 (+ item handle)          |
+| Properties               | ~14 over the test elements, 6 over the item ones | 10, plus 8 delivery options                                   | 9, plus 7 delivery options |
+| Methods                  | ~12, two names for setting an outcome            | 8 (+ 2 on the item)                                           | 7                          |
+| Events to listen to      | 18, plus `cito-*` aliases                        | 14                                                            | 10 (shared `qc-item-*`)    |
+| Requests                 | 7 public, 4 internal item names                  | 6, plugins only                                               | 5, plugins only            |
+| CSS variables            | 37 `--qc-*`, `--qti-*` reachable                 | 34 `--qc-*` (25 core, 9 optional) and 13 `--button-*`, shared |                            |
+| Parts and states         | every documented one, host API                   | none: ours (tokens only)                                      |                            |
 
 ## How this is enforced
 
@@ -810,13 +854,52 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   (2026-12-08). It checks that a story names the member; that the play fails when it breaks is for
   review. A name it cannot tell apart (the item's `disabled` and `<qti-item>`'s) stays on the gap
   list by name.
-- **Styling:** every part and state is documented with `@csspart` / `@cssstate` (CONTRACT §3, rule
-  10); a spec that fails on an undocumented one is planned (roadmap phase G5). The theme reads every
-  `--qc-*` variable and declares none (CONTRACT §8).
-- **Not enforceable:** a host can still set `--qti-*` and query open shadow roots. This page says it
-  is unsupported; closing the shadow roots would break hosts today.
+- **Styling:** hosts style with tokens only (Decided, 2026-12-10). Every part and state is still
+  documented with `@csspart` / `@cssstate` for our own sheets (CONTRACT §3, rule 10); a spec that
+  fails on an undocumented one is planned (roadmap phase G5). The theme reads every `--qc-*`
+  variable and declares none (CONTRACT §8).
+- **Not enforceable:** a host can still set `--qti-*`, select a part or a state, and query open
+  shadow roots. This page says it is unsupported; closing the shadow roots would break hosts today.
 
 ## Decided
+
+- **The shrink: what no host uses** (2026-12-10, user, roadmap 5 phase 10). A survey of the
+  reference sections against the four hosts' migration files (read, not run) found about 45
+  members none of them uses. Asked per group; what was not named goes `@internal`.
+
+  - **Stay public**, though no host uses them yet: on `qti-test` `endAttempt(itemId?)`,
+    `reset(itemId?)` and `requestTimeout`; `sectionsInOrder`, `activeTestPart` and
+    `activeSection`; the item handle's `identifier` and `refIdentifier`;
+    `qc-item-feedback-hidden` and `qc-test-update-plugin-state`; all of `<qti-item>` (`xml`,
+    `view`, `configContext`, `qtiContext`, `postLoadTransformCallback`, the delivery options,
+    `getOutcome`, `reset`, `showCandidateCorrection`, `qc-item-loaded`, `qc-item-load-failed`,
+    `qc-item-state-changed`, and its four requests); `allow-reorder`, `pci-sandbox`, `pci-allow`;
+    `customElementRegistry`; `<test-lock>` and `unlock()`; the stamp's `debug`, `view` and
+    `test.title`; `getManifestInfo` / `ManifestInfo`; the `registerCustomOperator` family;
+    `VariableDeclaration`.
+  - **Go `@internal`**: `computedItemContext` (it moves from `@qti-components/base`'s root to
+    `@qti-components/base/internal`; our item plugins, `item-show-candidate-correction`,
+    `item-show-correct-response` and `item-print-variables`, import it from there; it leaves the
+    umbrella's root and the public `.d.ts`); `getItemByUri`; `ModuleResolutionConfig`; the rest
+    of `plugin-api` (`listenPublic`, `PUBLIC_EVENTS`, `pluginState`); the item events'
+    `dispatchPublic` / `listenPublic`; the `data-state` fallback note for hosts' own `:state()`
+    rules.
+  - **`--qc-color-order-placed`, `-content` and `-border` leave tier 1.** Only our Storybook
+    preset sets them, not qti-player's presets (checked 2026-12-10). The order interaction reads
+    an internal `--qti-*` name that defaults to the chip's look. They came in during the 10.0
+    prereleases, so they go without an alias.
+  - **`computedContext`: hosts read it, they do not consume it.** Corrects "`computedContext` is
+    internal" below: CitoTestUit passes it to `bookmarkedItems()`, and Kennisnet, CitoTestUit and
+    Examenkompas to `itemsInOrder()` / `activeItem()`. A host may read `qti-test.computedContext`
+    and pass it, or a test part of it, to the functions from `@qti-components/test`, which stay
+    public, so `ComputedContext` stays public as a type they take. Consuming it as a Lit context,
+    to write a plugin element of your own, is internal.
+  - **Styling under tokens only**: QTI element names (`qti-assessment-item-ref`,
+    `qti-item-body`, `qti-feedback-block`) and the QTI shared vocabulary classes an item carries
+    stay host API: they are 1EdTech's and the item's. `@layer qti-components.interactions.brand`
+    is no longer host API; it stays ours, for the brand presets.
+  - **New public rows arrive with their `.api` story** in the same PR (qti-player's plugin
+    elements, the stamp's item fields); the request hooks, not built yet, are gaps until phase 21.
 
 - **What a host may use, after the qti-player check** (2026-12-10, user, roadmap 5 phase 10;
   found reading qti-player's source, not run).
@@ -825,9 +908,13 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
     item in its view to decide what to show: besides `index`, `active`, `instance` and `data`,
     also `numAttempts`, `maxAttempts`, `optimal`, `done`, `score`, `maxScore`, `valid`,
     `isDefaultResponse`, `hasCorrectResponse`, `categories` and `title`. `StampItem` lists them
-    itself, so it no longer leans on `computedContext`.
-  - **`computedContext` is internal.** Elements that read it are written by us: a host places our
-    plugins and does not write its own. `@qti-components/test/plugin-api` (`dispatchPublic`,
+    itself, so it no longer leans on `computedContext`. Found in the shrink (2026-12-10, read from
+    source): `maxAttempts` and `hasCorrectResponse` are not fields; qti-player's templates read
+    `undefined` (`examples/formatief/index.html:172,179`). The attempts allowed are
+    `sessionControl.maxAttempts`; `hasCorrectResponse` is to build.
+  - **`computedContext` is internal** (narrowed the same day, see "The shrink" above: hosts may
+    read it, not consume it). Elements that read it are written by us: a host places our plugins
+    and does not write its own. `@qti-components/test/plugin-api` (`dispatchPublic`,
     `controlStyles`) is internal with it; qti-player's `test-color-scheme` example gets a
     migration entry. Rejected for now: a plugin API for hosts; it can come in a minor.
   - **`<template><style>` in `test-container` and `item-container` stays**, for our own sheets
