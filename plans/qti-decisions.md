@@ -983,3 +983,44 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   ("Test parts in order", "Unsubmitted responses", "`qti-test-feedback` on a test part") and T7;
   [roadmap-host-api.md](roadmap-host-api.md) → 17.
 - **Rows:** `qti-test-part`
+
+### Q-61: A printed variable in test-level content prints the test's outcome
+
+- **Kind:** silent
+- **Decided:** 2026-12-10, user (Citolab/qti-components#529 into `main`; found with #197)
+- **QTI:** info model §7.30 `qti-printed-variable`: "The outcome variable or template variable must
+  have been defined"; it is allowed in `qti-test-feedback` content (TestFeedbackFlowContentBody) and
+  in a test's rubric blocks. Impl. guide §4.6.2: for `qti-test-feedback` "the outcome variable would
+  normally be defined at test level".
+- **Open in QTI:** which variables an `identifier` names in content that sits outside every item.
+- **We do:** inside an item, the item's variable (as before). Outside every item, in test-level
+  content such as `qti-test-feedback` or what `<test-feedback>` shows of it, the test's outcome of
+  that identifier. An identifier the test does not declare prints nothing.
+- **Rejected:** printing nothing outside an item (what we did): a test feedback that says
+  "You got <TEST_SCORE> right" is the common case.
+- **Recorded also in:** the changeset `printed-variable-test-outcomes.md` on `main`;
+  `qti-printed-variable.spec.ts` ("qti-printed-variable in test-level content").
+
+### Q-62: Where and when test feedback shows
+
+- **Kind:** silent
+- **Decided:** 2026-12-10, user (the `<test-feedback>` element; #197, issue #322)
+- **QTI:** impl. guide §4.6.2: `during` feedback is shown or hidden "after each iteration of outcome
+  processing", `atEnd` "after the final outcome processing of the associated test or test part –
+  when the test or test part is complete". Info model §5.157 `qti-test-feedback@title`: a delivery
+  engine may present the title "as the title of a modal pop-up window or sub-heading in a combined
+  report"; test feedback is "very similar to modal feedback", whose display "is left to the
+  delivery platform".
+- **Open in QTI:** where test feedback appears, and what marks the end of the test.
+- **We do:** `qti-test-feedback` renders nothing where it is declared. `<test-feedback>` shows the
+  content of the feedback that applies where the host places it: with `access="atEnd"` once the test
+  is submitted (`submit()`, `qc-test-submitted`) and again when the test's outcomes change after
+  that; with `access="during"` after each change of the test's outcomes, which follows each run of
+  outcome processing. The title is not shown. A feedback on a test part counts for the whole test
+  until roadmap 1 T7 (Q-60).
+- **Rejected:** feedback as a navigation target that replaces the item on screen, with a
+  `<test-show-feedback>` button (#197): feedback is not an item or a section, and the host decides
+  where it shows. Showing `qti-test-feedback` in place, inside the test's own rendering: the host
+  could not choose where.
+- **Recorded also in:** [host-api.md](host-api.md) → Test plugins and Decided;
+  [roadmap-qti-navigation.md](roadmap-qti-navigation.md) → T7; `test-feedback.api.stories.ts`.
