@@ -49,6 +49,10 @@ for (const [file, text] of Object.entries(sources)) {
 
 const exists = async (url: string) => (await fetch(url, { method: 'HEAD' })).ok;
 
+/** A story's own fixture is checked against the files on disk: only Storybook serves `/fixtures/`, not this project. */
+const served = async (url: string) =>
+  url.startsWith(SERVED) ? colocatedFiles.includes(url.slice(SERVED.length - 1)) : exists(url);
+
 describe('fixture references', () => {
   it('finds the references it checks', () => {
     expect(references.has('/assets/docs/getting-started/assessment.xml')).toBe(true);
@@ -59,7 +63,7 @@ describe('fixture references', () => {
     const missing: string[] = [];
     await Promise.all(
       [...references].map(async ([url, files]) => {
-        if (!(await exists(url))) missing.push(`${url} (used by ${files[0]})`);
+        if (!(await served(url))) missing.push(`${url} (used by ${files[0]})`);
       })
     );
     expect(missing.sort()).toEqual([]);

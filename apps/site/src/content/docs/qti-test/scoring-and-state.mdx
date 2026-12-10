@@ -1,6 +1,6 @@
 ---
 title: Scoring & state
-description: Outcome processing and per-item state — qti-outcome-processing, qti-test-variables, test-end-attempt, test-scoring-buttons, test-scoring-feedback.
+description: Outcome processing and per-item state — qti-outcome-processing, qti-test-variables, test feedback, test-end-attempt, test-scoring-buttons, test-scoring-feedback.
 ---
 
 ## `<qti-outcome-processing>`
@@ -91,20 +91,37 @@ item; prefer, in this order:
    `qc-test-loaded`. Outcome processing then reads them like any other value. (`itemData` on
    `qti-test` cannot carry them: it only feeds the computed context.)
 
-## `qti-test-feedback`
+## `qti-test-feedback` and `<test-feedback>`
 
-Test-level feedback, declared in `<qti-assessment-test>`. It renders nothing where it is declared: where
-and when to show it is the host's decision. After `outcomeProcessing()`, `qtiTest.getTestFeedback(access)`
-returns the ones that apply — `access` is `atEnd` (the default) or `during`, and leaving it out returns
-both:
+Test-level feedback is declared in `<qti-assessment-test>` as `qti-test-feedback`, which renders nothing
+where it is declared. QTI decides when a feedback applies: one with `access="during"` after each run of
+the test's outcome processing, one with `access="atEnd"` when the test is complete. Where it shows is
+yours: place `<test-feedback>` where it should appear.
 
-```js
-qtiTest.outcomeProcessing();
-const atEnd = qtiTest.getTestFeedback('atEnd').map(feedback => feedback.innerHTML);
+```html
+<qti-test src="assessment.xml">
+  <test-navigation>
+    <test-container></test-container>
+    <test-submit>Submit test</test-submit>
+    <test-feedback></test-feedback>
+    <test-feedback access="during"></test-feedback>
+  </test-navigation>
+</qti-test>
 ```
 
-A feedback applies when its `outcome-identifier` holds its `identifier` (`show-hide="show"`), or does not
-(`show-hide="hide"`); `feedback.matches(value)` answers that for any value.
+- `<test-feedback>` (or `access="atEnd"`) shows the end-of-test feedback whose outcome matches once the
+  test is submitted (`<test-submit>`, `qtiTest.submit()`), and follows the test's outcomes after that.
+- `<test-feedback access="during">` shows the during-the-test feedback whose outcome matches, after each
+  run of outcome processing (each time the candidate submits an item).
+
+It shows a copy of the feedback's content, so your page's CSS styles it, and a `qti-printed-variable` in
+it prints the test's outcome (`<qti-printed-variable identifier="TEST_SCORE"/>`). Anything inside the
+element is replaced, and it is hidden (no `:state(shown)`) while nothing applies. A feedback on a test
+part counts for the whole test for now.
+
+From code, `qtiTest.getTestFeedback(access)` returns the `qti-test-feedback` elements that apply, and
+`feedback.matches(value)` answers whether one applies for a value: its `outcome-identifier` holds its
+`identifier` (`show-hide="show"`), or does not (`show-hide="hide"`).
 
 ## `<test-end-attempt>`
 

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd"
+  identifier="test-feedback" title="Test feedback">
+  <qti-outcome-declaration identifier="TEST_SCORE" cardinality="single" base-type="float">
+    <qti-default-value><qti-value>0</qti-value></qti-default-value>
+  </qti-outcome-declaration>
+  <qti-outcome-declaration identifier="RESULT" cardinality="single" base-type="identifier"/>
+  <qti-outcome-declaration identifier="PROGRESS" cardinality="single" base-type="identifier"/>
+  <qti-test-part identifier="part1" navigation-mode="linear" submission-mode="individual">
+    <qti-assessment-section identifier="section1" title="Section 1" visible="true">
+      <qti-assessment-item-ref identifier="capital" href="items/capital.xml"/>
+    </qti-assessment-section>
+  </qti-test-part>
+  <qti-outcome-processing>
+    <qti-set-outcome-value identifier="TEST_SCORE">
+      <qti-sum><qti-test-variables variable-identifier="SCORE"/></qti-sum>
+    </qti-set-outcome-value>
+    <qti-outcome-condition>
+      <qti-outcome-if>
+        <qti-gte>
+          <qti-variable identifier="TEST_SCORE"/>
+          <qti-base-value base-type="float">1</qti-base-value>
+        </qti-gte>
+        <qti-set-outcome-value identifier="RESULT">
+          <qti-base-value base-type="identifier">PASS</qti-base-value>
+        </qti-set-outcome-value>
+        <qti-set-outcome-value identifier="PROGRESS">
+          <qti-base-value base-type="identifier">SCORED</qti-base-value>
+        </qti-set-outcome-value>
+      </qti-outcome-if>
+      <qti-outcome-else>
+        <qti-set-outcome-value identifier="RESULT">
+          <qti-base-value base-type="identifier">FAIL</qti-base-value>
+        </qti-set-outcome-value>
+      </qti-outcome-else>
+    </qti-outcome-condition>
+  </qti-outcome-processing>
+  <qti-test-feedback access="atEnd" outcome-identifier="RESULT" show-hide="show" identifier="PASS">
+    <qti-content-body>
+      <h2>Well done</h2>
+      <p>You scored <qti-printed-variable identifier="TEST_SCORE"/> point.</p>
+    </qti-content-body>
+  </qti-test-feedback>
+  <qti-test-feedback access="atEnd" outcome-identifier="RESULT" show-hide="show" identifier="FAIL">
+    <qti-content-body>
+      <h2>Try again</h2>
+    </qti-content-body>
+  </qti-test-feedback>
+  <qti-test-feedback access="during" outcome-identifier="PROGRESS" show-hide="show" identifier="SCORED">
+    <qti-content-body>
+      <p>You have scored a point.</p>
+    </qti-content-body>
+  </qti-test-feedback>
+</qti-assessment-test>

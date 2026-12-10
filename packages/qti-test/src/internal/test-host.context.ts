@@ -5,6 +5,7 @@ import type { Clock } from '@qti-components/delivery';
 import type { QtiTestTiming } from '../types/qti-test-state';
 import type { transformTestApi } from '@qti-components/transformers';
 import type { QtiAssessmentTest } from '../components/qti-assessment-test/qti-assessment-test';
+import type { QtiTestFeedback } from '../components/qti-test-feedback/qti-test-feedback';
 
 /**
  * Changes the test after it is loaded and before it runs (`postLoadTestTransformCallback`).
@@ -83,6 +84,8 @@ export interface TestHost extends HTMLElement {
   takeHeldOutcomes(itemRefID: string): { identifier: string; value: string | string[] | null }[];
   /** Runs the test's outcome processing (`qti-test`'s method); false when the test has none. */
   outcomeProcessing(): boolean;
+  /** The `qti-test-feedback` that applies now (`qti-test`'s method); `test-feedback` shows them. */
+  getTestFeedback(access?: 'atEnd' | 'during'): QtiTestFeedback[];
   /** Sets the candidate's comment on an item-ref; null clears it. `test-navigation` checks `rules.mayComment` first. */
   updateItemComment(itemRefId: string, comment: string | null): void;
   /** `qtiTest.clock`: where the time limits read the time (roadmap 1 T5). */

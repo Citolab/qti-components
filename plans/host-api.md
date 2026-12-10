@@ -502,6 +502,8 @@ attributes are on the element's documentation; a host relies on these:
 | ------------------------------ | ----------------------------- | --------------------------------------------------------------------------------- |
 | `<test-end-attempt>`           | `@qti-components/test`        | Ends the attempt on the item on screen (`qc-test-end-attempt`).                   |
 | `<test-submit>`                | `@qti-components/test`        | Submits the test (`qc-test-submit`).                                              |
+| `<test-feedback>`              | `@qti-components/test`        | Shows the test feedback that applies where it is placed; hidden while none does.  |
+| `access`                       | its attribute                 | `atEnd` (default): after `submit()`; `during`: after each outcome processing run. |
 | `<test-bookmark>`              | `@qti-components/extended`    | Marks the item on screen; the marks are in `state` (`session.plugins.bookmarks`). |
 | `<test-view-toggle>`           | `@qti-components/extended`    | Switches `view` between candidate and scorer (`qc-test-switch-view`).             |
 | `<test-zoom-in>`               | `@qti-components/extended`    | Zooms the items in.                                                               |
@@ -870,6 +872,14 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 
 ## Decided
 
+- **Test feedback shows where the host places `<test-feedback>`** (2026-12-10, user; #197,
+  issue #322). `qti-test-feedback` still renders nothing where it is declared. A host places
+  `<test-feedback>` (default `access="atEnd"`, shown once the test is submitted) or
+  `<test-feedback access="during">` (after each run of outcome processing); it shows a copy of the
+  content of the feedback that applies, styled by the page, and is hidden while none applies. No
+  "feedback" navigation target and no `<test-show-feedback>` button, which #197 proposed: feedback is
+  not an item or a section. Part scope waits for roadmap 1 T7. The QTI side is
+  [qti-decisions.md](qti-decisions.md) Q-62.
 - **The shrink: what no host uses** (2026-12-10, user, roadmap 5 phase 10). A survey of the
   reference sections against the four hosts' migration files (read, not run) found about 45
   members none of them uses. Asked per group; what was not named goes `@internal`.

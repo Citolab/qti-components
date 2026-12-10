@@ -448,13 +448,12 @@ Plan: to write before the phase starts. Scope: the navigation mixin, the T3 mach
       be entered again (info model §2.8.2).
 - [ ] At the end of a nonlinear part with individual submission, unsubmitted responses are
       signalled, so a host can ask the candidate to submit or discard them.
-- [ ] Test feedback per `access` and per scope, with "feedback" as a navigation target next to item
-      and section. Its behaviour and specs are those of Citolab/qti-components#197 (open into
-      `main`: `during` shows as soon as its outcome matches, `atEnd` becomes available when its test
-      part or the test ends and opens through `<test-show-feedback>`); T7 moves that logic into
-      `delivery`, from the model and the test outcomes, without changing it. The minimal case comes
-      first: a `qti-test-feedback` block with `access="atEnd"` shows after `submit()`, with a story
-      (issue #322).
+- [x] The minimal case, before T7 (issue #322): `<test-feedback>` shows the test feedback that
+      applies where the host places it, `atEnd` after `submit()` and `during` after each run of
+      outcome processing (Q-62). Not a navigation target, no `<test-show-feedback>`.
+- [ ] Test feedback per scope: a `qti-test-feedback` in a test part applies at the end of that part
+      (Q-60), from the model and the test outcomes in `delivery`. Its specs come from
+      Citolab/qti-components#197 (part scope, "only in its own part").
 - [ ] Conformance: Elective T4 (leaving the nonlinear part) passes; `spec/` stories for leaving a
       part, unsubmitted responses and part feedback.
 

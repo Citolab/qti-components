@@ -598,6 +598,22 @@ export class TestEndAttempt extends LitElement {
     willUpdate(_changedProperties: Map<string | number | symbol, unknown>): void;
 }
 
+// @public
+export class TestFeedback extends LitElement {
+    constructor();
+    access: 'atEnd' | 'during';
+    // (undocumented)
+    disconnectedCallback(): void;
+    // (undocumented)
+    render(): TemplateResult<1>;
+    // (undocumented)
+    static styles: CSSResult;
+    // @internal
+    protected testContext?: Readonly<TestContext>;
+    // (undocumented)
+    protected updated(): void;
+}
+
 // @public (undocumented)
 export class TestNavigation extends LitElement {
     constructor();
