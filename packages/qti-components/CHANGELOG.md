@@ -1,5 +1,13 @@
 # @citolab/qti-components
 
+## 10.0.0-next.72
+
+### Minor Changes
+
+- [#521](https://github.com/Citolab/qti-components/pull/521) [`d719d62`](https://github.com/Citolab/qti-components/commit/d719d621d8c5bcb7627b1770acd49ae1a5734d49) Thanks [@herrKlein](https://github.com/herrKlein)! - The text entry's and extended text's field inherit the text size around them (it was a fixed `1rem`), like the buttons and the inline choice already did. A host sets `font-size` on `qti-test` or `qti-item` and every field follows; there is no size token (CONTRACT §8).
+
+  Look: a field in text set larger or smaller than `1rem` now writes at that size.
+
 ## 10.0.0-next.71
 
 ### Patch Changes
