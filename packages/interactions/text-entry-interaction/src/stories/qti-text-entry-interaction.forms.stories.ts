@@ -300,7 +300,6 @@ export const FormValidationBlocking: Story = {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 export const DynamicNameChange: Story = {
-  tags: ['xfail'],
   render: formTemplate,
   play: async ({ canvasElement }) => {
     const { form, interaction, input } = getElements(canvasElement);
