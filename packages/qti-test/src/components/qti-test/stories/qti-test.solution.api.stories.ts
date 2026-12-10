@@ -64,7 +64,8 @@ const lifecycleOf = (canvasElement: HTMLElement, instance: string) => {
 };
 
 /** The End attempt button, inside its control. */
-const endAttempt = (canvasElement: HTMLElement) => withinShadow(hostOf(canvasElement)).findByShadowText('End attempt');
+const endAttemptButton = (canvasElement: HTMLElement) =>
+  withinShadow(hostOf(canvasElement)).findByShadowText('End attempt');
 
 const warningsAbout = (warn: ReturnType<typeof spyOn>, text: string) =>
   warn.mock.calls.filter(call => String(call[0]).includes(text));
@@ -103,7 +104,7 @@ export const ShowSolutionEntersAndLeavesTheSolutionState: StoryObj = {
 
     await step('Candidate answers Tin (Sn) and ends the one attempt: the item is closed', async () => {
       await userEvent.click(within(item).getByText('Tin (Sn)'));
-      await userEvent.click(await endAttempt(canvasElement));
+      await userEvent.click(await endAttemptButton(canvasElement));
       await waitFor(() => expect(lifecycleOf(canvasElement, 'REQ')).toBe('closed'));
     });
     await step('showSolution(true) puts the closed item in the solution state', async () => {
@@ -152,7 +153,7 @@ export const ShowSolutionIsRefusedOtherwise: StoryObj = {
         test.navigateTo('item', 'FREE');
         const item = await loadedItem(canvasElement, TEXT_ENTRY_ITEM);
         await userEvent.type(await withinShadow(item).findByShadowRole('textbox'), 'York');
-        await userEvent.click(await endAttempt(canvasElement));
+        await userEvent.click(await endAttemptButton(canvasElement));
         await waitFor(() => expect(lifecycleOf(canvasElement, 'FREE')).toBe('closed'));
         test.showSolution(true);
         expect(warningsAbout(warn, 'showSolution')).toHaveLength(2);
