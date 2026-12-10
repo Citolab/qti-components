@@ -2,9 +2,11 @@
  * The support matrix is generated and checked in (roadmap 5 phase 17). This spec fails when the
  * checked-in page differs from a fresh run, or when one of the matrix's inputs has drifted: the
  * pinned suite, the vendored XSDs, a deviation with no `Rows:`, a `Rows:` entry the XSD does not
- * have, a read-by entry whose reader no longer names it, or an alias that matches nothing.
+ * have, a read-by entry whose reader no longer names it, or an alias that matches nothing. It also
+ * fails when a suite fixture in `public/assets/qti-conformance/` is no longer the suite's file.
  *
- * Fix the input, then `pnpm run qti-support`; never edit the page by hand.
+ * Fix the input, then `pnpm run qti-support`; never edit the page by hand. A suite fixture is never
+ * edited either: restore it with `node tools/qti-support/extract-fixtures.mjs --restore`.
  */
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -12,6 +14,7 @@ import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 
 import { ALIASES } from './aliases.mjs';
+import { suiteFixtureProblems } from './suite-fixtures.mjs';
 import { buildMatrix, buildPage, PAGE_PATH, repoRoot, sha256, XSD_EARLIER, XSD_REFERENCE } from './generate.mjs';
 
 const read = (path: string) => readFileSync(join(repoRoot, path), 'utf8');
@@ -37,6 +40,12 @@ describe('QTI support matrix', () => {
     for (const file of [XSD_REFERENCE, XSD_EARLIER]) {
       expect(readme).toContain(sha256(file));
     }
+  });
+
+  it('every suite fixture is the suite file at the pin, byte for byte', () => {
+    const pin = JSON.parse(read('tools/qti-support/criteria.json')).suite;
+    expect(JSON.parse(read('tools/qti-support/suite-fixtures.json')).suite).toBe(pin);
+    expect(suiteFixtureProblems()).toEqual([]);
   });
 
   it('every alias names a suite criterion, with its evidence', () => {

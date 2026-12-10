@@ -51,7 +51,7 @@ const testMarkup = () => html`
     <qti-test navigate="item">
       <test-navigation>
         <request-probe></request-probe>
-        <test-container test-url="/assets/qti-conformance/Basic/T4-T7/assessment.xml"></test-container>
+        <test-container test-url="/assets/test-entry/assessment.xml"></test-container>
       </test-navigation>
     </qti-test>
   </div>

@@ -41,7 +41,7 @@ const getResponse = (assessmentItem: QtiAssessmentItem) =>
   assessmentItem.variables.find(v => v.identifier === 'RESPONSE')?.value;
 
 const loader = async () => ({
-  xml: await getItemByUri('/assets/qti-conformance/Advanced/Q13/match-interaction.xml')
+  xml: await getItemByUri('/assets/qti-item/match-interaction.xml')
 });
 
 // Q13-L1-D1: No associations made → RESPONSE is NULL
