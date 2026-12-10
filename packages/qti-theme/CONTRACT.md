@@ -538,35 +538,31 @@ browser.
 
 ## 11. Overriding the theme: the third-party contract
 
-Three rules, and nothing else to learn. What a host may rely on across releases, and how each kind of
-change is released, is `plans/host-api.md` → Styling → What we promise; a change to this section
-changes that page in the same commit.
+Hosts style with tokens only (`plans/host-api.md` → Decided, 2026-12-10). What a host may rely on
+across releases, and how each kind of change is released, is `plans/host-api.md` → Styling → What we
+promise; a change to this section changes that page in the same commit.
 
-1. **Set the inputs.** `--qc-*` on `:root`, or on any element that carries `data-qti-theme`. That is
-   the whole theme for most hosts (§8). `--cito-*` still works for one major.
-2. **Override anything else on parts and states.** `qti-gap::part(chip) { … }`,
-   `qti-simple-choice:state(checked)::part(control) { … }` (§3). The theme is entirely layered, so an
-   unlayered host rule wins at any specificity; `@layer qti-extended` (declared last in `item.css`)
-   is only for a host that wants its own ordering. One exception: a brand's _resting_ look that the
-   theme's state and correction paint must still beat (a chip colour that `:state(used)` still turns
-   into a hole) goes in `@layer qti-components.interactions.brand`, the one theme layer a host may
-   name. `item-container.stories.ts` (`ItemWithKennisnetOverlay`) shows it. A host may also select
-   QTI element names (`qti-assessment-item-ref`, `qti-item-body`, `qti-feedback-block`, an
-   interaction's own box) and the QTI shared vocabulary classes an item carries: those names are
-   1EdTech's, not ours.
-3. **Put the CSS where the items render.** Items render inside the shadow root of `test-container`
-   or `item-container`; a document stylesheet does not cross it, custom properties do. Both
-   containers adopt the content of a `<template>` child into their shadow root, so a host's
-   overrides go in `<test-container><template><style>…</style></template></test-container>`.
+1. **Set the tokens.** The tier-1 `--qc-*` inputs on `:root`, or on any element that carries
+   `data-qti-theme` (§8); `--cito-*` still works for one major. The thirteen `--button-*` slots on
+   the `test-*` controls (`--test-button-*` for one major), and the component tokens an element
+   documents with `@cssprop`. `font-size` and `color-scheme` set on `qti-test` or `qti-item` are
+   inherited. A token set by the host wins over the theme's default.
+2. **Select only what is 1EdTech's.** A host may select QTI element names (`qti-assessment-item-ref`,
+   `qti-item-body`, `qti-feedback-block`, `qti-rubric-block`) and the QTI shared vocabulary classes
+   an item carries: they are the item's content, not ours. Not an interaction's own box.
+3. **Our sheets go where the items render.** Items render inside the shadow root of
+   `test-container` or `item-container`; a document stylesheet does not cross it, custom properties
+   do. Both containers adopt the content of a `<template>` child into their shadow root; that is
+   where a host puts our corrections sheet (`corrections-css`).
 
-Not API: `--qti-*` (internal, may change in a minor), the theme's other layers, the mixins (compiled
-away), and the default look itself: a changed default is a minor, named under "Look" in its
-changeset. A value a host needs and cannot reach through tier 1, a part or a state becomes a new
-`--qc-*` input (§8); a `--qti-*` name is never made public instead.
-A `test-*` control paints itself from the tier and the `--button-*` slots and exposes
-`::part(button)`; that split is deliberate, so a control works on a page that loads no theme. The `--button-*` slots
-(§8) are the knobs a host sets on those controls; `--test-button-*` are their old names, for one
-major.
+Not host API: parts and states (`::part()`, `:state()`; §3 is our vocabulary, for the theme and our
+packages' sheets), selectors on our tags, `--qti-*` (internal, may change in any release), every
+layer of the theme, `@layer qti-components.interactions.brand` included (it stays, for the brand
+presets), the mixins, and the default look itself: a changed default is a minor, named under "Look"
+in its changeset. A look a host needs and cannot reach with a token becomes one, in the order of §8
+"What a host's look needs beyond tier 1"; a `--qti-*` name or a part is never made public instead.
+A `test-*` control paints itself from the tier and the `--button-*` slots, so it works on a page that
+loads no theme.
 
 ## 12. See also
 

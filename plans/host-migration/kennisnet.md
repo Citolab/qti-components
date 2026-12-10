@@ -884,3 +884,19 @@ size around them, so `font-size` on `qti-test` (or the item's container) sets ev
 style with tokens only (`plans/host-api.md` → Decided, 2026-12-10).
 Evidence: read from `shell/src/lib/styles/qti/text-entry-interaction.scss:23` and
 `extended-text-interaction.scss:8` (PrototypesQTI checkout), not run
+
+### Hosts style with tokens only; parts and states are internal (roadmap 5 phase 10)
+
+Status: breaking in 10.0; supersedes the part and state advice in the entries above
+Members: `::part()` and `:state()` in `shell/src/lib/styles/qti/*.scss`, `test-container`'s
+`<template><style>` with own CSS, `@layer qti-components.interactions.brand`
+Do: move the item look to tokens on `qti-test` (`plans/host-api.md` → Styling, decided 2026-12-10):
+the choice fills and verdict colours are `--qc-color-primary`, `--qc-color-success`,
+`--qc-color-error`, `--qc-color-warning`; borders and radii `--qc-color-border`, `--qc-radius-field`,
+`--qc-radius-box`; chips `--button-primary-*` and `--qc-color-chip*`; field text size is `font-size`
+on `qti-test`. The radio dot and the hover tint are tier-2 tokens still to build (CONTRACT §8).
+Keep the corrections sheet in the `<template><style>`; drop the rest of the CSS there. Hiding the
+order's drag bank and the order layout are not a token matter: ask for what you need. QTI element
+names and vocabulary classes may still be selected.
+Evidence: read from `PrototypesQTI/Kennisnet/projects/shell/src/lib/styles/qti/` (the host styling
+survey, 2026-12-10), not run

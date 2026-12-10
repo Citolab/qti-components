@@ -51,7 +51,8 @@ const GAPS: Record<string, string> = {
   'qti-item qc-item-set-outcomes': PHASE_8,
   'qti-item qc-item-switch-view': 'not built under this name: `item-switch-view` today',
   'qti-item qc-item-show-correct-response': 'not built under this name: `item-show-correct-response` today',
-  'qti-item qc-item-show-candidate-correction': 'not built under this name: `item-show-candidate-correction` today'
+  'qti-item qc-item-show-candidate-correction': 'not built under this name: `item-show-candidate-correction` today',
+  'test-stamp hasCorrectResponse': 'not built: no such field on a stamp item yet (decided public 2026-12-10)'
 };
 
 /**

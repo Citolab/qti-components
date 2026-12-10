@@ -191,3 +191,117 @@ export const SectionLinksGoToThatSection: Story = {
     });
   }
 };
+
+/**
+ * Every field a template reads of an item in `activeTestpart.items` (`index`, `active`, `instance`,
+ * `data`, `numAttempts`, `maxAttempts` on the item's session control, `optimal`, `done`, `score`,
+ * `maxScore`, `valid`, `isDefaultResponse`, `categories`, `title`): the template shows each one per item,
+ * and the story follows them while the candidate answers and ends an attempt.
+ */
+export const ItemFieldsFollowTheCandidate: Story = {
+  render: () =>
+    html`<qti-test
+      navigate="item"
+      src=${GETTING_STARTED_TEST}
+      .itemData=${[{ identifier: 'GS-leaf', colour: 'green' }]}
+    >
+      <test-navigation>
+        <test-container></test-container>
+        <test-end-attempt>End attempt</test-end-attempt>
+        <test-stamp>
+          <template>
+            <template type="repeat" repeat="{{ activeTestpart.items }}">
+              <p>
+                <span>{{ item.identifier }}</span>
+                <span>index {{ item.index }}</span>
+                <span>active {{ item.active }}</span>
+                <span>instance {{ item.instance }}</span>
+                <span>data {{ item.data.colour }}</span>
+                <span>numAttempts {{ item.numAttempts }}</span>
+                <span>maxAttempts {{ item.sessionControl.maxAttempts }}</span>
+                <span>optimal {{ item.optimal }}</span>
+                <span>done {{ item.done }}</span>
+                <span>score {{ item.score }}</span>
+                <span>maxScore {{ item.maxScore }}</span>
+                <span>valid {{ item.valid }}</span>
+                <span>isDefaultResponse {{ item.isDefaultResponse }}</span>
+                <span>categories {{ item.categories }}</span>
+                <span>title {{ item.title }}</span>
+              </p>
+            </template>
+          </template>
+        </test-stamp>
+      </test-navigation>
+    </qti-test>`,
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByShadowText('Which energy source does photosynthesis use?', {}, { timeout: 10000 });
+
+    /** The value the stamp shows for one field of one item (`index` for the line of the item). */
+    const shown = (item: string, field: string) => {
+      // The item's line: its identifier is the first span, the fields follow in the same paragraph.
+      const line = (canvas.getByText(item).parentElement?.textContent ?? '').replace(/\s+/g, ' ').trim();
+      return new RegExp(`${field} (\\S*)`).exec(line)?.[1];
+    };
+
+    await step('Nothing answered: the first item is active with no attempt and a default response', async () => {
+      await waitFor(() => expect(shown('GS-photosynthesis', 'active')).toBe('true'));
+      expect(shown('GS-photosynthesis', 'numAttempts')).toBe('0');
+      expect(shown('GS-photosynthesis', 'maxAttempts')).toBe('0');
+      expect(shown('GS-photosynthesis', 'isDefaultResponse')).toBe('true');
+      expect(shown('GS-leaf', 'active')).toBe('false');
+      expect(shown('GS-leaf', 'data')).toBe('green');
+    });
+
+    await step(
+      'The candidate chooses Light: the response is valid and no longer the default, still no attempt',
+      async () => {
+        await userEvent.click(await canvas.findByShadowText('Light'));
+        await waitFor(() => expect(shown('GS-photosynthesis', 'isDefaultResponse')).toBe('false'));
+        expect(shown('GS-photosynthesis', 'numAttempts')).toBe('0');
+      }
+    );
+
+    await step(
+      'The candidate ends the attempt: one attempt, scored 1 of 1 and optimal, still open (no limit on attempts)',
+      async () => {
+        await userEvent.click(canvas.getByText('End attempt'));
+        await waitFor(() => expect(shown('GS-photosynthesis', 'numAttempts')).toBe('1'));
+        // `done` is the session closed: this item has no maxAttempts, so the candidate may attempt again.
+        expect(shown('GS-photosynthesis', 'done')).toBe('false');
+        expect(shown('GS-photosynthesis', 'score')).toBe('1');
+        expect(shown('GS-photosynthesis', 'maxScore')).toBe('1');
+        expect(shown('GS-photosynthesis', 'optimal')).toBe('true');
+        expect(shown('GS-leaf', 'numAttempts')).toBe('0');
+      }
+    );
+  }
+};
+
+/** `valid` says whether the item's answer is valid; a single choice with an answer is. */
+// xfail: the item publishes valid=false for a valid single choice (max-choices=1); no issue number yet.
+export const ValidIsTrueOnceTheCandidateChoosesAnAnswer: Story = {
+  tags: ['xfail'],
+  render: () =>
+    html`<qti-test navigate="item" src=${GETTING_STARTED_TEST}>
+      <test-navigation>
+        <test-container></test-container>
+        <test-stamp>
+          <template>
+            <template type="repeat" repeat="{{ activeTestpart.items }}">
+              <p>{{ item.identifier }} valid {{ item.valid }}</p>
+            </template>
+          </template>
+        </test-stamp>
+      </test-navigation>
+    </qti-test>`,
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    await canvas.findByShadowText('Which energy source does photosynthesis use?', {}, { timeout: 10000 });
+
+    await step('The candidate chooses Light: the item says its answer is valid', async () => {
+      await userEvent.click(await canvas.findByShadowText('Light'));
+      await waitFor(() => expect(canvas.getByText(/^GS-photosynthesis valid/).textContent).toMatch(/valid true/));
+    });
+  }
+};
