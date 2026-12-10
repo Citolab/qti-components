@@ -958,3 +958,28 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   one fixed column height, and CSS grid cannot do it without per-choice placement.
 - **Recorded also in:** the changeset `choice-stacking-vertical-rows.md`; the stories Q2-L2-D113 and
   D214 in `apps/e2e/src/stories/conformance/advanced/Q2-ChoiceInteraction/choice-interaction.stories.ts`.
+
+### Q-60: Test parts have no boundaries until 10.x (deviation)
+
+- **Kind:** deviation
+- **Decided:** 2026-12-10, user (roadmap 5 phase 17 closes with this row; roadmap 1 T7, 10.x, removes
+  it).
+- **QTI:** info model §5.159 `qti-test-part`: "a major division of the test", whose
+  `submission-mode="simultaneous"` submits all responses "together at the end of the testPart", and
+  where, with nonlinear navigation and individual submission, "Test delivery systems need to make it
+  clear to candidates that there are unsubmitted responses … at the end of the test part"; its
+  `qti-test-feedback` children are "Test-level feedback specific to this part of the test". §2.8.2
+  carries the same text.
+- **Open in QTI:** whether a candidate may go back to an earlier part once it has ended; QTI does not
+  say so in words, and T7 reads the end of a part as final.
+- **We do:** the item-refs of all parts are one flat list. Navigation is not held inside the current
+  part, leaving a part does not end it, a simultaneous part is submitted only by `submit()` or a
+  time-up, unsubmitted responses at the end of a nonlinear individual part are not signalled, and
+  `getTestFeedback()` knows the whole test only, not a part. A single-part test, the common case, is
+  not affected.
+- **Rejected:** building the boundaries into 10.0 (moved to 10.x on 2026-12-04; a change towards
+  QTI, so a minor).
+- **Recorded also in:** [roadmap-qti-navigation.md](roadmap-qti-navigation.md) → QTI test support
+  ("Test parts in order", "Unsubmitted responses", "`qti-test-feedback` on a test part") and T7;
+  [roadmap-host-api.md](roadmap-host-api.md) → 17.
+- **Rows:** `qti-test-part`

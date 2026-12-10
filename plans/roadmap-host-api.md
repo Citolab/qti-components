@@ -61,7 +61,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 14  | `qc-` names for our own elements                  | G1             | dropped |
 | 15  | QTI 3 only                                        | none           | done    |
 | 16  | Docs prose on the Astro site (10.x)               | G1             | todo    |
-| 17  | QTI support matrix, generated                     | none           | doing   |
+| 17  | QTI support matrix, generated                     | none           | done    |
 | 18  | Every deviation in what we support fixed          | T8             | done    |
 | 19  | The basic profile, an experiment after 10.0       | 11             | parked  |
 | 20  | Kennisnet's formative flow on QTI                 | 18, 21         | todo    |
@@ -518,16 +518,16 @@ Decided 2026-12-04 with the user: 10.0 says exactly what it supports, and it is 
 written. Plan: [qti-support-matrix.md](qti-support-matrix.md) (decided 2026-12-08 with the user).
 Scope: `tools/`, `cem.config.mjs`, the docs site.
 
-- [ ] A generator joins three sources into one table per QTI element and attribute: - the QTI 3 XSD, pinned to the conformance suite's version: what exists in QTI; - the custom-elements manifest: which `qti-*` elements and attributes we implement; - the conformance stories by criterion id (pass, todo, xfail from their tags; the run enforces them, plan decision 3): which
+- [x] A generator joins three sources into one table per QTI element and attribute: - the QTI 3 XSD, pinned to the conformance suite's version: what exists in QTI; - the custom-elements manifest: which `qti-*` elements and attributes we implement; - the conformance stories by criterion id (pass, todo, xfail from their tags; the run enforces them, plan decision 3): which
       behave as QTI says.
-- [ ] Every XSD element or attribute absent from the CEM is an explicit "not supported" row; partial
+- [x] Every XSD element or attribute absent from the CEM is an explicit "not supported" row; partial
       support links to its `Q-` entry in `plans/qti-decisions.md`. Multi-part tests are partial until
-      roadmap 1 T7, the built-in `duration` variables until roadmap 1 T9 (Q-50).
+      roadmap 1 T7 (Q-60), the built-in `duration` variables until roadmap 1 T9 (Q-50).
 - [x] The CEM is complete: a check fails when an element registered in a `register.ts` is missing
       from it (the part of G5 10.0 needs): `tools/cem/registered-elements.spec.ts`.
-- [ ] Attributes read by another element than the one that carries them (a response declaration's,
+- [x] Attributes read by another element than the one that carries them (a response declaration's,
       read by processing) are annotated in one explicit list, so they do not show as unsupported.
-- [ ] The generated page is checked in and on the site; CI fails when it differs from a fresh run.
+- [x] The generated page is checked in and on the site; CI fails when it differs from a fresh run.
 - [x] Every Basic and Advanced criterion of the 1EdTech delivery suite has a conformance story (issue
       #301): the item-level Advanced criteria have no owner phase today, so their rows come from
       here, tagged `todo` where they do not pass. S5 rubric blocks stay out (roadmap 1).

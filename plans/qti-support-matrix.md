@@ -1,8 +1,9 @@
 # QTI support matrix: plan for roadmap 5 phase 17
 
-Status: decided 2026-12-08 with the user (the six decisions at the end). Phase:
-[roadmap-host-api.md](roadmap-host-api.md) → 17. Decided 2026-12-04 with the user: 10.0 says exactly
-what it supports, and the table is generated, not written.
+Status: done 2026-12-10 (multi-part tests partial through Q-60); decided 2026-12-08 with the user
+(the six decisions at the end). Phase: [roadmap-host-api.md](roadmap-host-api.md) → 17. Decided
+2026-12-04 with the user: 10.0 says exactly what it supports, and the table is generated, not
+written.
 
 ## What comes out
 
@@ -160,7 +161,8 @@ only when the element's own declaration does not list them.
 
 1. The manifest check (`chore/cem-registration-check`, #482). Done.
 2. This plan (`docs/phase-17-plan`, #480). Done.
-3. Attribute completeness (decision 2): `@attr` JSDoc and the check, a `patch` changeset.
+3. Attribute completeness (decision 2): `@attr` JSDoc and the check, a `patch` changeset. Done
+   (#485).
 4. The XSD and `criteria.json` vendored, with the extraction script. Done (#504).
 5. The generator, the read-by list, the page and the drift spec. Done (#504).
 6. The #301 stories, one PR per suite folder, in any order after 4. Q13 needed none; Q20 (#507)
