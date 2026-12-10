@@ -200,6 +200,12 @@ export const configContext: {
     __context__: Readonly<ConfigContext>;
 };
 
+// @public
+export interface CorrectionConfig {
+    correctResponseMode?: CorrectResponseMode;
+    fullCorrectResponseOnlyWhenIncorrect?: boolean;
+}
+
 // @public (undocumented)
 export enum Correctness {
     // (undocumented)
@@ -209,6 +215,9 @@ export enum Correctness {
     // (undocumented)
     PartiallyCorrect = "partially-correct"
 }
+
+// @public
+export type CorrectResponseMode = 'internal' | 'full';
 
 // @public
 export type CustomOperator = (values: CustomOperatorValue[]) => CustomOperatorValue;
@@ -766,9 +775,9 @@ export class QtiAssessmentItem extends LitElement {
 
 // @public
 export class QtiAssessmentItemCorrection extends QtiAssessmentItem {
+    constructor();
     // (undocumented)
     protected afterResponseVariableUpdated(): void;
-    // (undocumented)
     showCandidateCorrection(show: boolean): void;
     // (undocumented)
     showCorrectResponse(show: boolean): void;
@@ -1280,6 +1289,7 @@ export class QtiExtendedTextInteraction extends Interaction {
 //
 // @public
 export class QtiExtendedTextInteractionCorrection extends QtiExtendedTextInteractionCorrection_base {
+    // @internal
     candidateCorrection: 'correct' | 'incorrect' | 'partially-correct' | null;
     render(): lit.TemplateResult<1>;
     // (undocumented)
