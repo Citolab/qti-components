@@ -107,6 +107,7 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     @property({ attribute: false }) postLoadTransformCallback: PostLoadTransformCallback | null = null;
     @property({ attribute: false }) postLoadTestTransformCallback: PostLoadTestTransformCallback | null = null;
 
+    /** @internal The test element the items render in; host-api.md → Call and set: not for hosts. */
     public _testElement: QtiAssessmentTest;
 
     /**
@@ -593,6 +594,8 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
 
     /**
      * Get current loading progress for external consumption
+     *
+     * @internal host-api.md → Call and set: not for hosts.
      */
     public getLoadingProgress() {
       return { ...this._loadingState };
