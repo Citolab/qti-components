@@ -64,7 +64,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 17  | QTI support matrix, generated                     | none           | done    |
 | 18  | Every deviation in what we support fixed          | T8             | done    |
 | 19  | The basic profile, an experiment after 10.0       | 11             | parked  |
-| 20  | Kennisnet's formative flow on QTI                 | 18, 21         | todo    |
+| 20  | Kennisnet's flow in the qti-player example        | 18             | doing   |
 | 21  | Backend scoring hook; requests as hooks           | none           | todo    |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
@@ -783,27 +783,51 @@ members step 1a moves. For 10.x (steps 4 and 5, or all of them under (a) in 10.0
 none of the time and simultaneous modules either. The bundle check reads the build's metafile in
 CI, which is new tooling for this phase.
 
-### 20. Kennisnet's formative flow on QTI
+### 20. The Kennisnet flow, shown in the qti-player wikiwijs example
 
 Plan: [host-api.md](host-api.md) → Decided "Kennisnet's formative flow moves onto QTI"
-(2026-12-10). Shrinks the members Kennisnet uses.
+(2026-12-10). Shrinks the members Kennisnet uses. Built as a qti-player cookbook page, not in this
+repository (decided 2026-12-10, user): `examples/wikiwijs` in qti-player, on `10.0.0-next.75`, with
+its browser test `tests/Wikiwijs.test.ts`. Scoring is the items' own response processing for now;
+backend scoring waits for phase 21, and the page marks where it goes.
 
-- [ ] Check: do Kennisnet's items carry response processing, or does only its backend score?
-      (`setOutcomes` stays for hand-scored items, Q-54.) Our copy of its demonstration test
-      (`public/assets/api/kennisnet/`, 2026-12-10): 16 of 17 items carry response processing, the
-      open question (ITEM005) none; their real packages not checked.
-- [ ] Check: does QTI's solution state match what Kennisnet shows after Nakijken, or does it need
-      the corrections overlay (`solution-display="overlay"`)?
-- [ ] Session control in the package through `postLoadTestTransformCallback`
-      (`<qti-item-session-control max-attempts="…" show-solution="true"/>`); `kennisnet.spec.ts`
-      already does it for `max-attempts="0"`.
-- [ ] Nakijken ends the attempt through `<test-navigation>`; the `updateItemVariables` writes of
-      `numAttempts` and `completionStatus` go. Marks with `showCandidateCorrection(true)`, the
-      answer with `showSolution(true)` or the overlay.
-- [ ] Breaking entries in `kennisnet.md`; `kennisnet.spec.ts` runs the new flow.
+- [x] Check: do Kennisnet's items carry response processing? In its demonstration test 16 of 17 do;
+      the open question (ITEM005) has none and is graded by the candidate with `setOutcomes`
+      (Q-54). Their real packages not checked.
+- [x] Check: does QTI's solution state match the review after Resultaat? Not yet: the answer key
+      sits next to a wrong answer, which is the corrections overlay (`solution-display="overlay"`,
+      10.x, [show-solution.md](show-solution.md)). Until then the example uses
+      `showCorrectResponse(true)` with `correctResponseMode: 'full'` and
+      `fullCorrectResponseOnlyWhenIncorrect`, as Kennisnet does today. `showSolution(true)` would
+      be refused anyway: the items are not closed (below).
+- [x] Session control in the package: `max-attempts="0"` on the part of the example's copy (checks
+      until the answer is right; partly right counts as wrong). `show-solution` is not needed for
+      the marks (Q-56); it is once the review moves to `showSolution(true)` with the overlay,
+      which only a closed item with `show-solution` may enter. A host whose packages lack it adds it with `postLoadTestTransformCallback`,
+      as `kennisnet.spec.ts` does.
+- [x] Nakijken ends the attempt through `<test-end-attempt>` and `<test-navigation>`: `numAttempts`
+      and `completionStatus` follow from QTI, no `updateItemVariables`. Nakijken goes once `score`
+      reaches `maxScore` in the stamp context (not `optimal`, which `setOutcomes` does not move).
+      Marks with `showCandidateCorrection(true)` after a check, `false` once the answer changes.
+- [x] The open question: `external-scored="human"` on its SCORE; the candidate grades it with
+      `setOutcomes([{ identifier: 'SCORE', … }], itemId)` and the marks follow SCORE against
+      MAXSCORE.
+- [ ] Breaking entries in `kennisnet.md`, and whether `kennisnet.spec.ts` stays until Kennisnet
+      migrates (it guards `updateItemVariables`, `setOutcomes` and the review key as Kennisnet uses
+      them today) or goes now that the flow is tested in qti-player. Ask the user.
 
-Done when: `kennisnet.spec.ts` runs Nakijken and review without `updateItemVariables`, and
-`kennisnet.md` lists only members `host-api.md` keeps.
+Found by the example, not fixed here (each its own decision):
+
+- Ending the practice cannot close the items: `submit()` does not end an individual part's sessions
+  (Q-60, roadmap 1 T7, 10.x). The page locks each question it shows with the item's `disabled`, as
+  Kennisnet does today.
+- "Changed since the last check" is internal to `<test-navigation>`; the page keeps its own set and
+  hands it to the stamp with `itemData`. A field on the computed item would save hosts that code.
+- ITEM005 declares SCORE with a default of 0, so the page cannot tell "not graded yet" from a 0
+  and keeps that itself.
+
+Done when: the example plays the flow on a released `10.0.0-next.N` and its browser test passes
+(both true on 2026-12-11), and the last step above is settled.
 
 ### 21. Backend scoring through a hook; requests as hooks
 
