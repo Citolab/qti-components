@@ -922,14 +922,14 @@ release's consumer-types check now type-checks a React ref on an element of each
 Evidence: from the CitoTestUit upgrade report to `10.0.0-next.75` (2026-12-11), checked against the
 published `.d.ts` files; the host itself not read or run
 
-### `qc-item-rendered` has the item-ref id set (issue #550)
+### `qc-item-rendered`: the item-ref id follows the event (issue #550, closed)
 
-Status: recommended once #550 ships; nothing breaks on upgrade
+Status: nothing to do; keep what you have
 Members: `qc-item-rendered`, the item's `assessmentItemRefId`
-Do: once #550 ships, read `e.detail.assessmentItemRefId` in the listener and drop `renderedItem.ts`
-and the tracker's microtask. On `10.0.0-next.75` the event is sent before the test sets the ref id,
-so the listener sees none. `detail` stays the item; the `{ item, refIdentifier }` shape that
-`host-api.md` listed is dropped (decided 2026-12-11).
+Do: keep `declarationTracker.ts`'s microtask and `renderedItem.ts`. The test sets the ref id right
+after `qc-item-rendered`, in the same task, so the listener sees none and a microtask does. That
+order is documented and stays (decided 2026-12-11; `host-api.md` → Decided). `detail` stays the
+item; the `{ item, refIdentifier }` shape that `host-api.md` listed is dropped.
 Evidence: from the CitoTestUit upgrade report (2026-12-11), the order read from qti-components
 source (`qti-assessment-item.ts`, `test-base.ts`); the host not read or run
 
