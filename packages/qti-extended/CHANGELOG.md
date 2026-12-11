@@ -1,5 +1,11 @@
 # @qti-components/extended
 
+## 1.0.0-next.13
+
+### Patch Changes
+
+- [#548](https://github.com/Citolab/qti-components/pull/548) [`a10672b`](https://github.com/Citolab/qti-components/commit/a10672b1584a55257852ffa6d7472505c4031ddd) Thanks [@herrKlein](https://github.com/herrKlein)! - `test-feature-support-check`: the message's part is `text`, no longer `message`. `message` is an interaction's validation message, which the theme paints as a warning box, so with a theme the banner's message showed as one.
+
 ## 1.0.0-next.12
 
 ### Minor Changes
