@@ -94,7 +94,7 @@ const FEATURES: readonly FeatureCheck[] = [
     id: 'anchor-positioning',
     label: 'CSS anchor positioning: the dropdown of an inline choice, the numbers of a graphic order',
     level: 'required',
-    check: () => supports('anchor-name', '--qc-probe')
+    check: () => supports('anchor-name', '--probe')
   },
   {
     id: 'popover',
