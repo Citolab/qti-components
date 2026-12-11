@@ -64,7 +64,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 17  | QTI support matrix, generated                     | none           | done    |
 | 18  | Every deviation in what we support fixed          | T8             | done    |
 | 19  | The basic profile, an experiment after 10.0       | 11             | parked  |
-| 20  | Kennisnet's flow in the qti-player example        | 18             | doing   |
+| 20  | Kennisnet's flow in the qti-player example        | 18             | done    |
 | 21  | Backend scoring hook; requests as hooks           | none           | todo    |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
@@ -815,8 +815,8 @@ backend scoring waits for phase 21, and the page marks where it goes.
 - [x] `kennisnet.spec.ts` stays until Kennisnet migrates (decided 2026-12-11, user): it guards
       `updateItemVariables`, `setOutcomes` and the review key as Kennisnet's app uses them today;
       the new flow is tested in qti-player. It goes when Kennisnet runs the new flow.
-- [ ] Breaking entries in `kennisnet.md`: what Kennisnet changes to play the flow the example
-      shows.
+- [x] Entries in `kennisnet.md`: "The formative flow on 10.0, shown in the qti-player wikiwijs
+      example". Recommended, not breaking: the current flow keeps working.
 
 Found by the example, not fixed here (each its own decision):
 
