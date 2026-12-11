@@ -96,9 +96,9 @@ flowchart LR
   P13["5·13 side-effect-free registration"]:::done
   P15["5·15 QTI 3 only"]:::done
   G5a["G5, part: every element in the CEM"]:::done
-  P17["5·17 QTI support matrix"]:::doing
+  P17["5·17 QTI support matrix"]:::done
   P18["5·18 every deviation fixed<br/>F-10, F-11"]:::done
-  P10["5·10 enforcement<br/>(@internal stripped)"]:::todo
+  P10["5·10 enforcement<br/>(unlisted exports @internal)"]:::done
   P11{{"5·11 ship 10.0"}}:::todo
 
   P5 --> P6
@@ -115,8 +115,7 @@ flowchart LR
   P3 --> P11
 ```
 
-**The critical path** is 5·10 → 5·11 (5·6 is done; 5·14 was dropped), with 5·17 next to it (5·18
-is done). 5·2, 5·13, 5·15 and 5·17 can run side by side, each in its own worktree.
+**The critical path** is 5·11 alone: 5·10, 5·17 and 5·18 are done (2026-12-11; 5·14 was dropped).
 
 **Decided for 10.0:**
 
