@@ -1,5 +1,13 @@
 # @qti-components/extended
 
+## 1.0.0-next.14
+
+### Patch Changes
+
+- [#554](https://github.com/Citolab/qti-components/pull/554) [`5851c63`](https://github.com/Citolab/qti-components/commit/5851c630efcd11cced5777cc2225ad997cd1d21b) Thanks [@herrKlein](https://github.com/herrKlein)! - Both packages have a README on npm: how to install and start a test, what is public (`plans/host-api.md`, the `qc-*` events, the `--qc-*` and `--button-*` tokens), where the migration notes and the qti-player cookbook are, and, for `@qti-components/extended`, which of a player's own features each plugin replaces.
+- Updated dependencies [[`f82cfa6`](https://github.com/Citolab/qti-components/commit/f82cfa6e7dc1ad10682bf1e365df22fa48dab44e), [`094dc88`](https://github.com/Citolab/qti-components/commit/094dc8855b759f28fc36b13101a3b50a337e95b4), [`5851c63`](https://github.com/Citolab/qti-components/commit/5851c630efcd11cced5777cc2225ad997cd1d21b), [`79dd6d0`](https://github.com/Citolab/qti-components/commit/79dd6d08ff39c5fadcf59192761fe0ca1a1c0eb7)]:
+  - @citolab/qti-components@10.0.0-next.78
+
 ## 1.0.0-next.13
 
 ### Patch Changes

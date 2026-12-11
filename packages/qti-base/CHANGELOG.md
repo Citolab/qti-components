@@ -1,5 +1,11 @@
 # @qti-components/base
 
+## 3.0.0-next.32
+
+### Patch Changes
+
+- [#545](https://github.com/Citolab/qti-components/pull/545) [`79dd6d0`](https://github.com/Citolab/qti-components/commit/79dd6d08ff39c5fadcf59192761fe0ca1a1c0eb7) Thanks [@herrKlein](https://github.com/herrKlein)! - Interactions work again in older Chrome (125 and earlier). An interaction that had no element of its own to attach its validation message to passed itself as the anchor, and those browsers reject that with a `NotFoundError`. The error broke the inline choice, select point and position object interactions, and a choice interaction without choices. Now no anchor is passed in that case, and the browser attaches the message to the interaction itself, as before.
+
 ## 3.0.0-next.31
 
 ### Patch Changes

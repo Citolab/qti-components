@@ -1,5 +1,16 @@
 # @qti-components/elements
 
+## 2.0.0-next.19
+
+### Minor Changes
+
+- [#556](https://github.com/Citolab/qti-components/pull/556) [`f82cfa6`](https://github.com/Citolab/qti-components/commit/f82cfa6e7dc1ad10682bf1e365df22fa48dab44e) Thanks [@herrKlein](https://github.com/herrKlein)! - New `qc-item-attempt-ended` event: sent on the item after every counted attempt, once its outcomes are final, however the attempt ended (`<test-end-attempt>`, an end-attempt interaction, `processResponse()`, Next in a linear part, `submit()` of a simultaneous part). `detail` is `{ item, numAttempts, completionStatus }`. Not sent for a run that does not count or for `setOutcomes()`, and an unrendered item of a simultaneous part gets none (use `qc-test-part-submitted`). See the host migration note for adaptive items in `plans/host-migration/citotestuit.md`.
+
+### Patch Changes
+
+- Updated dependencies [[`79dd6d0`](https://github.com/Citolab/qti-components/commit/79dd6d08ff39c5fadcf59192761fe0ca1a1c0eb7)]:
+  - @qti-components/base@3.0.0-next.32
+
 ## 2.0.0-next.18
 
 ### Patch Changes
