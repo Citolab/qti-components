@@ -90,7 +90,33 @@ describe('Interaction validation display policy', () => {
       suppressInline: true
     });
 
-    expect(host._internals.setValidity).toHaveBeenCalledWith({ customError: true }, 'Invalid selection.', host);
+    expect(host._internals.setValidity).toHaveBeenCalledWith({ customError: true }, 'Invalid selection.', undefined);
     expect(host.updateInlineValidationMessage).not.toHaveBeenCalled();
+  });
+
+  /*
+   * The anchor must be a shadow-including DESCENDANT of the element: Chrome 125 (and older) throws
+   * NotFoundError on the element itself, which broke every interaction that anchored there
+   * (inline choice, select point, position object, a choice interaction without choices). Without
+   * an anchor the browser uses the element anyway, so leaving it out changes nothing elsewhere.
+   * Current Chromium accepts the element itself, so this is asserted on the call, not by a throw.
+   */
+  it('setInteractionValidity never anchors the message to the interaction itself', () => {
+    for (const anchor of [undefined, null, 'host'] as const) {
+      const host = createHost('none', false);
+
+      (Interaction.prototype as any).setInteractionValidity.call(
+        host,
+        false,
+        'Invalid selection.',
+        anchor === 'host' ? host : anchor
+      );
+
+      expect(host._internals.setValidity, `anchor ${String(anchor)}`).toHaveBeenCalledWith(
+        { customError: true },
+        'Invalid selection.',
+        undefined
+      );
+    }
   });
 });

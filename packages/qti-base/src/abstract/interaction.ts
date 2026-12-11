@@ -317,7 +317,9 @@ export abstract class Interaction extends LitElement implements ValidatableInter
     anchor?: HTMLElement | null,
     options?: { suppressInline?: boolean; kind?: ValidityKind }
   ): void {
-    const validityAnchor = anchor ?? this;
+    // The anchor must be a descendant: older browsers (Chrome 125) throw NotFoundError on the
+    // element itself. Without one the browser anchors to the element anyway.
+    const validityAnchor = anchor && anchor !== this ? anchor : undefined;
     this._internals.setValidity(isValid ? {} : { customError: true }, validityMessage, validityAnchor);
     this._validityKind = isValid ? undefined : (options?.kind ?? 'other');
 
