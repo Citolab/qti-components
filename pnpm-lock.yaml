@@ -124,8 +124,8 @@ importers:
         specifier: ^1.0.2
         version: 1.0.2
       '@wc-toolkit/jsx-types':
-        specifier: ^1.8.0
-        version: 1.8.0(prettier@3.5.3)
+        specifier: ^1.9.0
+        version: 1.9.0(prettier@3.5.3)
       '@wc-toolkit/storybook-helpers':
         specifier: ^10.7.7
         version: 10.7.7(lit@3.3.3)(storybook@10.6.0(@types/react@19.2.18)(prettier@3.5.3)(react@19.2.4))
@@ -3463,6 +3463,10 @@ packages:
     resolution: {integrity: sha512-BoC8PiO4Hkdo0TVJh9Ntxr5MxPDI7/oFsrygN5ADelFSeXG/qgNuucIGA+L5Z6JpPTE/uRfcTWtscjbUaufepQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
+  '@typescript/typescript6@6.0.2':
+    resolution: {integrity: sha512-mbCddXd+jm7hfx7w2YU64/Av4/NqqeG3GoRZgxPcgoTxYjhrcfJRw9ULch71SS4G+Q3bOXFhRvPqjguN0Hyp5w==}
+    hasBin: true
+
   '@ungap/structured-clone@1.4.0':
     resolution: {integrity: sha512-1mEZtMKPM09vDmQt5y7YvmN2+DFTP7Tg0EWXdic8/C6VRnpb33e4ghisCIE3WZjsE2N8mf+QV1Zqh7ZFYLWInQ==}
 
@@ -3711,6 +3715,12 @@ packages:
   '@vue/shared@3.5.42':
     resolution: {integrity: sha512-2rPxex1jQf4jvl9MOHl6YaXCPcrNqz/FstMOEh3QWY+/OME9nQTvl9WYeCwhW7AFjaR0SnngZGlp/wkR6rkI6g==}
 
+  '@wc-toolkit/cem-generator-utils@0.1.4':
+    resolution: {integrity: sha512-G+JzbuF/Dl7Qf19MODLh3s8J3BW/g3B6AtjEze8M2fLrtaektgzWssOMdnMMnP7XaFjmdhFULcBGImjr5/QqFQ==}
+
+  '@wc-toolkit/cem-generator@0.1.12':
+    resolution: {integrity: sha512-vzE/TClcDnZx9ZdpD4h+Ltwi3DQWfou71vS6bzt6RpoZCoUzWtFnBqGhiZwcXMlCvnNzEUJAyhS2Gad81U6jGQ==}
+
   '@wc-toolkit/cem-inheritance@1.2.5':
     resolution: {integrity: sha512-xGT3EB+Yuad4Y8WkKqfWs6iuZBz88c7MtJhEPmFxvAf5B21x7StBZWW8RaZ+cvJf5GxBI125opHB80cFawmqyg==}
 
@@ -3729,8 +3739,8 @@ packages:
   '@wc-toolkit/jsdoc-tags@1.2.1':
     resolution: {integrity: sha512-O58tdyiKcTiVCeacGBPZ2lulY7EoTbLay1YlmsXxTOU1UgPxTwGpi5USWXbkstr1HZgWmPjEiIVEyL+3ABBaAg==}
 
-  '@wc-toolkit/jsx-types@1.8.0':
-    resolution: {integrity: sha512-wzwDEPGY4OF5UvNoctVomiWg6pGGZCke53+RLhKKT3D7KMIpremJ6cmWny0c9wU9K0MXBP6lY6u7ErHhU38XkA==}
+  '@wc-toolkit/jsx-types@1.9.0':
+    resolution: {integrity: sha512-F77SURqT00voP+FWWdg46UUdByHIB+4vPWuRfh4so+AM5GY7tlqFw5mzt9EpimjVA2VdYUNzn2dwXtl91tMlTg==}
 
   '@wc-toolkit/storybook-helpers@10.7.7':
     resolution: {integrity: sha512-0gxZELLBYUw2o6hoYihOWhyi5U1NUprJrt7hpyx2z91ZHb2NKGOq6pYUsDws+JfHF33CdnLiIVwDZK79+cAiGw==}
@@ -10943,6 +10953,10 @@ snapshots:
       '@typescript-eslint/types': 8.70.0
       eslint-visitor-keys: 5.0.1
 
+  '@typescript/typescript6@6.0.2':
+    dependencies:
+      '@typescript/old': typescript@6.0.3
+
   '@ungap/structured-clone@1.4.0': {}
 
   '@unrs/resolver-binding-android-arm-eabi@1.12.2':
@@ -11229,6 +11243,16 @@ snapshots:
 
   '@vue/shared@3.5.42': {}
 
+  '@wc-toolkit/cem-generator-utils@0.1.4':
+    dependencies:
+      '@typescript/typescript6': 6.0.2
+
+  '@wc-toolkit/cem-generator@0.1.12':
+    dependencies:
+      '@typescript/typescript6': 6.0.2
+      '@wc-toolkit/cem-generator-utils': 0.1.4
+      postcss: 8.5.28
+
   '@wc-toolkit/cem-inheritance@1.2.5':
     dependencies:
       '@wc-toolkit/cem-utilities': 1.2.0
@@ -11244,9 +11268,10 @@ snapshots:
 
   '@wc-toolkit/jsdoc-tags@1.2.1': {}
 
-  '@wc-toolkit/jsx-types@1.8.0(prettier@3.5.3)':
+  '@wc-toolkit/jsx-types@1.9.0(prettier@3.5.3)':
     dependencies:
       '@prettier/sync': 0.6.1(prettier@3.5.3)
+      '@wc-toolkit/cem-generator': 0.1.12
     transitivePeerDependencies:
       - prettier
 

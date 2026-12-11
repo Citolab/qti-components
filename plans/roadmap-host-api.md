@@ -339,6 +339,11 @@ Done when: CI fails on any change to the public surface that `host-api.md` does 
 (reworded 2026-12-10, user: no `.d.ts` trim). The steps are done; the phase waits on phase 20,
 which shrinks what Kennisnet uses.
 
+Found (2026-12-11), writing the #551 fix: the analyzer read no mixin, so `state`, `view`, `startAt`
+and the callbacks of `qti-test` were missing from the manifest and the JSX types. Two wc-toolkit
+bugs remain: a setter with a wider type than its getter (jsx-types#61), and attribute-only props
+typed `unknown` when their class is exported (not yet filed).
+
 Found (2026-12-08), writing the Kennisnet host-shaped tests (`apps/e2e/src/tests/hosts/kennisnet.spec.ts`;
 entries in `kennisnet.md`):
 

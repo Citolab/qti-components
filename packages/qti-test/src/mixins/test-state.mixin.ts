@@ -218,6 +218,7 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
       this.#assign(value);
     }
 
+    /** @internal The shuffle seed once a promised `state` has settled; `qtiContext` is the host's seed. */
     async settledStateSeed(): Promise<string | null> {
       // Wait for the promise assigned last, also one assigned while an earlier one was settling. The
       // handler that applies a settled value was attached first, so it has run when this resumes.

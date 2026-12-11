@@ -199,6 +199,10 @@ export default {
     'packages/qti-base/src/**/*.ts',
     'packages/qti-item/src/components/**/*.ts',
     'packages/qti-test/src/components/**/*.ts',
+    // The mixins `<qti-test>` and `<qti-item>` are built from: their members and attributes (state,
+    // view, startAt, clock, …) reach the element through the inheritance plugin (issue #551).
+    'packages/qti-test/src/mixins/**/*.ts',
+    'packages/qti-item/src/mixins/**/*.ts',
     'packages/qti-elements/src/components/**/*.ts',
     'packages/interactions/*/src/**/*.ts',
     'packages/interactions/core/src/elements/**/*.ts',

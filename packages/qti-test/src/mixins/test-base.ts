@@ -196,6 +196,7 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
     @provide({ context: sessionContext })
     public sessionContext: Readonly<SessionContext> = INITIAL_SESSION_CONTEXT;
 
+    /** @internal The test element the items render in; host-api.md → Call and set: not for hosts. */
     public _testElement: QtiAssessmentTest;
 
     constructor(...args: any[]) {

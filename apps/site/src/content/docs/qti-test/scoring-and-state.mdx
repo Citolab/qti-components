@@ -119,10 +119,6 @@ it prints the test's outcome (`<qti-printed-variable identifier="TEST_SCORE"/>`)
 element is replaced, and it is hidden (no `:state(shown)`) while nothing applies. A feedback on a test
 part counts for the whole test for now.
 
-From code, `qtiTest.getTestFeedback(access)` returns the `qti-test-feedback` elements that apply, and
-`feedback.matches(value)` answers whether one applies for a value: its `outcome-identifier` holds its
-`identifier` (`show-hide="show"`), or does not (`show-hide="hide"`).
-
 ## `<test-end-attempt>`
 
 A button that ends an attempt: it dispatches `qc-test-end-attempt` (bubbles), picked up by `<test-navigation>`, which processes the item's response. In the toolbar it ends the attempt of the item on screen; stamped into an item (`<template item-ref>`) or with an `item` attribute, that item's. It disables itself when the item's session is over (its attempts used up, a completed adaptive item) or while its answer may not be submitted (`allow-skipping="false"` with no answer, `validate-responses` with an invalid one), and, with `require-answer`, while the response is not valid yet or still the default. A right answer does not disable it: `max-attempts` decides how many attempts there are. In a part with simultaneous submission it is always disabled: the part is submitted as a whole. To also show a scorer's rubric afterwards, switch the view with `<test-view-toggle>`.
