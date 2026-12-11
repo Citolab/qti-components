@@ -1,5 +1,21 @@
 # @qti-components/interactions-core
 
+## 3.0.0-next.15
+
+### Patch Changes
+
+- [#560](https://github.com/Citolab/qti-components/pull/560) [`7d49209`](https://github.com/Citolab/qti-components/commit/7d49209eea907cc18d891e1364bbb4f11b46c1c9) Thanks [@herrKlein](https://github.com/herrKlein)! - Fixes three bugs in 10.0 (`next`):
+
+  - A `qti-outcome-declaration` or `qti-response-declaration` with a `view` is never shown ([#541](https://github.com/Citolab/qti-components/issues/541)). The
+    `view` on a declaration says who may read its value. Hosts that hid declarations with a rule of their
+    own can drop it: [qti-player](plans/host-migration/qti-player.md).
+  - An empty `qti-rubric-block` (no content in its `qti-content-body`) takes no space in the theme
+    ([#542](https://github.com/Citolab/qti-components/issues/542)). See [qti-player](plans/host-migration/qti-player.md).
+  - A changed answer takes a choice's or text entry's candidate-correction verdicts away, whichever way
+    it changed: the candidate, the item's variables, the test's state, or a write to `response` ([#255](https://github.com/Citolab/qti-components/issues/255)).
+    The verdicts are not judged again for the new answer; show candidate correction again to do that.
+    Drag-and-drop interactions are not covered yet.
+
 ## 3.0.0-next.14
 
 ### Patch Changes

@@ -1,5 +1,26 @@
 # @citolab/qti-components
 
+## 10.0.0-next.79
+
+### Patch Changes
+
+- [#560](https://github.com/Citolab/qti-components/pull/560) [`7d49209`](https://github.com/Citolab/qti-components/commit/7d49209eea907cc18d891e1364bbb4f11b46c1c9) Thanks [@herrKlein](https://github.com/herrKlein)! - Fixes three bugs in 10.0 (`next`):
+
+  - A `qti-outcome-declaration` or `qti-response-declaration` with a `view` is never shown ([#541](https://github.com/Citolab/qti-components/issues/541)). The
+    `view` on a declaration says who may read its value. Hosts that hid declarations with a rule of their
+    own can drop it: [qti-player](plans/host-migration/qti-player.md).
+  - An empty `qti-rubric-block` (no content in its `qti-content-body`) takes no space in the theme
+    ([#542](https://github.com/Citolab/qti-components/issues/542)). See [qti-player](plans/host-migration/qti-player.md).
+  - A changed answer takes a choice's or text entry's candidate-correction verdicts away, whichever way
+    it changed: the candidate, the item's variables, the test's state, or a write to `response` ([#255](https://github.com/Citolab/qti-components/issues/255)).
+    The verdicts are not judged again for the new answer; show candidate correction again to do that.
+    Drag-and-drop interactions are not covered yet.
+
+- [#561](https://github.com/Citolab/qti-components/pull/561) [`b59f65a`](https://github.com/Citolab/qti-components/commit/b59f65ad48c1efb79fb2a093fc61c82551f4969c) Thanks [@herrKlein](https://github.com/herrKlein)! - The React and Solid JSX types of `<qti-test>` and `<qti-item>` now include the members their
+  mixins declare: `state`, `view`, `startAt`, `clock`, the transform callbacks, `navigate` and
+  `requestTimeout` on `qti-test`, and `view` on `qti-item`. Attribute-only props are no longer emitted
+  as `undefined?:`. `state` is still typed as its getter, so set it in code, not as a prop.
+
 ## 10.0.0-next.78
 
 ### Minor Changes
