@@ -20,13 +20,17 @@
     "lib": ["es2022", "dom"],
     "types": [],
     "skipLibCheck": true,
+    "jsx": "react-jsx",
 
     "paths": {
       "@citolab/qti-components": ["../../../packages/qti-components/dist/index.d.ts"],
       "@citolab/qti-components/corrections": ["../../../packages/qti-components/dist/corrections.d.ts"],
       "@citolab/qti-components/qti-test": ["../../../packages/qti-components/dist/test.d.ts"],
+      "@citolab/qti-components/react": ["../../../packages/qti-components/dist/qti-components-jsx.d.ts"],
+      "@qti-components/extended": ["../../../packages/qti-extended/dist/index.d.ts"],
+      "@qti-components/extended/react": ["../../../packages/qti-extended/dist/qti-extended-jsx.d.ts"],
       "lit": ["../../../packages/qti-components/node_modules/lit"]
     }
   },
-  "include": ["index.ts"]
+  "include": ["index.ts", "react.tsx"]
 }

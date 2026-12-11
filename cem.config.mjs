@@ -6,6 +6,7 @@ import { cemInheritancePlugin } from '@wc-toolkit/cem-inheritance';
 import { cemValidatorPlugin } from '@wc-toolkit/cem-validator';
 import { publicMembersPlugin } from './tools/cem/public-members-plugin.mjs';
 import { stableSymbolNamesPlugin } from './tools/cem/stable-symbol-names-plugin.mjs';
+import { patchJsxReactRef } from './tools/build/patch-jsx-react-ref.mjs';
 
 console.log('Building the custom element manifest...');
 
@@ -34,7 +35,9 @@ console.warn = (...args) => {
  */
 const outdir = './';
 const jsxTypesOutdir = 'packages/qti-components/dist';
+const jsxTypesFileName = 'qti-components-jsx.d.ts';
 const extendedJsxTypesOutdir = 'packages/qti-extended/dist';
+const extendedJsxTypesFileName = 'qti-extended-jsx.d.ts';
 const EXTENDED_SOURCE = 'packages/qti-extended/';
 
 /**
@@ -150,6 +153,21 @@ function elementManifestDefinitionsPlugin() {
 }
 
 /**
+ * Widens `ref` in the JSX types the plugins before it wrote, so React refs type-check (see
+ * tools/build/patch-jsx-react-ref.mjs). It runs in the same `cem` run that writes them, because
+ * that run writes the types of both packages: patching each file in its own package's build left
+ * the umbrella's file unpatched once the extended package built after it (issue #549).
+ */
+function jsxReactRefPlugin(files) {
+  return {
+    name: 'local-jsx-react-ref',
+    packageLinkPhase() {
+      for (const file of files) patchJsxReactRef(file);
+    }
+  };
+}
+
+/**
  * Where the generated JSX types should import each component class from.
  *
  * The generator defaults to the CEM `modulePath`, which is a monorepo source path such as
@@ -232,7 +250,7 @@ export default {
       jsxTypesPlugin({
         outdir: jsxTypesOutdir,
         exclude: [],
-        fileName: `qti-components-jsx.d.ts`,
+        fileName: jsxTypesFileName,
         componentTypePath
       }),
       path => !path.startsWith(EXTENDED_SOURCE)
@@ -241,12 +259,17 @@ export default {
       jsxTypesPlugin({
         outdir: extendedJsxTypesOutdir,
         exclude: [],
-        fileName: `qti-extended-jsx.d.ts`,
+        fileName: extendedJsxTypesFileName,
         // Every class is exported from the package root.
         componentTypePath: () => './index.js'
       }),
       path => path.startsWith(EXTENDED_SOURCE)
     ),
+    // Both files are written by now (the plugin writes synchronously in this phase).
+    jsxReactRefPlugin([
+      `${jsxTypesOutdir}/${jsxTypesFileName}`,
+      `${extendedJsxTypesOutdir}/${extendedJsxTypesFileName}`
+    ]),
     cemSorterPlugin({
       deprecatedLast: true
     }),
