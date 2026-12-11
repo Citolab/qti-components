@@ -2,21 +2,24 @@ import { consume } from '@lit/context';
 import { LitElement, html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
-import { itemContext } from '@qti-components/base';
+import { itemContext, testContext } from '@qti-components/base';
 
 import { applyFormat, toExponential } from './printed-variable-format';
 
 import type { BaseType } from '@qti-components/base';
 import type { VariableDeclaration } from '@qti-components/base';
-import type { ItemContext } from '@qti-components/base';
+import type { ItemContext, TestContext } from '@qti-components/base';
 
 /**
- * @summary Prints the value of an item variable into the item body.
+ * @summary Prints the value of an item variable into the item body, or of a test outcome into test-level content.
  * @documentation https://www.imsglobal.org/spec/qti/v3p0/info/index.html#printedVariable
  *
  * A container variable is printed as its values joined by `delimiter`; a record as
  * `name<mapping-indicator>value` pairs joined by the same delimiter. A NULL variable — absent,
  * null, or an empty container — prints nothing at all.
+ *
+ * Inside an item it prints the item's variable. Outside every item, in test-level content such as
+ * `qti-test-feedback`, it prints the test's outcome (QTI 3 impl. guide §4.6.2).
  *
  * @attr {string} identifier - Required. Identifier of the variable to print.
  * @attr {string} [format] - printf-style conversion string, e.g. `%.2f` or `Score: %d`. Applies
@@ -57,8 +60,18 @@ export class QtiPrintedVariable extends LitElement {
   @state()
   protected context?: ItemContext;
 
+  /** The test's outcomes, printed when the element is not inside an item (test-level content). */
+  @consume({ context: testContext, subscribe: true })
+  @state()
+  protected testContext?: Readonly<TestContext>;
+
+  /** The item's variables inside an item, the test's outcomes outside one. */
+  #variables(): readonly VariableDeclaration<unknown>[] {
+    return this.context?.variables ?? this.testContext?.testOutcomeVariables ?? [];
+  }
+
   override render() {
-    const variable = this.context?.variables.find(v => v.identifier === this.identifier);
+    const variable = this.#variables().find(v => v.identifier === this.identifier);
     const printed = variable ? this.#print(variable) : null;
     return printed === null ? nothing : html`${printed}`;
   }
@@ -113,7 +126,9 @@ export class QtiPrintedVariable extends LitElement {
   }
 
   public calculate(): VariableDeclaration<string | string[]> {
-    const result = this.context.variables.find(v => v.identifier === this.identifier) || null;
+    const result = (this.#variables().find(v => v.identifier === this.identifier) || null) as VariableDeclaration<
+      string | string[]
+    > | null;
     return result;
   }
 }

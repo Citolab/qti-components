@@ -1,7 +1,10 @@
 import '@citolab/qti-components';
+import { ContextProvider } from '@lit/context';
+
+import { itemContext, testContext } from '@qti-components/base';
 
 import type { QtiPrintedVariable } from './qti-printed-variable';
-import type { ItemContext } from '@qti-components/base';
+import type { ItemContext, TestContext } from '@qti-components/base';
 import type { VariableDeclaration } from '@qti-components/base';
 
 type Variable = VariableDeclaration<unknown>;
@@ -185,5 +188,68 @@ describe('qti-printed-variable', () => {
     await printed.updateComplete;
     expect(printed.shadowRoot?.textContent).toBe('3, 1, 2');
     host.remove();
+  });
+});
+
+/**
+ * Test-level content (`qti-test-feedback`, a test's rubric blocks) sits outside every item: there a
+ * printed variable prints the test's outcome (impl. guide §4.6.2: test feedback's outcomes are
+ * "normally … defined at test level"). Inside an item, the item's own variable wins.
+ */
+describe('qti-printed-variable in test-level content', () => {
+  const testOutcomes = (score: string): Readonly<TestContext> => ({
+    items: [],
+    testOutcomeVariables: [
+      variable({ identifier: 'TEST_SCORE', value: score, baseType: 'float' }) as VariableDeclaration<string>,
+      variable({ identifier: 'SCORE', value: '9', baseType: 'float' }) as VariableDeclaration<string>
+    ]
+  });
+
+  /** A test that provides its outcomes, with test feedback that prints TEST_SCORE and SCORE. */
+  function mountInTest(score: string) {
+    const test = document.createElement('div');
+    document.body.appendChild(test);
+    const provider = new ContextProvider(test, { context: testContext, initialValue: testOutcomes(score) });
+    test.innerHTML = `
+      <qti-test-feedback access="atEnd" outcome-identifier="TEST_RESULT" show-hide="show" identifier="HIGH">
+        <qti-content-body>
+          <p>You got <qti-printed-variable identifier="TEST_SCORE"></qti-printed-variable> right.</p>
+        </qti-content-body>
+      </qti-test-feedback>`;
+    const printed = test.querySelector('qti-printed-variable') as QtiPrintedVariable;
+    return { test, provider, printed };
+  }
+
+  it('prints the test outcome', async () => {
+    const { test, printed } = mountInTest('2');
+    await printed.updateComplete;
+    expect(printed.shadowRoot?.textContent).toBe('2');
+    test.remove();
+  });
+
+  it('prints the new value after outcome processing changes it', async () => {
+    const { test, provider, printed } = mountInTest('1');
+    await printed.updateComplete;
+    provider.setValue(testOutcomes('2'));
+    await printed.updateComplete;
+    expect(printed.shadowRoot?.textContent).toBe('2');
+    test.remove();
+  });
+
+  it("inside an item prints the item's variable, not the test's", async () => {
+    const test = document.createElement('div');
+    document.body.appendChild(test);
+    new ContextProvider(test, { context: testContext, initialValue: testOutcomes('2') });
+    const item = document.createElement('div');
+    test.appendChild(item);
+    new ContextProvider(item, {
+      context: itemContext,
+      initialValue: { variables: [variable({ identifier: 'SCORE', value: '1', baseType: 'float' })] } as ItemContext
+    });
+    item.innerHTML = `<qti-printed-variable identifier="SCORE"></qti-printed-variable>`;
+    const printed = item.querySelector('qti-printed-variable') as QtiPrintedVariable;
+    await printed.updateComplete;
+    expect(printed.shadowRoot?.textContent).toBe('1');
+    test.remove();
   });
 });
