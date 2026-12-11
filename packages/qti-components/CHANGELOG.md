@@ -1,5 +1,11 @@
 # @citolab/qti-components
 
+## 10.0.0-next.77
+
+### Patch Changes
+
+- [#529](https://github.com/Citolab/qti-components/pull/529) [`6692d99`](https://github.com/Citolab/qti-components/commit/6692d9918247ff5b817936bdb79d72dd4eac9415) Thanks [@herrKlein](https://github.com/herrKlein)! - A `qti-printed-variable` in test-level content, such as `qti-test-feedback`, prints the test's outcome. Before, it read only an item's variables, so `<qti-printed-variable identifier="TEST_SCORE"/>` in test feedback printed nothing. Inside an item it still prints the item's variable. Found in [#197](https://github.com/Citolab/qti-components/issues/197).
+
 ## 10.0.0-next.76
 
 ### Minor Changes
