@@ -40,8 +40,8 @@ graph LR
   P20 --> P10
 ```
 
-Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, in separate worktrees:
-6, 13, 15, 17 and 18 now; 4, 8, 9 and 16 are 10.x (narrowed 2026-12-04); 14 was dropped (2026-12-07).
+Critical path: 11 is all that is left before 10.0 (5, 6, 10, 17, 18 and 20 are done, 2026-12-11).
+4, 8, 9 and 16 are 10.x (narrowed 2026-12-04); 14 was dropped (2026-12-07).
 
 ## Status
 
@@ -54,7 +54,7 @@ Critical path: 5 → 6 → 10 → 11, with 17 and 18 next to it. Side by side, i
 | 6   | Options as attributes, `configContext` as a view  | 5              | done    |
 | 8   | `<qti-item>` has the shape of `<qti-test>` (10.x) | 2, 6           | todo    |
 | 9   | Hooks, `:state(loading)`, `reset` (10.x)          | 2, 3           | todo    |
-| 10  | Enforcement                                       | 6, 20          | doing   |
+| 10  | Enforcement                                       | 6, 20          | done    |
 | 11  | Ship the major                                    | 10, 12, 17, 18 | todo    |
 | 12  | Design tokens: one source for the tier-1 inputs   | none           | done    |
 | 13  | Side-effect-free registration                     | G1             | done    |
