@@ -25,6 +25,7 @@ import type { ItemContext } from '@qti-components/base';
  *
  * @event qti-item-context-updated - Emitted when through a user action the itemContext is updated,
  * typically on interaction with the interactions, or calling response processing.
+ * @fires qc-item-attempt-ended - An attempt ended and its outcomes are final (`ItemAttemptEndedDetail`).
  */
 
 /**
@@ -434,13 +435,34 @@ export class QtiAssessmentItem extends LitElement {
         this.#applyOutcomes([{ identifier: 'numAttempts', value: String(numAttempts) }]);
         throw error;
       }
+      if (countNumAttempts) this.#sendAttemptEnded();
       return true;
     }
     dispatchPublic(this, 'qc-item-set-outcomes', {
       outcomes: [{ identifier: 'numAttempts', value: String(numAttempts) }],
       responseProcessed: true
     });
+    if (countNumAttempts) this.#sendAttemptEnded();
     return false;
+  }
+
+  /** Sends `qc-item-attempt-ended`: the attempt's outcomes are applied, so they are final. */
+  #sendAttemptEnded(): void {
+    dispatchPublic(this, 'qc-item-attempt-ended', {
+      item: this.identifier,
+      numAttempts: Number(this.getVariable('numAttempts')?.value ?? 0),
+      completionStatus: String(this.getVariable('completionStatus')?.value ?? 'unknown')
+    });
+  }
+
+  /**
+   * Sends `qc-item-attempt-ended` for an attempt the test has already scored and submitted. The
+   * submit of a simultaneous part applies the held outcomes itself, so no run here ends the attempt.
+   *
+   * @internal `test-navigation` calls it for each item of a submitted simultaneous part.
+   */
+  public reportAttemptEnded(): void {
+    this.#sendAttemptEnded();
   }
 
   /**

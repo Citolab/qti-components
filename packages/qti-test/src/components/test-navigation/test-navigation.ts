@@ -308,6 +308,8 @@ export class TestNavigation extends LitElement {
     }
     // Submitted together (§7.47): expressions read these responses from now on.
     if (submitted.length > 0) host.submitItems(submitted);
+    // The attempts end with the outcomes just applied: each rendered item announces its own.
+    for (const item of submitted) this.#assessmentItemFor(item)?.reportAttemptEnded();
     if (wholePart && submitted.length > 0)
       dispatchPublic(host, 'qc-test-part-submitted', { testPart, items: submitted });
     return submitted;

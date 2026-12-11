@@ -196,3 +196,14 @@ Evidence: read from `examples/formatief/index.html:172,179` and `adaptief-*`, `r
 `sessionControl.maxAttempts`; `adaptief-item` shows only the attempt number, because its steps are
 adaptive (QTI ignores `max-attempts` for them) and the stamp has no field that says so. Run:
 qti-player `tests/Examples.test.ts`, the attempt counter on all four pages.
+
+### Nakijken as the end of an attempt: `qc-item-attempt-ended` (roadmap 5, phase 21)
+
+Status: recommended; nothing breaks on upgrade
+Members: `qc-test-end-attempt` (request), `qc-item-attempt-ended` (`{ item, numAttempts, completionStatus }`)
+Do: `wikiwijs` treats a `qc-test-end-attempt` request as the moment a check happened, and clears the
+item's "changed since the last check" mark there, before the item has processed the attempt. Listen to
+`qc-item-attempt-ended` instead: it is sent after the attempt's outcomes are final, for every counted
+attempt (Nakijken, Next in a linear part, a simultaneous submit), and not for a run that does not count
+(Q-63). The request is still right for what it does (it asks the test to end the attempt).
+Evidence: read from `examples/wikiwijs/index.html:162-168`, not run

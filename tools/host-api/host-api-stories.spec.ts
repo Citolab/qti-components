@@ -41,7 +41,6 @@ const GAPS: Record<string, string> = {
   'qti-item qc-item-loaded': PHASE_8,
   'qti-item qc-item-load-failed': PHASE_8,
   'qti-item qc-item-state-changed': PHASE_8,
-  'qti-item qc-item-attempt-ended': PHASE_8,
   'qti-item qc-item-feedback-show': 'not built under this name: `qc-feedback-show` today',
   'qti-item qc-item-feedback-hidden': 'not built under this name: `qc-feedback-hide` today',
   'qti-item qc-item-answer-key-shown': PHASE_9,

@@ -154,6 +154,7 @@ Listen on the test; `detail` is typed in `HTMLElementEventMap`.
 | `qc-item-rendered`           | An item is in the page. Decorate it here. In a test the ref id and stored values follow in the same task: read `assessmentItemRefId` in a microtask, write values through the test.                                                                                            | `QtiAssessmentItem`                                      | no         | exists                                              |
 | `qc-item-response-changed`   | The candidate changed an answer.                                                                                                                                                                                                                                               | `{ item, responseIdentifier, response }`                 | no         | exists                                              |
 | `qc-item-outcomes-changed`   | Scoring applied outcomes, with their final values.                                                                                                                                                                                                                             | `{ item, outcomes: { identifier, value }[] }`            | no         | exists                                              |
+| `qc-item-attempt-ended`      | A counted attempt ended; outcomes are final (Q-63: not for a run that does not count, nor `setOutcomes()`). Gap: an unrendered item of a simultaneous part gets none, see `qc-test-part-submitted`. |
 | `qc-item-feedback-show`      | Feedback is about to show. `preventDefault()` keeps it hidden so you can show it.                                                                                                                                                                                              | `{ kind, identifier, outcomeIdentifier, element, item }` | yes        | `qc-feedback-show`                                  |
 | `qc-item-feedback-hidden`    | Feedback that was shown is hidden again.                                                                                                                                                                                                                                       | same                                                     | no         | `qc-feedback-hide`                                  |
 | `qc-item-answer-key-shown`   | The answer key has rendered (`showCorrectResponse`, or after scoring). Decorate it here.                                                                                                                                                                                       | `{ item, elements }`                                     | no         | new                                                 |
@@ -313,7 +314,7 @@ they reach `<qti-test>`; on their own they reach `<qti-item>`.
 | `qc-item-rendered`         | The item is in the page. Decorate it here; read the ref id in a microtask.               | `QtiAssessmentItem`                                      | no         | exists                       |
 | `qc-item-state-changed`    | `state` changed. The one event to persist on.                                            | `QtiItemState`                                           | no         | new                          |
 | `qc-item-response-changed` | The candidate changed an answer.                                                         | `{ item, responseIdentifier, response }`                 | no         | exists                       |
-| `qc-item-attempt-ended`    | `endAttempt()` finished; outcomes are final for this attempt.                            | `{ item, numAttempts, completionStatus }`                | no         | new                          |
+| `qc-item-attempt-ended`    | A counted attempt ended; its outcomes are final. Not for `setOutcomes()`, nor for a run that does not count (Q-63). | `{ item, numAttempts, completionStatus }`                | no         | exists (10.0; see the gap below the table) |
 | `qc-item-outcomes-changed` | Scoring applied outcomes, with their final values.                                       | `{ item, outcomes }`                                     | no         | exists                       |
 | `qc-item-feedback-show`    | Feedback is about to show; `preventDefault()` keeps it hidden.                           | `{ kind, identifier, outcomeIdentifier, element, item }` | yes        | `qc-feedback-show`           |
 | `qc-item-feedback-hidden`  | Feedback that was shown is hidden again.                                                 | same                                                     | no         | `qc-feedback-hide`           |
@@ -323,6 +324,10 @@ they reach `<qti-test>`; on their own they reach `<qti-item>`.
 
 `qc-item-loaded`, `qc-item-state-changed` and `qc-item-attempt-ended` are sent inside a test too; there
 `qc-test-state-changed` still carries the whole test.
+
+`qc-item-attempt-ended` is sent once per counted attempt, by the item that ended it. Known gap: an item
+of a simultaneous part that was never rendered gets none; `qc-test-part-submitted` (`{ testPart, items }`)
+covers it.
 
 ### `<qti-item>` events you send
 
@@ -384,11 +389,13 @@ qtiTest.addEventListener('qc-item-attempt-ended', () => {
 });
 ```
 
-It covers every way an attempt ends: `<test-end-attempt>`, a QTI end-attempt interaction, and
-`endAttempt()` from script, and it runs once the outcomes are final. Not built yet: the event is not
-dispatched (its own step in roadmap 5 phase 21, apart from the scoring hook). Until it is, a host
-listens for `qc-test-state-changed` and reads the item's `completionStatus` and `numAttempts` from
-`state`; never the internal `qti-item-context-updated`.
+It covers every way a counted attempt ends: `<test-end-attempt>`, a QTI end-attempt interaction,
+`processResponse()` from script, Next in a linear part and `submit()` of a simultaneous part. It runs
+once the outcomes are final, and not for a run that does not count (`processResponse(false)`, a
+`count-attempt="false"` button; Q-63) or for `setOutcomes()`. With `auto-score-items` every change is
+an attempt, so the example above switches to the scorer's view on the first click: listen for it only
+where that is wanted. A host never listens to the internal `qti-item-context-updated` for this.
+An item of a simultaneous part that was never rendered gets none (see the gap under the table).
 
 Stopping a navigation ("you have unanswered questions") is `preventDefault()` on the
 `qc-test-navigate` request a plugin sends (decided 2026-12-10, "The request events are the hooks");
@@ -1031,7 +1038,7 @@ show-solution="true"/>` with `postLoadTestTransformCallback`, so its packages do
   A cancelable event named with the plain verb (for example `qc-item-response-process`): the host
   calls `preventDefault()` and `detail.respondWith(promise of outcomes)`. Not caught, the item's own
   response processing runs as now. Caught, the library waits, applies the outcomes, ends the
-  attempt and sends `qc-item-attempt-ended` (listed under Hooks, not dispatched yet). An event that
+  attempt and sends `qc-item-attempt-ended` (listed under Hooks). An event that
   lets a host do something else and stop our default is the pattern for hooks in general. To weigh:
   a callback property instead; whether it fires on every ended attempt and also at `submit()` of a
   simultaneous part, where it likely needs a batch form.
