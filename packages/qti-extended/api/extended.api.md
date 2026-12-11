@@ -15,6 +15,17 @@ import { TemplateResult } from 'lit';
 import type { View } from '@citolab/qti-components/qti-base';
 
 // @public
+export type FeatureLevel = 'required' | 'optional';
+
+// @public
+export interface FeatureResult {
+    readonly id: string;
+    readonly label: string;
+    readonly level: FeatureLevel;
+    readonly supported: boolean;
+}
+
+// @public
 export interface StampContext {
     activeItem: Partial<StampItem>;
     // @internal
@@ -46,6 +57,9 @@ export type StampSection = Omit<ComputedSection, 'content'> & {
     depth: number;
     items: StampItem[];
 };
+
+// @public
+export type SupportStatus = 'supported' | 'limited' | 'unsupported';
 
 // @public
 export class TestBookmark extends LitElement {
@@ -93,6 +107,18 @@ export class TestCharacterSheet extends LitElement {
     protected updated(): void;
     // (undocumented)
     protected willUpdate(): void;
+}
+
+// @public
+export class TestFeatureSupportCheck extends LitElement {
+    // (undocumented)
+    connectedCallback(): void;
+    get missing(): readonly FeatureResult[];
+    // (undocumented)
+    render(): TemplateResult<1> | typeof nothing;
+    status: SupportStatus;
+    // (undocumented)
+    static styles: CSSResult;
 }
 
 // @public
