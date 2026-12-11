@@ -818,7 +818,8 @@ select-point usage text in `qc-item-rendered`, Nakijken and submit. What it foun
   `element`, as `store/events.ts:56-61` expects.
 - Not testable until roadmap 5 phase 9: the "Juiste antwoord" heading (`qc-item-answer-key-shown`),
   the verdict icons (`qc-item-correction-shown`) and `refIdentifier` in `qc-item-rendered`; the
-  tests are `it.todo`.
+  tests are `it.todo`. Since #550 (closed 2026-12-11) the ref id is read in a microtask from
+  `qc-item-rendered`: the test sets `assessmentItemRefId` right after the event.
 
 Evidence: run against our copy of the demonstration test (`public/assets/api/kennisnet/`) in the
 tests above; the host itself not run
