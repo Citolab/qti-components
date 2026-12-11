@@ -93,6 +93,23 @@ export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>
       this.toggleCandidateCorrection(show);
     };
 
+    /**
+     * A changed answer takes its verdicts away, whichever way it changed: the candidate's own change
+     * does it through the item, and a write from a host (the interaction's `response`, the item's
+     * variables, the test's state) reaches the interaction without an event. The verdicts are not
+     * judged again for the new answer: the host shows candidate correction again (host-api.md,
+     * 2026-12-04). The item clears the others; a standalone interaction clears itself.
+     */
+    @watch('response', { waitUntilFirstUpdate: true })
+    protected _handleResponseChangeForCandidateCorrection = () => this.clearCandidateVerdicts();
+
+    /** Takes the verdicts away when the answer changed while they show (see above). @internal */
+    public clearCandidateVerdicts(): void {
+      if (!this.showCandidateCorrection) return;
+      this.toggleCandidateCorrection(false);
+      this.dispatchEvent(new CustomEvent('qc-interaction-response-changed', { bubbles: true }));
+    }
+
     // ─── isFullCorrectResponse ────────────────────────────────────────────────
 
     @state()
@@ -332,6 +349,8 @@ export interface CorrectResponseInterface {
   readonly correctionPart: string;
   toggleCorrectResponse(show: boolean): void;
   toggleCandidateCorrection(show: boolean): void;
+  /** @internal Takes the verdicts away when the answer changed while they show. */
+  clearCandidateVerdicts(): void;
   /** Protected at runtime; exposed here so subclasses can call `super.toggleInternalCorrectResponse()`. */
   toggleInternalCorrectResponse(show: boolean): void;
   /** Protected at runtime. */

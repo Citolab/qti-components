@@ -12,6 +12,18 @@ qti-rubric-block {
   margin-top: var(--qti-gap);
 }
 
+/*
+ * An empty block (its qti-content-body has no content, as in the Examenkompas package) is no callout:
+ * nothing to paint and no space to take, not even the padding, border or gap. This is the content's
+ * own emptiness, not a state, so it is spacing and paint, not layout (#542).
+ */
+qti-rubric-block:has(> qti-content-body:empty) {
+  margin-top: 0;
+  padding: 0;
+  border-inline-start-width: 0;
+  background-color: transparent;
+}
+
 /* The callout's padding is its spacing: no extra margin above the first or below the last paragraph. */
 qti-rubric-block > :first-child {
   margin-top: 0;

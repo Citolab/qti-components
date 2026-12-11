@@ -1001,6 +1001,35 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Recorded also in:** the changeset `printed-variable-test-outcomes.md` on `main`;
   `qti-printed-variable.spec.ts` ("qti-printed-variable in test-level content").
 
+### Q-65: A declaration is never shown, whatever its view
+
+- **Kind:** silent
+- **Decided:** 2026-12-11, user (fix brief for #541)
+- **QTI:** section 4.5 (`qti-outcome-declaration`) says `view` is the intended audience for the
+  outcome's value. The implementation guide and the information model do not say that a declaration
+  is rendered as content.
+- **Open in QTI:** whether a declaration with `view="scorer"` is shown to that audience at all.
+- **We do:** a declaration is never shown. The view mixins do not mark it `show` (test and item), and
+  the item shell's `[view]` rule leaves declarations out. `view` on a declaration decides who may
+  read its value, not that it is content.
+- **Rejected:** showing a scorer-only declaration as content: it is data, and how a host presents
+  an outcome's value is the host's own business.
+- **Recorded also in:** `qti-item.declaration-view.regression.stories.ts`; `item-structure.css`.
+
+### Q-66: An empty rubric block takes no space
+
+- **Kind:** silent
+- **Decided:** 2026-12-11, user (fix brief for #542)
+- **QTI:** section 3.7.5 (rubric blocks): `view` selects the audience. QTI does not say how a rubric
+  block with no content is presented.
+- **Open in QTI:** whether an empty block is shown as an empty box.
+- **We do:** a rubric block whose `qti-content-body` is empty takes no space: the theme zeroes its
+  padding, border, gap and background. The block stays in the DOM.
+- **Rejected:** hiding it with `display: none` in the theme: display is layout, which the theme does
+  not do (CONTRACT §7), and the view rule would override a hide in the element.
+- **Recorded also in:** `qti-item.empty-rubric.regression.stories.ts`; `qti-rubric-block.css`;
+  [qti-player.md](host-migration/qti-player.md).
+
 ### Q-63: An attempt that does not count is not announced as ended
 
 - **Kind:** silent

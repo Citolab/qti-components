@@ -22,9 +22,15 @@ export class QtiAssessmentItemCorrection extends QtiAssessmentItem {
     if (this.#candidateCorrectionShown) this.showCandidateCorrection(true);
   };
 
+  /** An interaction's answer changed while its verdicts showed (#255): the item's verdicts go. */
+  readonly #onResponseChanged = () => {
+    if (this.#candidateCorrectionShown) this.showCandidateCorrection(false);
+  };
+
   constructor() {
     super();
     this.addEventListener('qc-item-outcomes-changed', this.#onOutcomesChanged);
+    this.addEventListener('qc-interaction-response-changed', this.#onResponseChanged);
   }
 
   public showCorrectResponse(show: boolean): void {

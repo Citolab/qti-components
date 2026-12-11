@@ -208,6 +208,18 @@ attempt (Nakijken, Next in a linear part, a simultaneous submit), and not for a 
 (Q-63). The request is still right for what it does (it asks the test to end the attempt).
 Evidence: read from `examples/wikiwijs/index.html:162-168`, not run
 
+### The examenkompas workarounds for declarations and empty rubric blocks can go (#541, #542)
+
+Status: recommended (replaces a workaround)
+Members: none (theme and view behaviour)
+Do: in `examples/examenkompas/index.html` remove the two rules the page adds to the container's
+template: `qti-outcome-declaration { display: none !important }` (line 215), which hid declarations
+that `view="scorer"` showed, and `qti-rubric-block:has(> qti-content-body:empty) { display: none }`
+(line 213). A declaration is never shown, and an empty rubric block takes no space, in the theme
+itself (Q-65, Q-66).
+Evidence: read from `examples/examenkompas/index.html:213,215` and from the qti-components theme,
+not run
+
 ### A handed-in part is recorded (Q-64, issue #558)
 
 Status: recommended (10.0): `activeTestpart.submitted` replaces the guess from `numAttempts`

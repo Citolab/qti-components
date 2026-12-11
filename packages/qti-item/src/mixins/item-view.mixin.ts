@@ -79,7 +79,10 @@ export const ItemViewMixin = <T extends Constructor<LitElement>>(superClass: T) 
       if (!assessmentItem) return;
 
       assessmentItem.querySelectorAll('[view]').forEach((element: Element) => {
-        element.classList.toggle('show', element.getAttribute('view') === this.view);
+        // A declaration's `view` says who may read its value, not who may see it: it never shows.
+        const isDeclaration =
+          element.localName === 'qti-outcome-declaration' || element.localName === 'qti-response-declaration';
+        element.classList.toggle('show', !isDeclaration && element.getAttribute('view') === this.view);
       });
 
       this.updateAssessmentItemView(assessmentItem, this.view);
