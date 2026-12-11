@@ -1,5 +1,11 @@
 # @qti-components/extended
 
+## 1.0.0-next.12
+
+### Minor Changes
+
+- [#543](https://github.com/Citolab/qti-components/pull/543) [`de3b6b7`](https://github.com/Citolab/qti-components/commit/de3b6b7f9a946046ee53a4b5573679093c2a6641) Thanks [@herrKlein](https://github.com/herrKlein)! - New plugin `<test-feature-support-check>`: placed above the test, it checks once whether the browser supports what a test needs, and shows nothing when it does. When a required feature is missing it shows a red banner (`status="unsupported"`: the test does not run reliably), when only something optional is missing an orange one (`status="limited"`). The banner names the missing features and the browser with its version; the `unsupported` and `limited` slots take the host's own message, and `missing` lists the features for a host that logs them. It checks capabilities, never the browser's name: in Chrome terms 125 runs every test and 128 everything as intended. See the "Browser support" page.
+
 ## 1.0.0-next.11
 
 ### Major Changes
