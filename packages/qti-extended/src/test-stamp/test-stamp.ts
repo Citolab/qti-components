@@ -16,7 +16,7 @@ import type { StampContext } from './stamp-context.js';
  * The stamp plugin: renders its `<template>` child with a flat view of the test part the candidate
  * is in (`StampContext`), again on every change, so a player can show progress or numbered
  * navigation without writing a component. A template reads `view`, `test.title`, `test.plugins`
- * (plugin state), `activeTestpart.items` (every item of the part, in the order the candidate takes
+ * (plugin state), `activeTestpart.submitted` (the part was handed in, Q-64), `activeTestpart.items` (every item of the part, in the order the candidate takes
  * them), `activeTestpart.sections` (every section once, flat, with its own items) and `activeItem`; each item is its `computedContext` entry without `variables`, so `index`,
  * `active`, `instance` and the host's own fields under `data` are there.
  * @customElement test-stamp
@@ -45,6 +45,7 @@ export class TestStamp extends LitElement {
       identifier: '',
       navigationMode: 'nonlinear',
       submissionMode: 'individual',
+      submitted: false,
       active: false,
       items: [],
       sections: []

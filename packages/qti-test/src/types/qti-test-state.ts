@@ -82,6 +82,12 @@ export interface QtiTestStateSession {
   /** The item on screen, as `items[].identifier` names it: a clone is `item-3#2`. */
   navItemRefId?: string | null;
   /**
+   * The simultaneous test parts handed in, by part identifier (a `submitted` flag per part, #558). A
+   * part handed in before any item was opened is listed too. Absent when none was handed in; read
+   * back as none, so a state from before this field is still read as it was.
+   */
+  submittedParts?: string[];
+  /**
    * The seed the test was selected and shuffled with: the host's (`qtiContext`), or, when it gave
    * none, one taken from the test's URL. On resume it wins over the host's, so the candidate gets
    * the same items in the same order. Read when the test loads; ignored when assigned later.

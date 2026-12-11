@@ -283,6 +283,8 @@ export class TestNavigation extends LitElement {
   #submitSimultaneous(testPart: string, itemRefIds: readonly string[], wholePart: boolean): string[] {
     const host = this.#testHost.value;
     if (!host) return [];
+    // A part already handed in is over: a second hand-in, or a limit on it, changes nothing.
+    if (host.partSubmitted(testPart)) return [];
     const facts = this.#sessionFacts();
     const items = itemRefIds.flatMap(identifier => {
       const itemFacts = facts.get(identifier);
@@ -310,8 +312,10 @@ export class TestNavigation extends LitElement {
     if (submitted.length > 0) host.submitItems(submitted);
     // The attempts end with the outcomes just applied: each rendered item announces its own.
     for (const item of submitted) this.#assessmentItemFor(item)?.reportAttemptEnded();
-    if (wholePart && submitted.length > 0)
+    if (wholePart) {
+      host.submitPart(testPart);
       dispatchPublic(host, 'qc-test-part-submitted', { testPart, items: submitted });
+    }
     return submitted;
   }
 
@@ -777,6 +781,7 @@ export class TestNavigation extends LitElement {
       sessionContext: this._sessionContext,
       infoItemCategory: this.#options.infoItemCategory,
       itemData: this.initContext,
+      partSubmitted: testPartIdentifier => this.#testHost.value?.partSubmitted(testPartIdentifier) ?? false,
       optimality: this.#optimality,
       lifecycle: new Map([...this.#sessions].map(([identifier, session]) => [identifier, session.state])),
       itemElement: this.#itemElement,
@@ -864,21 +869,27 @@ export class TestNavigation extends LitElement {
    * runs after it, as after every submission (info model §2.9: "each time the candidate submits").
    */
   #submitTimedUpSimultaneous(closed: readonly string[], ups: readonly TimeUp[]): void {
-    if (!this.#model || closed.length === 0) return;
+    // A limit on the test or a part hands the part in even when no session closed (nothing was opened).
+    const wholeLevel = ups.some(up => up.scope === 'test' || up.scope === 'testPart');
+    if (!this.#model || (closed.length === 0 && !wholeLevel)) return;
     const ending = new Set(closed);
     let submitted = 0;
+    let handedIn = false;
     for (const testPart of this.#model.testParts) {
       if (testPart.submissionMode !== 'simultaneous') continue;
-      const items = itemRefsInOrder(testPart.sections)
-        .map(item => item.identifier)
-        .filter(id => ending.has(id));
-      if (items.length === 0) continue;
       const wholePart = ups.some(
         up => up.scope === 'test' || (up.scope === 'testPart' && up.identifier === testPart.identifier)
       );
+      // A limit on the part hands it in: every item under it, the ones never opened too.
+      const items = itemRefsInOrder(testPart.sections)
+        .map(item => item.identifier)
+        .filter(id => wholePart || ending.has(id));
+      if (items.length === 0 && !wholePart) continue;
+      const alreadyHanded = this.#testHost.value?.partSubmitted(testPart.identifier) ?? true;
       submitted += this.#submitSimultaneous(testPart.identifier, items, wholePart).length;
+      handedIn ||= wholePart && !alreadyHanded;
     }
-    if (submitted > 0) this.#testHost.value?.outcomeProcessing();
+    if (submitted > 0 || handedIn) this.#testHost.value?.outcomeProcessing();
   }
 
   /** Whether the attempt of an item whose time ran out is scored: on screen, interacting, in an individual part, not scored as it stands. */

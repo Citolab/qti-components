@@ -91,6 +91,7 @@ export interface DeliveryState {
     plugins: Record<string, unknown>;
     seed: string | null;
     startedAt: number;
+    submittedParts?: string[];
     timing: DeliveryTiming;
     // (undocumented)
     version: typeof DELIVERY_STATE_VERSION;

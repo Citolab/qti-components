@@ -44,6 +44,8 @@ export interface ComputedContextInputs {
    * under `data`, never at its top level.
    */
   readonly itemData?: readonly { identifier: string; [key: string]: unknown }[];
+  /** Whether a test part was handed in (its `submitted` flag, #558); absent means none was. */
+  readonly partSubmitted?: (testPartIdentifier: string) => boolean;
   /**
    * The optimality of each item's last ended attempt, by item instance (see `ItemOptimality`).
    * Kept by `test-navigation`, since it is not in the contexts: it is written when an attempt ends,
@@ -116,6 +118,8 @@ export function deriveComputedContext(inputs: ComputedContextInputs): ComputedCo
       identifier: testPart.identifier,
       navigationMode: testPart.navigationMode,
       submissionMode: testPart.submissionMode,
+      // Only a simultaneous part is handed in: an individual one is never submitted as a whole.
+      submitted: testPart.submissionMode === 'simultaneous' && (inputs.partSubmitted?.(testPart.identifier) ?? false),
       sections: testPart.sections.map(section => deriveSection(testPart, section))
     }))
   };

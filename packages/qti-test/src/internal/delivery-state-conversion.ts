@@ -120,7 +120,8 @@ export function deliveryStateFromQtiTestState(state: QtiTestState, inputs: Deliv
     current,
     outcomes: state.test.outcomes.map(copyValue),
     items,
-    plugins: { ...(state.session.plugins ?? {}) }
+    plugins: { ...(state.session.plugins ?? {}) },
+    ...(state.session.submittedParts?.length ? { submittedParts: [...state.session.submittedParts] } : {})
   };
 }
 
@@ -150,7 +151,8 @@ export function qtiTestStateFromDeliveryState(delivery: DeliveryState): QtiTestS
     session: {
       ...(Object.keys(delivery.plugins).length > 0 ? { plugins: { ...delivery.plugins } } : {}),
       // The instance id, as the rendered test names the item-ref: a clone is `item-1#2` (roadmap 1 T4).
-      ...(delivery.current ? { navItemRefId: delivery.current } : {})
+      ...(delivery.current ? { navItemRefId: delivery.current } : {}),
+      ...(delivery.submittedParts?.length ? { submittedParts: [...delivery.submittedParts] } : {})
     }
   };
 }

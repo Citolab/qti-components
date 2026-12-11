@@ -317,3 +317,36 @@ export const ValidIsTrueOnceEveryInteractionIsAnswered: Story = {
     });
   }
 };
+
+/**
+ * `activeTestpart.submitted` is the stamp's answer to "was this part handed in?": false until the
+ * candidate hands in a simultaneous part, true after, so a template reads it instead of counting
+ * attempts (issue #558).
+ */
+export const HandInFlagSaysSubmitted: Story = {
+  render: () => html`
+    <qti-test id="hand-in" src="/assets/qti-test-package/assessment-simultaneous.xml" navigate="item">
+      <test-navigation>
+        <test-stamp>
+          <template>
+            <p>{{ activeTestpart.submitted ? 'Ingeleverd' : 'Inleveren' }}</p>
+          </template>
+        </test-stamp>
+        <test-container></test-container>
+      </test-navigation>
+    </qti-test>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const test = canvasElement.querySelector('#hand-in') as HTMLElement & { submit(): boolean };
+
+    await step('Before the hand-in the stamp says the part can still be handed in', async () => {
+      expect(await canvas.findByText('Inleveren', {}, { timeout: 15000 })).toBeInTheDocument();
+    });
+
+    await step('The candidate hands the part in: the stamp says it was handed in', async () => {
+      await waitFor(() => expect(test.submit()).toBe(true));
+      expect(await canvas.findByText('Ingeleverd', {}, { timeout: 5000 })).toBeInTheDocument();
+    });
+  }
+};

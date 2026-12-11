@@ -460,6 +460,7 @@ export interface QtiTestStateSession {
     navSectionId?: string | null;
     plugins?: Partial<QtiTestPluginState> & Record<string, unknown>;
     seed?: string | null;
+    submittedParts?: string[];
     timing?: QtiTestTiming;
 }
 

@@ -51,6 +51,11 @@ export interface StampContext {
     navigationMode: 'linear' | 'nonlinear';
     /** @internal */
     submissionMode: 'individual' | 'simultaneous';
+    /**
+     * The part was handed in (`submit()` of a simultaneous part, or a limit on it): false until then,
+     * and always false in an individual part. Read this rather than counting attempts (#558).
+     */
+    submitted: boolean;
     /** @internal */
     active: boolean;
     /** Every item of the part once, in the order the candidate takes them, through nested sections. */
@@ -93,6 +98,7 @@ export function stampContextOf(context: ComputedContext | undefined): StampConte
       identifier: part.identifier,
       navigationMode: part.navigationMode,
       submissionMode: part.submissionMode,
+      submitted: part.submitted ?? false,
       active: part.active,
       items,
       sections
