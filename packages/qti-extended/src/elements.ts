@@ -1,5 +1,6 @@
 import { TestBookmark } from './test-bookmark/test-bookmark.js';
 import { TestCharacterSheet } from './test-character-sheet/test-character-sheet.js';
+import { TestFeatureSupportCheck } from './test-feature-support-check/test-feature-support-check.js';
 import { TestItemLink } from './test-item-link/test-item-link.js';
 import { TestLock } from './test-lock/test-lock.js';
 import { TestPrintContext } from './test-print-context/test-print-context.js';
@@ -26,11 +27,13 @@ export { zoomElements, zoomLevel } from './test-zoom/test-zoom.js';
 export { ttsContext } from './tts/test-item-to-speech.js';
 export type { SpeechState } from './tts/test-item-to-speech.js';
 export type { TimerScope } from './test-timer/test-timer.js';
+export type { FeatureLevel, FeatureResult, SupportStatus } from './test-feature-support-check/feature-support.js';
 export type { StampContext, StampItem, StampSection } from './test-stamp/stamp-context.js';
 
 export {
   TestBookmark,
   TestCharacterSheet,
+  TestFeatureSupportCheck,
   TestItemLink,
   TestLock,
   TestPrintContext,
@@ -58,6 +61,7 @@ export {
 export const qtiExtendedElements = [
   { tag: 'test-bookmark', ctor: TestBookmark },
   { tag: 'test-character-sheet', ctor: TestCharacterSheet },
+  { tag: 'test-feature-support-check', ctor: TestFeatureSupportCheck },
   { tag: 'test-item-link', ctor: TestItemLink },
   { tag: 'test-lock', ctor: TestLock },
   { tag: 'test-print-context', ctor: TestPrintContext },

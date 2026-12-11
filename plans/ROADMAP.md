@@ -436,8 +436,8 @@ floor today (unguarded `attachInternals`), not the Chrome and Firefox ones.
 - [ ] **B2** Verify on the baseline, a real first-generation iPad Pro included: answer selection,
       dropdowns, drag and drop, validation, navigation, and submitting and restoring responses.
       Document the known limitations.
-- [ ] **B3** An optional `<test-browser-support>` in `qti-extended` that shows a readiness banner once
-      the polyfills have initialized:
+- [x] **B3** An optional `<test-feature-support-check>` in `qti-extended` (named `<test-browser-support>`
+      until 2026-12-11) that shows a readiness banner once the polyfills have initialized:
 
   - green: every capability the test needs works, verified fallbacks included;
   - orange: optional functionality is missing, or compatibility is not verified;
@@ -446,6 +446,12 @@ floor today (unguarded `attachInternals`), not the Chrome and Firefox ones.
   It detects capabilities and behaviour, never browser names: `CSS.supports()`, API checks and
   small behavioural probes. `named-feature()` is an optional enhancement; its absence never rejects
   a browser.
+
+  Built 2026-12-11. Green shows nothing; orange and red show a banner where the host places it.
+  "Compatibility not verified" is not reported yet: nothing tells the element which browsers B2
+  verified. The minimums it encodes come from running the suites in Chrome for Testing 120 and 125:
+  125 runs every test once `setValidity` no longer anchors to the element itself (fix on `main`),
+  128 runs everything as intended (`position-try-fallbacks`, standard CSS `zoom`).
 
 Done when: the baseline passes the essential test-taking flows, the known limitations are
 documented, and the banner reports readiness against what the test actually needs.
