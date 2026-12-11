@@ -1001,6 +1001,24 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Recorded also in:** the changeset `printed-variable-test-outcomes.md` on `main`;
   `qti-printed-variable.spec.ts` ("qti-printed-variable in test-level content").
 
+### Q-63: An attempt that does not count is not announced as ended
+
+- **Kind:** silent
+- **Decided:** 2026-12-11, user (the brief for `qc-item-attempt-ended`; roadmap 5 phase 21)
+- **QTI:** info model §5.45 (`qti-end-attempt-interaction@count-attempt`, Q-51) says whether the
+  button counts; QTI does not say whether a run that does not count is an ended attempt, or whether
+  an event for "the attempt ended" should follow it.
+- **Open in QTI:** whether an end that does not count is an ended attempt for the host.
+- **We do:** `qc-item-attempt-ended` is sent for a counted attempt only: a run that counts
+  (`<test-end-attempt>`, an end-attempt interaction with `count-attempt` not `"false"`,
+  `processResponse()`, Next in a linear part, `submit()` of a simultaneous part). It is not sent for
+  `processResponse(false)`, for `count-attempt="false"`, nor for `setOutcomes()`. A host that wants
+  the hint's outcomes listens to `qc-item-outcomes-changed`.
+- **Rejected:** announcing every end, counted or not: a host that switches view on the event would
+  switch on a hint, and `numAttempts` would be the same before and after it.
+- **Recorded also in:** [host-api.md](host-api.md) → `<qti-item>` events; the story
+  `qti-end-attempt-interaction.announces.api.stories.ts`; `qti-item.attempt-ended.api.stories.ts`.
+
 ### Q-62: Where and when test feedback shows
 
 - **Kind:** silent

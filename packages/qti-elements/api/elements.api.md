@@ -86,6 +86,8 @@ export interface PublicEventDeclaration {
 export interface PublicItemEventMap {
     'qc-feedback-hide': CustomEvent<FeedbackEventDetail>;
     'qc-feedback-show': CustomEvent<FeedbackEventDetail>;
+    // Warning: (ae-forgotten-export) The symbol "ItemAttemptEndedDetail" needs to be exported by the entry point index.d.ts
+    'qc-item-attempt-ended': CustomEvent<ItemAttemptEndedDetail>;
     'qc-item-outcome-changed': CustomEvent<OutcomeChangedDetails>;
     'qc-item-outcomes-changed': CustomEvent<OutcomesChangedDetails>;
     // (undocumented)
@@ -125,6 +127,8 @@ export class QtiAssessmentItem extends LitElement {
     readonly: boolean;
     // (undocumented)
     render(): TemplateResult<1>;
+    // @internal
+    reportAttemptEnded(): void;
     // (undocumented)
     reportValidity(): void;
     // (undocumented)

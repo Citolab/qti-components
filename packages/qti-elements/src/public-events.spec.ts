@@ -23,10 +23,11 @@ describe('public item events', () => {
     for (const name of Object.keys(PUBLIC_ITEM_EVENTS)) expect(text, name).toContain(`'${name}'`);
   });
 
-  it('every declared name uses the qc- prefix, and its alias the cito- prefix', () => {
+  it('every declared name uses the qc- prefix, and an alias the cito- prefix', () => {
     for (const [name, { deprecated }] of Object.entries(PUBLIC_ITEM_EVENTS)) {
       expect(name.startsWith('qc-')).toBe(true);
-      expect(deprecated).toBe(name.replace(/^qc-/, 'cito-'));
+      // An event new in 10.0 has no alias; one renamed from 9.x has exactly its cito- name.
+      if (deprecated !== undefined) expect(deprecated).toBe(name.replace(/^qc-/, 'cito-'));
     }
     expect(text.match(/'cito-[a-z-]+'/g)).toBeNull();
   });

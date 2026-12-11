@@ -933,11 +933,12 @@ source (`qti-assessment-item.ts`, `test-base.ts`); the host not read or run
 ### Adaptive items: the end of an attempt through public events (roadmap 5, phase 21)
 
 Status: recommended; the host relies on an internal event today
-Members: `qti-item-context-updated` (internal), `qc-test-state-changed`, `qc-item-attempt-ended` (planned)
-Do: `useAdaptiveItems` listens to `qti-item-context-updated`, which is internal: it can be renamed
-or stop bubbling without notice. Listen to `qc-test-state-changed` instead and read the item's
-`completionStatus` and `numAttempts` from `state.items[].variables`. Once `qc-item-attempt-ended`
-is sent (`{ item, numAttempts, completionStatus }`, its own step in roadmap 5 phase 21), switch to
-that. `qc-item-outcomes-changed` is no substitute: it is sent when outcomes change, not when an
-attempt ends.
+Members: `qti-item-context-updated` (internal), `qc-item-attempt-ended` (`{ item, numAttempts, completionStatus }`)
+Do: switch `useAdaptiveItems` from `qti-item-context-updated` (internal: it can be renamed or stop
+bubbling without notice) to `qc-item-attempt-ended`, now. It is sent after every counted attempt, once
+its outcomes are final, whichever way the attempt ended (`<test-end-attempt>`, an end-attempt
+interaction, Next in a linear part, `submit()` of a simultaneous part); not for a run that does not
+count (Q-63). An item of a simultaneous part that was never rendered gets none: take those from
+`qc-test-part-submitted` (`{ testPart, items }`). `qc-item-outcomes-changed` is no substitute: it is
+sent when outcomes change, not when an attempt ends.
 Evidence: from the CitoTestUit upgrade report (2026-12-11); the host not read or run

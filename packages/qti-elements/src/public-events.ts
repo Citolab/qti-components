@@ -47,6 +47,20 @@ export interface FeedbackEventDetail {
   itemIdentifier?: string;
 }
 
+/**
+ * The detail of `qc-item-attempt-ended`: an attempt ended and its outcomes are final.
+ *
+ * @public
+ */
+export interface ItemAttemptEndedDetail {
+  /** The item's identifier. */
+  item: string;
+  /** The attempts counted so far, the one that ended included. */
+  numAttempts: number;
+  /** The item's `completionStatus` once this attempt's outcomes are applied. */
+  completionStatus: string;
+}
+
 /** @public */
 export interface PublicItemEventMap {
   // `qc-item-rendered` (detail: the `QtiAssessmentItem`) is added by qti-assessment-item.ts, so this
@@ -61,6 +75,13 @@ export interface PublicItemEventMap {
   'qc-item-outcome-changed': CustomEvent<OutcomeChangedDetails>;
   /** All the outcomes one update applied, after the item context is published. */
   'qc-item-outcomes-changed': CustomEvent<OutcomesChangedDetails>;
+  /**
+   * An attempt ended and its outcomes are final. Sent once per counted attempt, whichever way it
+   * ended (`<test-end-attempt>`, an end-attempt interaction, `processResponse()`, Next in a linear
+   * part, the submit of a simultaneous part). Not sent for a run that does not count an attempt, nor
+   * for `setOutcomes()`.
+   */
+  'qc-item-attempt-ended': CustomEvent<ItemAttemptEndedDetail>;
   /** Cancelable: `preventDefault()` keeps the rubric block where it is. */
   'qc-item-rubric-placement': CustomEvent<RubricPlacement>;
   /**
@@ -83,6 +104,8 @@ export const PUBLIC_ITEM_EVENTS: Record<PublicItemEventName, PublicEventDeclarat
   'qc-item-set-outcomes': { kind: 'request', scope: 'item', deprecated: 'cito-item-set-outcomes' },
   'qc-item-outcome-changed': { kind: 'notification', scope: 'item', deprecated: 'cito-item-outcome-changed' },
   'qc-item-outcomes-changed': { kind: 'notification', scope: 'item', deprecated: 'cito-item-outcomes-changed' },
+  // New in 10.0: no `cito-` alias.
+  'qc-item-attempt-ended': { kind: 'notification', scope: 'item' },
   'qc-item-rubric-placement': { kind: 'notification', scope: 'item', deprecated: 'cito-item-rubric-placement' },
   'qc-feedback-show': { kind: 'notification', scope: 'item', deprecated: 'cito-feedback-show' },
   'qc-feedback-hide': { kind: 'notification', scope: 'item', deprecated: 'cito-feedback-hide' }
