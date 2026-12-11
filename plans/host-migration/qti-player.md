@@ -216,6 +216,20 @@ Do: in `examples/examenkompas/index.html` remove the two rules the page adds to 
 template: `qti-outcome-declaration { display: none !important }` (line 215), which hid declarations
 that `view="scorer"` showed, and `qti-rubric-block:has(> qti-content-body:empty) { display: none }`
 (line 213). A declaration is never shown, and an empty rubric block takes no space, in the theme
-itself (Q-64, Q-65).
+itself (Q-65, Q-66).
 Evidence: read from `examples/examenkompas/index.html:213,215` and from the qti-components theme,
 not run
+
+### A handed-in part is recorded (Q-64, issue #558)
+
+Status: recommended (10.0): `activeTestpart.submitted` replaces the guess from `numAttempts`
+Members: `<test-stamp>` `activeTestpart.submitted`, `computedContext` `testParts[].submitted`,
+`state` `session.submittedParts`, `qc-test-part-submitted` (`items: []` when no item was opened)
+Do: in `examples/examen` the hand-in heading and its checks read
+`activeTestpart.items.some((i) => i.numAttempts > 0)` (`examen/index.html:260`, `:261`, `:266`,
+`:278`) to tell whether the part was handed in. That is wrong when the hand-in opened no item. Read
+`activeTestpart.submitted` instead. The per-item checks (`item.numAttempts > 0` in the overview
+list) stay. Issue #558 counted six such checks across `examen` and `facet`; the grep finds four, all
+in `examen`, and none in `facet`: check `facet` by hand, since its hand-in may read another signal.
+Evidence: read from `examples/examen/index.html` (grep for `numAttempts > 0`) and the qti-components
+`plans/host-migration/qti-player.md` entries; not run.

@@ -177,6 +177,12 @@ export interface DeliveryState {
    * plugin reads its own entry).
    */
   plugins: Record<string, unknown>;
+  /**
+   * The test parts with simultaneous submission that were handed in, by test-part identifier: set by
+   * the whole-part hand-in, or by a time limit that ends the part (`plans/qti-decisions.md` Q-8, #558).
+   * Absent until one is; a part never handed in is not listed. Only a simultaneous part is ever listed.
+   */
+  submittedParts?: string[];
   /** One entry per instance in `order`. */
   items: Record<ItemInstanceId, ItemDeliveryState>;
 }
@@ -299,5 +305,12 @@ export function parseDeliveryState(value: unknown): DeliveryState {
   if (!Array.isArray(order) || !order.every(known)) fail('order', 'an array of instance ids in items');
   if (current !== null && !known(current)) fail('current', 'null or an instance id in items');
   if (!isRecord(plugins)) fail('plugins', 'an object');
+  const { submittedParts } = value;
+  if (
+    submittedParts !== undefined &&
+    !(Array.isArray(submittedParts) && submittedParts.every(p => typeof p === 'string'))
+  ) {
+    fail('submittedParts', 'an array of test part identifiers');
+  }
   return value as unknown as DeliveryState;
 }

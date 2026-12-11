@@ -49,6 +49,12 @@ export interface TestBaseInterface extends LitElement {
   holdOutcomes(itemRefID: string, outcomes: readonly { identifier: string; value: unknown }[] | null): void;
   /** @internal The outcomes held for an item, cleared as they are taken. */
   takeHeldOutcomes(itemRefID: string): { identifier: string; value: string | string[] | null }[];
+  /** @internal The simultaneous test part is handed in (or ended by a limit): listed in `submittedParts`. */
+  submitPart(testPart: string): void;
+  /** @internal Whether the simultaneous test part was handed in. */
+  partSubmitted(testPart: string): boolean;
+  /** @internal A restored state's parts handed in; replaces the live list, none clears it. */
+  restoreSubmittedParts(testParts: readonly string[]): void;
 }
 
 /**
@@ -149,6 +155,23 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
      */
     holdOutcomes(itemRefID: string, outcomes: readonly { identifier: string; value: unknown }[] | null): void {
       this.#writeItem(itemRefID, { pendingOutcomes: outcomes });
+    }
+
+    /** @internal */
+    submitPart(testPart: string): void {
+      this.#values.submitPart(testPart);
+      this.#commit();
+    }
+
+    /** @internal */
+    partSubmitted(testPart: string): boolean {
+      return this.#values.delivery.submittedParts?.includes(testPart) ?? false;
+    }
+
+    /** @internal */
+    restoreSubmittedParts(testParts: readonly string[]): void {
+      this.#values.restoreSubmittedParts(testParts);
+      this.#commit();
     }
 
     /**
