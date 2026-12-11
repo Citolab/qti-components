@@ -347,6 +347,8 @@ entries in `kennisnet.md`):
   stays, variables do not. `qti-test.setOutcomes(outcomes, itemRefId)` works, also for an item not on
   screen, and is what `kennisnet.md` now recommends. Proposed for phase 9 (a load's lifecycle):
   restore before `qc-item-rendered`, or say on this event that variables are written through the test.
+  Decided 2026-12-11 (issue #550, closed): the order stays and the event says so (host-api.md →
+  Decided).
 - Without `<test-navigation>` nothing ends an attempt: `qc-test-end-attempt` reaches `qti-test`
   but only `test-navigation` handles it, and used items are not closed (run); `computedContext`
   is provided there too (read). host-api.md's example and its Deprecated row still say to leave
@@ -432,6 +434,8 @@ Plan: CLAUDE.md → Releasing.
       so they can run 10.0 on the day it is released (decided 2026-11-30). For CitoTestUit and
       Examenkompas, check their host-migration entries against it. QTI-Editor has no
       host-migration file.
+- [ ] The package READMEs (`packages/qti-components`, `packages/qti-extended`) link to `main`
+      instead of `next`, and drop their prerelease note (added 2026-12-11).
 - [ ] Leave pre mode, merge `next` into `main`, release 10.0; cut `9.x` first. `next` becomes 11.
 
 ### 12. Design tokens: one source for the tier-1 inputs

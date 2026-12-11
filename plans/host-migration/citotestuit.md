@@ -910,23 +910,26 @@ Evidence: read from `PrototypesQTI/CitoTestUit/frontend/packages/ui/src/qti/item
 
 ### React types: `ref` takes a `RefObject`; mixin members become props (issues #549, #551)
 
-Status: recommended once #549 and #551 ship; nothing breaks on upgrade
+Status: `ref` recommended from the first release whose changelog lists #549 (later than
+`10.0.0-next.77`); the mixin members once #551 ships; nothing breaks on upgrade
 Members: `@citolab/qti-components/react`, `@qti-components/extended/react` (`ref`, `QtiTestProps`)
-Do: once #549 ships, drop the `elementRef()` wrapper and pass a React ref straight to `ref`: on
-`10.0.0-next.75` the umbrella's types lack the `RefObject` arm the extended types have (a build
-bug, not a host one). Once #551 ships, `state`, `view`, `startAt` and the other members declared
-in mixins can be JSX props (React 19 sets them as properties); setting them in code stays fine.
+Do: from the release that ships #549, drop the `elementRef()` wrapper and pass a React ref straight
+to `ref` (`<qti-test ref={useRef<QtiTest>(null)}>`). Up to `next.77` at least, the umbrella's
+types lacked the `RefObject` arm the extended types have (a build bug, not a host one); the
+release's consumer-types check now type-checks a React ref on an element of each package. Once
+#551 ships, `state`, `view`, `startAt` and the other members declared in mixins can be JSX props
+(React 19 sets them as properties); setting them in code stays fine.
 Evidence: from the CitoTestUit upgrade report to `10.0.0-next.75` (2026-12-11), checked against the
 published `.d.ts` files; the host itself not read or run
 
-### `qc-item-rendered` has the item-ref id set (issue #550)
+### `qc-item-rendered`: the item-ref id follows the event (issue #550, closed)
 
-Status: recommended once #550 ships; nothing breaks on upgrade
+Status: nothing to do; keep what you have
 Members: `qc-item-rendered`, the item's `assessmentItemRefId`
-Do: once #550 ships, read `e.detail.assessmentItemRefId` in the listener and drop `renderedItem.ts`
-and the tracker's microtask. On `10.0.0-next.75` the event is sent before the test sets the ref id,
-so the listener sees none. `detail` stays the item; the `{ item, refIdentifier }` shape that
-`host-api.md` listed is dropped (decided 2026-12-11).
+Do: keep `declarationTracker.ts`'s microtask and `renderedItem.ts`. The test sets the ref id right
+after `qc-item-rendered`, in the same task, so the listener sees none and a microtask does. That
+order is documented and stays (decided 2026-12-11; `host-api.md` → Decided). `detail` stays the
+item; the `{ item, refIdentifier }` shape that `host-api.md` listed is dropped.
 Evidence: from the CitoTestUit upgrade report (2026-12-11), the order read from qti-components
 source (`qti-assessment-item.ts`, `test-base.ts`); the host not read or run
 

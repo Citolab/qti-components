@@ -151,7 +151,7 @@ Listen on the test; `detail` is typed in `HTMLElementEventMap`.
 | `qc-test-end-reached`        | A linear test has no next item.                                                                                                                                                                                                                                                | `{}`                                                     | no         | exists                                              |
 | `qc-test-submitted`          | `submit()` finished; test outcomes are final.                                                                                                                                                                                                                                  | `{}`                                                     | no         | exists                                              |
 | `qc-test-part-submitted`     | A simultaneous part was submitted: its opened items' attempt ended.                                                                                                                                                                                                            | `{ testPart, items }`                                    | no         | new (roadmap 1, T6)                                 |
-| `qc-item-rendered`           | An item is in the page, its item-ref id set. Decorate it here.                                                                                                                                                                                                                 | `QtiAssessmentItem`                                      | no         | exists; the ref id is set late (#550)               |
+| `qc-item-rendered`           | An item is in the page. Decorate it here. In a test the ref id and stored values follow in the same task: read `assessmentItemRefId` in a microtask, write values through the test.                                                                                            | `QtiAssessmentItem`                                      | no         | exists                                              |
 | `qc-item-response-changed`   | The candidate changed an answer.                                                                                                                                                                                                                                               | `{ item, responseIdentifier, response }`                 | no         | exists                                              |
 | `qc-item-outcomes-changed`   | Scoring applied outcomes, with their final values.                                                                                                                                                                                                                             | `{ item, outcomes: { identifier, value }[] }`            | no         | exists                                              |
 | `qc-item-attempt-ended`      | A counted attempt ended; outcomes are final (Q-63: not for a run that does not count, nor `setOutcomes()`). Gap: an unrendered item of a simultaneous part gets none, see `qc-test-part-submitted`. |
@@ -307,20 +307,20 @@ simultaneous part is a paper exam"). An item stored from a test restores into a 
 The item events from the `<qti-test>` table, plus the ones a standalone item needs. Inside a test
 they reach `<qti-test>`; on their own they reach `<qti-item>`.
 
-| Event                      | When                                                                                     | `detail`                                                 | Cancelable | Now                            |
-| -------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------- | ------------------------------ |
-| `qc-item-loaded`           | The item XML is parsed; declarations are known.                                          | `{ identifier }`                                         | no         | new                            |
-| `qc-item-load-failed`      | The XML could not be loaded or parsed.                                                   | `{ src, message }`                                       | no         | new; today a `console.error`   |
-| `qc-item-rendered`         | The item is in the page, its item-ref id set. Decorate it here.                          | `QtiAssessmentItem`                                      | no         | exists; ref id set late (#550) |
-| `qc-item-state-changed`    | `state` changed. The one event to persist on.                                            | `QtiItemState`                                           | no         | new                            |
-| `qc-item-response-changed` | The candidate changed an answer.                                                         | `{ item, responseIdentifier, response }`                 | no         | exists                         |
+| Event                      | When                                                                                     | `detail`                                                 | Cancelable | Now                          |
+| -------------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------- | ---------------------------- |
+| `qc-item-loaded`           | The item XML is parsed; declarations are known.                                          | `{ identifier }`                                         | no         | new                          |
+| `qc-item-load-failed`      | The XML could not be loaded or parsed.                                                   | `{ src, message }`                                       | no         | new; today a `console.error` |
+| `qc-item-rendered`         | The item is in the page. Decorate it here; read the ref id in a microtask.               | `QtiAssessmentItem`                                      | no         | exists                       |
+| `qc-item-state-changed`    | `state` changed. The one event to persist on.                                            | `QtiItemState`                                           | no         | new                          |
+| `qc-item-response-changed` | The candidate changed an answer.                                                         | `{ item, responseIdentifier, response }`                 | no         | exists                       |
 | `qc-item-attempt-ended`    | A counted attempt ended; its outcomes are final. Not for `setOutcomes()`, nor for a run that does not count (Q-63). | `{ item, numAttempts, completionStatus }`                | no         | exists (10.0; see the gap below the table) |
-| `qc-item-outcomes-changed` | Scoring applied outcomes, with their final values.                                       | `{ item, outcomes }`                                     | no         | exists                         |
-| `qc-item-feedback-show`    | Feedback is about to show; `preventDefault()` keeps it hidden.                           | `{ kind, identifier, outcomeIdentifier, element, item }` | yes        | `qc-feedback-show`             |
-| `qc-item-feedback-hidden`  | Feedback that was shown is hidden again.                                                 | same                                                     | no         | `qc-feedback-hide`             |
-| `qc-item-answer-key-shown` | The answer key has rendered (`showCorrectResponse`, or after scoring). Decorate it here. | `{ item, elements }`                                     | no         | new                            |
-| `qc-item-correction-shown` | The candidate's verdicts have rendered (`showCandidateCorrection`, or after scoring).    | `{ item, elements }`                                     | no         | new                            |
-| `qc-item-rubric-place`     | A rubric block is about to be placed; `preventDefault()` keeps it.                       | `{ className, element }`                                 | yes        | `qc-item-rubric-placement`     |
+| `qc-item-outcomes-changed` | Scoring applied outcomes, with their final values.                                       | `{ item, outcomes }`                                     | no         | exists                       |
+| `qc-item-feedback-show`    | Feedback is about to show; `preventDefault()` keeps it hidden.                           | `{ kind, identifier, outcomeIdentifier, element, item }` | yes        | `qc-feedback-show`           |
+| `qc-item-feedback-hidden`  | Feedback that was shown is hidden again.                                                 | same                                                     | no         | `qc-feedback-hide`           |
+| `qc-item-answer-key-shown` | The answer key has rendered (`showCorrectResponse`, or after scoring). Decorate it here. | `{ item, elements }`                                     | no         | new                          |
+| `qc-item-correction-shown` | The candidate's verdicts have rendered (`showCandidateCorrection`, or after scoring).    | `{ item, elements }`                                     | no         | new                          |
+| `qc-item-rubric-place`     | A rubric block is about to be placed; `preventDefault()` keeps it.                       | `{ className, element }`                                 | yes        | `qc-item-rubric-placement`   |
 
 `qc-item-loaded`, `qc-item-state-changed` and `qc-item-attempt-ended` are sent inside a test too; there
 `qc-test-state-changed` still carries the whole test.
@@ -884,12 +884,15 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 
 ## Decided
 
-- **`qc-item-rendered` keeps the item as `detail`** (2026-12-11, user; issue #550, from the
-  CitoTestUit upgrade report). The `{ item, refIdentifier }` shape this page listed as the target is
-  dropped: the event is new in 10.0 and changing it now was possible, but the item's
-  `assessmentItemRefId` gives the same once it is set before the event, which #550 fixes. The
-  `cito-item-rendered` alias keeps its 9.x `detail` either way. Renaming `assessmentItemRefId` to
-  `refIdentifier` ("The item you get from `item(id)`") is separate and unchanged.
+- **`qc-item-rendered` keeps the item as `detail`, and its order** (2026-12-11, user; issue #550,
+  closed without a code change, from the CitoTestUit upgrade report). The `{ item, refIdentifier }`
+  shape this page listed as the target is dropped. The event stays ahead of the test: right after
+  it, in the same task, the test sets the item's `assessmentItemRefId` and restores its values from
+  `state`. A host reads the ref id in a microtask (CitoTestUit's `declarationTracker.ts` does) and
+  writes variables through `qtiTest.setOutcomes(outcomes, itemRefId)`, never on the item. The
+  event's JSDoc and `docs/public-api.mdx` say so. The `cito-item-rendered` alias keeps its 9.x
+  `detail`. Renaming `assessmentItemRefId` to `refIdentifier` ("The item you get from `item(id)`")
+  is separate and unchanged.
 - **Test feedback shows where the host places `<test-feedback>`** (2026-12-10, user; #197,
   issue #322). `qti-test-feedback` still renders nothing where it is declared. A host places
   `<test-feedback>` (default `access="atEnd"`, shown once the test is submitted) or

@@ -1,6 +1,6 @@
 # qti-player
 
-Baseline: the examples in `/Users/patrickklein/Projects/Edtech/QTI/qti-player/examples`, on
+Baseline: the examples in [Citolab/qti-player](https://github.com/Citolab/qti-player) (`examples/`), on
 `@next` / pkg.pr.new builds of `@citolab/qti-components`. Plain HTML pages, one per example.
 
 ### `src` on `qti-test`; `test-url` on `test-container` deprecated (roadmap 5 phase 2)
