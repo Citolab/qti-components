@@ -1,5 +1,25 @@
 # @citolab/qti-components
 
+## 10.0.0-next.78
+
+### Minor Changes
+
+- [#556](https://github.com/Citolab/qti-components/pull/556) [`f82cfa6`](https://github.com/Citolab/qti-components/commit/f82cfa6e7dc1ad10682bf1e365df22fa48dab44e) Thanks [@herrKlein](https://github.com/herrKlein)! - New `qc-item-attempt-ended` event: sent on the item after every counted attempt, once its outcomes are final, however the attempt ended (`<test-end-attempt>`, an end-attempt interaction, `processResponse()`, Next in a linear part, `submit()` of a simultaneous part). `detail` is `{ item, numAttempts, completionStatus }`. Not sent for a run that does not count or for `setOutcomes()`, and an unrendered item of a simultaneous part gets none (use `qc-test-part-submitted`). See the host migration note for adaptive items in `plans/host-migration/citotestuit.md`.
+
+### Patch Changes
+
+- [#555](https://github.com/Citolab/qti-components/pull/555) [`094dc88`](https://github.com/Citolab/qti-components/commit/094dc8855b759f28fc36b13101a3b50a337e95b4) Thanks [@herrKlein](https://github.com/herrKlein)! - `ref` in `@citolab/qti-components/react` takes a React ref (`ref={useRef<QtiTest>(null)}`), as it already did in `@qti-components/extended/react`. One manifest run writes the JSX types of both packages, and the umbrella's file was left without the widened `ref` once the extended package built after it ([#549](https://github.com/Citolab/qti-components/issues/549)). A host can drop its ref wrapper: see [CitoTestUit](../plans/host-migration/citotestuit.md#react-types-ref-takes-a-refobject-mixin-members-become-props-issues-549-551).
+
+- [#554](https://github.com/Citolab/qti-components/pull/554) [`5851c63`](https://github.com/Citolab/qti-components/commit/5851c630efcd11cced5777cc2225ad997cd1d21b) Thanks [@herrKlein](https://github.com/herrKlein)! - Both packages have a README on npm: how to install and start a test, what is public (`plans/host-api.md`, the `qc-*` events, the `--qc-*` and `--button-*` tokens), where the migration notes and the qti-player cookbook are, and, for `@qti-components/extended`, which of a player's own features each plugin replaces.
+
+- [#545](https://github.com/Citolab/qti-components/pull/545) [`79dd6d0`](https://github.com/Citolab/qti-components/commit/79dd6d08ff39c5fadcf59192761fe0ca1a1c0eb7) Thanks [@herrKlein](https://github.com/herrKlein)! - Interactions work again in older Chrome (125 and earlier). An interaction that had no element of its own to attach its validation message to passed itself as the anchor, and those browsers reject that with a `NotFoundError`. The error broke the inline choice, select point and position object interactions, and a choice interaction without choices. Now no anchor is passed in that case, and the browser attaches the message to the interaction itself, as before.
+
+## 10.0.0-next.77
+
+### Patch Changes
+
+- [#529](https://github.com/Citolab/qti-components/pull/529) [`6692d99`](https://github.com/Citolab/qti-components/commit/6692d9918247ff5b817936bdb79d72dd4eac9415) Thanks [@herrKlein](https://github.com/herrKlein)! - A `qti-printed-variable` in test-level content, such as `qti-test-feedback`, prints the test's outcome. Before, it read only an item's variables, so `<qti-printed-variable identifier="TEST_SCORE"/>` in test feedback printed nothing. Inside an item it still prints the item's variable. Found in [#197](https://github.com/Citolab/qti-components/issues/197).
+
 ## 10.0.0-next.76
 
 ### Minor Changes

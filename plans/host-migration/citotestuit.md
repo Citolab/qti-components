@@ -907,3 +907,41 @@ card on `qti-assessment-item-ref` stays: QTI element names may still be selected
 corrections sheet in the `<template><style>`.
 Evidence: read from `PrototypesQTI/CitoTestUit/frontend/packages/ui/src/qti/item.css` and
 `assessment-player/*.ts` (the host styling survey, 2026-12-10), not run
+
+### React types: `ref` takes a `RefObject`; mixin members become props (issues #549, #551)
+
+Status: `ref` recommended from the first release whose changelog lists #549 (later than
+`10.0.0-next.77`); the mixin members once #551 ships; nothing breaks on upgrade
+Members: `@citolab/qti-components/react`, `@qti-components/extended/react` (`ref`, `QtiTestProps`)
+Do: from the release that ships #549, drop the `elementRef()` wrapper and pass a React ref straight
+to `ref` (`<qti-test ref={useRef<QtiTest>(null)}>`). Up to `next.77` at least, the umbrella's
+types lacked the `RefObject` arm the extended types have (a build bug, not a host one); the
+release's consumer-types check now type-checks a React ref on an element of each package. Once
+#551 ships, `state`, `view`, `startAt` and the other members declared in mixins can be JSX props
+(React 19 sets them as properties); setting them in code stays fine.
+Evidence: from the CitoTestUit upgrade report to `10.0.0-next.75` (2026-12-11), checked against the
+published `.d.ts` files; the host itself not read or run
+
+### `qc-item-rendered`: the item-ref id follows the event (issue #550, closed)
+
+Status: nothing to do; keep what you have
+Members: `qc-item-rendered`, the item's `assessmentItemRefId`
+Do: keep `declarationTracker.ts`'s microtask and `renderedItem.ts`. The test sets the ref id right
+after `qc-item-rendered`, in the same task, so the listener sees none and a microtask does. That
+order is documented and stays (decided 2026-12-11; `host-api.md` → Decided). `detail` stays the
+item; the `{ item, refIdentifier }` shape that `host-api.md` listed is dropped.
+Evidence: from the CitoTestUit upgrade report (2026-12-11), the order read from qti-components
+source (`qti-assessment-item.ts`, `test-base.ts`); the host not read or run
+
+### Adaptive items: the end of an attempt through public events (roadmap 5, phase 21)
+
+Status: recommended; the host relies on an internal event today
+Members: `qti-item-context-updated` (internal), `qc-item-attempt-ended` (`{ item, numAttempts, completionStatus }`)
+Do: switch `useAdaptiveItems` from `qti-item-context-updated` (internal: it can be renamed or stop
+bubbling without notice) to `qc-item-attempt-ended`, now. It is sent after every counted attempt, once
+its outcomes are final, whichever way the attempt ended (`<test-end-attempt>`, an end-attempt
+interaction, Next in a linear part, `submit()` of a simultaneous part); not for a run that does not
+count (Q-63). An item of a simultaneous part that was never rendered gets none: take those from
+`qc-test-part-submitted` (`{ testPart, items }`). `qc-item-outcomes-changed` is no substitute: it is
+sent when outcomes change, not when an attempt ends.
+Evidence: from the CitoTestUit upgrade report (2026-12-11); the host not read or run

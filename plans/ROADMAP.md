@@ -2,7 +2,7 @@
 
 What we build, in which release, and what is still to decide. The sub-roadmaps hold the phases; this
 file holds the overview, the release rules, what every phase follows, and what was found. Updated
-2026-12-10.
+2026-12-11.
 
 ## At a glance
 
@@ -34,7 +34,7 @@ flowchart LR
 | 4   | [Adaptive selection (CAT)](roadmap-adaptive-selection.md)           | A1–A4  | none                                     | all, after 2                              | todo   |
 | 7   | [The server harness, `apps/server`](server-harness.md)              | N1–N5  | none: a private app, never released      | not tied to a release; N5 after roadmap 3 | todo   |
 | G   | Guardrails (below)                                                  | G1–G5  | G1, the part of G5 phase 17 needs (done) | G2, G3, G4, the rest of G5                | doing  |
-| B   | Browser compatibility (below)                                       | B1–B3  | none                                     | all                                       | todo   |
+| B   | Browser compatibility (below)                                       | B1–B8  | none                                     | all; B6–B8 in qti-player                  | doing  |
 | I   | [The import checker, `qti-import`](qti-import.md)                   | I1–I4  | none: starts now, next to it             | I1–I3 as they land (0.x), I4 with basic   | todo   |
 
 The numbers stay as they were (the plans and code comments name them). What each roadmap does:
@@ -96,9 +96,9 @@ flowchart LR
   P13["5·13 side-effect-free registration"]:::done
   P15["5·15 QTI 3 only"]:::done
   G5a["G5, part: every element in the CEM"]:::done
-  P17["5·17 QTI support matrix"]:::doing
+  P17["5·17 QTI support matrix"]:::done
   P18["5·18 every deviation fixed<br/>F-10, F-11"]:::done
-  P10["5·10 enforcement<br/>(@internal stripped)"]:::todo
+  P10["5·10 enforcement<br/>(unlisted exports @internal)"]:::done
   P11{{"5·11 ship 10.0"}}:::todo
 
   P5 --> P6
@@ -115,8 +115,7 @@ flowchart LR
   P3 --> P11
 ```
 
-**The critical path** is 5·10 → 5·11 (5·6 is done; 5·14 was dropped), with 5·17 next to it (5·18
-is done). 5·2, 5·13, 5·15 and 5·17 can run side by side, each in its own worktree.
+**The critical path** is 5·11 alone: 5·10, 5·17 and 5·18 are done (2026-12-11; 5·14 was dropped).
 
 **Decided for 10.0:**
 
@@ -193,7 +192,7 @@ flowchart LR
     G4["G4 CI gates, axe gate"]:::todo
     G23["G2 rule checks, G3 fixtures vs XSD"]:::todo
     G5r["G5 the rest: design-system contract"]:::todo
-    B["B1–B3 browser baseline, readiness banner"]:::todo
+    B["B1–B8 browser floors, Safari 17.5 fallback,<br/>cross-browser tests in qti-player"]:::todo
   end
 
   V10 --> NAV
@@ -299,15 +298,24 @@ checked when it gets a phase.
 
 Not QTI features, but slots of their own:
 
-| What                                                                                                                                                                                                                                                                                 | Today                                   | Slot                       |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------- | -------------------------- |
-| A processor for response, outcome and template processing without the DOM                                                                                                                                                                                                            | processing runs as custom elements      | roadmap 3                  |
-| `test-container` holding only the current item, not the whole test                                                                                                                                                                                                                   | the whole test is in the DOM            | roadmap 2 (CitoTestUit)    |
-| A .NET port of `delivery`, checked against roadmap 1's test vectors                                                                                                                                                                                                                  | none                                    | after roadmap 2            |
-| [Feature modules](feature-modules.md): load only the QTI a test uses; to investigate, API-neutral                                                                                                                                                                                    | every feature always bundled            | decide with T8; after 10.0 |
-| Keep loaded items in the navigation instead of fetching each again (issue #242); without the #85 race                                                                                                                                                                                | every navigation fetches the item       | 10.x, after roadmap 1 T7   |
-| Corrections options as attributes on the corrections elements (`correct-response-mode`, `full-correct-response-only-when-incorrect`, `host-api.md` → Delivery options); then revisit whether `configContext` still passes unknown keys through (`host-api.md` → Decided, 2026-12-07) | keys of `configContext`, passed through | not decided; after 5·6     |
-| A comment plugin in `qti-extended` (`qc-item-comment`): one per item in a `<template item-ref>`, or following the current item among the controls; from PR #381                                                                                                                      | T3c carries `allow-comment`, no UI      | after roadmap 1 T3c        |
+| What                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Today                                                                          | Slot                                                                  |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| A processor for response, outcome and template processing without the DOM                                                                                                                                                                                                                                                                                                                                                                                                                                                  | processing runs as custom elements                                             | roadmap 3                                                             |
+| `test-container` holding only the current item, not the whole test                                                                                                                                                                                                                                                                                                                                                                                                                                                         | the whole test is in the DOM                                                   | roadmap 2 (CitoTestUit)                                               |
+| A .NET port of `delivery`, checked against roadmap 1's test vectors                                                                                                                                                                                                                                                                                                                                                                                                                                                        | none                                                                           | after roadmap 2                                                       |
+| [Feature modules](feature-modules.md): load only the QTI a test uses; to investigate, API-neutral                                                                                                                                                                                                                                                                                                                                                                                                                          | every feature always bundled                                                   | decide with T8; after 10.0                                            |
+| Keep loaded items in the navigation instead of fetching each again (issue #242); without the #85 race                                                                                                                                                                                                                                                                                                                                                                                                                      | every navigation fetches the item                                              | 10.x, after roadmap 1 T7                                              |
+| Corrections options as attributes on the corrections elements (`correct-response-mode`, `full-correct-response-only-when-incorrect`, `host-api.md` → Delivery options); then revisit whether `configContext` still passes unknown keys through (`host-api.md` → Decided, 2026-12-07)                                                                                                                                                                                                                                       | keys of `configContext`, passed through                                        | not decided; after 5·6                                                |
+| Which items changed since their last check, on the computed item (`computedContext`), so a formative host need not keep its own set (found by roadmap 5 phase 20)                                                                                                                                                                                                                                                                                                                                                          | internal (`#changed` in `test-navigation`); hosts keep a set in `itemData`     | not decided                                                           |
+| Whether a hand-scored outcome (`external-scored`) was set yet, on the computed item: QTI starts a numeric outcome at 0 without a default (info model §4.5), so `score` cannot tell "not graded" from 0 (found by roadmap 5 phase 20)                                                                                                                                                                                                                                                                                       | not exposed; hosts track what they graded                                      | not decided                                                           |
+| A comment plugin in `qti-extended` (`qc-item-comment`): one per item in a `<template item-ref>`, or following the current item among the controls; from PR #381                                                                                                                                                                                                                                                                                                                                                            | T3c carries `allow-comment`, no UI                                             | after roadmap 1 T3c                                                   |
+| Show the `atEnd` `<test-feedback>` of a submitted test again after a restore: today it shows only once `submit()` runs again, so a host that saves `state` (qti-player's classroomready) cannot show the result page from it. Q-62 gets a line (found by the qti-player cookbook audit, 2026-12-11)                                                                                                                                                                                                                        | `<test-feedback>` reacts to `qc-test-submitted` and later outcome changes only | not decided                                                           |
+| Say why feedback shows: `qc-feedback-show` (to become `qc-item-feedback-show`) has no cause, so a host cannot tell feedback from a just-ended attempt from feedback restored with a session; qti-player's vraagtypen guesses with a timer (cookbook audit)                                                                                                                                                                                                                                                                 | `detail`: `{ kind, identifier, outcomeIdentifier, element, item }`             | not decided                                                           |
+| The test's own first navigation is not a candidate's: `qc-test-navigate` is sent for it too, and qti-player's wikiwijs keeps a `first` flag to skip it. Check whether `start-at` already changes it (cookbook audit)                                                                                                                                                                                                                                                                                                       | sent as any other request                                                      | not decided; check after `start-at` adoption                          |
+| Stimulus placement by the host: `qti-assessment-stimulus-ref` text goes into the item's own slot, so qti-player's examen and CitoTestUit move it with their own code (`qti-assessment-stimulus-ref-connected`, `applyStimulusReferences.ts`). A cancelable placement event, like `qc-item-rubric-place` (cookbook audit)                                                                                                                                                                                                   | host code on the old `qti-` events                                             | not decided                                                           |
+| Render cost of `navigate="section"`: a section of about 14 items repaints in full on every answer and scroll; qti-player's examen sets `content-visibility: auto` on `qti-assessment-item-ref` (50-1000 ms per frame without it). The theme sets it, or the section renders fewer items (cookbook audit)                                                                                                                                                                                                                   | the host sets it                                                               | not decided; next to "`test-container` holding only the current item" |
+| Tokens for what `::part()` still does in hosts: the feedback shape (`box-shadow`, accent border, tint of `::part(feedback)`), button padding, alignment, minimum size and border width (`::part(button)`), and the on/disabled look of `test-*` elements that hosts select by attribute (`[disabled]`, `[shown]`, `[bookmarked]`). "Tokens only" (host-api.md → Decided, 2026-12-10) promised a token where a look cannot be had; these have none and no plan. Decide per item: a token, or lost to hosts (cookbook audit) | hosts use `::part()` and attribute selectors; qti-player pages in 8 places     | not decided                                                           |
+| Build `--qc-color-bookmark` (`<test-bookmark>`) and `--qc-size-sheet` (`<test-character-sheet>`) as `@cssprop` component tokens: decided 2026-12-10 (host-api.md → Decided), no step builds them. qti-player's examenkompas sets `--qti-bookmark-color` and `--test-character-sheet-width` on `::part(sheet)` meanwhile                                                                                                                                                                                                    | decided, not built                                                             | not placed; `qti-extended`                                            |
 
 Test navigation (everything about moving through a `qti-assessment-test`) is in roadmap 1's "QTI
 test support" table; adaptive selection is roadmap 4.
@@ -412,24 +420,60 @@ axe violation without `a11y-todo`, a type error in a story or spec, and an undoc
 
 ## B. Browser compatibility and the readiness banner
 
-Plan: this section, added 2026-11-02; not decided step by step yet. Each step is its own PR into
-`next`.
+Plan: this section, added 2026-11-02, rewritten 2026-12-11 with the user (see "Found"): we state
+which browsers we support, keep a fallback only where a supported browser needs it, and test
+across browsers in qti-player instead of here. B1 to B3 keep their numbers; B4 to B8 are new.
+B1, B4 and B5 are PRs into `qti-components`; B6 to B8 are PRs in
+[qti-player](https://github.com/Citolab/qti-player). All of it is 10.x: none of it holds up 10.0.
 
-First the latest stable Safari, Chrome and Firefox, and the current Firefox ESR. The legacy
-baseline is Safari 16.4+, Chrome 111+ and Firefox 121+: proposed minimums that look reachable
-with polyfills and small fixes, to be verified. It includes first-generation iPad Pros on iPadOS
-16.4 or later; a Chromebook follows its installed Chrome. `.browserslistrc` has the Safari/iOS 16.4
-floor today (unguarded `attachInternals`), not the Chrome and Firefox ones.
+What a browser needs is what `<test-feature-support-check>` checks
+(`packages/qti-extended/src/test-feature-support-check/feature-support.ts`). The version that has
+every `required` feature, read from release notes and caniuse on 2026-12-11 (only Chrome was run):
 
-- [ ] **B1** Close the gaps on the baseline. Keep the custom-state shim and the CSS transforms: they
-      fix custom states, not compatibility as a whole. Cover what is left in popovers, dropdown
-      positioning, theme colours, scoped styles and correction-state styling. Known: in Chrome 120 a
-      drag bank's placeholders do not show (issue #326, `pnpm run test:legacy`).
-- [ ] **B2** Verify on the baseline, a real first-generation iPad Pro included: answer selection,
-      dropdowns, drag and drop, validation, navigation, and submitting and restoring responses.
-      Document the known limitations.
-- [ ] **B3** An optional `<test-browser-support>` in `qti-extended` that shows a readiness banner once
-      the polyfills have initialized:
+| Browser        | Has every required feature | Set by                                                             | Floor we support (2026-12-11)    |
+| -------------- | -------------------------- | ------------------------------------------------------------------ | -------------------------------- |
+| Chrome, Edge   | 125 (run in CfT 125)       | anchor positioning, `round()`, `:state()`; 128 for the optional    | current or two before (proposed) |
+| Safari, iPadOS | 26.0                       | anchor positioning; `@scope`, `:state()` 17.4; `light-dark()` 17.5 | 17.5, with B1's anchor fallback  |
+| Firefox        | 147                        | anchor positioning; `@scope` 146; `:state()` 126                   | 147, which includes ESR 153      |
+
+Decided with the user on 2026-12-11:
+
+- **Safari and iPadOS from 17.5**, the first with `light-dark()`, `@scope` and `:state()`. Safari
+  17.5 to 18 have no anchor positioning, so B1 builds a fallback for it. First-generation iPad Pros
+  stop at iPadOS 16 and are not supported; the iPads that stopped at iPadOS 17 are.
+- **Firefox from 147**, which includes the current ESR (153); ESR 140 is not supported. Firefox
+  ships every two weeks since September 2026, so "two versions back" would be a month.
+- **Chrome and Edge**: the rule ("current or two versions back", Cito's, the same as Trifork's
+  Chromebook statement) is written into `host-api.md` in B4, not before.
+- **The removal (B5) is 10.x**, on `main`: the custom-state shim keeps shipping in 10.0.
+- The 2026-11-02 legacy floors (Safari 16.4, Chrome 111, Firefox 121) are dropped: they lack
+  `light-dark()` and `@scope`, which the theme needs without a fallback. Every browser the
+  custom-state shim was written for (Safari 16.4–17.3, Chrome before 125) is below the new floors.
+
+- [ ] **B1** Safari 17.5 to 18 run every test (rewritten 2026-12-11; it was "close the gaps on the
+      legacy baseline"). Needs nothing.
+
+  Decided before it:
+
+  - First measure: run the suites (or qti-player's flows) in Mobile Safari on the iOS 17.5 and 18
+    simulator runtimes (Xcode), since Playwright ships only its current WebKit and cannot run an
+    older one. The banner lists only CSS and DOM features; JavaScript the build does not transpile
+    for 17.5 (the `.browserslistrc` targets) shows up here too.
+  - A fallback for anchor positioning where a test needs it to work: the inline-choice dropdown and
+    the graphic-order numbers (`qti-inline-choice-interaction.styles.ts`,
+    `qti-graphic-order-interaction.ts` and its styles). The corrections badges in
+    `qti-text-entry-interaction-correction.ts` and `qti-extended-text-interaction-correction.ts`
+    (which already has an `@supports not (anchor-name)` fallback) are checked too.
+  - Once the fallback lands, `anchor-positioning` moves from `required` to `optional` in
+    `feature-support.ts`, so the banner is orange, not red, in Safari 17.5 to 18.
+  - Issue #326 (a drag bank's placeholders in Chrome 120) closes: Chrome 120 is below the floor.
+
+- [ ] **B2** Check by hand on Safari 17.5 and 18 and on a real iPad (rewritten 2026-12-11; it was the
+      first-generation iPad Pro): answer selection, dropdowns, drag and drop, validation,
+      navigation, submitting and restoring. Before each major, and once after B1. Known limitations
+      go on B4's site page.
+- [x] **B3** An optional `<test-feature-support-check>` in `qti-extended` (named `<test-browser-support>`
+      until 2026-12-11) that shows a readiness banner once the polyfills have initialized:
 
   - green: every capability the test needs works, verified fallbacks included;
   - orange: optional functionality is missing, or compatibility is not verified;
@@ -439,11 +483,125 @@ floor today (unguarded `attachInternals`), not the Chrome and Firefox ones.
   small behavioural probes. `named-feature()` is an optional enhancement; its absence never rejects
   a browser.
 
-Done when: the baseline passes the essential test-taking flows, the known limitations are
-documented, and the banner reports readiness against what the test actually needs.
+  Built 2026-12-11. Green shows nothing; orange and red show a banner where the host places it.
+  "Compatibility not verified" is not reported yet: nothing tells the element which browsers B2
+  verified. The minimums it encodes come from running the suites in Chrome for Testing 120 and 125:
+  125 runs every test once `setValidity` no longer anchors to the element itself (fix on `main`),
+  128 runs everything as intended (`position-try-fallbacks`, standard CSS `zoom`). Placed on every
+  qti-player example.
+
+- [ ] **B4** The browser baseline as host API. Needs B1 (the Safari floor holds only with its
+      fallback).
+
+  - An entry in `host-api.md` → Decided with the floors above: Chrome and Edge current or two
+    before (125 the lowest the code runs on, 128 the first that runs everything as intended),
+    Safari and iPadOS 17.5, Firefox 147 with ESR 153.
+  - A "Browser support" page on the Astro site, with B2's known limitations.
+  - `.browserslistrc` set to the floors. It changes what autoprefixer and the build write: diff the
+    built CSS and JS and run the kennisnet VRT before and after.
+  - The floors and the banner's `required` list are one statement: a feature becomes `required`
+    only together with a floor that has it. The PR says how a check keeps them together (a spec
+    over `feature-support.ts` against the floors, or one table both read).
+  - Not QTI behaviour, so no `qti-decisions.md` entry. No host-migration entries: no host runs a
+    browser below the floors that works today.
+
+- [ ] **B5** Remove what exists only for browsers below the floors, in 10.x on `main`. Needs B4 and
+      B6's old-Chrome run (it takes over the one real-browser check that goes: the feature check's
+      red banner).
+
+  Goes:
+
+  - The `legacy` Vitest project, the `*.legacy.spec.ts` exclude, `legacyChromePath` and
+    `requireLegacyChrome` (`vitest.config.ts`); `test:legacy` and `test:legacy:install`
+    (`package.json`); the `*-legacy-*.png` lines in `.gitignore`.
+  - The three legacy specs:
+    `packages/qti-corrections/src/stories/kennisnet/kennisnet.legacy.spec.ts`,
+    `packages/qti-extended/src/test-feature-support-check/test-feature-support-check.legacy.spec.ts`,
+    `tools/testing/legacy/state-fallback.legacy.spec.ts`.
+  - `tools/testing/legacy-chrome.mjs` moves to qti-player (B6), not deleted; it extracts only on
+    macOS (`ditto`), so it gains a linux64 path there.
+  - The custom-state shim (`packages/qti-base/src/utils/custom-state-set.ts`, its spec, and where
+    it is installed) and the PostCSS fallback (`tools/postcss/custom-state-fallback.mjs`, its spec,
+    its line in `postcss.config.mjs`), so the theme's ~250 `:state()` selectors lose their
+    `[data-state~=…]` arms. `:state()` becomes a `required` check in `feature-support.ts`, whose
+    header says the shim covers it.
+  - The `@supports (width: round(…))` guard in `qti-choice-interaction.styles.ts`: `round()` is in
+    every floor (Safari 15.4, Firefox 118).
+  - The Storybook baseline overlay's "Legacy Chrome 120" source
+    (`.storybook/extensions/baseline-overlay.ts`, which names a `test:vrt:legacy` script that does
+    not exist).
+  - Mentions: `CLAUDE.md` (the `legacy` project), `.claude/rules/tests.md` ("Legacy Chrome is a
+    manual `LEGACY=1` run"), `CONTRACT.md` §10 (the split of mixed `:state()` lists), the comments
+    in the kennisnet `story-width.ts`, `register-globally.ts` and `with-correction.ts`, and the
+    feature check's stories.
+
+  Stays: `observable-polyfill` in the drag-drop core (Safari and Firefox have no Observable); B1's
+  anchor fallbacks; testing in Chromium only here (`.claude/rules/tests.md`); the kennisnet VRT,
+  which guards the theme. A `minor` changeset for each package it touches. The list was read on
+  2026-12-11: search again for "Chrome 1", "Safari 1", "legacy" and `data-state` before the PR.
+
+- [ ] **B6** qti-player runs its tests in Chromium, Firefox and WebKit, in its CI. Needs nothing.
+
+  Decided before it:
+
+  - Vitest browser `instances` for `chromium`, `firefox` and `webkit` (`vitest.workspace.js`,
+    Playwright). A test that cannot run in one browser says why and names an issue; no browser is
+    skipped as a whole.
+  - Playwright pinned exactly (today `^1.58.2`), so a browser build changes only with a commit.
+  - A `test` job in `.github/workflows/publish.yml` on push and pull request; deploy needs it and
+    runs on `main` only. Today the workflow only builds and deploys.
+  - An optional old-Chrome run: `legacy-chrome.mjs` (from qti-components, B5) downloads Chrome for
+    Testing at 125 and at 120, and the run checks that every example shows the orange banner in
+    125 and the red one in 120. By hand (`workflow_dispatch`) and locally, not on every PR.
+
+- [ ] **B7** qti-player tests the qti-components that is about to ship. Needs B6.
+
+  Decided before it:
+
+  - `package.json` pins an exact prerelease (`10.0.0-next.75`), which stays what the deployed site
+    runs. A job installs `@citolab/qti-components@next` and `@qti-components/extended@next` over
+    the pin and runs the tests: nightly, and by hand.
+  - The same job takes a pkg.pr.new URL pair as a `workflow_dispatch` input, so a qti-components PR
+    is tried before it merges. Started by hand first; a `repository_dispatch` from qti-components'
+    pkg.pr.new workflow needs a token with access to qti-player, decided once the hand-run is used.
+  - A failure there is a qti-components bug (an issue there) or a cookbook change (a PR here),
+    never a skipped test.
+
+- [ ] **B8** Screenshot comparison in qti-player (`toMatchScreenshot`, Vitest browser). Needs B6.
+
+  Decided before it:
+
+  - Baselines per browser, rendered in the Playwright Docker image of the pinned version, locally
+    (`docker run`) and in CI alike: macOS and Linux render fonts differently, so no baseline is
+    made on a Mac.
+  - A few stable pages, not every example: proposed `minimal` (no theme), one themed example's
+    first item, `wikiwijs` after Nakijken (the marks) and `examenkompas` in the scorer view. Picked
+    at the start of the step.
+  - qti-components' kennisnet VRT stays and guards the theme in Chromium; qti-player's screenshots
+    guard what a browser renders differently and the host pages. The same item is not
+    screenshotted in both.
+  - Re-blessing is a claim, as in `.claude/rules/tests.md`: every changed PNG is opened and the
+    change named in the PR.
+
+Done when: the floors are stated in `host-api.md` and on the site and agree with the banner, Safari
+17.5 to 18 run every test, no code or tooling in qti-components exists only for browsers below the
+floors, and qti-player's CI runs the cookbook flows and screenshots in Chromium, Firefox and WebKit
+against `@next` and a PR's build.
 
 ## Found
 
+- 2026-12-11: roadmap B rewritten with the user, who asked whether old-browser tests should move
+  to qti-player. Running the suites in Chrome for Testing 120 and 125 (B3) showed that the code
+  needs anchor positioning, `light-dark()`, `round()` and `@scope` without a fallback, so the
+  2026-11-02 legacy floors could not be reached by closing small gaps. Decided: Safari and iPadOS
+  from 17.5 with an anchor-positioning fallback (B1), Firefox from 147 with ESR 153, the Chrome rule
+  written in B4; the old-browser code and the `LEGACY=1` tooling go in 10.x (B5); cross-browser
+  tests and screenshots move to qti-player (B6–B8).
+- 2026-12-11: roadmap 5 phase 20 (the Kennisnet flow in the qti-player wikiwijs example) left three
+  findings. `submit()` not closing an individual part's items is roadmap 1 T7 (Q-60). Which items
+  changed since their last check, and whether a hand-scored outcome was set yet, are rows under
+  "Not yet in a sub-roadmap", not decided. The SCORE of 0 without a default is QTI's (info model
+  §4.5), not a bug.
 - 2026-12-10: the Q5 stories (roadmap 5 phase 17) found that extended text renders
   `format="xhtml"` as plain text and has no `qti-counter-up`/`qti-counter-down`. Both go to 10.x
   (user): `xhtml` is a deviation until then (Q-58, the support matrix shows `@format` partial); the

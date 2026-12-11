@@ -301,7 +301,7 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
     it.todo('adds the "Juiste antwoord" heading above the answer key in qc-item-answer-key-shown (roadmap 5 phase 9)');
     it.todo('adds the check, cross and minus icons to the verdicts in qc-item-correction-shown (roadmap 5 phase 9)');
     it.todo(
-      'reads refIdentifier from qc-item-rendered instead of pairing it with qc-test-navigated (roadmap 5 phase 9)'
+      'reads assessmentItemRefId in a microtask from qc-item-rendered instead of pairing it with qc-test-navigated (#550)'
     );
   });
 

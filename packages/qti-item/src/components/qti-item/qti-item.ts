@@ -38,6 +38,7 @@ import type { ComputedItemContext } from '@qti-components/base';
  * @attr inline-choice-autosize - Delivery option: `true` (default) or `false`, size an inline choice to its widest option.
  * @attr pci-sandbox - Delivery option: the `sandbox` attribute of every portable custom interaction's iframe.
  * @attr pci-allow - Delivery option: the `allow` attribute (permissions policy) of every portable custom interaction's iframe.
+ * @fires qc-item-attempt-ended - A counted attempt ended and its outcomes are final (`{ item, numAttempts, completionStatus }`).
  *
  * ```html
  * <qti-item view="scorer">

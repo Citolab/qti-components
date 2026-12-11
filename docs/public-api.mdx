@@ -106,7 +106,7 @@ All bubble and are composed. Each has a deprecated `cito-item-*` alias for one m
 | Event                           | Status        | Notes                                                                                     |
 | ------------------------------- | ------------- | ----------------------------------------------------------------------------------------- |
 | `qti-assessment-item-connected` | **Supported** | `detail` is the item element.                                                             |
-| `qc-item-rendered`              | **Supported** | `detail` is the item element, once it has rendered.                                       |
+| `qc-item-rendered`              | **Supported** | `detail` is the item. In a test, read `assessmentItemRefId` in a microtask.               |
 | `qc-item-response-changed`      | **Supported** | The candidate answered. `detail`: `{ item, responseIdentifier, response }`.               |
 | `qc-item-outcome-changed`       | **Supported** | `detail`: `{ item, outcomeIdentifier, value }`, once per outcome per update, final value. |
 | `qc-item-outcomes-changed`      | **Supported** | `detail`: `{ item, outcomes: [{ identifier, value }] }`, once per update.                 |

@@ -38,7 +38,8 @@ export default defineConfig({
             { label: 'Persist & Restore', slug: 'qti-test/persist-and-restore' },
             { label: 'Time Limits', slug: 'qti-test/time-limits' },
             { label: 'Delivery Options', slug: 'qti-test/delivery-options' },
-            { label: 'View Helpers', slug: 'qti-test/view-helpers' }
+            { label: 'View Helpers', slug: 'qti-test/view-helpers' },
+            { label: 'Browser Support', slug: 'qti-test/browser-support' }
           ]
         },
         {

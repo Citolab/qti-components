@@ -82,6 +82,12 @@ export const ShowsTheEndOfTestFeedbackThatAppliesAfterSubmit: Story = {
       await waitFor(() => expect(atEnd.getByRole('heading', { name: 'Well done' })).toBeVisible());
       expect(atEnd.queryByText('Try again')).toBeNull();
     });
+    await step('The feedback prints the test outcome: "You scored 1 point"', async () => {
+      // query-exception: the printed value is a bare text node in qti-printed-variable's shadow root; no accessible query reaches it
+      const printed = canvas.getByTestId('at-end').querySelector('qti-printed-variable');
+      expect(printed).not.toBeNull();
+      await waitFor(() => expect(printed!.shadowRoot?.textContent?.trim()).toBe('1'));
+    });
   }
 };
 
