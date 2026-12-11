@@ -910,12 +910,15 @@ Evidence: read from `PrototypesQTI/CitoTestUit/frontend/packages/ui/src/qti/item
 
 ### React types: `ref` takes a `RefObject`; mixin members become props (issues #549, #551)
 
-Status: recommended once #549 and #551 ship; nothing breaks on upgrade
+Status: `ref` recommended from the first release whose changelog lists #549 (later than
+`10.0.0-next.77`); the mixin members once #551 ships; nothing breaks on upgrade
 Members: `@citolab/qti-components/react`, `@qti-components/extended/react` (`ref`, `QtiTestProps`)
-Do: once #549 ships, drop the `elementRef()` wrapper and pass a React ref straight to `ref`: on
-`10.0.0-next.75` the umbrella's types lack the `RefObject` arm the extended types have (a build
-bug, not a host one). Once #551 ships, `state`, `view`, `startAt` and the other members declared
-in mixins can be JSX props (React 19 sets them as properties); setting them in code stays fine.
+Do: from the release that ships #549, drop the `elementRef()` wrapper and pass a React ref straight
+to `ref` (`<qti-test ref={useRef<QtiTest>(null)}>`). Up to `next.77` at least, the umbrella's
+types lacked the `RefObject` arm the extended types have (a build bug, not a host one); the
+release's consumer-types check now type-checks a React ref on an element of each package. Once
+#551 ships, `state`, `view`, `startAt` and the other members declared in mixins can be JSX props
+(React 19 sets them as properties); setting them in code stays fine.
 Evidence: from the CitoTestUit upgrade report to `10.0.0-next.75` (2026-12-11), checked against the
 published `.d.ts` files; the host itself not read or run
 
