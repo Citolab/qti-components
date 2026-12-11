@@ -843,9 +843,12 @@ proposal to design).
       `qc-item-response-process`) with `detail.respondWith(promise of outcomes)`, against a
       callback property; where it fires (every ended attempt, and `submit()` of a simultaneous
       part, likely in a batch form).
+- [ ] `qc-item-attempt-ended` (`{ item, numAttempts, completionStatus }`, host-api.md → Hooks) is
+      sent after every ended attempt: `<test-end-attempt>`, a QTI end-attempt interaction,
+      `endAttempt()`, linear Next and `submit()` of a simultaneous part. Additive, and it does not
+      wait for the hook design; an `.api` story per path.
 - [ ] Not caught: the item's own response processing runs as now. Caught: the library waits,
-      applies the outcomes, ends the attempt and sends `qc-item-attempt-ended` (dispatched for
-      the first time).
+      applies the outcomes, ends the attempt and sends `qc-item-attempt-ended`.
 - [ ] An `.api` story per path, and the Kennisnet host test scoring through it.
 - [ ] The request events are hooks (host-api.md → Decided, 2026-12-10): every request is
       cancelable, and `qti-test` and `qti-item` skip their default when a host called
@@ -853,3 +856,7 @@ proposal to design).
 
 Done when: a host scores through its backend with the hook alone, and `qc-item-attempt-ended`
 is sent after every ended attempt.
+
+Found (2026-12-11), the CitoTestUit upgrade to `10.0.0-next.75` (`host-migration/citotestuit.md`):
+its adaptive items need the end of an attempt and listen to the internal `qti-item-context-updated`
+for it. Sending `qc-item-attempt-ended` became its own step, ahead of the hook.

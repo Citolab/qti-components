@@ -907,3 +907,37 @@ card on `qti-assessment-item-ref` stays: QTI element names may still be selected
 corrections sheet in the `<template><style>`.
 Evidence: read from `PrototypesQTI/CitoTestUit/frontend/packages/ui/src/qti/item.css` and
 `assessment-player/*.ts` (the host styling survey, 2026-12-10), not run
+
+### React types: `ref` takes a `RefObject`; mixin members become props (issues #549, #551)
+
+Status: recommended once #549 and #551 ship; nothing breaks on upgrade
+Members: `@citolab/qti-components/react`, `@qti-components/extended/react` (`ref`, `QtiTestProps`)
+Do: once #549 ships, drop the `elementRef()` wrapper and pass a React ref straight to `ref`: on
+`10.0.0-next.75` the umbrella's types lack the `RefObject` arm the extended types have (a build
+bug, not a host one). Once #551 ships, `state`, `view`, `startAt` and the other members declared
+in mixins can be JSX props (React 19 sets them as properties); setting them in code stays fine.
+Evidence: from the CitoTestUit upgrade report to `10.0.0-next.75` (2026-12-11), checked against the
+published `.d.ts` files; the host itself not read or run
+
+### `qc-item-rendered` has the item-ref id set (issue #550)
+
+Status: recommended once #550 ships; nothing breaks on upgrade
+Members: `qc-item-rendered`, the item's `assessmentItemRefId`
+Do: once #550 ships, read `e.detail.assessmentItemRefId` in the listener and drop `renderedItem.ts`
+and the tracker's microtask. On `10.0.0-next.75` the event is sent before the test sets the ref id,
+so the listener sees none. `detail` stays the item; the `{ item, refIdentifier }` shape that
+`host-api.md` listed is dropped (decided 2026-12-11).
+Evidence: from the CitoTestUit upgrade report (2026-12-11), the order read from qti-components
+source (`qti-assessment-item.ts`, `test-base.ts`); the host not read or run
+
+### Adaptive items: the end of an attempt through public events (roadmap 5, phase 21)
+
+Status: recommended; the host relies on an internal event today
+Members: `qti-item-context-updated` (internal), `qc-test-state-changed`, `qc-item-attempt-ended` (planned)
+Do: `useAdaptiveItems` listens to `qti-item-context-updated`, which is internal: it can be renamed
+or stop bubbling without notice. Listen to `qc-test-state-changed` instead and read the item's
+`completionStatus` and `numAttempts` from `state.items[].variables`. Once `qc-item-attempt-ended`
+is sent (`{ item, numAttempts, completionStatus }`, its own step in roadmap 5 phase 21), switch to
+that. `qc-item-outcomes-changed` is no substitute: it is sent when outcomes change, not when an
+attempt ends.
+Evidence: from the CitoTestUit upgrade report (2026-12-11); the host not read or run
