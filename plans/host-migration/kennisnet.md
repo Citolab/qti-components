@@ -900,3 +900,54 @@ order's drag bank and the order layout are not a token matter: ask for what you 
 names and vocabulary classes may still be selected.
 Evidence: read from `PrototypesQTI/Kennisnet/projects/shell/src/lib/styles/qti/` (the host styling
 survey, 2026-12-10), not run
+
+### The formative flow on 10.0, shown in the qti-player wikiwijs example (roadmap 5, phase 20)
+
+Status: recommended; the current flow keeps working (`apps/e2e/src/tests/hosts/kennisnet.spec.ts`
+guards it until the player moves)
+Members: `<test-end-attempt>`, `<test-navigation>`, `qti-item-session-control` `max-attempts`,
+`computedContext` (`numAttempts`, `score`, `maxScore`, `externalScored`, `data`), `itemData`,
+`setOutcomes`, `showCandidateCorrection`, `showCorrectResponse`, `configContext`
+(`correctResponseMode`, `fullCorrectResponseOnlyWhenIncorrect`), the item's `disabled`,
+`qc-item-response-changed`, `qc-item-rendered`, `qc-stamp-context-updated`,
+`postLoadTestTransformCallback`; replaces `updateItemVariables`
+Do: the oefentoets can run on QTI instead of the player's own bookkeeping. The qti-player example
+`examples/wikiwijs` plays it on the demonstration test, as `toetsen.wikiwijs.nl/player/…/formative`
+does, and is the reference to copy from:
+
+- **Unlimited checks.** Give the practice test `max-attempts="0"` (see "An item is locked once its
+  attempts are used" above); where the packages lack it, insert
+  `<qti-item-session-control max-attempts="0"/>` on the test part with
+  `postLoadTestTransformCallback`, as `kennisnet.spec.ts` does.
+- **Nakijken ends the attempt.** `<test-end-attempt>` (or `qc-test-end-attempt`) inside
+  `<test-navigation>` runs the item's response processing and counts the attempt: drop the
+  `numAttempts` and `completionStatus` writes through `updateItemVariables`
+  (`store/actions/check-item.ts:57-81`). Scoring is the item's own response processing; 16 of the
+  17 items of the demonstration test carry it. Backend scoring comes later through a hook (roadmap
+  5, phase 21, not built); until then a backend score still goes in with `setOutcomes` after the
+  attempt ended.
+- **Right is `score >= maxScore`.** Read it from the item in `computedContext` (a `<test-stamp>`
+  template, or `qc-stamp-context-updated`) to hide Nakijken and allow Volgende
+  (`selectors.ts:411`). Partly right counts as wrong. Not `optimal`: QTI has no such stop, and
+  `setOutcomes` does not move it.
+- **Marks between checks.** `showCandidateCorrection(true)` after a check, `false` when the answer
+  changes (`qc-item-response-changed`; `player.ts:322-340`). The test-level call holds for items
+  rendered later, so set it from the item on screen (checked, and not changed since). Which
+  questions changed since their last check is not in `computedContext`: keep it and hand it to the
+  stamp with `itemData` (`item.data.<field>`). No correct answer while practising.
+- **The open question.** Mark its `SCORE` `external-scored="human"` (`computedContext`'s
+  `externalScored`); the candidate's grade goes in with `setOutcomes`, and the marks follow it (see
+  "A hand-scored open question takes its verdict from the score" above), instead of the player's
+  own `manualScores`. The item's `SCORE` defaults to `0`, so "not graded yet" is the host's to keep
+  (the example keeps it in `itemData`).
+- **Review after Resultaat.** `submit()` does not close the items of an individual part yet
+  (qti-decisions.md Q-60, 10.x), so `showSolution(true)` would refuse them. Lock each item shown in
+  review with `disabled` in `qc-item-rendered` (its `detail` is the item) and keep the answer key as
+  today: `showCorrectResponse(true)` with `correctResponseMode: 'full'` and
+  `fullCorrectResponseOnlyWhenIncorrect: true`, the corrections sheet in `test-container`'s
+  `<template><style>`. The corrections overlay of the solution state
+  (`solution-display="overlay"`, 10.x, `plans/show-solution.md`) replaces it when it ships.
+
+Evidence: run in qti-player's `tests/Wikiwijs.test.ts` (wrong, wrong again, right; the Volgende
+lock; the candidate's grade; the review with the key) on `10.0.0-next.75` against the demonstration
+test; the host itself not run, its code paths read from the 2026-12-10 survey
