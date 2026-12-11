@@ -1,7 +1,7 @@
 # Host migration notes
 
 What a host must do when it upgrades `@citolab/qti-components`, one file per host. Hosts are the
-apps in `/Users/patrickklein/Projects/PrototypesQTI`. The API they may use is `plans/host-api.md`;
+apps that run `@citolab/qti-components` (Cito's players, Kennisnet's, the qti-player cookbook). The API they may use is `plans/host-api.md`;
 each file below says which members its host uses.
 
 - [kennisnet.md](kennisnet.md): Angular, `@kennisnet/qti-components` 7.28.1
