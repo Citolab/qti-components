@@ -13,6 +13,7 @@ import { QtiExpression } from '@qti-components/base';
 import type { QtiRuleBase } from '@qti-components/base';
 import type { ResponseVariable } from '@qti-components/base';
 import { TemplateResult } from 'lit';
+import type { TestContext } from '@qti-components/base';
 import type { VariableDeclaration } from '@qti-components/base';
 
 // Warning: (ae-forgotten-export) The symbol "QtiAnd_base" needs to be exported by the entry point index.d.ts
@@ -416,6 +417,7 @@ export class QtiPrintedVariable extends LitElement {
     powerForm: boolean;
     // (undocumented)
     render(): TemplateResult<1> | typeof nothing;
+    protected testContext?: Readonly<TestContext>;
 }
 
 // @public

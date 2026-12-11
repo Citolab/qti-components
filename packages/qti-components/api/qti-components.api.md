@@ -2413,6 +2413,7 @@ export class QtiPrintedVariable extends LitElement {
     powerForm: boolean;
     // (undocumented)
     render(): lit.TemplateResult<1> | typeof nothing;
+    protected testContext?: Readonly<TestContext>;
 }
 
 // @public
