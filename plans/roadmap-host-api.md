@@ -821,12 +821,15 @@ backend scoring waits for phase 21, and the page marks where it goes.
 Found by the example, not fixed here (each its own decision):
 
 - Ending the practice cannot close the items: `submit()` does not end an individual part's sessions
-  (Q-60, roadmap 1 T7, 10.x). The page locks each question it shows with the item's `disabled`, as
-  Kennisnet does today.
+  (Q-60, roadmap 1 T7, 10.x; T7's step names it). The page locks each question it shows with the
+  item's `disabled`, as Kennisnet does today.
 - "Changed since the last check" is internal to `<test-navigation>`; the page keeps its own set and
-  hands it to the stamp with `itemData`. A field on the computed item would save hosts that code.
+  hands it to the stamp with `itemData`. A field on the computed item would save hosts that code:
+  a row under `ROADMAP.md` → "Not yet in a sub-roadmap", not decided.
 - ITEM005 declares SCORE with a default of 0, so the page cannot tell "not graded yet" from a 0
-  and keeps that itself.
+  and keeps that itself. Without the default it is 0 too, as QTI says (info model §4.5). Whether a
+  hand-scored outcome was set yet: a row under `ROADMAP.md` → "Not yet in a sub-roadmap", not
+  decided.
 
 Done when: the example plays the flow on a released `10.0.0-next.N` and its browser test passes
 (both true on 2026-12-11), and `kennisnet.md` has its entries.

@@ -446,6 +446,9 @@ Plan: to write before the phase starts. Scope: the navigation mixin, the T3 mach
       `TestHost.submitTestParts`, as `submit()` and a time-up already do, followed by the test's
       outcome processing, info model §2.9) and an earlier part cannot
       be entered again (info model §2.8.2).
+      `submit()` on an individual part closes its item sessions too, so `showSolution` (Q-56) and
+      a review can follow it; today a host locks each item with `disabled` (found by roadmap 5
+      phase 20, the Kennisnet flow).
 - [ ] At the end of a nonlinear part with individual submission, unsubmitted responses are
       signalled, so a host can ask the candidate to submit or discard them.
 - [x] The minimal case, before T7 (issue #322): `<test-feedback>` shows the test feedback that
