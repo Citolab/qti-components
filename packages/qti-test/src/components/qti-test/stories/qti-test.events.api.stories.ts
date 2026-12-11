@@ -51,16 +51,26 @@ const listen = (test: QtiTest, ...names: string[]) => {
  * A test made before it is in the page, so the listeners hear its first navigation too. `limits`
  * adds a test-wide `qti-time-limits max-time` in seconds.
  */
-const placeTest = (canvasElement: HTMLElement, url: string, events: string[], limits?: number) => {
+const placeTest = (
+  canvasElement: HTMLElement,
+  url: string,
+  events: string[],
+  limits?: number,
+  withoutItems = false
+) => {
   const test = document.createElement('qti-test') as QtiTest;
   test.setAttribute('navigate', 'item');
-  if (limits) {
+  if (limits || withoutItems) {
     test.postLoadTestTransformCallback = (async transformer =>
       transformer.fn(xml => {
         const assessmentTest = xml.documentElement;
-        const timeLimits = xml.createElementNS(assessmentTest.namespaceURI, 'qti-time-limits');
-        timeLimits.setAttribute('max-time', String(limits));
-        assessmentTest.insertBefore(timeLimits, assessmentTest.querySelector('qti-test-part'));
+        // A part with no item-ref: nothing is opened, so a hand-in opens no item.
+        if (withoutItems) xml.querySelectorAll('qti-assessment-item-ref').forEach(itemRef => itemRef.remove());
+        if (limits) {
+          const timeLimits = xml.createElementNS(assessmentTest.namespaceURI, 'qti-time-limits');
+          timeLimits.setAttribute('max-time', String(limits));
+          assessmentTest.insertBefore(timeLimits, assessmentTest.querySelector('qti-test-part'));
+        }
       })) as QtiTest['postLoadTestTransformCallback'];
   }
   test.innerHTML = `
@@ -200,6 +210,38 @@ export const SubmitAnnouncesThePartThenTheTest: StoryObj = {
       expect(named('qc-test-part-submitted')[0].detail).toEqual({ testPart: 'test-part-1', items: ['ITM-choice'] });
       expect(named('qc-test-submitted')[0].detail).toEqual({});
       expect(heard.mock.calls.map(([event]) => event.type)).toEqual(['qc-test-part-submitted', 'qc-test-submitted']);
+    });
+  }
+};
+
+/**
+ * A part handed in before any item was opened is still submitted: `qc-test-part-submitted` carries
+ * `items: []`, the test state records the part as submitted, and a second `submit()` sends no
+ * second part event (`plans/qti-decisions.md`, decided 2026-12-11; issue #558).
+ */
+export const HandInWithNoItemOpenedSubmitsThePart: StoryObj = {
+  render: () => html`<div></div>`,
+  play: async ({ canvasElement, step }) => {
+    const { test, named } = placeTest(
+      canvasElement,
+      SIMULTANEOUS_TEST,
+      ['qc-test-part-submitted', 'qc-test-submitted'],
+      undefined,
+      true
+    );
+
+    await step('The candidate hands in the part before any item was opened', async () => {
+      await waitFor(() => expect(test.submit()).toBe(true));
+      expect(named('qc-test-part-submitted')[0].detail).toEqual({ testPart: 'test-part-1', items: [] });
+    });
+
+    await step('The state records that the part was handed in', async () => {
+      expect(test.state.session.submittedParts).toEqual(['test-part-1']);
+    });
+
+    await step('A second hand-in of the same part sends no second part event', async () => {
+      test.submit();
+      expect(named('qc-test-part-submitted')).toHaveLength(1);
     });
   }
 };

@@ -1048,3 +1048,33 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   could not choose where.
 - **Recorded also in:** [host-api.md](host-api.md) → Test plugins and Decided;
   [roadmap-qti-navigation.md](roadmap-qti-navigation.md) → T7; `test-feedback.api.stories.ts`.
+
+### Q-64: A simultaneous part handed in is recorded as submitted, also when no item was opened
+
+- **Kind:** ambiguous
+- **Decided:** 2026-12-11, user (issue #558: the three open questions answered with the
+  recommendations: a part or test limit sets it; an individual part is `false`; no test-level flag yet).
+- **QTI:** info §2.8.2 ("in simultaneous mode the candidate's responses are all submitted together at
+  the end of the qti-test-part"; "one and only one attempt at each item"); info §5.159
+  (`submission-mode`: "In simultaneous mode the candidate's responses are all submitted together at
+  the end of the testPart"); impl §4.3 (time limits).
+- **Open in QTI:** whether a part whose time limit ran out is submitted (QTI names the end of the
+  part, not what ends it); whether an individual part has a submitted state at all (§2.8.2 submits
+  item by item; no part-level hand-in is named); whether the test as a whole is submitted, and how a
+  resumed test knows it (no QTI state for `submit()`).
+- **We do:** a simultaneous part is submitted by its whole-part hand-in (`submit()`, a `<test-submit>`)
+  and by a time limit on the test or on that part (Q-8), even when no item was opened: the state keeps
+  `session.submittedParts` (absent when none), `qc-test-part-submitted` is sent once per part with
+  `items: []` when no item was opened, a second hand-in of the part changes nothing, and
+  `activeTestpart.submitted` and `computedContext`'s `testParts[].submitted` say so. A time limit on a
+  section or an item submits its items but not the part. An individual part is never submitted: its
+  flag is `false`, not absent (a template needs no third case).
+- **Rejected:** deriving "submitted" from `numAttempts` (wrong when no item was opened: the hosts' guess
+  in qti-player `examen` and `facet`); a `submitted` flag on the individual part (QTI has no part-level
+  hand-in there); a time-up on a section or an item submitting the whole part.
+- **Left open:** `test.submitted` in the stamp context and the state. `qc-test-submitted` is an event,
+  so a reload after `submit()` loses it; a test-level flag would be additive later, once a host needs it
+  (every simultaneous part's flag says the same per part).
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("A handed-in part is recorded"), the
+  `<test-stamp>` table and the `qc-test-part-submitted` row; issue #558; host
+  [qti-player](host-migration/qti-player.md) ("A handed-in part is recorded").

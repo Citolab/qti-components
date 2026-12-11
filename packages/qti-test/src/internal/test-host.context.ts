@@ -82,6 +82,10 @@ export interface TestHost extends HTMLElement {
   holdOutcomes(itemRefID: string, outcomes: readonly { identifier: string; value: unknown }[] | null): void;
   /** The outcomes held for an item, cleared as they are taken. */
   takeHeldOutcomes(itemRefID: string): { identifier: string; value: string | string[] | null }[];
+  /** A simultaneous test part is handed in (or ended by a limit): listed in the state's `submittedParts`. */
+  submitPart(testPart: string): void;
+  /** Whether the simultaneous test part was handed in. */
+  partSubmitted(testPart: string): boolean;
   /** Runs the test's outcome processing (`qti-test`'s method); false when the test has none. */
   outcomeProcessing(): boolean;
   /** The `qti-test-feedback` that applies now (`qti-test`'s method); `test-feedback` shows them. */

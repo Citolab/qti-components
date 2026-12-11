@@ -36,6 +36,7 @@ export interface StampContext {
         identifier: string;
         navigationMode: 'linear' | 'nonlinear';
         submissionMode: 'individual' | 'simultaneous';
+        submitted: boolean;
         active: boolean;
         items: StampItem[];
         sections: StampSection[];

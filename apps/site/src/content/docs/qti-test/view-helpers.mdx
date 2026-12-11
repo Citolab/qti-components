@@ -49,7 +49,7 @@ What it reads depends on where you place it. See the [Storybook docs](https://qt
 
 ## Stamp components
 
-`<test-stamp>` renders its `<template>` child again on every change, with a flat view of the test part the candidate is in. A template reads `view`, `test.title`, `test.plugins` (plugin state, such as bookmarks), `activeTestpart.items` (every item of the part, in the order the candidate takes them), `activeTestpart.sections` (every section once, flat, with its own `items`) and `activeItem`; each item has `index`, `active`, `instance` and your own fields under `data`. Use `<template type="repeat" repeat="{{ activeTestpart.items }}">` for one entry per item:
+`<test-stamp>` renders its `<template>` child again on every change, with a flat view of the test part the candidate is in. A template reads `view`, `test.title`, `test.plugins` (plugin state, such as bookmarks), `activeTestpart.submitted` (true once a simultaneous part is handed in; read it, not `numAttempts`), `activeTestpart.items` (every item of the part, in the order the candidate takes them), `activeTestpart.sections` (every section once, flat, with its own `items`) and `activeItem`; each item has `index`, `active`, `instance` and your own fields under `data`. Use `<template type="repeat" repeat="{{ activeTestpart.items }}">` for one entry per item:
 
 ```html
 <test-stamp>

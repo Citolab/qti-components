@@ -87,6 +87,7 @@ export type ComputedTestPart = {
     readonly identifier: string;
     readonly navigationMode: 'linear' | 'nonlinear';
     readonly submissionMode: 'individual' | 'simultaneous';
+    readonly submitted?: boolean;
     readonly active: boolean;
     readonly time?: ComputedTimeLimit;
     readonly sections: readonly ComputedSection[];
@@ -282,6 +283,7 @@ export interface QtiTestStateSession {
     navSectionId?: string | null;
     plugins?: Partial<QtiTestPluginState> & Record<string, unknown>;
     seed?: string | null;
+    submittedParts?: string[];
     timing?: QtiTestTiming;
 }
 

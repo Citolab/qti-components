@@ -207,3 +207,17 @@ item's "changed since the last check" mark there, before the item has processed 
 attempt (Nakijken, Next in a linear part, a simultaneous submit), and not for a run that does not count
 (Q-63). The request is still right for what it does (it asks the test to end the attempt).
 Evidence: read from `examples/wikiwijs/index.html:162-168`, not run
+
+### A handed-in part is recorded (Q-64, issue #558)
+
+Status: recommended (10.0): `activeTestpart.submitted` replaces the guess from `numAttempts`
+Members: `<test-stamp>` `activeTestpart.submitted`, `computedContext` `testParts[].submitted`,
+`state` `session.submittedParts`, `qc-test-part-submitted` (`items: []` when no item was opened)
+Do: in `examples/examen` the hand-in heading and its checks read
+`activeTestpart.items.some((i) => i.numAttempts > 0)` (`examen/index.html:260`, `:261`, `:266`,
+`:278`) to tell whether the part was handed in. That is wrong when the hand-in opened no item. Read
+`activeTestpart.submitted` instead. The per-item checks (`item.numAttempts > 0` in the overview
+list) stay. Issue #558 counted six such checks across `examen` and `facet`; the grep finds four, all
+in `examen`, and none in `facet`: check `facet` by hand, since its hand-in may read another signal.
+Evidence: read from `examples/examen/index.html` (grep for `numAttempts > 0`) and the qti-components
+`plans/host-migration/qti-player.md` entries; not run.

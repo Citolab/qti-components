@@ -54,3 +54,21 @@ describe('delivery state', () => {
     expect(() => createDeliveryState({ clock: fixedClock(0), order: ['a#2', 'a', 'a#2'] })).toThrow(RangeError);
   });
 });
+
+describe('submittedParts (test parts handed in, plans/qti-decisions.md)', () => {
+  const [{ state }] = vectors.accepted;
+
+  it('reads a state with the simultaneous test parts handed in', () => {
+    const parsed = parseDeliveryState({ ...state, submittedParts: ['test-part-1'] });
+    expect(parsed.submittedParts).toEqual(['test-part-1']);
+  });
+
+  it('reads a state without them as one with none', () => {
+    expect(parseDeliveryState(state).submittedParts).toBeUndefined();
+  });
+
+  it('refuses submittedParts that is not a list of part identifiers', () => {
+    expect(() => parseDeliveryState({ ...state, submittedParts: 'test-part-1' })).toThrow(TypeError);
+    expect(() => parseDeliveryState({ ...state, submittedParts: [1] })).toThrow(TypeError);
+  });
+});
