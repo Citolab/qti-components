@@ -1018,6 +1018,12 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   that; with `access="during"` after each change of the test's outcomes, which follows each run of
   outcome processing. The title is not shown. A feedback on a test part counts for the whole test
   until roadmap 1 T7 (Q-60).
+- **Not yet (found 2026-12-11, qti-player cookbook audit):** a test restored from `state` that was
+  already submitted shows no `atEnd` feedback until `submit()` runs again, because `<test-feedback>`
+  reacts to `qc-test-submitted` and to later outcome changes only. QTI's "when the test or test part
+  is complete" holds for that test too, so this is a deviation until it is fixed; how the restored
+  test is known to be submitted (a flag in `state`, or read from the outcomes) is open. A row under
+  `ROADMAP.md` → "Not yet in a sub-roadmap", not decided.
 - **Rejected:** feedback as a navigation target that replaces the item on screen, with a
   `<test-show-feedback>` button (#197): feedback is not an item or a section, and the host decides
   where it shows. Showing `qti-test-feedback` in place, inside the test's own rendering: the host
