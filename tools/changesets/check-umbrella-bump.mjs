@@ -37,8 +37,11 @@
  * `changeset publish` and by `ci:publish` alike. The changes ship to the `@qti-components/*` scope and reach
  * no `@citolab/qti-components` consumer, while every step of the release run reports success.
  *
- * The rule: the umbrella's bump must be at least as large as the largest bump any other
- * package receives in the same release.
+ * The rule: the umbrella's bump must be at least as large as the largest bump any package it
+ * bundles receives in the same release. "Bundles" is every workspace package the umbrella
+ * reaches through its dependency fields (umbrella-bump.mjs, bundledByUmbrella). A package outside
+ * it, `@qti-components/extended` (umbrella as peer, published alone), asks nothing of the umbrella:
+ * counting it blocked a release whose only changeset was an extended one (2026-12-11).
  *
  *   major elsewhere  →  umbrella major   (their break is a break here; the code is bundled)
  *   minor elsewhere  →  umbrella minor
@@ -73,19 +76,14 @@
  *         changeset-check job and release.yml)
  */
 import { getReleasePlan } from '@changesets/get-release-plan';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { UMBRELLA, bundledByUmbrella, umbrellaShortfall } from './umbrella-bump.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
-
-const UMBRELLA = '@citolab/qti-components';
-
-/** Bump types, smallest first — the index is the comparison rank. */
-const BUMPS = ['patch', 'minor', 'major'];
-
-const rank = bump => BUMPS.indexOf(bump);
 
 /** Changesets' own release plan: what `changeset version` is about to do. */
 function releasePlan() {
@@ -95,32 +93,39 @@ function releasePlan() {
   return given ? JSON.parse(readFileSync(given, 'utf8')) : getReleasePlan(root);
 }
 
-const releases = (await releasePlan()).releases.filter(release => release.type !== 'none');
+/** The workspace's package.json files, by name (pnpm lists the workspace; no globbing here). */
+function workspaceManifests() {
+  const listed = JSON.parse(
+    execFileSync('pnpm', ['-r', 'ls', '--depth', '-1', '--json'], { cwd: root, encoding: 'utf8' })
+  );
+  return Object.fromEntries(
+    listed.map(({ name, path }) => [name, JSON.parse(readFileSync(join(path, 'package.json'), 'utf8'))])
+  );
+}
 
-const umbrella = releases.find(release => release.name === UMBRELLA);
-const others = releases.filter(release => release.name !== UMBRELLA);
+const releases = (await releasePlan()).releases;
+const bundled = bundledByUmbrella(workspaceManifests());
 
-const required = others.reduce((largest, release) => Math.max(largest, rank(release.type)), -1);
-const covered = umbrella ? rank(umbrella.type) : -1;
-
-if (required === -1) {
-  console.log('✅ No pending release bumps a workspace package. Nothing to check.');
+if (!releases.some(release => release.type !== 'none' && bundled.has(release.name))) {
+  console.log('✅ No pending release bumps a package the umbrella bundles. Nothing to check.');
   process.exit(0);
 }
 
+const shortfall = umbrellaShortfall(releases, bundled);
 const describe = release => `${release.name} ${release.oldVersion} → ${release.newVersion} (${release.type})`;
 
-if (covered >= required) {
-  console.log(`✅ ${describe(umbrella)} covers the largest workspace bump (${BUMPS[required]}).`);
+if (!shortfall) {
+  console.log(
+    `✅ ${describe(releases.find(release => release.name === UMBRELLA))} covers the largest bump of a bundled package.`
+  );
   process.exit(0);
 }
 
-const needed = BUMPS[required];
-const driving = others.filter(release => rank(release.type) === required);
+const { needed, driving, umbrella } = shortfall;
 
-console.error(`❌ This release bumps a workspace package ${needed}, but ${UMBRELLA} is not covered.`);
+console.error(`❌ This release bumps a package the umbrella bundles (${needed}), but ${UMBRELLA} is not covered.`);
 console.error('');
-console.error(`   largest workspace bump: ${needed}`);
+console.error(`   largest bundled bump: ${needed}`);
 for (const release of driving.slice(0, 8)) {
   console.error(`     · ${describe(release)} — ${release.changesets.map(name => `${name}.md`).join(', ')}`);
 }
