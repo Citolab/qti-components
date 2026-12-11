@@ -100,6 +100,13 @@ export const InAnOlderBrowser: Story = {
       expect(items[0]).toContain('light-dark()');
       expect(items[3]).toContain('position-try-fallbacks');
     });
+
+    await step('The message reads as part of the banner, not as the warning box of an answer', async () => {
+      const banner = await canvas.findByShadowRole('alert');
+      // query-exception: the message is a paragraph with no role; its paint is the assertion
+      const text = banner.querySelector('p')!;
+      expect(getComputedStyle(text).borderTopStyle).toBe('none');
+    });
   }
 };
 
