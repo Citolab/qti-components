@@ -24,7 +24,7 @@ import type { FeatureResult, SupportStatus } from './feature-support.js';
  * @slot limited - The message when only an optional feature is missing.
  * @attr status - Reflected, set by the check: `supported`, `limited` or `unsupported`.
  * @csspart banner - The banner; not rendered while `status` is `supported`.
- * @csspart message - The message.
+ * @csspart text - The message. Not `message`: that part is an interaction's validation message, which the theme paints.
  * @csspart details - The disclosure with the browser and the missing features.
  * @csspart browser - The browser and its version (the disclosure's summary).
  * @csspart features - The list of missing features.
@@ -71,7 +71,7 @@ export class TestFeatureSupportCheck extends LitElement {
       background: #fffaeb;
       color: #4e1d09;
     }
-    [part='message'] {
+    [part='text'] {
       margin: 0;
     }
     [part='details'] {
@@ -96,7 +96,7 @@ export class TestFeatureSupportCheck extends LitElement {
     if (this.status === 'supported') return nothing;
     const unsupported = this.status === 'unsupported';
     return html`<div part="banner" role=${unsupported ? 'alert' : 'status'}>
-      <p part="message">
+      <p part="text">
         ${unsupported
           ? html`<slot name="unsupported"
               >This browser cannot run this test reliably. Use a newer browser, or update this one.</slot
