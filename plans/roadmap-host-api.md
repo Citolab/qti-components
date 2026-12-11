@@ -812,9 +812,11 @@ backend scoring waits for phase 21, and the page marks where it goes.
 - [x] The open question: `external-scored="human"` on its SCORE; the candidate grades it with
       `setOutcomes([{ identifier: 'SCORE', … }], itemId)` and the marks follow SCORE against
       MAXSCORE.
-- [ ] Breaking entries in `kennisnet.md`, and whether `kennisnet.spec.ts` stays until Kennisnet
-      migrates (it guards `updateItemVariables`, `setOutcomes` and the review key as Kennisnet uses
-      them today) or goes now that the flow is tested in qti-player. Ask the user.
+- [x] `kennisnet.spec.ts` stays until Kennisnet migrates (decided 2026-12-11, user): it guards
+      `updateItemVariables`, `setOutcomes` and the review key as Kennisnet's app uses them today;
+      the new flow is tested in qti-player. It goes when Kennisnet runs the new flow.
+- [ ] Breaking entries in `kennisnet.md`: what Kennisnet changes to play the flow the example
+      shows.
 
 Found by the example, not fixed here (each its own decision):
 
@@ -827,7 +829,7 @@ Found by the example, not fixed here (each its own decision):
   and keeps that itself.
 
 Done when: the example plays the flow on a released `10.0.0-next.N` and its browser test passes
-(both true on 2026-12-11), and the last step above is settled.
+(both true on 2026-12-11), and `kennisnet.md` has its entries.
 
 ### 21. Backend scoring through a hook; requests as hooks
 
