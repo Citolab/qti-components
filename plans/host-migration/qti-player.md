@@ -186,10 +186,13 @@ Evidence: read from `examples/examenkompas/index.html:186` against
 
 ### `maxAttempts` is not a stamp field (roadmap 5 phase 10)
 
-Status: bug in the examples
+Status: fixed in the examples (Citolab/qti-player#6, 2026-12-11)
 Members: `activeItem.maxAttempts`, `activeItem.hasCorrectResponse` in `<test-stamp>` templates
 Do: read `activeItem.sessionControl.maxAttempts`. `hasCorrectResponse` was there at runtime, once
 the item is fetched, but not typed; it is typed and documented from this release (true when a
 response declaration has something to mark against), so the `formatief` branch needs no change.
 Evidence: read from `examples/formatief/index.html:172,179` and `adaptief-*`, `rekenen` against
-`StampItem`, not run
+`StampItem`, not run. Fixed: `formatief`, `adaptief-toets` and `rekenen` read
+`sessionControl.maxAttempts`; `adaptief-item` shows only the attempt number, because its steps are
+adaptive (QTI ignores `max-attempts` for them) and the stamp has no field that says so. Run:
+qti-player `tests/Examples.test.ts`, the attempt counter on all four pages.
