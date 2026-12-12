@@ -199,18 +199,22 @@ qti-player `tests/Examples.test.ts`, the attempt counter on all four pages.
 
 ### Nakijken as the end of an attempt: `qc-item-attempt-ended` (roadmap 5, phase 21)
 
-Status: recommended; nothing breaks on upgrade
+Status: done in the examples (Citolab/qti-player#12, 2026-12-12)
 Members: `qc-test-end-attempt` (request), `qc-item-attempt-ended` (`{ item, numAttempts, completionStatus }`)
 Do: `wikiwijs` treats a `qc-test-end-attempt` request as the moment a check happened, and clears the
 item's "changed since the last check" mark there, before the item has processed the attempt. Listen to
 `qc-item-attempt-ended` instead: it is sent after the attempt's outcomes are final, for every counted
 attempt (Nakijken, Next in a linear part, a simultaneous submit), and not for a run that does not count
 (Q-63). The request is still right for what it does (it asks the test to end the attempt).
-Evidence: read from `examples/wikiwijs/index.html:162-168`, not run
+Evidence: read from `examples/wikiwijs/index.html:162-168`, not run. Done: `wikiwijs` clears the
+mark on `qc-item-attempt-ended`; `vraagtypen` opens its feedback dialog for the item whose attempt
+just ended, where it held a one-second flag from the request; `formatief` stays on the request, since
+it clears the old feedback copies before the new feedback shows. Run: qti-player
+`tests/Wikiwijs.test.ts` and the new `tests/Vraagtypen.test.ts` (a restored session opens no dialog).
 
 ### The examenkompas workarounds for declarations and empty rubric blocks can go (#541, #542)
 
-Status: recommended (replaces a workaround)
+Status: done in the examples (Citolab/qti-player#12, 2026-12-12)
 Members: none (theme and view behaviour)
 Do: in `examples/examenkompas/index.html` remove the two rules the page adds to the container's
 template: `qti-outcome-declaration { display: none !important }` (line 215), which hid declarations
@@ -218,11 +222,13 @@ that `view="scorer"` showed, and `qti-rubric-block:has(> qti-content-body:empty)
 (line 213). A declaration is never shown, and an empty rubric block takes no space, in the theme
 itself (Q-65, Q-66).
 Evidence: read from `examples/examenkompas/index.html:213,215` and from the qti-components theme,
-not run
+not run. Done: both rules removed; the page's own top margin on scorer rubric blocks now applies only
+to a block with content. Run: qti-player `tests/Submitted.test.ts`, the scorer view of the open
+question ITM-32gbg9 (no declaration shown, the empty rubric block 0 px high).
 
 ### A handed-in part is recorded (Q-64, issue #558)
 
-Status: recommended (10.0): `activeTestpart.submitted` replaces the guess from `numAttempts`
+Status: done in the examples (Citolab/qti-player#11 and #12, 2026-12-12)
 Members: `<test-stamp>` `activeTestpart.submitted`, `computedContext` `testParts[].submitted`,
 `state` `session.submittedParts`, `qc-test-part-submitted` (`items: []` when no item was opened)
 Do: in `examples/examen` the hand-in heading and its checks read
@@ -232,7 +238,11 @@ Do: in `examples/examen` the hand-in heading and its checks read
 list) stay. Issue #558 counted six such checks across `examen` and `facet`; the grep finds four, all
 in `examen`, and none in `facet`: check `facet` by hand, since its hand-in may read another signal.
 Evidence: read from `examples/examen/index.html` (grep for `numAttempts > 0`) and the qti-components
-`plans/host-migration/qti-player.md` entries; not run.
+`plans/host-migration/qti-player.md` entries; not run. Done: `facet` had three such checks after
+all, so seven in all, as #558 nearly said: four in `examen`, three in `facet`, all now `activeTestpart.submitted`; `examenkompas` shows it after
+Inleveren (#11). It needs `@qti-components/extended` `1.0.0-next.15` (the stamp field) with
+`@citolab/qti-components` `10.0.0-next.80`. Run: qti-player `tests/Submitted.test.ts` and the examen
+hand-in in `tests/Examples.test.ts`.
 
 ### A changed answer takes the verdicts away; an item shown again keeps them (#255)
 
@@ -241,7 +251,7 @@ Members: `showCandidateCorrection` on `qti-test`
 Do: nothing. A choice's or text entry's verdicts go when its answer changes, also by a host write
 (`10.0.0-next.79`, #560); wikiwijs already turns the marks off on a change itself. `next.79` also
 took them away from an item shown again in review, whose answer comes back from the state: fixed in
-the release after it, so stay off `next.79` for wikiwijs. Drag-and-drop interactions keep 9's
+`10.0.0-next.80` (#562), which the examples run on (Citolab/qti-player#11). Drag-and-drop interactions keep 9's
 behaviour (verdicts stay on a host write; decided 2026-12-11, to revisit).
 Evidence: run in qti-player's `tests/Wikiwijs.test.ts` ("Resultaat ends the practice"): passes on
 `next.78`, fails on `next.79`; the qti-components story "An item shown again keeps its verdicts while
