@@ -366,6 +366,7 @@ entries in `kennisnet.md`):
   `disabled`, but its choices are not, so a click still changes the response (run). Read from
   source: `choices.mixin.ts` watches `disabled` with `waitUntilFirstUpdate`, so an interaction
   disabled from its first render never passes it on. Not fixed here; an `it.todo` in the suite.
+  To fix before 10.0 (ROADMAP.md → Left before 10.0, judged 2026-12-12).
 - `navigateTo` to the item on screen fetches and renders it again, so Kennisnet's reload after submit
   needs no request from the page. `href` is reachable through `qc-test-loaded`'s test element.
 - Four questions that need a decision, in host-api.md → Open decisions: whether `<test-navigation>`
@@ -847,6 +848,8 @@ Done when: the example plays the flow on a released `10.0.0-next.N` and its brow
 
 Plan: [host-api.md](host-api.md) → Decided "Backend scoring through a hook" (2026-12-10, a
 proposal to design).
+Whether it is in 10.0 is open (ROADMAP.md → Left before 10.0): proposed 10.x, since it only adds a hook
+and a backend score goes in with `setOutcomes` today.
 
 - [ ] Design, in `host-api.md`: the cancelable event (plain verb, for example
       `qc-item-response-process`) with `detail.respondWith(promise of outcomes)`, against a

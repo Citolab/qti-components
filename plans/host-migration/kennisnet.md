@@ -7,6 +7,42 @@ Build and test check of 2026-10-09 (typecheck of the QTI layer, nothing run in a
 `kennisnet-rapport-bouwen-en-testen.md` (report for Kennisnet, Dutch),
 `kennisnet-migration-guide-9x.md` (step-by-step guide for a developer or coding agent).
 
+## Can Kennisnet upgrade to 10.0?
+
+Judged 2026-12-12, read from the player's source (`PrototypesQTI/Kennisnet/projects/shared/src/lib/player`,
+`model/play-mode.ts`: `preview`, `formative`, `summative`) against the entries below. Only the
+formative flow was run, in qti-player's wikiwijs example; the host itself was not run.
+
+- **Formative (oefentoets): yes.** The flow runs on QTI in qti-player's `examples/wikiwijs` and
+  its `tests/Wikiwijs.test.ts` (wrong, wrong again, right; Volgende held until checked; the candidate
+  grades the open question; Resultaat, then the review with the answer key): "The formative flow on
+  10.0" below is the recipe. The player still keeps three things itself: the questions changed since
+  their last check (`itemData`), whether an open question was graded, and the lock of each item in
+  review (`disabled`, until `submit()` closes an individual part's items, Q-60, 10.x). Use the
+  release after PR #562: on `10.0.0-next.79` an item shown again in review lost its marks.
+- **Summative (toets): likely, not checked.** What the player does and where it lands on 10.0:
+  - free Vorige/Volgende up to the furthest item reached (`maxIndex`), no Nakijken: the player's
+    own navigation over `navigateTo`, as today;
+  - "Toets inleveren" on the last item runs the item's response processing without counting
+    (`processResponse(false)`, `actions/submit.ts:102-110`) and posts every response to the backend
+    (`postAllSummativeResponses`, `ExternalResponseProcessService`); the backend's scores go back in
+    with `setOutcomes` ("`setOutcomes` replaces …" below). Backend scoring through a hook (roadmap 5
+    phase 21) would replace the post; it is not needed to upgrade;
+  - the backend strips `qti-correct-response` and the scorer rubric until the session is
+    submitted, so the player fetches each item again after hand-in: `navigateTo` to the item on
+    screen fetches it again (run in `kennisnet.spec.ts`);
+  - grading the open questions after hand-in, then the result: `external-scored="human"` and
+    `setOutcomes`, with the verdict from the score (Q-54; "A hand-scored open question …" below).
+  - Not covered by any test: a host-shaped test of this flow is on the list before 10.0
+    (ROADMAP.md → Left before 10.0).
+- **Before 10.0 for both:** a resumed item whose attempts are used still takes a click on its choices
+  (roadmap 5 phase 10 → Found), to fix before 10.0.
+- **Not in 10.0, the player keeps patching:** the "Juiste antwoord" heading and the verdict icons
+  wait for `qc-item-answer-key-shown` and `qc-item-correction-shown` (roadmap 5 phase 9, 10.x);
+  until then the shadow DOM patches stay, and they may break in a minor ("Not in the library, still
+  in the host" below). The looks the player sets with `::part()` need a token or are lost (ROADMAP.md
+  → Left before 10.0).
+
 ## Unreleased after 9.3.0
 
 ### Inline choices are as wide as their widest option (inline-choice autosize)
