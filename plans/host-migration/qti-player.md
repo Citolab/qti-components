@@ -233,3 +233,16 @@ list) stay. Issue #558 counted six such checks across `examen` and `facet`; the 
 in `examen`, and none in `facet`: check `facet` by hand, since its hand-in may read another signal.
 Evidence: read from `examples/examen/index.html` (grep for `numAttempts > 0`) and the qti-components
 `plans/host-migration/qti-player.md` entries; not run.
+
+### A changed answer takes the verdicts away; an item shown again keeps them (#255)
+
+Status: behaviour change (10.0); nothing to change for the examples
+Members: `showCandidateCorrection` on `qti-test`
+Do: nothing. A choice's or text entry's verdicts go when its answer changes, also by a host write
+(`10.0.0-next.79`, #560); wikiwijs already turns the marks off on a change itself. `next.79` also
+took them away from an item shown again in review, whose answer comes back from the state: fixed in
+the release after it, so stay off `next.79` for wikiwijs. Drag-and-drop interactions keep 9's
+behaviour (verdicts stay on a host write; decided 2026-12-11, to revisit).
+Evidence: run in qti-player's `tests/Wikiwijs.test.ts` ("Resultaat ends the practice"): passes on
+`next.78`, fails on `next.79`; the qti-components story "An item shown again keeps its verdicts while
+candidate correction holds"

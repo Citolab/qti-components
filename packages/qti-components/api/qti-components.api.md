@@ -287,6 +287,8 @@ export interface IMyQtiTest {
 // @public
 export abstract class Interaction extends LitElement implements ValidatableInteraction {
     constructor();
+    // @internal
+    get adoptingFirstResponse(): boolean;
     // (undocumented)
     protected clearInlineValidationMessage(): void;
     configContext: ConfigContext;

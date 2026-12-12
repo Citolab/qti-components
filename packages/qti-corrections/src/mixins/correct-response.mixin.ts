@@ -99,9 +99,19 @@ export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>
      * variables, the test's state) reaches the interaction without an event. The verdicts are not
      * judged again for the new answer: the host shows candidate correction again (host-api.md,
      * 2026-12-04). The item clears the others; a standalone interaction clears itself.
+     *
+     * The first answer an interaction takes over from its item is not a change: it is where the
+     * interaction starts (an item shown again, restored from the test's state). Verdicts shown
+     * before it judged no answer yet, so they are judged for it instead of taken away.
      */
     @watch('response', { waitUntilFirstUpdate: true })
-    protected _handleResponseChangeForCandidateCorrection = () => this.clearCandidateVerdicts();
+    protected _handleResponseChangeForCandidateCorrection = () => {
+      if (this.adoptingFirstResponse) {
+        if (this.showCandidateCorrection) this.toggleCandidateCorrection(true);
+        return;
+      }
+      this.clearCandidateVerdicts();
+    };
 
     /** Takes the verdicts away when the answer changed while they show (see above). @internal */
     public clearCandidateVerdicts(): void {

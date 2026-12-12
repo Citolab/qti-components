@@ -117,8 +117,23 @@ export abstract class Interaction extends LitElement implements ValidatableInter
     this.#seenResponse = serialised;
     if (first && (variable.value === null || variable.value === undefined)) return;
     if (serialised === this.#lastResponse) return;
+    const initial = this.#lastResponse === undefined;
     this.#lastResponse = serialised;
+    this.#adoptingFirstResponse = initial;
     this.response = variable.value as string | string[] | null;
+    if (initial) void this.updateComplete.then(() => (this.#adoptingFirstResponse = false));
+  }
+
+  #adoptingFirstResponse = false;
+
+  /**
+   * True from the first answer the interaction takes over from its item, when it held none before
+   * (an item shown again and restored from the test's state), until the update that shows it has
+   * run. That answer is where the interaction starts, not a change to it.
+   * @internal
+   */
+  get adoptingFirstResponse(): boolean {
+    return this.#adoptingFirstResponse;
   }
 
   /**
