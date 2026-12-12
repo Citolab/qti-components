@@ -1,5 +1,7 @@
-import { describe, beforeEach, test, expect } from 'vitest';
+import '@citolab/qti-components';
+
 import { html, render } from 'lit';
+import { describe, beforeEach, test, expect } from 'vitest';
 
 import type { QtiTest } from '@qti-components/test';
 
@@ -349,45 +351,28 @@ const assessmentTest = html` <qti-test navigate="item">
   </test-container>
 </qti-test>`;
 
-describe.skip('outcome-processing lit', () => {
+/**
+ * A Questify Builder exam (VMBO BB biologie 2022) scored as Examenkompas does it: the host sets an
+ * item's SCORE by hand (`setOutcomes` with the item-ref, plans/host-migration/examenkompas.md), runs
+ * the test's outcome processing and reads the per-domain totals, each a `qti-sum` of
+ * `qti-test-variables` over the items in one category, weighted by `WEIGHT`. Public API only.
+ */
+describe('outcome-processing lit', () => {
+  let qtiTest: QtiTest;
+
   beforeEach(async () => {
-    const template = () => assessmentTest;
-    render(template(), document.body);
+    render(assessmentTest, document.body);
+    qtiTest = document.body.querySelector('qti-test') as QtiTest;
+    await qtiTest.updateComplete;
   });
-  test('real assessment doc in lit', async () => {
-    const qtiTestElement = document.body.querySelector('qti-test') as QtiTest;
-    const contextAfterResponseProcessing = {
-      ...qtiTestElement.testContext,
-      items: qtiTestElement.testContext.items.map(itemContext => {
-        if (itemContext.identifier !== 'ITM-32dal2') {
-          return itemContext;
-        }
-        return {
-          ...itemContext,
-          variables: itemContext.variables
-            .filter(s => s.identifier !== 'SCORE')
-            .concat([
-              {
-                type: 'outcome',
-                identifier: 'SCORE',
-                value: '1'
-              }
-            ])
-        };
-      })
-    };
 
-    qtiTestElement.testContext = contextAfterResponseProcessing;
-    qtiTestElement.outcomeProcessing();
+  test('a domain total sums the scores of the items in its category', () => {
+    qtiTest.setOutcomes([{ identifier: 'SCORE', value: '1' }], 'ITM-32dal2');
+    qtiTest.outcomeProcessing();
 
-    const leesvaardigheden_k3 = qtiTestElement.testContext.testOutcomeVariables.find(
-      v => v.identifier === 'Leervaardigheden_in_het_vak_biologie_K3_SCORE'
-    );
-    expect(leesvaardigheden_k3.value.toString()).toBe('0'); /* FIXME: should be 1 */
-
-    const leesvaardigheden_k4 = qtiTestElement.testContext.testOutcomeVariables.find(
-      v => v.identifier === 'Cellen_staan_aan_de_basis_K4_SCORE'
-    );
-    expect(leesvaardigheden_k4.value.toString()).toBe('0');
+    // ITM-32dal2 is in K3 with WEIGHT 1; K4 has no item with a score.
+    expect(Number(qtiTest.getOutcome('Leervaardigheden_in_het_vak_biologie_K3_SCORE').value)).toBe(1);
+    expect(Number(qtiTest.getOutcome('Cellen_staan_aan_de_basis_K4_SCORE').value)).toBe(0);
+    expect(Number(qtiTest.getOutcome('SCORE').value)).toBe(1);
   });
 });

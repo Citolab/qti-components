@@ -14,6 +14,8 @@ import type { CSSResultGroup } from 'lit';
  * `dragDropContext` rather than having them appended into it.
  *
  * @csspart drop - The region a chip lands in.
+ *
+ * @public
  */
 export class QtiAssociableHotspot extends LitElement {
   static override styles: CSSResultGroup = styles;

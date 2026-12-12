@@ -17,7 +17,7 @@ type Story = StoryObj<QtiTextEntryInteraction>;
  */
 const meta: Meta<QtiTextEntryInteraction> = {
   component: 'qti-text-entry-interaction',
-  title: '03 Text Entry Interaction/Forms',
+  title: 'Interactions/Text Entry/Forms',
   tags: ['form-associated', 'iol']
 };
 export default meta;
@@ -300,7 +300,6 @@ export const FormValidationBlocking: Story = {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 export const DynamicNameChange: Story = {
-  tags: ['xfail'],
   render: formTemplate,
   play: async ({ canvasElement }) => {
     const { form, interaction, input } = getElements(canvasElement);

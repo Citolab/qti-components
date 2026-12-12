@@ -1,7 +1,8 @@
 import { html } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 
-import { Interaction, removeDoubleSlashes } from '@qti-components/base';
+import { Interaction } from '@qti-components/base';
+import { removeDoubleSlashes } from '@qti-components/base/internal';
 
 import styles from './qti-custom-interaction.styles';
 
@@ -176,8 +177,17 @@ const ciBootstrap = `
  *
  * Messages are sent to all parent windows to support embedding scenarios like Storybook
  * where window.top might not be the actual host application.
+ *
+ * No parts: the interaction renders inside an iframe it owns, and the iframe is not themed.
+ *
+ * @cssstate disabled - The interaction is switched off.
+ * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @attr {string} width - The iframe's width. Copied from the child `<object>` when that has one.
+ * @attr {string} height - The iframe's height. Copied from the child `<object>` when that has one.
+ *
+ * @public
  */
-
 export class QtiCustomInteraction extends Interaction {
   #rawResponse: string | string[] = '';
   #manifestUrl: string = null;

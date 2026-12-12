@@ -1,11 +1,12 @@
 {
   "name": "@qti-components/test",
   "description": "QTI test utilities",
-  "version": "1.10.1",
+  "version": "2.0.0-next.57",
   "author": "",
   "dependencies": {
     "@heximal/templates": "catalog:",
     "@qti-components/base": "workspace:^",
+    "@qti-components/delivery": "workspace:^",
     "@qti-components/elements": "workspace:^",
     "@qti-components/interactions": "workspace:^",
     "@qti-components/processing": "workspace:^",
@@ -36,7 +37,18 @@
       "types": "./dist/register.d.ts",
       "import": "./dist/register.js"
     },
-    "./*": "./dist/*"
+    "./internal": {
+      "types": "./dist/internal.d.ts",
+      "import": "./dist/internal.js"
+    },
+    "./plugins/elements": {
+      "types": "./dist/plugins/elements.d.ts",
+      "import": "./dist/plugins/elements.js"
+    },
+    "./plugin-api": {
+      "types": "./dist/plugin-api.d.ts",
+      "import": "./dist/plugin-api.js"
+    }
   },
   "peerDependencies": {
     "@lit/context": "catalog:",
@@ -47,7 +59,9 @@
     "build": "pnpm run clean && tsc --paths null",
     "clean": "rm -rf dist",
     "yalc": "yalc publish",
-    "yalc:push": "yalc push"
+    "yalc:push": "yalc push",
+    "api": "api-extractor run && api-extractor run -c api-extractor.plugin-api.json",
+    "api:update": "api-extractor run --local && api-extractor run --local -c api-extractor.plugin-api.json"
   },
   "sideEffects": true,
   "type": "module",

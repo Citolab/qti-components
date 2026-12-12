@@ -5,10 +5,12 @@ import { createRef } from 'lit/directives/ref.js';
 
 import { watch } from '@qti-components/utilities';
 import { Interaction } from '@qti-components/base';
+import { matchesPatternMask } from '@qti-components/interactions-core/internal';
 
 import styles from './qti-text-entry-interaction.styles';
 
 import type { CSSResultGroup } from 'lit';
+import type { ValidityTrigger } from '@qti-components/base';
 
 /**
  * Text-entry interaction: single-line inline text input.
@@ -30,9 +32,12 @@ import type { CSSResultGroup } from 'lit';
  *   single-line input has no formatting to render: it can show neither preserved line breaks nor
  *   markup. The field is always plain text, so this is not planned either.
  *
- * @csspart answer - The answer-key line, revealed above the field when the correct response is shown.
  * @csspart input - The text input element.
  * @csspart message - The validation message, hidden until `reportValidity` shows it.
+ * @cssstate disabled - The interaction is switched off.
+ * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @public
  */
 export class QtiTextEntryInteraction extends Interaction {
   static override styles: CSSResultGroup = styles;
@@ -71,30 +76,32 @@ export class QtiTextEntryInteraction extends Interaction {
   public override validate(): boolean {
     if (!this._input) return false;
     let validityMessage = '';
-    let isValid = false;
+    this._input.setCustomValidity(''); // Clear the custom message
+    let isValid = this._input.checkValidity();
 
-    if (this.patternMask && this.dataPatternmaskMessage) {
-      // Clear any custom error if the this._input is valid
-      this._input.setCustomValidity(''); // Clear the custom message
-      isValid = this._input.checkValidity();
-      if (!isValid) {
-        // Set custom error if invalid
-        validityMessage = this.dataPatternmaskMessage;
-        this._input.setCustomValidity(this.dataPatternmaskMessage); // Set custom message only if invalid
+    // pattern-mask is checked here, not through the `pattern` attribute: the browser compiles that
+    // with the v flag and rejects valid XML Schema regex (a hyphen at the end of a class). An empty
+    // value is left to the empty-response check below.
+    if (isValid && this.patternMask && this._input.value !== '') {
+      if (!matchesPatternMask(this.patternMask, this._input.value)) {
+        isValid = false;
+        validityMessage = this.dataPatternmaskMessage || 'Invalid value.';
+        this._input.setCustomValidity(validityMessage);
       }
-    } else {
-      isValid = this._input.checkValidity();
     }
 
-    if (isValid && this.response === '') {
+    let kind: 'min' | 'other' = 'other';
+    // An empty response is NULL (the value setter stores '' as null), so test for both.
+    if (isValid && !this.response) {
       isValid = false;
+      kind = 'min';
     }
 
     if (!isValid && !validityMessage) {
       validityMessage = this._input.validationMessage || 'Invalid value.';
     }
 
-    this.setInteractionValidity(isValid, validityMessage, this._input, { suppressInline: true });
+    this.setInteractionValidity(isValid, validityMessage, this._input, { suppressInline: true, kind });
     return isValid;
   }
 
@@ -104,9 +111,9 @@ export class QtiTextEntryInteraction extends Interaction {
    * pattern in qti-extended-text-interaction.
    */
 
-  /** The answer-key line, revealed above the field when the correct response is shown. */
+  /** Before the field: empty here. A subclass that shows an answer next to the field renders it here. */
   protected renderAnswer(): unknown {
-    return html`<div part="answer" aria-hidden="true"></div>`;
+    return nothing;
   }
 
   /** The field itself. */
@@ -117,7 +124,7 @@ export class QtiTextEntryInteraction extends Interaction {
       spellcheck="false"
       autocomplete="off"
       @blur="${(_: FocusEvent) => {
-        this.reportValidity();
+        this.reportValidity({ trigger: 'change' });
       }}"
       @keydown="${(event: KeyboardEvent) => event.stopImmediatePropagation()}"
       @keyup="${this.textChanged}"
@@ -125,7 +132,6 @@ export class QtiTextEntryInteraction extends Interaction {
       type="${this.patternMask == '[0-9]*' ? 'number' : 'text'}"
       placeholder="${ifDefined(this.placeholderText ? this.placeholderText : undefined)}"
       .value="${this.response}"
-      pattern="${ifDefined(this.patternMask ? this.patternMask : undefined)}"
       maxlength=${1000}
       ?disabled="${this.disabled}"
       ?readonly="${this.readonly}"
@@ -150,9 +156,9 @@ export class QtiTextEntryInteraction extends Interaction {
     }
   }
 
-  override reportValidity(): boolean {
+  override reportValidity(options?: { trigger?: ValidityTrigger }): boolean {
     this.validate();
-    return super.reportValidity();
+    return super.reportValidity(options);
   }
 
   override reset(): void {

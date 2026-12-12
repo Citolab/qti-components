@@ -21,6 +21,12 @@ import type { QtiAssessmentTest } from '../qti-assessment-test/qti-assessment-te
  * passed over (pre-condition, branch rule) or one the candidate has not reached
  * keeps `not_attempted`. That makes this the count to use for a total over the
  * candidate's own route, such as a maximum score of one point per presented item.
+ *
+ * @attr {string} section-identifier - Count only item references inside the section with this identifier.
+ * @attr {string} include-category - Space-separated categories; count only item references in one of them.
+ * @attr {string} exclude-category - Space-separated categories; leave out item references in any of them.
+ *
+ * @public
  */
 export class QtiNumberPresented extends QtiExpression<number> {
   @consume({ context: testContext, subscribe: true })
@@ -30,7 +36,7 @@ export class QtiNumberPresented extends QtiExpression<number> {
 
   constructor() {
     super();
-    listenPublic(this, 'cito-test-loaded', (e: CustomEvent<QtiAssessmentTest>) => (this.#connectedTest = e.detail));
+    listenPublic(this, 'qc-test-loaded', (e: CustomEvent<QtiAssessmentTest>) => (this.#connectedTest = e.detail));
   }
 
   /** The test this expression is in: handed over by a test harness, or found up the tree in a real document. */

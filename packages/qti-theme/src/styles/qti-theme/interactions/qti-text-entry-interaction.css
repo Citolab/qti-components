@@ -1,6 +1,17 @@
 @layer qti-components.interactions.base {
   qti-text-entry-interaction {
-    @mixin text;
+    @mixin paint text;
+    cursor: text;
+
+    @mixin inline;
+
+    /* The host is the field's box, so the ring goes on the host, around the border a candidate
+       sees, and the input inside it draws none of its own: a browser's default ring there was a
+       second one, inside the first (and orange, in Chrome). Transparent rather than removed, so a
+       forced-colours mode that paints outlines still shows one. */
+    &:focus-within {
+      @mixin foc;
+    }
 
     &::part(input) {
       @mixin field-typography;
@@ -8,35 +19,9 @@
       border: none;
       background-color: transparent;
     }
-  }
-}
 
-@layer qti-components.interactions.corrections {
-  qti-text-entry-interaction {
-    &:state(candidate-partially-correct) {
-      @mixin candidate text, var(--qti-partially-correct), var(--qti-partially-correct-light);
-    }
-
-    &:state(candidate-correct) {
-      @mixin candidate text, var(--qti-correct), var(--qti-correct-light);
-    }
-
-    &:state(candidate-incorrect) {
-      @mixin candidate text, var(--qti-incorrect), var(--qti-incorrect-light);
-    }
-  }
-
-  /* The answer key, moved here from the shared qti-corrections.css: it names this interaction, so
-     this file owns it. */
-  .full-correct-response qti-text-entry-interaction {
-    @mixin answer;
-
-    &::part(input) {
-      color: var(--qti-answer-fg);
-    }
-
-    &::part(answer) {
-      @mixin answer-check;
+    &::part(input):focus-visible {
+      outline: var(--qti-focus-border-width) solid transparent;
     }
   }
 }

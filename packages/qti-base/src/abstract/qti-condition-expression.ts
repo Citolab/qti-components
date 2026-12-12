@@ -1,5 +1,6 @@
 import { QtiExpression } from './qti-expression';
 
+/** @public */
 export abstract class QtiConditionExpression extends QtiExpression<boolean> {
   public override calculate(): Readonly<boolean> {
     this.result = this.getResult();

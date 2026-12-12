@@ -1,0 +1,121 @@
+---
+title: Delivery options
+description: The options a host sets on qti-test or qti-item, what QTI says where each one departs from it, and why it exists.
+---
+
+With no option set, the components do what QTI 3 says. Each option below changes one thing that QTI
+leaves to the delivery system, or departs from QTI on purpose. This page says which.
+
+## Set an option
+
+Each option is an attribute on the element that provides it: `<qti-test>` for a test, `<qti-item>`
+for one item. Everything inside reads it from there.
+
+```html
+<qti-test src="/tests/math/assessment.xml" disable-at-max-choices validation-display-mode="none">
+  <test-container></test-container>
+</qti-test>
+```
+
+Every attribute has a camelCase property that writes it back, so a value set from script shows in
+the markup and in devtools. `configContext` is all of them as one object: reading it gives the
+current options, and assigning it sets the ones you name and keeps the rest.
+
+```js
+const test = document.querySelector('qti-test');
+test.inlineChoicePrompt = 'Choose…';
+test.configContext = { allowReorder: false }; // validation-display-mode stays "none"
+test.configContext = { inlineChoicePrompt: undefined }; // removes the attribute
+```
+
+`<test-navigation>` has a deprecated `configContext` that passes what you set to `qti-test`. Set the
+options on `qti-test` itself.
+
+## The options
+
+| Attribute                 | Property / `configContext` key | Default  | What it does                                                                                                                                                                 |
+| ------------------------- | ------------------------------ | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `validation-display-mode` | `validationDisplayMode`        | `inline` | Where a validity message shows: `inline` under the interaction, `native` as the browser's bubble, `both`, or `none`.                                                         |
+| `disable-at-max-choices`  | `disableAtMaxChoices`          | off      | Disables the remaining choices and targets once `max-choices` (or the interaction's maximum) is reached.                                                                     |
+| `allow-reorder`           | `allowReorder`                 | on       | `true` or `false`. Lets a placed chip be dragged to another slot in an order, match or gap match interaction.                                                                |
+| `inline-choice-prompt`    | `inlineChoicePrompt`           | `select` | The label of an inline choice's empty option when the item sets no `data-prompt`.                                                                                            |
+| `inline-choice-autosize`  | `inlineChoiceAutosize`         | on       | `true` or `false`. Sizes an inline choice to its widest option, so picking one never changes the field's width.                                                              |
+| `info-item-category`      | `infoItemCategory`             | none     | Item-refs with this `category` are not numbered as questions. `qti-test` only.                                                                                               |
+| `pci-sandbox`             | `pciSandbox`                   | none     | The `sandbox` attribute of the iframe each portable custom interaction runs in.                                                                                              |
+| `pci-allow`               | `pciAllow`                     | none     | The `allow` attribute (permissions policy) of that iframe. `configContext.pciIframe` is `{ sandbox, allow }` over these two.                                                 |
+| `timing-save-interval`    | `timingSaveInterval`           | 10       | In a test with `qti-time-limits`: every how many seconds the time spent is saved (`qc-test-state-changed`), besides when the page is hidden; `0` only then. `qti-test` only. |
+| `pause-when-hidden`       | `pauseWhenHidden`              | off      | In a test with `qti-time-limits`: stop the time while the page is hidden. `qti-test` only.                                                                                   |
+
+An option that defaults to on takes `true` or `false` as its value (`inline-choice-autosize="false"`),
+because a bare attribute can only switch something on. Left out, the interaction decides.
+
+## What QTI says, and why each exists
+
+**`validation-display-mode`.** QTI says when a response is invalid, not how the candidate is told. The
+components set validity either way, timed as QTI does: too many choices is invalid at once, too few
+only on an end attempt or a submit. This option only picks how the message shows. A host that shows
+validity its own way sets `none`.
+
+**`disable-at-max-choices`.** A departure. In QTI the candidate may go over `max-choices` and is
+then shown the interaction's `data-max-selections-message` (information model, `ChoiceInteraction`).
+Some hosts prefer that the extra choices cannot be picked at all; this option does that. The
+`disableAfterMaxReached` and `disableAfterIfMaxChoicesReached` keys are deprecated aliases.
+
+**`allow-reorder`.** QTI says nothing about how a placed chip moves. Reordering is on by default;
+turn it off when chips should only be placed and taken back.
+
+**`inline-choice-prompt`.** The item's `data-prompt` sets the prompt. Without it, QTI says the
+delivery system should show "platform defaults" (shared vocabulary §1.2.7.2): this option is that
+default. `data-prompt` always wins, and `data-prompt=""` gives an empty prompt.
+
+**`inline-choice-autosize`.** The item's `qti-input-width-*` class sets an inline choice's width
+(shared vocabulary §1.2.7.1) and always wins. Without one, the field takes the width of its widest
+option. Turn this off only when your own styles size the field.
+
+**`info-item-category`.** QTI has no "information item". The `category` on an item-ref is the
+author's own list. Name the category your tests use for information pages, and those items get no
+question number. If your tests mark them in several ways, add one category to each in
+`postLoadTestTransformCallback`.
+
+**`pci-sandbox` and `pci-allow`.** How a portable custom interaction is isolated is left to the delivery system.
+`pci-sandbox="allow-scripts"` gives the PCI an opaque origin, so it cannot reach your page, its storage
+or its cookies. A sandboxed PCI never gets the camera or microphone, whatever `pci-allow` says. See
+[Portable Custom](/interactions/portable-custom/).
+
+**`timing-save-interval`.** QTI keeps the time but leaves saving it to the delivery. A crash loses at
+most this many seconds; a host that sends every state to a server may want fewer saves. See
+[Time limits](../time-limits/).
+
+**`pause-when-hidden`.** QTI counts a test's, part's and section's time while the candidate is in it
+(information model §2.8.5); whether a hidden page still counts is the delivery's call. Off, switching
+tabs does not stop the clock; on, the time stops as it does while the page is closed.
+
+## Deprecated
+
+These still work. They are deprecated in 10.0 and will be removed in 11.
+
+- **`auto-score-items`** on `<test-navigation>` runs response processing on every answer change.
+  QTI processes responses when the candidate submits an item (individual submission mode), or once
+  when the test part ends (simultaneous mode; implementation guide §4.1). In a simultaneous part
+  every response change is processed in the background with feedback hidden, and `submit()` ends the
+  one attempt, so the option adds nothing there (see [Scoring & state](/qti-test/scoring-and-state/)).
+  A back end can always process all items itself at the end of the part.
+- **`reportValidityAfterScoring`**: validity is reported when an attempt ends or a part is
+  submitted, which is the moment QTI's `validate-responses` and `allow-skipping` act on.
+  `validation-display-mode="none"` hides the messages.
+- **`disableAfterMaxReached`** and **`disableAfterIfMaxChoicesReached`** in `configContext`: use
+  `disable-at-max-choices`.
+- **`configContext` on `<test-navigation>`**: set the options on `qti-test`.
+- **`require-answer`** on `<test-end-attempt>`: whether an empty or invalid response may be
+  submitted is decided by the test, with `allow-skipping` and `validate-responses` on
+  `<qti-item-session-control>`.
+
+The full list is on [Deprecations](/deprecations/).
+
+## Not on this page
+
+- `navigate`, `start-at` and `request-timeout` are about paging and loading the test, not about
+  how items behave: see [Navigation](/qti-test/navigation/).
+- The correction options (`correctResponseMode`, `fullCorrectResponseOnlyWhenIncorrect`) belong to
+  `@qti-components/corrections`.
+- Plugins such as `<test-lock>` take their settings as attributes on their own element.

@@ -3,29 +3,51 @@ title: Navigation
 description: How moving between items and sections works — test-navigation, test-container, test-next/prev, and the navigation event.
 ---
 
-Navigation in `qti-test` is event-driven: any element can request navigation by dispatching a `qti-request-navigation` event, and `<qti-test>`'s navigation logic (backed by `TestNavigationMixin`) is the only thing that actually loads items and updates context in response.
+Navigation in `qti-test` is event-driven: any element can request navigation by dispatching a `qc-test-navigate` event, and `<qti-test>`'s navigation logic (backed by `TestNavigationMixin`) is the only thing that actually loads items and updates context in response.
 
 ## `<test-navigation>`
 
 The context hub. It computes `computedContext` (see [Overview](/qti-test/overview/#how-data-flows)) from the loaded test structure.
 
-| Attribute          | Type                                | Notes                                                                                                                                                            |
-| ------------------ | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `identifier`       | `string`                            | Optional.                                                                                                                                                        |
-| `auto-score-items` | `boolean` (`auto-score-items` attr) | When set, listens for `qti-interaction-changed` and automatically calls `processResponse()` on non-adaptive items whose `SCORE` outcome isn't externally scored. |
+| Attribute          | Type                                | Notes                                                                                                                                                             |
+| ------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `identifier`       | `string`                            | Optional.                                                                                                                                                         |
+| `auto-score-items` | `boolean` (`auto-score-items` attr) | When set, listens for `qc-item-response-changed` and automatically calls `processResponse()` on non-adaptive items whose `SCORE` outcome isn't externally scored. |
 
-It also listens for and re-dispatches several test-level events onto the currently active item's `<qti-assessment-item>`: `test-end-attempt`, `test-show-correct-response`, `test-show-candidate-correction`, and `test-update-outcome-variable` (used by [`test-scoring-buttons`](/qti-test/scoring-and-state/#test-scoring-buttons)).
+### Each item's lifecycle and rules
+
+Every item in `computedContext` carries its session's state in QTI's item session lifecycle (QTI 3
+info model §2.2.1) and what the session may do now, following `qti-item-session-control` only:
+
+- `item.lifecycle`: `initial` before the item is shown, `interacting` while the candidate can change
+  the responses, `suspended` when left with attempts open, `closed` when over (attempts used, or
+  passed in a linear part), and `review` / `solution` for a closed item that shows its responses or
+  the correct ones. (`modalFeedback` is listed but not entered yet.)
+- `item.rules`: `attemptsLeft`, `attemptsUsed`, `interactive`, `done`, `mayEndAttempt`,
+  `maySubmit`, `maySkip`, `mayShowFeedback`, `mayBeginReview` and `mayBeginSolution`.
+
+A control that decides whether the candidate may end an attempt, skip, or see feedback reads
+`item.rules` instead of working it out from `numAttempts` and `sessionControl`; the built-in
+controls do. Host data (`itemData` on `qti-test`) never overrides either field. `item.done` is
+`item.rules.done`: the session is over, its attempts used. The score never ends a session.
+
+In a linear part with individual submission, Next leaves the item for good: it ends the attempt
+the candidate did not end (none yet, or the answer changed since), and it waits while
+`allow-skipping="false"` has no answer or `validate-responses` an invalid one. A refused Next, from
+`<test-next>` or `navigateTo`, sends `qc-test-navigation-failed` with
+`details: { reason, itemId }`.
+
+It also listens for and re-dispatches several test-level events onto the currently active item's `<qti-assessment-item>`: `qc-test-end-attempt`, `test-show-correct-response`, `test-show-candidate-correction`, and the deprecated `qc-test-update-outcome`, which it hands to `qti-test.setOutcomes`; [`test-scoring-buttons`](/qti-test/scoring-and-state/#test-scoring-buttons) now sends `qc-test-set-outcomes`, which `qti-test` handles itself.
 
 ## `<test-container>`
 
-Loads the test XML and hosts the parsed `<qti-assessment-test>` tree in its shadow DOM.
+Loads the test XML named by the `src` of its `<qti-test>` and hosts the parsed `<qti-assessment-test>` tree in its shadow DOM.
 
-| Attribute  | Type     | Notes                                                                                                     |
-| ---------- | -------- | --------------------------------------------------------------------------------------------------------- |
-| `test-url` | `string` | URL of `assessmenttest.xml` to load.                                                                      |
-| `testXML`  | `string` | Alternative to `test-url` — parse an already-fetched XML string directly (JS property, not an attribute). |
+| Attribute  | Type     | Notes                                                                                                    |
+| ---------- | -------- | -------------------------------------------------------------------------------------------------------- |
+| `test-url` | `string` | Deprecated: set `src` on `<qti-test>`. Used only while the test has no `src`; warns once. Removed in 11. |
 
-Supports an optional `postLoadTestTransformCallback` (read from the closest `<qti-test>`) to transform the parsed test before it's rendered, and applies a shuffle `seed` from `qtiContext.QTI_CONTEXT.seed` if one is set (`qtiContext` is the `QTI_CONTEXT` variable: test/candidate/environment identifiers plus the optional seed. It is provided by `<qti-test>`; `test-navigation.qtiContext` is a deprecated alias of it), so item/choice ordering is reproducible across reloads.
+Supports an optional `postLoadTestTransformCallback` (read from the closest `<qti-test>`) to transform the parsed test before it's rendered, and applies a shuffle `seed` from `qtiContext.QTI_CONTEXT.seed` if one is set (`qtiContext` is the `QTI_CONTEXT` variable: test/candidate/environment identifiers plus the optional seed. It is provided by `<qti-test>`; `test-navigation.qtiContext` is a deprecated alias of it), so item selection and item/choice ordering are reproducible across reloads.
 
 ## Requesting navigation
 
@@ -33,7 +55,7 @@ Any element can trigger navigation by dispatching:
 
 ```ts
 this.dispatchEvent(
-  new CustomEvent('qti-request-navigation', {
+  new CustomEvent('qc-test-navigate', {
     bubbles: true,
     composed: true,
     detail: { type: 'item' | 'section', id: identifier }
@@ -43,7 +65,21 @@ this.dispatchEvent(
 
 `<qti-test>` exposes this as a public `navigateTo(type, id?)` method too (from `ITestNavigationMixin`) — useful for driving navigation from outside the DOM tree, e.g. a router.
 
-The navigation lifecycle dispatches (in order): `qti-navigation-loading-started`, then either `qti-test-loaded` (with the loaded item ref(s) in `detail`) or `qti-navigation-error` (with a `NavigationError`), and finally `qti-navigation-loading-ended` — all bubbling and composed, so a page can show a loading spinner without reaching into internals.
+## How the test starts
+
+Do not call `navigateTo` to start the test. Once it has loaded and its `state` has settled, the test
+navigates once by itself, in the unit `navigate` names (`item` by default, or `section`):
+
+1. to `start-at`, the item-ref identifier of a deep link (with `navigate="section"`, its section),
+   unless it lies in a linear test part and is not where the candidate may be: then it warns;
+2. else to the position saved in `state`;
+3. else to the first item the candidate can reach (a linear part skips items whose pre-condition
+   is false).
+
+`navigate = null`, which kept the test from starting, is deprecated and removed in 11. Assign
+`state` (a promise is fine) instead of navigating on load.
+
+The navigation lifecycle dispatches (in order): `qc-test-navigation-started`, then either `qc-test-rendered` (with the loaded item ref(s) in `detail`) or `qc-test-navigation-failed` (with a `NavigationError`), and finally `qti-navigation-loading-ended` — all bubbling and composed, so a page can show a loading spinner without reaching into internals.
 
 ## Built-in navigation controls
 
@@ -53,4 +89,6 @@ All of these read `computedContext` to know the active test part/section/item an
 - **`<test-item-link item-id="...">`** — jump straight to a specific item by identifier.
 - **`<test-section-link section-id="...">`** — jump to the first item of a specific section.
 
-All four ultimately dispatch the same `qti-request-navigation` event described above — they're thin, replaceable wrappers around it.
+The two links are plugins: From `@qti-components/extended`, a package installed next to `@citolab/qti-components` (`import '@qti-components/extended'`); the umbrella does not register them.
+
+All four ultimately dispatch the same `qc-test-navigate` event described above — they're thin, replaceable wrappers around it.

@@ -18,11 +18,13 @@ export default defineConfig({
           ]
         },
         { label: 'CitoLab QTI Landscape', slug: 'qti-landscape' },
+        { label: 'QTI Support Matrix', slug: 'qti-support' },
         {
           label: 'Guides',
           items: [
             { label: 'Authoring Response Processing', slug: 'guides/response-processing' },
             { label: 'Showing Feedback', slug: 'guides/feedback' },
+            { label: 'Styling and Theming', slug: 'guides/styling' },
             { label: 'Extending Interactions', slug: 'guides/extending-interactions' }
           ]
         },
@@ -34,7 +36,10 @@ export default defineConfig({
             { label: 'Navigation', slug: 'qti-test/navigation' },
             { label: 'Scoring & State', slug: 'qti-test/scoring-and-state' },
             { label: 'Persist & Restore', slug: 'qti-test/persist-and-restore' },
-            { label: 'View Helpers', slug: 'qti-test/view-helpers' }
+            { label: 'Time Limits', slug: 'qti-test/time-limits' },
+            { label: 'Delivery Options', slug: 'qti-test/delivery-options' },
+            { label: 'View Helpers', slug: 'qti-test/view-helpers' },
+            { label: 'Browser Support', slug: 'qti-test/browser-support' }
           ]
         },
         {

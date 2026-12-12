@@ -1,0 +1,66 @@
+---
+title: Browser support
+description: Warn a candidate whose browser cannot run the test well, with test-feature-support-check.
+---
+
+Put `<test-feature-support-check>` above the test. In a browser that supports everything the test
+needs, it shows nothing and takes no space. Otherwise it shows a banner:
+
+- **red** (`status="unsupported"`): a required feature is missing, so the test does not run
+  reliably (the theme's colours, the size of check boxes, the dropdown of an inline choice);
+- **orange** (`status="limited"`): only something optional is missing; the test runs, but not
+  everything works as intended (a dropdown that does not open upwards at the bottom of the screen,
+  dragging a tile onto a scaled graphic).
+
+The banner names the missing features and the browser with its version. It is a plugin from
+`@qti-components/extended`, a package installed next to `@citolab/qti-components`.
+
+```html
+<script type="module">
+  import '@citolab/qti-components';
+  import '@qti-components/extended';
+</script>
+
+<test-feature-support-check>
+  <span slot="unsupported">Deze browser kan de toets niet goed afnemen. Gebruik een nieuwere browser.</span>
+  <span slot="limited">Deze browser ondersteunt niet alles in deze toets.</span>
+</test-feature-support-check>
+
+<qti-test src="./test/imsmanifest.xml">
+  <test-navigation>
+    <test-container></test-container>
+  </test-navigation>
+</qti-test>
+```
+
+Without the two slots the messages are in English.
+
+## What it checks
+
+It checks capabilities with `CSS.supports()`, API checks and one small probe, never the browser's
+name; the version in the banner is only for the reader. A feature a fallback in qti-components
+covers (custom states, Observable) does not count as missing.
+
+| Feature                                                         | Level    | What needs it                                             |
+| --------------------------------------------------------------- | -------- | --------------------------------------------------------- |
+| `ElementInternals`                                              | required | the response and validity of every interaction            |
+| CSS `light-dark()`                                              | required | the theme's colours                                       |
+| CSS `round()`                                                   | required | the size of check boxes and radio buttons                 |
+| CSS anchor positioning, popover                                 | required | the dropdown of an inline choice                          |
+| CSS `@scope`                                                    | required | an item's own stylesheet                                  |
+| CSS `color-mix()`, layers, nesting, `:has()`, container queries | required | the theme and the components' styles                      |
+| CSS `position-try-fallbacks`                                    | optional | an inline-choice dropdown opens upwards near the bottom   |
+| standard CSS `zoom`                                             | optional | dragging a tile onto a scaled graphic (graphic gap match) |
+
+In Chrome terms: 125 or newer runs every test, 128 or newer runs everything as intended. A
+candidate on Chrome 120 sees the red banner.
+
+## For a host
+
+- `status` is reflected, so a page can style or hide around it:
+  `test-feature-support-check[status='unsupported']`.
+- `missing` lists the missing features (`id`, `label`, `level`), required first, for a host that
+  logs them.
+- The banner paints itself with fixed colours, not the theme's, because the theme's colours need
+  some of the features it checks. Restyle it through its parts: `banner`, `text`, `details`,
+  `browser` and `features`.

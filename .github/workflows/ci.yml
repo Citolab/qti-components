@@ -41,6 +41,7 @@ jobs:
       static: ${{ steps.diff.outputs.static }}
       package: ${{ steps.diff.outputs.package }}
       test: ${{ steps.diff.outputs.test }}
+      tokens: ${{ steps.diff.outputs.tokens }}
       changesets: ${{ steps.diff.outputs.changesets }}
     steps:
       - name: Checkout
@@ -56,7 +57,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
         run: |
-          everything() { printf '%s\n' static=true package=true test=true changesets=true >> "$GITHUB_OUTPUT"; echo "$1: everything runs."; }
+          everything() { printf '%s\n' static=true package=true test=true tokens=false changesets=true >> "$GITHUB_OUTPUT"; echo "$1: everything runs."; }
           if [ "$EVENT" = "workflow_dispatch" ]; then everything "Manual run"; exit 0; fi
           if [ "$EVENT" = "push" ]; then
             # The whole push, not only its last commit: a push can carry several. A new branch has
@@ -74,6 +75,26 @@ jobs:
           git diff --name-only --no-renames "$base" HEAD > "$RUNNER_TEMP/changed.txt"
           cat "$RUNNER_TEMP/changed.txt"
           node tools/ci/classify-changes.mjs < "$RUNNER_TEMP/changed.txt" | tee -a "$GITHUB_OUTPUT"
+
+  # The tier-1 inputs' generated tables live in CONTRACT.md and the styling guide. `static` runs the
+  # same check through `pnpm run lint`, so this runs only when `static` does not and a token file
+  # changed: a hand edit of the CONTRACT.md table, which `changes` counts as docs, fails here, not on
+  # the next code PR.
+  tokens:
+    needs: changes
+    if: needs.changes.outputs.tokens != 'false'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.branch || github.ref }}
+
+      - uses: ./.github/actions/setup
+
+      - name: Generated token lists match qc.tokens.json
+        run: pnpm run tokens:check
 
   # Static checks: cheap, and the fastest feedback on a typo.
   static:
@@ -134,6 +155,11 @@ jobs:
       - name: Consumer types
         run: pnpm run consumer-types
 
+      # The published surface per package (api/*.api.md, API Extractor): fails when the built
+      # .d.ts no longer matches the checked-in report. Update with `pnpm run api:update`.
+      - name: API report
+        run: pnpm run api
+
   # Tests are the slow part (several minutes of browser stories), so they are sharded: the test
   # files are split into 3 groups that run on 3 machines at once. Each shard builds first, as the
   # sequential lane did.
@@ -145,6 +171,14 @@ jobs:
     # fetch) runs until the runner itself is recycled, tens of minutes later, and surfaces only as
     # "The operation was canceled" instead of a clear timeout (run 36547613496).
     timeout-minutes: 15
+    # Chromium and its system libraries come preinstalled in Playwright's own image. Installing them
+    # per run (`playwright install --with-deps`, which runs apt-get) usually took seconds but at times
+    # ten minutes, and that one shard then held up the whole run (run 47932102748). Keep the tag at the
+    # `playwright` version in pnpm-lock.yaml; the install step below covers a lockfile that moved first.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
+      # Chromium needs more shared memory than Docker's 64 MB default.
+      options: --ipc=host
     strategy:
       fail-fast: false
       matrix:
@@ -162,16 +196,10 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      - name: Cache Playwright browsers
-        uses: actions/cache@v6
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: |
-            playwright-${{ runner.os }}-
-
-      - name: Install Playwright
-        run: npx playwright install --with-deps chromium
+      # A no-op while the image tag matches the lockfile. After a Playwright bump without a new tag it
+      # downloads the matching Chromium instead of failing; the image's system libraries still fit.
+      - name: Chromium for the locked Playwright
+        run: pnpm exec playwright install chromium
 
       - name: Build
         run: pnpm run build
@@ -183,7 +211,7 @@ jobs:
 
   # The one check branch protection requires. It stays named `ci`, whatever the jobs above are.
   ci:
-    needs: [changes, static, package, test]
+    needs: [changes, tokens, static, package, test]
     if: always()
     runs-on: ubuntu-latest
     steps:

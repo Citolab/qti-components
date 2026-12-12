@@ -1,7 +1,7 @@
 {
   "name": "@qti-components/utilities",
   "description": "shared utilities",
-  "version": "1.3.3",
+  "version": "2.0.0-next.1",
   "author": "",
   "devDependencies": {
     "lit": "catalog:"
@@ -12,6 +12,12 @@
   ],
   "license": "GPL-3.0-only",
   "main": "dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
   "peerDependencies": {
     "lit": "catalog:"
   },
@@ -22,7 +28,9 @@
     "build": "pnpm run clean && tsc --paths null",
     "clean": "rm -rf dist",
     "yalc": "yalc publish",
-    "yalc:push": "yalc push"
+    "yalc:push": "yalc push",
+    "api": "api-extractor run",
+    "api:update": "api-extractor run --local"
   },
   "type": "module",
   "types": "dist/index.d.ts",

@@ -1,5 +1,259 @@
 # @qti-components/item
 
+## 2.0.0-next.17
+
+### Patch Changes
+
+- [#560](https://github.com/Citolab/qti-components/pull/560) [`7d49209`](https://github.com/Citolab/qti-components/commit/7d49209eea907cc18d891e1364bbb4f11b46c1c9) Thanks [@herrKlein](https://github.com/herrKlein)! - Fixes three bugs in 10.0 (`next`):
+
+  - A `qti-outcome-declaration` or `qti-response-declaration` with a `view` is never shown ([#541](https://github.com/Citolab/qti-components/issues/541)). The
+    `view` on a declaration says who may read its value. Hosts that hid declarations with a rule of their
+    own can drop it: [qti-player](plans/host-migration/qti-player.md).
+  - An empty `qti-rubric-block` (no content in its `qti-content-body`) takes no space in the theme
+    ([#542](https://github.com/Citolab/qti-components/issues/542)). See [qti-player](plans/host-migration/qti-player.md).
+  - A changed answer takes a choice's or text entry's candidate-correction verdicts away, whichever way
+    it changed: the candidate, the item's variables, the test's state, or a write to `response` ([#255](https://github.com/Citolab/qti-components/issues/255)).
+    The verdicts are not judged again for the new answer; show candidate correction again to do that.
+    Drag-and-drop interactions are not covered yet.
+
+- Updated dependencies [[`7d49209`](https://github.com/Citolab/qti-components/commit/7d49209eea907cc18d891e1364bbb4f11b46c1c9)]:
+  - @qti-components/theme@3.0.0-next.12
+
+## 2.0.0-next.16
+
+### Patch Changes
+
+- [#527](https://github.com/Citolab/qti-components/pull/527) [`a7fb880`](https://github.com/Citolab/qti-components/commit/a7fb88086a8ec7fb98d2a1f1fbf6ce8456459ef4) Thanks [@herrKlein](https://github.com/herrKlein)! - What the host API shrink (roadmap 5, phase 10) takes out of the public surface, and one field it adds. All of it came in during the 10.0 prereleases, so nothing needs an alias.
+
+  - `ComputedItem.hasCorrectResponse` is typed and documented: true when a response declaration of the item has a correct response, or a mapping or area mapping with an entry. It was already set once the item is fetched; `<test-stamp>` templates read it as `item.hasCorrectResponse`.
+  - `computedItemContext` moves from `@qti-components/base` to `@qti-components/base/internal` and leaves the umbrella's root: it is internal, like consuming `computedContext` as a Lit context. Our item plugins import it from there.
+  - `--qc-color-order-placed`, `--qc-color-order-placed-content` and `--qc-color-order-placed-border` are no longer tier-1 inputs. A placed order chip keeps the chip's look; tokens only, so a host has no other knob for it (`plans/host-api.md` → Decided, "The shrink").
+
+  Host-migration entries: `plans/host-migration/qti-player.md` (stamp fields).
+
+- Updated dependencies [[`a7fb880`](https://github.com/Citolab/qti-components/commit/a7fb88086a8ec7fb98d2a1f1fbf6ce8456459ef4)]:
+  - @qti-components/base@3.0.0-next.30
+  - @qti-components/theme@3.0.0-next.11
+
+## 2.0.0-next.15
+
+### Patch Changes
+
+- [#464](https://github.com/Citolab/qti-components/pull/464) [`cb6b8b9`](https://github.com/Citolab/qti-components/commit/cb6b8b9a3612b6734ba4473840f8eade29bfb91e) Thanks [@herrKlein](https://github.com/herrKlein)! - **Breaking:** the custom-elements manifest, and the JSX types generated from it (`qti-components-jsx.d.ts`, `qti-extended-jsx.d.ts`), list only public members. Private, protected, `#private` and static members are gone everywhere. A QTI element keeps only its attribute-backed properties (its QTI attributes, and `response`, `disabled`, `readonly` and `name` on the form-associated interactions), so `value`, `configContext`, `validate()`, `saveResponse()`, `calculate()` and similar internals are no longer JSX props or Storybook controls. Our own elements list only what the host API names, plus the attributes of controls and plugins.
+
+  - `checkDisabled()` on `<test-next>`, `<test-prev>` and `<test-end-attempt>`, and `sectionItems` and `itemIndex` on the first two, are `#private`. `<test-view-toggle>`'s `_switchView()` and `myTemplate`, and `<test-scoring-buttons>`' `myTemplate`, are `#private` too.
+  - Tagged `@internal`, so out of the manifest but still on the class: `updateAssessmentItemView` on the correction elements, the `computedContext` of the correction and print controls, `_internalDisabled` and `_handleTestElementChange` on the navigation controls, `testDoc` and `testXML` on `<test-container>`, `itemDoc` on `<item-container>`, and `_ttsContext` on `<test-item-to-speech>`.
+  - `<test-lock>`'s `unlock()` is now part of the host API.
+
+## 2.0.0-next.14
+
+### Major Changes
+
+- [#461](https://github.com/Citolab/qti-components/pull/461) [`b782253`](https://github.com/Citolab/qti-components/commit/b782253c1038ef5152aa603a9ba4699fc2e312b1) Thanks [@herrKlein](https://github.com/herrKlein)! - **Breaking:** the `exports` maps no longer have a `"./*": "./dist/*"` entry, so only the entry points they name can be imported, not any file in `dist`. No day-one host imports a file that way (host survey, 2026-12-07).
+
+  - `@qti-components/interactions-core` drops `./mixins/*`, `./internal/*` and `./elements/*/*`. `ChoicesMixin`, `ActiveElementMixin` and the hotspot helpers that the interactions share are in a new `./internal` entry, which carries no compatibility promise. `VocabularyMixin` comes from the root. `./elements/*` stays.
+  - `Choice`, `ChoiceInterface` and `ChoicesInterface` are exported from `@qti-components/interactions-core`. The choice-based interactions' public types use them.
+  - `@qti-components/loader` and `@qti-components/utilities` get an `exports` map with `.` only.
+
+### Patch Changes
+
+- Updated dependencies [[`b782253`](https://github.com/Citolab/qti-components/commit/b782253c1038ef5152aa603a9ba4699fc2e312b1)]:
+  - @qti-components/base@3.0.0-next.24
+  - @qti-components/elements@2.0.0-next.13
+  - @qti-components/interactions@2.0.0-next.10
+  - @qti-components/processing@2.0.0-next.10
+  - @qti-components/transformers@2.0.0-next.7
+  - @qti-components/utilities@2.0.0-next.0
+
+## 2.0.0-next.13
+
+### Major Changes
+
+- [#460](https://github.com/Citolab/qti-components/pull/460) [`8026cf3`](https://github.com/Citolab/qti-components/commit/8026cf3575e7eb63a475a706c102ea43c47ff2d2) Thanks [@herrKlein](https://github.com/herrKlein)! - Each package's root entry exports only its public API, the names `plans/host-api.md` lists, as `@qti-components/base` already does. **Breaking:** these internal names leave the roots, and with them the umbrella's:
+
+  - `interactions-core`: `ActiveElementMixin`, `ChoicesMixin`, `dragDropContext` and their types. They are still reachable through their module paths, which the interactions use.
+  - `corrections`: `CorrectResponseMixin`, `CandidateCorrectionMixin`, `ChoiceCorrectionMixin`, `correctionPart`, `CorrectionConfig`, `CorrectResponseMode`.
+  - `elements`: `dispatchDeclared`, `listenDeclared`, `PUBLIC_ITEM_EVENTS` (`/public-events` keeps them), `QtiAssessmentStimulusRefConnectedEvent`.
+  - `extended`: the registration lists, `lockState`, `ttsContext`, `zoomLevel`, `bookmarkedItems`, `formatVariableValue`.
+  - `interactions`: `qtiInteractionElements` (`/elements` keeps it).
+  - `item`: `ItemViewMixin`.
+  - `processing`: `qtiAndMixin`, `qtiSubtractMixin`, `QtiSumExpression` and the `QtiSet*Rule` classes.
+  - `test`: `pluginElements`, `QTI_TEST_STATE_VERSION`, `ItemRefTemplateModel`, `QtiOutcomeProcessingProcessor`, `QtiTestVariablesExpression`.
+  - `transformers`: `qtiTransformManifest`.
+  - `portable-custom-interaction`: `inlineScriptText`, `inlineStyleText`.
+
+  Three of them other packages use, so they move to a new `./internal` entry, which carries no compatibility promise: `@qti-components/elements/internal`, `@qti-components/test/internal` and `@qti-components/transformers/internal`. `@qti-components/transformers` gets an `exports` map (`.`, `./internal`, `./*`). No day-one host imports any of these names (host survey, 2026-12-07).
+
+  `getItemByUri` in `@qti-components/loader` is public now, as the site's packages page already presented it.
+
+### Patch Changes
+
+- Updated dependencies [[`8026cf3`](https://github.com/Citolab/qti-components/commit/8026cf3575e7eb63a475a706c102ea43c47ff2d2)]:
+  - @qti-components/elements@2.0.0-next.12
+  - @qti-components/interactions@2.0.0-next.9
+  - @qti-components/processing@2.0.0-next.9
+  - @qti-components/transformers@2.0.0-next.6
+
+## 2.0.0-next.12
+
+### Patch Changes
+
+- [#459](https://github.com/Citolab/qti-components/pull/459) [`d61e56d`](https://github.com/Citolab/qti-components/commit/d61e56d5a764d75ad34151075f9dcb6e8201dae8) Thanks [@herrKlein](https://github.com/herrKlein)! - `@qti-components/base` exports only its public API from its root entry, the names `plans/host-api.md` lists. **Breaking:** the 52 internal names leave the root, and so the umbrella's root and `qti-base` entries. The ones other `@qti-components` packages use (`itemContext`, `interactionContext`, `boxSizing`, `setState`, `responseAttributeConverter`, `ScoringHelper`, …) move to a new entry point `@qti-components/base/internal`. It carries no compatibility promise and may change in any release. The others are no longer exported. No day-one host imports any of them (host survey, 2026-12-07).
+
+  Newly public: `registerCustomOperator`, `unregisterCustomOperator` and their types `CustomOperator` and `CustomOperatorValue`, as the response-processing guide already showed. Also public now are `ResponseValue`, `RecordValue` and `DeliveryOptionsInterface`, the types public signatures use.
+
+  The packages that used those internals import them from `@qti-components/base/internal` now, so they are released with it.
+
+- Updated dependencies [[`d61e56d`](https://github.com/Citolab/qti-components/commit/d61e56d5a764d75ad34151075f9dcb6e8201dae8)]:
+  - @qti-components/base@3.0.0-next.23
+  - @qti-components/elements@2.0.0-next.11
+  - @qti-components/processing@1.7.0-next.8
+
+## 2.0.0-next.11
+
+### Minor Changes
+
+- [#445](https://github.com/Citolab/qti-components/pull/445) [`07ffa5e`](https://github.com/Citolab/qti-components/commit/07ffa5e1ecef6f56eca97c98fa422369480bcc0a) Thanks [@herrKlein](https://github.com/herrKlein)! - `setOutcomes(outcomes, itemId?)` on `qti-test` and `setOutcomes(outcomes)` on `qti-item` and on the item element apply scores from a backend or a human scorer, in the shape `qc-item-outcomes-changed` sends (`[{ identifier, value }]`).
+
+  On `qti-test` without `itemId` they set the test's own outcomes. With `itemId` they set that item's: the item on screen takes them and reports them, and an item that is not on screen gets them in the test state.
+
+  A plugin sends the `qc-test-set-outcomes` request, which `qti-test` handles; `<test-scoring-buttons>` now sends it.
+
+  `itemData` on `qti-test` carries your own per-item fields under `data` on each computed item.
+
+  Deprecated until 11, each warns once:
+
+  - `test-navigation.initContext`: an alias of `itemData`.
+  - `updateOutcomeVariable` on the test and the item, and `setOutcomeVariable` on the item.
+  - The `qc-test-update-outcome` request.
+
+  Host migration: `plans/host-migration/` (citotestuit, examenkompas, kennisnet, peilinglezen and qti-player, roadmap 5 phase 6).
+
+### Patch Changes
+
+- Updated dependencies [[`07ffa5e`](https://github.com/Citolab/qti-components/commit/07ffa5e1ecef6f56eca97c98fa422369480bcc0a)]:
+  - @qti-components/elements@2.0.0-next.10
+
+## 2.0.0-next.10
+
+### Major Changes
+
+- [#444](https://github.com/Citolab/qti-components/pull/444) [`e147d04`](https://github.com/Citolab/qti-components/commit/e147d040f83965a80e912769c7c1516c0d31e2cf) Thanks [@herrKlein](https://github.com/herrKlein)! - Delivery options are attributes on `qti-test` and `qti-item`: `validation-display-mode`, `disable-at-max-choices`, `allow-reorder`, `inline-choice-prompt`, `inline-choice-autosize`, `pci-sandbox` and `pci-allow`, plus `info-item-category`, `timing-save-interval` and `pause-when-hidden` on `qti-test`. Each has a camelCase property that reflects to it. `configContext` is now a view over them. Reading it builds the object from the attributes. **Breaking:** assigning it sets only the keys it names (`undefined` removes one) and keeps the others, where it used to replace the whole object. `pciIframe` reads and writes `pci-sandbox` and `pci-allow`. Keys that are no attribute, such as the corrections options, pass through as given.
+
+  Deprecated until 11, each warns once:
+
+  - `disableAfterMaxReached` and `disableAfterIfMaxChoicesReached`: use `disableAtMaxChoices`.
+  - `reportValidityAfterScoring`.
+  - `auto-score-items` on `test-navigation`.
+  - `require-answer` on `test-end-attempt`.
+
+  `test-navigation.configContext` is now a deprecated alias of the test's, so options set there reach the interactions, which they did not before. Host migration: `plans/host-migration/` (citotestuit, kennisnet, examenkompas, peilinglezen and qti-player, "Delivery options are attributes", roadmap 5 phase 6).
+
+### Patch Changes
+
+- Updated dependencies [[`e147d04`](https://github.com/Citolab/qti-components/commit/e147d040f83965a80e912769c7c1516c0d31e2cf)]:
+  - @qti-components/base@3.0.0-next.22
+
+## 1.5.1-next.9
+
+### Patch Changes
+
+- Updated dependencies [[`3888a9e`](https://github.com/Citolab/qti-components/commit/3888a9e684621af173fb6d039ccb67b54eb28a93)]:
+  - @qti-components/base@3.0.0-next.21
+  - @qti-components/processing@1.7.0-next.7
+
+## 1.5.1-next.8
+
+### Patch Changes
+
+- Updated dependencies [[`2e1a163`](https://github.com/Citolab/qti-components/commit/2e1a163e16d049ecde28a1d53e30b3f33e2866c7)]:
+  - @qti-components/transformers@2.0.0-next.5
+  - @qti-components/elements@2.0.0-next.8
+
+## 1.5.1-next.7
+
+### Patch Changes
+
+- Updated dependencies [[`0f2339a`](https://github.com/Citolab/qti-components/commit/0f2339a8f4a24c0c00dc3a8cbe63dd79018703aa), [`0f2339a`](https://github.com/Citolab/qti-components/commit/0f2339a8f4a24c0c00dc3a8cbe63dd79018703aa), [`0f2339a`](https://github.com/Citolab/qti-components/commit/0f2339a8f4a24c0c00dc3a8cbe63dd79018703aa), [`0f2339a`](https://github.com/Citolab/qti-components/commit/0f2339a8f4a24c0c00dc3a8cbe63dd79018703aa)]:
+  - @qti-components/base@3.0.0-next.6
+  - @qti-components/elements@2.0.0-next.7
+  - @qti-components/theme@3.0.0-next.6
+  - @qti-components/processing@1.6.1-next.5
+  - @qti-components/interactions@1.10.5-next.8
+
+## 1.5.1-next.6
+
+### Patch Changes
+
+- Updated dependencies [[`f450725`](https://github.com/Citolab/qti-components/commit/f450725ce5d9223345b33a52654a9d85dc5b9ce8), [`d37349b`](https://github.com/Citolab/qti-components/commit/d37349b2144112ae61cd0ff2dae7c1166089cbf3), [`d37349b`](https://github.com/Citolab/qti-components/commit/d37349b2144112ae61cd0ff2dae7c1166089cbf3), [`f450725`](https://github.com/Citolab/qti-components/commit/f450725ce5d9223345b33a52654a9d85dc5b9ce8)]:
+  - @qti-components/base@3.0.0-next.5
+  - @qti-components/elements@2.0.0-next.6
+  - @qti-components/theme@2.3.0-next.5
+  - @qti-components/transformers@1.8.0-next.0
+  - @qti-components/interactions@1.10.5-next.7
+
+## 1.5.1-next.5
+
+### Patch Changes
+
+- Updated dependencies [[`7bb058f`](https://github.com/Citolab/qti-components/commit/7bb058ff4a4755677fda7c4a2ebdddac42767f68), [`f99bbd0`](https://github.com/Citolab/qti-components/commit/f99bbd07c2dd1919f292806e520ddcc6cc0ac320), [`f99bbd0`](https://github.com/Citolab/qti-components/commit/f99bbd07c2dd1919f292806e520ddcc6cc0ac320), [`26cdb6e`](https://github.com/Citolab/qti-components/commit/26cdb6e1e3206392d226f70fe6f7bd90af99fe53), [`f99bbd0`](https://github.com/Citolab/qti-components/commit/f99bbd07c2dd1919f292806e520ddcc6cc0ac320), [`b1cb7e9`](https://github.com/Citolab/qti-components/commit/b1cb7e90df09765608e1ffe2d766e7974883f8a2)]:
+  - @qti-components/processing@1.6.1-next.4
+  - @qti-components/base@3.0.0-next.4
+  - @qti-components/elements@2.0.0-next.5
+  - @qti-components/theme@2.3.0-next.4
+  - @qti-components/interactions@1.10.5-next.6
+
+## 1.5.1-next.4
+
+### Patch Changes
+
+- Updated dependencies [[`9e22536`](https://github.com/Citolab/qti-components/commit/9e225363df4072db7c9a7a7d680528611d5302b6), [`9e22536`](https://github.com/Citolab/qti-components/commit/9e225363df4072db7c9a7a7d680528611d5302b6), [`9e22536`](https://github.com/Citolab/qti-components/commit/9e225363df4072db7c9a7a7d680528611d5302b6)]:
+  - @qti-components/base@3.0.0-next.3
+  - @qti-components/theme@2.3.0-next.3
+  - @qti-components/interactions@1.10.5-next.5
+  - @qti-components/elements@1.10.0-next.4
+  - @qti-components/processing@1.6.1-next.3
+
+## 1.5.1-next.3
+
+### Patch Changes
+
+- Updated dependencies [[`d0a05aa`](https://github.com/Citolab/qti-components/commit/d0a05aa7415a8fa98b21557481231bc434b06f6a), [`d0a05aa`](https://github.com/Citolab/qti-components/commit/d0a05aa7415a8fa98b21557481231bc434b06f6a)]:
+  - @qti-components/theme@2.3.0-next.1
+  - @qti-components/base@2.5.0-next.2
+  - @qti-components/elements@1.10.0-next.3
+  - @qti-components/processing@1.6.1-next.2
+  - @qti-components/interactions@1.10.5-next.3
+
+## 1.5.1-next.2
+
+### Patch Changes
+
+- Updated dependencies [[`ea9e3c1`](https://github.com/Citolab/qti-components/commit/ea9e3c156cb477b20a23918a47ef3fbe83fdedbd), [`ea9e3c1`](https://github.com/Citolab/qti-components/commit/ea9e3c156cb477b20a23918a47ef3fbe83fdedbd)]:
+  - @qti-components/base@2.5.0-next.1
+  - @qti-components/elements@1.10.0-next.2
+  - @qti-components/interactions@1.10.5-next.2
+  - @qti-components/processing@1.6.1-next.1
+
+## 1.5.1-next.1
+
+### Patch Changes
+
+- Updated dependencies [[`05c1822`](https://github.com/Citolab/qti-components/commit/05c1822887d82c5627c9bc526e97495618fa7cb7)]:
+  - @qti-components/base@2.4.1-next.0
+  - @qti-components/elements@1.10.0-next.1
+  - @qti-components/interactions@1.10.5-next.1
+  - @qti-components/processing@1.6.1-next.0
+
+## 1.5.1-next.0
+
+### Patch Changes
+
+- Updated dependencies [[`4476095`](https://github.com/Citolab/qti-components/commit/4476095f7cb1939ce780980f3a7a3317fc86c5c0), [`b1ea89b`](https://github.com/Citolab/qti-components/commit/b1ea89b72109f8acc7f73b88fce920cb453c21a3)]:
+  - @qti-components/theme@2.2.2-next.0
+  - @qti-components/elements@1.10.0-next.0
+  - @qti-components/interactions@1.10.5-next.0
+
 ## 1.5.0
 
 ### Minor Changes

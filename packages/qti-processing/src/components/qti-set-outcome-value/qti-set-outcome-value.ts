@@ -1,4 +1,4 @@
-import { convertNumberToUniversalFormat } from '@qti-components/base';
+import { convertNumberToUniversalFormat } from '@qti-components/base/internal';
 
 import { QtiRule } from '../qti-rule/qti-rule';
 
@@ -8,6 +8,10 @@ import type { QtiRuleBase } from '@qti-components/base';
 
 /**
  * Web component that processes `setOutcomeValue` in QTI.
+ *
+ * @attr {string} identifier - Required. The outcome variable it sets.
+ *
+ * @public
  */
 export class QtiSetOutcomeValue extends QtiRule {
   /**
@@ -57,6 +61,8 @@ export class QtiSetOutcomeValue extends QtiRule {
 
 /**
  * Encapsulates the logic for processing QTI setOutcomeValue expressions.
+ *
+ * @internal
  */
 export class QtiSetOutcomeValueRule<T> implements QtiRuleBase {
   constructor(private expression: QtiExpressionBase<T>) {}

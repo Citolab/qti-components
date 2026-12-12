@@ -1,4 +1,4 @@
-import { consume } from '@lit/context';
+import { ContextConsumer, consume } from '@lit/context';
 import { LitElement, html } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { until } from 'lit/directives/until.js';
@@ -10,43 +10,67 @@ import itemCss from '@qti-components/theme/item-css';
 
 import { testHostContext } from '../../internal/test-host.context';
 
+import type { PropertyValues } from 'lit';
 import type { QtiContext } from '@qti-components/base';
 import type { TestHost } from '../../internal/test-host.context';
 
 /**
- * `<test-container>` is a custom element designed for hosting the qti-assessment-item.
- * The `qti-assessment-test` will be placed inside the shadow DOM of this element.
- * The element loads the test from the provided URL and renders it inside the shadow DOM.
+ * `<test-container>` is where a `qti-test` shows its test: it loads the test from the `src` of the
+ * `qti-test` it is in, and renders the `qti-assessment-test` inside its shadow root.
  *
  * ```html
- * <qti-test>
- *   <test-navigation>
- *      <test-container class="m-4 bg-white" test-url="./path/to/assessmenttest.xml"></test-container>
- *   </test-navigation>
+ * <qti-test src="./path/to/assessmenttest.xml">
+ *   <test-container></test-container>
  * </qti-test>
  * ```
  */
 
+/** @public */
 export class TestContainer extends LitElement {
   /** Scoped registry used by the test shadow root. Must be set before connection. */
   @property({ attribute: false })
   customElementRegistry: CustomElementRegistry | null = null;
 
-  /** URL of the item to load */
+  /**
+   * @deprecated Set `src` on `qti-test`. The URL of the test to load, used only while the
+   * `qti-test` has no `src`. Warns once per element. Removed in 11.
+   */
   @property({ type: String, attribute: 'test-url' })
   testURL: string | null = null;
 
-  /** A parsed HTML document */
+  /**
+   * A parsed HTML document
+   *
+   * @internal
+   */
   @state()
   testDoc: DocumentFragment | null = null;
 
-  /** The raw XML string */
+  /**
+   * The raw XML string
+   *
+   * @internal
+   */
   @state()
   testXML: string | null = null;
 
-  /** The `qti-test` this container is in: where the host's `postLoadTestTransformCallback` lives. */
-  @consume({ context: testHostContext, subscribe: true })
+  /**
+   * The `qti-test` this container is in: its `src`, and the host's `postLoadTestTransformCallback`.
+   * The test re-sends itself when `src` changes, so this updates although the value is the same.
+   */
   protected testHost?: TestHost;
+
+  constructor() {
+    super();
+    new ContextConsumer(this, {
+      context: testHostContext,
+      subscribe: true,
+      callback: host => {
+        this.testHost = host;
+        this.requestUpdate();
+      }
+    });
+  }
 
   @state()
   @consume({ context: qtiContext, subscribe: true })
@@ -56,6 +80,9 @@ export class TestContainer extends LitElement {
 
   /** Template content if provided */
   #templateContent: unknown = null;
+  /** The URL last loaded, so a re-sent test host or an unchanged alias does not load it again. */
+  #loadedURL: string | null = null;
+  #warnedTestURL = false;
   #resolvedCustomElementRegistry: CustomElementRegistry | null = null;
 
   protected override createRenderRoot(): HTMLElement | DocumentFragment {
@@ -75,12 +102,40 @@ export class TestContainer extends LitElement {
   /** Callback function to transform the test after loading */
   // @property({ type: Function }) postLoadTestTransformCallback: PostLoadTestTransformCallback | null = null;
 
-  @watch('testURL', { waitUntilFirstUpdate: true })
-  protected async handleTestURLChange() {
-    if (!this.testURL) return;
+  /** The URL to load: the test's `src`, else the deprecated `test-url`. */
+  get #url(): string | null {
+    return this.testHost?.src || this.testURL || null;
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    if (changed.has('testURL') && this.testURL && !this.#warnedTestURL) {
+      this.#warnedTestURL = true;
+      console.warn(
+        '[qti-components] `test-url` / `testURL` on `<test-container>` is deprecated and will be removed in 11. ' +
+          'Set `src` on `<qti-test>` instead.'
+      );
+    }
+    const url = this.#url;
+    if (url && url !== this.#loadedURL) {
+      this.#loadedURL = url;
+      this.#load(url);
+    }
+  }
+
+  /**
+   * The seed to select and shuffle with: a saved state's (waiting for a promised one), else the
+   * host's. Undefined lets the transformer fall back to one from the test's URL.
+   */
+  async #seed(): Promise<string | undefined> {
+    return (await this.testHost?.settledStateSeed?.()) ?? this.qtiContext?.QTI_CONTEXT?.seed ?? undefined;
+  }
+
+  async #load(url: string) {
     try {
-      const explicitSeed = this.qtiContext?.QTI_CONTEXT?.seed;
-      let api = (await qtiTransformTest().load(this.testURL)).shuffleOrdering(explicitSeed);
+      // The test is fetched while a promised state settles; only the selection waits for the seed.
+      const [loaded, seed] = await Promise.all([qtiTransformTest().load(url), this.#seed()]);
+      let api = loaded.applySelection(seed).shuffleOrdering(seed);
       // Apply external transformation if provided
       const qtiTest = this.testHost;
       if (qtiTest?.postLoadTestTransformCallback) {
@@ -94,7 +149,10 @@ export class TestContainer extends LitElement {
         }
       }
 
-      this.#setTestDoc(api.htmlDoc(this.#resolvedCustomElementRegistry ?? undefined));
+      // A newer URL was asked for while this one loaded: drop this one.
+      if (url !== this.#loadedURL) return;
+      // The transformer's own fallback, so the state names the seed that was used.
+      this.#setTestDoc(api.htmlDoc(this.#resolvedCustomElementRegistry ?? undefined), seed?.trim() || url);
     } catch (error) {
       console.error('Error loading or parsing XML:', error);
     }
@@ -104,32 +162,38 @@ export class TestContainer extends LitElement {
    * Assign a new test document and announce it.
    *
    * The announcement has to happen here rather than on
-   * `qti-assessment-test-connected`, because by then the new document's
+   * `qc-test-loaded`, because by then the new document's
    * children have already connected and registered themselves — a host that
    * resets its context on that event throws those registrations away. Lit's
    * re-render is async, so a handler running now still gets in before any child
    * of the new `qti-assessment-test` connects.
    */
-  #setTestDoc(testDoc: DocumentFragment): void {
+  #setTestDoc(testDoc: DocumentFragment, seed: string): void {
     this.testDoc = testDoc;
     this.dispatchEvent(
       new CustomEvent('qti-testdoc-loaded', {
         bubbles: true,
-        composed: true
+        composed: true,
+        detail: { seed }
       })
     );
   }
 
   @watch('testXML', { waitUntilFirstUpdate: true })
-  protected handleTestXMLChange() {
-    if (!this.testXML) return;
+  protected async handleTestXMLChange() {
+    const xml = this.testXML;
+    if (!xml) return;
     try {
-      const explicitSeed = this.qtiContext?.QTI_CONTEXT?.seed;
+      const seed = await this.#seed();
+      if (xml !== this.testXML) return;
       this.#setTestDoc(
         qtiTransformTest()
-          .parse(this.testXML)
-          .shuffleOrdering(explicitSeed)
-          .htmlDoc(this.#resolvedCustomElementRegistry ?? undefined)
+          .parse(xml)
+          .applySelection(seed)
+          .shuffleOrdering(seed)
+          .htmlDoc(this.#resolvedCustomElementRegistry ?? undefined),
+        // The transformer's fallback for a parsed test, which has no URL.
+        seed?.trim() || 'default-test-seed'
       );
     } catch (error) {
       console.error('Error parsing XML:', error);
@@ -140,9 +204,6 @@ export class TestContainer extends LitElement {
     super.connectedCallback();
     this.#initializeTemplateContent();
     this.#applyStyles();
-    if (this.testURL) {
-      this.handleTestURLChange();
-    }
     if (this.testXML) {
       this.handleTestXMLChange();
     }

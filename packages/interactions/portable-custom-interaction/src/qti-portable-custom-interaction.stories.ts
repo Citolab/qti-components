@@ -2,7 +2,7 @@ import { html } from 'lit';
 import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 import { expect, waitFor } from 'storybook/test';
 
-import { removeDoubleSlashes } from '@qti-components/base';
+import { removeDoubleSlashes } from '@qti-components/base/internal';
 import { qtiTransformItem } from '@qti-components/transformers';
 
 import type { ItemContainer, QtiItem } from '@qti-components/item';
@@ -81,7 +81,7 @@ type Story = StoryObj<QtiPortableCustomInteraction & typeof args>;
  */
 const meta: Meta<QtiPortableCustomInteraction> = {
   component: 'qti-portable-custom-interaction',
-  title: '23 Portable Custom Interaction (PCI)',
+  title: 'Interactions/Portable Custom Interaction/Overview',
   // args,
   argTypes,
   parameters: {

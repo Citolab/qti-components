@@ -1,8 +1,9 @@
 import { ContextProvider, provide } from '@lit/context';
 import { html, LitElement } from 'lit';
-import { state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 
-import { configContext, qtiContext } from '@qti-components/base';
+import { qtiContext } from '@qti-components/base';
+import { DeliveryOptionsMixin, SHARED_DELIVERY_OPTIONS } from '@qti-components/base/internal';
 
 import { testHostContext } from '../../internal/test-host.context';
 import { TestNavigationMixin, TestViewMixin } from '../../mixins';
@@ -10,7 +11,8 @@ import { TestBaseMixin } from '../../mixins/test-base';
 import { TestProcessingMixin } from '../../mixins/test-processing.mixin';
 import { TestStateMixin } from '../../mixins/test-state.mixin';
 
-import type { ConfigContext, QtiContext } from '@qti-components/base';
+import type { PropertyValues } from 'lit';
+import type { QtiContext } from '@qti-components/base';
 import type { IQtiTest } from '../../types/iqti-test';
 
 /**
@@ -23,9 +25,9 @@ import type { IQtiTest } from '../../types/iqti-test';
  * Minimal example including navigation:
  *
  * ```html
- * <qti-test>
+ * <qti-test src="./path/to/assessment.xml">
  *  <test-navigation>
- *    <test-container test-url="./path/to/assessment.xml"></test-container>
+ *    <test-container></test-container>
  *    <nav class="flex">
  *      <test-prev></test-prev>
  *      <test-next></test-next>
@@ -60,25 +62,110 @@ import type { IQtiTest } from '../../types/iqti-test';
  * You can use normal class names to style the elements.
  * And you can use the `test-prev` and `test-next` elements to navigate through the test.
  *
- * @event qti-state-changed - The candidate's persistable state changed. `detail` is a `QtiTestState`; assign it back to `state` to resume.
- * @event qti-test-context-updated - Deprecated: listen to `qti-state-changed` to persist a session. `detail` is the full test context, including declaration metadata and the answer key. Removed in the next major.
+ * The test starts by itself once it has loaded and its `state` has settled: on `start-at`, else on
+ * the saved position, else on the first item the candidate can reach. Do not navigate on load.
+ *
+ * @attr navigate - The unit the test pages by: `item` (default) or `section`. `null` (do not start) is deprecated.
+ * @attr start-at - The item-ref to start on, a deep link; wins over the saved position, except in a linear test part.
+ * @attr validation-display-mode - Delivery option: where a validity message shows, `inline` (default), `native`, `both` or `none`.
+ * @attr disable-at-max-choices - Delivery option: disable the remaining choices once `max-choices` is reached.
+ * @attr allow-reorder - Delivery option: `true` or `false`, let a placed chip be moved to another position (unset: per interaction).
+ * @attr inline-choice-prompt - Delivery option: the empty option's label in an inline choice (default `select`).
+ * @attr inline-choice-autosize - Delivery option: `true` (default) or `false`, size an inline choice to its widest option.
+ * @attr info-item-category - Delivery option: items with this category are not numbered as questions.
+ * @attr pci-sandbox - Delivery option: the `sandbox` attribute of every portable custom interaction's iframe.
+ * @attr pci-allow - Delivery option: the `allow` attribute (permissions policy) of every portable custom interaction's iframe.
+ * @attr timing-save-interval - Delivery option: with time limits, save the time spent every this many seconds (default 10).
+ * @attr pause-when-hidden - Delivery option: with time limits, stop the time while the page is hidden.
+ * @event qc-test-state-changed - The candidate's persistable state changed. `detail` is a `QtiTestState`; assign it back to `state` to resume.
+ * @event qc-test-part-submitted - A test part with simultaneous submission was submitted by `submit()`: each item the candidate opened has its one attempt and a closed session. `detail` is `{ testPart, items }` (the item-refs whose attempt ended; `[]` when none was opened). Sent once per part, also when no item was opened, and the state then lists the part in `submittedParts` (Q-64). Sent before the test's outcome processing.
+ * @event qc-test-state-refused - A value assigned to `state` is not a version 1 `QtiTestState`, or a promised state rejected, and was ignored; the test goes on without it. `detail` is `{ message, state }`. Sent once the test has loaded.
+ * @event qti-test-context-updated - Deprecated: listen to `qc-test-state-changed` to persist a session. `detail` is the full test context, including declaration metadata and the answer key. Removed in the next major.
  */
 
+/** @public */
 export class QtiTest extends TestNavigationMixin(
-  TestViewMixin(TestProcessingMixin(TestStateMixin(TestBaseMixin(LitElement))))
+  TestViewMixin(TestProcessingMixin(TestStateMixin(TestBaseMixin(DeliveryOptionsMixin(LitElement)))))
 ) {
   // TODO: Properly implement IQtiTest interface
   // export class QtiTest extends TestLoaderMixin(TestNavigationMixin(TestViewMixin(TestBase))) {
 
+  /** Tells the components inside that something they read from the test changed (see `src`). */
+  #hostProvider: ContextProvider<typeof testHostContext>;
+
   constructor() {
     super();
     // The components inside find their test through this, across shadow roots (see TestHost).
-    new ContextProvider(this, { context: testHostContext, initialValue: this });
+    this.#hostProvider = new ContextProvider(this, { context: testHostContext, initialValue: this });
   }
 
-  @state()
-  @provide({ context: configContext })
-  public configContext: ConfigContext = {};
+  /**
+   * URL of the `assessmentTest` XML. Changing it loads another test into the `test-container`
+   * inside. Relative URLs resolve against the page, and the items' `href`s against the test.
+   *
+   * `test-url` on `test-container` is the deprecated name for this, kept until 11; when both are
+   * set, `src` wins.
+   */
+  @property({ type: String })
+  public src: string | null = null;
+
+  /**
+   * Your own per-item fields, by item-ref `identifier` (or a clone's instance, `item-3#2`): each
+   * `computedContext` item carries them as given under `data`, without the identifier, and so does
+   * every view of it a plugin derives. They never replace a field the test, the item or the
+   * candidate's state gives, whatever its name; a stamped template reads
+   * `activeItem.data.<field>`. Replace the array to change it: an in-place change is not seen.
+   *
+   * `test-navigation.initContext` is the deprecated name for this, kept until 11.
+   */
+  @property({ attribute: false })
+  public itemData: { identifier: string; [field: string]: unknown }[] = [];
+
+  /**
+   * Set by `test-navigation` (`TestHost.setSolutionState`): enters or leaves an item's solution
+   * state. Internal; not host API.
+   * @internal
+   */
+  declare setSolutionState?: ((show: boolean, itemRefId: string) => string | null) | null;
+
+  /**
+   * Enters (`show` true) or leaves the solution state of the current item, or of the item-ref
+   * `itemId`, as QTI defines it (info model §2.2.1, §2.3, §7.19): only a closed item whose
+   * `show-solution` is true enters it, and it holds while the candidate goes to other items and
+   * back. `show-solution` only allows this; nothing enters the state by itself. Anything else, or a
+   * test without `<test-navigation>`, is refused with a warning and changes nothing.
+   */
+  public showSolution(show: boolean, itemId?: string): void {
+    const itemRefId = itemId ?? this.sessionContext?.navItemRefId;
+    const refusal = !itemRefId
+      ? 'no item is on screen and no itemId was given.'
+      : this.setSolutionState
+        ? this.setSolutionState(show, itemRefId)
+        : 'the item sessions are kept by <test-navigation>, which this test does not have.';
+    if (refusal) console.warn(`qti-test.showSolution(${show}) refused: ${refusal}`);
+  }
+
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    // The provided value is this element, whose identity never changes: force the notification.
+    if (changed.has('src') || changed.has('itemData')) this.#hostProvider.setValue(this, true);
+  }
+
+  /** Items with this category are not numbered as questions. */
+  @property({ attribute: 'info-item-category', reflect: true })
+  public infoItemCategory: string | undefined;
+
+  /** With time limits: every how many seconds the time spent is saved (default 10; 0 only when hidden). */
+  @property({ type: Number, attribute: 'timing-save-interval', reflect: true })
+  public timingSaveInterval: number | undefined;
+
+  /** With time limits: stop the time while the page is hidden. */
+  @property({ type: Boolean, attribute: 'pause-when-hidden', reflect: true })
+  public pauseWhenHidden: boolean | undefined;
+
+  protected get deliveryOptionNames(): readonly string[] {
+    return [...SHARED_DELIVERY_OPTIONS, 'infoItemCategory', 'timingSaveInterval', 'pauseWhenHidden'];
+  }
 
   /**
    * Who is taking which test, and the optional shuffle `seed`. Provided here, at the test, so

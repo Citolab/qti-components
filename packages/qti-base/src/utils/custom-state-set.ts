@@ -26,7 +26,11 @@
  * shim is not installed at all where `states` works.
  */
 
-/** A permissive `CustomStateSet` that mirrors its contents to `data-state`. */
+/**
+ * A permissive `CustomStateSet` that mirrors its contents to `data-state`.
+ *
+ * @internal
+ */
 export class CustomStateSetShim extends Set<string> {
   readonly #host: HTMLElement;
 
@@ -65,6 +69,7 @@ export class CustomStateSetShim extends Set<string> {
   }
 }
 
+/** @internal */
 export type CustomStateSupport = 'missing' | 'legacy' | 'modern';
 
 const PROBE_TAG = 'custom-state-support-probe';
@@ -79,6 +84,8 @@ const PROBE_TAG = 'custom-state-support-probe';
  * `attachInternals` only works on a custom element, so the probe registers a
  * throwaway one. That happens solely when `states` is present, so the `missing`
  * path never defines anything.
+ *
+ * @internal
  */
 export function classifyCustomStateSupport(
   attachInternals: (this: HTMLElement) => ElementInternals
@@ -109,6 +116,8 @@ let installed = false;
  * native support is usable.
  *
  * Returns the classification that was acted on, which is what the tests assert.
+ *
+ * @internal
  */
 export function installCustomStateSetFallback(): CustomStateSupport | 'already-installed' {
   if (installed) return 'already-installed';

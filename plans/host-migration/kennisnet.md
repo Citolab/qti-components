@@ -7,7 +7,65 @@ Build and test check of 2026-10-09 (typecheck of the QTI layer, nothing run in a
 `kennisnet-rapport-bouwen-en-testen.md` (report for Kennisnet, Dutch),
 `kennisnet-migration-guide-9x.md` (step-by-step guide for a developer or coding agent).
 
+## Can Kennisnet upgrade to 10.0?
+
+Judged 2026-12-12, read from the player's source (`PrototypesQTI/Kennisnet/projects/shared/src/lib/player`,
+`model/play-mode.ts`: `preview`, `formative`, `summative`) against the entries below. Only the
+formative flow was run, in qti-player's wikiwijs example; the host itself was not run.
+
+- **Formative (oefentoets): yes.** The flow runs on QTI in qti-player's `examples/wikiwijs` and
+  its `tests/Wikiwijs.test.ts` (wrong, wrong again, right; Volgende held until checked; the candidate
+  grades the open question; Resultaat, then the review with the answer key): "The formative flow on
+  10.0" below is the recipe. The player still keeps three things itself: the questions changed since
+  their last check (`itemData`), whether an open question was graded, and the lock of each item in
+  review (`disabled`, until `submit()` closes an individual part's items, Q-60, 10.x). Use the
+  release after PR #562: on `10.0.0-next.79` an item shown again in review lost its marks.
+- **Summative (toets): likely, not checked.** What the player does and where it lands on 10.0:
+  - free Vorige/Volgende up to the furthest item reached (`maxIndex`), no Nakijken: the player's
+    own navigation over `navigateTo`, as today;
+  - "Toets inleveren" on the last item runs the item's response processing without counting
+    (`processResponse(false)`, `actions/submit.ts:102-110`) and posts every response to the backend
+    (`postAllSummativeResponses`, `ExternalResponseProcessService`); the backend's scores go back in
+    with `setOutcomes` ("`setOutcomes` replaces …" below). Backend scoring through a hook (roadmap 5
+    phase 21) would replace the post; it is not needed to upgrade;
+  - the backend strips `qti-correct-response` and the scorer rubric until the session is
+    submitted, so the player fetches each item again after hand-in: `navigateTo` to the item on
+    screen fetches it again (run in `kennisnet.spec.ts`);
+  - grading the open questions after hand-in, then the result: `external-scored="human"` and
+    `setOutcomes`, with the verdict from the score (Q-54; "A hand-scored open question …" below).
+  - Not covered by any test: a host-shaped test of this flow is on the list before 10.0
+    (ROADMAP.md → Left before 10.0).
+- **Before 10.0 for both:** a resumed item whose attempts are used still takes a click on its choices
+  (roadmap 5 phase 10 → Found), to fix before 10.0.
+- **Not in 10.0, the player keeps patching:** the "Juiste antwoord" heading and the verdict icons
+  wait for `qc-item-answer-key-shown` and `qc-item-correction-shown` (roadmap 5 phase 9, 10.x);
+  until then the shadow DOM patches stay, and they may break in a minor ("Not in the library, still
+  in the host" below). The looks the player sets with `::part()` need a token or are lost (ROADMAP.md
+  → Left before 10.0).
+
 ## Unreleased after 9.3.0
+
+### Inline choices are as wide as their widest option (inline-choice autosize)
+
+Status: behaviour change
+Members: `configContext` (`inlineChoiceAutosize`)
+Do: nothing to keep working. An inline choice now measures its options and is as wide as the
+widest from the start, so choosing no longer widens the field and reflows the sentence. Items with
+a `qti-input-width-*` class are unchanged. To keep the old look (the field sized to the option shown),
+set `inlineChoiceAutosize: false` in `configContext`. The host does not set this option today.
+Evidence: read, not run
+
+### Tier-1 theme tokens (feat/theme-tokens)
+
+Status: recommended; nothing breaks on upgrade
+Members: `--qti-primary`, `--qti-fg`, `--qti-border-radius`, `--qti-border-thickness` and the other
+tokens the brand sheet sets
+Do: nothing is required, the old names are aliases and still win. To move, set the tier-1 names
+instead (`--cito-color-primary`, `--cito-color-success`, …, `--cito-radius-field`,
+`--cito-border-width`); see `packages/qti-theme/CONTRACT.md` §8. A part of a page can carry its own
+theme on an element with `data-qti-theme`.
+Evidence: from our model brand sheet `apps/e2e/src/stories/kennisnet/kennisnet.css`; the host's own
+CSS not surveyed
 
 ### `state` replaces the `testContext` round trip (PR #225)
 
@@ -22,6 +80,7 @@ Do:
   `qti-assessment-test-connected` plus `navigateTo` (`store/events.ts:117-148`).
 - Delete the by-hand store rebuild (`mutators.ts:128-161`); it existed because assigning
   `testContext` emitted nothing.
+- From 10.0 assigning `testContext` restores nothing: see "`testContext` is read only" below.
   Evidence: read, not run
 
 ### `updateItemVariables` fires and updates immutably (PR #225)
@@ -37,8 +96,11 @@ Evidence: read, not run
 Status: recommended
 Members: `testContext.items[].href`
 Do: read `href` from the `qti-assessment-item-ref` where `check-item.ts:48` calls the scoring
-backend.
-Evidence: read, not run
+backend. The test element `qc-test-loaded` gives holds the item-refs:
+`event.detail.querySelector('qti-assessment-item-ref[identifier="…"]').getAttribute('href')`. The
+value is the URL the item loads from (`/assets/…/ITEM001.xml`), not the `href` as authored.
+Evidence: read; the route through `qc-test-loaded` run in `apps/e2e/src/tests/hosts/kennisnet.spec.ts`
+(2026-12-08)
 
 ### Restored template values are kept (PR #226)
 
@@ -121,9 +183,821 @@ item: `test-next`/`test-prev` work from it, and `test-check-item`, `test-end-att
 scoring buttons act on it. The whole section still renders.
 Evidence: read, not run
 
+## Next major
+
+### A test with a forbidden branch target does not load; test-part rules always count (roadmap 1, T8b)
+
+Status: breaking for invalid tests only
+Members: `qti-test` loading (`test-container`, `qtiTransformTest`), `qc-test-items-skipped`, `qc-test-end-reached`
+Do: check your tests' `qti-branch-rule` targets. One that points back, into another test part, from a
+test part to anything but a later test part, or inside a `qti-assessment-section-ref`'s section from
+outside it (info model §2.8.3.2, §7.5; impl. guide §4.5.3 for "later") now stops the test loading, with the rule in the console
+error; before, it was ignored with a warning. Fix the target. Also new: a test part's own
+`qti-pre-condition` and `qti-branch-rule` count when the candidate moves on to the next part, also
+after a nonlinear part, and on a fresh start; before, only in a linear part.
+Evidence: not surveyed; whether this host's tests have branch rules is unknown
+
+### Drag-and-drop interactions don't disable their targets at `max-associations` by default
+
+Status: behaviour change; none for this host
+Members: `configContext` (`disableAfterMaxReached`, `disableAfterIfMaxChoicesReached`)
+Do: nothing. Without the option, match, gap match, associate and order now let the candidate go over
+`max-associations` and show the max-selections message, as choice interactions already did. This host
+sets `disableAfterIfMaxChoicesReached: true` (`projects/shared/src/lib/qti/qti-test.ts:74`), which keeps targets disabled at the maximum.
+Drop the option to get QTI's behaviour (go over, see the message).
+Evidence: read from `projects/shared/src/lib/qti/qti-test.ts:74`, not run
+
+### A match interaction without `max-associations` allows one association (Q13-L2-D110)
+
+Status: breaking
+Members: `qti-match-interaction` `max-associations` / `min-associations`
+Do: items that leave `max-associations` out now take QTI's default of 1, so the candidate can make
+one pair without a message; a second is reported with the max-selections message. Our copies of Kennisnet items
+`ITEM007`–`ITEM010` and `ITEM017` have no `max-associations` and 5–7 correct pairs. To keep them
+working, add `max-associations="0"` (unlimited) or the real limit to those items. `min-associations` now defaults to 0, so an untouched match is no longer
+reported as "Please select at least 1 association."
+Evidence: from our fixtures `public/assets/api/kennisnet/ITEM0{07,08,09,10,17}.xml`; the host's item
+bank not surveyed, nothing run
+
+### Response processing publishes once; outcome events carry only the final values (feat/processing-as-backend)
+
+Status: behaviour change; no API removed
+Members: `qti-outcome-changed`, `cito-item-outcome-changed`
+Do: nothing required. `qti-outcome-changed` and `cito-item-outcome-changed` stay, with the same `detail`
+(`{ item, outcomeIdentifier, value }`). What changes is when they come: once per outcome after each
+update, with the final value, after the item context is published. An end of attempt no longer sends
+the reset to the defaults (SCORE 0, empty FEEDBACK) or a rule's in-between value first, so a handler
+sees fewer events. `cito-item-outcomes-changed` is new: the same outcomes in one event
+(`{ item, outcomes: [{ identifier, value }] }`).
+
+- `projects/shared/src/lib/qti/events.ts:10`, `:21` and `:43` declare and list `qti-outcome-changed`
+  with this `detail`; they keep working. Optionally move to `cito-item-outcomes-changed` (recommended)
+  to handle an update at once.
+  Evidence: read from `projects/shared/src/lib/qti/events.ts`, not run
+
+### `cito-item-set-outcomes` applies a backend's outcomes at once (feat/processing-as-backend)
+
+Status: recommended
+Members: `updateItemVariables`, `setOutcomeVariable`
+Do: when outcomes come from a backend, send them on the item in one event,
+`item.dispatchEvent(new CustomEvent('cito-item-set-outcomes', { detail: { outcomes: [{ identifier, value }, …], responseProcessed: true } }))`,
+instead of one `setOutcomeVariable` per outcome: the item publishes once and feedback is not shown and
+hidden again in between. Leave `responseProcessed` out when replaying stored outcomes that end no attempt.
+The item has applied everything when `dispatchEvent` returns.
+Evidence: read, not run
+
+### completionStatus follows QTI: no longer "answered" (feat/completion-status-qti)
+
+Status: breaking
+Members: `completionStatus` (item variables, test context, computed context)
+Do: stop reading `completionStatus === 'completed'` as "the candidate answered". It is now `not_attempted`
+until the item is shown, `unknown` while it is shown, and `completed` only after an attempt ended
+(`processResponse()` or end attempt). For "answered", read `valid && !isDefaultResponse` of each item
+in a `<test-stamp>` template inside `<test-navigation>` (decided 2026-12-09, host-api.md → Decided):
+the template gets `computedContext`, with every item, not only the one on screen. `<test-stamp>`
+comes from `@qti-components/extended` (see "The test plugins moved"), for example:
+
+```html
+<test-stamp>
+  <template>
+    <template type="repeat" repeat="{{ activeTestpart.items }}">
+      <span
+        data-item="{{ item.identifier }}"
+        data-valid="{{ item.valid }}"
+        data-default="{{ item.isDefaultResponse }}"
+      ></span>
+    </template>
+  </template>
+</test-stamp>
+```
+
+An item is answered when `data-valid` is `true` and `data-default` is `false`, so an item not
+yet opened is not answered. Run in `apps/e2e/src/tests/hosts/kennisnet.spec.ts` (roadmap 5 phase 10).
+
+- `projects/shared/src/lib/player/store/items.ts:74`: the Nakijken button is enabled on `completed`;
+  use `valid && !isDefaultResponse`, else it stays disabled until after checking.
+- `selectors.ts:177-200` (`answeredItemIds`) and `items.ts:58,65`: unlocking the next question and the
+  nav markers read `completed`; same replacement.
+- The host's own writes of `completed` after backend scoring (`check-item.ts:59`, `submit.ts:49`) keep working.
+- Found 2026-12-08 (host-shaped tests): the player read `computedContext`, which is for plugins, and
+  `itemContext`, which is not on host-api.md. Decided 2026-12-09: the player's existing
+  `<test-stamp>` templates read it, so no plugin of its own and no new member.
+  Evidence: read from `projects/shared/src/lib/player/store/`, not run
+
+### An item is locked once its attempts are used (test-navigation attempts lock)
+
+Status: breaking for practice tests
+Members: `test-navigation`, `qti-item-session-control` `max-attempts`
+Do: give a practice test unlimited attempts in its package: `<qti-item-session-control max-attempts="0" />`
+on the test part (or section, or item-ref). `test-navigation` now disables an item once a non-adaptive item
+has used its `max-attempts`, and QTI's default is 1, also for a package without `qti-item-session-control`.
+A plain practice package therefore locks each question after its first Nakijken, and the candidate can no
+longer change the answer and check again. TAO and QTI.JS read the default the same way. Tests that should
+allow one attempt need nothing.
+
+- The Formative test docs page (which follows Kennisnet's practice player) needed exactly this change in
+  its package (`public/assets/docs/getting-started/assessment.xml`).
+- Check whether Nakijken counts an attempt in Kennisnet's player (`cito-test-end-attempt` or
+  `processResponse()` do; a backend's `cito-item-set-outcomes` does not count by itself). If it does not, the
+  lock never fires there.
+- Checked 2026-12-08 (host-shaped tests): Nakijken counts. Its `numAttempts` write through
+  `updateItemVariables` closes the item in a package without `qti-item-session-control`: after the
+  first Nakijken the candidate cannot change the answer. With `max-attempts="0"` on the test part the
+  candidate changes the answer and checks again, as the player needs. So the package change above is
+  required for every practice test.
+  Evidence: from the Formative test docs page; both cases run in
+  `apps/e2e/src/tests/hosts/kennisnet.spec.ts` (with `<test-navigation>`, as the player places it)
+
+### One vocabulary for parts and states (feat/parts-states-vocabulary)
+
+Status: breaking in the next major; old names still set in this one
+Members: `:state(drag)`, `::part(drag)`, `:state(dragging)`, `:state(candidate-partially-correct)`,
+`::part(correction-correct|-incorrect|-partially-correct)`, `[data-drag-clone]`
+Do: read the new names from qti-theme `CONTRACT.md` §3 and move the selectors in `draggables.ts`,
+`match-interaction.scss`, `gap-match-interaction.scss` and `buttons.scss` (entries 2.2 and 2.3 of the
+9.x guide): chips `:state(chip)`, dropped chips `::part(chip)`, while dragging `:state(lifted)`, a
+used-up bank chip `:state(used)`, a target under the chip `:state(drag-over)` or `::part(drop drag-over)`,
+a full target `:state(full)` / `::part(drop full)`; verdicts `:state(candidate-correct)`,
+`:state(candidate-incorrect)`, `:state(candidate-partial)` and the badge
+`::part(correction candidate-correct)` etc.; the answer key `:state(answer-key)` on a choice in the key and on the
+full-mode clone (was `correct-response` and the `.full-correct-response` class), `:state(answer-key-shown)` on an
+interaction showing its key inline (was `show-correct-response`). `[data-drag-clone]`
+is unchanged. The old names keep working until the next major.
+Evidence: read from `draggables.ts:17-78`, `buttons.scss:183-228`, not run
+
+### Theme inputs renamed `--qc-*`; buttons read `--button-*` (feat/parts-states-vocabulary)
+
+Status: recommended; old names read as fallbacks for one major
+Members: `--cito-*` (the 9.x guide's token list), `--test-button-*`, `--qti-spacing`, `--qti-motion`
+Do: rename `--cito-x` to `--qc-x` in the brand block (same names after the prefix); `--qti-spacing` and
+`--qti-motion` become `--qc-spacing` and `--qc-motion`; `--test-button-*` on the test controls becomes
+`--button-*` (the end-attempt and upload buttons read the same slots). Nothing breaks until the next
+major: the theme reads `--qc-x` first and `--cito-x` second. The `--qti-*` tokens listed as "still the
+same" in the 9.x guide are internal from now on (CONTRACT §11): read `--qc-*`, parts and states, and
+put host CSS in `test-container`'s `<template><style>` (the supported replacement for injecting a
+sheet into its shadow root, `player.ts:189-226`).
+Gone, not aliased: `--cito-color-well` (a well is the surface colour; paint `.qti-well` for another),
+`--cito-shadow-drag`, `--cito-color-marker`.
+Evidence: read from `qti-vars.scss`, `icon-mask-css-vars.ts`, `player.ts`, not run
+
+### The theme contract: a tier-1 block plus a brand sheet (docs/theme-contract)
+
+Status: recommended; nothing breaks on upgrade
+Members: `--qc-*`, parts and states, QTI element names and vocabulary classes (`plans/host-api.md` →
+Styling → What we promise)
+Do: rebuild the player sheets (`scss/qti-styles.scss` and `scss/qti/*.scss`, 1,147 lines) on what is
+promised, in this order:
+
+- The brand values in `qti-vars.scss` (correct, incorrect, partial, background, border, radius,
+  focus, selected) become one `--qc-*` block: `--qc-color-success|error|warning|primary|base-100|border`,
+  `--qc-radius-*`, `--qc-color-focus`.
+- Drop the copies of the QTI vocabulary classes in `qti-styles.scss:49-112` (`.qti-align-*`,
+  `.qti-valign-*`, `.qti-underline`, `.qti-fullwidth`, `.qti-hidden`, `.qti-visually-hidden`,
+  `.qti-bordered`, `.qti-well`): `item.css` ships them.
+- The verdict icons drawn with `::before` and mask icons (text entry, hottext, order chips) become
+  the `correction` badge part with its verdict token; the answer-key paint (`.full-correct-response`)
+  becomes `:state(answer-key)`.
+- What is left and is Kennisnet's own look (bold feedback, the rubric block as a bordered info box,
+  chip shadows, the match-table edges) goes on parts and states in
+  `@layer qti-components.interactions.brand`, inside `test-container`'s `<template><style>`.
+- The Bootstrap `.btn` definitions for author HTML and the progress bar stay the host's own.
+
+Workarounds this replaces: `[style*='opacity: 0']`, the `!important` against the bank's own
+`display`, `::part(slot) { display: inline !important }`, and every old part name (`ch`, `cha`,
+`slot`, `dropslot`, `qti-simple-choice`) and `:state(--checked)`, which 9.x no longer sets.
+Evidence: read from the host's `scss/` folder, not run
+
+### The test plugins moved to `@qti-components/extended` (feat/extended)
+
+Status: none for this host
+Members: the test plugins (`<test-item-link>`, `<test-stamp>`, scoring, print and view helpers, text-to-speech, bookmark)
+Do: nothing. These plugins left `@citolab/qti-components` for `@qti-components/extended`, a package
+installed and imported on its own; this host uses none of them.
+Evidence: searched the host source for the tags, not run
+
+### Validity messages show when an attempt ends (roadmap 5, phase 5)
+
+Status: behaviour change in 10.0
+Members: `configContext` (`reportValidityAfterScoring`, which this host does not set)
+Do: nothing to change in code; check the check-item flow (`check-item.ts`) once on 10.0. Today
+`qti-test` does not report validity when an attempt ends unless `reportValidityAfterScoring` is
+`true`. From 10.0 it always does, as QTI's `validate-responses` and `allow-skipping` act at that
+moment: an interaction with too few answers shows its message (inline, under the interaction) when
+the candidate checks the item. For no messages at all, set `validation-display-mode="none"` on
+`qti-test`. `reportValidityAfterScoring` is deprecated and removed in 11.
+Evidence: read from qti-components source (`test-navigation.ts`, `qti-assessment-item.ts`
+`#checkValidity`) and this file's survey of `projects/shared/src/lib/qti/qti-test.ts`, not run
+
+### A simultaneous part is a paper exam (roadmap 1, T6)
+
+Status: behaviour change
+Members: `auto-score-items`, `submit()` / `qc-test-submit`, `<test-end-attempt>`,
+`<test-scoring-feedback>`, `qc-test-part-submitted` (new), `numAttempts` and `completionStatus` in `state`
+Do: only if a test has a simultaneous part: call `submit()` when the candidate hands it in. Then:
+
+In a part with `submission-mode="simultaneous"` (QTI 3 info model §2.8.2, §5.159):
+
+- Every answer change, and an item's first showing, is scored in the background, `auto-score-items`
+  or not, but no attempt ends:
+  `numAttempts` stays 0 and `completionStatus` stays `unknown` until the part is submitted. The
+  saved `state` holds the scores at any moment.
+- No feedback shows before the part is submitted, and `<test-scoring-feedback>` shows only
+  `data-in-progress`; after it `show-feedback` decides, and its default (`false`) keeps both so.
+  `<test-end-attempt>` is disabled, `qc-test-end-attempt` is ignored, and items are not locked.
+- An item whose `SCORE` is `external-scored` is not scored in the background, as with
+  `auto-score-items`.
+- `submit()` (or `qc-test-submit`, `<test-submit>`) submits the part: each opened item gets
+  `numAttempts` 1 and `completionStatus` `completed` and is locked, then `qc-test-part-submitted`
+  `{ testPart, items }`, then the test's outcome processing and `qc-test-submitted`.
+- Adaptive items are invalid there (§5.159); they run once, without their loop.
+
+Evidence: from the library change; the Kennisnet packages in this repo have no simultaneous part
+
+### Test outcome processing reads submitted responses only (roadmap 1, T8d3)
+
+Status: behaviour change towards QTI (minor)
+Members: the test's outcome processing (`submit()`, `outcomeProcessing()`, `getOutcome()`), branch
+rules and pre-conditions; `testContext` and `state` are unchanged
+Do: nothing, unless a test's outcome processing, branch rule or pre-condition reads an item's
+response variable (`Q01.RESPONSE`, or `qti-test-variables` over one). That now reads the response
+as the candidate last submitted it, NULL before the first submission (info model §7.47:
+"unsubmitted responses are not available during expression evaluation"). An item's responses are
+submitted when its attempt ends (end attempt, Next in a linear part, `auto-score-items` on every
+change) or when its simultaneous part is submitted. A resumed `state` counts an item with
+`numAttempts` above 0 as submitted. Outcomes such as `SCORE` read as before. A plain `Q01.RESPONSE`
+on an item selected twice in a simultaneous part now reads the last instance, not NULL.
+Evidence: read from qti-components source; the host's tests were not checked for response lookups, not run
+
 ## Not in the library, still in the host
 
 - `cache-transform` no longer exists; Kennisnet still sets it, which does nothing. Remove it.
 - Shadow DOM patching (`player.ts:189-226`, `qti/item/*.ts`, `draggables.ts:65`) and internal class
   names (`.full-correct-response`, `span.correct-option`, `part~="point"`) are internal and may
-  change in a minor. The styling tier in `plans/public-api.md` tracks a supported replacement.
+  change in a minor. `plans/host-api.md`, "Hooks" ("Checked against Kennisnet"), maps each patch to its supported replacement.
+
+### Public events renamed `qc-*` (feat/parts-states-vocabulary)
+
+Status: breaking for the 7.x names; `cito-*` deprecated, still sent for one major
+Members: `qti-request-navigation`, `on-test-switch-view`, `qti-test-loaded`, `qti-assessment-test-connected`, `qti-assessment-item-ref-connected`, `qti-interaction-changed`, `qti-outcome-changed`, `qti-rubric:discretionary-placement`
+Do: listen to and dispatch the `qc-*` names (`cito-test-navigate` → `qc-test-navigate`, `cito-test-rendered` →
+`qc-test-rendered`, `cito-item-response-changed` → `qc-item-response-changed`, …; same `detail`). The `cito-*`
+names are still sent and handled for one major, so this can wait, but the 7.x names (`qti-request-navigation`, `on-test-switch-view`, `qti-test-loaded`, `qti-assessment-test-connected`, `qti-assessment-item-ref-connected`, `qti-interaction-changed`, `qti-outcome-changed`, `qti-rubric:discretionary-placement`) are no
+longer sent or handled: every listener or dispatch on one of them (the 9.x guide, entries on events) moves to its `qc-*` name in the same upgrade.
+Evidence: read from the event table of the public-API survey (K), not run
+
+### Nested sections and session control follow QTI (roadmap 1, T1a)
+
+Status: behaviour change; nothing required unless the package nests sections or declares part of a
+`qti-item-session-control` below another one
+Members: `computedContext` (`testParts[].sections`, `ComputedItem.maxAttempts`, `showFeedback`,
+`showSolution`, `allowSkipping`)
+Do: nothing for a package with one level of sections and at most one `qti-item-session-control` per
+path. Otherwise:
+
+- A nested section is listed once in `computedContext.testParts[].sections`, with only its own
+  item-refs; its outer section no longer lists them too, so every item is in the context once (item
+  numbers no longer skip). An outer section that only holds subsections has `items: []`.
+- Session control inherits per attribute: an item-ref that declares only `show-feedback` keeps its
+  section's `max-attempts`, where it used to fall back to the defaults (implementation guide §4.4.2);
+  a nested section inherits from its parent section, not from the test part.
+
+Evidence: read from source, not run against the host's packages
+
+### Session control as `item.sessionControl` (roadmap 1, T1b)
+
+Status: breaking
+Members: `computedContext` (`ComputedItem.maxAttempts`, `showFeedback`, `showSolution`,
+`allowSkipping`)
+Do: read `item.sessionControl.maxAttempts` (and `.showFeedback`, `.showSolution`,
+`.allowSkipping`) instead of the flat fields, which are gone. `sessionControl` also carries
+`allowReview`, `allowComment` and `validateResponses`, all resolved; type `SessionControl` from
+`@qti-components/base`. A context the host builds itself (in tests) needs `sessionControl` on
+every item. Stamp templates that print one of the four fields read `item.sessionControl.<name>`.
+Evidence: searched the host source for the four names: no reads of the computed item, not run
+
+### Navigation and submission mode from the test part only (roadmap 1, T1d)
+
+Status: breaking
+Members: `computedContext` (`testParts[].sections[].navigationMode`, `submissionMode`),
+`qti-assessment-section` (`navigationMode`, `submissionMode`)
+Do: read `testParts[].navigationMode` and `submissionMode` instead of the section's, which are gone;
+a context the host builds itself (in tests) drops them from its sections. The QTI 3 XSD defines both
+attributes on `qti-test-part` only, so a `navigation-mode` or `submission-mode` on a
+`qti-assessment-section` is now ignored: the part's mode decides Prev and Next, jumps between items
+and the attempts lock. A package that relied on a linear section inside a nonlinear part moves
+those items into a linear test part of their own.
+Evidence: read from qti-components source; the host source was not searched, not run
+
+### Next and Previous follow the test's order in nested sections (roadmap 1, T1)
+
+Status: behaviour change (a fix); nothing required
+Members: `<test-next>`, `<test-prev>`, `computedContext` (`testParts[].itemOrder`, new)
+Do: nothing. Where a section's item-refs and subsections interleave, Next and Previous now go in
+document order; before, they followed `computedContext.testParts[].sections` (depth first), and in a
+linear part Next could get stuck. A host that walks the items itself reads them in order with
+`itemsInOrder(testPart)` from `@qti-components/test` instead of flattening `sections`.
+Evidence: read from qti-components source; the host source was not searched, not run
+
+### A shuffled section keeps its subsections (roadmap 1, T4)
+
+Status: behaviour change (a fix); nothing required
+Members: `qti-ordering shuffle="true"` at load, `postLoadTestTransformCallback` (the test XML it gets)
+Do: nothing. In a section with `<qti-ordering shuffle="true">`, a subsection now moves as one section
+and stays in the test, with its rubric blocks and session control; before, its item-refs were
+lifted into the parent and the subsection dropped. Only a subsection with `visible="false"` and
+`keep-together="false"` still merges into the parent, and its items keep its session control. A
+`visible="true"` subsection with `keep-together="false"` now stays together, as implementation
+guide §4.5.2 says. A transform callback that expected only top-level sections after shuffling sees
+the subsections.
+Evidence: read from qti-components source; the host source was not searched, not run
+
+### Tests with `qti-selection` present only the selected items (roadmap 1, T4)
+
+Status: behaviour change (a fix); check stored sessions of tests that select
+Members: `qtiContext` (`seed`), `state`, `postLoadTestTransformCallback` (the test XML it gets)
+Do: a section with `<qti-selection select="n">` now presents `n` of its item-refs and subsections,
+the required ones always, chosen by the seed in `qtiContext` (implementation guide §4.5.1); before,
+every item was presented. Pass the same seed on resume, or other items are selected. A stored state
+with answers for an item the selection leaves out (saved before this change) is restored without
+them, with a console warning, and the next state leaves them out. `with-replacement="true"` can add
+a clone of an item-ref with its own identifier (`item-3#2`). A selection QTI calls an error (fewer
+than the required items, more than there are without replacement) stops the test loading. The
+transform callback gets the test with the selection applied.
+Evidence: read from qti-components source; the host source and content were not searched, not run
+
+### `computedContext` is derived anew on every update (roadmap 1, T2c)
+
+Status: behaviour change (a fix); nothing required
+Members: `computedContext`, `initContext` (on `test-navigation`)
+Do: nothing. `test-navigation` derives the whole context on every update from the test, the item
+facts, the test and session contexts and `initContext`, instead of copying the previous context and
+changing it. Two things can be seen: a field taken out of `initContext` is gone at the next update
+(before, it stayed), and an item's `maxScore` follows its current `MAXSCORE` (before, it lagged one
+update behind). `updateItems.ts:58-67` assigns the whole `initContext` from `player.itemsInfo` and the
+test info on every update, so a field is gone only when `itemsInfo` drops it; the stamp templates in
+`player.html` that read `activeItem.test.*` keep working. Roadmap 1 T2b moves `initContext` under
+`item.data`.
+Evidence: read from qti-components source and `frontend/scripts/player/updateItems.ts`, `player.html`, not run
+
+### Each item's `lifecycle` and `rules` in `computedContext` (roadmap 1, T3b2a)
+
+Status: recommended
+Members: `computedContext` (`ComputedItem.lifecycle`, `ComputedItem.rules`)
+Do: nothing is required; the fields are new and nothing changes behaviour yet. A control or stamp
+that works out from `numAttempts`, `sessionControl` or `done` whether the candidate may end an
+attempt, skip, see feedback, review or see the solution can read `item.rules` instead
+(`mayEndAttempt`, `maySkip`, `mayShowFeedback`, `mayBeginReview`, `mayBeginSolution`,
+`attemptsLeft`), and `item.lifecycle` for the session's QTI state. T3b2b moves the built-in
+controls to them and changes `done` to mean closed, with its own entry.
+Evidence: added from the library change; the host's reads were not searched for this entry
+
+### Item session control follows QTI: no "optimal" stop, linear Next ends the attempt (roadmap 1, T3b2b)
+
+Status: behaviour change (a fix)
+Members: `computedContext` (`ComputedItem.done`, `rules`), `<test-end-attempt>`, `<test-next>`,
+`navigateTo`, `qc-test-navigation-failed`, `qti-feedback-*`, the attempts lock, the corrections
+overlay (`show-solution`)
+Do: check the flows below against the tests this host delivers; nothing in the API is removed.
+
+- `done` means the item session is over: its attempts used (`max-attempts`, 0 unlimited) or a
+  completed adaptive item. A right answer with attempts left is no longer `done`.
+- `<test-end-attempt>` stays enabled after a right answer while attempts are left.
+- In a linear part with individual submission, Next no longer waits for a right answer or a used
+  attempt: it ends the attempt the candidate did not end and leaves the item. It waits only while
+  `allow-skipping="false"` has no answer or `validate-responses` an invalid one; `navigateTo` is
+  refused the same way, with `qc-test-navigation-failed` and `details: { reason, itemId }`.
+- `allow-skipping="false"` no longer refuses an invalid answer, only a skipped one; use
+  `validate-responses="true"` for that.
+- A completed adaptive item is locked like any other closed item.
+- With `show-solution`, the correct response shows once the attempts are used, not after a right
+  answer with attempts left.
+- In a simultaneous part `<test-end-attempt>` is disabled from roadmap 1, T6: see "A simultaneous part
+  is a paper exam" below.
+
+Evidence: from the library change; the host's tests and code were not searched for these flows
+
+### The candidate's comment under `allow-comment` (roadmap 1, T3c)
+
+Status: recommended; nothing breaks on upgrade
+Members: `qc-test-update-comment`, `QtiTestStateItem.comment`, `computedContext` (`ComputedItem.comment`,
+`rules.mayComment`)
+Do: nothing is required. A host that lets candidates comment on an item (QTI `allow-comment`) sends
+`qc-test-update-comment` `{ itemId, comment }` from inside `<test-navigation>` instead of keeping the
+comment beside the state; it is then stored in `QtiTestState` and restored with it.
+Evidence: added from the library change; the host's code was not searched for comments
+
+### Host fields arrive under `item.data` (roadmap 1, T2b)
+
+Status: breaking (10.0); required
+Members: `initContext` (on `test-navigation`), `computedContext` items, `<test-stamp>` templates
+Do: every field `updateItems.ts:58-67` passes through `initContext` (the `ItemInfo` fields and
+`test`) now arrives under `data` on the item, no longer at its top level. In `player.html`, prefix
+each host field with `data.`:
+
+- `activeItem.test.*` (50 reads) and `item.test.*` in both item loops (lines 128 and 352) →
+  `activeItem.data.test.*`, `item.data.test.*`;
+- `activeItem.` `itemIconClass`, `typeLabel`, `type`, `itemCorrect`, `itemPartiallyCorrect`,
+  `itemIncorrect`, `itemShowFeedback`, `showManualScoringWithoutPoints`,
+  `showManualScoringWithPoints`, `maxScoreLabel`, `showCheckButton`, `checkEnabled` →
+  `activeItem.data.<field>`;
+- `item.itemIconClass`, `item.typeLabel` and `item.disabled` in the loops → `item.data.<field>`.
+  `item.disabled` without the prefix is now unset: nothing in the test writes it.
+  `activeItem.index`, `activeItem.score`, `activeItem.maxScore`, `item.index` and `item.active` stay as
+  they are: they were already computed, and the `index`, `score` and `maxScore` in `ItemInfo` were
+  already ignored. Nothing else changes: `initContext` is set as before.
+  Evidence: read from qti-components source, `frontend/scripts/player/updateItems.ts` (`ItemInfo`) and
+  `frontend/player.html`, not run
+
+### `computedContext` is the tree of the test (roadmap 1, T2d)
+
+Status: behaviour change; nothing required
+Members: `computedContext`, `<test-stamp>` (`activeTestpart.items`)
+Do: nothing. `player.html` reads the stamp's `activeTestpart.items` (lines 126 and 350) and
+navigates by `item.index`, all of which stay; `updateItems.ts` reads no computed context. Where a
+section's item-refs and subsections interleave, `activeTestpart.items` now follows the test's
+document order (before, depth first), as `index` already did. Roadmap 1 T2a reshapes the stamp's
+view, with its own entry.
+Evidence: read from qti-components source and `frontend/scripts/player/`, `player.html`, not run
+
+### The stamp's view and `qc-stamp-context-updated` (roadmap 1, T2a)
+
+Status: behaviour change; nothing required
+Members: `<test-stamp>` templates, `StampContext`
+Do: nothing. What `player.html` reads, `view`, `test.title`, `activeTestpart.items` and
+`activeItem` (with the host fields under `data`, T2b), is in the stamp's documented contract and keeps
+its shape. `test` now holds only `identifier`, `title` and `plugins`; the player reads only
+`test.title`. The stamp's event is renamed (`qc-stamp-context-updated`, the old name sent too), and
+the player does not listen to it.
+Evidence: read from qti-components source and `frontend/player.html`, not run
+
+### `src` on `qti-test`; `test-url` on `test-container` deprecated (roadmap 5 phase 2)
+
+Status: recommended (deprecated alias until 11)
+Members: `test-container` `test-url`
+Do: set the URL on the test instead of the container: `player.elements.test.setAttribute('src', …)`
+in place of `testContainer.setAttribute('test-url', …)` (`frontend/scripts/player/test/initTest.ts:56`).
+`test-url` keeps loading the test until 11, with one console warning per container. When both are
+set, `src` wins. The Angular directive in `projects/shared/src/lib/qti/test-container.ts:25` sets
+`testURL` on the container (and `projects/player/src/app/components/player.spec.ts:96` relies on
+it): set `src` on the enclosing `qti-test` instead.
+Evidence: read from qti-components source, `initTest.ts` and `test-container.ts`, not run
+
+### The test starts by itself: `state` may be a promise, `start-at`, `navigate` defaults to `item` (roadmap 5 phase 2)
+
+Status: recommended
+Members: `state` (a promise too), `start-at` (new), `testContext` (assigning it is deprecated),
+`navigateTo`
+Do: nothing is required: the directive already sets `navigate: 'item'`
+(`projects/shared/src/lib/qti/qti-test.ts:10-13`), so the test starts as it did. What gets
+better: the state is fetched in parallel (`store/actions/load.ts:47-51`) and assigned as
+`testContext` in `handleQtiAssessmentTestConnected` (`store/events.ts:132-148`), which drops a
+state that arrives after the test connected, and `restoreNavigationTarget` (`events.ts:117-129`)
+navigates on top of the test's own start. Assign the request instead:
+`qtiTest.state = playerApi().getState(…).then(data => data ? stateFromContexts(data.sharedState) : null)`,
+and drop the `testContext` assignment and `restoreNavigationTarget`. The test waits for the state
+and opens the saved item, with one navigation. The deep link from `[navigateTo]`
+(`qti-test.ts:42-47`) becomes `start-at`.
+Evidence: read from qti-components source and `projects/shared/src/lib`, not run
+
+### `testContext` is read only: assigning it is ignored (roadmap 1, T8d2)
+
+Status: breaking (10.0); required
+Members: `testContext` (assigning it is ignored), `state`, `stateFromContexts`, `updateItemVariables`
+Do: `handleQtiAssessmentTestConnected` assigns the stored context (`store/events.ts:144`); from
+10.0 that restores nothing and logs a warning, while `restoreNavigationTarget` still navigates, so
+the candidate lands on the saved item with empty answers. Assign `qtiTest.state` from the request
+instead, as the entry above says. `updateItemVariables` (`actions/check-item.ts:29, 81`) keeps
+working; values come back as strings, as you already pass them. The older tree
+`frontend/scripts/player` does the same in `state/loadState.ts:20`, and reads
+`qtiTest.testContext.items` straight back (`:24`), which then still holds the old items: restore
+there with `state` too, and store `qtiTest.state` (`storeState.ts:14` stores the whole context).
+Evidence: read from qti-components source, `projects/shared/src/lib/player/store` and
+`frontend/scripts/player`, not run
+
+### Time limits are measured; `state` holds the time spent (roadmap 1, T5b)
+
+Status: behaviour change; nothing required
+Members: `state`, `qc-test-state-changed`, `clock`, `computedContext`, `timing-save-interval`,
+`pause-when-hidden`
+Do: nothing. A test with `qti-time-limits` now measures the time spent and saves it in
+`state.session.timing`, which you already store; a test without them saves no timing. While a
+limit is in force, `qc-test-state-changed` also fires every 10 seconds and when the page is hidden:
+if you send every state to a server, expect those saves, or set
+`configContext.timingSaveInterval`. Time keeps running in a hidden tab unless you set
+`configContext.pauseWhenHidden`.
+`computedContext.time` gives the time spent and left. To count on the server's time, set
+`qtiTest.clock = syncedClock(serverNow)` from `@qti-components/delivery`.
+Evidence: no `qti-time-limits` in the host's source or packages (grep), not run
+
+### When a time limit runs out, its items close and `qc-test-time-up` is sent (roadmap 1, T5b)
+
+Status: behaviour change; nothing required
+Members: `qc-test-time-up`, `qc-test-part-submitted`, `computedContext`
+Do: nothing. In a test with `qti-time-limits`, when a `max-time` runs out (without
+`allow-late-submission`) the item on screen is scored as it stood and every item under the limit is
+closed and disabled; `qc-test-time-up` (`{ scope, identifier }`) is sent. The test is not submitted:
+listen for the event and call `submit()`, or place `<test-time-up>`, if you want that.
+In a part with simultaneous submission nothing is scored at time-up (its answers were scored as
+they changed): the items under the limit are submitted, each opened item's attempt counted, and a
+limit on the test or the part sends `qc-test-part-submitted` (roadmap 1, T5 follow-up).
+Evidence: no `qti-time-limits` in the host's source or packages (grep), not run
+
+### The correction paint is the corrections package's own sheet (roadmap 5, phase 3)
+
+Status: breaking (10.0)
+Members: `item.css`, `@citolab/qti-components/corrections-css`, `/corrections.css`
+Do: the theme no longer paints the verdicts, the answer key or the correction badges. Where the host
+shows corrections, add the corrections sheet to the `<template><style>` it already puts in
+`test-container` (or `item-container`): `import correctionsCss from '@citolab/qti-components/corrections-css'`
+and render `<style>${correctionsCss}</style>` there. A sheet in the page does not reach the items.
+Without it, corrections work but show no colour. The rules themselves are unchanged, so any own CSS
+on `::part(correction …)` and `:state(answer-key)` keeps working.
+Evidence: read from the host's `projects/shared/src/lib/qti` (it registers `/corrections` and shows the verdicts and the answer key), not run
+
+### `showCorrectResponse(show)` and `showCandidateCorrection(show)` on `qti-test` and `qti-item` (roadmap 5, phase 3)
+
+Status: recommended
+Members: `showCandidateCorrection`, `showCorrectResponse`
+Do: call `qtiTest.showCandidateCorrection(true)` instead of keeping the item element from
+`qti-assessment-item-connected` and calling it there, or dispatching `test-show-candidate-correction`
+on the navigation. The test method marks every rendered item, and an item rendered later arrives
+marked until you call it with `false`; a changed answer still clears its item's marks. Needs the
+corrections build (`@kennisnet/qti-components/corrections`), which the host already registers.
+Evidence: read from `projects/shared/src/lib/player/store/state.ts:22-30`, `store/events.ts:45`, `store/actions/check-item.ts:84` and `store/actions/submit.ts:148`, not run
+
+### `setOutcomes` replaces `updateOutcomeVariable` and `setOutcomeVariable` (roadmap 5, phase 6)
+
+Status: recommended; nothing breaks (the old names stay as deprecated aliases for one major, and
+`updateItemVariables` is not deprecated)
+Members: `setOutcomeVariable`, `updateItemVariables`, `setOutcomes` (new, on `qti-test`, `qti-item`
+and the item element)
+Do: once the phase ships, `reapplyStoredOutcomes` (`store/events.ts:26-38`) can hand the stored
+outcomes to the item in one call, `element.setOutcomes(outcomes)` with `[{ identifier, value }]`
+after the same filter, instead of one `setOutcomeVariable` per outcome; the item then publishes
+once, as the `cito-item-set-outcomes` entry above describes for the event. Also update the
+`ReviewableItem` type (`:9-15`). `setOutcomeVariable` keeps working until then, with a warning in
+development. The two `updateItemVariables` calls in `store/actions/check-item.ts:29, 81` stay:
+they write `numAttempts` and `completionStatus` next to the backend's outcomes, and
+`setOutcomes` does not replace that method (`host-api.md` → Deprecated names). The host does not
+call `updateOutcomeVariable` (searched).
+Found 2026-12-08 (host-shaped tests): `element.setOutcomes(outcomes)` in the item's render event does
+not stick. The test restores the item from `state` after `qc-item-rendered`, so the outcomes are
+overwritten (SCORE back to its stored value). Write the backend's outcomes into the state at submit
+instead, `qtiTest.setOutcomes(outcomes, itemRefId)` for every item, also the ones not on screen;
+an item shown later has them, and `reapplyStoredOutcomes` and the player's own copy of them
+(`mergeContextItemOutcomes`) can go. See "The 10.0 flow, run" below.
+Evidence: read from `projects/shared/src/lib/player/store/events.ts` and
+`store/actions/check-item.ts`; the host searched for `updateOutcomeVariable`,
+`setOutcomeVariable` and `updateItemVariables`, not run
+
+### Delivery options are attributes; `configContext` merges (roadmap 5, phase 6)
+
+Status: recommended; one deprecated key
+Members: `configContext` on `qti-test` (`disableAfterIfMaxChoicesReached`, `inlineChoicePrompt`,
+`correctResponseMode`, `fullCorrectResponseOnlyWhenIncorrect`)
+Do: nothing is required. Each option is now an attribute on `qti-test` with a reflecting property,
+and `configContext` is a view over them: assigning it sets the keys it names and keeps the others.
+`disableAfterIfMaxChoicesReached` (`qti-test.ts:74`) still works and warns once; rename it to
+`disableAtMaxChoices` (the `disable-at-max-choices` attribute). The corrections keys are no
+attribute yet and pass through `configContext` as given.
+Evidence: read from `projects/shared/src/lib/qti/qti-test.ts:68-80`, not run
+
+### `itemData` on `qti-test` replaces `initContext`; `setOutcomes` ships (roadmap 5, phase 6)
+
+Status: deprecated; recommended
+Members: `initContext` (on `test-navigation`), `itemData` (new, on `qti-test`), `setOutcomes`
+Do: where the player still sets `initContext` (the T2b entry above names `updateItems.ts:58-67`),
+set `itemData` on `qti-test` instead, the same array; `initContext` is now an alias and warns once.
+The `setOutcomes` entry above applies now: `setOutcomeVariable` warns once in development.
+Evidence: today's checkout searched for `initContext`, none found; not run
+
+### What you import is public; element classes as types (roadmap 5, phase 10)
+
+Status: recommended; `TestContext` and `ItemContext` deprecated
+Members: `TestContainer`, `IQtiTest`, `ITestNavigationMixin`, `QtiRubricBlock`, `QtiGapText`, `QtiSimpleAssociableChoice`, `TestContext`, `ItemContext`, `VariableValue`
+Do: nothing when you move from the `@kennisnet/qti-components` fork to `@citolab/qti-components`
+10: host-api.md lists all of these, so they are not stripped from the `.d.ts`. The element classes
+are public as types only: the casts in `draggables.ts` keep working, but use only the members
+host-api.md lists. `TestContext` and `ItemContext` go with `testContext` in 11: the store moves to
+`QtiTestState` (the `testContext` entries above).
+Evidence: read from `projects/shared/src/lib/qti/{test-container,events,qti-test}.ts`,
+`qti/item/draggables.ts:1` and `player/store/*`, not run
+
+### `testContext` and `sessionContext` deprecated; `view` on `qti-test` (roadmap 5, phase 10)
+
+Status: deprecated
+Members: `qtiTest.testContext` (read), `testContext.items[].href`
+Do: nothing for 10.0: reading `testContext` works until 11. Before 11, read `href` from the
+`qti-assessment-item-ref` (`check-item.ts:48`, see "`href` is not in `state`") and the values from
+`qtiTest.state`, and type stored data as `QtiTestState`.
+Evidence: read from the entries above, not run
+
+### `qti-multiple` and `qti-ordered` flatten; a test's `qti-set-outcome-value` sets a container (roadmap 5, phase 18)
+
+Status: behaviour change towards QTI (patch)
+Members: the item's response processing and the test's outcome processing (`processResponse()`,
+`outcomeProcessing()`, `submit()`, `getOutcome()`, `state`)
+Do: nothing, unless the host's items or tests build containers with `qti-multiple` or `qti-ordered`,
+or set a `multiple` or `ordered` test outcome. A container argument now adds its values one by one
+(`multiple(QUESTIONED, SUSPECT)` gives `TESS, TOM, BAKER`, not `"TESS,TOM", BAKER`), NULL arguments
+are ignored and all-NULL gives NULL; a test's `qti-set-outcome-value` sets a container outcome
+instead of appending to it. NULL set into a container outcome stays NULL instead of `[null]`.
+Stored `state` from before keeps the old values until the item or test is processed again.
+Evidence: read from qti-components source; the host's items and tests were not searched for these operators, not run
+
+### Order reads only `min-choices` and `max-choices`; without `min-choices` every choice is required (roadmap 5, phase 18)
+
+Status: behaviour change towards QTI (minor)
+Members: `qti-order-interaction` (`min-choices`, `max-choices`, `minChoices`, `maxChoices`), its
+validity (form validity, `validate-responses`, `allow-skipping="false"`, the message after an attempt)
+Do: check the order items the host delivers. An order without `min-choices` is now valid only when
+every choice is ordered (QTI 3 info model §5.97); before, one placed choice was enough. So with
+`validate-responses` or `allow-skipping="false"` Next stays disabled until all choices are placed,
+and ending an attempt with fewer shows the "at least" message. An item that wants fewer sets
+`min-choices` (and `max-choices`). `min-associations`, `max-associations`,
+`data-min-associations-message` and `data-max-associations-message` are no longer read on order:
+hand-authored items that bound an order with them must use `min-choices`, `max-choices` and
+`data-min/max-selections-message`.
+Evidence: read from qti-components source; the host's items were not searched for order attributes, not run
+
+### The 10.0 flow, run as host-shaped tests (roadmap 5, phase 10)
+
+Status: findings; nothing new to change beyond the entries above
+Members: `src`, `state` (a promise), `start-at`, `navigateTo`, `setOutcomes`, `updateItemVariables`,
+`showCandidateCorrection`, `view`, `configContext`, `qc-test-loaded`, `qc-test-navigated`,
+`qc-test-state-changed`, `qc-item-rendered`, `qc-item-response-changed`, `qc-item-outcomes-changed`,
+`qc-item-rubric-placement`, `<template><style>`
+Do: keep `<test-navigation>` around `test-container`, as the player has it (`player.ts:37-41`).
+It ends attempts, closes used items and provides `computedContext`; without it Nakijken would never
+close an item and `<test-end-attempt>` does nothing (run). host-api.md listed it as deprecated;
+since 2026-12-09 it is not (host-api.md → Decided). Otherwise nothing beyond the entries above. `apps/e2e/src/tests/hosts/kennisnet.spec.ts`
+runs the player's flow in the shape this file describes: start-up with a promised state, resume from a stored 9.x
+session through `stateFromContexts`, the menu and Next/Previous through `navigateTo`, the hidden test
+behind the intro page, the reload of the item on screen after submit (`navigateTo` to the same item
+fetches it again), the player's sheet with the corrections sheet in `<template><style>`, the
+select-point usage text in `qc-item-rendered`, Nakijken and submit. What it found:
+
+- `item.setOutcomes` in `qc-item-rendered` is overwritten: see the `setOutcomes` entry above.
+- A resumed item whose attempts are used comes up `disabled`, but its choices do not: a click still
+  changes the answer (a library bug, roadmap 5 phase 10 → Found). The item locked during the
+  session takes no answer.
+- The corrections keys in `configContext` take effect: in full mode a wrong answer gets the full
+  answer key next to it, a right one none.
+- The corrections keys the directive sets (`correctResponseMode`, `fullCorrectResponseOnlyWhenIncorrect`,
+  `qti-test.ts:72-83`) pass through `configContext`. `CorrectionConfig`, `CorrectResponseMode`,
+  `QtiTestCorrection` and `QtiItemCorrection` are public types of `@qti-components/corrections`
+  (decided 2026-12-09, built in roadmap 5 phase 10): type the object as
+  `ConfigContext & CorrectionConfig` and assign it without a cast (run).
+- A manual score on an open question (`player.ts:260-301`): see "A hand-scored open question takes
+  its verdict from the score" below (run).
+- The test's discretionary rubric block arrives in `qc-item-rubric-placement`, with the block as
+  `element`, as `store/events.ts:56-61` expects.
+- Not testable until roadmap 5 phase 9: the "Juiste antwoord" heading (`qc-item-answer-key-shown`),
+  the verdict icons (`qc-item-correction-shown`) and `refIdentifier` in `qc-item-rendered`; the
+  tests are `it.todo`. Since #550 (closed 2026-12-11) the ref id is read in a microtask from
+  `qc-item-rendered`: the test sets `assessmentItemRefId` right after the event.
+
+Evidence: run against our copy of the demonstration test (`public/assets/api/kennisnet/`) in the
+tests above; the host itself not run
+
+### An order's response has no gaps; its open slots are interaction state (roadmap 5, phase 18)
+
+Status: breaking (10.0), towards QTI; nothing required unless the host reads an order's response
+Members: `qti-order-interaction`'s response as a host reads it (`response`, the
+`qti-interaction-response` detail, the item's `RESPONSE` variable, the variables in `qti-test`'s
+`state`), `item.state` and `interactionState` in `qti-test`'s `state`; the drag-drop mixin's
+`saveResponse(value, state)`
+Do: nothing, unless the host reads an order's response itself (its own scoring, reports or checks).
+The response now holds only the placed choices in slot order, as QTI's ordered cardinality has no
+gaps: a choice in the last of three slots gives `['A']`, not `['', '', 'A']`, and nothing placed gives
+`[]`. Where a slot is left open before a placed choice, the positions are the order's interaction
+state: a JSON array with `''` per open slot (`'["","","A"]'`) under the response identifier in
+`item.state` and in `interactionState` of `qti-test`'s `state`, `null` when there is no gap. A host
+that stores `state` whole gets the gaps back on resume. A stored 9.x state with `['', '', 'A']` still
+restores with its gaps; its response is saved without them at the next change.
+Evidence: read from qti-components source; the host's code was not searched for readers of an order's response, not run
+
+### A simultaneous part holds its scores until it is submitted (roadmap 5, phase 18)
+
+Status: behaviour change (10.0), towards QTI; only for a test with a simultaneous part
+Members: item outcomes in `qti-test`'s `state` and `computedContext`, `qc-item-outcomes-changed`,
+the test's outcomes, `qti-printed-variable`, `submit()` / `qc-test-submit`,
+`QtiTestStateItem.pendingOutcomes` (new)
+Do: only if a test has a simultaneous part: call `submit()` at hand-in, read scores after it, and keep storing `state` whole, its items' `pendingOutcomes` included.
+In a part with `submission-mode="simultaneous"` the background scoring of "A simultaneous part is
+a paper exam" above still runs on every answer change and on an item's first showing, but its
+results are held until the part is submitted (QTI 3 info model §2.8.2): before `submit()` or
+time-up, an item's outcomes (`SCORE`, feedback outcomes), a `qti-printed-variable` and the test's
+outcomes keep their default values, and no `qc-item-outcomes-changed` is sent. The held outcomes
+are kept per item in `state` under `pendingOutcomes`, so a part resumed from a saved `state` still
+scores the items the candidate does not open again. `submit()` and time-up set them, with
+`numAttempts` and `completionStatus`, and the test's outcome processing then runs on them. This
+replaces "The saved `state` holds the scores at any moment" in the entry above.
+Evidence: read from qti-components source; the host's tests were not searched for simultaneous parts, not run
+
+### A hand-scored open question takes its verdict from the score (roadmap 5, phase 10)
+
+Status: breaking (10.0)
+Members: `showCandidateCorrection`, `setOutcomes`; removed: the `candidate-correction` attribute
+and its reflection on `qti-extended-text-interaction` (corrections build)
+Do: stop setting `candidate-correction` on the open question (`player.ts:260-301`, which also
+cannot reach an item inside `test-container`'s shadow root). Put the manual score in the item with
+`qtiTest.setOutcomes([{ identifier: 'SCORE', value }], itemRefId)` and show the verdicts with
+`qtiTest.showCandidateCorrection(true)`. The item compares `SCORE` with `MAXSCORE`
+(qti-decisions.md Q-54): at or above `MAXSCORE` right, `0` or below wrong, in between partly
+right. No verdict when the item declares no `SCORE` or `MAXSCORE`, or `MAXSCORE` is `0`. A score
+set while the verdicts show updates them. Two changes from 9.x: a changed answer now takes the
+verdict away, as it does for every other interaction; and an item whose `SCORE` defaults to `0`
+shows "wrong" if the verdicts are shown before the score is set, so set the score first.
+Evidence: run in `apps/e2e/src/tests/hosts/kennisnet.spec.ts` against our copy of the
+demonstration test (ITEM005); the host itself not run
+
+### Fields inherit the text size (roadmap 5 phase 10, tokens only)
+
+Status: recommended; nothing breaks on upgrade
+Members: `::part(input)` and `::part(textarea)` `font-size: 1rem`
+Do: drop the `font-size` rules on the parts. The text entry's and extended text's field inherit the
+size around them, so `font-size` on `qti-test` (or the item's container) sets every field. Hosts
+style with tokens only (`plans/host-api.md` → Decided, 2026-12-10).
+Evidence: read from `shell/src/lib/styles/qti/text-entry-interaction.scss:23` and
+`extended-text-interaction.scss:8` (PrototypesQTI checkout), not run
+
+### Hosts style with tokens only; parts and states are internal (roadmap 5 phase 10)
+
+Status: breaking in 10.0; supersedes the part and state advice in the entries above
+Members: `::part()` and `:state()` in `shell/src/lib/styles/qti/*.scss`, `test-container`'s
+`<template><style>` with own CSS, `@layer qti-components.interactions.brand`
+Do: move the item look to tokens on `qti-test` (`plans/host-api.md` → Styling, decided 2026-12-10):
+the choice fills and verdict colours are `--qc-color-primary`, `--qc-color-success`,
+`--qc-color-error`, `--qc-color-warning`; borders and radii `--qc-color-border`, `--qc-radius-field`,
+`--qc-radius-box`; chips `--button-primary-*` and `--qc-color-chip*`; field text size is `font-size`
+on `qti-test`. The radio dot and the hover tint are tier-2 tokens still to build (CONTRACT §8).
+Keep the corrections sheet in the `<template><style>`; drop the rest of the CSS there. Hiding the
+order's drag bank and the order layout are not a token matter: ask for what you need. QTI element
+names and vocabulary classes may still be selected.
+Evidence: read from `PrototypesQTI/Kennisnet/projects/shell/src/lib/styles/qti/` (the host styling
+survey, 2026-12-10), not run
+
+### The formative flow on 10.0, shown in the qti-player wikiwijs example (roadmap 5, phase 20)
+
+Status: recommended; the current flow keeps working (`apps/e2e/src/tests/hosts/kennisnet.spec.ts`
+guards it until the player moves)
+Members: `<test-end-attempt>`, `<test-navigation>`, `qti-item-session-control` `max-attempts`,
+`computedContext` (`numAttempts`, `score`, `maxScore`, `externalScored`, `data`), `itemData`,
+`setOutcomes`, `showCandidateCorrection`, `showCorrectResponse`, `configContext`
+(`correctResponseMode`, `fullCorrectResponseOnlyWhenIncorrect`), the item's `disabled`,
+`qc-item-response-changed`, `qc-item-rendered`, `qc-stamp-context-updated`,
+`postLoadTestTransformCallback`; replaces `updateItemVariables`
+Do: the oefentoets can run on QTI instead of the player's own bookkeeping. The qti-player example
+`examples/wikiwijs` plays it on the demonstration test, as `toetsen.wikiwijs.nl/player/…/formative`
+does, and is the reference to copy from:
+
+- **Unlimited checks.** Give the practice test `max-attempts="0"` (see "An item is locked once its
+  attempts are used" above); where the packages lack it, insert
+  `<qti-item-session-control max-attempts="0"/>` on the test part with
+  `postLoadTestTransformCallback`, as `kennisnet.spec.ts` does.
+- **Nakijken ends the attempt.** `<test-end-attempt>` (or `qc-test-end-attempt`) inside
+  `<test-navigation>` runs the item's response processing and counts the attempt: drop the
+  `numAttempts` and `completionStatus` writes through `updateItemVariables`
+  (`store/actions/check-item.ts:57-81`). Scoring is the item's own response processing; 16 of the
+  17 items of the demonstration test carry it. Backend scoring comes later through a hook (roadmap
+  5, phase 21, not built); until then a backend score still goes in with `setOutcomes` after the
+  attempt ended.
+- **Right is `score >= maxScore`.** Read it from the item in `computedContext` (a `<test-stamp>`
+  template, or `qc-stamp-context-updated`) to hide Nakijken and allow Volgende
+  (`selectors.ts:411`). Partly right counts as wrong. Not `optimal`: QTI has no such stop, and
+  `setOutcomes` does not move it.
+- **Marks between checks.** `showCandidateCorrection(true)` after a check, `false` when the answer
+  changes (`qc-item-response-changed`; `player.ts:322-340`). The test-level call holds for items
+  rendered later, so set it from the item on screen (checked, and not changed since). Which
+  questions changed since their last check is not in `computedContext`: keep it and hand it to the
+  stamp with `itemData` (`item.data.<field>`). No correct answer while practising.
+- **The open question.** Mark its `SCORE` `external-scored="human"` (`computedContext`'s
+  `externalScored`); the candidate's grade goes in with `setOutcomes`, and the marks follow it (see
+  "A hand-scored open question takes its verdict from the score" above), instead of the player's
+  own `manualScores`. The item's `SCORE` defaults to `0`, so "not graded yet" is the host's to keep
+  (the example keeps it in `itemData`).
+- **Review after Resultaat.** `submit()` does not close the items of an individual part yet
+  (qti-decisions.md Q-60, 10.x), so `showSolution(true)` would refuse them. Lock each item shown in
+  review with `disabled` in `qc-item-rendered` (its `detail` is the item) and keep the answer key as
+  today: `showCorrectResponse(true)` with `correctResponseMode: 'full'` and
+  `fullCorrectResponseOnlyWhenIncorrect: true`, the corrections sheet in `test-container`'s
+  `<template><style>`. The corrections overlay of the solution state
+  (`solution-display="overlay"`, 10.x, `plans/show-solution.md`) replaces it when it ships.
+
+Evidence: run in qti-player's `tests/Wikiwijs.test.ts` (wrong, wrong again, right; the Volgende
+lock; the candidate's grade; the review with the key) on `10.0.0-next.75` against the demonstration
+test; the host itself not run, its code paths read from the 2026-12-10 survey
+
+### A changed answer takes the verdicts away; an item shown again keeps them (#255)
+
+Status: behaviour change (10.0), recommended: the player's own clearing can go
+Members: `showCandidateCorrection` on `qti-test`
+Do: a choice's or text entry's verdicts now go when its answer changes, whichever way: the
+candidate, `updateItemVariables`, `state` or a write to `response`. The player's
+`showCandidateCorrection(false)` on `qc-item-response-changed` (`player.ts:322-340`) can go for
+those. An item shown again with `showCandidateCorrection(true)` in force, its answer restored from
+the state, arrives judged, as the review after submit needs. Drag-and-drop interactions keep 9's
+behaviour: their verdicts stay on a host write, so keep the player's clearing for them (decided
+2026-12-11, to revisit).
+Evidence: the qti-components stories "Regression/corrections #255"; the host not run

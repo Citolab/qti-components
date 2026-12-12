@@ -15,7 +15,7 @@ type Story = StoryObj<QtiChoiceInteraction>;
  */
 const meta: Meta<QtiChoiceInteraction> = {
   component: 'qti-choice-interaction',
-  title: '02 Choice Interaction/Config Context',
+  title: 'Interactions/Choice/Config Context',
   tags: ['configuration', 'specific', 'iol']
 };
 export default meta;
@@ -31,13 +31,13 @@ const getElements = (canvasElement: HTMLElement) => {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 export const DisableAfterMaxReachedEnabledViaConfigProvider: Story = {
-  name: 'Config Wrapper: disableAfterMaxReached = true',
+  name: 'Config Wrapper: disableAtMaxChoices = true',
   render: () => html`
     <qti-choice-interaction
       name="RESPONSE"
       max-choices="2"
       data-testid="interaction"
-      .configContext=${{ disableAfterMaxReached: true }}
+      .configContext=${{ disableAtMaxChoices: true }}
     >
       <qti-simple-choice identifier="A">Option A</qti-simple-choice>
       <qti-simple-choice identifier="B">Option B</qti-simple-choice>
@@ -61,13 +61,13 @@ export const DisableAfterMaxReachedEnabledViaConfigProvider: Story = {
 };
 
 export const DisableAfterMaxReachedDisabledViaConfigProvider: Story = {
-  name: 'Config Wrapper: disableAfterMaxReached = false',
+  name: 'Config Wrapper: disableAtMaxChoices = false',
   render: () => html`
     <qti-choice-interaction
       name="RESPONSE"
       max-choices="2"
       data-testid="interaction"
-      .configContext=${{ disableAfterMaxReached: false }}
+      .configContext=${{ disableAtMaxChoices: false }}
     >
       <qti-simple-choice identifier="A">Option A</qti-simple-choice>
       <qti-simple-choice identifier="B">Option B</qti-simple-choice>

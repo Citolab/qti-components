@@ -14,6 +14,8 @@ const stringToBooleanConverter = {
 /**
  * @summary The qti-item-session-control element contains configurations relating to flow of test sessions.
  * @documentation https://www.imsglobal.org/sites/default/files/spec/qti/v3/info/imsqti_asi_v3p0p1_infomodel_v1p0.html#Derived_ItemSessionControl
+ *
+ * @public
  */
 export class QtiItemSessionControl extends LitElement {
   @property({ type: Number, attribute: 'max-attempts' })

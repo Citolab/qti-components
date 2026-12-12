@@ -20,7 +20,7 @@ import type { QtiSimpleChoice } from '@qti-components/interactions-core';
  * right answer, or after one hint and a second attempt.
  */
 const meta: Meta = {
-  title: 'test-navigation/Adaptive Item',
+  title: 'QTI Test/Navigation/Adaptive Item',
   component: 'qti-test',
   parameters: { testTimeout: 30000 }
 };
@@ -64,7 +64,10 @@ const numAttempts = (canvasElement: HTMLElement) =>
       ?.variables.find(v => v.identifier === 'numAttempts')?.value
   ) || 0;
 
-/** Wrong first: the item is not done after attempt 1, even though max-attempts is 1. */
+/**
+ * Wrong first: the item is not done after attempt 1, even though max-attempts is 1, so End Attempt
+ * stays enabled. Next is enabled throughout: in a linear part it ends the attempt and leaves the item.
+ */
 export const NotDoneUntilCompleted: StoryObj = {
   render,
   play: async ({ canvasElement }) => {
@@ -75,7 +78,7 @@ export const NotDoneUntilCompleted: StoryObj = {
     await choose(canvasElement, WRONG);
     endAttempt.click();
     await waitFor(() => expect(numAttempts(canvasElement)).toBe(1));
-    expect(next).toBeDisabled();
+    expect(next).toBeEnabled();
     expect(endAttempt).toBeEnabled();
 
     // second attempt: the item sets completionStatus = completed
@@ -97,5 +100,41 @@ export const DoneOnCompleted: StoryObj = {
     endAttempt.click();
     await waitFor(() => expect(next).toBeEnabled());
     expect(endAttempt).toBeDisabled();
+  }
+};
+
+/**
+ * Once the item sets `completionStatus` to `completed`, its session is closed (info model
+ * §2.2.2.3) and its interactions are disabled (§2.3, §7.19): the candidate can no longer change the
+ * answer. Before that, after a wrong first attempt, the item stays open for the next one (decided
+ * 2026-12-09 with the user; qti-decisions.md Q-57).
+ */
+export const CompletedItemIsReadOnly: StoryObj = {
+  render,
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    const endAttempt = canvas.getByShadowText('End Attempt');
+    const interaction = async () =>
+      (
+        await getAssessmentItemFromTestContainerByDataTitle(canvasElement, 'Adaptive Luggage')
+      ).querySelector<QtiChoiceInteraction>('qti-choice-interaction')!;
+
+    await step('Candidate answers wrong and ends the attempt: the item stays open', async () => {
+      await choose(canvasElement, WRONG);
+      endAttempt.click();
+      await waitFor(() => expect(numAttempts(canvasElement)).toBe(1));
+      expect((await interaction()).disabled).toBe(false);
+    });
+    await step('Candidate ends the second attempt: the item is completed and its choices are disabled', async () => {
+      endAttempt.click();
+      await waitFor(() => expect(endAttempt).toBeDisabled());
+      await waitFor(async () => expect((await interaction()).disabled).toBe(true));
+    });
+    await step('Candidate clicks another choice: the response does not change', async () => {
+      const choices = await interaction();
+      const before = choices.response;
+      within(choices).getByText<QtiSimpleChoice>(CORRECT).click();
+      expect(choices.response).toEqual(before);
+    });
   }
 };

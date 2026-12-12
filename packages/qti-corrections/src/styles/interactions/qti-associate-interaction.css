@@ -1,0 +1,20 @@
+/* A corrected chip — in the bank, and where it landed. Moved here from the shared
+   qti-corrections.css, which claimed `:state(chip)` for EVERY interaction in one unscoped rule:
+   the same shape the chip vocabulary had before it was sprayed, and moved for the same reason.
+   `[data-drag-clone]:state(candidate-*)` went with it and is deliberately NOT reproduced — a clone
+   carries no custom states at all, because cloneNode does not copy ElementInternals (measured), so
+   that selector never matched anything. */
+/* No `qti-associate-interaction::part(chip):state(candidate-*)` arm: nothing sets a verdict on a
+   chip in this interaction's own shadow root (plans/parts-and-states-naming.md). */
+qti-associate-interaction :state(chip):state(candidate-correct),
+qti-simple-associable-choice::part(chip):state(candidate-correct) {
+  @mixin candidate drag, var(--qti-correct), var(--qti-correct-light);
+}
+
+qti-associate-interaction :state(chip):state(candidate-incorrect),
+qti-simple-associable-choice::part(chip):state(candidate-incorrect) {
+  @mixin candidate drag, var(--qti-incorrect), var(--qti-incorrect-light);
+}
+
+/* The bank is hidden by the interaction itself, on :host([answer-key]) — see
+   qti-associate-interaction.styles.ts. */

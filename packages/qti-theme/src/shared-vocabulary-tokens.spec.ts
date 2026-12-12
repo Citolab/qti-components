@@ -59,18 +59,23 @@ describe('QTI 3 shared CSS variables', () => {
     }
   });
 
-  it("the theme paints a well with the spec's fill, frame and shadow, and an underline in the text colour", () => {
+  // On next the theme paints a well from its own tokens, not the spec's example values (CONTRACT
+  // "The default page is light grey, its cards white"): the surface colour, the theme's border, no shadow.
+  it('the theme paints a well with its surface colour and border, and an underline in the text colour', () => {
     load(itemCss);
     const host = render(BORDERED);
+    const root = getComputedStyle(document.documentElement);
     const well = getComputedStyle(host.querySelector('.qti-well')!);
-    expect(well.backgroundColor).toBe('rgb(245, 245, 245)');
-    expect([well.borderTopStyle, well.borderTopWidth, well.borderTopColor]).toEqual([
+    expect(well.backgroundColor).toBe(computedColor(root.getPropertyValue('--qti-color-base-100')));
+    expect([well.borderTopStyle, well.borderTopColor]).toEqual([
       'solid',
-      '1px',
-      'rgb(227, 227, 227)'
+      computedColor(root.getPropertyValue('--qti-border-color'))
     ]);
-    expect(well.boxShadow).not.toBe('none');
-    expect(getComputedStyle(host.querySelector('.qti-underline')!).textDecorationColor).toBe('rgb(200, 0, 0)');
+    expect(well.boxShadow).toBe('none');
+    // `--foreground` is the theme's text colour on next, not `currentcolor`.
+    expect(getComputedStyle(host.querySelector('.qti-underline')!).textDecorationColor).toBe(
+      computedColor(root.getPropertyValue('--qti-color-base-content'))
+    );
   });
 
   it("native.css on its own (as the PCI iframe inlines it) uses the spec's grey", () => {

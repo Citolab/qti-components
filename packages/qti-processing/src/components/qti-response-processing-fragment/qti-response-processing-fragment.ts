@@ -11,6 +11,8 @@ import type { QtiRuleBase } from '@qti-components/base';
  *
  * A fragment held in a separate file is not pulled in, because `qti-include` is
  * not resolved — only the rules authored inside this element run.
+ *
+ * @public
  */
 export class QtiResponseProcessingFragment extends QtiRule {
   public override process() {

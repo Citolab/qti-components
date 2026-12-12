@@ -4,7 +4,9 @@ import { getTsProgram, typeParserPlugin } from '@wc-toolkit/type-parser';
 import { cemSorterPlugin } from '@wc-toolkit/cem-sorter';
 import { cemInheritancePlugin } from '@wc-toolkit/cem-inheritance';
 import { cemValidatorPlugin } from '@wc-toolkit/cem-validator';
+import { publicMembersPlugin } from './tools/cem/public-members-plugin.mjs';
 import { stableSymbolNamesPlugin } from './tools/cem/stable-symbol-names-plugin.mjs';
+import { patchJsxReactRef } from './tools/build/patch-jsx-react-ref.mjs';
 
 console.log('Building the custom element manifest...');
 
@@ -33,6 +35,28 @@ console.warn = (...args) => {
  */
 const outdir = './';
 const jsxTypesOutdir = 'packages/qti-components/dist';
+const jsxTypesFileName = 'qti-components-jsx.d.ts';
+const extendedJsxTypesOutdir = 'packages/qti-extended/dist';
+const extendedJsxTypesFileName = 'qti-extended-jsx.d.ts';
+const EXTENDED_SOURCE = 'packages/qti-extended/';
+
+/**
+ * Runs a manifest plugin on part of the manifest: a copy holding only the modules whose path passes
+ * `keep`. The JSX types are generated once per published package this way, so the umbrella's types
+ * never import a class it does not ship, and `@qti-components/extended` gets types of its own.
+ */
+function scopedPlugin(plugin, keep) {
+  return {
+    name: `${plugin.name} (scoped)`,
+    packageLinkPhase(context) {
+      const customElementsManifest = structuredClone(context.customElementsManifest);
+      customElementsManifest.modules = (customElementsManifest.modules || []).filter(moduleDoc =>
+        keep(moduleDoc.path || '')
+      );
+      return plugin.packageLinkPhase({ ...context, customElementsManifest });
+    }
+  };
+}
 
 /**
  * Keep CEM output deterministic.
@@ -129,6 +153,21 @@ function elementManifestDefinitionsPlugin() {
 }
 
 /**
+ * Widens `ref` in the JSX types the plugins before it wrote, so React refs type-check (see
+ * tools/build/patch-jsx-react-ref.mjs). It runs in the same `cem` run that writes them, because
+ * that run writes the types of both packages: patching each file in its own package's build left
+ * the umbrella's file unpatched once the extended package built after it (issue #549).
+ */
+function jsxReactRefPlugin(files) {
+  return {
+    name: 'local-jsx-react-ref',
+    packageLinkPhase() {
+      for (const file of files) patchJsxReactRef(file);
+    }
+  };
+}
+
+/**
  * Where the generated JSX types should import each component class from.
  *
  * The generator defaults to the CEM `modulePath`, which is a monorepo source path such as
@@ -160,17 +199,24 @@ export default {
     'packages/qti-base/src/**/*.ts',
     'packages/qti-item/src/components/**/*.ts',
     'packages/qti-test/src/components/**/*.ts',
+    // The mixins `<qti-test>` and `<qti-item>` are built from: their members and attributes (state,
+    // view, startAt, clock, …) reach the element through the inheritance plugin (issue #551).
+    'packages/qti-test/src/mixins/**/*.ts',
+    'packages/qti-item/src/mixins/**/*.ts',
     'packages/qti-elements/src/components/**/*.ts',
     'packages/interactions/*/src/**/*.ts',
     'packages/interactions/core/src/elements/**/*.ts',
     'packages/interactions/core/src/mixins/**/*.ts',
     'packages/qti-processing/src/components/**/*.ts',
     'packages/qti-corrections/src/components/**/*.ts',
+    'packages/qti-extended/src/**/*.ts',
     'packages/qti-item/src/elements.ts',
     'packages/qti-test/src/elements.ts',
+    'packages/qti-test/src/plugins/elements.ts',
     'packages/qti-elements/src/elements.ts',
     'packages/qti-processing/src/elements.ts',
-    'packages/qti-corrections/src/elements.ts'
+    'packages/qti-corrections/src/elements.ts',
+    'packages/qti-extended/src/elements.ts'
   ],
   /** Globs to exclude */
   exclude: ['packages/**/*.stories.ts', 'packages/**/*.spec.ts', 'packages/**/*.styles.ts'],
@@ -197,15 +243,37 @@ export default {
     typeParserPlugin(),
     cemInheritancePlugin({}),
     elementManifestDefinitionsPlugin(),
+    // After inheritance and the tag names, before the JSX types: what it removes is not published.
+    publicMembersPlugin(),
     // customElementVsCodePlugin({
     //   outdir: outdir + 'dist'
     // }),
-    jsxTypesPlugin({
-      outdir: jsxTypesOutdir,
-      exclude: [],
-      fileName: `qti-components-jsx.d.ts`,
-      componentTypePath
-    }),
+    // The umbrella's React types cover every package it bundles; `@qti-components/extended` is not one
+    // of them, so it gets its own file, generated from its part of the manifest.
+    scopedPlugin(
+      jsxTypesPlugin({
+        outdir: jsxTypesOutdir,
+        exclude: [],
+        fileName: jsxTypesFileName,
+        componentTypePath
+      }),
+      path => !path.startsWith(EXTENDED_SOURCE)
+    ),
+    scopedPlugin(
+      jsxTypesPlugin({
+        outdir: extendedJsxTypesOutdir,
+        exclude: [],
+        fileName: extendedJsxTypesFileName,
+        // Every class is exported from the package root.
+        componentTypePath: () => './index.js'
+      }),
+      path => path.startsWith(EXTENDED_SOURCE)
+    ),
+    // Both files are written by now (the plugin writes synchronously in this phase).
+    jsxReactRefPlugin([
+      `${jsxTypesOutdir}/${jsxTypesFileName}`,
+      `${extendedJsxTypesOutdir}/${extendedJsxTypesFileName}`
+    ]),
     cemSorterPlugin({
       deprecatedLast: true
     }),

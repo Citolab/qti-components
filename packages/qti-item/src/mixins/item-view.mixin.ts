@@ -28,10 +28,11 @@ declare class ItemViewInterface {
  *
  * The view is not itself a correction concept: it says which audience the item is for, and what
  * that implies about answer keys is a separate question with a different answer per audience. So
- * this mixin only resolves the view and paints nothing. Packages that add
- * view-dependent presentation hook in through {@link updateAssessmentItemView}; that is where
- * `@qti-components/corrections` pairs `scorer` with the answer key, exactly as
- * `QtiTestCorrection` does at test level.
+ * this mixin only resolves the view and paints nothing. A subclass that adds view-dependent
+ * presentation (an answer key for `scorer`) hooks in through `updateAssessmentItemView()`, the
+ * same hook `qti-test` has at test level.
+ *
+ * @internal
  */
 export const ItemViewMixin = <T extends Constructor<LitElement>>(superClass: T) => {
   abstract class ItemViewClass extends superClass implements ItemViewInterface {
@@ -78,7 +79,10 @@ export const ItemViewMixin = <T extends Constructor<LitElement>>(superClass: T) 
       if (!assessmentItem) return;
 
       assessmentItem.querySelectorAll('[view]').forEach((element: Element) => {
-        element.classList.toggle('show', element.getAttribute('view') === this.view);
+        // A declaration's `view` says who may read its value, not who may see it: it never shows.
+        const isDeclaration =
+          element.localName === 'qti-outcome-declaration' || element.localName === 'qti-response-declaration';
+        element.classList.toggle('show', !isDeclaration && element.getAttribute('view') === this.view);
       });
 
       this.updateAssessmentItemView(assessmentItem, this.view);

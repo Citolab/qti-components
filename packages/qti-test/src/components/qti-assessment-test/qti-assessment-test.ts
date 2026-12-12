@@ -8,6 +8,7 @@ import { dispatchPublic } from '../../public-events';
 
 import type { TestContext } from '@qti-components/base';
 
+/** @public */
 export class QtiAssessmentTest extends LitElement {
   @property({ type: String }) identifier: string;
   @property({ type: String })
@@ -27,7 +28,7 @@ export class QtiAssessmentTest extends LitElement {
   override async connectedCallback(): Promise<void> {
     super.connectedCallback();
     await this.updateComplete;
-    dispatchPublic(this, 'cito-test-loaded', this);
+    dispatchPublic(this, 'qc-test-loaded', this);
   }
 
   override render() {
@@ -43,6 +44,6 @@ declare global {
 
 declare module '../../public-events' {
   interface PublicEventMap {
-    'cito-test-loaded': CustomEvent<QtiAssessmentTest>;
+    'qc-test-loaded': CustomEvent<QtiAssessmentTest>;
   }
 }

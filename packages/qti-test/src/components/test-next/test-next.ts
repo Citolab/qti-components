@@ -1,12 +1,14 @@
-import { css, html, LitElement } from 'lit';
+import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { consume } from '@lit/context';
 
 import { watch } from '@qti-components/utilities';
 import { computedContext } from '@qti-components/base';
+import { navigationRules } from '@qti-components/delivery';
 
 import * as styles from '../styles';
 import { dispatchPublic } from '../../public-events';
+import { activeTestPart, itemsInOrder } from '../../computed-tree';
 
 import type { ComputedContext, ComputedItem } from '@qti-components/base';
 
@@ -14,24 +16,43 @@ import type { ComputedContext, ComputedItem } from '@qti-components/base';
  * Represents a custom element for navigating to the next test item.
  *
  * @remarks
- * This element provides functionality for navigating to the next test item.
+ * Disabled on the last item of the part, and, in a linear part with individual submission, while
+ * the current item's answer may not be submitted (`allow-skipping="false"` with no answer,
+ * `validate-responses` with an invalid one). In that part Next ends the attempt the candidate did not
+ * end and leaves the item for good (implementation guide §4.1); the score never holds it back.
  *
  * @example
  * ```html
  * <test-next></test-next>
  * ```
+ *
+ * @csspart button - The control's box, painted from the `--button-*` slots (the filled look).
+ * @cssprop --button-size - Height of the control.
+ * @cssprop --button-border-radius - Corners of the control.
+ * @cssprop --button-primary-background-color - Fill of the filled control.
+ * @cssprop --button-primary-color - Text of the filled control.
+ * @cssprop --button-primary-hover-background-color - Fill of the filled control on hover.
+ * @cssprop --button-primary-active-background-color - Fill of the filled control while pressed.
+ * @cssprop --button-background-color - Fill of the control, under the filled look.
+ * @cssprop --button-color - Text of the control, under the filled look.
+ * @cssprop --button-border-color - Border of the control, under the filled look.
+ * @cssprop --button-hover-background-color - Fill on hover, under the filled look.
+ * @cssprop --button-active-background-color - Fill while pressed, under the filled look.
  */
 
+/** @public */
 export class TestNext extends LitElement {
+  /** @internal */
   @property({ type: Boolean, reflect: true, attribute: 'disabled' })
   public _internalDisabled = true;
 
   @consume({ context: computedContext, subscribe: true })
   protected computedContext: ComputedContext;
 
-  sectionItems: ComputedItem[];
-  itemIndex: number;
+  #sectionItems: ComputedItem[];
+  #itemIndex: number;
 
+  /** @internal */
   @watch('computedContext')
   _handleTestElementChange(_oldValue: ComputedContext, newValue: ComputedContext) {
     if (newValue) {
@@ -39,76 +60,59 @@ export class TestNext extends LitElement {
     }
   }
 
-  static override styles = css`
-    :host {
-      ${styles.btn};
-    }
-    :host(:hover:not([disabled])) {
-      ${styles.btnInteractive};
-    }
-    :host(:focus-visible) {
-      ${styles.focusRing};
-    }
-    :host([disabled]) {
-      ${styles.dis};
-    }
-  `;
+  static override styles = [styles.button, styles.buttonPrimary];
   #internals: ElementInternals;
 
   constructor() {
     super();
 
     this.#internals = this.attachInternals();
+    /** @internal The analyzer reads this as a public `role` field; it is not one. */
     this.#internals.role = 'button';
+    /** @internal The analyzer reads this as a public `ariaLabel` field; it is not one. */
     this.#internals.ariaLabel = 'Next item';
 
     this.addEventListener('click', e => {
       e.preventDefault();
-      if (!this._internalDisabled) this._requestItem(this.sectionItems[this.itemIndex + 1].identifier);
+      if (!this._internalDisabled) this._requestItem(this.#sectionItems[this.#itemIndex + 1].instance);
     });
   }
 
   override connectedCallback(): void {
     super.connectedCallback();
-    this.checkDisabled();
+    this.#checkDisabled();
   }
 
   override willUpdate(_changedProperties: Map<string | number | symbol, unknown>) {
-    this.checkDisabled();
+    this.#checkDisabled();
   }
 
-  checkDisabled() {
-    const testPart = this.computedContext?.testParts.find(testPart => testPart.active);
+  #checkDisabled() {
+    const testPart = activeTestPart(this.computedContext);
     if (!testPart) return;
     // Derived here, not only in willUpdate: connectedCallback runs this before the first update,
     // and the context can already have arrived then (a test-next added to a running test).
-    this.sectionItems = testPart.sections.flatMap(section => section.items);
-    this.itemIndex = this.sectionItems.findIndex(item => item.active);
-    const activeSection = testPart.sections.find(s => s.active);
-    const navigationMode = activeSection?.navigationMode || testPart.navigationMode;
-    const submissionMode = activeSection?.submissionMode || testPart.submissionMode;
-    const activeItem = this.sectionItems[this.itemIndex];
-
-    const isLinearIndividual = navigationMode === 'linear' && submissionMode === 'individual';
-
-    // In linear individual mode the candidate may only advance once they are
-    // "done" with the active item: they reached the optimal outcome (best score),
-    // exhausted maxAttempts, or the item has no judgeable optimal value. `done` is
-    // computed centrally in test-navigation (#isItemDone), so this Next gate
-    // matches the exact rule that decides an item is resolved.
-    this._internalDisabled =
-      !this.computedContext ||
-      this.itemIndex < 0 ||
-      this.itemIndex >= (this.sectionItems?.length ?? 0) - 1 ||
-      (isLinearIndividual && !activeItem?.done);
+    this.#sectionItems = itemsInOrder(testPart);
+    this.#itemIndex = this.#sectionItems.findIndex(item => item.active);
+    const current = this.#sectionItems?.[this.#itemIndex]?.rules;
+    // In a linear individual part Next ends the attempt and leaves the item for good, so it waits
+    // while the item's responses may not be submitted (`allow-skipping`, `validate-responses`).
+    const { mayGoNext } = navigationRules({
+      navigationMode: testPart.navigationMode,
+      submissionMode: testPart.submissionMode,
+      index: this.#itemIndex,
+      count: this.#sectionItems?.length ?? 0,
+      current: { maySubmit: current?.maySubmit ?? true, interactive: current?.interactive ?? false }
+    });
+    this._internalDisabled = !this.computedContext || !mayGoNext;
   }
 
   protected _requestItem(identifier: string): void {
-    dispatchPublic(this, 'cito-test-navigate', { type: 'item', id: identifier });
+    dispatchPublic(this, 'qc-test-navigate', { type: 'item', id: identifier });
   }
 
   override render() {
-    return html`<slot></slot>`;
+    return styles.control;
   }
 }
 

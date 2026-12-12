@@ -2,6 +2,14 @@ import { LitElement } from 'lit';
 
 import type { PropertyValueMap } from 'lit';
 
+/**
+ * An item's or stimulus's stylesheet.
+ *
+ * @attr {string} href - Required. The stylesheet's URL. It is fetched and applied inside an
+ *   `@scope` on the parent element.
+ *
+ * @public
+ */
 export class QtiStylesheet extends LitElement {
   #styleElement: HTMLStyleElement | null = null;
 

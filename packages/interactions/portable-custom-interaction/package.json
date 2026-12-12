@@ -1,7 +1,7 @@
 {
   "name": "@qti-components/portable-custom-interaction",
   "description": "QTI portable-custom-interaction interaction",
-  "version": "1.3.1",
+  "version": "2.0.0-next.16",
   "author": "",
   "dependencies": {
     "@qti-components/base": "workspace:^",
@@ -34,7 +34,9 @@
     "clean": "rm -rf dist",
     "vendor:requirejs": "node ../../../tools/build/vendor-requirejs.mjs",
     "yalc": "yalc publish",
-    "yalc:push": "yalc push"
+    "yalc:push": "yalc push",
+    "api": "api-extractor run",
+    "api:update": "api-extractor run --local"
   },
   "sideEffects": true,
   "type": "module",
@@ -51,7 +53,6 @@
       "types": "./dist/register.d.ts",
       "import": "./dist/register.js"
     },
-    "./*": "./dist/*",
     "./styles": {
       "types": "./dist/qti-portable-custom-interaction.styles.d.ts",
       "import": "./dist/qti-portable-custom-interaction.styles.js"

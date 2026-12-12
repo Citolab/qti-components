@@ -1,7 +1,7 @@
 {
   "name": "@qti-components/item",
   "description": "QTI item utilities",
-  "version": "1.5.0",
+  "version": "2.0.0-next.17",
   "author": "",
   "dependencies": {
     "@qti-components/base": "workspace:^",
@@ -34,8 +34,7 @@
     "./register": {
       "types": "./dist/register.d.ts",
       "import": "./dist/register.js"
-    },
-    "./*": "./dist/*"
+    }
   },
   "peerDependencies": {
     "@lit/context": "catalog:",
@@ -46,7 +45,9 @@
     "build": "pnpm run clean && tsc --paths null",
     "clean": "rm -rf dist",
     "yalc": "yalc publish",
-    "yalc:push": "yalc push"
+    "yalc:push": "yalc push",
+    "api": "api-extractor run",
+    "api:update": "api-extractor run --local"
   },
   "sideEffects": true,
   "type": "module",

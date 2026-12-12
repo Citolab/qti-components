@@ -12,7 +12,7 @@ type Story = StoryObj<QtiOrderInteraction>;
 
 const meta: Meta<QtiOrderInteraction> = {
   component: 'qti-order-interaction',
-  title: '10 Order/Vocabulary',
+  title: 'Interactions/Order/Vocabulary',
   tags: ['vocabulary', 'specific', 'iol']
 };
 export default meta;
@@ -176,9 +176,10 @@ export const MaxSelectionsMessageAttribute: Story = {
     <qti-order-interaction
       data-testid="interaction"
       response-identifier="RESPONSE"
-      max-associations="1"
+      min-choices="1"
+      max-choices="1"
       data-max-selections-message="No more than one choice allowed"
-      .configContext=${{ disableAfterMaxReached: false }}
+      .configContext=${{ disableAtMaxChoices: false }}
     >
       <qti-simple-choice identifier="A">Choice A</qti-simple-choice>
       <qti-simple-choice identifier="B">Choice B</qti-simple-choice>
@@ -206,7 +207,7 @@ export const MaxSelectionsMessageAttribute: Story = {
     await settle(interaction);
 
     const message = interaction.shadowRoot?.querySelector<HTMLElement>('#validation-message');
-    const drags = interaction.shadowRoot?.querySelector<HTMLElement>("slot[part~='drags']");
+    const drags = interaction.shadowRoot?.querySelector<HTMLElement>("slot[part~='bank']");
     const dropGroup = interaction.shadowRoot?.querySelector<HTMLElement>("[part='drops']");
 
     expect(message).toBeTruthy();
@@ -224,7 +225,7 @@ export const MinSelectionsMessageAttribute: Story = {
     <qti-order-interaction
       data-testid="interaction"
       response-identifier="RESPONSE"
-      min-associations="2"
+      min-choices="2"
       data-min-selections-message="Select at least two choices"
     >
       <qti-simple-choice identifier="A">Choice A</qti-simple-choice>

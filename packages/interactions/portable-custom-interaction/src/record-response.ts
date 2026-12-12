@@ -1,8 +1,9 @@
-import { inferRecordFieldBaseType, isRecordValue } from '@qti-components/base';
+import { inferRecordFieldBaseType, isRecordValue } from '@qti-components/base/internal';
 
 import { dataUrlToFile, fileToDataUrl, isFileBaseType, isQtiFileData } from './file-response';
 
-import type { BaseType, RecordValue } from '@qti-components/base';
+import type { BaseType } from '@qti-components/base';
+import type { RecordValue } from '@qti-components/base';
 import type { QtiBaseTypeJSON, QtiListTypeJSON, QtiRecordItem, QtiVariableJSON } from './interface';
 
 /**

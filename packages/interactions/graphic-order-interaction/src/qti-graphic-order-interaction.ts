@@ -3,13 +3,13 @@ import { property } from 'lit/decorators.js';
 
 import { watch } from '@qti-components/utilities';
 import { Interaction } from '@qti-components/base';
-import { ChoicesMixin } from '@qti-components/interactions-core/mixins/choices/choices.mixin';
-import { findGraphic, positionShapes } from '@qti-components/interactions-core/internal/hotspots/hotspot';
+import { ChoicesMixin, findGraphic, positionShapes } from '@qti-components/interactions-core/internal';
 
 import styles from './qti-graphic-order-interaction.styles';
 
+import type { ChoicesInterface } from '@qti-components/interactions-core';
 import type { QtiHotspotChoice } from '@qti-components/interactions-core/elements/qti-hotspot-choice';
-import type { Choice } from '@qti-components/interactions-core/mixins/choices/choices.mixin';
+import type { Choice } from '@qti-components/interactions-core';
 import type { CSSResultGroup } from 'lit';
 
 type HotspotChoice = Choice & { order: number | null };
@@ -20,8 +20,15 @@ type HotspotChoice = Choice & { order: number | null };
  * @slot - Default slot for the image and hotspot choices.
  *
  * @csspart message - Live validation message region (role="alert").
+ * @cssstate disabled - The interaction is switched off.
+ * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @public
  */
-export class QtiGraphicOrderInteraction extends ChoicesMixin(Interaction, 'qti-hotspot-choice') {
+export class QtiGraphicOrderInteraction
+  extends ChoicesMixin(Interaction, 'qti-hotspot-choice')
+  implements ChoicesInterface
+{
   static override styles: CSSResultGroup = styles;
 
   static readonly #LOCATOR_CLASS = 'cito-graphic-order-marker';
@@ -71,10 +78,15 @@ export class QtiGraphicOrderInteraction extends ChoicesMixin(Interaction, 'qti-h
     }
 
     this.response = ordered;
-
-    this.validate();
-    this.reportValidity();
     this.saveResponse(this.response);
+
+    // After the update that applies it: validate counts the choices' checked states, which the
+    // response watcher sets during that update. Validating here, before it, judged the previous
+    // pick, so the click that met the minimum still left the interaction invalid.
+    void this.updateComplete.then(() => {
+      this.validate();
+      this.reportValidity({ trigger: 'change' });
+    });
   }
 
   /** The response as the ordered identifier list this interaction always treats it as. */
@@ -100,7 +112,7 @@ export class QtiGraphicOrderInteraction extends ChoicesMixin(Interaction, 'qti-h
   }
 
   /** Extension hook for packages that add semantic color states to locator pins. */
-  protected resolvePinColor(_choice: HotspotChoice): string {
+  protected resolvePinColor(_choice: Choice & { order: number | null }): string {
     return 'var(--qti-selected-bg)';
   }
 

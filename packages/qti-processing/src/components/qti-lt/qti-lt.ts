@@ -4,6 +4,7 @@ import { isNullValue } from '../../is-null-value';
 
 import type { ResponseVariable } from '@qti-components/base';
 
+/** @public */
 export class QtiLt extends QtiExpression<boolean> {
   public override getResult(): boolean {
     if (this.children.length === 2) {

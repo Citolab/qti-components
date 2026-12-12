@@ -1,7 +1,7 @@
 {
   "name": "@qti-components/base",
   "description": "QTI shared utilities",
-  "version": "2.5.0",
+  "version": "3.0.0-next.33",
   "author": "",
   "dependencies": {
     "@qti-components/utilities": "workspace:^"
@@ -29,7 +29,10 @@
       "types": "./dist/register.d.ts",
       "import": "./dist/register.js"
     },
-    "./*": "./dist/*"
+    "./internal": {
+      "types": "./dist/internal.d.ts",
+      "import": "./dist/internal.js"
+    }
   },
   "peerDependencies": {
     "@lit/context": "catalog:",
@@ -43,7 +46,9 @@
     "build": "pnpm run clean && tsc --paths null",
     "clean": "rm -rf dist",
     "yalc": "yalc publish",
-    "yalc:push": "yalc push"
+    "yalc:push": "yalc push",
+    "api": "api-extractor run",
+    "api:update": "api-extractor run --local"
   },
   "type": "module",
   "types": "dist/index.d.ts",

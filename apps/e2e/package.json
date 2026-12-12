@@ -5,6 +5,7 @@
   "private": true,
   "type": "module",
   "devDependencies": {
+    "@qti-components/extended": "workspace:^",
     "@qti-components/theme": "workspace:^"
   },
   "dependencies": {

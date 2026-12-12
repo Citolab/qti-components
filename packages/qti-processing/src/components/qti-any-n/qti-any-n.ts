@@ -12,6 +12,8 @@ import type { ResponseVariable } from '@qti-components/base';
  * Attributes 'min' and 'max' define the required range of true values.
  * Returns true if true count is within [min, max], false if outside this range.
  * Special cases: Returns NULL if validity cannot be determined due to NULL arguments.
+ *
+ * @public
  */
 export class QtiAnyN extends QtiExpression<boolean | null> {
   @property({ type: Number }) min = 0;

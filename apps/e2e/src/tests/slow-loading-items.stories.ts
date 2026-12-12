@@ -5,14 +5,15 @@ import { http, HttpResponse, delay } from 'msw';
 
 import { type QtiAssessmentItemRef } from '@qti-components/test';
 
-import ChoiceSingleCardinality from './fixtures/qti-conformance/Basic/T4-T7/items/choice-single-cardinality.xml?raw';
-import ChoiceMultipleCardinality from './fixtures/qti-conformance/Basic/T4-T7/items/choice-multiple-cardinality.xml?raw';
-import ExtendedText from './fixtures/qti-conformance/Basic/T4-T7/items/extended-text.xml?raw';
-import TextEntry from './fixtures/qti-conformance/Basic/T4-T7/items/text-entry.xml?raw';
+import ChoiceSingleCardinality from './fixtures/test-entry-items/choice-single-cardinality.xml?raw';
+import ChoiceMultipleCardinality from './fixtures/test-entry-items/choice-multiple-cardinality.xml?raw';
+import ExtendedText from './fixtures/test-entry-items/extended-text.xml?raw';
+import TextEntry from './fixtures/test-entry-items/text-entry.xml?raw';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
 const meta = {
+  title: 'Testing/E2E/slow-loading-items',
   component: 'qti-assessment-stimulus-ref'
 } satisfies Meta<any>;
 
@@ -23,19 +24,19 @@ export const SlowLoadingItems: Story = {
   parameters: {
     msw: {
       handlers: [
-        http.get(/\/assets\/qti-conformance\/Basic\/T4-T7\/items\/choice-single-cardinality\.xml$/, async () => {
+        http.get(/\/assets\/test-entry\/items\/choice-single-cardinality\.xml$/, async () => {
           await delay(200);
           return HttpResponse.text(ChoiceSingleCardinality);
         }),
-        http.get(/\/assets\/qti-conformance\/Basic\/T4-T7\/items\/choice-multiple-cardinality\.xml$/, async () => {
+        http.get(/\/assets\/test-entry\/items\/choice-multiple-cardinality\.xml$/, async () => {
           await delay(200);
           return HttpResponse.text(ChoiceMultipleCardinality);
         }),
-        http.get(/\/assets\/qti-conformance\/Basic\/T4-T7\/items\/extended-text\.xml$/, async () => {
+        http.get(/\/assets\/test-entry\/items\/extended-text\.xml$/, async () => {
           await delay(200);
           return HttpResponse.text(ExtendedText);
         }),
-        http.get(/\/assets\/qti-conformance\/Basic\/T4-T7\/items\/text-entry\.xml$/, async () => {
+        http.get(/\/assets\/test-entry\/items\/text-entry\.xml$/, async () => {
           await delay(200);
           return HttpResponse.text(TextEntry);
         })
@@ -45,7 +46,7 @@ export const SlowLoadingItems: Story = {
   render: () => {
     return html`<qti-test navigate="item"
       ><test-navigation
-        ><test-container test-url="/assets/qti-conformance/Basic/T4-T7/assessment.xml"></test-container>
+        ><test-container test-url="/assets/test-entry/assessment.xml"></test-container>
         <nav><test-prev>Vorige</test-prev><test-next>Volgende</test-next></nav></test-navigation
       ></qti-test
     >`;

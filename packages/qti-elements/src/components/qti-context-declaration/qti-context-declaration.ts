@@ -6,6 +6,7 @@ import { property } from 'lit/decorators.js';
  * @documentation https://www.imsglobal.org/spec/qti/v3p0/impl#h.qti-context-declaration
  */
 
+/** @public */
 export class QtiContextDeclaration extends LitElement {
   @property({ type: String }) identifier: string = '';
   @property({ type: String }) cardinality: 'single' | 'multiple' | 'ordered' | 'record' = 'record';

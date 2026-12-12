@@ -1,7 +1,6 @@
 import type { LitElement } from 'lit';
 
-type Constructor<T = {}> = abstract new (...args: any[]) => T;
-
+/** @public */
 export type MenuAutoSize = LitElement & {
   updateMenuWidth(): void;
   shouldAutoSizeMenu(): boolean;
@@ -53,8 +52,10 @@ export type MenuAutoSize = LitElement & {
  * write nonsense and feed itself. Reading only while open means the measurement pass below — which
  * opens the menu invisibly — cannot loop: the one observation it provokes reports the size that was
  * just written, and the changed-value guard drops it.
+ *
+ * @public
  */
-export const MenuAutoSizeMixin = <T extends Constructor<LitElement>>(
+export const MenuAutoSizeMixin = <T extends abstract new (...args: any[]) => LitElement>(
   superClass: T,
   menuSelector = "[part='menu']",
   triggerSelector = "[part='trigger']",
@@ -194,19 +195,16 @@ export const MenuAutoSizeMixin = <T extends Constructor<LitElement>>(
         }
         if (widest <= 0) return 0;
 
-        // The rows sit inside the menu's own padding and border, and the trigger has to be wide
-        // enough for the whole box, not just the text in it.
+        // The rows sit inside the menu's own padding, so the trigger gets that too. NOT the menu's
+        // border: the trigger sits inside the field's border just as the rows sit inside the menu's,
+        // and the menu anchors to the field, so the two borders cancel. Adding it made the trigger
+        // a border too wide on paper, and, being spent where the chevron gap should have been, hid
+        // that the gap was missing from the measurement.
         const menu = this.renderRoot?.querySelector<HTMLElement>(menuSelector);
         if (!menu) return widest;
 
         const menuStyle = getComputedStyle(menu);
-        return (
-          widest +
-          parseFloat(menuStyle.paddingLeft) +
-          parseFloat(menuStyle.paddingRight) +
-          parseFloat(menuStyle.borderLeftWidth) +
-          parseFloat(menuStyle.borderRightWidth)
-        );
+        return widest + parseFloat(menuStyle.paddingLeft) + parseFloat(menuStyle.paddingRight);
       });
     }
 
@@ -272,5 +270,5 @@ export const MenuAutoSizeMixin = <T extends Constructor<LitElement>>(
     }
   }
 
-  return MenuAutoSizeElement as Constructor<MenuAutoSize> & T;
+  return MenuAutoSizeElement as (abstract new (...args: any[]) => MenuAutoSize) & T;
 };

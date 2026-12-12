@@ -1,6 +1,184 @@
 # @qti-components/processing
 
-## 1.6.1
+## 2.0.0-next.15
+
+### Patch Changes
+
+- [#529](https://github.com/Citolab/qti-components/pull/529) [`6692d99`](https://github.com/Citolab/qti-components/commit/6692d9918247ff5b817936bdb79d72dd4eac9415) Thanks [@herrKlein](https://github.com/herrKlein)! - A `qti-printed-variable` in test-level content, such as `qti-test-feedback`, prints the test's outcome. Before, it read only an item's variables, so `<qti-printed-variable identifier="TEST_SCORE"/>` in test feedback printed nothing. Inside an item it still prints the item's variable. Found in [#197](https://github.com/Citolab/qti-components/issues/197).
+
+## 2.0.0-next.14
+
+### Patch Changes
+
+- [#493](https://github.com/Citolab/qti-components/pull/493) [`13cd61d`](https://github.com/Citolab/qti-components/commit/13cd61d178be2b606c1a9253f30f2d92dfbc48e4) Thanks [@herrKlein](https://github.com/herrKlein)! - A `qti-response-if`, `qti-response-else-if`, `qti-outcome-if` or `qti-outcome-else-if` whose condition is a boolean variable or base value applies only when it is `true`. Before, `false` was read as the string `'false'`, which is truthy, so `<qti-response-if><qti-variable identifier="HINT"/>` ran whenever HINT had a value. The spec's own adaptive examples test booleans this way. Fixes [#340](https://github.com/Citolab/qti-components/issues/340).
+
+## 2.0.0-next.13
+
+### Patch Changes
+
+- [#485](https://github.com/Citolab/qti-components/pull/485) [`01e6fef`](https://github.com/Citolab/qti-components/commit/01e6fef259f5482e8cb954053ef1169b1abb42fe) Thanks [@herrKlein](https://github.com/herrKlein)! - The custom-elements manifest, and the JSX types generated from it (`qti-components-jsx.d.ts`), list every attribute an element handles. No behaviour changes, except that `<qti-template-processing>` no longer logs a `template` attribute, which QTI does not define there.
+
+  - `<qti-associate-interaction>`, `<qti-graphic-gap-match-interaction>` and `<qti-order-interaction>` list the attributes they inherit (`response-identifier`, `disabled`, `readonly`, `name` and the rest); the analyzer missed them because the mixin chain went through a `const`.
+  - Attributes read with `getAttribute` are documented with `@attr`: `identifier` on `<qti-variable>`, `<qti-correct>` and the `qti-set-*` rules, `include-lower-bound` and `include-upper-bound` on `<qti-equal>`, `figures` on `<qti-equal-rounded>`, `field-identifier` on `<qti-field-value>`, `definition` on `<qti-custom-operator>`, `href` on `<qti-stylesheet>`, `template` on `<qti-response-processing>`, `width` and `height` on `<qti-custom-interaction>`, `title` on `<qti-assessment-section>`, and `section-identifier`, `include-category`, `exclude-category` (plus `variable-identifier` and `weight-identifier`) on `<qti-number-selected>`, `<qti-number-presented>` and `<qti-test-variables>`.
+
+## 2.0.0-next.12
+
+### Patch Changes
+
+- [#473](https://github.com/Citolab/qti-components/pull/473) [`88bf7b6`](https://github.com/Citolab/qti-components/commit/88bf7b697283fbc5725c1f93a7212459770eb41f) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-multiple` and `qti-ordered` work as QTI 3 says (issue [#393](https://github.com/Citolab/qti-components/issues/393)): a container argument adds its values one by one instead of nesting (`multiple(QUESTIONED, SUSPECT)` gives `TESS, TOM, BAKER`, not `"TESS,TOM", BAKER`), NULL arguments are ignored, and with no arguments or only NULL ones the result is NULL. Around another operator a NULL container is a NULL operand, so `qti-is-null` is true and `qti-container-size` is 0.
+
+  A `qti-set-outcome-value` in a test's outcome processing sets a `multiple` or `ordered` outcome to the value instead of appending it, so a container no longer nests and a NULL outcome no longer throws. On an item and a test, NULL set into a container outcome leaves it NULL instead of a container holding NULL; this also applies to `setOutcomes` on `qti-item`. The deprecated `qti-test.updateOutcomeVariable` still appends, but no longer throws on a NULL outcome. Host migration: the "`qti-multiple` and `qti-ordered` flatten" entries in `plans/host-migration/` (CitoTestUit, Examenkompas, Kennisnet, PeilingLezen, qti-player).
+
+- Updated dependencies [[`88bf7b6`](https://github.com/Citolab/qti-components/commit/88bf7b697283fbc5725c1f93a7212459770eb41f)]:
+  - @qti-components/base@3.0.0-next.27
+
+## 2.0.0-next.11
+
+### Minor Changes
+
+- [#463](https://github.com/Citolab/qti-components/pull/463) [`4f1a68e`](https://github.com/Citolab/qti-components/commit/4f1a68e5ee7fda9617614f8b6e9ff93e870e17c3) Thanks [@herrKlein](https://github.com/herrKlein)! - Export the types that public signatures use, so the published types are whole
+  ([host-api.md → Types that public signatures use](../plans/host-api.md)).
+
+  - `@qti-components/elements`: the outcome and interaction event details (`OutcomeEntry`,
+    `OutcomeChangedDetails`, `OutcomesChangedDetails`, `SetOutcomesDetails`,
+    `InteractionChangedDetails`) and `PublicEventDeclaration`.
+  - `@qti-components/test`: `ItemVariableValue`, `PostLoadTransformCallback`,
+    `PostLoadTestTransformCallback`, `StoredValue` and `Condition`. `@qti-components/test/plugin-api`
+    also exports the state types it uses and re-exports the `base` and `elements` types they name,
+    so a plugin needs no other import.
+  - `@qti-components/processing` exports `QtiRule` and the `QtiCondition*Base` classes, and
+    `@qti-components/extended` exports `TestZoomControl` and `TtsButtonBase`, as types only; they are
+    not for subclassing.
+  - `@qti-components/interactions` re-exports `Choice`, `ChoiceInterface` and `ChoicesInterface`.
+  - Signatures that named a local alias now write the type out. The types are the same.
+
+### Patch Changes
+
+- Updated dependencies [[`4f1a68e`](https://github.com/Citolab/qti-components/commit/4f1a68e5ee7fda9617614f8b6e9ff93e870e17c3)]:
+  - @qti-components/base@3.0.0-next.25
+  - @qti-components/utilities@2.0.0-next.1
+
+## 2.0.0-next.10
+
+### Major Changes
+
+- [#461](https://github.com/Citolab/qti-components/pull/461) [`b782253`](https://github.com/Citolab/qti-components/commit/b782253c1038ef5152aa603a9ba4699fc2e312b1) Thanks [@herrKlein](https://github.com/herrKlein)! - **Breaking:** the `exports` maps no longer have a `"./*": "./dist/*"` entry, so only the entry points they name can be imported, not any file in `dist`. No day-one host imports a file that way (host survey, 2026-12-07).
+
+  - `@qti-components/interactions-core` drops `./mixins/*`, `./internal/*` and `./elements/*/*`. `ChoicesMixin`, `ActiveElementMixin` and the hotspot helpers that the interactions share are in a new `./internal` entry, which carries no compatibility promise. `VocabularyMixin` comes from the root. `./elements/*` stays.
+  - `Choice`, `ChoiceInterface` and `ChoicesInterface` are exported from `@qti-components/interactions-core`. The choice-based interactions' public types use them.
+  - `@qti-components/loader` and `@qti-components/utilities` get an `exports` map with `.` only.
+
+### Patch Changes
+
+- Updated dependencies [[`b782253`](https://github.com/Citolab/qti-components/commit/b782253c1038ef5152aa603a9ba4699fc2e312b1)]:
+  - @qti-components/base@3.0.0-next.24
+  - @qti-components/utilities@2.0.0-next.0
+
+## 2.0.0-next.9
+
+### Major Changes
+
+- [#460](https://github.com/Citolab/qti-components/pull/460) [`8026cf3`](https://github.com/Citolab/qti-components/commit/8026cf3575e7eb63a475a706c102ea43c47ff2d2) Thanks [@herrKlein](https://github.com/herrKlein)! - Each package's root entry exports only its public API, the names `plans/host-api.md` lists, as `@qti-components/base` already does. **Breaking:** these internal names leave the roots, and with them the umbrella's:
+
+  - `interactions-core`: `ActiveElementMixin`, `ChoicesMixin`, `dragDropContext` and their types. They are still reachable through their module paths, which the interactions use.
+  - `corrections`: `CorrectResponseMixin`, `CandidateCorrectionMixin`, `ChoiceCorrectionMixin`, `correctionPart`, `CorrectionConfig`, `CorrectResponseMode`.
+  - `elements`: `dispatchDeclared`, `listenDeclared`, `PUBLIC_ITEM_EVENTS` (`/public-events` keeps them), `QtiAssessmentStimulusRefConnectedEvent`.
+  - `extended`: the registration lists, `lockState`, `ttsContext`, `zoomLevel`, `bookmarkedItems`, `formatVariableValue`.
+  - `interactions`: `qtiInteractionElements` (`/elements` keeps it).
+  - `item`: `ItemViewMixin`.
+  - `processing`: `qtiAndMixin`, `qtiSubtractMixin`, `QtiSumExpression` and the `QtiSet*Rule` classes.
+  - `test`: `pluginElements`, `QTI_TEST_STATE_VERSION`, `ItemRefTemplateModel`, `QtiOutcomeProcessingProcessor`, `QtiTestVariablesExpression`.
+  - `transformers`: `qtiTransformManifest`.
+  - `portable-custom-interaction`: `inlineScriptText`, `inlineStyleText`.
+
+  Three of them other packages use, so they move to a new `./internal` entry, which carries no compatibility promise: `@qti-components/elements/internal`, `@qti-components/test/internal` and `@qti-components/transformers/internal`. `@qti-components/transformers` gets an `exports` map (`.`, `./internal`, `./*`). No day-one host imports any of these names (host survey, 2026-12-07).
+
+  `getItemByUri` in `@qti-components/loader` is public now, as the site's packages page already presented it.
+
+## 1.7.0-next.8
+
+### Patch Changes
+
+- [#459](https://github.com/Citolab/qti-components/pull/459) [`d61e56d`](https://github.com/Citolab/qti-components/commit/d61e56d5a764d75ad34151075f9dcb6e8201dae8) Thanks [@herrKlein](https://github.com/herrKlein)! - `@qti-components/base` exports only its public API from its root entry, the names `plans/host-api.md` lists. **Breaking:** the 52 internal names leave the root, and so the umbrella's root and `qti-base` entries. The ones other `@qti-components` packages use (`itemContext`, `interactionContext`, `boxSizing`, `setState`, `responseAttributeConverter`, `ScoringHelper`, …) move to a new entry point `@qti-components/base/internal`. It carries no compatibility promise and may change in any release. The others are no longer exported. No day-one host imports any of them (host survey, 2026-12-07).
+
+  Newly public: `registerCustomOperator`, `unregisterCustomOperator` and their types `CustomOperator` and `CustomOperatorValue`, as the response-processing guide already showed. Also public now are `ResponseValue`, `RecordValue` and `DeliveryOptionsInterface`, the types public signatures use.
+
+  The packages that used those internals import them from `@qti-components/base/internal` now, so they are released with it.
+
+- Updated dependencies [[`d61e56d`](https://github.com/Citolab/qti-components/commit/d61e56d5a764d75ad34151075f9dcb6e8201dae8)]:
+  - @qti-components/base@3.0.0-next.23
+
+## 1.7.0-next.7
+
+### Minor Changes
+
+- [#421](https://github.com/Citolab/qti-components/pull/421) [`3888a9e`](https://github.com/Citolab/qti-components/commit/3888a9e684621af173fb6d039ccb67b54eb28a93) Thanks [@herrKlein](https://github.com/herrKlein)! - Expressions in a test read submitted responses only (QTI 3 info model §7.47: "unsubmitted
+  responses are not available during expression evaluation"; roadmap 1 T8d3). The test's outcome
+  processing, branch rules, pre-conditions, `qti-test-variables` and `qti-default` read each item's
+  response variables as the candidate last submitted them, NULL before the first submission: when its
+  attempt ends in an individual part, when its simultaneous part is submitted. Outcome and template
+  values are read as they are; `testContext` and `state` keep the current answers. A resumed `state`
+  counts an item with `numAttempts` above 0 as submitted.
+
+  A plain `Q01.SCORE` on an item selected more than once in a simultaneous part now reads the instance
+  submitted last instead of NULL. A time-up that submits items of a simultaneous part now runs the
+  test's outcome processing after it (§2.9), as `submit()` does.
+
+  Host entries: "Test outcome processing reads submitted responses only (roadmap 1, T8d3)" in
+  `plans/host-migration/citotestuit.md`, `kennisnet.md`, `examenkompas.md` and `peilinglezen.md`.
+
+### Patch Changes
+
+- Updated dependencies [[`3888a9e`](https://github.com/Citolab/qti-components/commit/3888a9e684621af173fb6d039ccb67b54eb28a93)]:
+  - @qti-components/base@3.0.0-next.21
+
+## 1.6.1-next.6
+
+### Patch Changes
+
+- [#410](https://github.com/Citolab/qti-components/pull/410) [`603f2a1`](https://github.com/Citolab/qti-components/commit/603f2a180e86e4eacb61062afc880bc3520c5b37) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-default` reads an item variable the way `qti-variable` does (QTI 3 info model §7.47):
+  `Q01.2.SCORE` is the default of the second instance of a `with-replacement` item, and an item-ref
+  or variable identifier with a `.` in it resolves. Before, it split on `.` and gave NULL for both.
+- Updated dependencies [[`603f2a1`](https://github.com/Citolab/qti-components/commit/603f2a180e86e4eacb61062afc880bc3520c5b37)]:
+  - @qti-components/base@3.0.0-next.20
+
+## 1.6.1-next.5
+
+### Patch Changes
+
+- [#347](https://github.com/Citolab/qti-components/pull/347) [`0f2339a`](https://github.com/Citolab/qti-components/commit/0f2339a8f4a24c0c00dc3a8cbe63dd79018703aa) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-position-object-interaction` is a real QTI interaction (3.2.16). It extends `Interaction`, so it
+  has a `response-identifier`, a `point` response (each placement's centre point in the stage image's
+  own coordinates), a form value, validity with `min-choices` / `max-choices` (default 1) and the
+  change/submit message timing, `center-point`, `reset`, and restore through `response`. Placing: drag
+  the object onto the stage or click it and then the stage; drag a copy to move it or off the stage
+  to remove it; keyboard Enter places a copy at the stage centre, arrows move it, Delete removes it.
+  Parts `object` (tokens `selected`, `used`), `point`, `message`; state `used`.
+
+  `qti-position-object-stage` is now layout only: it no longer moves the object image itself.
+
+  `mapResponsePoint` no longer throws on an unanswered single `point` response.
+
+  Host notes: `plans/host-migration/citotestuit.md`.
+
+- Updated dependencies [[`0f2339a`](https://github.com/Citolab/qti-components/commit/0f2339a8f4a24c0c00dc3a8cbe63dd79018703aa), [`0f2339a`](https://github.com/Citolab/qti-components/commit/0f2339a8f4a24c0c00dc3a8cbe63dd79018703aa)]:
+  - @qti-components/base@3.0.0-next.6
+
+## 1.6.1-next.4
+
+### Patch Changes
+
+- [#307](https://github.com/Citolab/qti-components/pull/307) [`7bb058f`](https://github.com/Citolab/qti-components/commit/7bb058ff4a4755677fda7c4a2ebdddac42767f68) Thanks [@herrKlein](https://github.com/herrKlein)! - A `qti-response-if`, `qti-response-else-if`, `qti-outcome-if` or `qti-outcome-else-if` whose condition is a boolean variable or base value applies only when it is `true`. Before, `false` was read as the string `'false'`, which is truthy, so `<qti-response-if><qti-variable identifier="HINT"/>` ran whenever HINT had a value. The spec's own adaptive examples test booleans this way. Fixes [#340](https://github.com/Citolab/qti-components/issues/340).
+- Updated dependencies [[`f99bbd0`](https://github.com/Citolab/qti-components/commit/f99bbd07c2dd1919f292806e520ddcc6cc0ac320)]:
+  - @qti-components/base@3.0.0-next.4
+
+## 1.6.1-next.3
+
+### Patch Changes
+
+- Updated dependencies [[`9e22536`](https://github.com/Citolab/qti-components/commit/9e225363df4072db7c9a7a7d680528611d5302b6)]:
+  - @qti-components/base@3.0.0-next.3
+
+## 1.6.1-next.2
 
 ### Patch Changes
 
@@ -11,7 +189,21 @@
   The PCI iframe takes the language of the interaction (the nearest `lang` or `xml:lang`, else the page's `lang`) instead of always `lang="en"`, so a PCI that follows `lang` shows its own texts in the item's language.
 
 - Updated dependencies [[`d0a05aa`](https://github.com/Citolab/qti-components/commit/d0a05aa7415a8fa98b21557481231bc434b06f6a)]:
-  - @qti-components/base@2.5.0
+  - @qti-components/base@2.5.0-next.2
+
+## 1.6.1-next.1
+
+### Patch Changes
+
+- Updated dependencies [[`ea9e3c1`](https://github.com/Citolab/qti-components/commit/ea9e3c156cb477b20a23918a47ef3fbe83fdedbd), [`ea9e3c1`](https://github.com/Citolab/qti-components/commit/ea9e3c156cb477b20a23918a47ef3fbe83fdedbd)]:
+  - @qti-components/base@2.5.0-next.1
+
+## 1.6.1-next.0
+
+### Patch Changes
+
+- Updated dependencies [[`05c1822`](https://github.com/Citolab/qti-components/commit/05c1822887d82c5627c9bc526e97495618fa7cb7)]:
+  - @qti-components/base@2.4.1-next.0
 
 ## 1.6.0
 

@@ -2,7 +2,8 @@ import { consume } from '@lit/context';
 import { LitElement, html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
-import { itemContext, testContext } from '@qti-components/base';
+import { testContext } from '@qti-components/base';
+import { itemContext } from '@qti-components/base/internal';
 
 import { applyFormat, toExponential } from './printed-variable-format';
 
@@ -29,7 +30,9 @@ import type { ItemContext, TestContext } from '@qti-components/base';
  * @attr {boolean} [power-form=false] - Print numeric values in exponential form.
  * @attr {string} [field] - Field of a record variable to print, instead of the whole record.
  * @attr {string} [delimiter=;] - Separator between the values of an ordered/multiple/record variable.
- * @attr {string} [mapping-indicator==] - Separator between a record field's name and its value.
+ * @attr {string} [mapping-indicator] - Separator between a record field's name and its value (default `=`).
+ *
+ * @public
  */
 export class QtiPrintedVariable extends LitElement {
   @property({ type: String })

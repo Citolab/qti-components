@@ -2,15 +2,14 @@ import { css, html } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { consume } from '@lit/context';
 
+import { Interaction, qtiContext } from '@qti-components/base';
 import {
-  Interaction,
   isRecordValue,
   itemContext,
-  qtiContext,
   readRecordFieldValues,
   removeDoubleSlashes,
   responseAttributeConverter
-} from '@qti-components/base';
+} from '@qti-components/base/internal';
 import nativeCss from '@qti-components/theme/native-css';
 
 import styles from './qti-portable-custom-interaction.styles';
@@ -24,13 +23,22 @@ import {
 import requireJsSource from './vendor/require-js';
 
 import type { CSSResultGroup } from 'lit';
-import type { BaseType, Cardinality, ItemContext, QtiContext, RecordValue } from '@qti-components/base';
+import type { BaseType, Cardinality, ItemContext, QtiContext } from '@qti-components/base';
+import type { RecordValue } from '@qti-components/base';
 import type { PciInteractionStatus, PciResponseDeclaration, QtiVariableJSON, ResponseVariableType } from './interface';
 
-/** Text for an inline `<script>`: a `</script` inside it would end the element early. */
+/**
+ * Text for an inline `<script>`: a `</script` inside it would end the element early.
+ *
+ * @internal
+ */
 export const inlineScriptText = (text: string) => text.replace(/<\/(script)/gi, '<\\/$1');
 
-/** Text for an inline `<style>`: a `</style` inside it would end the element early. */
+/**
+ * Text for an inline `<style>`: a `</style` inside it would end the element early.
+ *
+ * @internal
+ */
 export const inlineStyleText = (text: string) => text.replace(/<\/(style)/gi, '<\\/$1');
 
 /** Statuses in which the item is showing the correct response, so a PCI may legitimately see it. */
@@ -52,6 +60,17 @@ function hasCorrectResponseValue(value: PciResponseValue | null | undefined): bo
   return value !== '';
 }
 
+/**
+ * Portable custom interaction (PCI): hosts a third-party interaction module.
+ *
+ * No parts: the PCI renders its own markup into the default slot (or into an iframe) and the
+ * element adds nothing of its own to theme.
+ *
+ * @cssstate disabled - The interaction is switched off.
+ * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @public
+ */
 export class QtiPortableCustomInteraction extends Interaction {
   #value: PciResponseValue;
 
@@ -450,7 +469,7 @@ export class QtiPortableCustomInteraction extends Interaction {
    * Converts response variables to QtiVariableJSON
    */
   protected responseVariablesToQtiVariableJSON(
-    input: PciResponseValue,
+    input: string | string[] | RecordValue,
     cardinality: Cardinality,
     baseType: BaseType,
     fieldBaseTypes?: Record<string, BaseType>
@@ -732,10 +751,9 @@ export class QtiPortableCustomInteraction extends Interaction {
     this._interactionReady = false;
     this.iframe = document.createElement('iframe');
     this.iframe.id = `pci-iframe-${this.responseIdentifier}`;
-    this.iframe.setAttribute('title', 'QTI PCI Iframe');
-    this.iframe.setAttribute('aria-label', 'QTI PCI Iframe');
-    this.iframe.setAttribute('aria-hidden', 'false');
-    this.iframe.setAttribute('role', 'application');
+    // Named by `title` only, and no `role="application"`: the frame keeps its native role, so
+    // browse-mode navigation by headings and landmarks still works (roadmap 6, C1 and C2).
+    this.iframe.setAttribute('title', this.#frameName());
     this.iframe.style.width = '100%';
     this.iframe.style.border = 'none';
     this.iframe.style.display = 'block';
@@ -752,9 +770,11 @@ export class QtiPortableCustomInteraction extends Interaction {
     const iframeName = `qti-pci-${this.responseIdentifier}-${Date.now()}`;
     this.iframe.name = iframeName;
 
-    // What the delivery environment decides for every PCI frame (ConfigContext.pciIframe), before the frame loads:
-    // a sandbox applies only to a document loaded after it is set.
-    const { sandbox, allow } = this.configContext?.pciIframe ?? {};
+    // What the delivery environment decides for every PCI frame (`pci-sandbox` and `pci-allow`, also
+    // `configContext.pciIframe`), before the frame loads: a sandbox applies only to a document loaded after it is set.
+    const config = this.configContext;
+    const sandbox = config?.pciSandbox ?? config?.pciIframe?.sandbox;
+    const allow = config?.pciAllow ?? config?.pciIframe?.allow;
     if (sandbox !== undefined) this.iframe.setAttribute('sandbox', sandbox);
     if (allow) this.iframe.setAttribute('allow', allow);
 
@@ -773,6 +793,27 @@ export class QtiPortableCustomInteraction extends Interaction {
 
     // Append iframe to component
     this.appendChild(this.iframe);
+  }
+
+  /**
+   * The frame's accessible name (roadmap 6, R4 and C1): authored ARIA on the interaction
+   * (`aria-labelledby`, then `aria-label`), else its `qti-prompt`, else "Interactive question N",
+   * N counting the PCIs in the item. QTI's `label` attribute is never a name.
+   */
+  #frameName(): string {
+    const textOf = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+    const root = this.getRootNode() as Document | ShadowRoot;
+    const labelledBy = (this.getAttribute('aria-labelledby') ?? '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(id => textOf(root.getElementById(id)))
+      .filter(Boolean)
+      .join(' ');
+    const label = this.getAttribute('aria-label')?.trim() ?? '';
+    const prompt = textOf(this.querySelector(':scope > qti-prompt'));
+    const scope = this.closest('qti-assessment-item') ?? root;
+    const position = Array.from(scope.querySelectorAll(this.localName)).indexOf(this) + 1;
+    return labelledBy || label || prompt || `Interactive question ${position}`;
   }
 
   /**
@@ -931,7 +972,7 @@ export class QtiPortableCustomInteraction extends Interaction {
       <html lang="${iframeLang}">
         <head>
           <meta charset="utf-8" />
-          <title>QTI PCI Container</title>
+          ${Object.assign(document.createElement('title'), { textContent: this.#frameName() }).outerHTML}
           <base href="${iframeBaseHref}" />
           ${componentsCdnUrl ? `<script type="module">import '${componentsCdnUrl}';</script>` : ''}
           <style>${inlineStyleText(nativeCss)}</style>

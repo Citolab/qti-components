@@ -1,7 +1,7 @@
 {
   "name": "@qti-components/processing",
   "description": "QTI processing utilities",
-  "version": "1.6.1",
+  "version": "2.0.0-next.15",
   "author": "",
   "dependencies": {
     "@qti-components/base": "workspace:^",
@@ -29,8 +29,7 @@
     "./register": {
       "types": "./dist/register.d.ts",
       "import": "./dist/register.js"
-    },
-    "./*": "./dist/*"
+    }
   },
   "peerDependencies": {
     "@lit/context": "catalog:",
@@ -39,7 +38,9 @@
   "scripts": {
     "attw": "attw --profile esm-only --pack",
     "build": "pnpm run clean && tsc --paths null",
-    "clean": "rm -rf dist"
+    "clean": "rm -rf dist",
+    "api": "api-extractor run",
+    "api:update": "api-extractor run --local"
   },
   "sideEffects": true,
   "type": "module",

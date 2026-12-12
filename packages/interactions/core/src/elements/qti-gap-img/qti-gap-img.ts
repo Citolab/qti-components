@@ -5,6 +5,7 @@ import styles from './qti-gap-img.styles';
 
 import type { CSSResultGroup } from 'lit';
 
+/** @public */
 export class QtiGapImg extends LitElement {
   static override styles: CSSResultGroup = styles;
 

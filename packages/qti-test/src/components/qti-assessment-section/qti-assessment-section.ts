@@ -17,6 +17,14 @@ const stringToBooleanConverter = {
   }
 };
 
+/**
+ * A section of an assessment test.
+ *
+ * @attr {string} title - The section's title. Read once when the element connects, then moved to
+ *   `data-title` and the `title` property, so the browser shows no tooltip.
+ *
+ * @public
+ */
 export class QtiAssessmentSection extends LitElement {
   @property({ type: String }) identifier: string;
   @property({ type: String }) required: string;
@@ -32,8 +40,6 @@ export class QtiAssessmentSection extends LitElement {
   }
   @property({ type: Boolean, converter: stringToBooleanConverter }) visible: boolean;
   @property({ type: Boolean, converter: stringToBooleanConverter, attribute: 'keep-together' }) keepTogether: boolean;
-  @property({ type: String, attribute: 'navigation-mode' }) navigationMode?: 'linear' | 'nonlinear';
-  @property({ type: String, attribute: 'submission-mode' }) submissionMode?: 'individual' | 'simultaneous';
 
   @consume({ context: testContext, subscribe: true })
   public _testContext?: TestContext;

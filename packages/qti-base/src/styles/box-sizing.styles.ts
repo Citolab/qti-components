@@ -17,6 +17,8 @@ import { css } from 'lit';
  * `:host` is set explicitly and descendants inherit, so a component that genuinely needs
  * `content-box` for a subtree (an image map, say) can opt out at one node and have it hold for
  * everything below it.
+ *
+ * @internal
  */
 export const boxSizing = css`
   :host {

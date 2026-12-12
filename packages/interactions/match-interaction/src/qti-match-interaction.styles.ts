@@ -1,6 +1,6 @@
 import { css } from 'lit';
 
-import { boxSizing, validationMessage } from '@qti-components/base';
+import { boxSizing, validationMessage } from '@qti-components/base/internal';
 // import componentStyles from '../../utilities/styles/component.styles';
 
 /* ${componentStyles} */
@@ -102,14 +102,7 @@ export default [
       );
     }
 
-    /* An answer key shows the answer, not the bank you would have dragged it from. The attribute is
-       set on the clone by the correct-response mixin; the theme used to do this with a
-       '.full-correct-response' descendant selector, from the document. */
-    :host([answer-key]:not(.qti-match-tabular)) ::slotted(qti-simple-match-set:first-of-type) {
-      display: none;
-    }
-
-    /* Same for a disabled interaction: nothing left to drag, so no bank. */
+    /* A disabled interaction has nothing left to drag, so no bank. */
     :host(:disabled:not(.qti-match-tabular)) ::slotted(qti-simple-match-set:first-of-type) {
       display: none;
     }

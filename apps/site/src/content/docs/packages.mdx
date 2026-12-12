@@ -11,7 +11,7 @@ Shared, framework-level plumbing with no QTI knowledge of its own: the `@watch` 
 
 ## `@qti-components/theme`
 
-The CSS. Exports `item.css` (the theme every item/interaction/test expects to be loaded once, globally — this is what `import '@citolab/qti-components/item.css'` in the Quick Start actually pulls in) and `native.css`. It has no dark-mode variant, which is why every live example on this site renders inside a fixed light panel regardless of the site's own theme.
+The CSS. Exports `item.css` (the theme every item/interaction/test expects to be loaded once, globally — this is what `import '@citolab/qti-components/item.css'` in the Quick Start actually pulls in) and `native.css`. How to set its inputs, override a part or a state, and get CSS into the containers' shadow roots is in [Styling and theming](/guides/styling/). Its colours are `light-dark()` pairs that follow the page's `color-scheme`; the live examples on this site render inside a fixed light panel regardless of the site's own theme.
 
 ## `@qti-components/transformers`
 
@@ -35,11 +35,49 @@ Aggregates all 20 interaction packages (`qti-choice-interaction`, `qti-match-int
 
 ## `@qti-components/item`
 
-The single-item runtime: `<qti-item>` + `<item-container>` (used in the [Quick Start](/getting-started/quick-start/)), plus small UI helpers scoped to one item — `item-correct-response-mode` (switch between internal/full correct-response display), `item-show-correct-response`, `item-show-candidate-correction`, `item-print-variables` (a response/outcome variable table, for debugging). These are the single-item equivalents of `qti-test`'s [scoring & view-helper components](/qti-test/view-helpers/) — same idea, one level down.
+The single-item runtime: `<qti-item>` + `<item-container>` (used in the [Quick Start](/getting-started/quick-start/)), plus `item-print-variables` (a response/outcome variable table, for debugging).
 
 ## `@qti-components/test`
 
 The full test runner — navigation, test-level outcome processing, scoring UI, views. Documented in its own section: see [qti-test](/qti-test/overview/).
+
+## `@qti-components/extended`
+
+Test plugins: the navigation links `<test-item-link>` and `<test-section-link>`, `<test-stamp>`, `<test-lock>` (locks the test when the candidate leaves the page), `<test-time-up>` (blocks the player when the test's time is up), `<test-timer>` (shows the time left), the scoring helpers `<test-scoring-buttons>` and `<test-scoring-feedback>`, the views `<test-view>` and `<test-view-toggle>`, the debug printers `<test-print-context>`, `<test-print-item-variables>` and `<test-print-state>`, and for a candidate's toolbar `<test-bookmark>`, `<test-item-to-speech>` with its `test-tts-*` buttons, `<test-zoom-in>`/`<test-zoom-out>`/`<test-zoom-reset>` and `<test-character-sheet>`. Each sits inside `<test-navigation>` and reads only the test's public context. This package is **not** part of `@citolab/qti-components`: install it next to the umbrella (it has `@citolab/qti-components` as a peer dependency, so both share one copy of the test) and `import '@qti-components/extended'` once. React users get the tags' JSX types from `@qti-components/extended/react`, next to `@citolab/qti-components/react`. It needs the npm build of the umbrella: the CDN bundle carries its own copy of the test, which plugins installed from npm cannot see. It registers only its own tags, so it loads in any order next to the package root or `/corrections`.
+
+## `@qti-components/corrections`
+
+Formative correction, which is not QTI, so the core does not know it: the same elements with an
+answer key and the candidate's verdicts added (`showCorrectResponse`, `showCandidateCorrection`, the
+`correct-response` and `show-*` attributes), plus the controls `item-show-correct-response`,
+`item-show-candidate-correction`, `item-correct-response-mode` and `test-show-correct-response`.
+Register it instead of the standard set with `import '@citolab/qti-components/corrections'`, never
+next to it. Its paint is its own sheet, `corrections-css` (a string) or `corrections.css`, which the
+host puts in the container's `<template><style>`; see [Styling and theming](/guides/styling/#show-corrections).
+
+A host shows corrections by calling the host element, never the item inside a container:
+
+```js
+const test = document.querySelector('qti-test');
+test.showCorrectResponse(true); // the answer key in every rendered item
+test.showCandidateCorrection(true); // the candidate's answers marked right or wrong
+```
+
+`qti-item` has the same two methods for its item. What was asked holds until the next call: an
+item rendered later, after navigation, arrives with it. Scorer view shows the answer key whatever
+was asked, and a changed answer clears its item's verdicts.
+
+A hand-scored extended text has no correct response, so it is marked from the item's score: put the score in with `setOutcomes`, and `SCORE` against `MAXSCORE` gives the verdict
+(at or above `MAXSCORE` right, `0` wrong, in between partly right; no mark when either is missing).
+A score set while the marks show updates them.
+
+```js
+test.setOutcomes([{ identifier: 'SCORE', value: '0.5' }], 'ITEM005');
+test.showCandidateCorrection(true);
+```
+
+The corrections keys a host passes through `configContext` are typed by `CorrectionConfig`, and the
+two methods by `QtiTestCorrection` and `QtiItemCorrection`, all from `@qti-components/corrections`.
 
 ## `@qti-components/loader`
 

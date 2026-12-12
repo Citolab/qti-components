@@ -1,0 +1,813 @@
+{
+  "$description": "The theme's tier-1 inputs (packages/qti-theme/CONTRACT.md §8), in the W3C Design Tokens Format 2025.10. The only place a tier-1 name or default is written; `pnpm run tokens` generates the rest. A colour's $value is its light value (the format has no light-dark()); a token with no $type has a CSS value the format cannot express (em, url(), calc(), color-mix(), inherit). $extensions[\"nl.cito.qti-components\"].default is the CSS the theme uses (CONTRACT.md §8).",
+  "qc": {
+    "color-base-100": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          1,
+          0,
+          "none"
+        ]
+      },
+      "$description": "The surface: the page and every field.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Surface",
+          "optional": false,
+          "into": "--qti-color-base-100",
+          "aliases": [
+            "--cito-color-base-100"
+          ],
+          "default": "light-dark(oklch(100% 0 none), oklch(20% 0 none))",
+          "editor": {
+            "key": "base100",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "color-base-content": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.21,
+          0,
+          "none"
+        ]
+      },
+      "$description": "Text on the surface.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Surface",
+          "optional": false,
+          "into": "--qti-color-base-content",
+          "aliases": [
+            "--cito-color-base-content"
+          ],
+          "default": "light-dark(oklch(21% 0 none), oklch(96% 0 none))",
+          "editor": {
+            "key": "baseContent",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "color-primary": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.21,
+          0,
+          "none"
+        ]
+      },
+      "$description": "The brand colour: what is selected or active.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": false,
+          "into": "--qti-color-primary",
+          "aliases": [
+            "--cito-color-primary"
+          ],
+          "default": "light-dark(oklch(21% 0 none), oklch(96% 0 none))",
+          "editor": {
+            "key": "primary",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "color-primary-content": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          1,
+          0,
+          "none"
+        ]
+      },
+      "$description": "Text on the brand colour.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": false,
+          "into": "--qti-color-primary-content",
+          "aliases": [
+            "--cito-color-primary-content"
+          ],
+          "default": "light-dark(oklch(100% 0 none), oklch(21% 0 none))",
+          "editor": {
+            "key": "primaryContent",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "color-neutral": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.1776,
+          0,
+          "none"
+        ]
+      },
+      "$description": "The filled button (a test's Next).",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": false,
+          "into": "--qti-color-neutral",
+          "aliases": [
+            "--cito-color-neutral"
+          ],
+          "default": "light-dark(oklch(17.76% 0 none), oklch(92% 0 none))",
+          "editor": {
+            "key": "neutral",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "color-neutral-content": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          1,
+          0,
+          "none"
+        ]
+      },
+      "$description": "Text on the filled button.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": false,
+          "into": "--qti-color-neutral-content",
+          "aliases": [
+            "--cito-color-neutral-content"
+          ],
+          "default": "light-dark(oklch(100% 0 none), oklch(17.76% 0 none))",
+          "editor": {
+            "key": "neutralContent",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "color-chip": {
+      "$type": "color",
+      "$value": "{qc.color-base-100}",
+      "$description": "What a candidate drags.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": false,
+          "into": "--qti-color-chip",
+          "aliases": [
+            "--cito-color-chip"
+          ],
+          "default": "var(--qti-color-base-100)",
+          "editor": {
+            "key": "chip",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "color-chip-content": {
+      "$value": "inherit",
+      "$description": "Text on a chip; unset, the surrounding text colour.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": false,
+          "readIn": "packages/qti-theme/src/styles/qti-theme/qti-mixins.css",
+          "aliases": [
+            "--cito-color-chip-content"
+          ],
+          "default": "inherit",
+          "editor": {
+            "key": "chipContent",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "color-chip-border": {
+      "$value": "var(--qti-component-border-color)",
+      "$description": "A chip's edge; unset, the edge every field has.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": true,
+          "readIn": "packages/qti-theme/src/styles/qti-theme/qti-mixins.css",
+          "aliases": [
+            "--cito-color-chip-border"
+          ],
+          "default": "var(--qti-component-border-color)",
+          "editor": {
+            "key": "chipBorder",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "color-drag-icon": {
+      "$value": "color-mix(in oklab, currentColor 40%, transparent)",
+      "$description": "The colour of a chip's handle; unset, the faded text colour.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": true,
+          "readIn": "packages/qti-theme/src/styles/qti-theme/qti-mixins.css",
+          "aliases": [
+            "--cito-color-drag-icon"
+          ],
+          "default": "color-mix(in oklab, currentColor 40%, transparent)",
+          "editor": {
+            "key": "dragIcon",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "size-drag-icon": {
+      "$value": "0.25em",
+      "$description": "The width of a chip's handle (its height is the line); a brand with a wider icon sets it.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": true,
+          "into": "--qti-grip-width",
+          "aliases": [],
+          "default": "0.25em",
+          "editor": {
+            "key": "dragIconSize",
+            "control": "text"
+          }
+        }
+      }
+    },
+    "icon-drag": {
+      "$value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 16'%3E%3Ccircle cx='2' cy='3' r='1.4'/%3E%3Ccircle cx='2' cy='8' r='1.4'/%3E%3Ccircle cx='2' cy='13' r='1.4'/%3E%3C/svg%3E\")",
+      "$description": "The shape of a chip's handle, a mask; unset, one column of three dots.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": true,
+          "into": "--qti-grip-mask",
+          "aliases": [
+            "--cito-icon-drag"
+          ],
+          "default": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 16'%3E%3Ccircle cx='2' cy='3' r='1.4'/%3E%3Ccircle cx='2' cy='8' r='1.4'/%3E%3Ccircle cx='2' cy='13' r='1.4'/%3E%3C/svg%3E\")",
+          "shown": "three dots",
+          "editor": {
+            "key": "dragIconMask",
+            "control": "text"
+          }
+        }
+      }
+    },
+    "shadow-chip": {
+      "$value": "0 calc(2 * var(--qti-border-width)) 0 color-mix(in oklab, var(--qti-color-base-content) calc(var(--qti-depth) * 20%), transparent)",
+      "$description": "A chip at rest; unset, a hard lift that follows `--qc-depth`.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": true,
+          "into": "--qti-drag-lift",
+          "aliases": [
+            "--cito-shadow-chip"
+          ],
+          "default": "0 calc(2 * var(--qti-border-width)) 0 color-mix(in oklab, var(--qti-color-base-content) calc(var(--qti-depth) * 20%), transparent)",
+          "shown": "a lift that follows `--qc-depth`",
+          "editor": {
+            "key": "chipShadow",
+            "control": "text"
+          }
+        }
+      }
+    },
+    "icon-marker": {
+      "$value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath d='M172.268 501.67C26.97 291.031 0 269.413 0 192 0 85.961 85.961 0 192 0s192 85.961 192 192c0 77.413-26.97 99.031-172.268 309.67-9.535 13.774-29.93 13.773-39.464 0zM192 272c44.183 0 80-35.817 80-80s-35.817-80-80-80-80 35.817-80 80 35.817 80 80 80z'/%3E%3C/svg%3E\")",
+      "$description": "The select-point marker, a mask; unset, a pin.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": true,
+          "readIn": "packages/interactions/select-point-interaction/src/qti-select-point-interaction.styles.ts",
+          "aliases": [
+            "--cito-icon-marker"
+          ],
+          "default": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath d='M172.268 501.67C26.97 291.031 0 269.413 0 192 0 85.961 85.961 0 192 0s192 85.961 192 192c0 77.413-26.97 99.031-172.268 309.67-9.535 13.774-29.93 13.773-39.464 0zM192 272c44.183 0 80-35.817 80-80s-35.817-80-80-80-80 35.817-80 80 35.817 80 80 80z'/%3E%3C/svg%3E\")",
+          "shown": "a pin",
+          "editor": {
+            "key": "markerIcon",
+            "control": "text"
+          }
+        }
+      }
+    },
+    "marker-anchor": {
+      "$value": "-100%",
+      "$description": "Where the marker points: -100% stands it on the point (a pin), -50% centres it (a ring, a star).",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": true,
+          "readIn": "packages/interactions/select-point-interaction/src/qti-select-point-interaction.styles.ts",
+          "aliases": [
+            "--cito-marker-anchor"
+          ],
+          "default": "-100%",
+          "editor": {
+            "key": "markerAnchor",
+            "control": "text"
+          }
+        }
+      }
+    },
+    "color-border": {
+      "$value": "color-mix(in oklab, var(--qti-color-base-content) 45%, var(--qti-color-base-100))",
+      "$description": "Every edge, for a brand that wants them in its own colour; unset, a mix of text and surface.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": true,
+          "into": "--qti-border-color",
+          "aliases": [
+            "--cito-color-border"
+          ],
+          "default": "color-mix(in oklab, var(--qti-color-base-content) 45%, var(--qti-color-base-100))",
+          "editor": {
+            "key": "border",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "color-focus": {
+      "$type": "color",
+      "$value": "{qc.color-primary}",
+      "$description": "The focus ring; unset, the brand's `--qc-color-primary` when it sets one, else a mid blue that keeps 3:1 on both surfaces.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": true,
+          "into": "--qti-color-focus",
+          "aliases": [
+            "--cito-color-focus"
+          ],
+          "default": "var(--qc-color-primary, var(--cito-color-primary, light-dark(oklch(60% 0.15 250), oklch(72% 0.13 250))))",
+          "shown": "`--qc-color-primary`, else a mid blue",
+          "editor": {
+            "key": "focus",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "color-info": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.5614,
+          0.1437,
+          245.8
+        ]
+      },
+      "$description": "The answer key.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "States",
+          "optional": false,
+          "into": "--qti-color-info",
+          "aliases": [
+            "--cito-color-info"
+          ],
+          "default": "oklch(56.14% 0.1437 245.8)",
+          "editor": {
+            "key": "info",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "color-success": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.5364,
+          0.166,
+          139.96
+        ]
+      },
+      "$description": "Correct.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "States",
+          "optional": false,
+          "into": "--qti-color-success",
+          "aliases": [
+            "--cito-color-success"
+          ],
+          "default": "oklch(53.64% 0.166 139.96)",
+          "editor": {
+            "key": "success",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "color-warning": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.7962,
+          0.1708,
+          71.71
+        ]
+      },
+      "$description": "Partially correct.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "States",
+          "optional": false,
+          "into": "--qti-color-warning",
+          "aliases": [
+            "--cito-color-warning"
+          ],
+          "default": "oklch(79.62% 0.1708 71.71)",
+          "editor": {
+            "key": "warning",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "color-error": {
+      "$type": "color",
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [
+          0.5675,
+          0.2329,
+          29.23
+        ]
+      },
+      "$description": "Incorrect.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "States",
+          "optional": false,
+          "into": "--qti-color-error",
+          "aliases": [
+            "--cito-color-error"
+          ],
+          "default": "oklch(56.75% 0.2329 29.23)",
+          "editor": {
+            "key": "error",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "radius-field": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.2,
+        "unit": "rem"
+      },
+      "$description": "Fields, chips, cells.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Shape",
+          "optional": false,
+          "into": "--qti-radius-field",
+          "aliases": [
+            "--cito-radius-field"
+          ],
+          "default": "0.2rem",
+          "editor": {
+            "key": "radiusField",
+            "control": {
+              "type": "range",
+              "min": 0,
+              "max": 24,
+              "step": 1
+            },
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "radius-selector": {
+      "$type": "dimension",
+      "$value": "{qc.radius-field}",
+      "$description": "Checkboxes, the chip's corner.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Shape",
+          "optional": false,
+          "into": "--qti-radius-selector",
+          "aliases": [
+            "--cito-radius-selector"
+          ],
+          "default": "var(--qti-border-radius)",
+          "editor": {
+            "key": "radiusSelector",
+            "control": {
+              "type": "range",
+              "min": 0,
+              "max": 24,
+              "step": 1
+            },
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "radius-box": {
+      "$type": "dimension",
+      "$value": "{qc.radius-field}",
+      "$description": "Wells, menus, messages.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Shape",
+          "optional": false,
+          "into": "--qti-radius-box",
+          "aliases": [
+            "--cito-radius-box"
+          ],
+          "default": "var(--qti-border-radius)",
+          "editor": {
+            "key": "radiusBox",
+            "control": {
+              "type": "range",
+              "min": 0,
+              "max": 32,
+              "step": 1
+            },
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "border-width": {
+      "$type": "dimension",
+      "$value": {
+        "value": 1,
+        "unit": "px"
+      },
+      "$description": "Every border.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Shape",
+          "optional": false,
+          "into": "--qti-border-width",
+          "aliases": [
+            "--cito-border-width"
+          ],
+          "default": "1px",
+          "editor": {
+            "key": "borderWidth",
+            "control": {
+              "type": "range",
+              "min": 0,
+              "max": 4,
+              "step": 1
+            },
+            "unit": "px"
+          }
+        }
+      }
+    },
+    "spacing": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.5,
+        "unit": "rem"
+      },
+      "$description": "The spacing unit: every padding and gap is a multiple of it.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Size",
+          "optional": false,
+          "into": "--qti-spacing",
+          "aliases": [],
+          "default": "0.5rem",
+          "editor": {
+            "key": "spacing",
+            "control": {
+              "type": "range",
+              "min": 0.25,
+              "max": 1,
+              "step": 0.125
+            },
+            "unit": "rem"
+          }
+        }
+      }
+    },
+    "size-selector": {
+      "$value": "0.25em",
+      "$description": "A radio or checkbox is 4× this.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Size",
+          "optional": false,
+          "into": "--qti-size-selector",
+          "aliases": [
+            "--cito-size-selector"
+          ],
+          "default": "0.25em",
+          "editor": {
+            "key": "sizeSelector",
+            "control": {
+              "type": "range",
+              "min": 0.15,
+              "max": 0.5,
+              "step": 0.025
+            },
+            "unit": "em"
+          }
+        }
+      }
+    },
+    "size-field": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0.125,
+        "unit": "rem"
+      },
+      "$description": "An inline field's vertical padding.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Size",
+          "optional": false,
+          "into": "--qti-size-field",
+          "aliases": [
+            "--cito-size-field"
+          ],
+          "default": "0.125rem",
+          "editor": {
+            "key": "sizeField",
+            "control": {
+              "type": "range",
+              "min": 0,
+              "max": 0.5,
+              "step": 0.0625
+            },
+            "unit": "rem"
+          }
+        }
+      }
+    },
+    "font-family": {
+      "$value": "inherit",
+      "$description": "Reading text; unset, the page's font.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Type",
+          "optional": false,
+          "readIn": "packages/qti-theme/src/styles/qti-theme/reset.css",
+          "aliases": [
+            "--cito-font-family"
+          ],
+          "default": "inherit",
+          "editor": {
+            "key": "fontFamily",
+            "control": "text"
+          }
+        }
+      }
+    },
+    "font-family-heading": {
+      "$value": "inherit",
+      "$description": "h1–h6 in an item; unset, the reading font.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Type",
+          "optional": false,
+          "readIn": "packages/qti-theme/src/styles/qti-theme/reset.css",
+          "aliases": [],
+          "default": "inherit",
+          "editor": {
+            "key": "fontFamilyHeading",
+            "control": "text"
+          }
+        }
+      }
+    },
+    "line-height": {
+      "$type": "number",
+      "$value": 1.5,
+      "$description": "Text fields.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Type",
+          "optional": false,
+          "into": "--qti-field-line-height",
+          "aliases": [],
+          "default": "1.5",
+          "editor": {
+            "key": "lineHeight",
+            "control": {
+              "type": "range",
+              "min": 1,
+              "max": 2,
+              "step": 0.05
+            }
+          }
+        }
+      }
+    },
+    "depth": {
+      "$type": "number",
+      "$value": 0,
+      "$description": "0 flat, 1 lifted chips.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Feel",
+          "optional": false,
+          "into": "--qti-depth",
+          "aliases": [
+            "--cito-depth"
+          ],
+          "default": "0",
+          "editor": {
+            "key": "depth",
+            "control": {
+              "type": "range",
+              "min": 0,
+              "max": 1,
+              "step": 0.25
+            }
+          }
+        }
+      }
+    },
+    "motion": {
+      "$type": "number",
+      "$value": 1,
+      "$description": "1 normal, 0.5 slow, 0 none.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Feel",
+          "optional": false,
+          "into": "--qti-motion",
+          "aliases": [],
+          "default": "1",
+          "editor": {
+            "key": "motion",
+            "control": {
+              "type": "range",
+              "min": 0,
+              "max": 2,
+              "step": 0.25
+            }
+          }
+        }
+      }
+    },
+    "border-style": {
+      "$type": "strokeStyle",
+      "$value": "solid",
+      "$description": "Every border.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Feel",
+          "optional": false,
+          "into": "--qti-border-style",
+          "aliases": [],
+          "default": "solid",
+          "editor": {
+            "key": "borderStyle",
+            "control": {
+              "type": "select",
+              "options": [
+                "",
+                "solid",
+                "dashed",
+                "dotted",
+                "double"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

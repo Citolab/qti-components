@@ -33,11 +33,20 @@ Also see the attributes shared by every interaction on the [overview page](/inte
 | Attribute | Type | Notes |
 |---|---|---|
 | `orientation` | `'horizontal' \| 'vertical'` | Controls the drop-list layout direction. |
-| `min-associations` | `number` | Default `1` (from the shared drag/drop mixin — also used by [match](/interactions/match/)). |
-| `max-associations` | `number` | Default `0` (unlimited). |
+| `min-choices` | `number` | Fewest choices the candidate must order for a valid response. Unset: every choice must be ordered, and `max-choices` is ignored (QTI 3 info model §5.97). |
+| `max-choices` | `number` | Most choices the candidate may order, used with `min-choices`. Unset: all of them. |
+| `data-min-selections-message` / `data-max-selections-message` | `string` | The message shown when too few or too many choices are ordered. |
 | `disable-animations` | `boolean` | Disables the FLIP reorder animation. |
 | `auto-size-dropzones` | `boolean` | Auto-sizes drop zones to content. |
 | `allowReorder` | `boolean` (JS property, no attribute mapping) | Default `true`. Set as a property (`el.allowReorder = false`) to disable in-place drag reordering. |
 | `class` | `string` | `qti-choices-top` / `-bottom` / `-left` / `-right` layout variants. |
 
 The child element is the same [`qti-simple-choice`](/interactions/choice/#qti-simple-choice) used by [Choice](/interactions/choice/). `shuffle="true"` is honored, but not as a reactive property on this component — it's applied once at XML-transform time by `@qti-components/transformers`, not at runtime.
+
+`min-associations` and `max-associations`, which [match](/interactions/match/) and
+[associate](/interactions/associate/) use, are not read on order.
+
+The response is QTI's ordered response: the placed choices in slot order, without the slots left
+open. A candidate may leave a slot open before a placed choice; the response is then `['A']`, and
+the positions (`'["","","A"]'`) are the interaction's state, kept in the item's `state` under the
+response identifier and restored with it.

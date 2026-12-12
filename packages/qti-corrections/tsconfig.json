@@ -11,6 +11,8 @@
     "../../tools/storybook/vite-env.d.ts"
   ],
   "exclude": [
+    "src/corrections-css.ts",
+    "src/stories/**",
     "**/*.spec.ts",
     "**/*.stories.ts",
     "**/dist/**/*",

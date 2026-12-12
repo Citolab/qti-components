@@ -2,4 +2,5 @@ import { QtiHotspotInteraction } from '@qti-components/hotspot-interaction/eleme
 
 import { ChoiceCorrectionMixin } from '../mixins/choice-correction.mixin';
 
+/** @public */
 export class QtiHotspotInteractionCorrection extends ChoiceCorrectionMixin(QtiHotspotInteraction) {}

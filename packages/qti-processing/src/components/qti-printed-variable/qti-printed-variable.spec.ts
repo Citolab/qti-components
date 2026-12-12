@@ -1,7 +1,8 @@
 import '@citolab/qti-components';
 import { ContextProvider } from '@lit/context';
 
-import { itemContext, testContext } from '@qti-components/base';
+import { testContext } from '@qti-components/base';
+import { itemContext } from '@qti-components/base/internal';
 
 import type { QtiPrintedVariable } from './qti-printed-variable';
 import type { ItemContext, TestContext } from '@qti-components/base';

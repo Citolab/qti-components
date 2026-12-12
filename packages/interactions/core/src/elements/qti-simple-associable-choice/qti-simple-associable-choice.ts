@@ -29,6 +29,7 @@ import type { CSSResultGroup } from 'lit';
  *   visibility.
  */
 // tslint:disable: indent
+/** @public */
 export class QtiSimpleAssociableChoice extends ActiveElementMixin(LitElement, 'qti-simple-associable-choice') {
   static override styles: CSSResultGroup = styles;
 

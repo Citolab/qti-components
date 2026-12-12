@@ -11,7 +11,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 type Story = StoryObj;
 
 const meta: Meta<QtiAssessmentItem> = {
-  title: 'qti-conformance/advanced/Q4 - Associate Interaction',
+  title: 'Testing/Conformance/advanced/Q4 - Associate Interaction',
   beforeEach: async () => {}
 };
 export default meta;
@@ -33,7 +33,7 @@ const getResponse = (assessmentItem: QtiAssessmentItem) =>
   assessmentItem.variables.find(v => v.identifier === 'RESPONSE')?.value;
 
 const loader = async () => ({
-  xml: await getItemByUri('/assets/qti-conformance/Advanced/Q4/associate-interaction.xml')
+  xml: await getItemByUri('/assets/qti-item/associate-interaction.xml')
 });
 
 // Q4-L1-D1: No associations made → RESPONSE is NULL

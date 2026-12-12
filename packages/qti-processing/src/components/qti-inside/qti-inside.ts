@@ -6,6 +6,7 @@ import type { ResponseVariable } from '@qti-components/base';
 
 type Point = { x: number; y: number };
 
+/** @public */
 export class QtiInside extends QtiExpression<boolean | null> {
   @property({ type: String }) shape = '';
 

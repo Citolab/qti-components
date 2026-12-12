@@ -1,10 +1,24 @@
+import { css } from 'lit';
+
 import { QtiOrderInteraction } from '@qti-components/order-interaction/elements';
 
 import { DragDropCorrectionMixin } from '../mixins/drag-drop-correction.mixin';
 import { findCorrectlyPlacedIdentifiers } from '../utils/longest-increasing-subsequence';
 import { type CorrectableChoice } from './shared';
 
+/** @public */
 export class QtiOrderInteractionCorrection extends DragDropCorrectionMixin(QtiOrderInteraction) {
+  /** An answer key shows the answer, not the bank you would have dragged it from. `answer-key` is
+   * the attribute the correct-response mixin sets on the clone. */
+  static override styles = [
+    ...QtiOrderInteraction.styles,
+    css`
+      :host([answer-key]) [part~='drags'] {
+        display: none;
+      }
+    `
+  ];
+
   public override toggleCandidateCorrection(show: boolean): void {
     super.toggleCandidateCorrection(show);
 

@@ -1,7 +1,6 @@
 import { html } from 'lit';
 import { expect, fireEvent, within } from 'storybook/test';
 import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
-import { spread } from '@open-wc/lit-helpers';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import type { QtiTextEntryInteraction } from './qti-text-entry-interaction';
@@ -20,7 +19,7 @@ type Story = StoryObj<QtiTextEntryInteraction & typeof args>;
  */
 const meta: Meta<QtiTextEntryInteraction> = {
   component: 'qti-text-entry-interaction',
-  title: '03 Text Entry Interaction',
+  title: 'Interactions/Text Entry/Overview',
 
   args,
   argTypes,
@@ -49,14 +48,17 @@ export const PatternMask: Story = {
 };
 
 export const Test: Story = {
-  // Quarantined: the submitted FormData 'RESPONSE' comes back null instead of the typed value — a
-  // form-association/typing behavior issue unrelated to the drag-drop shadow-query work. Tracked to
-  // revisit; remove this tag once the text-entry form-data path is fixed.
-  tags: ['skip-test'],
-  render: args => {
+  // Explicit attributes, not spread(args): the args' boolean defaults (disabled: false, readonly: false)
+  // would render as attributes, and a boolean attribute disables the element whatever its value.
+  render: () => {
     return html`
       <form name="form" @submit=${e => e.preventDefault()}>
-        <qti-text-entry-interaction ${spread(args)}> </qti-text-entry-interaction>
+        <qti-text-entry-interaction
+          name="RESPONSE"
+          response-identifier="RESPONSE"
+          pattern-mask="[A-Za-z]{3}"
+          data-patternmask-message="Please enter exact 3 letters"
+        ></qti-text-entry-interaction>
         <input type="submit" value="submit" />
       </form>
     `;

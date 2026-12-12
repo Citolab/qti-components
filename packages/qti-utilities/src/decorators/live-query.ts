@@ -1,17 +1,21 @@
 import type { LitElement } from 'lit';
 
-type LiveQueryHandler = (added: Element[], removed: Element[]) => void;
-type LiveQueryHandlerKeys<T extends object> = {
+/** @internal */
+export type LiveQueryHandler = (added: Element[], removed: Element[]) => void;
+/** @internal */
+export type LiveQueryHandlerKeys<T extends object> = {
   [K in keyof T]-?: T[K] extends LiveQueryHandler ? K : never;
 }[keyof T];
 
-interface LiveQueryOptions {
+/** @internal */
+export interface LiveQueryOptions {
   /**
    * If true, will only start watching after the initial update/render
    */
   waitUntilFirstUpdate?: boolean;
 }
 
+/** @internal */
 export function liveQuery(querySelector: string, options?: LiveQueryOptions) {
   return <ElemClass extends LitElement>(proto: ElemClass, decoratedFnName: LiveQueryHandlerKeys<ElemClass>): void => {
     const { connectedCallback, disconnectedCallback } = proto;

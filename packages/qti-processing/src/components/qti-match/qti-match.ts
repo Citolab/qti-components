@@ -1,4 +1,4 @@
-import { ScoringHelper } from '@qti-components/base';
+import { ScoringHelper } from '@qti-components/base/internal';
 import { QtiExpression } from '@qti-components/base';
 
 import type { ResponseVariable } from '@qti-components/base';
@@ -10,6 +10,8 @@ import type { ResponseVariable } from '@qti-components/base';
  * Takes 2 sub-expressions which must have the same base-type and cardinality.
  * Returns true if they represent the same value, false otherwise.
  * Special cases: Must not be used for float or duration types; returns NULL if any argument is NULL.
+ *
+ * @public
  */
 export class QtiMatch extends QtiExpression<boolean> {
   //PK : FIXME.

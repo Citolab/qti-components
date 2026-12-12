@@ -2,13 +2,14 @@ import { consume } from '@lit/context';
 import { css, html } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
-import { itemContext } from '@qti-components/base';
+import { itemContext } from '@qti-components/base/internal';
 import { QtiVariableDeclaration } from '@qti-components/base';
 
 import type { BaseType, Cardinality } from '@qti-components/base';
 import type { InterpolationTableEntry, OutcomeVariable } from '@qti-components/base';
 import type { ItemContext } from '@qti-components/base';
 
+/** @public */
 export class QtiOutcomeDeclaration extends QtiVariableDeclaration {
   @property({ type: String, attribute: 'base-type' }) baseType: BaseType;
   @property({ type: String, attribute: 'external-scored' }) externalScored: 'human' | 'externalMachine' | null = null;

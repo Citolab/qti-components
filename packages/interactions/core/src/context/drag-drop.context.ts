@@ -12,6 +12,8 @@ import { createContext } from '@lit/context';
  * standalone. Consumers read `this.ctx?.dragsByTarget?.[id] ?? []`.
  *
  * Reassign, never mutate: an in-place change does not notify consumers.
+ *
+ * @internal
  */
 export interface DragDropState {
   /**
@@ -24,7 +26,7 @@ export interface DragDropState {
    * Target identifier -> how many chips it holds for capacity purposes.
    *
    * Deliberately *not* `dragsByTarget[id].length`. Capacity counts
-   * `max(draggablesSelector matches, [qti-draggable] matches)`, because a dropped clone may not
+   * `max(draggablesSelector matches, [data-draggable] matches)`, because a dropped clone may not
    * match the interaction's structural selector (match-interaction's nested choices do; a bare
    * clone elsewhere may only carry the attribute). Response serialisation uses the selector
    * only. Collapsing the two would silently change `matchMax` behaviour.
@@ -47,4 +49,5 @@ export interface DragDropState {
   readonly nodesByTarget: Readonly<Record<string, readonly HTMLElement[]>>;
 }
 
+/** @internal */
 export const dragDropContext = createContext<Readonly<DragDropState>>(Symbol('dragDropContext'));
