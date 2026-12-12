@@ -36,6 +36,7 @@ graph LR
   P18[18 Deviations fixed] --> P11
   P11 -. "after 10.0, on a branch" .-> P19["19 Basic profile, experiment"]
   P21[21 Backend scoring hook] --> P20[20 Kennisnet flow on QTI]
+  P22["22 Hooks as events (10.x)"]
   P18 --> P20
   P20 --> P10
 ```
@@ -66,6 +67,7 @@ Critical path: 11 is all that is left before 10.0 (5, 6, 10, 17, 18 and 20 are d
 | 19  | The basic profile, an experiment after 10.0       | 11             | parked  |
 | 20  | Kennisnet's flow in the qti-player example        | 18             | done    |
 | 21  | Backend scoring hook; requests as hooks           | none           | todo    |
+| 22  | Hooks as events: transform, stimulus (10.x)       | none           | todo    |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
 part of G5 that phase 17 needs; phases 4, 8, 9 and 16 and roadmap 1's T7 ship in 10.x (narrowed
@@ -879,3 +881,31 @@ Found (2026-12-11), writing that step: the submit of a simultaneous part does no
 processing; it applies the held outcomes through `updateItemVariables` and `submitItems`. So the
 event for it is sent by the test after it applies them (`reportAttemptEnded()` on each rendered
 submitted item), not by `processResponse()`. Q-63: a run that does not count is not announced.
+
+### 22. Hooks as events: transform and stimulus placement (10.x)
+
+Plan: [host-api.md](host-api.md) → Decided "Hooks are events; the transform callbacks and stimulus
+placement become events" (2026-12-12, user). Additive: the callbacks and the internal event keep
+working through 10.x, so it is a minor; it is not on the list before 10.0.
+
+- [ ] `qc-test-transform` and `qc-item-transform` (not cancelable) on `qti-test` (and `qc-item-transform`
+      on `qti-item`), with `{ transformer, itemRef?, waitUntil }`: every listener changes the
+      transformer in place, we wait for every `waitUntil` promise, then render. Where they run:
+      `test-container.ts:148` and `test-navigation.mixin.ts:744`, where the callbacks are awaited now.
+- [ ] `postLoadTestTransformCallback` and `postLoadTransformCallback` run after the listeners and warn
+      once (deprecated, gone in 11); their rows in `host-api.md` and the site say so.
+- [ ] `qc-item-stimulus-place` (`{ identifier, href, element, item }`, cancelable) sent where
+      `qti-assessment-stimulus-ref.ts` sends `qti-assessment-stimulus-ref-connected` now; not
+      caught, the text loads into the item's slot as now. The old name stays an alias for one major.
+      The delivery default (`test-navigation.mixin.ts` `_handleStimulusRefConnected`) moves onto the
+      new event and still loads each `href` once.
+- [ ] An `.api` story per event (caught and not caught, a listener with `waitUntil`, two listeners
+      adding up), and the JSDoc `@fires` entries for the CEM.
+- [ ] Host-migration entries (recommended, nothing breaks): Kennisnet and qti-player (`wikiwijs`
+      sets both callbacks) move to the transform events; qti-player's `examen` and CitoTestUit move
+      their stimulus placement to `qc-item-stimulus-place`.
+- [ ] Design with phase 21: `respondWith` (replace our default) and `waitUntil` (change it) as one
+      helper for every cancelable hook; whether the "prepare" hook is `qc-test-prepare`.
+
+Done when: the qti-player `wikiwijs` and `examen` examples use only the events, and the callbacks
+warn.
