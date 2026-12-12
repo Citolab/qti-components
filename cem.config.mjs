@@ -4,6 +4,7 @@ import { getTsProgram, typeParserPlugin } from '@wc-toolkit/type-parser';
 import { cemSorterPlugin } from '@wc-toolkit/cem-sorter';
 import { cemInheritancePlugin } from '@wc-toolkit/cem-inheritance';
 import { cemValidatorPlugin } from '@wc-toolkit/cem-validator';
+import { litAttributeNamesPlugin } from './tools/cem/lit-attribute-names-plugin.mjs';
 import { publicMembersPlugin } from './tools/cem/public-members-plugin.mjs';
 import { stableSymbolNamesPlugin } from './tools/cem/stable-symbol-names-plugin.mjs';
 import { patchJsxReactRef } from './tools/build/patch-jsx-react-ref.mjs';
@@ -245,6 +246,8 @@ export default {
     elementManifestDefinitionsPlugin(),
     // After inheritance and the tag names, before the JSX types: what it removes is not published.
     publicMembersPlugin(),
+    // Before the JSX types too: a Lit property's default attribute is its name lowercased.
+    litAttributeNamesPlugin(),
     // customElementVsCodePlugin({
     //   outdir: outdir + 'dist'
     // }),
