@@ -68,8 +68,8 @@ with tokens only"). Where a look cannot be had with the tokens, ask for a token.
 | `itemData`                      | —                         | `{ identifier, …fields }[]`                     | Your own per-item fields, under `data` on each item that plugins and `<test-stamp>` templates read.                                                                                                                                                                                                        | exists (phase 6)                                            |
 | `requestTimeout`                | `request-timeout`         | `number` (ms, default 30000)                    | How long an item may take to load before `qc-test-navigation-failed`.                                                                                                                                                                                                                                      | does nothing yet; phase 9 (2026-12-08)                      |
 | `clock`                         | —                         | `{ now(): number }`                             | Where the time spent under `qti-time-limits` is read from, in milliseconds since the epoch (default: the browser's monotonic clock). Set it to `syncedClock(serverNow)` from `@qti-components/delivery` to count on the server's time.                                                                     | new (roadmap 1, T5b)                                        |
-| `postLoadTransformCallback`     | —                         | `(transformer, itemRef) => transformer`         | Change each item's XML after it loads, before it renders.                                                                                                                                                                                                                                                  | exists                                                      |
-| `postLoadTestTransformCallback` | —                         | `(transformer) => transformer`                  | Same, for the test XML.                                                                                                                                                                                                                                                                                    | exists                                                      |
+| `postLoadTransformCallback`     | —                         | `(transformer, itemRef) => transformer`         | Change each item's XML after it loads, before it renders. Deprecated in 10.x for `qc-item-transform` (Hooks).                                                                                                                                                                                              | exists                                                      |
+| `postLoadTestTransformCallback` | —                         | `(transformer) => transformer`                  | Same, for the test XML. Deprecated in 10.x for `qc-test-transform` (Hooks).                                                                                                                                                                                                                                | exists                                                      |
 | `validationDisplayMode`         | `validation-display-mode` | `'inline' \| 'native' \| 'both' \| 'none'`      | Where validity messages show (default `inline`).                                                                                                                                                                                                                                                           | attribute (phase 6)                                         |
 | `disableAtMaxChoices`           | `disable-at-max-choices`  | `boolean`                                       | Disable the other choices once `max-choices` is reached.                                                                                                                                                                                                                                                   | attribute (phase 6)                                         |
 | `allowReorder`                  | `allow-reorder`           | `boolean \| undefined`                          | Let placed chips be reordered (default per interaction).                                                                                                                                                                                                                                                   | attribute (phase 6)                                         |
@@ -162,10 +162,13 @@ Listen on the test; `detail` is typed in `HTMLElementEventMap`.
 | `qc-item-answer-key-shown`   | The answer key has rendered (`showCorrectResponse`, or after scoring). Decorate it here.                                                                                                                                                                                       | `{ item, elements }`                                     | no         | new                                                 |
 | `qc-item-correction-shown`   | The candidate's verdicts have rendered (`showCandidateCorrection`, or after scoring).                                                                                                                                                                                          | `{ item, elements }`                                     | no         | new                                                 |
 | `qc-item-rubric-place`       | A rubric block is about to be placed. `preventDefault()` keeps it where it is.                                                                                                                                                                                                 | `{ className, element }`                                 | yes        | `qc-item-rubric-placement`                          |
+| `qc-item-stimulus-place`     | A stimulus (`qti-assessment-stimulus-ref`) is about to be loaded into its item. `preventDefault()` and place the text yourself (10.x, roadmap 5 phase 22).                                                                                                                     |
+| `qc-test-transform`          | The test XML loaded, before it renders. Change it through `detail.transformer`; `detail.waitUntil(promise)` for async work (10.x, phase 22).                                                                                                                                   |
+| `qc-item-transform`          | An item's XML loaded, before it renders. The same, with `detail.itemRef` (10.x, phase 22).                                                                                                                                                                                     |
 
 **Naming.** `qc-<test|item>-<word>`. A notification is past tense (`navigated`, `hidden`). A
 cancelable event that asks before something happens is the plain verb (`feedback-show`,
-`rubric-place`). There is nothing else, except `<test-stamp>`'s `qc-stamp-context-updated`
+`rubric-place`, `stimulus-place`, `transform`). There is nothing else, except `<test-stamp>`'s `qc-stamp-context-updated`
 (decided 2026-11-27; see `<test-stamp>`).
 
 **Gone from the host API** (they stay internal or fold into the table above):
@@ -273,7 +276,7 @@ document.querySelector('#check').onclick = () => qtiItem.endAttempt();
 | `qtiContext`                | —                         | `QtiContext`                               | Candidate, environment and the shuffle `seed` for a first load. On resume the seed in `state` wins.                                        | exists                                           |
 | `disabled`                  | `disabled`                | `boolean`                                  | Locks the item: no input, no focus.                                                                                                        | on the inner item only                           |
 | `readonly`                  | `readonly`                | `boolean`                                  | Shows the answers, takes no input.                                                                                                         | on the inner item only                           |
-| `postLoadTransformCallback` | —                         | `(transformer) => transformer`             | Change the item XML after it loads, before it renders.                                                                                     | new; only `qti-test` has it                      |
+| `postLoadTransformCallback` | —                         | `(transformer) => transformer`             | Change the item XML after it loads, before it renders. Deprecated in 10.x for `qc-item-transform`.                                         | new; only `qti-test` has it                      |
 | `validationDisplayMode`     | `validation-display-mode` | `'inline' \| 'native' \| 'both' \| 'none'` | Where validity messages show (default `inline`).                                                                                           | attribute (phase 6)                              |
 | `disableAtMaxChoices`       | `disable-at-max-choices`  | `boolean`                                  | Disable the other choices once `max-choices` is reached.                                                                                   | attribute (phase 6)                              |
 | `allowReorder`              | `allow-reorder`           | `boolean \| undefined`                     | Let placed chips be reordered (default per interaction).                                                                                   | attribute (phase 6)                              |
@@ -309,20 +312,22 @@ simultaneous part is a paper exam"). An item stored from a test restores into a 
 The item events from the `<qti-test>` table, plus the ones a standalone item needs. Inside a test
 they reach `<qti-test>`; on their own they reach `<qti-item>`.
 
-| Event                      | When                                                                                                                | `detail`                                                 | Cancelable | Now                                        |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------- | ------------------------------------------ |
-| `qc-item-loaded`           | The item XML is parsed; declarations are known.                                                                     | `{ identifier }`                                         | no         | new                                        |
-| `qc-item-load-failed`      | The XML could not be loaded or parsed.                                                                              | `{ src, message }`                                       | no         | new; today a `console.error`               |
-| `qc-item-rendered`         | The item is in the page. Decorate it here; read the ref id in a microtask.                                          | `QtiAssessmentItem`                                      | no         | exists                                     |
-| `qc-item-state-changed`    | `state` changed. The one event to persist on.                                                                       | `QtiItemState`                                           | no         | new                                        |
-| `qc-item-response-changed` | The candidate changed an answer.                                                                                    | `{ item, responseIdentifier, response }`                 | no         | exists                                     |
-| `qc-item-attempt-ended`    | A counted attempt ended; its outcomes are final. Not for `setOutcomes()`, nor for a run that does not count (Q-63). | `{ item, numAttempts, completionStatus }`                | no         | exists (10.0; see the gap below the table) |
-| `qc-item-outcomes-changed` | Scoring applied outcomes, with their final values.                                                                  | `{ item, outcomes }`                                     | no         | exists                                     |
-| `qc-item-feedback-show`    | Feedback is about to show; `preventDefault()` keeps it hidden.                                                      | `{ kind, identifier, outcomeIdentifier, element, item }` | yes        | `qc-feedback-show`                         |
-| `qc-item-feedback-hidden`  | Feedback that was shown is hidden again.                                                                            | same                                                     | no         | `qc-feedback-hide`                         |
-| `qc-item-answer-key-shown` | The answer key has rendered (`showCorrectResponse`, or after scoring). Decorate it here.                            | `{ item, elements }`                                     | no         | new                                        |
-| `qc-item-correction-shown` | The candidate's verdicts have rendered (`showCandidateCorrection`, or after scoring).                               | `{ item, elements }`                                     | no         | new                                        |
-| `qc-item-rubric-place`     | A rubric block is about to be placed; `preventDefault()` keeps it.                                                  | `{ className, element }`                                 | yes        | `qc-item-rubric-placement`                 |
+| Event                      | When                                                                                                                | `detail`                                                 | Cancelable | Now                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ---------- | ------------------------------------------------------------------ |
+| `qc-item-loaded`           | The item XML is parsed; declarations are known.                                                                     | `{ identifier }`                                         | no         | new                                                                |
+| `qc-item-load-failed`      | The XML could not be loaded or parsed.                                                                              | `{ src, message }`                                       | no         | new; today a `console.error`                                       |
+| `qc-item-rendered`         | The item is in the page. Decorate it here; read the ref id in a microtask.                                          | `QtiAssessmentItem`                                      | no         | exists                                                             |
+| `qc-item-state-changed`    | `state` changed. The one event to persist on.                                                                       | `QtiItemState`                                           | no         | new                                                                |
+| `qc-item-response-changed` | The candidate changed an answer.                                                                                    | `{ item, responseIdentifier, response }`                 | no         | exists                                                             |
+| `qc-item-attempt-ended`    | A counted attempt ended; its outcomes are final. Not for `setOutcomes()`, nor for a run that does not count (Q-63). | `{ item, numAttempts, completionStatus }`                | no         | exists (10.0; see the gap below the table)                         |
+| `qc-item-outcomes-changed` | Scoring applied outcomes, with their final values.                                                                  | `{ item, outcomes }`                                     | no         | exists                                                             |
+| `qc-item-feedback-show`    | Feedback is about to show; `preventDefault()` keeps it hidden.                                                      | `{ kind, identifier, outcomeIdentifier, element, item }` | yes        | `qc-feedback-show`                                                 |
+| `qc-item-feedback-hidden`  | Feedback that was shown is hidden again.                                                                            | same                                                     | no         | `qc-feedback-hide`                                                 |
+| `qc-item-answer-key-shown` | The answer key has rendered (`showCorrectResponse`, or after scoring). Decorate it here.                            | `{ item, elements }`                                     | no         | new                                                                |
+| `qc-item-correction-shown` | The candidate's verdicts have rendered (`showCandidateCorrection`, or after scoring).                               | `{ item, elements }`                                     | no         | new                                                                |
+| `qc-item-rubric-place`     | A rubric block is about to be placed; `preventDefault()` keeps it.                                                  | `{ className, element }`                                 | yes        | `qc-item-rubric-placement`                                         |
+| `qc-item-stimulus-place`   | A stimulus is about to be loaded into the item; `preventDefault()` and place it yourself.                           | `{ identifier, href, element, item }`                    | yes        | `qti-assessment-stimulus-ref-connected` (internal); 10.x, phase 22 |
+| `qc-item-transform`        | The item XML loaded, before it renders; change it through `detail.transformer`, `waitUntil` for async work.         | `{ transformer, itemRef?, waitUntil }`                   | no         | `postLoadTransformCallback`; 10.x, phase 22                        |
 
 `qc-item-loaded`, `qc-item-state-changed` and `qc-item-attempt-ended` are sent inside a test too; there
 `qc-test-state-changed` still carries the whole test.
@@ -355,24 +360,30 @@ are the third kind. Everything on this list is already in the tables above. This
 
 **Which form a hook takes:**
 
-- It must **return a value** (transformed XML): a callback property.
+- It **changes what we are about to do** (the XML before render): an event named with the plain verb
+  (`qc-item-transform`), whose `detail` holds what to change; every listener changes it in place, and
+  `detail.waitUntil(promise)` makes us wait for async work. Listeners add up; there is nothing to
+  cancel.
+- It **replaces what we do** (backend scoring, phase 21): a cancelable event, with `preventDefault()`
+  and `detail.respondWith(promise)`; one listener answers.
 - It may **stop us**: a cancelable event, named with the plain verb (`feedback-show`).
 - It lets you **decorate after we render**: a notification event, past tense (`rendered`, `shown`).
 - It **injects markup or CSS**: a `<template>` child.
 
-| Hook                                                       | Kind             | When                                   | What you can do                                                                                 |
-| ---------------------------------------------------------- | ---------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `postLoadTestTransformCallback`                            | callback         | the test XML loaded, before render     | Change the test XML.                                                                            |
-| `postLoadTransformCallback` (test and item)                | callback         | each item's XML loaded, before render  | Change the item XML; with `extendElementName`, render your own subclass of one of our elements. |
-| `qc-item-feedback-show`                                    | cancelable event | feedback is about to show              | Stop it and show the content yourself.                                                          |
-| `qc-item-rubric-place`                                     | cancelable event | a rubric block is about to move        | Keep it where it is.                                                                            |
-| `qc-item-rendered` (and `qc-test-navigated`'s `items`)     | event            | an item is in the page                 | Decorate or annotate the item, once per render.                                                 |
-| `qc-item-answer-key-shown`                                 | event            | the answer key has rendered            | Decorate the answer key: a heading, an icon.                                                    |
-| `qc-item-correction-shown`                                 | event            | the candidate's verdicts have rendered | Decorate the verdicts.                                                                          |
-| `<template item-ref>` in `qti-test`                        | template         | each item renders                      | Your markup per item.                                                                           |
-| `<template><style>` in `test-container` / `item-container` | template         | the container's shadow root is created | Our sheets that must reach inside it, such as `corrections-css` (see Styling).                  |
-| `qc-item-attempt-ended`                                    | event            | an attempt ended, outcomes are final   | Act on the result: switch the view, show the answer key, log the attempt.                       |
-| the requests (`qc-test-*`, `qc-item-*` you send)           | cancelable event | one of our plugins asks for an action  | `preventDefault()` and do it yourself: ask before `qc-test-submit`. Not built (phase 21).       |
+| Hook                                                           | Kind              | When                                   | What you can do                                                                                 |
+| -------------------------------------------------------------- | ----------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `qc-test-transform` (`postLoadTestTransformCallback` until 11) | event + waitUntil | the test XML loaded, before render     | Change the test XML (10.x, phase 22).                                                           |
+| `qc-item-transform` (`postLoadTransformCallback` until 11)     | event + waitUntil | each item's XML loaded, before render  | Change the item XML; with `extendElementName`, render your own subclass of one of our elements. |
+| `qc-item-stimulus-place`                                       | cancelable event  | a stimulus is about to load            | Place the text yourself: your own column, once per `href` (10.x, phase 22).                     |
+| `qc-item-feedback-show`                                        | cancelable event  | feedback is about to show              | Stop it and show the content yourself.                                                          |
+| `qc-item-rubric-place`                                         | cancelable event  | a rubric block is about to move        | Keep it where it is.                                                                            |
+| `qc-item-rendered` (and `qc-test-navigated`'s `items`)         | event             | an item is in the page                 | Decorate or annotate the item, once per render.                                                 |
+| `qc-item-answer-key-shown`                                     | event             | the answer key has rendered            | Decorate the answer key: a heading, an icon.                                                    |
+| `qc-item-correction-shown`                                     | event             | the candidate's verdicts have rendered | Decorate the verdicts.                                                                          |
+| `<template item-ref>` in `qti-test`                            | template          | each item renders                      | Your markup per item.                                                                           |
+| `<template><style>` in `test-container` / `item-container`     | template          | the container's shadow root is created | Our sheets that must reach inside it, such as `corrections-css` (see Styling).                  |
+| `qc-item-attempt-ended`                                        | event             | an attempt ended, outcomes are final   | Act on the result: switch the view, show the answer key, log the attempt.                       |
+| the requests (`qc-test-*`, `qc-item-*` you send)               | cancelable event  | one of our plugins asks for an action  | `preventDefault()` and do it yourself: ask before `qc-test-submit`. Not built (phase 21).       |
 
 Not hooks: `qc-test-state-changed`, `qc-item-response-changed` and `qc-item-outcomes-changed` report
 only; a method you call yourself sends no request; subclassing `Interaction` or `QtiFeedback` is
@@ -826,6 +837,7 @@ These still work for one major, then go. Each warns once in development.
 | `qti-stamp-context-updated` (from `<test-stamp>`)                                                                                                                  | `qc-stamp-context-updated`                                                                                       | Sent next to the new name.                                                                                       |
 | `testContext` (on `qti-test`)                                                                                                                                      | `state`; `computedContext` in a plugin; `item(id)`                                                               | Reading works until 11; assigning it is ignored (T8d2).                                                          |
 | `sessionContext` (on `qti-test`), `SessionContext` (type)                                                                                                          | `state`; `computedContext` in a plugin; `view`                                                                   | Reading works until 11; `view` follows the `view` property.                                                      |
+| `postLoadTransformCallback`, `postLoadTestTransformCallback` (deprecated in 10.x, gone in 11)                                                                      | `qc-item-transform`, `qc-test-transform` (Hooks)                                                                 |
 | `TestContext`, `ItemContext` (types)                                                                                                                               | `state` and `item(id)`                                                                                           | Deprecated with `testContext`; removed in 11.                                                                    |
 
 `updateItemVariables(itemRefId, variables, state?)` stays as it is for now: it also sets the
@@ -886,6 +898,31 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   shadow roots. This page says it is unsupported; closing the shadow roots would break hosts today.
 
 ## Decided
+
+- **Hooks are events; the transform callbacks and stimulus placement become events** (2026-12-12,
+  user; to build in roadmap 5 phase 22, 10.x). Supersedes "It must return a value: a callback
+  property" in Hooks.
+
+  - `qc-test-transform` and `qc-item-transform` (`{ transformer, itemRef?, waitUntil }`) replace
+    `postLoadTestTransformCallback` and `postLoadTransformCallback`. A listener changes the XML in
+    place through `detail.transformer` (its methods edit one shared document and return it), and
+    calls `detail.waitUntil(promise)` for async work; we wait for every promise, then render. Several
+    listeners add up, so a plugin and the host can both take part; a property holds one function,
+    and the next assignment drops the first. The callbacks keep working through 10.x, run after the
+    listeners, warn once, and go in 11. Rejected: `respondWith` here (one listener's result
+    replaces the rest; it stays the form for a hook that replaces our default, backend scoring);
+    the names `qc-post-load-…-callback` (they say how we call it, not what happens).
+  - `qc-item-stimulus-place` (`{ identifier, href, element, item }`, cancelable) makes the internal
+    `qti-assessment-stimulus-ref-connected` public, as `qc-item-rubric-place` did for rubric
+    blocks. Not caught, the text loads into the item's `[data-stimulus-idref]` slot as now; caught,
+    the host loads and places it (qti-player's examen column, CitoTestUit's own code). The old
+    name stays as an alias for one major.
+  - The rule: a hook that changes what we are about to do is an event with `waitUntil`;
+    one that replaces what we do is a cancelable event with `respondWith`. Hooks then come in one
+    form, apart from the `<template>` children for markup and CSS.
+  - To design in phase 22: a listener must be added before the XML loads (in the module that sets
+    `src`, as with the property today); whether the "prepare" hook ("The basic profile is not in
+    10.0" below) is `qc-test-prepare` with `detail.seed`.
 
 - **`qc-item-rendered` keeps the item as `detail`, and its order** (2026-12-11, user; issue #550,
   closed without a code change, from the CitoTestUit upgrade report). The `{ item, refIdentifier }`
