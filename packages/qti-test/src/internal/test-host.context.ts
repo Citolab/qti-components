@@ -1,6 +1,6 @@
 import { createContext } from '@lit/context';
 
-import type { ConfigContext, QtiContext } from '@qti-components/base';
+import type { ComputedContext, ConfigContext, QtiContext } from '@qti-components/base';
 import type { Clock } from '@qti-components/delivery';
 import type { QtiTestTiming } from '../types/qti-test-state';
 import type { transformTestApi } from '@qti-components/transformers';
@@ -62,6 +62,11 @@ export interface TestHost extends HTMLElement {
    * (roadmap 1, T6). T5 (a part's time limit) and T7 (leaving a part) submit through it too.
    */
   submitTestParts?: (() => void) | null;
+  /**
+   * Set by `test-navigation`, which derives it: the `computedContext` as it is now, each item with its
+   * lifecycle state and declared variables. `assessmentResult()` reports the item sessions from it.
+   */
+  currentComputedContext?: (() => ComputedContext | undefined) | null;
   /**
    * Set by `test-navigation`, which keeps the item sessions: asked by `showSolution()` to enter
    * (`show` true) or leave the solution state of `itemRefId`. Answers why it refused, or null when

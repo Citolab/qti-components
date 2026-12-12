@@ -29,6 +29,28 @@ export type areaShape = 'default' | 'circle' | 'rect' | 'ellipse' | 'poly';
 export const asSeed: (value: unknown) => Seed | undefined;
 
 // @public (undocumented)
+export interface AssessmentResult {
+    // (undocumented)
+    context: ResultContext;
+    // (undocumented)
+    itemResult?: ItemResult[];
+    // (undocumented)
+    testResult?: TestResult;
+}
+
+// @public
+export interface AssessmentResultOptions {
+    sessionIdentifiers?: {
+        sourceID: string;
+        identifier: string;
+    }[];
+    sourcedId?: string;
+}
+
+// @public
+export function assessmentResultXml(result: AssessmentResult): string;
+
+// @public (undocumented)
 export type BaseType = 'boolean' | 'directedPair' | 'duration' | 'float' | 'integer' | 'string' | 'identifier' | 'pair' | 'point' | 'record';
 
 // @public (undocumented)
@@ -439,6 +461,23 @@ export class ItemPrintVariables extends LitElement {
     static styles: lit.CSSResult;
 }
 
+// @public (undocumented)
+export interface ItemResult {
+    // (undocumented)
+    candidateComment?: string;
+    datestamp: string;
+    identifier: string;
+    // (undocumented)
+    outcomeVariables?: OutcomeVariableResult[];
+    // (undocumented)
+    responseVariables?: ResponseVariableResult[];
+    sequenceIndex?: number;
+    // (undocumented)
+    sessionStatus: ResultSessionStatus;
+    // (undocumented)
+    templateVariables?: OutcomeVariableResult[];
+}
+
 // @public
 export type ItemRules = {
     readonly attemptsLeft: boolean;
@@ -545,6 +584,8 @@ export interface ITestProcessingMixin {
 
 // @public (undocumented)
 export interface ITestStateMixin {
+    // Warning: (ae-forgotten-export) The symbol "AssessmentResultOptions_2" needs to be exported by the entry point index.d.ts
+    assessmentResult(options?: AssessmentResultOptions_2): AssessmentResult;
     // Warning: (ae-forgotten-export) The symbol "Clock" needs to be exported by the entry point index.d.ts
     clock: Clock;
     // @internal (undocumented)
@@ -657,6 +698,18 @@ export interface OutcomeVariable extends VariableDeclaration<string | string[] |
     // (undocumented)
     interpolationTable?: InterpolationTableEntry[];
     matchTable?: Map<number, string>;
+}
+
+// @public
+export interface OutcomeVariableResult {
+    // (undocumented)
+    baseType?: ResultBaseType;
+    // (undocumented)
+    cardinality: ResultCardinality;
+    // (undocumented)
+    identifier: string;
+    // (undocumented)
+    value?: ResultValue[];
 }
 
 // Warning: (ae-forgotten-export) The symbol "QtiTestPluginState_2" needs to be exported by the entry point index.d.ts
@@ -3136,6 +3189,49 @@ export interface ResponseVariable extends VariableDeclaration<string | string[] 
 }
 
 // @public (undocumented)
+export interface ResponseVariableResult {
+    // (undocumented)
+    baseType?: ResultBaseType;
+    // (undocumented)
+    candidateResponse: {
+        value?: ResultValue[];
+    };
+    // (undocumented)
+    cardinality: ResultCardinality;
+    // (undocumented)
+    identifier: string;
+}
+
+// @public (undocumented)
+export type ResultBaseType = 'boolean' | 'directedPair' | 'duration' | 'file' | 'float' | 'identifier' | 'integer' | 'pair' | 'point' | 'string' | 'uri';
+
+// @public (undocumented)
+export type ResultCardinality = 'single' | 'multiple' | 'ordered' | 'record';
+
+// @public (undocumented)
+export interface ResultContext {
+    // (undocumented)
+    sessionIdentifiers?: {
+        sourceID: string;
+        identifier: string;
+    }[];
+    sourcedId?: string;
+}
+
+// @public
+export type ResultSessionStatus = 'initial' | 'pendingSubmission' | 'pendingResponseProcessing' | 'pendingExternalScoring' | 'final';
+
+// @public
+export interface ResultValue {
+    // (undocumented)
+    baseType?: ResultBaseType;
+    // (undocumented)
+    fieldIdentifier?: string;
+    // (undocumented)
+    value: string;
+}
+
+// @public (undocumented)
 export interface RubricPlacement {
     // (undocumented)
     className: string;
@@ -3424,6 +3520,15 @@ export class TestPrev extends LitElement {
     static styles: lit.CSSResult;
     // (undocumented)
     willUpdate(_changedProperties: Map<string | number | symbol, unknown>): void;
+}
+
+// @public (undocumented)
+export interface TestResult {
+    // (undocumented)
+    datestamp: string;
+    identifier: string;
+    // (undocumented)
+    outcomeVariables?: OutcomeVariableResult[];
 }
 
 // @public

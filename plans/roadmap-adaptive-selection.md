@@ -36,7 +36,7 @@ graph LR
 
 | #   | Phase                         | Needs  | Status |
 | --- | ----------------------------- | ------ | ------ |
-| A1  | Item results                  | none   | todo   |
+| A1  | Item results                  | none   | done   |
 | A2  | Adaptive section in the model | none   | todo   |
 | A3  | The CAT sequencing loop       | A1, A2 | todo   |
 | A4  | Stages and resume             | A3     | todo   |
@@ -47,9 +47,10 @@ graph LR
 
 ### A1. Item results
 
-- [ ] An item session becomes a QTI Results Reporting `itemResult`: its lifecycle state (T3), its
+- [x] An item session becomes a QTI Results Reporting `itemResult`: its lifecycle state (T3), its
       response, outcome and template variables, `numAttempts`, `duration` and `completionStatus`.
-- [ ] A pure function in `delivery` over the session state; the CAT engine is sent these.
+- [x] A pure function in `delivery` over the session state; the CAT engine is sent these
+      (`itemResult`, `assessmentResultXml`; on `qti-test` as `assessmentResult()`).
 
 Done when: an `itemResult` validates against the Results Reporting schema for each lifecycle state.
 

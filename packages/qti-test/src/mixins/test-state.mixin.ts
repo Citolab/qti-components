@@ -5,10 +5,12 @@ import { QTI_TEST_STATE_VERSION } from '../types/qti-test-state';
 import { dispatchPublic, listenPublic } from '../public-events';
 import { stateFromContexts } from '../state-from-contexts';
 import { qtiTestStateFromDeliveryState } from '../internal/delivery-state-conversion';
+import { assessmentResult } from '../internal/assessment-result';
 
 import type { PropertyValues } from 'lit';
 import type { StateRefusal } from '../public-events';
-import type { Clock } from '@qti-components/delivery';
+import type { AssessmentResult, Clock } from '@qti-components/delivery';
+import type { ComputedContext } from '@qti-components/base';
 import type { QtiTestState, QtiTestStateSession, QtiTestTiming } from '../types/qti-test-state';
 import type { TestBaseInterface } from './test-base';
 
@@ -44,6 +46,19 @@ export interface ITestStateMixin {
   get state(): QtiTestState;
   set state(value: QtiTestState | Promise<QtiTestState | null>);
   /**
+   * The candidate's results as QTI 3 Results Reporting: the test outcomes as `testResult`, and an
+   * `itemResult` per item in the order the candidate meets them (`sequenceIndex` from 1), with its
+   * responses, template values and outcomes as they are now. Each item's `sessionStatus` says what
+   * its values stand for: `initial` before it was shown, `pendingSubmission` while the candidate can
+   * still change the responses, `pendingResponseProcessing` when a closed item's scores wait for its
+   * simultaneous part to be submitted, and `final` after its attempt was scored.
+   *
+   * The object uses the names of the Results Reporting XSD, which the IMS CAT 1.0 JSON binding
+   * shares, so it can go to a CAT engine's `submitResults` as it is; `assessmentResultXml` writes it
+   * as the XML document. `sourcedId` defaults to `qtiContext`'s `candidateIdentifier`.
+   */
+  assessmentResult(options?: AssessmentResultOptions): AssessmentResult;
+  /**
    * Waits for a promised `state` and answers the seed of the state the test will start from, or
    * null. `test-container` selects and shuffles with it. @internal
    */
@@ -63,6 +78,18 @@ export interface ITestStateMixin {
   updateTiming(timing: QtiTestTiming | null): void;
   /** @internal */
   saveTiming(): void;
+}
+
+/**
+ * Who and which session `assessmentResult()` reports on (its `context`).
+ *
+ * @public
+ */
+export interface AssessmentResultOptions {
+  /** The candidate; `qtiContext`'s `candidateIdentifier` when left out. */
+  sourcedId?: string;
+  /** The host's identifiers for this session, each with the system that issued it. */
+  sessionIdentifiers?: { sourceID: string; identifier: string }[];
 }
 
 /** The browser's clock, monotonic: setting the system time back gains the candidate nothing. */
@@ -190,6 +217,30 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
         }
       }
       this.sessionContext = { ...this.sessionContext, plugins: next };
+    }
+
+    /**
+     * Set by `test-navigation` (`TestHost.currentComputedContext`): the `computedContext` as it is now.
+     * @internal
+     */
+    declare currentComputedContext?: (() => ComputedContext | undefined) | null;
+
+    assessmentResult(options: AssessmentResultOptions = {}): AssessmentResult {
+      const candidate = this.qtiContext?.QTI_CONTEXT?.candidateIdentifier;
+      const sourcedId = options.sourcedId ?? (candidate || undefined);
+      return assessmentResult({
+        computedContext: this.currentComputedContext?.(),
+        delivery: this.deliveryState,
+        testIdentifier: this._testElement?.identifier ?? '',
+        testOutcomes: this.testContext.testOutcomeVariables ?? [],
+        context: {
+          ...(sourcedId ? { sourcedId } : {}),
+          ...(options.sessionIdentifiers?.length
+            ? { sessionIdentifiers: options.sessionIdentifiers.map(s => ({ ...s })) }
+            : {})
+        },
+        datestamp: new Date(this.clock.now()).toISOString()
+      });
     }
 
     get state(): QtiTestState {
