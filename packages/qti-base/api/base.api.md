@@ -190,6 +190,8 @@ export interface FormAssociatedInteraction extends HTMLElement {
 // @public
 export abstract class Interaction extends LitElement implements ValidatableInteraction {
     constructor();
+    // @internal
+    get adoptingFirstResponse(): boolean;
     // (undocumented)
     protected clearInlineValidationMessage(): void;
     configContext: ConfigContext;

@@ -167,3 +167,58 @@ export const ATestStateAnswerChangeClearsTheVerdicts: Story = {
     });
   }
 };
+
+/**
+ * Not a change: an item that renders while candidate correction holds gets its answer back from the
+ * test's state, and that restore must not take the verdicts away (found by qti-player's wikiwijs
+ * review on 10.0.0-next.79).
+ */
+export const AnItemShownAgainKeepsItsVerdictsWhileCandidateCorrectionHolds: Story = {
+  parameters: { testTimeout: 60000 },
+  render: () =>
+    mountWithCorrections(`<qti-test navigate="item">
+  <test-navigation>
+    <test-container test-url="${GETTING_STARTED_TEST}"></test-container>
+  </test-navigation>
+</qti-test>`),
+  play: async ({ canvasElement, step }) => {
+    const root = canvasElement.querySelector('div')!.shadowRoot!;
+    const test = root.querySelector('qti-test') as unknown as Correctable & {
+      navigateTo(type: 'item', id: string): void;
+    };
+    const container = root.querySelector<HTMLElement>('test-container');
+    const first = await loaded(container, 'qti-choice-interaction');
+
+    await step('Candidate answers Heat on the first item, which is wrong, and goes to the next item', async () => {
+      await userEvent.click(within(first as unknown as HTMLElement).getByText('Heat'));
+      test.navigateTo('item', 'GS-leaf');
+      await waitFor(
+        () => {
+          const item = container?.shadowRoot?.querySelector('qti-assessment-item');
+          if (item?.getAttribute('identifier') === first.getAttribute('identifier')) throw new Error('still on item 1');
+        },
+        { timeout: 15000 }
+      );
+    });
+
+    await step('Candidate correction is shown, and the candidate goes back to the first item', async () => {
+      test.showCandidateCorrection(true);
+      test.navigateTo('item', 'GS-photosynthesis');
+    });
+
+    await step('The first item shows Heat again, marked wrong', async () => {
+      const item = await waitFor(
+        () => {
+          const shown = container?.shadowRoot?.querySelector<HTMLElement>('qti-assessment-item');
+          if (shown?.getAttribute('identifier') !== first.getAttribute('identifier')) throw new Error('not back yet');
+          if (!shown.querySelector('qti-choice-interaction')) throw new Error('not rendered yet');
+          return shown;
+        },
+        { timeout: 15000 }
+      );
+      const interaction = item.querySelector('qti-choice-interaction')!;
+      await waitFor(() => expect((interaction as unknown as VerdictHost).response).toBe('heat'));
+      await waitFor(() => expect(verdict(interaction)).toEqual({ ...NO_VERDICT, incorrect: true }), { timeout: 5000 });
+    });
+  }
+};

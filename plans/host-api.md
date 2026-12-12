@@ -108,7 +108,9 @@ backend result goes back in unchanged.
 
 `showCorrectResponse` and `showCandidateCorrection` hold until the next call (decided 2026-12-04):
 navigation and a view change keep them, and an item rendered later arrives with them. Scorer view
-shows the answer key whatever was asked; a changed answer clears its item's verdicts.
+shows the answer key whatever was asked; a changed answer clears its item's verdicts (not yet on
+the drag-and-drop interactions, decided 2026-12-11), and an item shown again, its answer restored from
+the state, arrives judged.
 
 ### Functions from `@qti-components/test`
 

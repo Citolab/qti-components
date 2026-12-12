@@ -952,3 +952,16 @@ does, and is the reference to copy from:
 Evidence: run in qti-player's `tests/Wikiwijs.test.ts` (wrong, wrong again, right; the Volgende
 lock; the candidate's grade; the review with the key) on `10.0.0-next.75` against the demonstration
 test; the host itself not run, its code paths read from the 2026-12-10 survey
+
+### A changed answer takes the verdicts away; an item shown again keeps them (#255)
+
+Status: behaviour change (10.0), recommended: the player's own clearing can go
+Members: `showCandidateCorrection` on `qti-test`
+Do: a choice's or text entry's verdicts now go when its answer changes, whichever way: the
+candidate, `updateItemVariables`, `state` or a write to `response`. The player's
+`showCandidateCorrection(false)` on `qc-item-response-changed` (`player.ts:322-340`) can go for
+those. An item shown again with `showCandidateCorrection(true)` in force, its answer restored from
+the state, arrives judged, as the review after submit needs. Drag-and-drop interactions keep 9's
+behaviour: their verdicts stay on a host write, so keep the player's clearing for them (decided
+2026-12-11, to revisit).
+Evidence: the qti-components stories "Regression/corrections #255"; the host not run
