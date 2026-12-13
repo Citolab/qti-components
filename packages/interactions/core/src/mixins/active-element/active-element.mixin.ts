@@ -129,8 +129,14 @@ export function ActiveElementMixin<T extends Constructor<LitElement>>(
       }
     }
 
-    @watch('disabled', { waitUntilFirstUpdate: true })
+    /*
+     * Also on the first update: a choice disabled after it connected but before it first rendered
+     * (its interaction disabled from the start) shows it then. Before that update an enabled choice
+     * is left alone, so an authored `tabindex` stays.
+     */
+    @watch('disabled')
     handleDisabledChange(_oldValue: boolean, disabled: boolean) {
+      if (!disabled && !this.hasUpdated) return;
       // Mirror the semantic onto ElementInternals: the ARIA property feeds the accessibility
       // tree, the custom state feeds CSS (`:state(disabled)`). Only assert them when actually
       // disabled and clear them otherwise, so an enabled element carries no disabled semantics.
@@ -145,8 +151,9 @@ export function ActiveElementMixin<T extends Constructor<LitElement>>(
       this.tabIndex = disabled ? -1 : 0;
     }
 
-    @watch('readonly', { waitUntilFirstUpdate: true })
+    @watch('readonly')
     handleReadonlyChange(_oldValue: boolean, readonly: boolean) {
+      if (!readonly && !this.hasUpdated) return;
       if (readonly) {
         this.internals.ariaReadOnly = 'true';
         this.internals.states.add('readonly');

@@ -35,8 +35,9 @@ formative flow was run, in qti-player's wikiwijs example; the host itself was no
     `setOutcomes`, with the verdict from the score (Q-54; "A hand-scored open question …" below).
   - Not covered by any test: a host-shaped test of this flow is on the list before 10.0
     (ROADMAP.md → Left before 10.0).
-- **Before 10.0 for both:** a resumed item whose attempts are used still takes a click on its choices
-  (roadmap 5 phase 10 → Found), to fix before 10.0.
+- **Fixed for both (2026-12-13):** a resumed item whose attempts are used took a click on its
+  choices (roadmap 5 phase 10 → Found); it no longer does, run in `kennisnet.spec.ts`. Use the
+  release that carries the fix.
 - **Not in 10.0, the player keeps patching:** the "Juiste antwoord" heading and the verdict icons
   wait for `qc-item-answer-key-shown` and `qc-item-correction-shown` (roadmap 5 phase 9, 10.x);
   until then the shadow DOM patches stay, and they may break in a minor ("Not in the library, still

@@ -122,10 +122,11 @@ host or a contract 10.0 publishes needs it, or because it is a check to make bef
 everything else found so far is placed in 10.x below or in "Not yet in a sub-roadmap".
 
 - [ ] 5·11 ship the major (its steps in [roadmap-host-api.md](roadmap-host-api.md)).
-- [ ] Fix: a resumed item whose attempts are used is `disabled`, but its choices still take a click
+- [x] Fix: a resumed item whose attempts are used is `disabled`, but its choices still take a click
       (roadmap 5 phase 10 → Found; `choices.mixin.ts` watches `disabled` with
       `waitUntilFirstUpdate`, so an interaction disabled from its first render never passes it on).
-      Every host that resumes a session meets it; `kennisnet.spec.ts` holds it as an `it.todo`.
+      Every host that resumes a session meets it. Done 2026-12-13: the choices and active-element
+      mixins pass `disabled` and `readonly` on from the first render; `kennisnet.spec.ts` runs it.
 - [ ] A changeset under `.changeset/pre/` is never released: #559's was put there, so
       `@qti-components/extended` did not ship `activeTestpart.submitted` until PR #562 moved it
       (found 2026-12-11). `changeset-check` fails a PR that adds a file there.
@@ -233,6 +234,11 @@ before 10.0 (its Q2). N4 needs the basic profile, an experiment after 10.0.
 
 **Also in 10.x, from "Found":**
 
+- first after 10.0 (decided 2026-12-13, user): the slider, the PCI and the custom interaction take
+  input while `disabled`. The slider's mouse and touch handlers never read it, the PCI locks only
+  on an explicit `disable()`, and the custom interaction reads it nowhere; so a resumed item whose
+  attempts are used still takes an answer there. Found writing the fix for its choices, where the
+  other interactions were read (not run) and do refuse input;
 - the lifecycle, time and position move onto the live `DeliveryState` (T8d2), and the
   characterization spec `qti-test-state-json.spec.ts` is rewritten once a public way to answer an
   item exists;

@@ -367,8 +367,10 @@ entries in `kennisnet.md`):
 - A bug: a resumed item whose attempts are used is `disabled` and its choice interaction is
   `disabled`, but its choices are not, so a click still changes the response (run). Read from
   source: `choices.mixin.ts` watches `disabled` with `waitUntilFirstUpdate`, so an interaction
-  disabled from its first render never passes it on. Not fixed here; an `it.todo` in the suite.
-  To fix before 10.0 (ROADMAP.md → Left before 10.0, judged 2026-12-12).
+  disabled from its first render never passes it on. Fixed 2026-12-13: the choices and
+  active-element mixins pass `disabled` and `readonly` on from the first render (only `true` before
+  it, so a choice authored disabled stays so); `kennisnet.spec.ts` runs it. Latent since 2023, it
+  showed once #344 locked used items as they render.
 - `navigateTo` to the item on screen fetches and renders it again, so Kennisnet's reload after submit
   needs no request from the page. `href` is reachable through `qc-test-loaded`'s test element.
 - Four questions that need a decision, in host-api.md → Open decisions: whether `<test-navigation>`
