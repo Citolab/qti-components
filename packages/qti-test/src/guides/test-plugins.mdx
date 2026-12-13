@@ -16,9 +16,9 @@ public API. The test's own code does not know about it: nothing in the core impo
 Delete the plugin and nothing in the test needs to change.
 
 The plugins in this repository live in two packages. `@qti-components/test` keeps one (submit) and registers them with the rest of its elements. The others (the navigation links, stamp, the scoring, print and view helpers, bookmark, text-to-speech, zoom and the character sheet) are
-`@qti-components/extended`, a package of its own that is not part of `@citolab/qti-components`: install it next to the umbrella and import it once
-(`import '@qti-components/extended'`). It registers only its own tags, so it loads in any order next
-to the package root or `/corrections`.
+`@qti-components/extended`, which the umbrella bundles as `@citolab/qti-components/extended`: import
+it once (`import '@citolab/qti-components/extended'`). It registers only its own tags, so it loads in
+any order next to the package root or `/corrections`.
 
 Write a plugin when you add something _to_ a test — reading aloud, a scoring aid, a debug panel.
 When you need to change how the test itself behaves, a plugin is the wrong tool: that is a change

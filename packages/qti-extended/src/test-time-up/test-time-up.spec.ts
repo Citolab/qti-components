@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Mock } from 'vitest';
 import type { TestTimeUp } from './test-time-up';
-import type { QtiAssessmentItemRef, QtiTest } from '@citolab/qti-components/qti-test';
-import type { QtiTestState } from '@citolab/qti-components/qti-test/plugin-api';
+import type { QtiAssessmentItemRef, QtiTest } from '@qti-components/test';
+import type { QtiTestState } from '@qti-components/test/plugin-api';
 
 /**
  * `<test-time-up>` reads the test's time from `computedContext`, so it blocks the player when the

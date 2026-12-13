@@ -54,6 +54,7 @@ reads from its own version downward.
 | Order reads only `min-choices` / `max-choices` (no association attributes or messages); without `min-choices` every choice is required                                                                                 | roadmap 5 phase 18           | behaviour change towards QTI                                             |
 | A simultaneous part holds its scores until `submit()`; `pendingOutcomes` in each item's `state` (CTU, EK: call `submit()`)                                                                                             | roadmap 5 phase 18           | breaking without `submit()`, towards QTI                                 |
 | An order's response has no gaps (`['A']`, not `['', '', 'A']`); its open slots are interaction state (`item.state`, `interactionState`)                                                                                | roadmap 5 phase 18           | breaking (10.0), towards QTI                                             |
+| The test plugins are in the umbrella as `@citolab/qti-components/extended`; one custom-elements manifest, published (`customElements`)                                                                                 | #565                         | breaking (10.0 prerelease)                                               |
 
 ## Changes that hit one host
 

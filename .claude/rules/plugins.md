@@ -11,4 +11,6 @@
   theme, painting itself from the tier-1 inputs like the `test-*` controls; a page on the Astro
   site. Its tag, the attributes `host-api.md` → Test plugins lists and its component tokens are
   host API.
-- Published alone with the umbrella as a peer dependency; never re-exported from the umbrella.
+- Bundled by the umbrella as `@citolab/qti-components/extended`, which registers them all; a host
+  imports them there. `@qti-components/extended` imports the core packages directly, never the
+  umbrella (`plans/host-api.md` → Decided, 2026-12-12).

@@ -7,7 +7,7 @@ description: Switching and inspecting what's displayed — test-view, test-view-
 
 QTI defines several audiences for the same item content — `author`, `candidate`, `proctor`, `scorer`, `testConstructor`, `tutor` — set with `view` on `<qti-test>` (`<qti-test view="scorer">`, or `qtiTest.view = 'scorer'`; the default is `candidate`). It is an input: never stored in `state`. Elements tagged with a `view` attribute inside the loaded test are shown/hidden by toggling a `.show` class whenever the view changes (handled by `TestViewMixin` on `<qti-test>`); switching to `'scorer'` also calls `showCorrectResponse(true)` on the active item.
 
-`<test-view>`, `<test-view-toggle>`, the print helpers and `<test-stamp>` on this page are plugins. From `@qti-components/extended`, a package installed next to `@citolab/qti-components` (`import '@qti-components/extended'`); the umbrella does not register them.
+`<test-view>`, `<test-view-toggle>`, the print helpers and `<test-stamp>` on this page are plugins. From `@citolab/qti-components/extended` (`import '@citolab/qti-components/extended'`), which registers every plugin; the package root does not.
 
 - **`<test-view>`** — a `<select>` dropdown for choosing the current view. `label` sets the accompanying `<label>` text (default `"view"`); `view-options` restricts the offered choices to a comma-separated subset of the six views above. Dispatches `qc-test-switch-view` on change, which sets `view` on the test.
 - **`<test-view-toggle>`** — a simpler candidate/scorer toggle button. Content is rendered from a `<template>` child (Heximal templates), receiving `{ view }`; clicking cycles between `'candidate'` and `'scorer'`.
@@ -31,7 +31,7 @@ This is what makes a `qti-rubric-block view="scorer"` — the answer model a mar
 
 ## Text-to-speech: `<test-item-to-speech>`
 
-Reads an item, a shared reading text, or other marked HTML aloud, with `test-tts-*` buttons to control it. It is a [test plugin](https://qti-components.citolab.nl/?path=/docs/guides-test-plugins--docs) from `@qti-components/extended`, a package installed next to `@citolab/qti-components`: `import '@qti-components/extended';` registers it; the umbrella does not.
+Reads an item, a shared reading text, or other marked HTML aloud, with `test-tts-*` buttons to control it. It is a [test plugin](https://qti-components.citolab.nl/?path=/docs/guides-test-plugins--docs) from `@citolab/qti-components/extended`: `import '@citolab/qti-components/extended';` registers it; the package root does not.
 
 ```html
 <test-item-to-speech language="nl-NL">

@@ -28,9 +28,12 @@ export class ItemShowCandidateCorrection extends LitElement {
 
   @property({ type: Boolean, reflect: true }) shown = false;
   @property({ type: Boolean, reflect: true }) disabled = false; // Reflects to `disabled` attribute
-  @property({ type: String }) showCandidateCorrectionText = 'Show candidate correction';
-  @property({ type: String }) hideCandidateCorrectionText = 'Hide candidate correction';
-  @property({ type: String }) noCorrectResponseText = 'No correct response specified';
+  @property({ type: String, attribute: 'show-candidate-correction-text' }) showCandidateCorrectionText =
+    'Show candidate correction';
+  @property({ type: String, attribute: 'hide-candidate-correction-text' }) hideCandidateCorrectionText =
+    'Hide candidate correction';
+  @property({ type: String, attribute: 'no-correct-response-text' }) noCorrectResponseText =
+    'No correct response specified';
 
   #hasCorrectResponse = false; // correct response is removed on certain point
   #previousActiveItem = ''; // Store previous active item reference

@@ -1,15 +1,14 @@
 /*
- * The `/react` JSX types of both published packages, as a React 19 host uses them (issue #549).
+ * The umbrella's `/react` JSX types, as a React 19 host uses them (issue #549), for an element of
+ * the package root and a plugin of `/extended`.
  *
  * A React ref is a RefObject, which the generated types do not admit until
- * tools/build/patch-jsx-react-ref.mjs widens `ref`. One `cem` run writes the JSX types of both
- * packages, so a patch that reaches only one of the two files fails here for the other.
+ * tools/build/patch-jsx-react-ref.mjs widens `ref`.
  */
 import { useRef } from 'react';
 import type { QtiTest } from '@citolab/qti-components/qti-test';
-import type { TestStamp } from '@qti-components/extended';
+import type { TestStamp } from '@citolab/qti-components/extended';
 import type {} from '@citolab/qti-components/react';
-import type {} from '@qti-components/extended/react';
 
 export function Player() {
   const testRef = useRef<QtiTest>(null);

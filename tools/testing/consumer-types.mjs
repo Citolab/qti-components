@@ -15,9 +15,9 @@
  * and run tsc over a fixture that uses the public API. Any unresolvable import shows up as
  * the member types collapsing, which the fixture's assignments then reject.
  *
- * `@qti-components/extended` is packed and installed next to it (with the `@qti-components/utilities`
- * it depends on, so an unpublished version of that resolves too), and `react.tsx` type-checks the
- * `/react` JSX types of both against React 19's types: a React ref on an element (issue #549).
+ * The umbrella bundles the test plugins as `/extended`, and `react.tsx` type-checks its `/react`
+ * JSX types, which cover the plugins too, against React 19's types: a React ref on an element
+ * (issue #549).
  *
  * Pack with `pnpm pack`, never `npm pack`. Workspace manifests declare their cross-cutting
  * runtime deps as `"lit": "catalog:"` (see the catalog in pnpm-workspace.yaml). pnpm rewrites
@@ -36,9 +36,8 @@ import ts from 'typescript';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const packagesDir = resolve(here, '../../packages');
-// What a host installs: the umbrella, the extended plugins and the one dependency of those that is
-// a workspace package.
-const packages = ['qti-components', 'qti-extended', 'qti-utilities'];
+// What a host installs: the umbrella, which bundles every workspace package it uses.
+const packages = ['qti-components'];
 const fixture = join(here, 'consumer-types');
 
 const run = (cmd, args, cwd) => execFileSync(cmd, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });

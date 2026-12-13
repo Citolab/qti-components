@@ -7,8 +7,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { zoomLevel } from './test-zoom';
 
 import type { TestZoomIn, TestZoomOut, TestZoomReset } from './test-zoom';
-import type { QtiAssessmentItemRef, QtiTest } from '@citolab/qti-components/qti-test';
-import type { QtiTestState } from '@citolab/qti-components/qti-test/plugin-api';
+import type { QtiAssessmentItemRef, QtiTest } from '@qti-components/test';
+import type { QtiTestState } from '@qti-components/test/plugin-api';
 
 /**
  * The zoom buttons keep the level in the test's state (`session.plugins.zoom`) and scale every rendered

@@ -2,7 +2,7 @@ import { css, html, LitElement, nothing } from 'lit';
 import { state } from 'lit/decorators.js';
 
 import type { TemplateResult } from 'lit';
-import type { QtiTestState } from '@citolab/qti-components/qti-test/plugin-api';
+import type { QtiTestState } from '@qti-components/test/plugin-api';
 
 /**
  * Whether `node` sits inside `ancestor`, also through shadow roots: the test a notification comes

@@ -945,3 +945,10 @@ count (Q-63). An item of a simultaneous part that was never rendered gets none: 
 `qc-test-part-submitted` (`{ testPart, items }`). `qc-item-outcomes-changed` is no substitute: it is
 sent when outcomes change, not when an attempt ends.
 Evidence: from the CitoTestUit upgrade report (2026-12-11); the host not read or run
+
+### The test plugins are in the umbrella: `@citolab/qti-components/extended`; one published manifest
+
+Status: breaking (10.0 prerelease)
+Members: the import `@qti-components/extended`, `@qti-components/extended/react`, `bookmarkedItems`
+Do: import the plugins with `import '@citolab/qti-components/extended'` and `bookmarkedItems` from `@citolab/qti-components/extended`; drop `@qti-components/extended` as a dependency. The JSX types of the plugins are in `@citolab/qti-components/react` now: remove the `ExtendedElements` import from `@qti-components/extended/react` and its intersection.
+Evidence: read from this file's entries "The test plugins moved" and the JSX types (lines 305–330, 915), not run

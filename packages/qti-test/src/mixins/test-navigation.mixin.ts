@@ -103,7 +103,7 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     @property({ type: String, attribute: 'start-at' }) startAt: string | null = null;
 
     #warnedNavigateNull = false;
-    @property({ type: Number }) requestTimeout: number = 30000;
+    @property({ type: Number, attribute: 'request-timeout' }) requestTimeout: number = 30000;
     @property({ attribute: false }) postLoadTransformCallback: PostLoadTransformCallback | null = null;
     @property({ attribute: false }) postLoadTestTransformCallback: PostLoadTestTransformCallback | null = null;
 
