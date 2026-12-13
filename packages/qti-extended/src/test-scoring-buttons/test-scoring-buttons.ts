@@ -2,12 +2,13 @@ import { html, LitElement, nothing } from 'lit';
 import { consume } from '@lit/context';
 import { property } from 'lit/decorators.js';
 import { prepareTemplate } from '@heximal/templates';
-import { computedContext } from '@citolab/qti-components/qti-base';
-import { activeItem as activeItemOf, dispatchPublic } from '@citolab/qti-components/qti-test/plugin-api';
+
+import { computedContext } from '@qti-components/base';
+import { activeItem as activeItemOf, dispatchPublic } from '@qti-components/test/plugin-api';
 
 import type { TemplateFunction } from '@heximal/templates';
-import type { OutcomeVariable } from '@citolab/qti-components/qti-base';
-import type { ComputedContext } from '@citolab/qti-components/qti-base';
+import type { OutcomeVariable } from '@qti-components/base';
+import type { ComputedContext } from '@qti-components/base';
 
 /**
  * @customElement test-scoring-buttons

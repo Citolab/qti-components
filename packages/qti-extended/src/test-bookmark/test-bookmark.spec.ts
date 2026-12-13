@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { bookmarkedItems, TestBookmark } from './test-bookmark';
 
-import type { QtiTest } from '@citolab/qti-components/qti-test';
-import type { QtiTestState } from '@citolab/qti-components/qti-test/plugin-api';
+import type { QtiTest } from '@qti-components/test';
+import type { QtiTestState } from '@qti-components/test/plugin-api';
 
 if (!customElements.get('test-bookmark')) customElements.define('test-bookmark', TestBookmark);
 

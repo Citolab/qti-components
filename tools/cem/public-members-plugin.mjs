@@ -2,7 +2,7 @@
  * The custom-elements manifest lists only the public members (plans/host-api.md → How this is
  * enforced, "Autocomplete"; roadmap 5 phase 10).
  *
- * The manifest feeds the JSX types the umbrella and `@qti-components/extended` publish, Storybook's
+ * The manifest feeds the JSX types the umbrella publishes, Storybook's
  * controls and editor autocomplete, so whatever it lists reads as supported. Two rules:
  *
  * - **Every class and mixin** keeps only its public instance members: no `private` or `protected`

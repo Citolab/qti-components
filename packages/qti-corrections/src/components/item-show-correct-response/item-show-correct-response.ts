@@ -28,9 +28,10 @@ export class ItemShowCorrectResponse extends LitElement {
 
   @property({ type: Boolean, reflect: true }) shown = false;
   @property({ type: Boolean, reflect: true }) disabled = false; // Reflects to `disabled` attribute
-  @property({ type: String }) showCorrectText = 'Show correct response';
-  @property({ type: String }) hideCorrectText = 'Hide correct response';
-  @property({ type: String }) noCorrectResponseText = 'No correct response specified';
+  @property({ type: String, attribute: 'show-correct-text' }) showCorrectText = 'Show correct response';
+  @property({ type: String, attribute: 'hide-correct-text' }) hideCorrectText = 'Hide correct response';
+  @property({ type: String, attribute: 'no-correct-response-text' }) noCorrectResponseText =
+    'No correct response specified';
 
   #hasCorrectResponse = false; // correct response is removed on certain point
   #previousActiveItem = ''; // Store previous active item reference

@@ -1,9 +1,10 @@
 import { html, LitElement } from 'lit';
 import { consume } from '@lit/context';
 import { state } from 'lit/decorators.js';
-import { computedContext } from '@citolab/qti-components/qti-base';
 
-import type { ComputedContext } from '@citolab/qti-components/qti-base';
+import { computedContext } from '@qti-components/base';
+
+import type { ComputedContext } from '@qti-components/base';
 
 /**
  * @customElement test-print-context

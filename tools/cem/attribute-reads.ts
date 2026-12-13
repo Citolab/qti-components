@@ -188,7 +188,7 @@ export function attributeReads(manifest: Manifest, root = repoRoot): AttributeRe
 
 /**
  * The reads whose attribute the declaration does not list in the manifest. HTML attribute names
- * are case-insensitive, so `showCorrectText` in the manifest covers Lit's `showcorrecttext`.
+ * are case-insensitive, so a name differing only in case still matches.
  */
 export function undeclaredReads(reads: AttributeRead[], manifest: Manifest): string[] {
   const attributes = new Map<string, Set<string>>();

@@ -5,7 +5,7 @@ import { within } from 'shadow-dom-testing-library';
 import { GETTING_STARTED_TEST } from '../../getting-started.fixtures';
 
 import type { TestTimeUp } from '../test-time-up';
-import type { QtiTest } from '@citolab/qti-components/qti-test';
+import type { QtiTest } from '@qti-components/test';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
 /**

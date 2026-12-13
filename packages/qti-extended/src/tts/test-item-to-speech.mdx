@@ -11,8 +11,8 @@ decides what to read and in which language, and provides a `ttsContext` that the
 inside it (`<test-tts-play>`, `<test-tts-stop>`, `<test-tts-prev>`, `<test-tts-next>`,
 `<test-tts-pick>`, …) consume.
 
-Text-to-speech is a plugin of the test from `@qti-components/extended`, a package installed next to
-`@citolab/qti-components` and not part of it: `import '@qti-components/extended'` registers it.
+Text-to-speech is a plugin of the test from `@citolab/qti-components/extended`:
+`import '@citolab/qti-components/extended'` registers it.
 
 It uses only public API of the test — `computedContext` (which item is active, and where it is
 rendered) and the navigation request — and nothing in the test's own code refers to it.

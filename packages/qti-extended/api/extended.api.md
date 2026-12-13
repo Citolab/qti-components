@@ -4,15 +4,15 @@
 
 ```ts
 
-import type { ComputedContext } from '@citolab/qti-components/qti-base';
-import type { ComputedItem } from '@citolab/qti-components/qti-base';
-import type { ComputedSection } from '@citolab/qti-components/qti-base';
+import type { ComputedContext } from '@qti-components/base';
+import type { ComputedItem } from '@qti-components/base';
+import type { ComputedSection } from '@qti-components/base';
 import { CSSResult } from 'lit';
 import { LitElement } from 'lit';
 import { nothing } from 'lit';
 import type { PropertyValues } from 'lit';
 import { TemplateResult } from 'lit';
-import type { View } from '@citolab/qti-components/qti-base';
+import type { View } from '@qti-components/base';
 
 // @public
 export type FeatureLevel = 'required' | 'optional';

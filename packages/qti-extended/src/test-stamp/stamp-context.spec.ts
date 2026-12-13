@@ -2,12 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { stampContextOf } from './stamp-context';
 
-import type {
-  ComputedContext,
-  ComputedItem,
-  ComputedSection,
-  ComputedTestPart
-} from '@citolab/qti-components/qti-base';
+import type { ComputedContext, ComputedItem, ComputedSection, ComputedTestPart } from '@qti-components/base';
 
 const item = (instance: string, active = false) =>
   ({

@@ -1,11 +1,12 @@
 import { css, html, LitElement, nothing } from 'lit';
 import { consume } from '@lit/context';
 import { property, state } from 'lit/decorators.js';
-import { computedContext } from '@citolab/qti-components/qti-base';
-import { controlStyles as styles, dispatchPublic } from '@citolab/qti-components/qti-test/plugin-api';
+
+import { computedContext } from '@qti-components/base';
+import { controlStyles as styles, dispatchPublic } from '@qti-components/test/plugin-api';
 
 import type { PropertyValues } from 'lit';
-import type { ComputedContext } from '@citolab/qti-components/qti-base';
+import type { ComputedContext } from '@qti-components/base';
 
 /**
  * The lock's entry in the test's state (`session.plugins.lock`).
