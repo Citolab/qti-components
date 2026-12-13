@@ -609,3 +609,10 @@ Do: nothing is guaranteed for Peilinglezen (`plans/host-api.md` → Decided, "As
 possible"). It may use what the four hosts use (`plans/host-api.md`), but parts, states and
 attributes on our elements are internal and may change in any release.
 Evidence: decision, 2026-12-10
+
+### The test plugins are in the umbrella: `@citolab/qti-components/extended`; one published manifest
+
+Status: none unless the player uses a plugin
+Members: the import `@qti-components/extended`
+Do: if `player/` imports `@qti-components/extended`, import `@citolab/qti-components/extended` instead and drop the dependency.
+Evidence: read from this file's entry "The test plugins moved", not run

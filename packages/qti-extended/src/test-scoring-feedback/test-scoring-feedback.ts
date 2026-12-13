@@ -1,12 +1,13 @@
 import { consume } from '@lit/context';
 import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
-import { computedContext } from '@citolab/qti-components/qti-base';
-import { activeItem as activeItemOf, activeTestPart } from '@citolab/qti-components/qti-test/plugin-api';
 
-import type { View } from '@citolab/qti-components/qti-base';
-import type { OutcomeVariable } from '@citolab/qti-components/qti-base';
-import type { ComputedContext } from '@citolab/qti-components/qti-base';
+import { computedContext } from '@qti-components/base';
+import { activeItem as activeItemOf, activeTestPart } from '@qti-components/test/plugin-api';
+
+import type { View } from '@qti-components/base';
+import type { OutcomeVariable } from '@qti-components/base';
+import type { ComputedContext } from '@qti-components/base';
 
 /**
  * The scoring feedback plugin: one line about the active item, chosen from the texts a host gives

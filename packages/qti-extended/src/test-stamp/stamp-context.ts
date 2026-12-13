@@ -1,6 +1,6 @@
-import { itemsInOrder } from '@citolab/qti-components/qti-test/plugin-api';
+import { itemsInOrder } from '@qti-components/test/plugin-api';
 
-import type { ComputedContext, ComputedItem, ComputedSection, View } from '@citolab/qti-components/qti-base';
+import type { ComputedContext, ComputedItem, ComputedSection, View } from '@qti-components/base';
 
 /**
  * An item as a stamp template reads it: its `computedContext` entry without `variables`.

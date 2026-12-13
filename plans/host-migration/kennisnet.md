@@ -1002,3 +1002,10 @@ the state, arrives judged, as the review after submit needs. Drag-and-drop inter
 behaviour: their verdicts stay on a host write, so keep the player's clearing for them (decided
 2026-12-11, to revisit).
 Evidence: the qti-components stories "Regression/corrections #255"; the host not run
+
+### The test plugins are in the umbrella: `@citolab/qti-components/extended`; one published manifest
+
+Status: recommended (10.0)
+Members: `<test-stamp>`, the import of the plugins
+Do: where the formative flow places `<test-stamp>` (see "Validity messages show when an attempt ends"), import it with `import '@citolab/qti-components/extended'`; no second package to install.
+Evidence: read from this file, not run

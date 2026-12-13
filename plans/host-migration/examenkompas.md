@@ -707,3 +707,10 @@ correct-answer gradient and the sticky columns are not a token matter: ask. Remo
 `@layer qti-components` overrides.
 Evidence: read from `PrototypesQTI/examenkompas/apps/examenkompas/src/lib/ui/components/examen/`
 (the host styling survey, 2026-12-10), not run
+
+### The test plugins are in the umbrella: `@citolab/qti-components/extended`; one published manifest
+
+Status: breaking (10.0 prerelease)
+Members: the import `@qti-components/extended`, `@qti-components/extended/react`, `bookmarkedItems`
+Do: import the plugins with `import '@citolab/qti-components/extended'` and `bookmarkedItems` from `@citolab/qti-components/extended`; drop `@qti-components/extended` as a dependency. The plugins' JSX types are in `@citolab/qti-components/react`.
+Evidence: read from this file's entry "The test plugins moved", not run

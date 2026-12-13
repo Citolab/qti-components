@@ -7,7 +7,7 @@ import { getAssessmentItemFromTestContainerByDataTitle } from '../../../../tools
 import { SHOWCASE_TEST } from '../showcase.fixtures';
 
 import type { TestBookmark } from './test-bookmark';
-import type { QtiTest } from '@citolab/qti-components/qti-test';
+import type { QtiTest } from '@qti-components/test';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
 const { events, args, argTypes, template } = getStorybookHelpers('test-bookmark');

@@ -8,8 +8,9 @@ import { describe, expect, it } from 'vitest';
  *
  * Plugins live in two packages: the ones a test runner needs in `@qti-components/test`
  * (`plugins/elements.ts` composes them), the candidate's toolbar in `@qti-components/extended` (its
- * `elements.ts` composes them). That one reaches the test only through the umbrella's subpaths
- * (`@citolab/qti-components/qti-test/plugin-api`, `/qti-test`, `/qti-base`), so a host has one copy.
+ * `elements.ts` composes them). That one reaches the test only through the package roots and the
+ * plugin API (`@qti-components/test/plugin-api`, `@qti-components/test`, `@qti-components/base`);
+ * the umbrella bundles both, so a host has one copy (`@citolab/qti-components/extended`).
  *
  * Adding a plugin means adding one entry to `PLUGINS`.
  *
@@ -37,10 +38,10 @@ const DEMO_TEST_FROM_COMPONENTS = /^\.\.\/qti-test\/(?:getting-started|showcase)
 const STYLES_FROM_COMPONENTS = /^\.\.\/styles$/; // the shared look of the test controls
 
 /* What a plugin in `@qti-components/extended` may take from the test. */
-// Through the umbrella only, so a host has one copy of the test and its contexts.
-const TEST_PLUGIN_API = /^@citolab\/qti-components\/qti-test\/plugin-api$/; // events, plugin state, control styles
-const TEST_ELEMENTS = /^@citolab\/qti-components\/qti-test$/; // the public elements, as types
-const UMBRELLA_BASE = /^@citolab\/qti-components\/qti-(base|elements)$/; // computedContext; element types
+// Through the package roots and the plugin API only, never another package's internals.
+const TEST_PLUGIN_API = /^@qti-components\/test\/plugin-api$/; // events, plugin state, control styles
+const TEST_ELEMENTS = /^@qti-components\/test$/; // the public elements, as types
+const BASE_AND_ELEMENTS = /^@qti-components\/(base|elements)$/; // computedContext; element types
 const HOST_REGISTRATION = /^@citolab\/qti-components$/; // a spec registers everything the way a host does
 const EXTENDED_REGISTRATION = /^\.\.\/register$/; // a spec registers the extended plugins the way a host does
 const DEMO_TEST_FROM_EXTENDED = /^(?:\.\.\/){1,2}(?:showcase|getting-started)\.fixtures$/; // from the plugin's folder or its stories/
@@ -49,7 +50,7 @@ const EXTENDED = [
   OWN_FIXTURES_FROM_STORIES,
   TEST_PLUGIN_API,
   TEST_ELEMENTS,
-  UMBRELLA_BASE,
+  BASE_AND_ELEMENTS,
   HOST_REGISTRATION,
   EXTENDED_REGISTRATION,
   DEMO_TEST_FROM_EXTENDED

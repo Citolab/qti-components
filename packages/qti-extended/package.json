@@ -4,10 +4,12 @@
   "version": "1.0.0-next.15",
   "author": "",
   "dependencies": {
+    "@qti-components/base": "workspace:^",
+    "@qti-components/elements": "workspace:^",
+    "@qti-components/test": "workspace:^",
     "@qti-components/utilities": "workspace:^"
   },
   "devDependencies": {
-    "@citolab/qti-components": "workspace:^",
     "@heximal/templates": "catalog:",
     "@lit/context": "catalog:",
     "lit": "catalog:"
@@ -31,14 +33,9 @@
     "./register": {
       "types": "./dist/register.d.ts",
       "import": "./dist/register.js"
-    },
-    "./react": {
-      "types": "./dist/qti-extended-jsx.d.ts",
-      "default": "./dist/qti-extended-jsx.js"
     }
   },
   "peerDependencies": {
-    "@citolab/qti-components": "workspace:^",
     "@heximal/templates": "catalog:",
     "@lit/context": "catalog:",
     "lit": "catalog:"
@@ -48,9 +45,8 @@
   },
   "scripts": {
     "attw": "attw --profile esm-only --pack",
-    "build": "pnpm run clean && run-s cem:react-types build:tsc",
+    "build": "pnpm run clean && pnpm run build:tsc",
     "build:tsc": "tsc --paths null --noEmit false",
-    "cem:react-types": "pnpm -C ../.. run cem && node -e \"require('fs').writeFileSync('dist/qti-extended-jsx.js','export {};\\n')\"",
     "clean": "rm -rf dist",
     "api": "api-extractor run",
     "api:update": "api-extractor run --local"

@@ -256,3 +256,20 @@ behaviour (verdicts stay on a host write; decided 2026-12-11, to revisit).
 Evidence: run in qti-player's `tests/Wikiwijs.test.ts` ("Resultaat ends the practice"): passes on
 `next.78`, fails on `next.79`; the qti-components story "An item shown again keeps its verdicts while
 candidate correction holds"
+
+### The test plugins are in the umbrella: `@citolab/qti-components/extended`; one published manifest
+
+Status: breaking (10.0 prerelease)
+Members: the import `@qti-components/extended`; the custom-elements manifest
+Do: in every example page replace `import '@qti-components/extended'` with `import '@citolab/qti-components/extended'` and drop `@qti-components/extended` from `package.json`. `wc.config.mjs` reads the manifest from the package: `manifestSrc: './node_modules/@citolab/qti-components/dist/custom-elements.json'`, one manifest for every element, no `libraries`. Needs the first `next` release with this change.
+Evidence: read from `examples/*/index.html` and the wctools trial on branch `try/wctools`, not run against a release
+
+### The corrections buttons' label attributes are kebab-case
+
+Status: breaking (10.0 prerelease)
+Members: `showcorrecttext`, `hidecorrecttext`, `nocorrectresponsetext` on `<test-show-correct-response>`
+Do: in `examples/examenkompas/index.html` write `show-correct-text`, `hide-correct-text` and
+`no-correct-response-text`. The old names are not read any more (no alias); the button then shows its
+English default labels. `item-show-correct-response` and `item-show-candidate-correction` changed the
+same way; the examples do not use them.
+Evidence: read from `examples/examenkompas/index.html:183`, not run

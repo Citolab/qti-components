@@ -26,37 +26,14 @@ console.warn = (...args) => {
 };
 
 /**
- * One analyzer run writes both outputs, and it always runs from the repo root:
- *
- * - `custom-elements.json` at the root. Generated, never committed (see .gitignore): Storybook,
- *   the story/VRT tests, the qti- vocabulary lint and editor tooling read it from here, and each
- *   of those generates it first.
- * - the JSX types in the umbrella package's `dist/`, which its build bundles and publishes.
+ * One analyzer run writes one manifest, `custom-elements.json` at the root. Generated, never
+ * committed (see .gitignore). Storybook, the specs, the qti- vocabulary lint and editor tooling read
+ * it here; the umbrella's build copies it into its `dist/` and publishes it (`customElements`), and
+ * the JSX types the umbrella publishes are written from it.
  */
 const outdir = './';
 const jsxTypesOutdir = 'packages/qti-components/dist';
 const jsxTypesFileName = 'qti-components-jsx.d.ts';
-const extendedJsxTypesOutdir = 'packages/qti-extended/dist';
-const extendedJsxTypesFileName = 'qti-extended-jsx.d.ts';
-const EXTENDED_SOURCE = 'packages/qti-extended/';
-
-/**
- * Runs a manifest plugin on part of the manifest: a copy holding only the modules whose path passes
- * `keep`. The JSX types are generated once per published package this way, so the umbrella's types
- * never import a class it does not ship, and `@qti-components/extended` gets types of its own.
- */
-function scopedPlugin(plugin, keep) {
-  return {
-    name: `${plugin.name} (scoped)`,
-    packageLinkPhase(context) {
-      const customElementsManifest = structuredClone(context.customElementsManifest);
-      customElementsManifest.modules = (customElementsManifest.modules || []).filter(moduleDoc =>
-        keep(moduleDoc.path || '')
-      );
-      return plugin.packageLinkPhase({ ...context, customElementsManifest });
-    }
-  };
-}
 
 /**
  * Keep CEM output deterministic.
@@ -154,9 +131,7 @@ function elementManifestDefinitionsPlugin() {
 
 /**
  * Widens `ref` in the JSX types the plugins before it wrote, so React refs type-check (see
- * tools/build/patch-jsx-react-ref.mjs). It runs in the same `cem` run that writes them, because
- * that run writes the types of both packages: patching each file in its own package's build left
- * the umbrella's file unpatched once the extended package built after it (issue #549).
+ * tools/build/patch-jsx-react-ref.mjs). It runs in the same `cem` run that writes them (issue #549).
  */
 function jsxReactRefPlugin(files) {
   return {
@@ -186,6 +161,7 @@ function componentTypePath(_name, _tag, modulePath = '') {
     ['packages/qti-elements/', './elements.js'],
     ['packages/qti-processing/', './processing.js'],
     ['packages/qti-corrections/', './corrections.js'],
+    ['packages/qti-extended/', './extended.js'],
     ['packages/qti-base/', './base.js']
   ];
 
@@ -248,32 +224,14 @@ export default {
     // customElementVsCodePlugin({
     //   outdir: outdir + 'dist'
     // }),
-    // The umbrella's React types cover every package it bundles; `@qti-components/extended` is not one
-    // of them, so it gets its own file, generated from its part of the manifest.
-    scopedPlugin(
-      jsxTypesPlugin({
-        outdir: jsxTypesOutdir,
-        exclude: [],
-        fileName: jsxTypesFileName,
-        componentTypePath
-      }),
-      path => !path.startsWith(EXTENDED_SOURCE)
-    ),
-    scopedPlugin(
-      jsxTypesPlugin({
-        outdir: extendedJsxTypesOutdir,
-        exclude: [],
-        fileName: extendedJsxTypesFileName,
-        // Every class is exported from the package root.
-        componentTypePath: () => './index.js'
-      }),
-      path => path.startsWith(EXTENDED_SOURCE)
-    ),
-    // Both files are written by now (the plugin writes synchronously in this phase).
-    jsxReactRefPlugin([
-      `${jsxTypesOutdir}/${jsxTypesFileName}`,
-      `${extendedJsxTypesOutdir}/${extendedJsxTypesFileName}`
-    ]),
+    jsxTypesPlugin({
+      outdir: jsxTypesOutdir,
+      exclude: [],
+      fileName: jsxTypesFileName,
+      componentTypePath
+    }),
+    // The file is written by now (the plugin writes synchronously in this phase).
+    jsxReactRefPlugin([`${jsxTypesOutdir}/${jsxTypesFileName}`]),
     cemSorterPlugin({
       deprecatedLast: true
     }),
