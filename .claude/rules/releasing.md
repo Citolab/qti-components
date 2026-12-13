@@ -29,6 +29,10 @@ Manual and deliberate; nothing publishes on merge.
   publishes the pending changesets. A push without one releases nothing. The release commit is
   `[skip ci]`. By hand: `gh workflow run release.yml -f branch=next -f dry_run=true`. The GitHub
   release is a prerelease; the site is not deployed.
+- A new changeset goes in `.changeset/` (root). `.changeset/pre/` holds changesets an earlier
+  `next.N` release already consumed, moved there by `changeset version` in pre mode; a file placed
+  there by hand is treated as released and never bumps a version. CI fails a PR that adds one there
+  (`tools/changesets/check-changeset-pre-dir.mjs`).
 - `tools/changesets/check-release-lane.mjs` refuses a branch other than `main` without `pre.json`,
   and `main` with it.
 
