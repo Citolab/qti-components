@@ -24,10 +24,26 @@ describe('a resumed test reads the submitted answers (CitoTestUit)', () => {
   let host: HTMLDivElement;
   afterEach(() => host?.remove());
 
-  const mount = async (state: QtiTestState): Promise<QtiTest> => {
+  /**
+   * The part with `max-attempts="0"`, as a package would carry it: the fixture has no
+   * `qti-item-session-control`, so QTI's default of one attempt closes an item with one counted.
+   */
+  const unlimitedAttempts: QtiTest['postLoadTestTransformCallback'] = transformer =>
+    transformer.fn(xml => {
+      const part = xml.querySelector('qti-test-part')!;
+      const control = xml.createElementNS(part.namespaceURI, 'qti-item-session-control');
+      control.setAttribute('max-attempts', '0');
+      part.prepend(control);
+    });
+
+  const mount = async (state: QtiTestState, transform?: QtiTest['postLoadTestTransformCallback']): Promise<QtiTest> => {
     host = document.createElement('div');
     render(
-      html`<qti-test navigate="item" .qtiContext=${{ QTI_CONTEXT: { seed: 'with-replacement' } }}>
+      html`<qti-test
+        navigate="item"
+        .qtiContext=${{ QTI_CONTEXT: { seed: 'with-replacement' } }}
+        .postLoadTestTransformCallback=${transform}
+      >
         <test-navigation>
           <test-container test-url=${WITH_REPLACEMENT_LOOKUPS_TEST}></test-container>
         </test-navigation>
@@ -86,7 +102,8 @@ describe('a resumed test reads the submitted answers (CitoTestUit)', () => {
         }))
       }
     };
-    const qtiTest = await mount(untyped);
+    // Attempts left, so the item with one counted is still open to a new answer.
+    const qtiTest = await mount(untyped, unlimitedAttempts);
 
     // The candidate changes the answer without a new submission: the item reports its typed values.
     const otherChoice = page.getByText('Do not let someone else look after your luggage.');

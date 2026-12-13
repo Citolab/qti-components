@@ -165,9 +165,25 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
       await expect.poll(() => item1.disabled).toBe(true);
     });
 
-    it.todo(
-      'a resumed closed item takes no answer (found: its choices stay enabled, a click still changes the response; roadmap 5 phase 10 → Found)'
-    );
+    it('a resumed closed item takes no answer: a click on another choice leaves its response', async () => {
+      // Its attempt is used before the item first renders, so the interaction is disabled from the
+      // start and has to pass that on to its choices then, not only on a later change.
+      const kennisnet = placeKennisnet({ before: test => (test.state = getState(storedPlayerState).then(toState)) });
+      await itemOpened(kennisnet, 'ITEM003');
+      kennisnet.test.navigateTo('item', 'ITEM001');
+      const item1 = await itemOpened(kennisnet, 'ITEM001');
+      await expect.poll(() => item1.disabled).toBe(true);
+      await settle();
+      // Disabled the way the theme and the Tab order see it, not only to a click.
+      const choice1 = item1.querySelector<HTMLElement>('[identifier="choice1"]')!;
+      expect(choice1.matches(':state(disabled)')).toBe(true);
+      expect(choice1.tabIndex).toBe(-1);
+
+      choose(item1, 'choice1');
+      await settle();
+
+      expect(valueOf(item1, 'RESPONSE')).toBe('choice3');
+    });
 
     it('resumes from the state it saved from qc-test-state-changed, with the player fields beside it', async () => {
       // `persist.ts`: the player saves its own fields (`currentItemId`, `maxIndex`, `submitted`,
