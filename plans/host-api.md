@@ -519,7 +519,9 @@ are on the element's documentation; a host calls one method on it:
 
 The controls a host places inside `<test-navigation>` (decided 2026-12-10: every element qti-player
 places is public). Each acts on the test through a request, which you may stop (Hooks). Their other
-attributes are on the element's documentation; a host relies on these:
+attributes are on the element's documentation; a host relies on these. The ones from
+`@qti-components/extended` are imported with `@citolab/qti-components/extended`, which registers them
+all (Decided, 2026-12-12):
 
 | Member                         | From                          | What it is                                                                        |
 | ------------------------------ | ----------------------------- | --------------------------------------------------------------------------------- |
@@ -546,9 +548,9 @@ attributes are on the element's documentation; a host relies on these:
 | `data-score-unknown`           | its attribute                 | When the score is not known yet (hand-scored).                                    |
 | `data-in-progress`             | its attribute                 | While the score is being worked out.                                              |
 | `<test-show-correct-response>` | `@qti-components/corrections` | Shows or hides the answer key of the item on screen.                              |
-| `showcorrecttext`              | its attribute                 | Its label while the key is hidden.                                                |
-| `hidecorrecttext`              | its attribute                 | Its label while the key is shown.                                                 |
-| `nocorrectresponsetext`        | its attribute                 | Its label when the item has no correct response.                                  |
+| `show-correct-text`            | its attribute                 | Its label while the key is hidden.                                                |
+| `hide-correct-text`            | its attribute                 | Its label while the key is shown.                                                 |
+| `no-correct-response-text`     | its attribute                 | Its label when the item has no correct response.                                  |
 
 The component tokens `--qc-color-bookmark` (on `<test-bookmark>`) and `--qc-size-sheet` (on
 `<test-character-sheet>`) are decided, not built (CONTRACT §8).
@@ -898,6 +900,45 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   shadow roots. This page says it is unsupported; closing the shadow roots would break hosts today.
 
 ## Decided
+
+- **The umbrella bundles the test plugins as `/extended`; one custom-elements manifest** (2026-12-12,
+  user). Supersedes "Plugins ship in two packages" (2026-10-28) where it says extended is installed
+  on its own, never through the umbrella, with the umbrella as a peer.
+
+  - `@citolab/qti-components/extended` registers every plugin of `@qti-components/extended` and
+    exports their classes, next to the root and `/corrections`; it loads in any order with either.
+    One entry, not one per plugin: the bundle's code splitting already keeps what the plugins share
+    in shared chunks, and per-plugin entries can come later as a minor.
+  - `@qti-components/extended` becomes a package like the others the umbrella bundles: it imports
+    `@qti-components/base`, `/test`, `/test/plugin-api` and `/elements` directly, has no peer on the
+    umbrella, and is still published. A host imports it through the umbrella; on its own next to the
+    umbrella it would load a second copy of base and its context symbols, like any other
+    `@qti-components/*` package. Its `/react` entry is gone: the umbrella's `/react` lists the
+    plugins too.
+  - Why: the plugin API is internal (2026-12-10) and hosts do not write plugins, so extended was our
+    own code on our own internal API in a package versioned apart from it; its peer range could not
+    say "built from the same commit", and hosts paired versions by hand. One install, one version.
+  - One manifest: the analyzer writes `custom-elements.json` at the root once; Storybook and the
+    specs read it there, the umbrella's build copies it into `dist/` and publishes it
+    (`package.json` → `customElements`, export `./custom-elements.json`), and the JSX types are
+    written from it. A host checks its markup against it from `node_modules` (qti-player with
+    wctools: unknown elements and attributes, deprecated ones), editors autocomplete from it. It
+    lists what the JSX types list ("The custom-elements manifest lists only public members", below).
+    Its module paths are our source paths, which the package does not ship.
+  - Multi-word attributes on our elements are kebab-case and named in the source
+    (`attribute: 'show-correct-text'`), as CLAUDE.md asks. The corrections buttons' labels were Lit's
+    run-together defaults (`showcorrecttext`, `hidecorrecttext`, `nocorrectresponsetext`, the
+    candidate-correction texts) and become `show-correct-text`, `hide-correct-text`,
+    `no-correct-response-text`, `show-candidate-correction-text`, `hide-candidate-correction-text`,
+    without an alias (10.0 is the break). `requestTimeout` becomes `request-timeout`, as this page
+    already named it. The analyzers (open-wc's and wc-toolkit's cem-generator) write a default Lit
+    attribute under the property's camelCase name, which HTML cannot set; with every multi-word name
+    explicit that never reaches the manifest. `tools/cem/attribute-names.spec.ts` fails on a capital
+    or a run-together name.
+  - Rejected: one entry per plugin (15 more host-API members), a split manifest per package (two
+    files for one install), reading the manifest from a qti-components checkout next to the host
+    (one machine only), and a plugin that lowercases default names (a custom script where the
+    source can say it).
 
 - **Hooks are events; the transform callbacks and stimulus placement become events** (2026-12-12,
   user; to build in roadmap 5 phase 22, 10.x). Supersedes "It must return a value: a callback

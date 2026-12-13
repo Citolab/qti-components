@@ -7,7 +7,7 @@ import '../../../../.storybook/utilities.css';
 import { GETTING_STARTED_TEST } from '../getting-started.fixtures';
 
 import type { TestTimeUp } from './test-time-up';
-import type { QtiTest } from '@citolab/qti-components/qti-test';
+import type { QtiTest } from '@qti-components/test';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
 const { events, args, argTypes } = getStorybookHelpers('test-time-up');

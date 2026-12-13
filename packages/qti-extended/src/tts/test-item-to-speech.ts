@@ -2,13 +2,14 @@ import { html, LitElement, css } from 'lit';
 import { consume, provide, createContext } from '@lit/context';
 import { property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { computedContext } from '@citolab/qti-components/qti-base';
-import { activeItem, activeSection, controlStyles as styles } from '@citolab/qti-components/qti-test/plugin-api';
+
+import { computedContext } from '@qti-components/base';
+import { activeItem, activeSection, controlStyles as styles } from '@qti-components/test/plugin-api';
 
 import type { PropertyValues } from 'lit';
-import type { ComputedContext } from '@citolab/qti-components/qti-base';
-import type { QtiAssessmentItem } from '@citolab/qti-components/qti-elements';
-import type { QtiAssessmentItemRef } from '@citolab/qti-components/qti-test';
+import type { ComputedContext } from '@qti-components/base';
+import type { QtiAssessmentItem } from '@qti-components/elements';
+import type { QtiAssessmentItemRef } from '@qti-components/test';
 
 // ─── CSS Custom Highlight ─────────────────────────────────────────────────────
 

@@ -1,7 +1,8 @@
 import { LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
-import { controlStyles as styles } from '@citolab/qti-components/qti-test/plugin-api';
-import { dispatchPublic } from '@citolab/qti-components/qti-test/plugin-api';
+
+import { controlStyles as styles } from '@qti-components/test/plugin-api';
+import { dispatchPublic } from '@qti-components/test/plugin-api';
 
 /**
  * A button that takes the candidate to a section: a click sends `qc-test-navigate`

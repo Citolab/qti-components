@@ -33,7 +33,7 @@ The time is saved in `state` (see [Persist & restore](../persist-and-restore/)).
 ### `<test-timer>`
 
 The candidate must be able to see the time left (conformance criterion T2-L2-D1). `<test-timer>` from
-`@qti-components/extended` shows it, as `m:ss` or `h:mm:ss`, from `computedContext`: it never counts
+`@citolab/qti-components/extended` shows it, as `m:ss` or `h:mm:ss`, from `computedContext`: it never counts
 on its own, so a reload or a throttled tab shows the right time.
 
 ```html
@@ -82,7 +82,7 @@ restored, so a reload ends in the same place.
 
 ### `<test-time-up>`
 
-The plugin from `@qti-components/extended` does it for you: when the test's own time is up it covers
+The plugin from `@citolab/qti-components/extended` does it for you: when the test's own time is up it covers
 the test with a modal that Escape does not close, and with `submit` it submits the test once. It reads
 the test's time, so a restored state whose time was up is blocked again. A limit on a part, a section
 or an item does not show it: those close their items and the candidate goes on.

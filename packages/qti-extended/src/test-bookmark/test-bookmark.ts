@@ -1,10 +1,11 @@
 import { css, html, LitElement } from 'lit';
 import { consume } from '@lit/context';
 import { property } from 'lit/decorators.js';
-import { computedContext } from '@citolab/qti-components/qti-base';
-import { activeItem, controlStyles as styles, dispatchPublic } from '@citolab/qti-components/qti-test/plugin-api';
 
-import type { ComputedContext } from '@citolab/qti-components/qti-base';
+import { computedContext } from '@qti-components/base';
+import { activeItem, controlStyles as styles, dispatchPublic } from '@qti-components/test/plugin-api';
+
+import type { ComputedContext } from '@qti-components/base';
 
 /**
  * The item-ref identifiers bookmarked so far, in the order they were marked: the plugin's entry in the

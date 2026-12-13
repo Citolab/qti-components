@@ -8,8 +8,8 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
 /**
  * What a host can rely on from `<test-show-correct-response>` (`plans/host-api.md`): a button that shows
- * and hides the answer key of the active item. Its three labels come from `showcorrecttext`,
- * `hidecorrecttext` and `nocorrectresponsetext`; the last one is shown, and the button disabled, for an
+ * and hides the answer key of the active item. Its three labels come from `show-correct-text`,
+ * `hide-correct-text` and `no-correct-response-text`; the last one is shown, and the button disabled, for an
  * item with no correct response.
  */
 const meta: Meta = {
@@ -30,7 +30,7 @@ const answerKey = (choice: Element) => choice.matches(':state(answer-key)');
 const markup = `<qti-test navigate="item" src="${GETTING_STARTED_TEST}">
   <test-navigation>
     <test-container></test-container>
-    <test-show-correct-response showcorrecttext="Show the answer" hidecorrecttext="Hide the answer" nocorrectresponsetext="No answer"></test-show-correct-response>
+    <test-show-correct-response show-correct-text="Show the answer" hide-correct-text="Hide the answer" no-correct-response-text="No answer"></test-show-correct-response>
   </test-navigation>
 </qti-test>`;
 

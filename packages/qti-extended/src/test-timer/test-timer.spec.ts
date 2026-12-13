@@ -5,7 +5,7 @@ import { html, render } from 'lit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { TestTimer } from './test-timer';
-import type { QtiAssessmentItemRef, QtiTest } from '@citolab/qti-components/qti-test';
+import type { QtiAssessmentItemRef, QtiTest } from '@qti-components/test';
 
 /**
  * `<test-timer>` shows the time left of a limit (`qti-time-limits` `max-time`), read from

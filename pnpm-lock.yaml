@@ -824,6 +824,9 @@ importers:
       '@qti-components/elements':
         specifier: workspace:^
         version: link:../qti-elements
+      '@qti-components/extended':
+        specifier: workspace:^
+        version: link:../qti-extended
       '@qti-components/interactions':
         specifier: workspace:^
         version: link:../qti-interactions
@@ -958,13 +961,19 @@ importers:
 
   packages/qti-extended:
     dependencies:
+      '@qti-components/base':
+        specifier: workspace:^
+        version: link:../qti-base
+      '@qti-components/elements':
+        specifier: workspace:^
+        version: link:../qti-elements
+      '@qti-components/test':
+        specifier: workspace:^
+        version: link:../qti-test
       '@qti-components/utilities':
         specifier: workspace:^
         version: link:../qti-utilities
     devDependencies:
-      '@citolab/qti-components':
-        specifier: workspace:^
-        version: link:../qti-components
       '@heximal/templates':
         specifier: 'catalog:'
         version: 0.1.5

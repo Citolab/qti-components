@@ -39,9 +39,8 @@
  *
  * The rule: the umbrella's bump must be at least as large as the largest bump any package it
  * bundles receives in the same release. "Bundles" is every workspace package the umbrella
- * reaches through its dependency fields (umbrella-bump.mjs, bundledByUmbrella). A package outside
- * it, `@qti-components/extended` (umbrella as peer, published alone), asks nothing of the umbrella:
- * counting it blocked a release whose only changeset was an extended one (2026-12-11).
+ * reaches through its dependency fields (umbrella-bump.mjs, bundledByUmbrella), `@qti-components/extended`
+ * included since the umbrella bundles it as `/extended` (2026-12-12).
  *
  *   major elsewhere  →  umbrella major   (their break is a break here; the code is bundled)
  *   minor elsewhere  →  umbrella minor

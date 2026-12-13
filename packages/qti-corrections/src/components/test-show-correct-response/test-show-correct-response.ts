@@ -65,9 +65,10 @@ export class TestShowCorrectResponse extends LitElement {
 
   @property({ type: Boolean, reflect: true }) shown = false;
   @property({ type: Boolean, reflect: true }) disabled = false;
-  @property({ type: String }) showCorrectText = 'Show correct response';
-  @property({ type: String }) hideCorrectText = 'Hide correct response';
-  @property({ type: String }) noCorrectResponseText = 'No correct response specified';
+  @property({ type: String, attribute: 'show-correct-text' }) showCorrectText = 'Show correct response';
+  @property({ type: String, attribute: 'hide-correct-text' }) hideCorrectText = 'Hide correct response';
+  @property({ type: String, attribute: 'no-correct-response-text' }) noCorrectResponseText =
+    'No correct response specified';
 
   #previousActiveItem?: string; // The identifier of the item the control last showed
 

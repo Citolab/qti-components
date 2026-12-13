@@ -14,8 +14,8 @@ const rank = bump => BUMPS.indexOf(bump);
  * from there through `dependencies` and `peerDependencies`. A package's devDependencies are not
  * followed below the umbrella: they are its build and test tools, not code the umbrella imports.
  *
- * `@qti-components/extended` is the package this leaves out: it has the umbrella as a peer and
- * is published on its own, so its release asks nothing of the umbrella.
+ * `@qti-components/extended` is one of them since 2026-12-12: the umbrella bundles it as
+ * `/extended`.
  *
  * @param {Record<string, { dependencies?: object, devDependencies?: object, peerDependencies?: object }>} manifests
  *   the workspace's package.json files, by package name

@@ -1,10 +1,11 @@
 import { css, html, LitElement } from 'lit';
 import { consume } from '@lit/context';
 import { property } from 'lit/decorators.js';
-import { computedContext } from '@citolab/qti-components/qti-base';
-import { controlStyles as styles, dispatchPublic, itemsInOrder } from '@citolab/qti-components/qti-test/plugin-api';
 
-import type { ComputedContext } from '@citolab/qti-components/qti-base';
+import { computedContext } from '@qti-components/base';
+import { controlStyles as styles, dispatchPublic, itemsInOrder } from '@qti-components/test/plugin-api';
+
+import type { ComputedContext } from '@qti-components/base';
 
 /**
  * The zoom level of the items, 1 is 100%: the plugin's entry in the test's state

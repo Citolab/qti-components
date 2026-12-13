@@ -42,13 +42,21 @@ export const ChoicesMixin = <T extends Constructor<Interaction>>(superClass: T, 
       this._determineInputType();
     }
 
-    @watch('disabled', { waitUntilFirstUpdate: true })
+    /*
+     * Also on the first update: an interaction disabled after it connected but before it first
+     * rendered (a resumed item whose attempts are used) passes it on then. Before that update only
+     * `true` is passed on, as `_syncChoicesFromDOM` does, so a choice authored disabled in an
+     * enabled interaction stays so.
+     */
+    @watch('disabled')
     protected _handleDisabledChange = (_: boolean, disabled: boolean) => {
+      if (!disabled && !this.hasUpdated) return;
       this._choiceElements.forEach(ch => (ch.disabled = disabled));
     };
 
-    @watch('readonly', { waitUntilFirstUpdate: true })
+    @watch('readonly')
     protected _handleReadonlyChange = (_: boolean, readonly: boolean) => {
+      if (!readonly && !this.hasUpdated) return;
       this._choiceElements.forEach(choice => (choice.readonly = readonly));
     };
 

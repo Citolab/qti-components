@@ -35,8 +35,9 @@ formative flow was run, in qti-player's wikiwijs example; the host itself was no
     `setOutcomes`, with the verdict from the score (Q-54; "A hand-scored open question …" below).
   - Not covered by any test: a host-shaped test of this flow is on the list before 10.0
     (ROADMAP.md → Left before 10.0).
-- **Before 10.0 for both:** a resumed item whose attempts are used still takes a click on its choices
-  (roadmap 5 phase 10 → Found), to fix before 10.0.
+- **Fixed for both (2026-12-13):** a resumed item whose attempts are used took a click on its
+  choices (roadmap 5 phase 10 → Found); it no longer does, run in `kennisnet.spec.ts`. Use the
+  release that carries the fix.
 - **Not in 10.0, the player keeps patching:** the "Juiste antwoord" heading and the verdict icons
   wait for `qc-item-answer-key-shown` and `qc-item-correction-shown` (roadmap 5 phase 9, 10.x);
   until then the shadow DOM patches stay, and they may break in a minor ("Not in the library, still
@@ -1001,3 +1002,10 @@ the state, arrives judged, as the review after submit needs. Drag-and-drop inter
 behaviour: their verdicts stay on a host write, so keep the player's clearing for them (decided
 2026-12-11, to revisit).
 Evidence: the qti-components stories "Regression/corrections #255"; the host not run
+
+### The test plugins are in the umbrella: `@citolab/qti-components/extended`; one published manifest
+
+Status: recommended (10.0)
+Members: `<test-stamp>`, the import of the plugins
+Do: where the formative flow places `<test-stamp>` (see "Validity messages show when an attempt ends"), import it with `import '@citolab/qti-components/extended'`; no second package to install.
+Evidence: read from this file, not run

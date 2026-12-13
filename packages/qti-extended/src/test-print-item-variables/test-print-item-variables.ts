@@ -1,10 +1,11 @@
 import { html, css, LitElement } from 'lit';
 import { consume } from '@lit/context';
-import { computedContext } from '@citolab/qti-components/qti-base';
-import { activeItem as activeItemOf } from '@citolab/qti-components/qti-test/plugin-api';
 
-import type { ResponseVariable } from '@citolab/qti-components/qti-base';
-import type { ComputedContext } from '@citolab/qti-components/qti-base';
+import { computedContext } from '@qti-components/base';
+import { activeItem as activeItemOf } from '@qti-components/test/plugin-api';
+
+import type { ResponseVariable } from '@qti-components/base';
+import type { ComputedContext } from '@qti-components/base';
 
 /**
  * A variable value as text: a list as `a, b`, a record (e.g. the response of a PCI) as `time: 3.6, point: 455 250`.
