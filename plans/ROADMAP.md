@@ -126,9 +126,10 @@ everything else found so far is placed in 10.x below or in "Not yet in a sub-roa
       (roadmap 5 phase 10 → Found; `choices.mixin.ts` watches `disabled` with
       `waitUntilFirstUpdate`, so an interaction disabled from its first render never passes it on).
       Every host that resumes a session meets it; `kennisnet.spec.ts` holds it as an `it.todo`.
-- [ ] A changeset under `.changeset/pre/` is never released: #559's was put there, so
+- [x] A changeset under `.changeset/pre/` is never released: #559's was put there, so
       `@qti-components/extended` did not ship `activeTestpart.submitted` until PR #562 moved it
-      (found 2026-12-11). `changeset-check` fails a PR that adds a file there.
+      (found 2026-12-11). `changeset-check` fails a PR that adds a file there (done 2026-12-13,
+      `tools/changesets/check-changeset-pre-dir.mjs`; the rule is in `.claude/rules/releasing.md`).
 - [x] The release after PR #562 is out (`@qti-components/extended` with `activeTestpart.submitted`,
       verdicts kept on an item shown again), and qti-player PR #11 runs on it. Done 2026-12-12:
       `10.0.0-next.80` with extended `1.0.0-next.15`; qti-player's browser tests pass on it.
