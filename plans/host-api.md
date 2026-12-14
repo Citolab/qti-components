@@ -984,7 +984,7 @@ callout` with the accent read from a verdict class (`qti-feedback-correct` is an
   where the role is; it is for assistive tech, not for styling.
 
 - **A refused submit shows why; validation messages through a hook** (2026-12-14, user proposal, to
-  design in roadmap 5 phase 24; whether it is in 10.0 is open).
+  design in roadmap 5 phase 24; 10.x, decided 2026-12-14).
 
   - End Attempt and Next stay enabled while the item is interacting with attempts left. A request
     that `validate-responses` or `allow-skipping="false"` refuses ends no attempt (no response

@@ -20,7 +20,10 @@ formative flow was run, in qti-player's wikiwijs example; the host itself was no
   their last check (`itemData`), whether an open question was graded, and the lock of each item in
   review (`disabled`, until `submit()` closes an individual part's items, Q-60, 10.x). Use the
   release after PR #562: on `10.0.0-next.79` an item shown again in review lost its marks.
-- **Summative (toets): likely, not checked.** What the player does and where it lands on 10.0:
+- **Summative (toets): yes, on QTI in qti-player (2026-12-14).** `examples/wikiwijs-summative` and its
+  `tests/WikiwijsSummative.test.ts` run hand-in, grading the open question with `setOutcomes`, the
+  result, the review with the answer key and a reload after hand-in; the host itself was not run.
+  What the player does and where it lands on 10.0:
   - free Vorige/Volgende up to the furthest item reached (`maxIndex`), no Nakijken: the player's
     own navigation over `navigateTo`, as today;
   - "Toets inleveren" on the last item runs the item's response processing without counting
@@ -33,16 +36,14 @@ formative flow was run, in qti-player's wikiwijs example; the host itself was no
     screen fetches it again (run in `kennisnet.spec.ts`);
   - grading the open questions after hand-in, then the result: `external-scored="human"` and
     `setOutcomes`, with the verdict from the score (Q-54; "A hand-scored open question …" below).
-  - Not covered by any test: a host-shaped test of this flow is on the list before 10.0
-    (ROADMAP.md → Left before 10.0).
 - **Fixed for both (2026-12-13):** a resumed item whose attempts are used took a click on its
   choices (roadmap 5 phase 10 → Found); it no longer does, run in `kennisnet.spec.ts`. Use the
   release that carries the fix.
 - **Not in 10.0, the player keeps patching:** the "Juiste antwoord" heading and the verdict icons
   wait for `qc-item-answer-key-shown` and `qc-item-correction-shown` (roadmap 5 phase 9, 10.x);
   until then the shadow DOM patches stay, and they may break in a minor ("Not in the library, still
-  in the host" below). The looks the player sets with `::part()` need a token or are lost (ROADMAP.md
-  → Left before 10.0).
+  in the host" below). The looks the player sets with `::part()` need a token or are lost: decided
+  2026-12-14 (roadmap 5 phase 23), box slots and feedback inputs in 10.0, the rest in 10.x.
 
 ## Unreleased after 9.3.0
 

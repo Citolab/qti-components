@@ -40,37 +40,40 @@ graph LR
   P18 --> P20
   P20 --> P10
   P24[24 Refused submit shows why; validity hook]
+  P25[25 Docs site: versions, API reference] --> P11
+  P25 -. "then, 10.x" .-> P16
 ```
 
-Critical path: 11 is all that is left before 10.0 (5, 6, 10, 17, 18 and 20 are done, 2026-12-11).
-4, 8, 9 and 16 are 10.x (narrowed 2026-12-04); 14 was dropped (2026-12-07).
+Critical path: 25 and then 11 are left before 10.0 (5, 6, 10, 17, 18, 20 and 23 are done, 2026-12-14).
+4, 8, 9 and 16 are 10.x (narrowed 2026-12-04), 21 and 24 too (2026-12-14); 14 was dropped (2026-12-07).
 
 ## Status
 
-| #   | Phase                                             | Needs          | Status  |
-| --- | ------------------------------------------------- | -------------- | ------- |
-| 2   | `src` on `qti-test` and start-up                  | none           | done    |
-| 3   | Corrections out of the core                       | none           | done    |
-| 4   | Core stories in the plain markup (10.x)           | 2, 3           | todo    |
-| 5   | Options against QTI: research and docs page       | none           | done    |
-| 6   | Options as attributes, `configContext` as a view  | 5              | done    |
-| 8   | `<qti-item>` has the shape of `<qti-test>` (10.x) | 2, 6           | todo    |
-| 9   | Hooks, `:state(loading)`, `reset` (10.x)          | 2, 3           | todo    |
-| 10  | Enforcement                                       | 6, 20          | done    |
-| 11  | Ship the major                                    | 10, 12, 17, 18 | todo    |
-| 12  | Design tokens: one source for the tier-1 inputs   | none           | done    |
-| 13  | Side-effect-free registration                     | G1             | done    |
-| 14  | `qc-` names for our own elements                  | G1             | dropped |
-| 15  | QTI 3 only                                        | none           | done    |
-| 16  | Docs prose on the Astro site (10.x)               | G1             | todo    |
-| 17  | QTI support matrix, generated                     | none           | done    |
-| 18  | Every deviation in what we support fixed          | T8             | done    |
-| 19  | The basic profile, an experiment after 10.0       | 11             | parked  |
-| 20  | Kennisnet's flow in the qti-player example        | 18             | done    |
-| 21  | Backend scoring hook; requests as hooks           | none           | todo    |
-| 22  | Hooks as events: transform, stimulus (10.x)       | none           | todo    |
-| 23  | Design tokens update (proposal)                   | 12             | parked  |
-| 24  | Refused submit shows why; validity hook           | none           | todo    |
+| #   | Phase                                             | Needs              | Status  |
+| --- | ------------------------------------------------- | ------------------ | ------- |
+| 2   | `src` on `qti-test` and start-up                  | none               | done    |
+| 3   | Corrections out of the core                       | none               | done    |
+| 4   | Core stories in the plain markup (10.x)           | 2, 3               | todo    |
+| 5   | Options against QTI: research and docs page       | none               | done    |
+| 6   | Options as attributes, `configContext` as a view  | 5                  | done    |
+| 8   | `<qti-item>` has the shape of `<qti-test>` (10.x) | 2, 6               | todo    |
+| 9   | Hooks, `:state(loading)`, `reset` (10.x)          | 2, 3               | todo    |
+| 10  | Enforcement                                       | 6, 20              | done    |
+| 11  | Ship the major                                    | 10, 12, 17, 18, 25 | todo    |
+| 12  | Design tokens: one source for the tier-1 inputs   | none               | done    |
+| 13  | Side-effect-free registration                     | G1                 | done    |
+| 14  | `qc-` names for our own elements                  | G1                 | dropped |
+| 15  | QTI 3 only                                        | none               | done    |
+| 16  | Docs prose on the Astro site (10.x)               | G1                 | todo    |
+| 17  | QTI support matrix, generated                     | none               | done    |
+| 18  | Every deviation in what we support fixed          | T8                 | done    |
+| 19  | The basic profile, an experiment after 10.0       | 11                 | parked  |
+| 20  | Kennisnet's flow in the qti-player example        | 18                 | done    |
+| 21  | Backend scoring hook; requests as hooks (10.x)    | none               | todo    |
+| 22  | Hooks as events: transform, stimulus (10.x)       | none               | todo    |
+| 23  | Design tokens update                              | 12                 | done    |
+| 24  | Refused submit shows why; validity hook (10.x)    | none               | todo    |
+| 25  | Docs site: versions, API reference, LLMs          | none               | todo    |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
 part of G5 that phase 17 needs; phases 4, 8, 9 and 16 and roadmap 1's T7 ship in 10.x (narrowed
@@ -450,6 +453,8 @@ Plan: CLAUDE.md → Releasing.
 - [ ] The package READMEs (`packages/qti-components`, `packages/qti-extended`) link to `main`
       instead of `next`, and drop their prerelease note (added 2026-12-11).
 - [ ] Leave pre mode, merge `next` into `main`, release 10.0; cut `9.x` first. `next` becomes 11.
+- [ ] The docs follow the cut (phase 25, D2): `/` shows 10, `/9.x/` is frozen from the last 9 tag,
+      `/next/` shows 11.
 
 ### 12. Design tokens: one source for the tier-1 inputs
 
@@ -532,8 +537,7 @@ Done when: nothing in the published packages or the docs mentions QTI 2.x as sup
 - [ ] Every prose page lives in `apps/site`; Storybook keeps autodocs and live examples and links
       to the site. No page exists in both.
 - [ ] Each qti-extended plugin has a site page.
-- [ ] A hello-world page first, and an `llms.txt` entry point for AI agents that use the library
-      (issue #252).
+- [ ] A hello-world page first. (`llms.txt`, issue #252, moved to phase 25, D4.)
 
 Done when: `docs/` holds no prose page that the site also has, and every Storybook docs page that
 remains is a live example.
@@ -855,8 +859,8 @@ Done when: the example plays the flow on a released `10.0.0-next.N` and its brow
 
 Plan: [host-api.md](host-api.md) → Decided "Backend scoring through a hook" (2026-12-10, a
 proposal to design).
-Whether it is in 10.0 is open (ROADMAP.md → Left before 10.0): proposed 10.x, since it only adds a hook
-and a backend score goes in with `setOutcomes` today.
+10.x (decided 2026-12-14, user): it only adds a hook, and a backend score goes in with `setOutcomes`
+today.
 
 - [ ] Design, in `host-api.md`: the cancelable event (plain verb, for example
       `qc-item-response-process`) with `detail.respondWith(promise of outcomes)`, against a
@@ -947,8 +951,8 @@ Done when: qti-player's examples get the looks they gave up with `::part()` back
 ### 24. A refused submit shows why; validation messages through a hook
 
 Plan: [host-api.md](host-api.md) → Decided "A refused submit shows why; validation messages through
-a hook" (2026-12-14, user proposal, to design here). Whether it is in 10.0 is open (ROADMAP.md →
-Left before 10.0): the hook only adds, but keeping the controls enabled changes what hosts see.
+a hook" (2026-12-14, user proposal, to design here). 10.x (decided 2026-12-14, user): the hook only
+adds; keeping the controls enabled changes what hosts see, so it ships with host-migration entries.
 
 Why: with `validate-responses="true"` (or `allow-skipping="false"`) End Attempt and Next are disabled
 while the response may not be submitted (`rules.maySubmit`). The candidate then never submits, so a
@@ -991,3 +995,21 @@ and the deprecated `reportValidityAfterScoring`, neither of which hands it the m
 
 Done when: a candidate who presses End Attempt or Next with too few answers sees why and keeps the
 attempt, and a host can show every validation message itself by catching one event.
+
+### 25. The docs site: versions, the API reference, LLMs, in sync
+
+Added 2026-12-14 with the user. Plan: [docs-site.md](docs-site.md). In 10.0 (D1–D4): the live site
+documents 9.x, the hosts testing `10.0.0-next.x` have no docs online, and 5·11 would lose the 9.x
+docs. Scope: `apps/site`, `tools/`, `.github/workflows/deploy-site.yml`, `.claude/rules/docs.md`.
+
+- [ ] D1 Starlight upgraded; `astro check && astro build` and a link check in CI (the site part of G4).
+- [ ] D2 Versions: `main` → `/`, `next` → `/next/`, a switcher and a prerelease banner; 5·11 freezes
+      `/9.x/` from the last 9 tag.
+- [ ] D3 The API reference generated from `host-api.md` and the CEM, with `host-api.json`; CI fails
+      when it differs from a fresh run; the sync checks of the plan; the docs rule updated.
+- [ ] D4 `llms.txt`, `llms-full.txt` and a `.md` of every page, per version (issue #252).
+- [ ] D5 Design: a look of our own (direction open, docs-site.md → Open); not needed for 10.0.
+
+Done when: `/next/` documents the latest prerelease with a generated API reference an agent can
+read from `llms.txt`, and CI fails when the reference, a code block or a link no longer matches the
+code.

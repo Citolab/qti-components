@@ -2,7 +2,7 @@
 
 What we build, in which release, and what is still to decide. The sub-roadmaps hold the phases; this
 file holds the overview, the release rules, what every phase follows, and what was found. Updated
-2026-12-11.
+2026-12-14.
 
 ## At a glance
 
@@ -27,7 +27,7 @@ flowchart LR
 | #   | Roadmap                                                             | Phases | In 10.0                                  | In 10.x                                   | Status |
 | --- | ------------------------------------------------------------------- | ------ | ---------------------------------------- | ----------------------------------------- | ------ |
 | 1   | [QTI test navigation](roadmap-qti-navigation.md)                    | T0–T9  | T0–T6, T8 (all done)                     | T7, T9                                    | doing  |
-| 5   | [The host API major](roadmap-host-api.md)                           | 2–18   | 2, 3, 5, 6, 10–15, 17, 18                | 4, 8, 9, 16                               | doing  |
+| 5   | [The host API major](roadmap-host-api.md)                           | 2–25   | 2, 3, 5, 6, 10–15, 17, 18, 20, 23, 25    | 4, 8, 9, 16                               | doing  |
 | 6   | [Behaviour spec and accessibility](roadmap-behaviour-spec.md)       | S0–S4  | F-10 and F-11 (phase 18); C2 (#365)      | S0–S4                                     | doing  |
 | 2   | CitoTestUit server pilot (a slot, below)                            | none   | none                                     | all, after 10.0                           | slot   |
 | 3   | [Response processing as pure functions](roadmap-pure-processing.md) | P1–P3  | none                                     | all, next to 2                            | todo   |
@@ -76,20 +76,21 @@ The licence stays GPL-3.0 (decided 2026-10-30). Results Reporting is out of scop
 
 ## Before 10.0
 
-What is left before the major ships, and what waits for what. Green is done, yellow is in progress,
-grey is to do, and the dashed diamond is a decision that is still open.
+Where 10.0 stands, in four parts: what is done, what is left, what was decided to wait, and what was
+decided for it. Updated 2026-12-14. The decisions themselves, with their reasons, live in
+[host-api.md](host-api.md) → Decided; this section only lists them.
 
 ```mermaid
 flowchart LR
   classDef done fill:#d4edda,stroke:#2e7d32,color:#1b4d20
   classDef doing fill:#fff3cd,stroke:#b8860b,color:#5c4400
   classDef todo fill:#eceff1,stroke:#607d8b,color:#263238
-  classDef open fill:#ffffff,stroke:#c62828,stroke-dasharray:5 5,color:#7f1d1d
 
   R1["Roadmap 1: T0–T6, T8<br/>test navigation"]:::done
   P3["5·3 corrections out of the core"]:::done
   P5["5·5 options against QTI"]:::done
   P12["5·12 design tokens"]:::done
+  P23["5·23 tokens for the button box<br/>and for feedback"]:::done
 
   P2["5·2 src on qti-test, start-up"]:::done
   P6["5·6 options as attributes"]:::done
@@ -98,87 +99,91 @@ flowchart LR
   G5a["G5, part: every element in the CEM"]:::done
   P17["5·17 QTI support matrix"]:::done
   P18["5·18 every deviation fixed<br/>F-10, F-11"]:::done
+  P20["5·20 Kennisnet's flow<br/>in qti-player"]:::done
   P10["5·10 enforcement<br/>(unlisted exports @internal)"]:::done
+  P25["5·25 docs site: versions,<br/>API reference, LLMs"]:::todo
   P11{{"5·11 ship 10.0"}}:::todo
 
   P5 --> P6
   P6 --> P10
   G5a --> P17
   R1 --> P18
+  P18 --> P20
+  P20 --> P10
+  P12 --> P23
   P10 --> P11
-  P12 --> P11
+  P23 --> P11
   P17 --> P11
   P18 --> P11
   P2 --> P11
   P13 --> P11
   P15 --> P11
   P3 --> P11
+  P25 --> P11
 ```
 
-**The critical path** is 5·11 alone: 5·10, 5·17 and 5·18 are done (2026-12-11; 5·14 was dropped).
+### Left before 10.0
 
-**Left before 10.0** (one list, judged 2026-12-12 with the user). Each item is here because a day-one
-host or a contract 10.0 publishes needs it, or because it is a check to make before the release;
-everything else found so far is placed in 10.x below or in "Not yet in a sub-roadmap".
+The critical path is 5·25, then 5·11. Nothing else holds up the release.
 
-- [ ] 5·11 ship the major (its steps in [roadmap-host-api.md](roadmap-host-api.md)).
-- [x] Fix: a resumed item whose attempts are used is `disabled`, but its choices still take a click
-      (roadmap 5 phase 10 → Found; `choices.mixin.ts` watches `disabled` with
-      `waitUntilFirstUpdate`, so an interaction disabled from its first render never passes it on).
-      Every host that resumes a session meets it. Done 2026-12-13: the choices and active-element
-      mixins pass `disabled` and `readonly` on from the first render; `kennisnet.spec.ts` runs it.
-- [x] A changeset under `.changeset/pre/` is never released: #559's was put there, so
-      `@qti-components/extended` did not ship `activeTestpart.submitted` until PR #562 moved it
-      (found 2026-12-11). `changeset-check` fails a PR that adds a file there (done 2026-12-13,
-      `tools/changesets/check-changeset-pre-dir.mjs`; the rule is in `.claude/rules/releasing.md`).
-- [x] The release after PR #562 is out (`@qti-components/extended` with `activeTestpart.submitted`,
-      verdicts kept on an item shown again), and qti-player PR #11 runs on it. Done 2026-12-12:
-      `10.0.0-next.80` with extended `1.0.0-next.15`; qti-player's browser tests pass on it.
-- [ ] Kennisnet's summative flow checked on 10.0, as phase 20 did the formative one
-      ([kennisnet.md](host-migration/kennisnet.md) → "Can Kennisnet upgrade to 10.0?", read from
-      source): a host-shaped test of hand-in, backend scores through `setOutcomes`, grading the open
-      questions after hand-in and the review; or a reason it is not needed.
-- [x] Decide, per item, the looks hosts still get from `::part()` without a token: decided and built
-      2026-12-14 (roadmap 5 phase 23; host-api.md → Decided, "Tokens for the button box and for
-      feedback"): box slots and feedback inputs in 10.0, a disabled look and the bookmark and sheet
-      tokens in 10.x.
-- [ ] Decide whether backend scoring (roadmap 5 phase 21) is in 10.0. Proposed: 10.x. It adds a hook,
-      and Kennisnet's summative path works without it (`setOutcomes` once the attempt ended).
-- [ ] Decide whether roadmap 5 phase 24 (a refused submit shows why; validation messages through a
-      hook) is in 10.0. The hook only adds, but keeping End Attempt and Next enabled under
-      `validate-responses` changes what hosts see, so it is a 10.0 break or a 10.x behaviour change
-      with host-migration entries.
+- [ ] **5·25 the docs site, D1–D4** ([docs-site.md](docs-site.md), added 2026-12-14): the live site
+      documents 9.x, so the hosts testing the prerelease have no docs online, and 5·11 would lose
+      the 9.x docs. Versions per major (`/`, `/next/`, `/9.x/`), the API reference generated from
+      `host-api.md` and the CEM, `llms.txt`, and CI checks that keep the site in sync with the code.
+- [ ] **5·11 ship the major** (its steps in [roadmap-host-api.md](roadmap-host-api.md)): every
+      host-migration file complete; CitoTestUit, QTI-Editor and Examenkompas on a prerelease; the
+      package READMEs point at `main`; the docs follow the cut; leave pre mode, cut `9.x`, merge
+      `next` into `main`, release.
 
-**Decided for 10.0:**
+### Done for 10.0
 
-- F-10: order reads only `min-choices` and `max-choices`, no alias ([host-api.md](host-api.md) →
-  Decided).
-- F-11: gaps in an order are the interaction's state; the response is QTI's, with no gaps (decided
-  2026-12-04; `host-api.md` → Open decisions, the order-response entry).
-- Every break ships in 10.0, used by a host or not, because 10.x only adds.
-- A renamed member keeps its old name as a deprecated alias for one major.
+- **Roadmap 1:** T0–T6 and T8, test navigation complete for one test part.
+- **Roadmap 5:** phases 2 (`src` and start-up), 3 (corrections out of the core), 5 and 6 (options
+  against QTI, as attributes), 10 (enforcement), 12 and 23 (design tokens; box slots and feedback
+  inputs), 13 (side-effect-free registration), 15 (QTI 3 only), 17 (the support matrix), 18 (every
+  deviation fixed, F-10 and F-11) and 20 (Kennisnet's formative flow in qti-player). 14 was dropped.
+- **Guardrails:** G1, and the part of G5 phase 17 needs (every registered element in the CEM).
+- **Found and fixed on the way:**
+  - a resumed item whose attempts are used took a click on its choices (2026-12-13; the choices and
+    active-element mixins pass `disabled` and `readonly` on from the first render;
+    `kennisnet.spec.ts`);
+  - a changeset under `.changeset/pre/` was never released; `changeset-check` now fails a PR that
+    adds one there (2026-12-13);
+  - the release after PR #562 is out, `10.0.0-next.80` with extended `1.0.0-next.15`, and
+    qti-player's browser tests pass on it (2026-12-12).
+- **Checked against the day-one hosts:** Kennisnet's summative flow runs on QTI in qti-player's
+  `examples/wikiwijs-summative` and `tests/WikiwijsSummative.test.ts` (2026-12-14; qti-player #14,
+  #16): hand-in, grading the open question with `setOutcomes`, the result, the review with the
+  answer key, a reload after hand-in. The formative flow is phase 20
+  ([kennisnet.md](host-migration/kennisnet.md) → "Can Kennisnet upgrade to 10.0?").
 
-**Decided 2026-12-10: the import checker starts now, next to 10.0, and does not hold it up.** An
-adaptive item in a simultaneous part, which QTI says is not compatible (info model §5.159), keeps
-running as one attempt without its loop (qti-decisions.md Q-4); `qti-import` warns about it before
-the test is delivered (`behaviour.adaptive-in-simultaneous`, I3), and so about every other case T6
-runs differently. It is opt-in, on its own 0.x version line, and no player package depends on it,
-so shipping it after 10.0 breaks nothing. Its support profile is the support matrix (phase 17), so
-the two cannot disagree. I4 is the basic profile's and waits for it.
+### Not in 10.0 (decided)
 
-**Decided 2026-12-09: the basic profile is not in 10.0.** Sized as roadmap 5 phase 19 (all of (a)
-about 2½ phases, a partial (a) about 1¼), it is too large for 10.0. After the release it is an
-experiment on a branch of its own, with the test features as modules
-([feature-modules.md](feature-modules.md) → The basic profile; [host-api.md](host-api.md) →
-Decided).
+| What                                                                                 | Where                             | Decided                |
+| ------------------------------------------------------------------------------------ | --------------------------------- | ---------------------- |
+| Backend scoring through a hook (5·21); Kennisnet uses `setOutcomes` meanwhile        | 10.x                              | 2026-12-14             |
+| A refused submit shows why, validation through a hook (5·24), with migration entries | 10.x                              | 2026-12-14             |
+| A disabled look, the bookmark and character-sheet tokens (rest of 5·23)              | 10.x                              | 2026-12-14             |
+| The basic profile (5·19), too large for 10.0                                         | after 10.0, a branch              | 2026-12-09             |
+| The import checker `qti-import`, opt-in on its own 0.x line                          | next to 10.0, does not hold it up | 2026-12-10             |
+| The message catalogue's host surface                                                 | 10.x                              | 2026-12-08             |
+| Phases 4, 8, 9, 16 and 22; roadmap 1 T7 and T9; roadmap 6                            | 10.x                              | 2026-11-30, 2026-12-04 |
 
-**Decided 2026-12-09, found by the Kennisnet host-shaped tests** ([host-api.md](host-api.md) →
-Decided; built in roadmap 5 phase 10): `<test-navigation>` is not deprecated; a host reads
-"answered" in a `<test-stamp>` template; a hand-scored interaction takes its verdict from the
-score (qti-decisions.md Q-54); the corrections types are public.
+### Decided for 10.0
 
-**Decided 2026-12-08:** the `--button-*` slots hosts set are host API; the message catalogue has no
-host surface in 10.0, it comes with the catalogue in 10.x ([host-api.md](host-api.md) → Decided).
+| Decision                                                                                            | Decided    |
+| --------------------------------------------------------------------------------------------------- | ---------- |
+| Every break ships in 10.0, used by a host or not, because 10.x only adds                            | Releases   |
+| A renamed member keeps its old name as a deprecated alias for one major                             | Releases   |
+| F-10: order reads only `min-choices` and `max-choices`, no alias                                    | 2026-12-04 |
+| F-11: gaps in an order are the interaction's state; the response is QTI's, with no gaps             | 2026-12-04 |
+| The `--button-*` slots hosts set are host API                                                       | 2026-12-08 |
+| `<test-navigation>` is not deprecated                                                               | 2026-12-09 |
+| A host reads "answered" in a `<test-stamp>` template                                                | 2026-12-09 |
+| A hand-scored interaction takes its verdict from the score (qti-decisions.md Q-54)                  | 2026-12-09 |
+| The corrections types are public                                                                    | 2026-12-09 |
+| An adaptive item in a simultaneous part runs as one attempt without its loop (qti-decisions.md Q-4) | 2026-12-01 |
+| Box slots and feedback inputs as tokens, so hosts need no `::part()` for them (5·23)                | 2026-12-14 |
 
 ## 10.x: minors, no breaks
 
@@ -203,6 +208,8 @@ flowchart LR
     P8["8 qti-item shaped like qti-test"]:::todo
     P9["9 hooks, :state(loading), reset"]:::todo
     P16["16 docs prose on the Astro site"]:::todo
+    P21["21 backend scoring hook"]:::todo
+    P24["24 a refused submit shows why"]:::todo
   end
 
   subgraph SPEC["Roadmap 6: behaviour and accessibility"]
