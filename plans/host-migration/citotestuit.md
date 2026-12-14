@@ -962,3 +962,17 @@ Do: nothing. A host that limits which items the candidate may open from its own 
 paints the disabled look of the other test controls. Every link now carries `role="button"` and
 `aria-disabled` (a role the host sets itself is kept).
 Evidence: read from qti-components source, not run against the host
+
+### Stimulus placement through `qc-item-stimulus-place` (#573)
+
+Status: recommended (10.0 prerelease; the internal event keeps working until 11)
+Members: `qc-item-stimulus-place` (cancelable, `{ identifier, href, element, item }`)
+Do: where CitoTestUit places stimuli with its own code on the internal
+`qti-assessment-stimulus-ref-connected` (`stimulus-references/applyStimulusReferences.ts`), listen
+to `qc-item-stimulus-place` on `qti-test` instead and `preventDefault()` it: nothing of ours then
+loads or places that text, and the test counts it as placed without waiting. `detail.item` is the
+item's identifier (the old event carried the item element: `detail.element.closest('qti-assessment-item')`),
+`detail.href` the URL the test would load; `detail.element.updateStimulusRef(target)` loads and
+places the text (paths resolved, language kept). Not cancelled, the text goes where it does today.
+Evidence: from the file name recorded in the extended-package entry above; the file itself was not
+read or run

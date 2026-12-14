@@ -174,12 +174,10 @@ export class QtiAssessmentStimulus extends LitElement {
     static styles: CSSResultGroup;
 }
 
-// @public (undocumented)
+// @public
 export class QtiAssessmentStimulusRef extends LitElement {
     connectedCallback(): Promise<void>;
-    // (undocumented)
     href: string;
-    // (undocumented)
     identifier: string;
     updateStimulusRef(stimulusRef: Element): Promise<void>;
 }
@@ -417,6 +415,14 @@ export interface SetOutcomesDetails {
     outcomes: OutcomeEntry[];
     // (undocumented)
     responseProcessed?: boolean;
+}
+
+// @public
+export interface StimulusPlaceDetail {
+    element: QtiAssessmentStimulusRef;
+    href: string;
+    identifier: string;
+    item: string;
 }
 
 // (No @packageDocumentation comment for this package)

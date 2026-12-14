@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-stimulus xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd"
+  identifier="lighthouse" title="The lighthouse" xml:lang="en">
+  <qti-stimulus-body>
+    <h2>The lighthouse</h2>
+    <p>Every evening the keeper climbed the hundred steps to light the lamp, even on the night of the great storm.</p>
+  </qti-stimulus-body>
+</qti-assessment-stimulus>

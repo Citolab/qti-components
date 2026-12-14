@@ -63,8 +63,9 @@ export interface ItemAttemptEndedDetail {
 
 /** @public */
 export interface PublicItemEventMap {
-  // `qc-item-rendered` (detail: the `QtiAssessmentItem`) is added by qti-assessment-item.ts, so this
-  // module imports no element: that import would be a cycle.
+  // `qc-item-rendered` (detail: the `QtiAssessmentItem`) is added by qti-assessment-item.ts and
+  // `qc-item-stimulus-place` by qti-assessment-stimulus-ref.ts, so this module imports no element:
+  // that import would be a cycle.
   'qc-item-response-changed': CustomEvent<InteractionChangedDetails>;
   /**
    * Request: the item applies these outcomes in one update. Response processing sends it; a host
@@ -107,6 +108,9 @@ export const PUBLIC_ITEM_EVENTS: Record<PublicItemEventName, PublicEventDeclarat
   // New in 10.0: no `cito-` alias.
   'qc-item-attempt-ended': { kind: 'notification', scope: 'item' },
   'qc-item-rubric-placement': { kind: 'notification', scope: 'item', deprecated: 'cito-item-rubric-placement' },
+  // New in 10.0: no `cito-` alias. The internal `qti-assessment-stimulus-ref-connected` is still sent
+  // after it, by the stimulus ref itself (it is an `Event` with `element` and `item`, not a detail).
+  'qc-item-stimulus-place': { kind: 'notification', scope: 'item' },
   'qc-feedback-show': { kind: 'notification', scope: 'item', deprecated: 'cito-feedback-show' },
   'qc-feedback-hide': { kind: 'notification', scope: 'item', deprecated: 'cito-feedback-hide' }
 };

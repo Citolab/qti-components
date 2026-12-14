@@ -899,11 +899,15 @@ working through 10.x, so it is a minor; it is not on the list before 10.0.
       `test-container.ts:148` and `test-navigation.mixin.ts:744`, where the callbacks are awaited now.
 - [ ] `postLoadTestTransformCallback` and `postLoadTransformCallback` run after the listeners and warn
       once (deprecated, gone in 11); their rows in `host-api.md` and the site say so.
-- [ ] `qc-item-stimulus-place` (`{ identifier, href, element, item }`, cancelable) sent where
+- [x] `qc-item-stimulus-place` (`{ identifier, href, element, item }`, cancelable) sent where
       `qti-assessment-stimulus-ref.ts` sends `qti-assessment-stimulus-ref-connected` now; not
       caught, the text loads into the item's slot as now. The old name stays an alias for one major.
       The delivery default (`test-navigation.mixin.ts` `_handleStimulusRefConnected`) moves onto the
-      new event and still loads each `href` once.
+      new event and still loads each `href` once. Built for 10.0 ahead of the rest (2026-12-14,
+      user; #573): the internal event is sent after the public one and tells the test a host took
+      the text, which then counts it as placed without waiting; `.api` stories
+      `qti-test.stimulus-place` and `qti-item.stimulus-place`; hosts qti-player and CitoTestUit
+      have their `recommended` entries.
 - [ ] An `.api` story per event (caught and not caught, a listener with `waitUntil`, two listeners
       adding up), and the JSDoc `@fires` entries for the CEM.
 - [ ] Host-migration entries (recommended, nothing breaks): Kennisnet and qti-player (`wikiwijs`
