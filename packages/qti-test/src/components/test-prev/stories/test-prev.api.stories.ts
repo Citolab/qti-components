@@ -68,3 +68,34 @@ export const OldButtonNamesStillPaintTheControl: StoryObj = {
     });
   }
 };
+
+/** The box slots of 10.0: inner space, edge width, least width, and where the content sits. */
+export const ButtonBoxSlotsShapeTheControl: StoryObj = {
+  render: () => html`
+    <div
+      style="--button-padding-inline: 3px; --button-border-width: 4px; --button-min-inline-size: 200px; --button-justify-content: flex-start; --button-gap: 5px"
+    >
+      <test-prev>previous</test-prev>
+    </div>
+  `,
+  play: async ({ canvasElement, step }) => {
+    await step('The control has 3px inner space at its sides, a 4px edge and is at least 200px wide', async () => {
+      const control = drawnControl(canvasElement.querySelector<HTMLElement>('test-prev')!);
+      await waitFor(() => {
+        const style = getComputedStyle(control);
+        expect(style.paddingInlineStart).toBe('3px');
+        expect(style.paddingInlineEnd).toBe('3px');
+        expect(style.borderTopWidth).toBe('4px');
+        expect(style.minInlineSize).toBe('200px');
+      });
+    });
+    await step('Its content sits at the start, 5px apart', async () => {
+      const control = drawnControl(canvasElement.querySelector<HTMLElement>('test-prev')!);
+      await waitFor(() => {
+        const style = getComputedStyle(control);
+        expect(style.justifyContent).toBe('flex-start');
+        expect(style.columnGap).toBe('5px');
+      });
+    });
+  }
+};

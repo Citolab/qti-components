@@ -189,18 +189,21 @@
  * A button: the one look shared by the test controls (which paint themselves from the same slots,
  * qti-test/src/components/styles.ts) and the button-like interactions (end attempt, upload). The
  * `--button-*` slots are the public knobs; `--test-button-*` are their old names, read as fallbacks
- * for one major.
+ * for one major. The box slots added in 10.0 (`--button-padding-inline`, `--button-border-width`,
+ * `--button-min-inline-size`) have no old name; where the content sits (`--button-justify-content`,
+ * `--button-gap`) is the test controls' only, which lay out their own content.
  */
 @define-mixin button {
   min-block-size: var(--button-size, var(--test-button-size, 2.25rem));
-  padding: 0 0.875rem;
+  min-inline-size: var(--button-min-inline-size, auto);
+  padding: 0 var(--button-padding-inline, 0.875rem);
   font: inherit;
   line-height: 1.25;
   cursor: pointer;
   border-radius: var(--button-border-radius, var(--test-button-border-radius, var(--qti-radius-field)));
   background-color: var(--button-background-color, var(--test-button-background-color, var(--qti-color-base-100)));
   color: var(--button-color, var(--test-button-color, var(--qti-color-base-content)));
-  border: var(--qti-border-width) solid
+  border: var(--button-border-width, var(--qti-border-width)) solid
     var(--button-border-color, var(--test-button-border-color, var(--qti-border-color)));
 }
 

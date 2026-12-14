@@ -919,26 +919,30 @@ working through 10.x, so it is a minor; it is not on the list before 10.0.
 Done when: the qti-player `wikiwijs` and `examen` examples use only the events, and the callbacks
 warn.
 
-### 23. Design tokens update (proposal)
+### 23. Design tokens update (done 2026-12-14)
 
-Plan: [design-tokens-update.md](design-tokens-update.md) (2026-12-14, a proposal; not in
-`ROADMAP.md` yet). Whether any of it is before 10.0 is the `::part()` decision on ROADMAP.md →
-"Left before 10.0".
+Plan: [design-tokens-update.md](design-tokens-update.md); issue #571. Decided with the user
+(host-api.md → Decided, "Tokens for the button box and for feedback"), in 10.0.
 
-- [ ] Audit CitoTestUit's and Kennisnet's `::part()` and override rules next to qti-player's.
-- [ ] Four button component tokens on the `--test-button-*` slots (padding, minimum size, border
-      width, alignment), with `@cssprop` and a story each.
-- [ ] The feedback shadow follows `--qc-depth`; `--qc-feedback-style: bubble | callout` through a
-      container style query, after the browser-support check; CONTRACT §8 records the first
-      keyword token.
-- [ ] `--qc-color-base-200`, `--qc-color-base-300` and `--qc-color-border` published as outputs
-      hosts read; an outputs table in CONTRACT §8.
-- [ ] Decide: the seven drag-and-drop and select-point inputs move from tier-1 to component tokens
-      (before 10.0, or not at all), with aliases and host-migration entries.
-- [ ] Each token through `qc.tokens.json` (phase 12), the brand presets and VRT; qti-player's
-      pages drop their `::part()` rules for the tokens.
+- [x] Five box slots on the buttons, new names only: `--button-padding-inline`,
+      `--button-border-width`, `--button-min-inline-size` (the test controls and the theme's
+      `@mixin button`), `--button-justify-content` and `--button-gap` (the test controls only);
+      today's look by default, a story (`test-prev.api.stories.ts`).
+- [x] Feedback: optional inputs `--qc-color-feedback`, `--qc-color-feedback-accent`,
+      `--qc-shadow-feedback`, read on the feedback element so a host sets them per verdict class;
+      today's bubble by default, a story (`qti-feedback-block.theming.stories.ts`). Instead of the
+      shadow following `--qc-depth` and a `bubble | callout` keyword (rejected, see Decided).
+- [x] Through `qc.tokens.json`; CONTRACT §8, §9, §11, host-api.md → Styling, the site's styling
+      page; qti-player's entry in its host-migration file.
+- [x] Dropped: `--qc-color-base-200`, `-300` and `--qc-color-border` as values hosts read.
+- [x] Decided no: moving the seven drag-and-drop and select-point inputs to component tokens.
+- [x] No `--qc-size-sheet` (user, 2026-12-14): the character sheet is `20em` wide, so `font-size`
+      on `<test-character-sheet>` scales it.
+- [ ] 10.x: a disabled look for the controls (`--button-disabled-*`), `--qc-color-bookmark` and
+      the audit of CitoTestUit's and Kennisnet's overrides.
 
-Done when: qti-player's examples style buttons and feedback with no `::part()` rule.
+Done when: qti-player's examples get the looks they gave up with `::part()` back from the tokens
+(its host-migration entry; qti-player bumps qti-components after this ships).
 
 ### 24. A refused submit shows why; validation messages through a hook
 
