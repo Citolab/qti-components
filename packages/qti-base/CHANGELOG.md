@@ -1,5 +1,11 @@
 # @qti-components/base
 
+## 3.0.0-next.34
+
+### Patch Changes
+
+- [#574](https://github.com/Citolab/qti-components/pull/574) [`bb57b8a`](https://github.com/Citolab/qti-components/commit/bb57b8aba16bfcf54cb91591250d1edade48d3a4) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-test` reports validity when the candidate ends an attempt, by End Attempt or by Next in a linear individual part, as the 10.0 notes already said: an interaction with too few answers now shows its message then (in the way `validation-display-mode` sets). Until now it reported only when `reportValidityAfterScoring` was `true`. That key is deprecated and honoured until 11: `false` still keeps the report back. A response change scored in the background and a time-up report only with `true`, as before; a part handed in does not report. Host notes: [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [Examenkompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md), [Peiling Lezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md), [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md), [qti-player](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/qti-player.md).
+
 ## 3.0.0-next.33
 
 ### Minor Changes
