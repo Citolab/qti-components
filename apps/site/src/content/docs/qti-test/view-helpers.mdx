@@ -62,6 +62,16 @@ What it reads depends on where you place it. See the [Storybook docs](https://qt
 </test-stamp>
 ```
 
+A host rule on which items the candidate may open (a question opens only once the one before it is reached, say) goes on the link with `disabled`: a click on a disabled link goes nowhere, and it looks and announces itself disabled like the other controls.
+
+```html
+<template type="repeat" repeat="{{ activeTestpart.items }}">
+  <test-item-link item-id="{{ item.instance }}" ?disabled="{{ item.index > activeItem.index + 1 }}">
+    {{ item.index }}
+  </test-item-link>
+</template>
+```
+
 For a section bar, repeat over `activeTestpart.sections` with `<test-section-link section-id="{{ item.identifier }}">{{ item.title }}</test-section-link>`. Both links send the navigation request themselves, so a page built without lit (Angular, React, plain HTML) needs no script for them.
 
 After every update it sends `qc-stamp-context-updated` with that view as `detail` (`qti-stamp-context-updated` is its old name, sent next to it until the next major). `<test-paging-buttons-stamp>` and `<test-section-buttons-stamp>` are removed: use `<test-stamp>` with a `repeat` as above.
