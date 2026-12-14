@@ -27,17 +27,18 @@ const stringToBooleanConverter = {
 /**
  * The model a `<template item-ref>` is rendered with.
  *
- * Only what this element already knows: the item's parsed document and the
- * attributes off the item-ref itself. `itemRef` is the escape hatch — a
- * template that needs anything else (a click handler, a value from the host
- * app) reaches it through a property on the element, which the host is free to
- * set.
+ * Host API (`plans/host-api.md` → "`<template item-ref>` in `<qti-test>`"):
+ * `xmlDoc`, `identifier` and `item` with the `StampItem` fields. `href`,
+ * `category`, `itemRef` and `item`'s other keys are kept but not part of the
+ * contract. The type stays internal: hosts write the template in HTML and
+ * import nothing for it.
  *
  * @internal
  */
 export interface ItemRefTemplateModel {
   /** The item's parsed document, i.e. what the element renders by default. */
   xmlDoc: DocumentFragment;
+  /** The item instance: the item-ref identifier, `#2` for a `with-replacement` clone. */
   identifier?: string;
   href?: string;
   category?: string;

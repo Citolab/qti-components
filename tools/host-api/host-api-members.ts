@@ -63,6 +63,11 @@ export const SECTIONS: Section[] = [
     testedIn: /\/(test-container|item-container)(\.[\w-]+)?\.api\.stories\.ts$/
   },
   {
+    heading: '`<template item-ref>` in `<qti-test>`',
+    owner: 'item-ref-template',
+    testedIn: /\/qti-test(\.[\w-]+)?\.api\.stories\.ts$/
+  },
+  {
     heading: '`<test-stamp>` (`@qti-components/extended`)',
     owner: 'test-stamp',
     testedIn: /\/test-stamp(\.[\w-]+)?\.api\.stories\.ts$/
