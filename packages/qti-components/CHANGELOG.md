@@ -1,5 +1,11 @@
 # @citolab/qti-components
 
+## 10.0.0-next.84
+
+### Minor Changes
+
+- [#576](https://github.com/Citolab/qti-components/pull/576) [`6f1cf7c`](https://github.com/Citolab/qti-components/commit/6f1cf7c355cb1f7a585d1549400115c7060f1db9) Thanks [@herrKlein](https://github.com/herrKlein)! - `<test-item-link>` takes `disabled` (reflected), as the other test controls do: a click on a disabled link does not go to its item, and the link paints the disabled look and is announced disabled (`role="button"`, `aria-disabled`; a role the host sets is kept). A stamp template sets it per link with `?disabled="{{ … }}"`, for a host rule on which items the candidate may open ([#569](https://github.com/Citolab/qti-components/issues/569)). Host notes: [qti-player](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/qti-player.md) (replaces `inert` on the Wikiwijs pages), [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [Examenkompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md), [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md).
+
 ## 10.0.0-next.83
 
 ### Patch Changes
