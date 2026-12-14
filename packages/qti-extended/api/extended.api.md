@@ -126,11 +126,17 @@ export class TestFeatureSupportCheck extends LitElement {
 export class TestItemLink extends LitElement {
     constructor();
     // (undocumented)
+    connectedCallback(): void;
+    // (undocumented)
+    disabled: boolean;
+    // (undocumented)
     render(): TemplateResult<1>;
     // (undocumented)
     protected _requestItem(identifier: string): void;
     // (undocumented)
     static styles: CSSResult;
+    // (undocumented)
+    protected updated(): void;
 }
 
 // @public

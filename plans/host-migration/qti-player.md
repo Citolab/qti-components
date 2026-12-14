@@ -287,3 +287,17 @@ see it on an item that asks for more than it got; `wikiwijs-formative` refuses a
 (`validate-responses="true"`), so there Nakijken stays disabled and no message shows. A page that
 wants none sets `validation-display-mode="none"` on `qti-test`. A part handed in does not report.
 Evidence: read from qti-components source (`test-navigation.ts`) and the examples' markup, not run
+
+### `disabled` on `<test-item-link>` replaces `inert` (#569)
+
+Status: recommended
+Members: `<test-item-link>` `disabled` (new)
+Do: in `examples/wikiwijs-formative/index.html` (272, 377) and `examples/wikiwijs-summative/index.html`
+(261, 360) write `?disabled="{{ … }}"` on the links instead of `?inert="{{ … }}"`, and drop the
+`.nav-row[inert] { opacity: 0.45; }` rule and its comment (formative 89-90, summative 91-92): a
+disabled link paints the theme's disabled look itself, so the page's opacity would dim it twice.
+Update the "Over dit voorbeeld" line that lists `?inert` (formative 425, summative 408). A disabled
+link stays in the accessibility tree (`aria-disabled="true"`) where `inert` took it
+out; a click on it goes nowhere. Every link now carries `role="button"` and `aria-disabled` (a role
+the page sets itself is kept).
+Evidence: read from the example pages and qti-components source, not run

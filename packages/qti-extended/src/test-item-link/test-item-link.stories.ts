@@ -32,3 +32,14 @@ export const Default: Story = {
       </test-navigation>
     </qti-test>`
 };
+
+/** `disabled`: the link stays where it is when clicked, and looks and announces itself disabled. */
+export const Disabled: Story = {
+  render: () =>
+    html` <qti-test navigate="item">
+      <test-navigation>
+        <test-container test-url=${SHOWCASE_TEST}></test-container>
+        <test-item-link item-id="ITEM003" disabled>Link to item</test-item-link>
+      </test-navigation>
+    </qti-test>`
+};
