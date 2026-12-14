@@ -199,10 +199,19 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     }
 
     /**
-     * Handle stimulus reference connection events with duplicate prevention
+     * The default placement of a stimulus in a test, after `qc-item-stimulus-place` was not
+     * cancelled: each `href` is loaded once per navigation.
      */
     private async _handleStimulusRefConnected(e: QtiAssessmentStimulusRefConnectedEvent): Promise<void> {
       e.preventDefault();
+
+      // A host cancelled `qc-item-stimulus-place` and places the text itself: count it as done, so
+      // the navigation does not wait for it (host-api.md, decided 2026-12-14).
+      if (e.placedByHost) {
+        this._loadingState.loadedStimulus++;
+        this._checkLoadingComplete();
+        return;
+      }
 
       const { element, item } = e;
       console.info('Stimulus ref connected:', {

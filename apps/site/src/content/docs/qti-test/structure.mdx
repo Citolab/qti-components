@@ -88,3 +88,40 @@ A reference to a single item within a section — this is what actually triggers
 Exposes an `assessmentItem` getter that returns the rendered `<qti-assessment-item>` once loaded. Dispatches `qc-item-ref-connected` with `{ identifier, href, category }` in the event detail.
 
 It also supports an optional `<template item-ref>` placed inside `<test-container>` for rendering extra per-item chrome (a bookmark, an index number, etc.) alongside the item — this uses the same [Heximal templates](https://github.com/heximal/templates) mechanism as `test-scoring-buttons` and `test-view-toggle` (see [Scoring & State](/qti-test/scoring-and-state/) and [View Helpers](/qti-test/view-helpers/)).
+
+## Shared texts (`qti-assessment-stimulus-ref`)
+
+An item can refer to a text in a file of its own, such as a reading passage that several questions share:
+
+```html
+<qti-assessment-stimulus-ref identifier="Passage" href="passage.xml" title="The lighthouse" />
+```
+
+Where the text goes, in this order:
+
+1. **Your own place.** Before the text loads, each reference sends `qc-item-stimulus-place` (cancelable, it bubbles out of the item to `<qti-test>`). Cancel it and nothing of ours loads or places that text: you do, for example in a column beside every question of the section, once per `href`. The test does not wait for your text before it reports the navigation (`qc-test-navigated`).
+2. **The item's place.** Not cancelled, the text goes into the element in the item with `data-stimulus-idref` equal to the reference's `identifier`.
+3. **A place you put in the test.** When the item has none, the test fills an element with that `data-stimulus-idref` placed inside `<qti-test>`.
+
+Inside a test each `href` is loaded once per navigation.
+
+```js
+const test = document.querySelector('qti-test');
+const column = document.querySelector('#reading-text');
+let placed = new Set();
+
+// Add the listeners before the test loads (before you set `src`).
+test.addEventListener('qc-test-navigation-started', () => {
+  column.replaceChildren();
+  placed = new Set();
+});
+test.addEventListener('qc-item-stimulus-place', event => {
+  event.preventDefault();
+  const { href, element } = event.detail; // also: identifier, item (the item's identifier)
+  if (placed.has(href)) return;
+  placed.add(href);
+  element.updateStimulusRef(column); // loads the text and places it, paths resolved, language kept
+});
+```
+
+`detail.href` is the URL the test would load, resolved against the item. `detail.item` is the item's own `identifier`, not its item-ref's. `updateStimulusRef(target)` replaces what is in `target` with the whole `qti-assessment-stimulus`, so the text keeps its `xml:lang` and its images and stylesheets resolve against the stimulus file. Where QTI leaves the placement open, and what we chose: `plans/qti-decisions.md`, Q-67. A standalone `<qti-item>` sends the same event.

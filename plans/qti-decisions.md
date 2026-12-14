@@ -1113,3 +1113,33 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Recorded also in:** [host-api.md](host-api.md) → Decided ("A handed-in part is recorded"), the
   `<test-stamp>` table and the `qc-test-part-submitted` row; issue #558; host
   [qti-player](host-migration/qti-player.md) ("A handed-in part is recorded").
+
+### Q-67: Where a stimulus goes: the item's slot, else the host's, else the host's own code
+
+- **Kind:** silent
+- **Decided:** 2026-12-14, user (issue #573; the default placement predates it)
+- **QTI:** impl §3.7.7 (Shared Stimulus): without a `data-stimulus-idref` element "it is left to the
+  delivery platform to determine the stimulus rendering location within the qti-item-body"; with
+  one, the author is "more prescriptive about the placement", as a best practice "to improve
+  interoperability". Info §7.6 (`AssessmentStimulusRef`): "Several items may refer to the same
+  stimulus."
+- **Open in QTI:** where the text goes when the item names no place; whether a delivery may put it
+  outside the item body even when the item names a place (a column beside several questions); how
+  often a text that several items share is loaded and shown.
+- **We do:** before loading, each `qti-assessment-stimulus-ref` sends the cancelable
+  `qc-item-stimulus-place` (`{ identifier, href, element, item }`). Cancelled, nothing of ours loads
+  or places the text: the host does, anywhere, also over an item's own slot, and a test does not wait
+  for it. Not cancelled, the text goes into the item's `data-stimulus-idref` element; inside a test,
+  the test loads each `href` once per navigation, fills the slot of the first item that refers to it,
+  and when that item has no slot, every element with that `data-stimulus-idref` the host put in the
+  test (or, with none, every `data-stimulus-idref` element there). The whole `qti-assessment-stimulus`
+  is placed, so the text keeps its `xml:lang`.
+- **Rejected:** refusing to place outside an item that names a slot (the author's place is a best
+  practice, not a must, and a reading-test layout needs one text beside all its questions); a
+  non-cancelable notification after placing (the host would have to move our copy, as qti-player's
+  examen did by deleting the item's slot); waiting for the host's text before the navigation counts
+  as done (a `waitUntil` can be added later without a break).
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("Hooks are events…") and the
+  `qc-item-stimulus-place` rows; `qti-test.stimulus-place.api.stories.ts`,
+  `qti-item.stimulus-place.api.stories.ts`; hosts [qti-player](host-migration/qti-player.md) and
+  [citotestuit](host-migration/citotestuit.md).

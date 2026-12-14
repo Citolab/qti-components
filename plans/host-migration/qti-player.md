@@ -287,3 +287,19 @@ see it on an item that asks for more than it got; `wikiwijs-formative` refuses a
 (`validate-responses="true"`), so there Nakijken stays disabled and no message shows. A page that
 wants none sets `validation-display-mode="none"` on `qti-test`. A part handed in does not report.
 Evidence: read from qti-components source (`test-navigation.ts`) and the examples' markup, not run
+
+### A column of its own for the reading texts: `qc-item-stimulus-place` (#573)
+
+Status: recommended (10.0 prerelease; nothing breaks)
+Members: `qc-item-stimulus-place` (cancelable, `{ identifier, href, element, item }`)
+Do: `examen` can bring back its reading-text column. Listen to `qc-item-stimulus-place` on
+`qti-test` (added before the test loads, in the page's module script), `preventDefault()`, and put
+the text in the page's own column with `detail.element.updateStimulusRef(column)`, once per `href`
+(the questions of one opgave share it; the method resolves the texts' relative stylesheets and keeps
+their language). The items' own `data-stimulus-idref` slots then stay empty, so the page no longer
+removes them. It replaces the earlier script on the internal `qti-assessment-stimulus-ref-connected`,
+which removed the item's slot so the player would fill the page's slot instead. The test does not
+wait for the page's text: it can arrive after `qc-test-navigated`. Then update the page's "Over dit
+voorbeeld" dialog and qti-player's CLAUDE.md, which say the column waits for this hook.
+Evidence: read from `examples/examen/index.html:61-64` (now) and from Citolab/qti-player commit
+7199ec2 (the column on the internal event), not run
