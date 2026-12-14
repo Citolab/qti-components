@@ -901,6 +901,25 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 
 ## Decided
 
+- **A refused submit shows why; validation messages through a hook** (2026-12-14, user proposal, to
+  design in roadmap 5 phase 24; whether it is in 10.0 is open).
+
+  - End Attempt and Next stay enabled while the item is interacting with attempts left. A request
+    that `validate-responses` or `allow-skipping="false"` refuses ends no attempt (no response
+    processing, `numAttempts` unchanged), reports validity as a submit, so a too-few message shows,
+    and says why: `qc-test-navigation-failed` for Next as now, a new `qc-item-attempt-refused`
+    (`{ item, reason }`) for End Attempt. Today the controls are disabled instead, so the candidate
+    never submits and a too-few message never shows.
+  - `qc-item-validity-show` (cancelable) is sent by an interaction before it shows a validation
+    message, on a change and on a submit, with the message, its kind and the response identifier;
+    `qc-item-validity-hide` when it clears. Caught, the interaction shows nothing and the host shows
+    it; not caught, `validation-display-mode` decides as now. The same pattern as
+    `qc-item-feedback-show`. It is the way to choose which messages show once
+    `reportValidityAfterScoring` is gone (11).
+  - To weigh: the message for `allow-skipping="false"` with no response, where no interaction has
+    one; one event per interaction (as they report now) or one per item on a submit; that a host
+    that catches the event announces the message itself (behaviour spec A2).
+
 - **The umbrella bundles the test plugins as `/extended`; one custom-elements manifest** (2026-12-12,
   user). Supersedes "Plugins ship in two packages" (2026-10-28) where it says extended is installed
   on its own, never through the umbrella, with the umbrella as a peer.
