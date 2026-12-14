@@ -754,7 +754,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Rejected:** shipping it in 10.0 (no day-one host reads it, and it is a change towards QTI that
   10.x may make as a minor); writing `duration` into each item's variables in `state` (changes what
   is stored, a break).
-- **Recorded also in:** [ROADMAP.md](ROADMAP.md) → Found and Releases;
+- **Recorded also in:** [roadmap-found.md](roadmap-found.md) and [ROADMAP.md](ROADMAP.md) → Releases;
   [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T9;
   [roadmap-host-api.md](roadmap-host-api.md) phase 17.
 - **Rows:** `qti-outcome-declaration`
@@ -1076,7 +1076,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   reacts to `qc-test-submitted` and to later outcome changes only. QTI's "when the test or test part
   is complete" holds for that test too, so this is a deviation until it is fixed; how the restored
   test is known to be submitted (a flag in `state`, or read from the outcomes) is open. A row under
-  `ROADMAP.md` → "Not yet in a sub-roadmap", not decided.
+  `ROADMAP.md` → "Also in 10.x" (judged 10.x 2026-12-12).
 - **Rejected:** feedback as a navigation target that replaces the item on screen, with a
   `<test-show-feedback>` button (#197): feedback is not an item or a section, and the host decides
   where it shows. Showing `qti-test-feedback` in place, inside the test's own rendering: the host

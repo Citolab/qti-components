@@ -34,7 +34,7 @@ graph LR
   P12 --> P11
   P17[17 QTI support matrix] --> P11
   P18[18 Deviations fixed] --> P11
-  P11 -. "after 10.0, on a branch" .-> P19["19 Basic profile, experiment"]
+  P11 -. "after 10.0, on a branch" .-> P19["19 Basic profile, roadmap 8"]
   P21[21 Backend scoring hook] --> P20[20 Kennisnet flow on QTI]
   P22["22 Hooks as events (10.x)"]
   P18 --> P20
@@ -42,6 +42,13 @@ graph LR
   P24[24 Refused submit shows why; validity hook]
   P25[25 Docs site: versions, API reference] --> P11
   P25 -. "then, 10.x" .-> P16
+  P2 --> P11
+  P3 --> P11
+  P13 --> P11
+  P15 --> P11
+  P12 --> P23[23 Tokens: button box, feedback] --> P11
+  R1["Roadmap 1: T0–T6, T8"] --> P18
+  G5a["G5, part: every element in the CEM"] --> P17
 ```
 
 Critical path: 25 and then 11 are left before 10.0 (5, 6, 10, 17, 18, 20 and 23 are done, 2026-12-14).
@@ -49,31 +56,31 @@ Critical path: 25 and then 11 are left before 10.0 (5, 6, 10, 17, 18, 20 and 23 
 
 ## Status
 
-| #   | Phase                                             | Needs              | Status  |
-| --- | ------------------------------------------------- | ------------------ | ------- |
-| 2   | `src` on `qti-test` and start-up                  | none               | done    |
-| 3   | Corrections out of the core                       | none               | done    |
-| 4   | Core stories in the plain markup (10.x)           | 2, 3               | todo    |
-| 5   | Options against QTI: research and docs page       | none               | done    |
-| 6   | Options as attributes, `configContext` as a view  | 5                  | done    |
-| 8   | `<qti-item>` has the shape of `<qti-test>` (10.x) | 2, 6               | todo    |
-| 9   | Hooks, `:state(loading)`, `reset` (10.x)          | 2, 3               | todo    |
-| 10  | Enforcement                                       | 6, 20              | done    |
-| 11  | Ship the major                                    | 10, 12, 17, 18, 25 | todo    |
-| 12  | Design tokens: one source for the tier-1 inputs   | none               | done    |
-| 13  | Side-effect-free registration                     | G1                 | done    |
-| 14  | `qc-` names for our own elements                  | G1                 | dropped |
-| 15  | QTI 3 only                                        | none               | done    |
-| 16  | Docs prose on the Astro site (10.x)               | G1                 | todo    |
-| 17  | QTI support matrix, generated                     | none               | done    |
-| 18  | Every deviation in what we support fixed          | T8                 | done    |
-| 19  | The basic profile, an experiment after 10.0       | 11                 | parked  |
-| 20  | Kennisnet's flow in the qti-player example        | 18                 | done    |
-| 21  | Backend scoring hook; requests as hooks (10.x)    | none               | todo    |
-| 22  | Hooks as events: transform, stimulus (10.x)       | none               | todo    |
-| 23  | Design tokens update                              | 12                 | done    |
-| 24  | Refused submit shows why; validity hook (10.x)    | none               | todo    |
-| 25  | Docs site: versions, API reference, LLMs          | none               | todo    |
+| #   | Phase                                                     | Needs              | Status  |
+| --- | --------------------------------------------------------- | ------------------ | ------- |
+| 2   | `src` on `qti-test` and start-up                          | none               | done    |
+| 3   | Corrections out of the core                               | none               | done    |
+| 4   | Core stories in the plain markup (10.x)                   | 2, 3               | todo    |
+| 5   | Options against QTI: research and docs page               | none               | done    |
+| 6   | Options as attributes, `configContext` as a view          | 5                  | done    |
+| 8   | `<qti-item>` has the shape of `<qti-test>` (10.x)         | 2, 6               | todo    |
+| 9   | Hooks, `:state(loading)`, `reset` (10.x)                  | 2, 3               | todo    |
+| 10  | Enforcement                                               | 6, 20              | done    |
+| 11  | Ship the major                                            | 10, 12, 17, 18, 25 | todo    |
+| 12  | Design tokens: one source for the tier-1 inputs           | none               | done    |
+| 13  | Side-effect-free registration                             | G1                 | done    |
+| 14  | `qc-` names for our own elements                          | G1                 | dropped |
+| 15  | QTI 3 only                                                | none               | done    |
+| 16  | Docs prose on the Astro site (10.x)                       | G1                 | todo    |
+| 17  | QTI support matrix, generated                             | none               | done    |
+| 18  | Every deviation in what we support fixed                  | T8                 | done    |
+| 19  | The basic profile → [roadmap 8](roadmap-basic-profile.md) | 11                 | parked  |
+| 20  | Kennisnet's flow in the qti-player example                | 18                 | done    |
+| 21  | Backend scoring hook; requests as hooks (10.x)            | none               | todo    |
+| 22  | Hooks as events: transform, stimulus (10.x)               | none               | todo    |
+| 23  | Design tokens update                                      | 12                 | done    |
+| 24  | Refused submit shows why; validity hook (10.x)            | none               | todo    |
+| 25  | Docs site: versions, API reference, LLMs                  | none               | todo    |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
 part of G5 that phase 17 needs; phases 4, 8, 9 and 16 and roadmap 1's T7 ship in 10.x (narrowed
@@ -212,7 +219,7 @@ Found (2026-12-07):
   `disableAfterIfMaxChoicesReached: true`, which never took effect before: a behaviour change in its
   host file. `test-container` still has no config property (PL sets one; it does nothing).
 - The corrections options stay keys of `configContext` and pass through the view; their attributes
-  are a slot in `ROADMAP.md` → Not yet in a sub-roadmap, with the pass-through to revisit then
+  are a row in `ROADMAP.md` → Also in 10.x, with the pass-through to revisit then
   (`host-api.md` → Decided).
 - `allowReorder` and `inlineChoiceAutosize` are `boolean | undefined` properties (user;
   `host-api.md` → Decided).
@@ -622,7 +629,7 @@ is a `Q-` entry in `plans/qti-decisions.md` and a "partial" row in phase 17, nev
       `Q-` entry and a "partial" row in phase 17. Decided 2026-12-10 with the user: they keep
       running once (qti-decisions.md Q-4), and `qti-import` warns about them before delivery
       (`behaviour.adaptive-in-simultaneous`, its I3), which starts now and does not hold up 10.0
-      (ROADMAP.md → Before 10.0). The "partial" row is phase 17's, linked to Q-4.
+      (ROADMAP.md → 10.0). The "partial" row is phase 17's, linked to Q-4.
 - `show-solution` works as QTI says: **moved to 10.x** on 2026-12-10, with the user
   ([show-solution.md](show-solution.md); qti-decisions.md Q-56, host-api.md → Decided, "The solution
   state"). 10.0 has the state itself: `qti-test.showSolution(show, itemId?)` enters and leaves it
@@ -714,95 +721,8 @@ remaining deviation has a `Q-` entry.
 
 ### 19. The basic profile, an experiment after 10.0
 
-**Parked (user, 2026-12-09).** Not in 10.0: after the release, an experiment on a branch of its
-own, not on `next` ([host-api.md](host-api.md) → Decided). The steps below are the sizing of
-option (a) and stay as the starting point; "10.0" in them reads "the experiment". A basic that
-ships before 11 is an extra entry point, because removing a feature from `qti-test` is a break.
-
-Sized 2026-12-08 ([host-api.md](host-api.md) → Decided, the basic profile). The sizing, with the
-evidence and the open shapes, is [feature-modules.md](feature-modules.md) → Sizing option (a). Read
-from source, not run. Needs: 10.0 released; roadmap 1 T8 (done). Scope: `qti-test`,
-`qti-transformers`, `qti-delivery`, `qti-extended`, `apps/e2e`, the host-migration files, the site.
-
-**Size.** One phase is about the size of phase 18: a handful of PRs. Steps 1 to 3 together are about
-one phase; steps 4 and 5 are about one and a half more, because their code is woven through
-`test-navigation.ts` (1029 lines, ~290 of them time or simultaneous), the state mixin and the
-lifecycle, which phase 18 (the simultaneous deviation) and roadmap 1 T7 also change. All of (a) is
-about 2½ phases, which points to (b), or to the partial (a): steps 1, 1a, 2, 3, 6 and 7 in 10.0
-(about 1¼ phases), steps 4 and 5 in 10.x. Without step 1a, the time and simultaneous members stay
-on basic until 11.
-
-Not counted, because they only add and can come in a 10.x minor: the "end this now" command and a
-`test-timer` fed from outside (feature-modules.md → "What basic needs instead").
-
-**With test features as modules** (user, 2026-12-08; [feature-modules.md](feature-modules.md) →
-Test features as modules). The count stays about the same; what changes is where each step ends:
-
-- Step 1's scan is a check, not a loader: `buildTestModel` already reads every test-level tag, and
-  compares it with the features that registered; an item does the same with its interaction tags.
-  `qti-import` decides what loads, so nothing is imported at runtime.
-- Steps 3 to 5 each end in a feature entry of its own (`qti-branch-rule`, `qti-time-limits`,
-  simultaneous submission) instead of code moved into the advanced entry. The seams are the same
-  work.
-- New in step 1: the `features/` build, next to `dist/` and `cdn/` in the umbrella: one entry per
-  feature, code splitting, Lit bundled into a shared chunk, a versioned folder; and one umbrella
-  subpath per feature for bundler hosts. Shown to work with a throwaway build (feature-modules.md).
-- The advanced entry is basic with every feature: one "everything" import.
-- Step 6 adds the combination rule: each feature tested on top of basic alone, and everything
-  together.
-- A feature for more than one test part waits for roadmap 1 T7 (10.x).
-- The import map and its bootstrap line are `qti-import`'s ([qti-import.md](qti-import.md) → The
-  import map), not this phase's.
-
-Under (a) these break, each a `major` with host-migration entries: the entries, the refusal,
-selection no longer automatic in basic, and the time and simultaneous members leaving basic.
-
-- [ ] **1. Entries and the refusal** (new seam). `@qti-components/test` registers basic;
-      `@qti-components/test/advanced` registers today's `qti-test`; the umbrella's `/qti-test` is
-      advanced. Each module declares what it covers (tags, attribute values); one scan on load
-      refuses a test basic does not run, with the refusal event (open shape 4). The tag guard (open
-      shape 2). Section-refs and `allow-review="false"` are refused here, without more code.
-- [ ] **1a. The time and simultaneous members on the advanced class only** (partial (a) only;
-      about a quarter of a phase). `clock`, `timingSaveInterval` and `pauseWhenHidden` are declared
-      in `test-state.mixin.ts` and `qti-test.ts` on the shared base: their declarations move to an
-      advanced subclass, and the woven code reads them through an optional interface with basic's
-      defaults. `qc-test-time-up` and `qc-test-part-submitted` move out of `public-events.ts` into
-      the advanced entry's `HTMLElementEventMap` augmentation. The logic stays where it is until
-      steps 4 and 5, so removing it then is not a break.
-- [ ] **2. The prepare hook; selection and ordering out of basic** (new seam). `prepare` on
-      `qti-test`, before `postLoadTestTransformCallback` (`test-container.ts:138-148`); advanced
-      plugs in `selectionAndOrdering()`. `qti-number-selected`, `qti-number-presented` and the
-      section-ref resolve go to advanced; `qti-test-variables` reads the resolved test instead of
-      `selectItemRefs`. `qtiTransformTest()` keeps its public methods.
-- [ ] **3. Branch rules and pre-conditions out of basic** (small seam). An injected sequencer in
-      `test-navigation.mixin.ts` (`_resolveNext`, `resolveFirstItem`): basic's is the following
-      item; advanced's is T8b's `nextItem`. `qti-branch-rule`, `qti-pre-condition`,
-      `item-sequencing.ts` and `qc-test-items-skipped` go to advanced.
-- [ ] **4. Simultaneous submission out of basic** (half a seam: `submitTestParts?.()`). The lock,
-      background scoring, end-attempt refusal, `scoreResponse()` and the last-submitted lookup move
-      behind a part-submission hook; `qc-test-part-submitted` goes to advanced. The submitted values
-      (T8d3) stay.
-- [ ] **5. Time out of basic** (new seams, the largest). A follow-on-update hook in the derive, a
-      stored-part hook in the state mixin (basic keeps `timing` unread and writes it back), the
-      `time` field of `computedContext` added by the module; `clock`, `timingSaveInterval`,
-      `pauseWhenHidden` and `qc-test-time-up` on the advanced class. `test-timer` and
-      `test-time-up` document that they need advanced.
-- [ ] **6. Tests.** Basic's own set on `Basic/T4-T7` and a refusal story per feature; about 30
-      specs, 25 story files and 15 fixtures move whole to advanced, 15 to 20 files are split. Basic
-      fixtures for the tests that use a feature only through their fixture
-      (`test-startup.fixtures.ts`, the events, requests and outcomes API stories,
-      `qti-test-state-json.spec.ts`), and a proof of outcome processing after each submission
-      without a branch rule.
-- [ ] **7. Hosts and docs.** Entries in `citotestuit.md` and `examenkompas.md` (advanced, or
-      nothing if the umbrella stays full); `host-api.md` gains the two profiles; the site pages for
-      time limits and selection say they need advanced.
-
-Done when, for 10.0: a page that imports `@qti-components/test` alone renders the suite's `Basic`
-tests, refuses `Advanced/T12` and `Advanced/S3-S4` listing what each uses, and its bundle has none
-of the modules steps 2 and 3 move out; under partial (a), basic's public type has none of the
-members step 1a moves. For 10.x (steps 4 and 5, or all of them under (a) in 10.0): the bundle has
-none of the time and simultaneous modules either. The bundle check reads the build's metafile in
-CI, which is new tooling for this phase.
+Moved on 2026-12-14 to its own sub-roadmap, [roadmap 8](roadmap-basic-profile.md) (phase 19 there,
+unchanged). Parked (user, 2026-12-09): after 10.0, an experiment on a branch of its own.
 
 ### 20. The Kennisnet flow, shown in the qti-player wikiwijs example
 
@@ -846,11 +766,11 @@ Found by the example, not fixed here (each its own decision):
   item's `disabled`, as Kennisnet does today.
 - "Changed since the last check" is internal to `<test-navigation>`; the page keeps its own set and
   hands it to the stamp with `itemData`. A field on the computed item would save hosts that code:
-  a row under `ROADMAP.md` → "Not yet in a sub-roadmap", not decided.
+  a row under `ROADMAP.md` → "Also in 10.x" (judged 10.x 2026-12-12).
 - ITEM005 declares SCORE with a default of 0, so the page cannot tell "not graded yet" from a 0
   and keeps that itself. Without the default it is 0 too, as QTI says (info model §4.5). Whether a
-  hand-scored outcome was set yet: a row under `ROADMAP.md` → "Not yet in a sub-roadmap", not
-  decided.
+  hand-scored outcome was set yet: a row under `ROADMAP.md` → "Also in 10.x" (judged 10.x
+  2026-12-12).
 
 Done when: the example plays the flow on a released `10.0.0-next.N` and its browser test passes
 (both true on 2026-12-11), and `kennisnet.md` has its entries.

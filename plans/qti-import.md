@@ -365,7 +365,7 @@ interface Finding {
 | I4  | The `basic` profile: `profile.*` findings, severity `error`, read from the modules' declarations                                       | I2; basic decided; Q2, Q7 |
 
 I1–I3 start now, next to 10.0; the release does not wait for them, since the package is opt-in and
-on its own version line. I4 waits for the basic profile, after 10.0 (decided 2026-12-10). Q6, the package name, is answered before I2 publishes it; Q3 and Q4 before I3.
+on its own version line. I4 waits for the basic profile ([roadmap 8](roadmap-basic-profile.md)), after 10.0 (decided 2026-12-10). Q6, the package name, is answered before I2 publishes it; Q3 and Q4 before I3.
 
 Each phase is one PR into `next` with a changeset (the package starts at 0.x on its own version line,
 like `delivery`). Specs are node specs over small XML strings and our fixtures.

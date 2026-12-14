@@ -13,7 +13,7 @@ evidence below was counted before qti-player dropped every `::part()` rule (qti-
 10.0 makes parts internal: a host may style with tokens, and a `::part()` rule may break in any
 minor. Hosts still reach a few looks only through `::part()`, so each of those needs a token, a
 derived value hosts may read, or a decision that hosts do not get it (ROADMAP.md → "Left before
-10.0", the `::part()` decision; "Not yet in a sub-roadmap", the tokens row).
+10.0", the `::part()` decision; "Also in 10.x", the tokens row).
 
 Evidence, qti-player's examples on `10.0.0-next.81` (other hosts not audited yet):
 

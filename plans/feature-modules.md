@@ -1,7 +1,7 @@
 # Feature modules: load only the QTI a test or item uses
 
-Status: **to investigate** (proposed 2026-12-03, not decided). Slot: `ROADMAP.md` → "Not yet in a
-sub-roadmap"; a decision is due with roadmap 1 T8 (it fixes the processing order that features
+Status: **to investigate** (proposed 2026-12-03, not decided). Slot: [roadmap 8](roadmap-basic-profile.md)
+(since 2026-12-14); a decision was due with roadmap 1 T8 (it fixes the processing order that features
 would hook into), building it after 10.0.
 
 Widened 2026-12-04 with the user: a **basic profile** (below), a frontend-only `qti-test` without
@@ -363,7 +363,7 @@ Option (a), sized before the user decides. 10.0 would ship two entries:
 - **advanced:** today's `qti-test`.
 
 Read from source on `next` (f8e6b11b), not run. Line counts are approximate. The work is roadmap 5
-phase 19 ([roadmap-host-api.md](roadmap-host-api.md)).
+phase 19 ([roadmap-basic-profile.md](roadmap-basic-profile.md), roadmap 8).
 
 **What the counts say.** All of (a) is about **2½ phases**, so by the reading rule it is **(b)**.
 A partial (a) is about **1¼ phases**, but the cheap features are not simultaneous submission and
