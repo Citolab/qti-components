@@ -1,5 +1,16 @@
 # @qti-components/test
 
+## 2.0.0-next.60
+
+### Minor Changes
+
+- [#577](https://github.com/Citolab/qti-components/pull/577) [`f7f5bd2`](https://github.com/Citolab/qti-components/commit/f7f5bd2ab590319e71daae266695958a6a68fa26) Thanks [@herrKlein](https://github.com/herrKlein)! - New hook `qc-item-stimulus-place` ([#573](https://github.com/Citolab/qti-components/issues/573)): before a `qti-assessment-stimulus-ref` loads its text, it sends this cancelable event, `detail` `{ identifier, href, element, item }` (`item` is the item's identifier, `href` the URL that would be loaded). Cancel it and place the text yourself, for example in a column beside the questions, once per `href`, with `detail.element.updateStimulusRef(target)`; nothing of ours then loads it, and a test does not wait for it. Not cancelled, the text goes where it did before. It replaces listening to the internal `qti-assessment-stimulus-ref-connected`, which is still sent until 11. Host notes: [qti-player](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/qti-player.md), [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md).
+
+### Patch Changes
+
+- Updated dependencies [[`f7f5bd2`](https://github.com/Citolab/qti-components/commit/f7f5bd2ab590319e71daae266695958a6a68fa26)]:
+  - @qti-components/elements@2.0.0-next.20
+
 ## 2.0.0-next.59
 
 ### Patch Changes
