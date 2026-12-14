@@ -523,34 +523,35 @@ attributes are on the element's documentation; a host relies on these. The ones 
 `@qti-components/extended` are imported with `@citolab/qti-components/extended`, which registers them
 all (Decided, 2026-12-12):
 
-| Member                         | From                          | What it is                                                                        |
-| ------------------------------ | ----------------------------- | --------------------------------------------------------------------------------- |
-| `<test-end-attempt>`           | `@qti-components/test`        | Ends the attempt on the item on screen (`qc-test-end-attempt`).                   |
-| `<test-submit>`                | `@qti-components/test`        | Submits the test (`qc-test-submit`).                                              |
-| `<test-feedback>`              | `@qti-components/test`        | Shows the test feedback that applies where it is placed; hidden while none does.  |
-| `access`                       | its attribute                 | `atEnd` (default): after `submit()`; `during`: after each outcome processing run. |
-| `<test-bookmark>`              | `@qti-components/extended`    | Marks the item on screen; the marks are in `state` (`session.plugins.bookmarks`). |
-| `<test-view-toggle>`           | `@qti-components/extended`    | Switches `view` between candidate and scorer (`qc-test-switch-view`).             |
-| `<test-zoom-in>`               | `@qti-components/extended`    | Zooms the items in.                                                               |
-| `<test-zoom-out>`              | `@qti-components/extended`    | Zooms them out.                                                                   |
-| `<test-zoom-reset>`            | `@qti-components/extended`    | Back to the normal size.                                                          |
-| `<test-character-sheet>`       | `@qti-components/extended`    | A sheet of characters the candidate can type into a text field.                   |
-| `characters`                   | its attribute                 | The characters it offers, separated by spaces.                                    |
-| `<test-feature-support-check>` | `@qti-components/extended`    | Banner when the browser lacks what a test needs; slots `unsupported`, `limited`.  |
-| `status`                       | its attribute                 | Reflected, set by the check: `supported`, `limited` or `unsupported`.             |
-| `missing`                      | its property                  | The missing features (`id`, `label`, `level`), required first.                    |
-| `<test-scoring-buttons>`       | `@qti-components/extended`    | Lets a scorer give the item on screen its score.                                  |
-| `<test-scoring-feedback>`      | `@qti-components/extended`    | Says how the item on screen scored, in the texts below.                           |
-| `data-text-correct`            | its attribute                 | The text for a correct answer.                                                    |
-| `data-text-incorrect`          | its attribute                 | For an incorrect answer.                                                          |
-| `data-text-no-response`        | its attribute                 | When the candidate gave no answer.                                                |
-| `data-informational`           | its attribute                 | For an item that earns no points.                                                 |
-| `data-score-unknown`           | its attribute                 | When the score is not known yet (hand-scored).                                    |
-| `data-in-progress`             | its attribute                 | While the score is being worked out.                                              |
-| `<test-show-correct-response>` | `@qti-components/corrections` | Shows or hides the answer key of the item on screen.                              |
-| `show-correct-text`            | its attribute                 | Its label while the key is hidden.                                                |
-| `hide-correct-text`            | its attribute                 | Its label while the key is shown.                                                 |
-| `no-correct-response-text`     | its attribute                 | Its label when the item has no correct response.                                  |
+| Member                               | From                          | What it is                                                                        |
+| ------------------------------------ | ----------------------------- | --------------------------------------------------------------------------------- |
+| `<test-end-attempt>`                 | `@qti-components/test`        | Ends the attempt on the item on screen (`qc-test-end-attempt`).                   |
+| `<test-submit>`                      | `@qti-components/test`        | Submits the test (`qc-test-submit`).                                              |
+| `<test-feedback>`                    | `@qti-components/test`        | Shows the test feedback that applies where it is placed; hidden while none does.  |
+| `access`                             | its attribute                 | `atEnd` (default): after `submit()`; `during`: after each outcome processing run. |
+| `<test-bookmark>`                    | `@qti-components/extended`    | Marks the item on screen; the marks are in `state` (`session.plugins.bookmarks`). |
+| `<test-view-toggle>`                 | `@qti-components/extended`    | Switches `view` between candidate and scorer (`qc-test-switch-view`).             |
+| `<test-zoom-in>`                     | `@qti-components/extended`    | Zooms the items in.                                                               |
+| `<test-zoom-out>`                    | `@qti-components/extended`    | Zooms them out.                                                                   |
+| `<test-zoom-reset>`                  | `@qti-components/extended`    | Back to the normal size.                                                          |
+| `<test-character-sheet>`             | `@qti-components/extended`    | A sheet of characters the candidate can type into a text field.                   |
+| `characters`                         | its attribute                 | The characters it offers, separated by spaces.                                    |
+| `<test-feature-support-check>`       | `@qti-components/extended`    | Banner when the browser lacks what a test needs; slots `unsupported`, `limited`.  |
+| `status`                             | its attribute                 | Reflected, set by the check: `supported`, `limited` or `unsupported`.             |
+| `missing`                            | its property                  | The missing features (`id`, `label`, `level`), required first.                    |
+| `<test-scoring-buttons>`             | `@qti-components/extended`    | Lets a scorer give the item on screen its score.                                  |
+| `<test-scoring-feedback>`            | `@qti-components/extended`    | Says how the item on screen scored, in the texts below.                           |
+| `data-text-correct`                  | its attribute                 | The text for a correct answer.                                                    |
+| `data-text-incorrect`                | its attribute                 | For an incorrect answer.                                                          |
+| `data-text-no-response`              | its attribute                 | When the candidate gave no answer.                                                |
+| `data-informational`                 | its attribute                 | For an item that earns no points.                                                 |
+| `data-score-unknown`                 | its attribute                 | When the score is not known yet (hand-scored).                                    |
+| `data-in-progress`                   | its attribute                 | While the score is being worked out.                                              |
+| `<test-show-correct-response>`       | `@qti-components/corrections` | Shows or hides the answer key of the item on screen.                              |
+| `show-correct-text`                  | its attribute                 | Its label while the key is hidden.                                                |
+| `hide-correct-text`                  | its attribute                 | Its label while the key is shown.                                                 |
+| `no-correct-response-text`           | its attribute                 | Its label when the item has no correct response.                                  |
+| `--button-selected-background-color` | its slots                     | The box and label while the key is shown.                                         |
 
 The component tokens `--qc-color-bookmark` (on `<test-bookmark>`) and `--qc-size-sheet` (on
 `<test-character-sheet>`) are decided, not built (CONTRACT §8).
@@ -900,6 +901,15 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   shadow roots. This page says it is unsupported; closing the shadow roots would break hosts today.
 
 ## Decided
+
+- **The toggle's on look is the `--button-selected-*` slots, not a selector** (2026-12-14, issue #572,
+  user chose the slots and all the box's slots). `<test-show-correct-response>` paints
+  `--button-selected-background-color` and `--button-selected-color` while the key is shown, and the
+  neutral box from `--button-background-color`, `--button-color`, `--button-border-color` (a ring inside
+  the box), `--button-border-radius` and `--button-size`. The neutral fallbacks are today's values, so a
+  bare page looks the same; the selected ones are `Highlight` and `HighlightText`, as the TTS toggle's. Rejected: a documented `shown` attribute or a `:state(selected)` for the page to
+  select (`:state()` and our attributes are not host API, Style row). `aria-pressed` stays on the host,
+  where the role is; it is for assistive tech, not for styling.
 
 - **A refused submit shows why; validation messages through a hook** (2026-12-14, user proposal, to
   design in roadmap 5 phase 24; whether it is in 10.0 is open).

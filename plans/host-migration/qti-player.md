@@ -274,6 +274,18 @@ English default labels. `item-show-correct-response` and `item-show-candidate-co
 same way; the examples do not use them.
 Evidence: read from `examples/examenkompas/index.html:183`, not run
 
+### The corrections toggle's selected look is a slot (#572)
+
+Status: recommended; nothing breaks on upgrade
+Members: a page selector on the toggle's `shown` (`[shown]`) in `examples/examenkompas`, to paint its
+selected look; `<test-show-correct-response>`'s `--button-selected-background-color` and `--button-selected-color`
+Do: drop the `[shown]` rule and set `--button-selected-background-color` and `--button-selected-color`
+on `<test-show-correct-response>` (or on `qti-test`); the control paints them while the key is shown,
+and it reads `--button-background-color` and the other neutral slots too. Bump `@citolab/qti-components`
+to the release that has this change. The toggle's `aria-pressed` is on its host, as before.
+Evidence: read from the issue #572 text (the page's `[shown]` rule), not run; the qti-player source is
+not in this checkout.
+
 ### A too-few message shows when the candidate ends an attempt (Q-26)
 
 Status: behaviour change (10.0 prerelease); nothing required
