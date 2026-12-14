@@ -530,6 +530,8 @@ all (Decided, 2026-12-12):
 | `<test-feedback>`              | `@qti-components/test`        | Shows the test feedback that applies where it is placed; hidden while none does.  |
 | `access`                       | its attribute                 | `atEnd` (default): after `submit()`; `during`: after each outcome processing run. |
 | `<test-bookmark>`              | `@qti-components/extended`    | Marks the item on screen; the marks are in `state` (`session.plugins.bookmarks`). |
+| `<test-item-link>`             | `@qti-components/extended`    | Goes to an item, from a stamp template (`<test-stamp>` above).                    |
+| `disabled`                     | its attribute                 | Reflected: a click does not go to the item (`?disabled` in a template).           |
 | `<test-view-toggle>`           | `@qti-components/extended`    | Switches `view` between candidate and scorer (`qc-test-switch-view`).             |
 | `<test-zoom-in>`               | `@qti-components/extended`    | Zooms the items in.                                                               |
 | `<test-zoom-out>`              | `@qti-components/extended`    | Zooms them out.                                                                   |
@@ -900,6 +902,17 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   shadow roots. This page says it is unsupported; closing the shadow roots would break hosts today.
 
 ## Decided
+
+- **`disabled` on `<test-item-link>`** (2026-12-14, issue #569, 10.0). A host that limits which items
+  the candidate may open from its own list (qti-player's Wikiwijs pages: a question opens once the
+  one before it is reached) sets `disabled` on the link, `?disabled="{{ … }}"` in a stamp template;
+  before, they set `inert` and dimmed the link with their own CSS. A disabled link does not send
+  `qc-test-navigate` and paints the disabled look of the other test controls (`[disabled]`, no
+  `:state()`: CONTRACT §3 keeps `disabled` as a state for interactions and choices). Every link now
+  carries `role="button"` (unless the host set a role) and `aria-disabled`, as `<test-bookmark>`
+  does. It is a host rule in a nonlinear part, not QTI, so nothing goes into `qti-decisions.md`.
+  `<test-item-link>` joins the Test plugins table. Not done: keyboard focus on the link
+  (`tabindex`), and `disabled` on `<test-section-link>`.
 
 - **A refused submit shows why; validation messages through a hook** (2026-12-14, user proposal, to
   design in roadmap 5 phase 24; whether it is in 10.0 is open).
