@@ -167,8 +167,8 @@ Members: `::part(button)`, `::part(feedback)`, `::part(sheet)`, `--qti-bookmark-
 `qc-feedback-show`
 Do: style the examples with tokens only (`plans/host-api.md` → Styling, decided 2026-12-10): the
 buttons with the `--button-*` slots (rename `--test-button-*`), feedback colours with
-`--qc-color-info`, `-success`, `-warning`; `--qc-color-bookmark` and `--qc-size-sheet` are
-component tokens still to build. `plugin-api` is internal: move `test-color-scheme` into our
+`--qc-color-info`, `-success`, `-warning`; `--qc-color-bookmark` is a component token still to
+build (`--qc-size-sheet` dropped 2026-12-14: set `font-size` on `test-character-sheet`). `plugin-api` is internal: move `test-color-scheme` into our
 packages or drop it from the examples. `qc-feedback-show` and `qc-item-rubric-placement` are
 renamed `qc-item-feedback-show` and `qc-item-rubric-place` (decided in `plans/host-api.md`, not
 built yet); listen to the new names once they ship; the old names stay as aliases for one major.
@@ -329,3 +329,29 @@ wait for the page's text: it can arrive after `qc-test-navigated`. Then update t
 voorbeeld" dialog and qti-player's CLAUDE.md, which say the column waits for this hook.
 Evidence: read from `examples/examen/index.html:61-64` (now) and from Citolab/qti-player commit
 7199ec2 (the column on the internal event), not run
+
+### Tokens for the button box and for feedback (#571, roadmap 5 phase 23)
+
+Status: recommended (10.0 prerelease; nothing breaks)
+Members: `--button-padding-inline`, `--button-border-width`, `--button-min-inline-size`,
+`--button-justify-content`, `--button-gap` (new slots); `--qc-color-feedback`,
+`--qc-color-feedback-accent`, `--qc-shadow-feedback` (new optional inputs)
+Do: bring back the looks the pages gave up with `::part()` (qti-player #15):
+
+- Feedback (`formatief` 146, `rekenen` 115, `vraagtypen` 163, `adaptief-item` 113, `adaptief-toets`
+  118): next to the `--fb` per class, set `--qc-color-feedback: color-mix(in oklab, var(--fb) 12%,
+transparent)`, `--qc-color-feedback-accent: var(--fb)` and `--qc-shadow-feedback: none` on
+  `qti-feedback-block`, the callout they had; on `qti-feedback-inline` the fill and `none` for the
+  shadow. The text colour can stay or go.
+- Question-list rows (`examenkompas` 84, `wikiwijs-formative` 87, `wikiwijs-summative` 88): set
+  `--button-justify-content: flex-start`, `--button-padding-inline` and `--button-gap` on `.row` /
+  `.nav-row` and drop the `.row-text` wrapper spans and their rule.
+- The circles and tool buttons of `examenkompas`: `--button-min-inline-size`, `--button-padding-inline`
+  and `--button-border-width: 2px` where it had `::part(button)` before.
+- The character sheet (`examenkompas` 63): no `--qc-size-sheet`; its sheet is `20em` wide now, so the
+  page's `test-character-sheet { font-size: 1.25rem; }` makes it 25rem (22rem before, through
+  `::part(sheet)`); set the `font-size` that gives the width wanted.
+
+Not in this change, 10.x: a disabled look of its own (`test-end-attempt[disabled]` in `vraagtypen`
+before) and `--qc-color-bookmark`.
+Evidence: read from the example pages and qti-player commit 4db6d37, not run

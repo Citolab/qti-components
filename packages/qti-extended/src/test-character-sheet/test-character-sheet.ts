@@ -39,7 +39,8 @@ const isField = (node: unknown): node is Field =>
  * Put it inside `<test-navigation>`. It is a button (`role="button"`, `aria-expanded`) with its content
  * as the label; `characters` is the sheet, as a string with the characters separated by spaces (the
  * default is a Dutch set). The sheet opens in the top layer below the button, closes on Escape, on a
- * click outside it, and when another item comes on screen. Style the sheet with `::part(sheet)` and its
+ * click outside it, and when another item comes on screen. The sheet is `20em` wide, so `font-size` on
+ * the element scales it, the keys' text with it. Style the sheet with `::part(sheet)` and its
  * keys with `::part(key)`.
  *
  * @slot - The label of the button.
@@ -86,7 +87,7 @@ export class TestCharacterSheet extends LitElement {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(2.25rem, 1fr));
         gap: 0.125rem;
-        width: var(--test-character-sheet-width, 20rem);
+        width: var(--test-character-sheet-width, 20em);
         max-width: calc(100vw - 1rem);
         border: var(--qti-border-width, var(--qc-border-width, var(--cito-border-width, 1px))) solid
           var(--qti-border-color, color-mix(in oklab, CanvasText 45%, Canvas));

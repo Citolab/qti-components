@@ -555,8 +555,9 @@ all (Decided, 2026-12-12):
 | `no-correct-response-text`           | its attribute                 | Its label when the item has no correct response.                                  |
 | `--button-selected-background-color` | its slots                     | The box and label while the key is shown.                                         |
 
-The component tokens `--qc-color-bookmark` (on `<test-bookmark>`) and `--qc-size-sheet` (on
-`<test-character-sheet>`) are decided, not built (CONTRACT §8).
+The component token `--qc-color-bookmark` (on `<test-bookmark>`) is decided, not built (CONTRACT §8).
+`<test-character-sheet>` has no width token: its sheet is `20em` wide, so `font-size` on the element
+scales it (2026-12-14).
 
 ## Styling
 
@@ -571,9 +572,11 @@ What you style with, nothing else: the design tokens (qti-theme `CONTRACT.md` §
    `--button-selected-color`, `--button-selected-background-color`, `--button-primary-color`,
    `--button-primary-background-color`, `--button-primary-hover-background-color` and
    `--button-primary-active-background-color`. Each also reads its old `--test-button-*` name for one
-   major.
+   major. The box (2026-12-14, below), with no old name: `--button-padding-inline`,
+   `--button-border-width`, `--button-min-inline-size`, and on the `test-*` controls only, where their
+   content sits, `--button-justify-content` and `--button-gap`.
 3. **Component tokens** an element documents with `@cssprop` (`--qc-color-bookmark` on
-   `<test-bookmark>`, `--qc-size-sheet` on `<test-character-sheet>`; decided, not built).
+   `<test-bookmark>`; decided, not built).
 4. **Inherited CSS properties** on `qti-test` or `qti-item`: `font-size` (fields and buttons follow
    it), `font-family` through `--qc-font-family`, and `color-scheme` for light and dark.
 5. **QTI element names and the QTI shared vocabulary classes.** `qti-assessment-item-ref`,
@@ -708,6 +711,17 @@ Set the core groups for a complete brand; the optional ones only when the brand 
 | -------------------- | -------------------------------------------------- | --------- |
 | `--qc-icon-marker`   | The marker's icon, a `url()`                       | a map pin |
 | `--qc-marker-anchor` | Where the icon sits on the point (vertical offset) | `-100%`   |
+
+**Optional: feedback**
+
+Set on the page, or on one `qti-feedback-block`, `qti-feedback-inline` or `qti-modal-feedback`
+through the item's own class, for a look per verdict.
+
+| Variable                     | What it sets                                    | Default                 |
+| ---------------------------- | ----------------------------------------------- | ----------------------- |
+| `--qc-color-feedback`        | The fill of feedback                            | the bubble's light grey |
+| `--qc-color-feedback-accent` | A bar on the start side, in this colour         | no bar                  |
+| `--qc-shadow-feedback`       | The shadow under feedback; `none` for no shadow | a hard line below it    |
 
 Plus `color-scheme` (a CSS property, not a variable): every light / dark default follows it.
 
@@ -904,6 +918,25 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 
 ## Decided
 
+- **Tokens for the button box and for feedback** (2026-12-14, user, issue #571, roadmap 5 phase 23).
+  The qti-player cookbook gave up `::part(button)` and `::part(feedback)` for the host API, and lost
+  looks no token gave. Added, each defaulting to today's look so nothing moves: five `--button-*`
+  slots for the box (`--button-padding-inline`, `--button-border-width`, `--button-min-inline-size`
+  on every button; `--button-justify-content`, `--button-gap` on the `test-*` controls, which lay out
+  their own content), and three optional `--qc-*` inputs for feedback (`--qc-color-feedback`,
+  `--qc-color-feedback-accent`, `--qc-shadow-feedback`), read on the feedback's own element so a host
+  sets them per feedback; the theme cannot tell a correct from a wrong one (CONTRACT §9), the item's
+  class can. New names only: no `--test-button-*` alias. Rejected, from
+  `design-tokens-update.md`: the feedback shadow following `--qc-depth` (default `0`, so the default
+  bubble would lose the shadow that tells it from a rubric block); `--qc-feedback-style: bubble |
+callout` with the accent read from a verdict class (`qti-feedback-correct` is an author's class,
+  not 1EdTech's; style queries); publishing `--qc-color-base-200/-300/-border` for hosts to read (a
+  `qc-` name is an input the theme never declares); moving the seven drag-and-drop and select-point
+  inputs to component tokens (a rename hosts already use). Left for 10.x: a disabled look for the
+  controls (`--button-disabled-*`; one page asked), and building `--qc-color-bookmark` (decided
+  2026-12-10). `--qc-size-sheet` is dropped (user, 2026-12-14): the character sheet's width is in
+  `em`, so `font-size` on `<test-character-sheet>` scales it; `--test-character-sheet-width` stays an
+  internal fallback.
 - **`disabled` on `<test-item-link>`** (2026-12-14, issue #569, 10.0). A host that limits which items
   the candidate may open from its own list (qti-player's Wikiwijs pages: a question opens once the
   one before it is reached) sets `disabled` on the link, `?disabled="{{ … }}"` in a stamp template;
@@ -1118,7 +1151,8 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
     - **The answer-key outline: a token of the corrections sheet**, documented there, not tier 1
       (CitoTestUit turns it off).
     - **`--qc-color-bookmark` and `--qc-size-sheet`: component tokens** on `<test-bookmark>` and
-      `<test-character-sheet>` (`@qti-components/extended`), documented with `@cssprop`. Like the
+      `<test-character-sheet>` (`@qti-components/extended`), documented with `@cssprop`
+      (`--qc-size-sheet` dropped 2026-12-14: the sheet's width is in `em`, `font-size` scales it). Like the
       `--button-*` slots they are host API outside `qc.tokens.json`: renaming one is a major,
       the old name aliased for that major (qti-player's Examenkompas example).
 

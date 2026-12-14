@@ -376,6 +376,60 @@
         }
       }
     },
+    "color-feedback": {
+      "$value": "var(--qti-callout-bg)",
+      "$description": "The fill of feedback (block, inline and modal); unset, the light grey of the bubble. Set it on the page, or per feedback on a qti-feedback-block or qti-feedback-inline (by its class) for a colour per verdict.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": true,
+          "readIn": "packages/qti-theme/src/styles/qti-theme/elements/qti-feedback-block.css",
+          "aliases": [],
+          "default": "var(--qti-callout-bg)",
+          "shown": "the bubble's light grey",
+          "editor": {
+            "key": "feedback",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "color-feedback-accent": {
+      "$value": "none",
+      "$description": "A bar on the start side of feedback, in this colour; unset, no bar. Set per feedback like `--qc-color-feedback`.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": true,
+          "readIn": "packages/qti-theme/src/styles/qti-theme/elements/qti-feedback-block.css",
+          "aliases": [],
+          "default": null,
+          "shown": "no bar",
+          "editor": {
+            "key": "feedbackAccent",
+            "control": "color"
+          }
+        }
+      }
+    },
+    "shadow-feedback": {
+      "$value": "var(--qti-feedback-shadow)",
+      "$description": "The shadow under feedback; unset, the bubble's hard line below it. `none` for no shadow.",
+      "$extensions": {
+        "nl.cito.qti-components": {
+          "group": "Brand",
+          "optional": true,
+          "readIn": "packages/qti-theme/src/styles/qti-theme/elements/qti-feedback-block.css",
+          "aliases": [],
+          "default": "var(--qti-feedback-shadow)",
+          "shown": "a hard line below the bubble",
+          "editor": {
+            "key": "feedbackShadow",
+            "control": "text"
+          }
+        }
+      }
+    },
     "color-info": {
       "$type": "color",
       "$value": {
