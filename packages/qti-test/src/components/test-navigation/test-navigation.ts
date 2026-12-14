@@ -360,7 +360,7 @@ export class TestNavigation extends LitElement {
       return { reason: rules.maySkip ? 'validate-responses' : 'allow-skipping', itemId: itemRefId };
     }
     if (session.numAttempts === 0 || this.#changed.has(itemRefId)) {
-      this.#assessmentItemFor(itemRefId)?.processResponse(true, this.#options.reportValidityAfterScoring === true);
+      this.#assessmentItemFor(itemRefId)?.processResponse(true, this.#reportsValidityOnAttemptEnd);
     }
     return null;
   };
@@ -385,6 +385,16 @@ export class TestNavigation extends LitElement {
 
   get #options(): Readonly<ConfigContext> {
     return this.#config.value ?? {};
+  }
+
+  /**
+   * Whether an attempt the candidate ends (End Attempt, Next in a linear individual part) reports
+   * validity: yes, so a too-few message shows then (`plans/qti-decisions.md` Q-26). The deprecated
+   * `reportValidityAfterScoring: false` is honoured until 11. A response change scored in the
+   * background and a time-up report only with `reportValidityAfterScoring: true`, as before.
+   */
+  get #reportsValidityOnAttemptEnd(): boolean {
+    return this.#options.reportValidityAfterScoring !== false;
   }
 
   /**
@@ -649,8 +659,7 @@ export class TestNavigation extends LitElement {
       );
       return;
     }
-    const reportValidityAfterScoring = this.#options.reportValidityAfterScoring === true ? true : false;
-    qtiAssessmentItemEl.processResponse(true, reportValidityAfterScoring);
+    qtiAssessmentItemEl.processResponse(true, this.#reportsValidityOnAttemptEnd);
   }
 
   /** The deprecated `qc-test-update-outcome`: `qc-test-set-outcomes` with one outcome. Warns once. */

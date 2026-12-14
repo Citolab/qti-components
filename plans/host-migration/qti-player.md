@@ -273,3 +273,17 @@ Do: in `examples/examenkompas/index.html` write `show-correct-text`, `hide-corre
 English default labels. `item-show-correct-response` and `item-show-candidate-correction` changed the
 same way; the examples do not use them.
 Evidence: read from `examples/examenkompas/index.html:183`, not run
+
+### A too-few message shows when the candidate ends an attempt (Q-26)
+
+Status: behaviour change (10.0 prerelease); nothing required
+Members: `configContext` (`reportValidityAfterScoring`, which the examples do not set),
+`validation-display-mode`
+Do: nothing. Since this change `qti-test` reports validity when an attempt ends (Nakijken, Next in a
+linear individual part), so an interaction with too few answers shows its message under it then;
+before, it reported nothing unless `reportValidityAfterScoring` was `true`. The pages with Nakijken
+(`formatief`, `rekenen`, `vraagtypen`, `tijd`, `minimal`, both `adaptief-*`, `wikiwijs-formative`)
+see it on an item that asks for more than it got; `wikiwijs-formative` refuses an invalid check already
+(`validate-responses="true"`), so there Nakijken stays disabled and no message shows. A page that
+wants none sets `validation-display-mode="none"` on `qti-test`. A part handed in does not report.
+Evidence: read from qti-components source (`test-navigation.ts`) and the examples' markup, not run

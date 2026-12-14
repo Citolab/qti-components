@@ -4,9 +4,9 @@ import type { ComputedItemContext } from './computed-item.types';
 /**
  * QTI 3 `qti-item-session-control`, resolved per attribute: each comes from the closest level that
  * declares it (the item-ref, its enclosing sections, the test part), its QTI default only when none
- * does (implementation guide §4.4.2). These are the values QTI gives; whether the player applies
- * each one is roadmap 1's T3 (`allowReview`, `allowComment` and `validateResponses` have no effect
- * yet, and `allowSkipping` and `validateResponses` apply only in a part with individual submission).
+ * does (implementation guide §4.4.2). These are the values QTI gives; the player applies them
+ * through the item's `rules` (`ItemRules`). `allowSkipping` and `validateResponses` apply only in a
+ * part with individual submission.
  *
  * @public
  */
