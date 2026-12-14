@@ -953,7 +953,7 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
   `--qc-color-feedback-accent`, `--qc-shadow-feedback`), read on the feedback's own element so a host
   sets them per feedback; the theme cannot tell a correct from a wrong one (CONTRACT §9), the item's
   class can. New names only: no `--test-button-*` alias. Rejected, from
-  `design-tokens-update.md`: the feedback shadow following `--qc-depth` (default `0`, so the default
+  `archive/design-tokens-update.md`: the feedback shadow following `--qc-depth` (default `0`, so the default
   bubble would lose the shadow that tells it from a rubric block); `--qc-feedback-style: bubble |
 callout` with the accent read from a verdict class (`qti-feedback-correct` is an author's class,
   not 1EdTech's; style queries); publishing `--qc-color-base-200/-300/-border` for hosts to read (a

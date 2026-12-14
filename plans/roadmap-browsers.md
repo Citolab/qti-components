@@ -1,7 +1,36 @@
 # Roadmap B: browser compatibility and the readiness banner
 
+**In short:** this roadmap is browser compatibility: the browsers we support, a fallback only where
+a supported browser needs it, the readiness banner, and cross-browser tests in qti-player.
+
 A sub-roadmap (see [ROADMAP.md](ROADMAP.md)), moved out of ROADMAP.md on 2026-12-14 without changes.
 The rules in [ROADMAP.md](ROADMAP.md) → "In every phase" apply.
+
+## Status
+
+All of it is 10.x; none of it holds up 10.0. B6 to B8 are in qti-player.
+
+| #   | Step                                                  | Needs  | Status            |
+| --- | ----------------------------------------------------- | ------ | ----------------- |
+| B1  | Safari 17.5 to 18 run every test (anchor fallback)    | none   | todo              |
+| B2  | Check by hand on Safari 17.5, 18 and a real iPad      | B1     | todo              |
+| B3  | `<test-feature-support-check>`, the readiness banner  | none   | done (2026-12-11) |
+| B4  | The browser baseline as host API                      | B1     | todo              |
+| B5  | Remove what exists only for browsers below the floors | B4, B6 | todo              |
+| B6  | qti-player tests in Chromium, Firefox and WebKit      | none   | todo              |
+| B7  | qti-player tests the qti-components about to ship     | B6     | todo              |
+| B8  | Screenshot comparison in qti-player                   | B6     | todo              |
+
+```mermaid
+flowchart LR
+  B3["B3 readiness banner"]:::done
+  B1["B1 Safari 17.5 fallback"] --> B2["B2 by hand, iPad"]
+  B1 --> B4["B4 floors as host API"] --> B5["B5 remove legacy code"]
+  B6["B6 qti-player cross-browser"] --> B5
+  B6 --> B7["B7 test @next and PR builds"]
+  B6 --> B8["B8 screenshots"]
+  classDef done fill:#d4edda,stroke:#2e7d32,color:#1b4d20
+```
 
 Plan: this file, added 2026-11-02, rewritten 2026-12-11 with the user (see [roadmap-found.md](roadmap-found.md)): we state
 which browsers we support, keep a fallback only where a supported browser needs it, and test

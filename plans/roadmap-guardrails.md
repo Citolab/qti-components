@@ -1,8 +1,32 @@
 # Roadmap G: guardrails, the rulebook and its checks
 
+**In short:** this roadmap is the rulebook and its checks: one instruction file, rule checks,
+fixtures against the XSD, the CI gates (the accessibility gate among them) and the design-system
+contract as specs.
+
 A sub-roadmap (see [ROADMAP.md](ROADMAP.md)), moved out of ROADMAP.md on 2026-12-14 without changes.
 G1 and the part of G5 phase 17 needs are in 10.0; G2–G4 and the rest of G5 are 10.x. The rules in
 [ROADMAP.md](ROADMAP.md) → "In every phase" apply.
+
+## Status
+
+| #   | Step                                          | Release                 | Needs | Status                          |
+| --- | --------------------------------------------- | ----------------------- | ----- | ------------------------------- |
+| G1  | One rulebook and the Claude setup             | 10.0                    | none  | done (PR #352)                  |
+| G2  | Rule references and the story policy as specs | 10.x                    | G1    | todo                            |
+| G3  | Every fixture against the QTI 3 XSD           | 10.x                    | G1    | todo                            |
+| G4  | CI gates, the accessibility gate among them   | 10.x                    | G1    | todo                            |
+| G5  | The design-system contract as specs           | part in 10.0, rest 10.x | G1    | the part phase 17 needs is done |
+
+```mermaid
+flowchart LR
+  G1["G1 rulebook"]:::done --> G2["G2 rule checks"]
+  G1 --> G3["G3 fixtures vs XSD"]
+  G1 --> G4["G4 CI gates, axe"]
+  G1 --> G5["G5 contract specs"]
+  G4 --> S2["roadmap 6: S2"]
+  classDef done fill:#d4edda,stroke:#2e7d32,color:#1b4d20
+```
 
 Plan: this file. Decided with the user on 2026-10-28, topic by topic; the decisions are the rules
 in `CLAUDE.md` and `.claude/rules/`. Each step is its own PR into `next`.

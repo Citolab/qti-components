@@ -1,5 +1,11 @@
 # `qti-import`: how a package will come out in our player
 
+**In short:** this roadmap is the import checker (placed 2026-12-10, with the user): an optional
+step in the loading chain that warns which elements, attributes and combinations our player does not
+support or runs differently, such as an adaptive item in a simultaneous part (qti-decisions.md Q-4).
+Its support profile is the support matrix (roadmap 5 phase 17), so what it reports as supported is
+what the matrix says. I1–I3 start now and do not hold up 10.0; I4 is the basic profile's, after it.
+
 Roadmap entry: roadmap I in [ROADMAP.md](ROADMAP.md) → The sub-roadmaps: I1–I3 start now, next to
 10.0, without holding it up; I4 with the basic profile after it (placed 2026-12-10, with the user). Decisions go into this file until the package ships; then the
 API goes into its README and this file is deleted.

@@ -1,5 +1,10 @@
 # Behaviour spec: how a candidate operates each interaction
 
+**In short:** this roadmap is the behaviour spec: how a candidate operates each interaction (keys,
+focus, roles, announcements), and the accessibility guidelines that go with it. Its S2 needs the
+accessibility gate (G4); its docs go to the Astro site, its names are `qc-`, and what hosts see of
+its message catalogue is decided in `host-api.md`.
+
 Roadmap 6 (see [ROADMAP.md](ROADMAP.md)), accepted 2026-11-18: the rest in 10.x minors. F-10 and
 F-11 are in 10.0 since 2026-12-04 (roadmap 5 phase 18: every deviation in what we support fixed);
 C2 (Q2, PR #365) merged into `next` on 2026-12-07, so it ships in 10.0 too. One source of truth per QTI interaction for **how a candidate operates it and which states

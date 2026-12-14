@@ -1,5 +1,12 @@
 # Roadmap 7: the server harness, `apps/server`
 
+**In short:** this roadmap is the server harness (added 2026-12-04, with the user): `apps/server`, a
+private reference server in the monorepo that runs `delivery` behind HTTP and scores with today's
+processing in JSDOM, later with roadmap 3's pure processing, checked against the same scoring
+vectors that decide whether the .NET qti-scoring-engine can be a backend. JavaScript first. It is
+the blueprint for roadmap 2's server, which stays in its own repo; qti-express stays outside as an
+archive.
+
 The seventh sub-roadmap (see [ROADMAP.md](ROADMAP.md)): a small reference server in the monorepo
 that proves `@qti-components/delivery`, and later the processing, run on a Node server behind
 HTTP, with tests at every layer. Decided with the user on 2026-12-04: JavaScript first; scoring on

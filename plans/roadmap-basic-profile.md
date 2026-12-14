@@ -1,5 +1,9 @@
 # Roadmap 8: the basic profile and feature modules
 
+**In short:** this roadmap is the basic profile and the feature modules (made 2026-12-14 from
+roadmap 5 phase 19, with the user): a frontend-only `qti-test` without the advanced test features,
+and the test features as modules, an experiment after 10.0 on a branch of its own.
+
 A sub-roadmap (see [ROADMAP.md](ROADMAP.md)), made on 2026-12-14 with the user from roadmap 5 phase 19
 and [feature-modules.md](feature-modules.md). It is an experiment after 10.0, on a branch of its
 own (decided 2026-12-09): a frontend-only `qti-test` without the advanced test features, and the
