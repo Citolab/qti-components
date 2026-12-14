@@ -2,8 +2,8 @@
 //
 // Every changed path falls in one tier; the change gets the highest tier any of its paths reaches.
 //
-//   none   CI cannot test it: plans, markdown, changesets, editor and agent config, issue
-//          templates, and the workflows that only run after a merge.
+//   none   CI cannot test it: plans (not host-api.md), markdown, changesets, editor and agent
+//          config, issue templates, and the workflows that only run after a merge.
 //   site   apps/site: lint, and the build (which runs `astro check`) is the check. The tests do
 //          not read it.
 //   tests  stories, specs and their fixtures: lint and run the tests. They never reach `dist`
@@ -28,6 +28,9 @@ const RULES = [
   // Before `*.md`: an API report is what the `package` job compares the built `.d.ts` with.
   [/^packages\/(.+\/)?api\/[^/]+\.api\.md$/, 'full'],
 
+  // Before `plans/`: the specs in tools/host-api read it. A plans-only change is pushed straight to
+  // next (CLAUDE.md), so this push is where they catch a row with no story or member.
+  [/^plans\/host-api\.md$/, 'tests'],
   [/^plans\//, 'none'],
   [/^\.changeset\//, 'none'],
   [/\.md$/, 'none'],

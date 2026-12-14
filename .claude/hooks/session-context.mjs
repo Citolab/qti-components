@@ -51,7 +51,9 @@ try {
 const lines = [
   `Branch: ${branch}. Lane: ${lane} (from local origin refs; fetch if stale).`,
   isRootCheckout
-    ? 'Location: the root checkout. Do not commit here; make a worktree under .claude/worktrees/ for a change.'
+    ? branch === 'next'
+      ? 'Location: the root checkout. Only a plans-only change commits and pushes here (`git pull --ff-only origin next` first); anything else needs a worktree under .claude/worktrees/.'
+      : 'Location: the root checkout. Do not commit here; make a worktree under .claude/worktrees/ for a change.'
     : `Location: worktree ${dir}.`,
   `Pending changesets on this branch: ${changesets.length}.`
 ];
