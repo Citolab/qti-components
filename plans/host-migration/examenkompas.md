@@ -714,3 +714,13 @@ Status: breaking (10.0 prerelease)
 Members: the import `@qti-components/extended`, `@qti-components/extended/react`, `bookmarkedItems`
 Do: import the plugins with `import '@citolab/qti-components/extended'` and `bookmarkedItems` from `@citolab/qti-components/extended`; drop `@qti-components/extended` as a dependency. The plugins' JSX types are in `@citolab/qti-components/react`.
 Evidence: read from this file's entry "The test plugins moved", not run
+
+### `disabled` on `<test-item-link>` (#569)
+
+Status: new; nothing required
+Members: `<test-item-link>` `disabled` (new)
+Do: nothing. A host that limits which items the candidate may open from its own list sets
+`disabled` on the link (`?disabled="{{ … }}"` in a stamp template): a click goes nowhere and the link
+paints the disabled look of the other test controls. Every link now carries `role="button"` and
+`aria-disabled` (a role the host sets itself is kept).
+Evidence: read from qti-components source, not run against the host
