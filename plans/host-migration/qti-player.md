@@ -359,3 +359,14 @@ transparent)`, `--qc-color-feedback-accent: var(--fb)` and `--qc-shadow-feedback
 Not in this change, 10.x: a disabled look of its own (`test-end-attempt[disabled]` in `vraagtypen`
 before) and `--qc-color-bookmark`.
 Evidence: read from the example pages and qti-player commit 4db6d37, not run
+
+### The question number in `<template item-ref>`: `item.index`
+
+Status: recommended (10.0 prerelease; nothing breaks)
+Members: `<template item-ref>`'s `xmlDoc`, `identifier` and `item` (with the `StampItem` fields)
+Do: `peilinglezen` can number its questions: `{{ item.index }}` in the page's `<template item-ref>`
+prints each question's number, also with a whole section on screen, where a stamp's `activeItem`
+cannot say which question it belongs to. Then take "the question number per item" off the page's
+"Niet overgenomen" list and out of qti-player's CLAUDE.md. Pages that only place `{{ xmlDoc }}`
+change nothing: that was already what the template rendered, and is now in the contract.
+Evidence: read from `examples/peilinglezen/index.html` (Citolab/qti-player#18), not run

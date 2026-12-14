@@ -380,7 +380,7 @@ are the third kind. Everything on this list is already in the tables above. This
 | `qc-item-rendered` (and `qc-test-navigated`'s `items`)         | event             | an item is in the page                 | Decorate or annotate the item, once per render.                                                 |
 | `qc-item-answer-key-shown`                                     | event             | the answer key has rendered            | Decorate the answer key: a heading, an icon.                                                    |
 | `qc-item-correction-shown`                                     | event             | the candidate's verdicts have rendered | Decorate the verdicts.                                                                          |
-| `<template item-ref>` in `qti-test`                            | template          | each item renders                      | Your markup per item.                                                                           |
+| `<template item-ref>` in `qti-test`                            | template          | each item renders                      | Your markup per item, with the fields in "`<template item-ref>` in `<qti-test>`".               |
 | `<template><style>` in `test-container` / `item-container`     | template          | the container's shadow root is created | Our sheets that must reach inside it, such as `corrections-css` (see Styling).                  |
 | `qc-item-attempt-ended`                                        | event             | an attempt ended, outcomes are final   | Act on the result: switch the view, show the answer key, log the attempt.                       |
 | the requests (`qc-test-*`, `qc-item-*` you send)               | cancelable event  | one of our plugins asks for an action  | `preventDefault()` and do it yourself: ask before `qc-test-submit`. Not built (phase 21).       |
@@ -454,6 +454,23 @@ you do not talk to them. They keep one property and one slot:
 | ---------------------------------- | -------------------------------------------------------------------------- |
 | `customElementRegistry` (property) | A scoped registry for the shadow root. Set it before the element connects. |
 | `<template><style>` (child)        | Our sheets (`corrections-css`), adopted into the shadow root (Styling).    |
+
+## `<template item-ref>` in `<qti-test>`
+
+A `<template item-ref>` child of `<qti-test>` is your markup around every item: each
+`qti-assessment-item-ref` renders it instead of the bare item, and again whenever the test changes.
+It is what a page needs when a whole section shows at once (`navigate="section"`): a stamp's
+`activeItem` cannot say which of the questions on screen a number or a mark belongs to. A template
+may rely on:
+
+| Member       | What it is                                                                                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `xmlDoc`     | The item. The template places it itself (`{{ xmlDoc }}`); a template without it renders no item.                                                                    |
+| `identifier` | The item instance: the item-ref identifier, `#2` for a `with-replacement` clone; the same as `item.instance`.                                                       |
+| `item`       | This item, with the fields of a stamp item (`StampItem`, in `<test-stamp>` below): `{{ item.index }}` is its question number. Unset until the test has computed it. |
+
+Other keys in the template's data (`href`, `category`, `itemRef`, and the keys of `item` that
+`StampItem` does not list) are kept but not part of this contract.
 
 ## `<test-stamp>` (`@qti-components/extended`)
 
@@ -918,6 +935,15 @@ item's `state`, which `setOutcomes` does not cover. Decide with the next item-ti
 
 ## Decided
 
+- **The data of `<template item-ref>` is host API** (2026-12-14, user). The qti-player cookbook's
+  Peilinglezen page shows a section's questions together and could not number them: a stamp sees
+  the whole part, so inside the template it cannot tell which question it sits next to, and the
+  template's data was not in the contract. It already held what was needed: public now are
+  `xmlDoc`, `identifier` (the item instance) and `item` with the `StampItem` fields, so
+  `{{ item.index }}` prints the question number. Kept out: `itemRef` (the element itself; a host
+  that needs more asks for a field), `href` and `category` (no host asked; `item.categories` has
+  the categories), and `item`'s keys beyond `StampItem` (`externalScored`, `rules`, `lifecycle`,
+  `time`), which the stamp contract leaves out too.
 - **Tokens for the button box and for feedback** (2026-12-14, user, issue #571, roadmap 5 phase 23).
   The qti-player cookbook gave up `::part(button)` and `::part(feedback)` for the host API, and lost
   looks no token gave. Added, each defaulting to today's look so nothing moves: five `--button-*`
