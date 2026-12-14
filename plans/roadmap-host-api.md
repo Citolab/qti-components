@@ -36,8 +36,10 @@ graph LR
   P18[18 Deviations fixed] --> P11
   P11 -. "after 10.0, on a branch" .-> P19["19 Basic profile, experiment"]
   P21[21 Backend scoring hook] --> P20[20 Kennisnet flow on QTI]
+  P22["22 Hooks as events (10.x)"]
   P18 --> P20
   P20 --> P10
+  P24[24 Refused submit shows why; validity hook]
 ```
 
 Critical path: 11 is all that is left before 10.0 (5, 6, 10, 17, 18 and 20 are done, 2026-12-11).
@@ -66,6 +68,9 @@ Critical path: 11 is all that is left before 10.0 (5, 6, 10, 17, 18 and 20 are d
 | 19  | The basic profile, an experiment after 10.0       | 11             | parked  |
 | 20  | Kennisnet's flow in the qti-player example        | 18             | done    |
 | 21  | Backend scoring hook; requests as hooks           | none           | todo    |
+| 22  | Hooks as events: transform, stimulus (10.x)       | none           | todo    |
+| 23  | Design tokens update (proposal)                   | 12             | parked  |
+| 24  | Refused submit shows why; validity hook           | none           | todo    |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
 part of G5 that phase 17 needs; phases 4, 8, 9 and 16 and roadmap 1's T7 ship in 10.x (narrowed
@@ -339,6 +344,11 @@ Done when: CI fails on any change to the public surface that `host-api.md` does 
 (reworded 2026-12-10, user: no `.d.ts` trim). The steps are done; the phase waits on phase 20,
 which shrinks what Kennisnet uses.
 
+Found (2026-12-11), writing the #551 fix: the analyzer read no mixin, so `state`, `view`, `startAt`
+and the callbacks of `qti-test` were missing from the manifest and the JSX types. Two wc-toolkit
+bugs remain: a setter with a wider type than its getter (jsx-types#61), and attribute-only props
+typed `unknown` when their class is exported (not yet filed).
+
 Found (2026-12-08), writing the Kennisnet host-shaped tests (`apps/e2e/src/tests/hosts/kennisnet.spec.ts`;
 entries in `kennisnet.md`):
 
@@ -360,7 +370,10 @@ entries in `kennisnet.md`):
 - A bug: a resumed item whose attempts are used is `disabled` and its choice interaction is
   `disabled`, but its choices are not, so a click still changes the response (run). Read from
   source: `choices.mixin.ts` watches `disabled` with `waitUntilFirstUpdate`, so an interaction
-  disabled from its first render never passes it on. Not fixed here; an `it.todo` in the suite.
+  disabled from its first render never passes it on. Fixed 2026-12-13: the choices and
+  active-element mixins pass `disabled` and `readonly` on from the first render (only `true` before
+  it, so a choice authored disabled stays so); `kennisnet.spec.ts` runs it. Latent since 2023, it
+  showed once #344 locked used items as they render.
 - `navigateTo` to the item on screen fetches and renders it again, so Kennisnet's reload after submit
   needs no request from the page. `href` is reachable through `qc-test-loaded`'s test element.
 - Four questions that need a decision, in host-api.md → Open decisions: whether `<test-navigation>`
@@ -842,6 +855,8 @@ Done when: the example plays the flow on a released `10.0.0-next.N` and its brow
 
 Plan: [host-api.md](host-api.md) → Decided "Backend scoring through a hook" (2026-12-10, a
 proposal to design).
+Whether it is in 10.0 is open (ROADMAP.md → Left before 10.0): proposed 10.x, since it only adds a hook
+and a backend score goes in with `setOutcomes` today.
 
 - [ ] Design, in `host-api.md`: the cancelable event (plain verb, for example
       `qc-item-response-process`) with `detail.respondWith(promise of outcomes)`, against a
@@ -871,3 +886,104 @@ Found (2026-12-11), writing that step: the submit of a simultaneous part does no
 processing; it applies the held outcomes through `updateItemVariables` and `submitItems`. So the
 event for it is sent by the test after it applies them (`reportAttemptEnded()` on each rendered
 submitted item), not by `processResponse()`. Q-63: a run that does not count is not announced.
+
+### 22. Hooks as events: transform and stimulus placement (10.x)
+
+Plan: [host-api.md](host-api.md) → Decided "Hooks are events; the transform callbacks and stimulus
+placement become events" (2026-12-12, user). Additive: the callbacks and the internal event keep
+working through 10.x, so it is a minor; it is not on the list before 10.0.
+
+- [ ] `qc-test-transform` and `qc-item-transform` (not cancelable) on `qti-test` (and `qc-item-transform`
+      on `qti-item`), with `{ transformer, itemRef?, waitUntil }`: every listener changes the
+      transformer in place, we wait for every `waitUntil` promise, then render. Where they run:
+      `test-container.ts:148` and `test-navigation.mixin.ts:744`, where the callbacks are awaited now.
+- [ ] `postLoadTestTransformCallback` and `postLoadTransformCallback` run after the listeners and warn
+      once (deprecated, gone in 11); their rows in `host-api.md` and the site say so.
+- [x] `qc-item-stimulus-place` (`{ identifier, href, element, item }`, cancelable) sent where
+      `qti-assessment-stimulus-ref.ts` sends `qti-assessment-stimulus-ref-connected` now; not
+      caught, the text loads into the item's slot as now. The old name stays an alias for one major.
+      The delivery default (`test-navigation.mixin.ts` `_handleStimulusRefConnected`) moves onto the
+      new event and still loads each `href` once. Built for 10.0 ahead of the rest (2026-12-14,
+      user; #573): the internal event is sent after the public one and tells the test a host took
+      the text, which then counts it as placed without waiting; `.api` stories
+      `qti-test.stimulus-place` and `qti-item.stimulus-place`; hosts qti-player and CitoTestUit
+      have their `recommended` entries.
+- [ ] An `.api` story per event (caught and not caught, a listener with `waitUntil`, two listeners
+      adding up), and the JSDoc `@fires` entries for the CEM.
+- [ ] Host-migration entries (recommended, nothing breaks): Kennisnet and qti-player (`wikiwijs`
+      sets both callbacks) move to the transform events; qti-player's `examen` and CitoTestUit move
+      their stimulus placement to `qc-item-stimulus-place`.
+- [ ] Design with phase 21: `respondWith` (replace our default) and `waitUntil` (change it) as one
+      helper for every cancelable hook; whether the "prepare" hook is `qc-test-prepare`.
+
+Done when: the qti-player `wikiwijs` and `examen` examples use only the events, and the callbacks
+warn.
+
+### 23. Design tokens update (proposal)
+
+Plan: [design-tokens-update.md](design-tokens-update.md) (2026-12-14, a proposal; not in
+`ROADMAP.md` yet). Whether any of it is before 10.0 is the `::part()` decision on ROADMAP.md →
+"Left before 10.0".
+
+- [ ] Audit CitoTestUit's and Kennisnet's `::part()` and override rules next to qti-player's.
+- [ ] Four button component tokens on the `--test-button-*` slots (padding, minimum size, border
+      width, alignment), with `@cssprop` and a story each.
+- [ ] The feedback shadow follows `--qc-depth`; `--qc-feedback-style: bubble | callout` through a
+      container style query, after the browser-support check; CONTRACT §8 records the first
+      keyword token.
+- [ ] `--qc-color-base-200`, `--qc-color-base-300` and `--qc-color-border` published as outputs
+      hosts read; an outputs table in CONTRACT §8.
+- [ ] Decide: the seven drag-and-drop and select-point inputs move from tier-1 to component tokens
+      (before 10.0, or not at all), with aliases and host-migration entries.
+- [ ] Each token through `qc.tokens.json` (phase 12), the brand presets and VRT; qti-player's
+      pages drop their `::part()` rules for the tokens.
+
+Done when: qti-player's examples style buttons and feedback with no `::part()` rule.
+
+### 24. A refused submit shows why; validation messages through a hook
+
+Plan: [host-api.md](host-api.md) → Decided "A refused submit shows why; validation messages through
+a hook" (2026-12-14, user proposal, to design here). Whether it is in 10.0 is open (ROADMAP.md →
+Left before 10.0): the hook only adds, but keeping the controls enabled changes what hosts see.
+
+Why: with `validate-responses="true"` (or `allow-skipping="false"`) End Attempt and Next are disabled
+while the response may not be submitted (`rules.maySubmit`). The candidate then never submits, so a
+too-few message, which shows only after a submit (Q-26), never appears: a disabled button with no
+reason. And a host that shows validation messages its own way has only `validation-display-mode="none"`
+and the deprecated `reportValidityAfterScoring`, neither of which hands it the messages.
+
+- [ ] Check against QTI (info model §4.4.2.6–7, `validate-responses`, `allow-skipping`): an enabled
+      control that refuses the submit and reports why still "does not allow" it. Record it in
+      `qti-decisions.md` (QTI says the submit is refused, not how the candidate learns why).
+- [ ] `<test-end-attempt>` and `<test-next>` stay enabled while the item is interacting with
+      attempts left, whatever the responses; they are disabled only when nothing can be submitted
+      (attempts used, not interacting, a simultaneous part). `rules.mayEndAttempt` and `maySubmit`
+      stay, as information a stamp can show.
+- [ ] A refused request ends no attempt: no response processing, `numAttempts` unchanged. It reports
+      validity as a submit (`reportValidity({ trigger: 'submit' })`), so a too-few message shows,
+      and sends why: Next as now (`qc-test-navigation-failed`, `reason`), End Attempt with a new
+      `qc-item-attempt-refused` (`{ item, reason: 'allow-skipping' | 'validate-responses' }`); the
+      same for `endAttempt()` and `navigateTo`.
+- [ ] Decide the message for `allow-skipping="false"` with no response: an empty response with no
+      minimum is valid, so no interaction has a message to show. Where its text comes from (the
+      host through the refusal event, a default of ours, an author attribute).
+- [ ] `qc-item-validity-show` (cancelable) is sent by an interaction before it shows a validation
+      message, on a change and on a submit, with `item`, `responseIdentifier`, `element`, `kind`,
+      `message` and `trigger`. Caught (`preventDefault()`), the interaction shows nothing and the
+      host shows it; not caught, `validation-display-mode` decides as now. `qc-item-validity-hide` (cancelable too)
+      when the message clears. Per interaction, as interactions report now; it works in a bare
+      `qti-item`. Validity itself is set either way, so `validate-responses` still refuses.
+- [ ] Accessibility: a host that catches the event takes on announcing it (behaviour spec A2, the
+      `role="alert"` region); the event's JSDoc and the site page say so.
+- [ ] `host-api.md` rows for both events and `qc-item-attempt-refused` (with their `.api` stories,
+      `host-api-stories.spec.ts`), `@fires` on the interactions, `public-events.spec.ts`; the site's
+      delivery-options page.
+- [ ] `reportValidityAfterScoring` (deprecated, gone in 11): its row and the host files point to the
+      event as the way to choose which messages show (Examenkompas keeps too-many while answering
+      and hides too-few with `false` today; after 11 it catches the event).
+- [ ] Host-migration entries: every host that relies on a disabled Nakijken or Next (qti-player
+      `wikiwijs-formative` sets `validate-responses="true"`; CitoTestUit, Kennisnet to check),
+      read from source.
+
+Done when: a candidate who presses End Attempt or Next with too few answers sees why and keeps the
+attempt, and a host can show every validation message itself by catching one event.

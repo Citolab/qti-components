@@ -1,5 +1,70 @@
 # @citolab/qti-components
 
+## 10.0.0-next.85
+
+### Minor Changes
+
+- [#577](https://github.com/Citolab/qti-components/pull/577) [`f7f5bd2`](https://github.com/Citolab/qti-components/commit/f7f5bd2ab590319e71daae266695958a6a68fa26) Thanks [@herrKlein](https://github.com/herrKlein)! - New hook `qc-item-stimulus-place` ([#573](https://github.com/Citolab/qti-components/issues/573)): before a `qti-assessment-stimulus-ref` loads its text, it sends this cancelable event, `detail` `{ identifier, href, element, item }` (`item` is the item's identifier, `href` the URL that would be loaded). Cancel it and place the text yourself, for example in a column beside the questions, once per `href`, with `detail.element.updateStimulusRef(target)`; nothing of ours then loads it, and a test does not wait for it. Not cancelled, the text goes where it did before. It replaces listening to the internal `qti-assessment-stimulus-ref-connected`, which is still sent until 11. Host notes: [qti-player](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/qti-player.md), [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md).
+
+## 10.0.0-next.84
+
+### Minor Changes
+
+- [#576](https://github.com/Citolab/qti-components/pull/576) [`6f1cf7c`](https://github.com/Citolab/qti-components/commit/6f1cf7c355cb1f7a585d1549400115c7060f1db9) Thanks [@herrKlein](https://github.com/herrKlein)! - `<test-item-link>` takes `disabled` (reflected), as the other test controls do: a click on a disabled link does not go to its item, and the link paints the disabled look and is announced disabled (`role="button"`, `aria-disabled`; a role the host sets is kept). A stamp template sets it per link with `?disabled="{{ … }}"`, for a host rule on which items the candidate may open ([#569](https://github.com/Citolab/qti-components/issues/569)). Host notes: [qti-player](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/qti-player.md) (replaces `inert` on the Wikiwijs pages), [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [Examenkompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md), [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md).
+
+## 10.0.0-next.83
+
+### Patch Changes
+
+- [#574](https://github.com/Citolab/qti-components/pull/574) [`bb57b8a`](https://github.com/Citolab/qti-components/commit/bb57b8aba16bfcf54cb91591250d1edade48d3a4) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-test` reports validity when the candidate ends an attempt, by End Attempt or by Next in a linear individual part, as the 10.0 notes already said: an interaction with too few answers now shows its message then (in the way `validation-display-mode` sets). Until now it reported only when `reportValidityAfterScoring` was `true`. That key is deprecated and honoured until 11: `false` still keeps the report back. A response change scored in the background and a time-up report only with `true`, as before; a part handed in does not report. Host notes: [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [Examenkompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md), [Peiling Lezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md), [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md), [qti-player](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/qti-player.md).
+
+## 10.0.0-next.82
+
+### Patch Changes
+
+- [#567](https://github.com/Citolab/qti-components/pull/567) [`1e82f2d`](https://github.com/Citolab/qti-components/commit/1e82f2db84fc52544fd58117ef7fa37cfa2fc906) Thanks [@herrKlein](https://github.com/herrKlein)! - A resumed item whose attempts are used takes no answer. The item is disabled before its interactions first render, and a choice interaction (choice, hottext, hotspot, graphic order) passed `disabled` and `readonly` on to its choices only when they changed after that render, so its choices still took a click and changed the response. They now take it from the first render, with `:state(disabled)` and `tabindex="-1"`; a choice authored disabled in an enabled interaction stays so.
+
+## 10.0.0-next.81
+
+### Major Changes
+
+- [#565](https://github.com/Citolab/qti-components/pull/565) [`3fe3d1b`](https://github.com/Citolab/qti-components/commit/3fe3d1bdff1d6c48a7d5b80a93fe54b3a64e4e1c) Thanks [@herrKlein](https://github.com/herrKlein)! - The test plugins are in the umbrella: `import '@citolab/qti-components/extended'` registers every plugin of `@qti-components/extended` and exports their classes, next to the package root or `/corrections`. `@qti-components/extended` no longer has the umbrella as a peer: it imports the core packages like the others the umbrella bundles, and its `/react` entry is gone (the umbrella's `/react` lists the plugins). Hosts import the plugins through the umbrella and drop the second package; installing `@qti-components/extended` next to the umbrella loads a second copy of the test's context.
+
+  The umbrella publishes its custom-elements manifest, the one Storybook reads and the JSX types are written from, as `dist/custom-elements.json` (`package.json` → `customElements`, export `./custom-elements.json`), so a host can check its markup against it from `node_modules` (for example with `wctools validate`). Multi-word attributes are kebab-case, as on our other elements: the labels of `test-show-correct-response` and `item-show-correct-response` are `show-correct-text`, `hide-correct-text` and `no-correct-response-text`, those of `item-show-candidate-correction` `show-candidate-correction-text`, `hide-candidate-correction-text` and `no-correct-response-text` (**breaking**: they were Lit's run-together defaults, `showcorrecttext` and so on, with no alias), and `requestTimeout` on `qti-test` reflects to `request-timeout`, the name `plans/host-api.md` gives it. The manifest and the JSX types now list attribute names markup can set; they listed the camelCase property names.
+
+  Host migration: [qti-player](../plans/host-migration/qti-player.md) (also "The corrections buttons' label attributes are kebab-case"), [CitoTestUit](../plans/host-migration/citotestuit.md), [Examenkompas](../plans/host-migration/examenkompas.md), [Kennisnet](../plans/host-migration/kennisnet.md), [PeilingLezen](../plans/host-migration/peilinglezen.md) ("The test plugins are in the umbrella"). Decision: `plans/host-api.md` → "The umbrella bundles the test plugins as `/extended`; one custom-elements manifest".
+
+## 10.0.0-next.80
+
+### Minor Changes
+
+- [#559](https://github.com/Citolab/qti-components/pull/559) [`647ade2`](https://github.com/Citolab/qti-components/commit/647ade280011aa37208df6be238b79030d0ed293) Thanks [@herrKlein](https://github.com/herrKlein)! - A simultaneous test part now records that it was handed in (issue [#558](https://github.com/Citolab/qti-components/issues/558)). `activeTestpart.submitted` in `<test-stamp>` (and `testParts[].submitted` in `computedContext`) is true once the part is submitted by `submit()` or by a time limit on the test or the part, and stays false in an individual part. The state keeps the parts handed in as `session.submittedParts` (optional; a state without it reads as none), so a resumed test still knows. `qc-test-part-submitted` is now sent for every whole-part hand-in, also with `items: []` when no item was opened; a second hand-in of the part sends nothing. Hosts that inferred the hand-in from `numAttempts` should read `activeTestpart.submitted`: [qti-player](../plans/host-migration/qti-player.md) ("A handed-in part is recorded"), recommended, nothing required. Decision: `plans/qti-decisions.md` Q-64.
+
+### Patch Changes
+
+- [#562](https://github.com/Citolab/qti-components/pull/562) [`e39b981`](https://github.com/Citolab/qti-components/commit/e39b981c77c198450e8eb5f278c6e244152050d9) Thanks [@herrKlein](https://github.com/herrKlein)! - An item shown again keeps its candidate-correction verdicts. With `showCandidateCorrection(true)` held on `qti-test`, an item that renders later got its answer back from the test's state, and that restore counted as a changed answer, so its verdicts went at once (a regression in `10.0.0-next.79`, from the fix for [#255](https://github.com/Citolab/qti-components/issues/255)). The first answer an interaction takes over from its item, when it held none before, is now where it starts: the verdicts are judged for it. A changed answer still takes them away.
+
+## 10.0.0-next.79
+
+### Patch Changes
+
+- [#560](https://github.com/Citolab/qti-components/pull/560) [`7d49209`](https://github.com/Citolab/qti-components/commit/7d49209eea907cc18d891e1364bbb4f11b46c1c9) Thanks [@herrKlein](https://github.com/herrKlein)! - Fixes three bugs in 10.0 (`next`):
+
+  - A `qti-outcome-declaration` or `qti-response-declaration` with a `view` is never shown ([#541](https://github.com/Citolab/qti-components/issues/541)). The
+    `view` on a declaration says who may read its value. Hosts that hid declarations with a rule of their
+    own can drop it: [qti-player](plans/host-migration/qti-player.md).
+  - An empty `qti-rubric-block` (no content in its `qti-content-body`) takes no space in the theme
+    ([#542](https://github.com/Citolab/qti-components/issues/542)). See [qti-player](plans/host-migration/qti-player.md).
+  - A changed answer takes a choice's or text entry's candidate-correction verdicts away, whichever way
+    it changed: the candidate, the item's variables, the test's state, or a write to `response` ([#255](https://github.com/Citolab/qti-components/issues/255)).
+    The verdicts are not judged again for the new answer; show candidate correction again to do that.
+    Drag-and-drop interactions are not covered yet.
+
+- [#561](https://github.com/Citolab/qti-components/pull/561) [`b59f65a`](https://github.com/Citolab/qti-components/commit/b59f65ad48c1efb79fb2a093fc61c82551f4969c) Thanks [@herrKlein](https://github.com/herrKlein)! - The React and Solid JSX types of `<qti-test>` and `<qti-item>` now include the members their
+  mixins declare: `state`, `view`, `startAt`, `clock`, the transform callbacks, `navigate` and
+  `requestTimeout` on `qti-test`, and `view` on `qti-item`. Attribute-only props are no longer emitted
+  as `undefined?:`. `state` is still typed as its getter, so set it in code, not as a prop.
+
 ## 10.0.0-next.78
 
 ### Minor Changes

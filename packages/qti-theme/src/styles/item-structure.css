@@ -21,7 +21,8 @@ qti-response-declaration {
   display: none;
 }
 
-[view]:not(qti-item).show {
+/* A declaration is data, not content: its `view` never shows it (qti-outcome-declaration, #541). */
+[view]:not(qti-item, qti-outcome-declaration, qti-response-declaration).show {
   display: block;
 }
 

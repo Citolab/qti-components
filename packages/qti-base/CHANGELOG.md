@@ -1,5 +1,21 @@
 # @qti-components/base
 
+## 3.0.0-next.34
+
+### Patch Changes
+
+- [#574](https://github.com/Citolab/qti-components/pull/574) [`bb57b8a`](https://github.com/Citolab/qti-components/commit/bb57b8aba16bfcf54cb91591250d1edade48d3a4) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-test` reports validity when the candidate ends an attempt, by End Attempt or by Next in a linear individual part, as the 10.0 notes already said: an interaction with too few answers now shows its message then (in the way `validation-display-mode` sets). Until now it reported only when `reportValidityAfterScoring` was `true`. That key is deprecated and honoured until 11: `false` still keeps the report back. A response change scored in the background and a time-up report only with `true`, as before; a part handed in does not report. Host notes: [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [Examenkompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md), [Peiling Lezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md), [CitoTestUit](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/citotestuit.md), [qti-player](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/qti-player.md).
+
+## 3.0.0-next.33
+
+### Minor Changes
+
+- [#559](https://github.com/Citolab/qti-components/pull/559) [`647ade2`](https://github.com/Citolab/qti-components/commit/647ade280011aa37208df6be238b79030d0ed293) Thanks [@herrKlein](https://github.com/herrKlein)! - A simultaneous test part now records that it was handed in (issue [#558](https://github.com/Citolab/qti-components/issues/558)). `activeTestpart.submitted` in `<test-stamp>` (and `testParts[].submitted` in `computedContext`) is true once the part is submitted by `submit()` or by a time limit on the test or the part, and stays false in an individual part. The state keeps the parts handed in as `session.submittedParts` (optional; a state without it reads as none), so a resumed test still knows. `qc-test-part-submitted` is now sent for every whole-part hand-in, also with `items: []` when no item was opened; a second hand-in of the part sends nothing. Hosts that inferred the hand-in from `numAttempts` should read `activeTestpart.submitted`: [qti-player](../plans/host-migration/qti-player.md) ("A handed-in part is recorded"), recommended, nothing required. Decision: `plans/qti-decisions.md` Q-64.
+
+### Patch Changes
+
+- [#562](https://github.com/Citolab/qti-components/pull/562) [`e39b981`](https://github.com/Citolab/qti-components/commit/e39b981c77c198450e8eb5f278c6e244152050d9) Thanks [@herrKlein](https://github.com/herrKlein)! - An item shown again keeps its candidate-correction verdicts. With `showCandidateCorrection(true)` held on `qti-test`, an item that renders later got its answer back from the test's state, and that restore counted as a changed answer, so its verdicts went at once (a regression in `10.0.0-next.79`, from the fix for [#255](https://github.com/Citolab/qti-components/issues/255)). The first answer an interaction takes over from its item, when it held none before, is now where it starts: the verdicts are judged for it. A changed answer still takes them away.
+
 ## 3.0.0-next.32
 
 ### Patch Changes

@@ -86,9 +86,9 @@ The navigation lifecycle dispatches (in order): `qc-test-navigation-started`, th
 All of these read `computedContext` to know the active test part/section/item and disable themselves automatically at the start/end of a section.
 
 - **`<test-next>`** / **`<test-prev>`** — step to the next/previous item in the active test part. Each attaches `ElementInternals` with `role="button"`, and reflects a `disabled` attribute when there's nowhere to go.
-- **`<test-item-link item-id="...">`** — jump straight to a specific item by identifier.
+- **`<test-item-link item-id="...">`** — jump straight to a specific item by identifier. It does not disable itself: a host that limits which items the candidate may open sets `disabled` (reflected), and a click then goes nowhere; the link looks and announces itself disabled like the other controls.
 - **`<test-section-link section-id="...">`** — jump to the first item of a specific section.
 
-The two links are plugins: From `@qti-components/extended`, a package installed next to `@citolab/qti-components` (`import '@qti-components/extended'`); the umbrella does not register them.
+The two links are plugins: From `@citolab/qti-components/extended` (`import '@citolab/qti-components/extended'`), which registers every plugin; the package root does not.
 
 All four ultimately dispatch the same `qc-test-navigate` event described above — they're thin, replaceable wrappers around it.

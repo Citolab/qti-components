@@ -258,3 +258,9 @@ jobs:
       # tools/changesets/check-umbrella-bump.mjs.
       - name: Check the umbrella is bumped with the workspace
         run: pnpm run changeset:check-umbrella
+
+      # Hard failure: a changeset written into .changeset/pre/ is never released (#559). Only the
+      # release bot writes there, in a commit that is never part of a pull request. See the header
+      # of tools/changesets/changeset-pre-dir.mjs.
+      - name: No changeset is added under .changeset/pre/
+        run: node tools/changesets/check-changeset-pre-dir.mjs "origin/${{ github.base_ref }}"

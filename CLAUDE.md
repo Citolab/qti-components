@@ -48,7 +48,7 @@ Vitest projects (`vitest.config.ts`): `stories` runs every story's play function
   - `qti-delivery` the delivery engine (test model, item session lifecycle, sequencing, session
     state) with no browser globals, so it also runs on a server; experimental, 0.x.
   - `qti-corrections` correction overlays; `qti-extended` the test plugins (bookmark, lock, stamp,
-    zoom, tts, print, scoring…), published alone with the umbrella as peer, never re-exported.
+    zoom, tts, print, scoring…), bundled by the umbrella as `@citolab/qti-components/extended` (one entry, registers them all).
   - `qti-theme` all semantic CSS; `CONTRACT.md` there is the styling reference.
 - `apps/e2e` host-shaped tests, conformance, regression and cookbook stories; `apps/site` the Astro
   (Starlight) docs site; `docs/` Storybook docs pages (moving to the site, roadmap phase 16).

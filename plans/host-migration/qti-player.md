@@ -199,11 +199,133 @@ qti-player `tests/Examples.test.ts`, the attempt counter on all four pages.
 
 ### Nakijken as the end of an attempt: `qc-item-attempt-ended` (roadmap 5, phase 21)
 
-Status: recommended; nothing breaks on upgrade
+Status: done in the examples (Citolab/qti-player#12, 2026-12-12)
 Members: `qc-test-end-attempt` (request), `qc-item-attempt-ended` (`{ item, numAttempts, completionStatus }`)
 Do: `wikiwijs` treats a `qc-test-end-attempt` request as the moment a check happened, and clears the
 item's "changed since the last check" mark there, before the item has processed the attempt. Listen to
 `qc-item-attempt-ended` instead: it is sent after the attempt's outcomes are final, for every counted
 attempt (Nakijken, Next in a linear part, a simultaneous submit), and not for a run that does not count
 (Q-63). The request is still right for what it does (it asks the test to end the attempt).
-Evidence: read from `examples/wikiwijs/index.html:162-168`, not run
+Evidence: read from `examples/wikiwijs/index.html:162-168`, not run. Done: `wikiwijs` clears the
+mark on `qc-item-attempt-ended`; `vraagtypen` opens its feedback dialog for the item whose attempt
+just ended, where it held a one-second flag from the request; `formatief` stays on the request, since
+it clears the old feedback copies before the new feedback shows. Run: qti-player
+`tests/Wikiwijs.test.ts` and the new `tests/Vraagtypen.test.ts` (a restored session opens no dialog).
+
+### The examenkompas workarounds for declarations and empty rubric blocks can go (#541, #542)
+
+Status: done in the examples (Citolab/qti-player#12, 2026-12-12)
+Members: none (theme and view behaviour)
+Do: in `examples/examenkompas/index.html` remove the two rules the page adds to the container's
+template: `qti-outcome-declaration { display: none !important }` (line 215), which hid declarations
+that `view="scorer"` showed, and `qti-rubric-block:has(> qti-content-body:empty) { display: none }`
+(line 213). A declaration is never shown, and an empty rubric block takes no space, in the theme
+itself (Q-65, Q-66).
+Evidence: read from `examples/examenkompas/index.html:213,215` and from the qti-components theme,
+not run. Done: both rules removed; the page's own top margin on scorer rubric blocks now applies only
+to a block with content. Run: qti-player `tests/Submitted.test.ts`, the scorer view of the open
+question ITM-32gbg9 (no declaration shown, the empty rubric block 0 px high).
+
+### A handed-in part is recorded (Q-64, issue #558)
+
+Status: done in the examples (Citolab/qti-player#11 and #12, 2026-12-12)
+Members: `<test-stamp>` `activeTestpart.submitted`, `computedContext` `testParts[].submitted`,
+`state` `session.submittedParts`, `qc-test-part-submitted` (`items: []` when no item was opened)
+Do: in `examples/examen` the hand-in heading and its checks read
+`activeTestpart.items.some((i) => i.numAttempts > 0)` (`examen/index.html:260`, `:261`, `:266`,
+`:278`) to tell whether the part was handed in. That is wrong when the hand-in opened no item. Read
+`activeTestpart.submitted` instead. The per-item checks (`item.numAttempts > 0` in the overview
+list) stay. Issue #558 counted six such checks across `examen` and `facet`; the grep finds four, all
+in `examen`, and none in `facet`: check `facet` by hand, since its hand-in may read another signal.
+Evidence: read from `examples/examen/index.html` (grep for `numAttempts > 0`) and the qti-components
+`plans/host-migration/qti-player.md` entries; not run. Done: `facet` had three such checks after
+all, so seven in all, as #558 nearly said: four in `examen`, three in `facet`, all now `activeTestpart.submitted`; `examenkompas` shows it after
+Inleveren (#11). It needs `@qti-components/extended` `1.0.0-next.15` (the stamp field) with
+`@citolab/qti-components` `10.0.0-next.80`. Run: qti-player `tests/Submitted.test.ts` and the examen
+hand-in in `tests/Examples.test.ts`.
+
+### A changed answer takes the verdicts away; an item shown again keeps them (#255)
+
+Status: behaviour change (10.0); nothing to change for the examples
+Members: `showCandidateCorrection` on `qti-test`
+Do: nothing. A choice's or text entry's verdicts go when its answer changes, also by a host write
+(`10.0.0-next.79`, #560); wikiwijs already turns the marks off on a change itself. `next.79` also
+took them away from an item shown again in review, whose answer comes back from the state: fixed in
+`10.0.0-next.80` (#562), which the examples run on (Citolab/qti-player#11). Drag-and-drop interactions keep 9's
+behaviour (verdicts stay on a host write; decided 2026-12-11, to revisit).
+Evidence: run in qti-player's `tests/Wikiwijs.test.ts` ("Resultaat ends the practice"): passes on
+`next.78`, fails on `next.79`; the qti-components story "An item shown again keeps its verdicts while
+candidate correction holds"
+
+### The test plugins are in the umbrella: `@citolab/qti-components/extended`; one published manifest
+
+Status: breaking (10.0 prerelease)
+Members: the import `@qti-components/extended`; the custom-elements manifest
+Do: in every example page replace `import '@qti-components/extended'` with `import '@citolab/qti-components/extended'` and drop `@qti-components/extended` from `package.json`. `wc.config.mjs` reads the manifest from the package: `manifestSrc: './node_modules/@citolab/qti-components/dist/custom-elements.json'`, one manifest for every element, no `libraries`. Needs the first `next` release with this change.
+Evidence: read from `examples/*/index.html` and the wctools trial on branch `try/wctools`, not run against a release
+
+### The corrections buttons' label attributes are kebab-case
+
+Status: breaking (10.0 prerelease)
+Members: `showcorrecttext`, `hidecorrecttext`, `nocorrectresponsetext` on `<test-show-correct-response>`
+Do: in `examples/examenkompas/index.html` write `show-correct-text`, `hide-correct-text` and
+`no-correct-response-text`. The old names are not read any more (no alias); the button then shows its
+English default labels. `item-show-correct-response` and `item-show-candidate-correction` changed the
+same way; the examples do not use them.
+Evidence: read from `examples/examenkompas/index.html:183`, not run
+
+### The corrections toggle's selected look is a slot (#572)
+
+Status: recommended; nothing breaks on upgrade
+Members: a page selector on the toggle's `shown` (`[shown]`) in `examples/examenkompas`, to paint its
+selected look; `<test-show-correct-response>`'s `--button-selected-background-color` and `--button-selected-color`
+Do: drop the `[shown]` rule and set `--button-selected-background-color` and `--button-selected-color`
+on `<test-show-correct-response>` (or on `qti-test`); the control paints them while the key is shown,
+and it reads `--button-background-color` and the other neutral slots too. Bump `@citolab/qti-components`
+to the release that has this change. The toggle's `aria-pressed` is on its host, as before.
+Evidence: read from the issue #572 text (the page's `[shown]` rule), not run; the qti-player source is
+not in this checkout.
+
+### A too-few message shows when the candidate ends an attempt (Q-26)
+
+Status: behaviour change (10.0 prerelease); nothing required
+Members: `configContext` (`reportValidityAfterScoring`, which the examples do not set),
+`validation-display-mode`
+Do: nothing. Since this change `qti-test` reports validity when an attempt ends (Nakijken, Next in a
+linear individual part), so an interaction with too few answers shows its message under it then;
+before, it reported nothing unless `reportValidityAfterScoring` was `true`. The pages with Nakijken
+(`formatief`, `rekenen`, `vraagtypen`, `tijd`, `minimal`, both `adaptief-*`, `wikiwijs-formative`)
+see it on an item that asks for more than it got; `wikiwijs-formative` refuses an invalid check already
+(`validate-responses="true"`), so there Nakijken stays disabled and no message shows. A page that
+wants none sets `validation-display-mode="none"` on `qti-test`. A part handed in does not report.
+Evidence: read from qti-components source (`test-navigation.ts`) and the examples' markup, not run
+
+### `disabled` on `<test-item-link>` replaces `inert` (#569)
+
+Status: recommended
+Members: `<test-item-link>` `disabled` (new)
+Do: in `examples/wikiwijs-formative/index.html` (272, 377) and `examples/wikiwijs-summative/index.html`
+(261, 360) write `?disabled="{{ … }}"` on the links instead of `?inert="{{ … }}"`, and drop the
+`.nav-row[inert] { opacity: 0.45; }` rule and its comment (formative 89-90, summative 91-92): a
+disabled link paints the theme's disabled look itself, so the page's opacity would dim it twice.
+Update the "Over dit voorbeeld" line that lists `?inert` (formative 425, summative 408). A disabled
+link stays in the accessibility tree (`aria-disabled="true"`) where `inert` took it
+out; a click on it goes nowhere. Every link now carries `role="button"` and `aria-disabled` (a role
+the page sets itself is kept).
+Evidence: read from the example pages and qti-components source, not run
+
+### A column of its own for the reading texts: `qc-item-stimulus-place` (#573)
+
+Status: recommended (10.0 prerelease; nothing breaks)
+Members: `qc-item-stimulus-place` (cancelable, `{ identifier, href, element, item }`)
+Do: `examen` can bring back its reading-text column. Listen to `qc-item-stimulus-place` on
+`qti-test` (added before the test loads, in the page's module script), `preventDefault()`, and put
+the text in the page's own column with `detail.element.updateStimulusRef(column)`, once per `href`
+(the questions of one opgave share it; the method resolves the texts' relative stylesheets and keeps
+their language). The items' own `data-stimulus-idref` slots then stay empty, so the page no longer
+removes them. It replaces the earlier script on the internal `qti-assessment-stimulus-ref-connected`,
+which removed the item's slot so the player would fill the page's slot instead. The test does not
+wait for the page's text: it can arrive after `qc-test-navigated`. Then update the page's "Over dit
+voorbeeld" dialog and qti-player's CLAUDE.md, which say the column waits for this hook.
+Evidence: read from `examples/examen/index.html:61-64` (now) and from Citolab/qti-player commit
+7199ec2 (the column on the internal event), not run

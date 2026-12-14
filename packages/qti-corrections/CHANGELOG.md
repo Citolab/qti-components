@@ -1,5 +1,50 @@
 # @qti-components/corrections
 
+## 1.0.0-next.29
+
+### Major Changes
+
+- [#565](https://github.com/Citolab/qti-components/pull/565) [`3fe3d1b`](https://github.com/Citolab/qti-components/commit/3fe3d1bdff1d6c48a7d5b80a93fe54b3a64e4e1c) Thanks [@herrKlein](https://github.com/herrKlein)! - The test plugins are in the umbrella: `import '@citolab/qti-components/extended'` registers every plugin of `@qti-components/extended` and exports their classes, next to the package root or `/corrections`. `@qti-components/extended` no longer has the umbrella as a peer: it imports the core packages like the others the umbrella bundles, and its `/react` entry is gone (the umbrella's `/react` lists the plugins). Hosts import the plugins through the umbrella and drop the second package; installing `@qti-components/extended` next to the umbrella loads a second copy of the test's context.
+
+  The umbrella publishes its custom-elements manifest, the one Storybook reads and the JSX types are written from, as `dist/custom-elements.json` (`package.json` → `customElements`, export `./custom-elements.json`), so a host can check its markup against it from `node_modules` (for example with `wctools validate`). Multi-word attributes are kebab-case, as on our other elements: the labels of `test-show-correct-response` and `item-show-correct-response` are `show-correct-text`, `hide-correct-text` and `no-correct-response-text`, those of `item-show-candidate-correction` `show-candidate-correction-text`, `hide-candidate-correction-text` and `no-correct-response-text` (**breaking**: they were Lit's run-together defaults, `showcorrecttext` and so on, with no alias), and `requestTimeout` on `qti-test` reflects to `request-timeout`, the name `plans/host-api.md` gives it. The manifest and the JSX types now list attribute names markup can set; they listed the camelCase property names.
+
+  Host migration: [qti-player](../plans/host-migration/qti-player.md) (also "The corrections buttons' label attributes are kebab-case"), [CitoTestUit](../plans/host-migration/citotestuit.md), [Examenkompas](../plans/host-migration/examenkompas.md), [Kennisnet](../plans/host-migration/kennisnet.md), [PeilingLezen](../plans/host-migration/peilinglezen.md) ("The test plugins are in the umbrella"). Decision: `plans/host-api.md` → "The umbrella bundles the test plugins as `/extended`; one custom-elements manifest".
+
+### Patch Changes
+
+- Updated dependencies [[`3fe3d1b`](https://github.com/Citolab/qti-components/commit/3fe3d1bdff1d6c48a7d5b80a93fe54b3a64e4e1c)]:
+  - @qti-components/test@2.0.0-next.58
+
+## 1.0.0-next.28
+
+### Patch Changes
+
+- [#562](https://github.com/Citolab/qti-components/pull/562) [`e39b981`](https://github.com/Citolab/qti-components/commit/e39b981c77c198450e8eb5f278c6e244152050d9) Thanks [@herrKlein](https://github.com/herrKlein)! - An item shown again keeps its candidate-correction verdicts. With `showCandidateCorrection(true)` held on `qti-test`, an item that renders later got its answer back from the test's state, and that restore counted as a changed answer, so its verdicts went at once (a regression in `10.0.0-next.79`, from the fix for [#255](https://github.com/Citolab/qti-components/issues/255)). The first answer an interaction takes over from its item, when it held none before, is now where it starts: the verdicts are judged for it. A changed answer still takes them away.
+- Updated dependencies [[`e39b981`](https://github.com/Citolab/qti-components/commit/e39b981c77c198450e8eb5f278c6e244152050d9), [`647ade2`](https://github.com/Citolab/qti-components/commit/647ade280011aa37208df6be238b79030d0ed293)]:
+  - @qti-components/base@3.0.0-next.33
+  - @qti-components/test@2.0.0-next.57
+
+## 1.0.0-next.27
+
+### Patch Changes
+
+- [#560](https://github.com/Citolab/qti-components/pull/560) [`7d49209`](https://github.com/Citolab/qti-components/commit/7d49209eea907cc18d891e1364bbb4f11b46c1c9) Thanks [@herrKlein](https://github.com/herrKlein)! - Fixes three bugs in 10.0 (`next`):
+
+  - A `qti-outcome-declaration` or `qti-response-declaration` with a `view` is never shown ([#541](https://github.com/Citolab/qti-components/issues/541)). The
+    `view` on a declaration says who may read its value. Hosts that hid declarations with a rule of their
+    own can drop it: [qti-player](plans/host-migration/qti-player.md).
+  - An empty `qti-rubric-block` (no content in its `qti-content-body`) takes no space in the theme
+    ([#542](https://github.com/Citolab/qti-components/issues/542)). See [qti-player](plans/host-migration/qti-player.md).
+  - A changed answer takes a choice's or text entry's candidate-correction verdicts away, whichever way
+    it changed: the candidate, the item's variables, the test's state, or a write to `response` ([#255](https://github.com/Citolab/qti-components/issues/255)).
+    The verdicts are not judged again for the new answer; show candidate correction again to do that.
+    Drag-and-drop interactions are not covered yet.
+
+- Updated dependencies [[`7d49209`](https://github.com/Citolab/qti-components/commit/7d49209eea907cc18d891e1364bbb4f11b46c1c9)]:
+  - @qti-components/item@2.0.0-next.17
+  - @qti-components/test@2.0.0-next.56
+  - @qti-components/interactions-core@3.0.0-next.15
+
 ## 1.0.0-next.26
 
 ### Patch Changes

@@ -481,8 +481,8 @@ Do: nothing yet. Then:
   Scoring that follows the test part's `submission-mode` (roadmap 1, T6) replaces it. That phase's
   entry says what to change.
 - `reportValidityAfterScoring: false` (`assessment.tsx:470`): drop it once on 10.0. From 10.0 validity
-  messages show when an attempt ends or a part is submitted, whatever this key says;
-  `validation-display-mode="none"` hides them.
+  messages show when an attempt ends (not at a part's hand-in); until 11 this key's `false` still keeps
+  them back, so dropping it is what turns them on. `validation-display-mode="none"` hides them.
 - This `configContext` is set on `<test-navigation>`, which consumes the config and does not provide
   it. The interactions read `qti-test`'s config, so `disableAfterIfMaxChoicesReached: true`
   (`:469`) probably never reaches them. Set it on `qti-test` (10.0: `disable-at-max-choices`).
@@ -707,3 +707,20 @@ correct-answer gradient and the sticky columns are not a token matter: ask. Remo
 `@layer qti-components` overrides.
 Evidence: read from `PrototypesQTI/examenkompas/apps/examenkompas/src/lib/ui/components/examen/`
 (the host styling survey, 2026-12-10), not run
+
+### The test plugins are in the umbrella: `@citolab/qti-components/extended`; one published manifest
+
+Status: breaking (10.0 prerelease)
+Members: the import `@qti-components/extended`, `@qti-components/extended/react`, `bookmarkedItems`
+Do: import the plugins with `import '@citolab/qti-components/extended'` and `bookmarkedItems` from `@citolab/qti-components/extended`; drop `@qti-components/extended` as a dependency. The plugins' JSX types are in `@citolab/qti-components/react`.
+Evidence: read from this file's entry "The test plugins moved", not run
+
+### `disabled` on `<test-item-link>` (#569)
+
+Status: new; nothing required
+Members: `<test-item-link>` `disabled` (new)
+Do: nothing. A host that limits which items the candidate may open from its own list sets
+`disabled` on the link (`?disabled="{{ … }}"` in a stamp template): a click goes nowhere and the link
+paints the disabled look of the other test controls. Every link now carries `role="button"` and
+`aria-disabled` (a role the host sets itself is kept).
+Evidence: read from qti-components source, not run against the host

@@ -1,7 +1,7 @@
 {
   "name": "@citolab/qti-components",
   "description": "QTI component utilities",
-  "version": "10.0.0-next.78",
+  "version": "10.0.0-next.85",
   "author": "",
   "dependencies": {
     "@heximal/templates": "catalog:",
@@ -14,6 +14,7 @@
     "@qti-components/corrections": "workspace:^",
     "@qti-components/delivery": "workspace:^",
     "@qti-components/elements": "workspace:^",
+    "@qti-components/extended": "workspace:^",
     "@qti-components/interactions": "workspace:^",
     "@qti-components/item": "workspace:^",
     "@qti-components/loader": "workspace:^",
@@ -63,6 +64,10 @@
       "types": "./dist/corrections.d.ts",
       "import": "./dist/corrections.js"
     },
+    "./extended": {
+      "types": "./dist/extended.d.ts",
+      "import": "./dist/extended.js"
+    },
     "./qti-transformers": {
       "types": "./dist/transformers.d.ts",
       "import": "./dist/transformers.js"
@@ -75,6 +80,7 @@
     },
     "./tokens.json": "./dist/qc.tokens.json",
     "./cdn/*": "./cdn/*",
+    "./custom-elements.json": "./dist/custom-elements.json",
     "./package.json": "./package.json",
     "./react": {
       "types": "./dist/qti-components-jsx.d.ts",
@@ -91,6 +97,7 @@
   ],
   "license": "GPL-3.0-only",
   "main": "dist/index.js",
+  "customElements": "dist/custom-elements.json",
   "publishConfig": {
     "access": "public"
   },
@@ -104,7 +111,7 @@
     "attw": "attw --pack --profile esm-only --format table",
     "build": "pnpm run clean && run-s cem:react-types build:bundle",
     "build:bundle": "run-p tsup css",
-    "cem:react-types": "pnpm -C ../.. run cem && node -e \"require('fs').writeFileSync('dist/qti-components-jsx.js','export {};\\n')\"",
+    "cem:react-types": "pnpm -C ../.. run cem && cp ../../custom-elements.json dist/custom-elements.json && node -e \"require('fs').writeFileSync('dist/qti-components-jsx.js','export {};\\n')\"",
     "clean": "rm -rf dist cdn",
     "css": "postcss ../qti-theme/src/item.css -d dist -m && postcss ../qti-corrections/src/styles/corrections.css -d dist -m && node ../../tools/build/css-text-module.mjs dist/corrections.css dist/corrections-css && cp ../qti-theme/src/tokens/qc.tokens.json dist/qc.tokens.json",
     "publint": "publint",

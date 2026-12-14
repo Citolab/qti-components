@@ -62,7 +62,10 @@ export const TestViewMixin = <T extends Constructor<TestBaseInterface>>(superCla
         const viewElements = Array.from(this._testElement.querySelectorAll('[view]'));
 
         viewElements.forEach((element: HTMLElement) => {
-          element.classList.toggle('show', element.getAttribute('view') === this.view);
+          // A declaration's `view` says who may read its value, not who may see it: it never shows.
+          const isDeclaration =
+            element.localName === 'qti-outcome-declaration' || element.localName === 'qti-response-declaration';
+          element.classList.toggle('show', !isDeclaration && element.getAttribute('view') === this.view);
         });
 
         const assessmentItemRef = this._testElement.querySelector<QtiAssessmentItemRef>(

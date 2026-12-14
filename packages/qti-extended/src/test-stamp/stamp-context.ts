@@ -1,6 +1,6 @@
-import { itemsInOrder } from '@citolab/qti-components/qti-test/plugin-api';
+import { itemsInOrder } from '@qti-components/test/plugin-api';
 
-import type { ComputedContext, ComputedItem, ComputedSection, View } from '@citolab/qti-components/qti-base';
+import type { ComputedContext, ComputedItem, ComputedSection, View } from '@qti-components/base';
 
 /**
  * An item as a stamp template reads it: its `computedContext` entry without `variables`.
@@ -51,6 +51,11 @@ export interface StampContext {
     navigationMode: 'linear' | 'nonlinear';
     /** @internal */
     submissionMode: 'individual' | 'simultaneous';
+    /**
+     * The part was handed in (`submit()` of a simultaneous part, or a limit on it): false until then,
+     * and always false in an individual part. Read this rather than counting attempts (#558).
+     */
+    submitted: boolean;
     /** @internal */
     active: boolean;
     /** Every item of the part once, in the order the candidate takes them, through nested sections. */
@@ -93,6 +98,7 @@ export function stampContextOf(context: ComputedContext | undefined): StampConte
       identifier: part.identifier,
       navigationMode: part.navigationMode,
       submissionMode: part.submissionMode,
+      submitted: part.submitted ?? false,
       active: part.active,
       items,
       sections

@@ -82,6 +82,7 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
       return part.getAttribute('submission-mode') === 'simultaneous' ? 'simultaneous' : 'individual';
     }
 
+    /** @internal Runs outcome processing for the test; hosts call `submit()` or `setOutcomes()`. */
     outcomeProcessing(): boolean {
       // Inside the loaded test: `test-container` renders it into its own shadow root, which a
       // `querySelector` on this element does not reach. Without a loaded test, look in the light DOM.
@@ -118,6 +119,8 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
      * The `qti-test-feedback` elements that apply now, read from the test outcomes: run
      * `outcomeProcessing()` first. `access` narrows them to the end of the test (`atEnd`) or to
      * while it runs (`during`); without it, both.
+     *
+     * @internal No host calls it (plans/host-api.md does not list it); `qti-test-feedback` reads it.
      */
     getTestFeedback(access?: 'atEnd' | 'during'): QtiTestFeedback[] {
       const feedback = Array.from(
@@ -215,6 +218,7 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
     public getOutcome(identifier: string): Readonly<OutcomeVariable> {
       return this.getVariable(identifier) as OutcomeVariable;
     }
+    /** @internal Read a test variable; hosts read `state` or `item(id)`, and `getOutcome()` for outcomes. */
     public getVariable(identifier: string): Readonly<VariableDeclaration<string | string[] | null>> {
       return this.testContext.testOutcomeVariables?.find(v => v.identifier === identifier) || null;
     }

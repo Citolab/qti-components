@@ -165,6 +165,7 @@ export type ComputedTestPart = {
     readonly identifier: string;
     readonly navigationMode: 'linear' | 'nonlinear';
     readonly submissionMode: 'individual' | 'simultaneous';
+    readonly submitted?: boolean;
     readonly active: boolean;
     readonly time?: ComputedTimeLimit;
     readonly sections: readonly ComputedSection[];
@@ -308,6 +309,8 @@ export interface IMyQtiTest {
 // @public
 export abstract class Interaction extends LitElement implements ValidatableInteraction {
     constructor();
+    // @internal
+    get adoptingFirstResponse(): boolean;
     // (undocumented)
     protected clearInlineValidationMessage(): void;
     configContext: ConfigContext;
@@ -990,12 +993,10 @@ export class QtiAssessmentStimulus extends LitElement {
     static styles: CSSResultGroup;
 }
 
-// @public (undocumented)
+// @public
 export class QtiAssessmentStimulusRef extends LitElement {
     connectedCallback(): Promise<void>;
-    // (undocumented)
     href: string;
-    // (undocumented)
     identifier: string;
     updateStimulusRef(stimulusRef: Element): Promise<void>;
 }
@@ -2984,6 +2985,7 @@ export interface QtiTestStateSession {
     navSectionId?: string | null;
     plugins?: Partial<QtiTestPluginState> & Record<string, unknown>;
     seed?: string | null;
+    submittedParts?: string[];
     timing?: QtiTestTiming;
 }
 
@@ -3292,6 +3294,14 @@ export const stateFromContexts: (testContext: Readonly<StoredTestContext> | null
 export interface StateRefusal {
     message: string;
     state: unknown;
+}
+
+// @public
+export interface StimulusPlaceDetail {
+    element: QtiAssessmentStimulusRef;
+    href: string;
+    identifier: string;
+    item: string;
 }
 
 // @public

@@ -7,7 +7,7 @@ description: Switching and inspecting what's displayed — test-view, test-view-
 
 QTI defines several audiences for the same item content — `author`, `candidate`, `proctor`, `scorer`, `testConstructor`, `tutor` — set with `view` on `<qti-test>` (`<qti-test view="scorer">`, or `qtiTest.view = 'scorer'`; the default is `candidate`). It is an input: never stored in `state`. Elements tagged with a `view` attribute inside the loaded test are shown/hidden by toggling a `.show` class whenever the view changes (handled by `TestViewMixin` on `<qti-test>`); switching to `'scorer'` also calls `showCorrectResponse(true)` on the active item.
 
-`<test-view>`, `<test-view-toggle>`, the print helpers and `<test-stamp>` on this page are plugins. From `@qti-components/extended`, a package installed next to `@citolab/qti-components` (`import '@qti-components/extended'`); the umbrella does not register them.
+`<test-view>`, `<test-view-toggle>`, the print helpers and `<test-stamp>` on this page are plugins. From `@citolab/qti-components/extended` (`import '@citolab/qti-components/extended'`), which registers every plugin; the package root does not.
 
 - **`<test-view>`** — a `<select>` dropdown for choosing the current view. `label` sets the accompanying `<label>` text (default `"view"`); `view-options` restricts the offered choices to a comma-separated subset of the six views above. Dispatches `qc-test-switch-view` on change, which sets `view` on the test.
 - **`<test-view-toggle>`** — a simpler candidate/scorer toggle button. Content is rendered from a `<template>` child (Heximal templates), receiving `{ view }`; clicking cycles between `'candidate'` and `'scorer'`.
@@ -31,7 +31,7 @@ This is what makes a `qti-rubric-block view="scorer"` — the answer model a mar
 
 ## Text-to-speech: `<test-item-to-speech>`
 
-Reads an item, a shared reading text, or other marked HTML aloud, with `test-tts-*` buttons to control it. It is a [test plugin](https://qti-components.citolab.nl/?path=/docs/guides-test-plugins--docs) from `@qti-components/extended`, a package installed next to `@citolab/qti-components`: `import '@qti-components/extended';` registers it; the umbrella does not.
+Reads an item, a shared reading text, or other marked HTML aloud, with `test-tts-*` buttons to control it. It is a [test plugin](https://qti-components.citolab.nl/?path=/docs/guides-test-plugins--docs) from `@citolab/qti-components/extended`: `import '@citolab/qti-components/extended';` registers it; the package root does not.
 
 ```html
 <test-item-to-speech language="nl-NL">
@@ -49,7 +49,7 @@ What it reads depends on where you place it. See the [Storybook docs](https://qt
 
 ## Stamp components
 
-`<test-stamp>` renders its `<template>` child again on every change, with a flat view of the test part the candidate is in. A template reads `view`, `test.title`, `test.plugins` (plugin state, such as bookmarks), `activeTestpart.items` (every item of the part, in the order the candidate takes them), `activeTestpart.sections` (every section once, flat, with its own `items`) and `activeItem`; each item has `index`, `active`, `instance` and your own fields under `data`. Use `<template type="repeat" repeat="{{ activeTestpart.items }}">` for one entry per item:
+`<test-stamp>` renders its `<template>` child again on every change, with a flat view of the test part the candidate is in. A template reads `view`, `test.title`, `test.plugins` (plugin state, such as bookmarks), `activeTestpart.submitted` (true once a simultaneous part is handed in; read it, not `numAttempts`), `activeTestpart.items` (every item of the part, in the order the candidate takes them), `activeTestpart.sections` (every section once, flat, with its own `items`) and `activeItem`; each item has `index`, `active`, `instance` and your own fields under `data`. Use `<template type="repeat" repeat="{{ activeTestpart.items }}">` for one entry per item:
 
 ```html
 <test-stamp>
@@ -60,6 +60,16 @@ What it reads depends on where you place it. See the [Storybook docs](https://qt
     </template>
   </template>
 </test-stamp>
+```
+
+A host rule on which items the candidate may open (a question opens only once the one before it is reached, say) goes on the link with `disabled`: a click on a disabled link goes nowhere, and it looks and announces itself disabled like the other controls.
+
+```html
+<template type="repeat" repeat="{{ activeTestpart.items }}">
+  <test-item-link item-id="{{ item.instance }}" ?disabled="{{ item.index > activeItem.index + 1 }}">
+    {{ item.index }}
+  </test-item-link>
+</template>
 ```
 
 For a section bar, repeat over `activeTestpart.sections` with `<test-section-link section-id="{{ item.identifier }}">{{ item.title }}</test-section-link>`. Both links send the navigation request themselves, so a page built without lit (Angular, React, plain HTML) needs no script for them.

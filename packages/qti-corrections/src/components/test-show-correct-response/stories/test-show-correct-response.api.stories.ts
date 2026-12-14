@@ -8,8 +8,8 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
 /**
  * What a host can rely on from `<test-show-correct-response>` (`plans/host-api.md`): a button that shows
- * and hides the answer key of the active item. Its three labels come from `showcorrecttext`,
- * `hidecorrecttext` and `nocorrectresponsetext`; the last one is shown, and the button disabled, for an
+ * and hides the answer key of the active item. Its three labels come from `show-correct-text`,
+ * `hide-correct-text` and `no-correct-response-text`; the last one is shown, and the button disabled, for an
  * item with no correct response.
  */
 const meta: Meta = {
@@ -30,7 +30,7 @@ const answerKey = (choice: Element) => choice.matches(':state(answer-key)');
 const markup = `<qti-test navigate="item" src="${GETTING_STARTED_TEST}">
   <test-navigation>
     <test-container></test-container>
-    <test-show-correct-response showcorrecttext="Show the answer" hidecorrecttext="Hide the answer" nocorrectresponsetext="No answer"></test-show-correct-response>
+    <test-show-correct-response show-correct-text="Show the answer" hide-correct-text="Hide the answer" no-correct-response-text="No answer"></test-show-correct-response>
   </test-navigation>
 </qti-test>`;
 
@@ -102,6 +102,48 @@ export const ItemWithoutCorrectResponseDisablesTheButton: Story = {
       await new Promise(resolve => setTimeout(resolve, 100));
       expect(button.shown).toBe(false);
       expect(canvas.getByShadowText('No answer')).toBeVisible();
+    });
+  }
+};
+
+/** The look the host sets with the `--button-*` slots: neutral, and selected while the answer key is shown. */
+const slotMarkup = `<qti-test navigate="item" src="${GETTING_STARTED_TEST}">
+  <test-navigation>
+    <test-container></test-container>
+    <test-show-correct-response
+      style="--button-background-color: rgb(200, 201, 202); --button-selected-background-color: rgb(1, 2, 3); --button-selected-color: rgb(4, 5, 6)"
+      show-correct-text="Show the answer" hide-correct-text="Hide the answer"></test-show-correct-response>
+  </test-navigation>
+</qti-test>`;
+
+export const TheLookFollowsTheSlotsAndTheToggle: Story = {
+  render: () => mountWithCorrections(slotMarkup),
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    // query-exception: the button is inside the mounted demo's shadow root and has no accessible name yet.
+    const button = canvasElement
+      .querySelector('div')!
+      .shadowRoot!.querySelector<ShowButton>('test-show-correct-response')!;
+    // query-exception: the box the control paints is in the button's own shadow root.
+    const box = () => button.shadowRoot!.querySelector('div')!;
+    await canvas.findByShadowText('Light', {}, { timeout: 15000 });
+    await waitFor(() => expect(button.disabled).toBe(false));
+
+    await step('The answer key is not shown: the neutral slot paints the box, the selected look is off', async () => {
+      expect(getComputedStyle(box()).backgroundColor).toBe('rgb(200, 201, 202)');
+    });
+
+    await step('The answer key is shown: the box takes the selected slots', async () => {
+      await userEvent.click(canvas.getByShadowText('Show the answer'));
+      await waitFor(() => expect(button.shown).toBe(true));
+      expect(getComputedStyle(box()).backgroundColor).toBe('rgb(1, 2, 3)');
+      expect(getComputedStyle(box()).color).toBe('rgb(4, 5, 6)');
+    });
+
+    await step('The answer key is hidden again: the neutral look is back', async () => {
+      await userEvent.click(canvas.getByShadowText('Hide the answer'));
+      await waitFor(() => expect(button.shown).toBe(false));
+      expect(getComputedStyle(box()).backgroundColor).toBe('rgb(200, 201, 202)');
     });
   }
 };

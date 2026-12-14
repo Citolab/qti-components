@@ -1,11 +1,12 @@
 import { css, html, LitElement } from 'lit';
 import { consume } from '@lit/context';
 import { property } from 'lit/decorators.js';
-import { computedContext } from '@citolab/qti-components/qti-base';
-import { dispatchPublic } from '@citolab/qti-components/qti-test/plugin-api';
+
+import { computedContext } from '@qti-components/base';
+import { dispatchPublic } from '@qti-components/test/plugin-api';
 
 import type { PropertyValues } from 'lit';
-import type { ComputedContext } from '@citolab/qti-components/qti-base';
+import type { ComputedContext } from '@qti-components/base';
 
 /**
  * Blocks the player when the test's time is up: a modal covers the test once its `max-time` has run

@@ -6,6 +6,7 @@ import { Interaction } from '@qti-components/base';
 
 import { ChoicesMixin } from './choices.mixin';
 
+import type { LitElement } from 'lit';
 import type { Choice } from './choices.mixin';
 
 class TestElement extends ChoicesMixin(Interaction, 'qti-simple-choice') {
@@ -74,6 +75,52 @@ describe('ChoicesMixin', () => {
       expect(choiceA.readonly).toBe(true);
       await userEvent.click(choiceA);
       expect(choiceA.internals.states.has('checked')).toBe(false);
+    });
+  });
+
+  describe('disabled before the first update', () => {
+    it('passes disabled on to its choices when set after connect, before the first render', async () => {
+      // A resumed item whose attempts are used: the item context disables the interaction after it
+      // connected, before it first rendered.
+      render(
+        html`
+          <test-element>
+            <qti-simple-choice identifier="A" data-testid="A">Option A</qti-simple-choice>
+            <qti-simple-choice identifier="B" data-testid="B">Option B</qti-simple-choice>
+          </test-element>
+        `,
+        document.body
+      );
+      element = document.querySelector('test-element') as TestElement;
+      element.disabled = true;
+      await element.updateComplete;
+      const choiceA = getByTestId(document.body, 'A') as Choice;
+      await (choiceA as unknown as LitElement).updateComplete;
+
+      expect(choiceA.disabled).toBe(true);
+      expect(choiceA.internals.states.has('disabled')).toBe(true);
+      expect(choiceA.tabIndex).toBe(-1);
+      await userEvent.click(choiceA);
+      expect(element.response).toBe('');
+    });
+
+    it('keeps a choice authored disabled in an enabled interaction', async () => {
+      render(
+        html`
+          <test-element>
+            <qti-simple-choice identifier="A" data-testid="A" aria-disabled="true">Option A</qti-simple-choice>
+            <qti-simple-choice identifier="B" data-testid="B">Option B</qti-simple-choice>
+          </test-element>
+        `,
+        document.body
+      );
+      element = document.querySelector('test-element') as TestElement;
+      await element.updateComplete;
+      const choiceA = getByTestId(document.body, 'A') as Choice;
+      await (choiceA as unknown as LitElement).updateComplete;
+
+      expect(choiceA.disabled).toBe(true);
+      expect(choiceA.internals.states.has('disabled')).toBe(true);
     });
   });
 

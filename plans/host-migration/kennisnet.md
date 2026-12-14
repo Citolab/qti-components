@@ -7,6 +7,43 @@ Build and test check of 2026-10-09 (typecheck of the QTI layer, nothing run in a
 `kennisnet-rapport-bouwen-en-testen.md` (report for Kennisnet, Dutch),
 `kennisnet-migration-guide-9x.md` (step-by-step guide for a developer or coding agent).
 
+## Can Kennisnet upgrade to 10.0?
+
+Judged 2026-12-12, read from the player's source (`PrototypesQTI/Kennisnet/projects/shared/src/lib/player`,
+`model/play-mode.ts`: `preview`, `formative`, `summative`) against the entries below. Only the
+formative flow was run, in qti-player's wikiwijs example; the host itself was not run.
+
+- **Formative (oefentoets): yes.** The flow runs on QTI in qti-player's `examples/wikiwijs` and
+  its `tests/Wikiwijs.test.ts` (wrong, wrong again, right; Volgende held until checked; the candidate
+  grades the open question; Resultaat, then the review with the answer key): "The formative flow on
+  10.0" below is the recipe. The player still keeps three things itself: the questions changed since
+  their last check (`itemData`), whether an open question was graded, and the lock of each item in
+  review (`disabled`, until `submit()` closes an individual part's items, Q-60, 10.x). Use the
+  release after PR #562: on `10.0.0-next.79` an item shown again in review lost its marks.
+- **Summative (toets): likely, not checked.** What the player does and where it lands on 10.0:
+  - free Vorige/Volgende up to the furthest item reached (`maxIndex`), no Nakijken: the player's
+    own navigation over `navigateTo`, as today;
+  - "Toets inleveren" on the last item runs the item's response processing without counting
+    (`processResponse(false)`, `actions/submit.ts:102-110`) and posts every response to the backend
+    (`postAllSummativeResponses`, `ExternalResponseProcessService`); the backend's scores go back in
+    with `setOutcomes` ("`setOutcomes` replaces …" below). Backend scoring through a hook (roadmap 5
+    phase 21) would replace the post; it is not needed to upgrade;
+  - the backend strips `qti-correct-response` and the scorer rubric until the session is
+    submitted, so the player fetches each item again after hand-in: `navigateTo` to the item on
+    screen fetches it again (run in `kennisnet.spec.ts`);
+  - grading the open questions after hand-in, then the result: `external-scored="human"` and
+    `setOutcomes`, with the verdict from the score (Q-54; "A hand-scored open question …" below).
+  - Not covered by any test: a host-shaped test of this flow is on the list before 10.0
+    (ROADMAP.md → Left before 10.0).
+- **Fixed for both (2026-12-13):** a resumed item whose attempts are used took a click on its
+  choices (roadmap 5 phase 10 → Found); it no longer does, run in `kennisnet.spec.ts`. Use the
+  release that carries the fix.
+- **Not in 10.0, the player keeps patching:** the "Juiste antwoord" heading and the verdict icons
+  wait for `qc-item-answer-key-shown` and `qc-item-correction-shown` (roadmap 5 phase 9, 10.x);
+  until then the shadow DOM patches stay, and they may break in a minor ("Not in the library, still
+  in the host" below). The looks the player sets with `::part()` need a token or are lost (ROADMAP.md
+  → Left before 10.0).
+
 ## Unreleased after 9.3.0
 
 ### Inline choices are as wide as their widest option (inline-choice autosize)
@@ -345,9 +382,9 @@ Status: behaviour change in 10.0
 Members: `configContext` (`reportValidityAfterScoring`, which this host does not set)
 Do: nothing to change in code; check the check-item flow (`check-item.ts`) once on 10.0. Today
 `qti-test` does not report validity when an attempt ends unless `reportValidityAfterScoring` is
-`true`. From 10.0 it always does, as QTI's `validate-responses` and `allow-skipping` act at that
-moment: an interaction with too few answers shows its message (inline, under the interaction) when
-the candidate checks the item. For no messages at all, set `validation-display-mode="none"` on
+`true`. From 10.0 it does unless the deprecated key is `false` (this host does not set it), as
+QTI's `validate-responses` and `allow-skipping` act at that moment: an interaction with too few
+answers shows its message (inline, under the interaction) when the candidate checks the item. For no messages at all, set `validation-display-mode="none"` on
 `qti-test`. `reportValidityAfterScoring` is deprecated and removed in 11.
 Evidence: read from qti-components source (`test-navigation.ts`, `qti-assessment-item.ts`
 `#checkValidity`) and this file's survey of `projects/shared/src/lib/qti/qti-test.ts`, not run
@@ -952,3 +989,33 @@ does, and is the reference to copy from:
 Evidence: run in qti-player's `tests/Wikiwijs.test.ts` (wrong, wrong again, right; the Volgende
 lock; the candidate's grade; the review with the key) on `10.0.0-next.75` against the demonstration
 test; the host itself not run, its code paths read from the 2026-12-10 survey
+
+### A changed answer takes the verdicts away; an item shown again keeps them (#255)
+
+Status: behaviour change (10.0), recommended: the player's own clearing can go
+Members: `showCandidateCorrection` on `qti-test`
+Do: a choice's or text entry's verdicts now go when its answer changes, whichever way: the
+candidate, `updateItemVariables`, `state` or a write to `response`. The player's
+`showCandidateCorrection(false)` on `qc-item-response-changed` (`player.ts:322-340`) can go for
+those. An item shown again with `showCandidateCorrection(true)` in force, its answer restored from
+the state, arrives judged, as the review after submit needs. Drag-and-drop interactions keep 9's
+behaviour: their verdicts stay on a host write, so keep the player's clearing for them (decided
+2026-12-11, to revisit).
+Evidence: the qti-components stories "Regression/corrections #255"; the host not run
+
+### The test plugins are in the umbrella: `@citolab/qti-components/extended`; one published manifest
+
+Status: recommended (10.0)
+Members: `<test-stamp>`, the import of the plugins
+Do: where the formative flow places `<test-stamp>` (see "Validity messages show when an attempt ends"), import it with `import '@citolab/qti-components/extended'`; no second package to install.
+Evidence: read from this file, not run
+
+### `disabled` on `<test-item-link>` (#569)
+
+Status: new; nothing required
+Members: `<test-item-link>` `disabled` (new)
+Do: nothing. A host that limits which items the candidate may open from its own list sets
+`disabled` on the link (`?disabled="{{ … }}"` in a stamp template): a click goes nowhere and the link
+paints the disabled look of the other test controls. Every link now carries `role="button"` and
+`aria-disabled` (a role the host sets itself is kept).
+Evidence: read from qti-components source, not run against the host

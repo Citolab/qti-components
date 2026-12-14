@@ -7,8 +7,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { lockState } from './test-lock';
 
 import type { TestLock } from './test-lock';
-import type { QtiAssessmentItemRef, QtiTest } from '@citolab/qti-components/qti-test';
-import type { QtiTestState } from '@citolab/qti-components/qti-test/plugin-api';
+import type { QtiAssessmentItemRef, QtiTest } from '@qti-components/test';
+import type { QtiTestState } from '@qti-components/test/plugin-api';
 
 /**
  * The lock keeps its state in the test's state (`session.plugins.lock`): what leaving the page does is

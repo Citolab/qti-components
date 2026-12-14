@@ -4,9 +4,9 @@ import type { ComputedItemContext } from './computed-item.types';
 /**
  * QTI 3 `qti-item-session-control`, resolved per attribute: each comes from the closest level that
  * declares it (the item-ref, its enclosing sections, the test part), its QTI default only when none
- * does (implementation guide §4.4.2). These are the values QTI gives; whether the player applies
- * each one is roadmap 1's T3 (`allowReview`, `allowComment` and `validateResponses` have no effect
- * yet, and `allowSkipping` and `validateResponses` apply only in a part with individual submission).
+ * does (implementation guide §4.4.2). These are the values QTI gives; the player applies them
+ * through the item's `rules` (`ItemRules`). `allowSkipping` and `validateResponses` apply only in a
+ * part with individual submission.
  *
  * @public
  */
@@ -194,6 +194,13 @@ export type ComputedTestPart = {
   readonly identifier: string;
   readonly navigationMode: 'linear' | 'nonlinear';
   readonly submissionMode: 'individual' | 'simultaneous';
+  /**
+   * The part was handed in: a simultaneous part is submitted as a whole, by `submit()` or a limit on
+   * it. Always false in an individual part, where each item is submitted on its own (QTI 3 info
+   * model §2.8.2). Set once; a part submitted before any item was opened is submitted too. Absent
+   * (or false) when it was not handed in.
+   */
+  readonly submitted?: boolean;
   /** The part the candidate is in. */
   readonly active: boolean;
   /** The part's `qti-time-limits` against the time spent in it; absent when it declares none. */

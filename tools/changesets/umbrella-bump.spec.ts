@@ -1,16 +1,19 @@
 import { bundledByUmbrella, umbrellaShortfall } from './umbrella-bump.mjs';
 
-// A workspace shaped like ours: the umbrella bundles test (devDependency), test reaches base and
-// an interaction; extended has the umbrella as a peer and is published on its own.
+// A workspace shaped like ours: the umbrella bundles test and extended (devDependencies), test
+// reaches base and an interaction, extended reaches test; a test tool is only a devDependency.
 const manifests = {
-  '@citolab/qti-components': { devDependencies: { '@qti-components/test': 'workspace:^' } },
+  '@citolab/qti-components': {
+    devDependencies: { '@qti-components/test': 'workspace:^', '@qti-components/extended': 'workspace:^' }
+  },
   '@qti-components/test': {
     dependencies: { '@qti-components/base': 'workspace:^', '@qti-components/choice-interaction': 'workspace:^' },
-    devDependencies: { '@qti-components/extended': 'workspace:^' }
+    devDependencies: { '@qti-components/test-tools': 'workspace:^' }
   },
   '@qti-components/base': {},
   '@qti-components/choice-interaction': { peerDependencies: { '@qti-components/base': 'workspace:^' } },
-  '@qti-components/extended': { peerDependencies: { '@citolab/qti-components': 'workspace:^' } }
+  '@qti-components/extended': { dependencies: { '@qti-components/test': 'workspace:^' } },
+  '@qti-components/test-tools': {}
 };
 
 const release = (name: string, type: string) => ({
@@ -26,26 +29,27 @@ describe('bundledByUmbrella', () => {
     expect([...bundledByUmbrella(manifests)].sort()).toEqual([
       '@qti-components/base',
       '@qti-components/choice-interaction',
+      '@qti-components/extended',
       '@qti-components/test'
     ]);
   });
 
-  it('leaves out extended, which has the umbrella as a peer, also when a package has it as a devDependency', () => {
-    expect(bundledByUmbrella(manifests).has('@qti-components/extended')).toBe(false);
+  it('does not follow the devDependencies of a package below the umbrella', () => {
+    expect(bundledByUmbrella(manifests).has('@qti-components/test-tools')).toBe(false);
   });
 });
 
 describe('umbrellaShortfall', () => {
   const bundled = bundledByUmbrella(manifests);
 
-  it('asks nothing of the umbrella for a release of extended alone', () => {
-    expect(umbrellaShortfall([release('@qti-components/extended', 'minor')], bundled)).toBeNull();
+  it('asks a release of the umbrella for a release of extended, which it bundles', () => {
+    expect(umbrellaShortfall([release('@qti-components/extended', 'minor')], bundled)?.needed).toBe('minor');
   });
 
   it('asks a bump as large as the largest bump of a bundled package', () => {
     const shortfall = umbrellaShortfall(
       [
-        release('@qti-components/extended', 'major'),
+        release('@qti-components/test-tools', 'major'),
         release('@qti-components/base', 'patch'),
         release('@qti-components/test', 'minor')
       ],

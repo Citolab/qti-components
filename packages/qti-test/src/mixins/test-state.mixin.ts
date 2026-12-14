@@ -246,9 +246,12 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
     get state(): QtiTestState {
       // The values come from the live delivery state; the position and plugins are not live yet
       // (roadmap 1 T8 decision 7) and are read from the session context, as `stateFromContexts` does.
+      const contexts = stateFromContexts(null, this.sessionContext);
+      const handedIn = this.deliveryState.submittedParts ?? [];
       const state: QtiTestState = {
-        ...stateFromContexts(null, this.sessionContext),
-        test: qtiTestStateFromDeliveryState(this.deliveryState).test
+        ...contexts,
+        test: qtiTestStateFromDeliveryState(this.deliveryState).test,
+        session: handedIn.length ? { ...contexts.session, submittedParts: [...handedIn] } : contexts.session
       };
       if (!this.#timing) return state;
       // Read now: the running stretches counted up to this moment, so a stored state loses nothing.
@@ -266,6 +269,7 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
       this.#assign(value);
     }
 
+    /** @internal The shuffle seed once a promised `state` has settled; `qtiContext` is the host's seed. */
     async settledStateSeed(): Promise<string | null> {
       // Wait for the promise assigned last, also one assigned while an earlier one was settling. The
       // handler that applies a settled value was attached first, so it has run when this resumes.
@@ -351,6 +355,7 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
       this.submitAttemptedItems();
 
       this.setTestOutcomeValues(state.test.outcomes);
+      this.restoreSubmittedParts(state.session.submittedParts ?? []);
 
       // The time the test was closed does not count: each running stretch ends where it was saved.
       // A state without timing (saved when the test had no limits, or by 9.x) keeps the time this
@@ -362,7 +367,7 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
       // Written before any navigation request, so the linear-mode restriction — which compares
       // against the current position — sees the restored item as current and lets it load.
       // Plugins are replaced, not merged: a state without them clears what an earlier one left.
-      const { timing: _timing, ...session } = state.session;
+      const { timing: _timing, submittedParts: _handedIn, ...session } = state.session;
       this.sessionContext = {
         ...this.sessionContext,
         ...this.#validSession(session),

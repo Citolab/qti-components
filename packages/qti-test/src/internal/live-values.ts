@@ -107,7 +107,11 @@ export class LiveValues {
     for (const id of started.order) {
       started.items[id].variables = [{ identifier: 'completionStatus', type: 'outcome', value: 'not_attempted' }];
     }
-    this.#delivery = { ...started, outcomes: this.#delivery.outcomes };
+    this.#delivery = {
+      ...started,
+      outcomes: this.#delivery.outcomes,
+      ...(this.#delivery.submittedParts ? { submittedParts: this.#delivery.submittedParts } : {})
+    };
     this.#refs = refs.map(ref => ({ ...ref }));
     this.#items = new Map(
       refs.map(ref => [
@@ -200,6 +204,19 @@ export class LiveValues {
       this.#submittedViews.delete(id);
     }
     this.#delivery = { ...this.#delivery, items };
+  }
+
+  /** The simultaneous test part was handed in, or ended by a limit: listed once in `submittedParts`. */
+  submitPart(testPart: string): void {
+    const parts = this.#delivery.submittedParts ?? [];
+    if (parts.includes(testPart)) return;
+    this.#delivery = { ...this.#delivery, submittedParts: [...parts, testPart] };
+  }
+
+  /** A restored state's parts handed in, replacing the live ones; none clears them. */
+  restoreSubmittedParts(testParts: readonly string[]): void {
+    const { submittedParts: _previous, ...rest } = this.#delivery;
+    this.#delivery = testParts.length ? { ...rest, submittedParts: [...testParts] } : rest;
   }
 
   /**

@@ -103,6 +103,7 @@ export type ComputedTestPart = {
     readonly identifier: string;
     readonly navigationMode: 'linear' | 'nonlinear';
     readonly submissionMode: 'individual' | 'simultaneous';
+    readonly submitted?: boolean;
     readonly active: boolean;
     readonly time?: ComputedTimeLimit;
     readonly sections: readonly ComputedSection[];
@@ -189,6 +190,8 @@ export interface FormAssociatedInteraction extends HTMLElement {
 // @public
 export abstract class Interaction extends LitElement implements ValidatableInteraction {
     constructor();
+    // @internal
+    get adoptingFirstResponse(): boolean;
     // (undocumented)
     protected clearInlineValidationMessage(): void;
     configContext: ConfigContext;

@@ -233,3 +233,19 @@ describe('qtiTestStateFromDeliveryState', () => {
     expect(stored.test.items[1].variables[0].value).toEqual(['A', 'B']);
   });
 });
+
+describe('submitted test parts (a hand-in with no item opened, #558)', () => {
+  it('keeps the test parts handed in, with no attempt counted on any item', () => {
+    const handed: QtiTestState = { ...stored, session: { ...stored.session, submittedParts: ['test-part-1'] } };
+    const delivery = deliveryStateFromQtiTestState(handed, inputs);
+    expect(delivery.submittedParts).toEqual(['test-part-1']);
+    expect(Object.values(delivery.items).every(item => item.numAttempts === 0)).toBe(true);
+    expect(qtiTestStateFromDeliveryState(delivery)).toEqual(handed);
+  });
+
+  it('writes no submitted part when none is handed in', () => {
+    const delivery = deliveryStateFromQtiTestState(stored, inputs);
+    expect(delivery.submittedParts).toBeUndefined();
+    expect(qtiTestStateFromDeliveryState(delivery).session).not.toHaveProperty('submittedParts');
+  });
+});

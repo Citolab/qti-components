@@ -465,7 +465,13 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Open in QTI:** when validity is reported to the candidate.
 - **We do:** `report-validity-after-scoring` is deprecated; on `qti-test` validity reports when an
   attempt ends or a part is submitted. The default flips from reporting nothing. Removed in 11.
-- **Rejected:** keeping reporting on every change.
+  Built 2026-12-14: an attempt the candidate ends (End Attempt, Next in a linear individual part)
+  reports; the deprecated key's `false` is honoured until 11 and keeps it back. A response change
+  scored in the background and a time-up (the item closes, nothing is left to correct) report only
+  with `true`, as before. A part handed in does not report yet: its items close at once, so a
+  message would ask for a change nobody can make; open whether it should.
+- **Rejected:** keeping reporting on every change; ignoring `false` before 11 (the key is honoured
+  until it is removed).
 - **Recorded also in:** [host-api.md](host-api.md) → Decided (options table).
 
 ### Q-27: (withdrawn: QTI decides, vocab §1.2.1.8)
@@ -1001,6 +1007,35 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Recorded also in:** the changeset `printed-variable-test-outcomes.md` on `main`;
   `qti-printed-variable.spec.ts` ("qti-printed-variable in test-level content").
 
+### Q-65: A declaration is never shown, whatever its view
+
+- **Kind:** silent
+- **Decided:** 2026-12-11, user (fix brief for #541)
+- **QTI:** section 4.5 (`qti-outcome-declaration`) says `view` is the intended audience for the
+  outcome's value. The implementation guide and the information model do not say that a declaration
+  is rendered as content.
+- **Open in QTI:** whether a declaration with `view="scorer"` is shown to that audience at all.
+- **We do:** a declaration is never shown. The view mixins do not mark it `show` (test and item), and
+  the item shell's `[view]` rule leaves declarations out. `view` on a declaration decides who may
+  read its value, not that it is content.
+- **Rejected:** showing a scorer-only declaration as content: it is data, and how a host presents
+  an outcome's value is the host's own business.
+- **Recorded also in:** `qti-item.declaration-view.regression.stories.ts`; `item-structure.css`.
+
+### Q-66: An empty rubric block takes no space
+
+- **Kind:** silent
+- **Decided:** 2026-12-11, user (fix brief for #542)
+- **QTI:** section 3.7.5 (rubric blocks): `view` selects the audience. QTI does not say how a rubric
+  block with no content is presented.
+- **Open in QTI:** whether an empty block is shown as an empty box.
+- **We do:** a rubric block whose `qti-content-body` is empty takes no space: the theme zeroes its
+  padding, border, gap and background. The block stays in the DOM.
+- **Rejected:** hiding it with `display: none` in the theme: display is layout, which the theme does
+  not do (CONTRACT §7), and the view rule would override a hide in the element.
+- **Recorded also in:** `qti-item.empty-rubric.regression.stories.ts`; `qti-rubric-block.css`;
+  [qti-player.md](host-migration/qti-player.md).
+
 ### Q-63: An attempt that does not count is not announced as ended
 
 - **Kind:** silent
@@ -1048,3 +1083,63 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   could not choose where.
 - **Recorded also in:** [host-api.md](host-api.md) → Test plugins and Decided;
   [roadmap-qti-navigation.md](roadmap-qti-navigation.md) → T7; `test-feedback.api.stories.ts`.
+
+### Q-64: A simultaneous part handed in is recorded as submitted, also when no item was opened
+
+- **Kind:** ambiguous
+- **Decided:** 2026-12-11, user (issue #558: the three open questions answered with the
+  recommendations: a part or test limit sets it; an individual part is `false`; no test-level flag yet).
+- **QTI:** info §2.8.2 ("in simultaneous mode the candidate's responses are all submitted together at
+  the end of the qti-test-part"; "one and only one attempt at each item"); info §5.159
+  (`submission-mode`: "In simultaneous mode the candidate's responses are all submitted together at
+  the end of the testPart"); impl §4.3 (time limits).
+- **Open in QTI:** whether a part whose time limit ran out is submitted (QTI names the end of the
+  part, not what ends it); whether an individual part has a submitted state at all (§2.8.2 submits
+  item by item; no part-level hand-in is named); whether the test as a whole is submitted, and how a
+  resumed test knows it (no QTI state for `submit()`).
+- **We do:** a simultaneous part is submitted by its whole-part hand-in (`submit()`, a `<test-submit>`)
+  and by a time limit on the test or on that part (Q-8), even when no item was opened: the state keeps
+  `session.submittedParts` (absent when none), `qc-test-part-submitted` is sent once per part with
+  `items: []` when no item was opened, a second hand-in of the part changes nothing, and
+  `activeTestpart.submitted` and `computedContext`'s `testParts[].submitted` say so. A time limit on a
+  section or an item submits its items but not the part. An individual part is never submitted: its
+  flag is `false`, not absent (a template needs no third case).
+- **Rejected:** deriving "submitted" from `numAttempts` (wrong when no item was opened: the hosts' guess
+  in qti-player `examen` and `facet`); a `submitted` flag on the individual part (QTI has no part-level
+  hand-in there); a time-up on a section or an item submitting the whole part.
+- **Left open:** `test.submitted` in the stamp context and the state. `qc-test-submitted` is an event,
+  so a reload after `submit()` loses it; a test-level flag would be additive later, once a host needs it
+  (every simultaneous part's flag says the same per part).
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("A handed-in part is recorded"), the
+  `<test-stamp>` table and the `qc-test-part-submitted` row; issue #558; host
+  [qti-player](host-migration/qti-player.md) ("A handed-in part is recorded").
+
+### Q-67: Where a stimulus goes: the item's slot, else the host's, else the host's own code
+
+- **Kind:** silent
+- **Decided:** 2026-12-14, user (issue #573; the default placement predates it)
+- **QTI:** impl §3.7.7 (Shared Stimulus): without a `data-stimulus-idref` element "it is left to the
+  delivery platform to determine the stimulus rendering location within the qti-item-body"; with
+  one, the author is "more prescriptive about the placement", as a best practice "to improve
+  interoperability". Info §7.6 (`AssessmentStimulusRef`): "Several items may refer to the same
+  stimulus."
+- **Open in QTI:** where the text goes when the item names no place; whether a delivery may put it
+  outside the item body even when the item names a place (a column beside several questions); how
+  often a text that several items share is loaded and shown.
+- **We do:** before loading, each `qti-assessment-stimulus-ref` sends the cancelable
+  `qc-item-stimulus-place` (`{ identifier, href, element, item }`). Cancelled, nothing of ours loads
+  or places the text: the host does, anywhere, also over an item's own slot, and a test does not wait
+  for it. Not cancelled, the text goes into the item's `data-stimulus-idref` element; inside a test,
+  the test loads each `href` once per navigation, fills the slot of the first item that refers to it,
+  and when that item has no slot, every element with that `data-stimulus-idref` the host put in the
+  test (or, with none, every `data-stimulus-idref` element there). The whole `qti-assessment-stimulus`
+  is placed, so the text keeps its `xml:lang`.
+- **Rejected:** refusing to place outside an item that names a slot (the author's place is a best
+  practice, not a must, and a reading-test layout needs one text beside all its questions); a
+  non-cancelable notification after placing (the host would have to move our copy, as qti-player's
+  examen did by deleting the item's slot); waiting for the host's text before the navigation counts
+  as done (a `waitUntil` can be added later without a break).
+- **Recorded also in:** [host-api.md](host-api.md) → Decided ("Hooks are events…") and the
+  `qc-item-stimulus-place` rows; `qti-test.stimulus-place.api.stories.ts`,
+  `qti-item.stimulus-place.api.stories.ts`; hosts [qti-player](host-migration/qti-player.md) and
+  [citotestuit](host-migration/citotestuit.md).

@@ -103,10 +103,11 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     @property({ type: String, attribute: 'start-at' }) startAt: string | null = null;
 
     #warnedNavigateNull = false;
-    @property({ type: Number }) requestTimeout: number = 30000;
+    @property({ type: Number, attribute: 'request-timeout' }) requestTimeout: number = 30000;
     @property({ attribute: false }) postLoadTransformCallback: PostLoadTransformCallback | null = null;
     @property({ attribute: false }) postLoadTestTransformCallback: PostLoadTestTransformCallback | null = null;
 
+    /** @internal The test element the items render in; host-api.md → Call and set: not for hosts. */
     public _testElement: QtiAssessmentTest;
 
     /**
@@ -198,10 +199,19 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     }
 
     /**
-     * Handle stimulus reference connection events with duplicate prevention
+     * The default placement of a stimulus in a test, after `qc-item-stimulus-place` was not
+     * cancelled: each `href` is loaded once per navigation.
      */
     private async _handleStimulusRefConnected(e: QtiAssessmentStimulusRefConnectedEvent): Promise<void> {
       e.preventDefault();
+
+      // A host cancelled `qc-item-stimulus-place` and places the text itself: count it as done, so
+      // the navigation does not wait for it (host-api.md, decided 2026-12-14).
+      if (e.placedByHost) {
+        this._loadingState.loadedStimulus++;
+        this._checkLoadingComplete();
+        return;
+      }
 
       const { element, item } = e;
       console.info('Stimulus ref connected:', {
@@ -593,6 +603,8 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
 
     /**
      * Get current loading progress for external consumption
+     *
+     * @internal host-api.md → Call and set: not for hosts.
      */
     public getLoadingProgress() {
       return { ...this._loadingState };

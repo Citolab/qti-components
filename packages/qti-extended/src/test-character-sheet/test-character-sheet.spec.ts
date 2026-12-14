@@ -5,7 +5,7 @@ import { html, render } from 'lit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { TestCharacterSheet } from './test-character-sheet';
-import type { QtiAssessmentItemRef, QtiTest } from '@citolab/qti-components/qti-test';
+import type { QtiAssessmentItemRef, QtiTest } from '@qti-components/test';
 
 /**
  * The character sheet types into the answer field that last had focus, and only into a field of a

@@ -1,5 +1,27 @@
 # @qti-components/interactions-core
 
+## 3.0.0-next.16
+
+### Patch Changes
+
+- [#567](https://github.com/Citolab/qti-components/pull/567) [`1e82f2d`](https://github.com/Citolab/qti-components/commit/1e82f2db84fc52544fd58117ef7fa37cfa2fc906) Thanks [@herrKlein](https://github.com/herrKlein)! - A resumed item whose attempts are used takes no answer. The item is disabled before its interactions first render, and a choice interaction (choice, hottext, hotspot, graphic order) passed `disabled` and `readonly` on to its choices only when they changed after that render, so its choices still took a click and changed the response. They now take it from the first render, with `:state(disabled)` and `tabindex="-1"`; a choice authored disabled in an enabled interaction stays so.
+
+## 3.0.0-next.15
+
+### Patch Changes
+
+- [#560](https://github.com/Citolab/qti-components/pull/560) [`7d49209`](https://github.com/Citolab/qti-components/commit/7d49209eea907cc18d891e1364bbb4f11b46c1c9) Thanks [@herrKlein](https://github.com/herrKlein)! - Fixes three bugs in 10.0 (`next`):
+
+  - A `qti-outcome-declaration` or `qti-response-declaration` with a `view` is never shown ([#541](https://github.com/Citolab/qti-components/issues/541)). The
+    `view` on a declaration says who may read its value. Hosts that hid declarations with a rule of their
+    own can drop it: [qti-player](plans/host-migration/qti-player.md).
+  - An empty `qti-rubric-block` (no content in its `qti-content-body`) takes no space in the theme
+    ([#542](https://github.com/Citolab/qti-components/issues/542)). See [qti-player](plans/host-migration/qti-player.md).
+  - A changed answer takes a choice's or text entry's candidate-correction verdicts away, whichever way
+    it changed: the candidate, the item's variables, the test's state, or a write to `response` ([#255](https://github.com/Citolab/qti-components/issues/255)).
+    The verdicts are not judged again for the new answer; show candidate correction again to do that.
+    Drag-and-drop interactions are not covered yet.
+
 ## 3.0.0-next.14
 
 ### Patch Changes

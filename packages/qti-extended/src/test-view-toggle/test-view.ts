@@ -1,13 +1,13 @@
 import { html, LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { consume } from '@lit/context';
-import { computedContext } from '@citolab/qti-components/qti-base';
-import { dispatchPublic } from '@citolab/qti-components/qti-test/plugin-api';
 
+import { computedContext } from '@qti-components/base';
+import { dispatchPublic } from '@qti-components/test/plugin-api';
 import { watch } from '@qti-components/utilities';
 
-import type { ComputedContext } from '@citolab/qti-components/qti-base';
-import type { View } from '@citolab/qti-components/qti-base';
+import type { ComputedContext } from '@qti-components/base';
+import type { View } from '@qti-components/base';
 
 /**
  * @customElement test-view

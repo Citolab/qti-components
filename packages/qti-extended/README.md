@@ -9,18 +9,22 @@ it through a public request. No code of your own.
 
 ## Install
 
+The umbrella bundles these plugins as `@citolab/qti-components/extended`; install the umbrella and
+import them there:
+
 ```sh
-npm install @citolab/qti-components @qti-components/extended
+npm install @citolab/qti-components
 ```
 
 ```js
 import '@citolab/qti-components'; // or '@citolab/qti-components/corrections'
 import '@citolab/qti-components/item.css';
-import '@qti-components/extended'; // registers the plugins, nothing else
+import '@citolab/qti-components/extended'; // registers the plugins, nothing else
 ```
 
-`@citolab/qti-components` is a peer dependency: this package never registers the test, items or
-interactions itself, so the two imports load in any order.
+The plugins never register the test, items or interactions themselves, so the imports load in any
+order. Installing this package on its own next to the umbrella loads a second copy of the test's
+context: import through the umbrella.
 
 ## Replace your own code with a plugin
 
