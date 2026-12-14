@@ -39,6 +39,7 @@ graph LR
   P22["22 Hooks as events (10.x)"]
   P18 --> P20
   P20 --> P10
+  P24[24 Refused submit shows why; validity hook]
 ```
 
 Critical path: 11 is all that is left before 10.0 (5, 6, 10, 17, 18 and 20 are done, 2026-12-11).
@@ -69,6 +70,7 @@ Critical path: 11 is all that is left before 10.0 (5, 6, 10, 17, 18 and 20 are d
 | 21  | Backend scoring hook; requests as hooks           | none           | todo    |
 | 22  | Hooks as events: transform, stimulus (10.x)       | none           | todo    |
 | 23  | Design tokens update (proposal)                   | 12             | parked  |
+| 24  | Refused submit shows why; validity hook           | none           | todo    |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
 part of G5 that phase 17 needs; phases 4, 8, 9 and 16 and roadmap 1's T7 ship in 10.x (narrowed
@@ -933,3 +935,51 @@ Plan: [design-tokens-update.md](design-tokens-update.md) (2026-12-14, a proposal
       pages drop their `::part()` rules for the tokens.
 
 Done when: qti-player's examples style buttons and feedback with no `::part()` rule.
+
+### 24. A refused submit shows why; validation messages through a hook
+
+Plan: [host-api.md](host-api.md) → Decided "A refused submit shows why; validation messages through
+a hook" (2026-12-14, user proposal, to design here). Whether it is in 10.0 is open (ROADMAP.md →
+Left before 10.0): the hook only adds, but keeping the controls enabled changes what hosts see.
+
+Why: with `validate-responses="true"` (or `allow-skipping="false"`) End Attempt and Next are disabled
+while the response may not be submitted (`rules.maySubmit`). The candidate then never submits, so a
+too-few message, which shows only after a submit (Q-26), never appears: a disabled button with no
+reason. And a host that shows validation messages its own way has only `validation-display-mode="none"`
+and the deprecated `reportValidityAfterScoring`, neither of which hands it the messages.
+
+- [ ] Check against QTI (info model §4.4.2.6–7, `validate-responses`, `allow-skipping`): an enabled
+      control that refuses the submit and reports why still "does not allow" it. Record it in
+      `qti-decisions.md` (QTI says the submit is refused, not how the candidate learns why).
+- [ ] `<test-end-attempt>` and `<test-next>` stay enabled while the item is interacting with
+      attempts left, whatever the responses; they are disabled only when nothing can be submitted
+      (attempts used, not interacting, a simultaneous part). `rules.mayEndAttempt` and `maySubmit`
+      stay, as information a stamp can show.
+- [ ] A refused request ends no attempt: no response processing, `numAttempts` unchanged. It reports
+      validity as a submit (`reportValidity({ trigger: 'submit' })`), so a too-few message shows,
+      and sends why: Next as now (`qc-test-navigation-failed`, `reason`), End Attempt with a new
+      `qc-item-attempt-refused` (`{ item, reason: 'allow-skipping' | 'validate-responses' }`); the
+      same for `endAttempt()` and `navigateTo`.
+- [ ] Decide the message for `allow-skipping="false"` with no response: an empty response with no
+      minimum is valid, so no interaction has a message to show. Where its text comes from (the
+      host through the refusal event, a default of ours, an author attribute).
+- [ ] `qc-item-validity-show` (cancelable) is sent by an interaction before it shows a validation
+      message, on a change and on a submit, with `item`, `responseIdentifier`, `element`, `kind`,
+      `message` and `trigger`. Caught (`preventDefault()`), the interaction shows nothing and the
+      host shows it; not caught, `validation-display-mode` decides as now. `qc-item-validity-hide` (cancelable too)
+      when the message clears. Per interaction, as interactions report now; it works in a bare
+      `qti-item`. Validity itself is set either way, so `validate-responses` still refuses.
+- [ ] Accessibility: a host that catches the event takes on announcing it (behaviour spec A2, the
+      `role="alert"` region); the event's JSDoc and the site page say so.
+- [ ] `host-api.md` rows for both events and `qc-item-attempt-refused` (with their `.api` stories,
+      `host-api-stories.spec.ts`), `@fires` on the interactions, `public-events.spec.ts`; the site's
+      delivery-options page.
+- [ ] `reportValidityAfterScoring` (deprecated, gone in 11): its row and the host files point to the
+      event as the way to choose which messages show (Examenkompas keeps too-many while answering
+      and hides too-few with `false` today; after 11 it catches the event).
+- [ ] Host-migration entries: every host that relies on a disabled Nakijken or Next (qti-player
+      `wikiwijs-formative` sets `validate-responses="true"`; CitoTestUit, Kennisnet to check),
+      read from source.
+
+Done when: a candidate who presses End Attempt or Next with too few answers sees why and keeps the
+attempt, and a host can show every validation message itself by catching one event.

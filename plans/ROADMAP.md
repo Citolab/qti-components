@@ -143,6 +143,10 @@ everything else found so far is placed in 10.x below or in "Not yet in a sub-roa
       2026-12-10), so a look with no token is lost the day a host upgrades.
 - [ ] Decide whether backend scoring (roadmap 5 phase 21) is in 10.0. Proposed: 10.x. It adds a hook,
       and Kennisnet's summative path works without it (`setOutcomes` once the attempt ended).
+- [ ] Decide whether roadmap 5 phase 24 (a refused submit shows why; validation messages through a
+      hook) is in 10.0. The hook only adds, but keeping End Attempt and Next enabled under
+      `validate-responses` changes what hosts see, so it is a 10.0 break or a 10.x behaviour change
+      with host-migration entries.
 
 **Decided for 10.0:**
 
