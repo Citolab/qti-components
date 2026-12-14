@@ -481,8 +481,8 @@ Do: nothing yet. Then:
   Scoring that follows the test part's `submission-mode` (roadmap 1, T6) replaces it. That phase's
   entry says what to change.
 - `reportValidityAfterScoring: false` (`assessment.tsx:470`): drop it once on 10.0. From 10.0 validity
-  messages show when an attempt ends or a part is submitted, whatever this key says;
-  `validation-display-mode="none"` hides them.
+  messages show when an attempt ends (not at a part's hand-in); until 11 this key's `false` still keeps
+  them back, so dropping it is what turns them on. `validation-display-mode="none"` hides them.
 - This `configContext` is set on `<test-navigation>`, which consumes the config and does not provide
   it. The interactions read `qti-test`'s config, so `disableAfterIfMaxChoicesReached: true`
   (`:469`) probably never reaches them. Set it on `qti-test` (10.0: `disable-at-max-choices`).

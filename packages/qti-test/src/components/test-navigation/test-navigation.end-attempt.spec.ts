@@ -132,7 +132,8 @@ describe('TestNavigation event handlers without a loaded test', () => {
     nav.dispatchEvent(new CustomEvent('qc-test-end-attempt'));
     await nav.updateComplete;
 
-    expect(processResponse).toHaveBeenCalledWith(true, false);
+    // The attempt ends and reports validity (`plans/qti-decisions.md` Q-26).
+    expect(processResponse).toHaveBeenCalledWith(true, true);
     expect(onError).not.toHaveBeenCalled();
   });
 });

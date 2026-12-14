@@ -465,7 +465,13 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Open in QTI:** when validity is reported to the candidate.
 - **We do:** `report-validity-after-scoring` is deprecated; on `qti-test` validity reports when an
   attempt ends or a part is submitted. The default flips from reporting nothing. Removed in 11.
-- **Rejected:** keeping reporting on every change.
+  Built 2026-12-14: an attempt the candidate ends (End Attempt, Next in a linear individual part)
+  reports; the deprecated key's `false` is honoured until 11 and keeps it back. A response change
+  scored in the background and a time-up (the item closes, nothing is left to correct) report only
+  with `true`, as before. A part handed in does not report yet: its items close at once, so a
+  message would ask for a change nobody can make; open whether it should.
+- **Rejected:** keeping reporting on every change; ignoring `false` before 11 (the key is honoured
+  until it is removed).
 - **Recorded also in:** [host-api.md](host-api.md) → Decided (options table).
 
 ### Q-27: (withdrawn: QTI decides, vocab §1.2.1.8)

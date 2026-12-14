@@ -47,8 +47,10 @@ export interface ConfigContext {
   infoItemCategory?: string;
 
   /**
-   * If true, calls reportValidity() on interactions after scoring to show validation feedback.
-   * @deprecated Honoured until 11. Validity reports when an attempt ends or a part is submitted;
+   * When interactions report their validity after scoring. Absent: when the candidate ends an
+   * attempt (End Attempt, Next in a linear individual part). `false`: never. `true`: also after a
+   * response change scored in the background and at a time-up.
+   * @deprecated Honoured until 11. Validity reports when an attempt ends;
    * `validationDisplayMode: 'none'` hides it.
    */
   reportValidityAfterScoring?: boolean;
