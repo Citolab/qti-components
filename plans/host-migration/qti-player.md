@@ -316,19 +316,23 @@ Evidence: read from the example pages and qti-components source, not run
 
 ### A column of its own for the reading texts: `qc-item-stimulus-place` (#573)
 
-Status: recommended (10.0 prerelease; nothing breaks)
-Members: `qc-item-stimulus-place` (cancelable, `{ identifier, href, element, item }`)
+Status: done in the examples (Citolab/qti-player#18, 2026-12-14)
+Members: `qc-item-stimulus-place` (cancelable, `{ identifier, href, element, item }`),
+`updateStimulusRef(target)`
 Do: `examen` can bring back its reading-text column. Listen to `qc-item-stimulus-place` on
 `qti-test` (added before the test loads, in the page's module script), `preventDefault()`, and put
 the text in the page's own column with `detail.element.updateStimulusRef(column)`, once per `href`
 (the questions of one opgave share it; the method resolves the texts' relative stylesheets and keeps
-their language). The items' own `data-stimulus-idref` slots then stay empty, so the page no longer
-removes them. It replaces the earlier script on the internal `qti-assessment-stimulus-ref-connected`,
-which removed the item's slot so the player would fill the page's slot instead. The test does not
+their language). The items' own `data-stimulus-idref` slots then stay empty; the page hides their
+empty `qti-layout-col6` with a rule in `test-container`'s template, so the question takes the row. It
+replaces the earlier script on the internal `qti-assessment-stimulus-ref-connected`, which removed the item's slot so the player would fill the page's slot instead. The test does not
 wait for the page's text: it can arrive after `qc-test-navigated`. Then update the page's "Over dit
 voorbeeld" dialog and qti-player's CLAUDE.md, which say the column waits for this hook.
 Evidence: read from `examples/examen/index.html:61-64` (now) and from Citolab/qti-player commit
 7199ec2 (the column on the internal event), not run
+Done: `examen` puts each text behind a tab of its own (an opgave can have two), and a `focusin` in a
+question brings its text to the front; the new `peilinglezen` page uses the same hook. Both run in
+qti-player's browser tests (`Examen.test.ts`, `Peilinglezen.test.ts`) on next.85.
 
 ### Tokens for the button box and for feedback (#571, roadmap 5 phase 23)
 
