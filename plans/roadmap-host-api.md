@@ -68,6 +68,7 @@ Critical path: 11 is all that is left before 10.0 (5, 6, 10, 17, 18 and 20 are d
 | 20  | Kennisnet's flow in the qti-player example        | 18             | done    |
 | 21  | Backend scoring hook; requests as hooks           | none           | todo    |
 | 22  | Hooks as events: transform, stimulus (10.x)       | none           | todo    |
+| 23  | Design tokens update (proposal)                   | 12             | parked  |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
 part of G5 that phase 17 needs; phases 4, 8, 9 and 16 and roadmap 1's T7 ship in 10.x (narrowed
@@ -911,3 +912,24 @@ working through 10.x, so it is a minor; it is not on the list before 10.0.
 
 Done when: the qti-player `wikiwijs` and `examen` examples use only the events, and the callbacks
 warn.
+
+### 23. Design tokens update (proposal)
+
+Plan: [design-tokens-update.md](design-tokens-update.md) (2026-12-14, a proposal; not in
+`ROADMAP.md` yet). Whether any of it is before 10.0 is the `::part()` decision on ROADMAP.md →
+"Left before 10.0".
+
+- [ ] Audit CitoTestUit's and Kennisnet's `::part()` and override rules next to qti-player's.
+- [ ] Four button component tokens on the `--test-button-*` slots (padding, minimum size, border
+      width, alignment), with `@cssprop` and a story each.
+- [ ] The feedback shadow follows `--qc-depth`; `--qc-feedback-style: bubble | callout` through a
+      container style query, after the browser-support check; CONTRACT §8 records the first
+      keyword token.
+- [ ] `--qc-color-base-200`, `--qc-color-base-300` and `--qc-color-border` published as outputs
+      hosts read; an outputs table in CONTRACT §8.
+- [ ] Decide: the seven drag-and-drop and select-point inputs move from tier-1 to component tokens
+      (before 10.0, or not at all), with aliases and host-migration entries.
+- [ ] Each token through `qc.tokens.json` (phase 12), the brand presets and VRT; qti-player's
+      pages drop their `::part()` rules for the tokens.
+
+Done when: qti-player's examples style buttons and feedback with no `::part()` rule.
