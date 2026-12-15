@@ -6,7 +6,9 @@ import styles from './qti-upload-interaction.styles';
 
 import type { CSSResultGroup } from 'lit';
 /**
- * Upload interaction: candidates attach a file as their response.
+ * Allows the candidate to upload a pre-prepared file representing their response.
+ *
+ * QTI: [3.2.19 Upload](https://www.imsglobal.org/spec/qti/v3p0/impl#h.qtnex0r52anx)
  *
  * @attr {string} type - Not implemented. QTI: the MIME types the file is expected to have,
  *   space-separated; any file is accepted here.

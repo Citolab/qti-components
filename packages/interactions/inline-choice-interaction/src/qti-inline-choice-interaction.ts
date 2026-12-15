@@ -25,7 +25,10 @@ type InlineChoiceOptionElement = HTMLElement & ActiveElementMixinInterface;
 let inlineChoiceMenuCounter = 0;
 
 /**
- * Inline choice interaction: dropdown selector rendered inline with surrounding text.
+ * An inline interaction that presents the candidate with a set of choices, each of which is an
+ * answer option (usually text). The candidate's task is to select one of the choices.
+ *
+ * QTI: [3.2.8 Inline Choice](https://www.imsglobal.org/spec/qti/v3p0/impl#h.8zaq47h31112)
  *
  * @customElement qti-inline-choice-interaction
  *

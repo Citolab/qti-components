@@ -14,7 +14,10 @@ import type { CSSResultGroup } from 'lit';
 export type Orientation = 'horizontal' | 'vertical' | undefined;
 
 /**
- * A single-response or multiple-response choice interaction.
+ * Presents a set of choices to the candidate. The candidate's task is to select one or more of the
+ * choices, up to a maximum number of choices allowed.
+ *
+ * QTI: [3.2.2 Choice Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.j9nu1oa1tu3b)
  *
  * @customElement qti-choice-interaction
  *

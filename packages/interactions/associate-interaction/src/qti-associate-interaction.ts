@@ -14,7 +14,10 @@ import type { QtiSimpleAssociableChoice } from '@qti-components/interactions-cor
 import type { CSSResultGroup } from 'lit';
 
 /**
- * Drag-and-drop associate interaction: candidates pair associable choices.
+ * A block interaction that presents candidates with a number of choices and allows them to create
+ * associations between them.
+ *
+ * QTI: [3.2.12 Associate Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.7cs7637r54vv)
  *
  * @attr {boolean} [shuffle=false] - Requests shuffling of the choices. Applied by the transform
  *   pipeline (`qti-transformers`), not by this element.

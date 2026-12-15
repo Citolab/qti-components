@@ -14,7 +14,10 @@ import type { CSSResultGroup } from 'lit';
 
 type HotspotChoice = Choice & { order: number | null };
 /**
- * Graphic order interaction: candidates order hotspots on an image.
+ * A graphic interaction with a corresponding set of hotspot choices that are defined as areas of
+ * the graphic image. The candidate's task is to impose an ordering on the areas (hotspots).
+ *
+ * QTI: [3.2.11 Graphic Order Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.973pocg92wxf)
  *
  * @slot prompt - The prompt shown above the image.
  * @slot - Default slot for the image and hotspot choices.

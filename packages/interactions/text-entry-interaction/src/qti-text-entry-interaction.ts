@@ -13,7 +13,9 @@ import type { CSSResultGroup } from 'lit';
 import type { ValidityTrigger } from '@qti-components/base';
 
 /**
- * Text-entry interaction: single-line inline text input.
+ * An inline interaction that accepts text from the candidate, on a single line.
+ *
+ * QTI: [3.2.3 Text Entry Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.5bw8rpbotrcs)
  *
  * @customElement qti-text-entry-interaction
  *

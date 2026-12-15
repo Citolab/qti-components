@@ -7,7 +7,10 @@ import styles from './qti-slider-interaction.styles';
 
 import type { CSSResultGroup, PropertyValues } from 'lit';
 /**
- * Slider interaction: candidates pick a numeric value along a rail.
+ * Presents the candidate with a control for selecting a numerical value between a lower and upper
+ * bound.
+ *
+ * QTI: [3.2.18 Slider Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.s61xcrj4qcyj)
  *
  * @attr {'horizontal'|'vertical'} orientation - Not implemented. QTI: a hint that the value has a
  *   vertical or horizontal sense, such as a height.

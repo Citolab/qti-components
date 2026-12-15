@@ -6,7 +6,11 @@ import styles from './qti-media-interaction.styles';
 
 import type { CSSResultGroup } from 'lit';
 /**
- * Media interaction: wraps an embedded media object (audio/video) and tracks play events.
+ * Gives more control over the way the candidate interacts with a time-based media object, and
+ * reports the number of times the media object was experienced in the value of the associated
+ * response variable.
+ *
+ * QTI: [3.2.15 Media](https://www.imsglobal.org/spec/qti/v3p0/impl#h.u9utgghwf8ck)
  *
  * @attr {boolean} autostart - Not implemented. QTI: start the media as soon as the attempt starts,
  *   instead of under the candidate's control.

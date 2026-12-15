@@ -18,10 +18,10 @@ type Point = { x: number; y: number };
 const CLICK_SLOP = 4;
 
 /**
- * Position object interaction (QTI 3, 3.2.16): the candidate places copies of an image (the
- * object) on another image (the stage, the parent `qti-position-object-stage`). The response is a
- * list of `point`s, each the object's centre point in the stage image's own coordinates (its
- * `width`/`height` attributes, else its natural size), whatever size the stage is shown at.
+ * The candidate places copies of an image (the object) on another image (the stage, the parent
+ * `qti-position-object-stage`). The response is a list of `point`s, each the object's centre
+ * point in the stage image's own coordinates (its `width`/`height` attributes, else its natural
+ * size), whatever size the stage is shown at.
  *
  * Placing:
  * - drag the object onto the stage, or click it and then click the stage;
@@ -32,6 +32,8 @@ const CLICK_SLOP = 4;
  *
  * At `max-choices` (default 1; 0 = no limit) no further copy is placed and the host carries
  * `:state(used)`. Area-mapping areas are never shown, only the candidate's positions.
+ *
+ * QTI: [3.2.16 Position Object Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.4jhs37jil26s)
  *
  * @customElement qti-position-object-interaction
  * @slot - The object image (`img` or `picture`).

@@ -14,7 +14,11 @@ import type { Graphic } from '@qti-components/interactions-core/internal';
 import type { CSSResultGroup } from 'lit';
 
 /**
- * Graphic gap-match interaction: candidates drag choices onto image hotspots.
+ * A graphic interaction with a set of gaps that are defined as areas (hotspots) of the graphic
+ * image, and a set of gap choices outside the image. The candidate associates the gap choices
+ * with the gaps and can review the image with the gaps filled in.
+ *
+ * QTI: [3.2.14 Graphic Gap Match Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.ous502odpreo)
  *
  * @slot prompt - The prompt shown above the image.
  * @slot drags - The draggable choice sources.

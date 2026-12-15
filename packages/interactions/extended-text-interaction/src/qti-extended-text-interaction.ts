@@ -26,7 +26,9 @@ const HEIGHT_LINES_PREFIX = 'qti-height-lines-';
 let warnedAboutXhtml = false;
 
 /**
- * A multi-line text-entry interaction.
+ * A block interaction that allows the candidate to enter an extended amount of text.
+ *
+ * QTI: [3.2.4 Extended Text Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.omuxci3o5dmg)
  *
  * @customElement qti-extended-text-interaction
  *

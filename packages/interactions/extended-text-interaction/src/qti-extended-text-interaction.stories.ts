@@ -14,12 +14,6 @@ const { events, args, argTypes, template } = getStorybookHelpers('qti-extended-t
 
 type Story = StoryObj<QtiExtendedTextInteraction & typeof args>;
 
-/**
- *
- * ### [3.2.4 Extended Text Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.omuxci3o5dmg)
- * A block interaction that allows the candidate to enter an extended amount of text.
- *
- */
 const meta: Meta<QtiExtendedTextInteraction> = {
   component: 'qti-extended-text-interaction',
   title: 'Interactions/Extended Text/Overview',
