@@ -567,13 +567,13 @@ Totals: supported 339, partial 12, not supported 200.
 
 ## Conformance criteria
 
-Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (`criteria.json`). Status from the story's tags: `pass` runs and has a play function; `todo`, `xfail` and `no assert` are not passing yet; `no story` has none. 232 criteria: 216 pass, 16 todo, 0 xfail, 0 no assert, 0 no story.
+Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (`criteria.json`). Status from the story's tags: `pass` runs and has a play function; `todo`, `xfail` and `no assert` are not passing yet; `no story` has none. 232 criteria: 220 pass, 12 todo, 0 xfail, 0 no assert, 0 no story.
 
 | Criterion | Profile | Suite folder | Status | Story |
 | --- | --- | --- | --- | --- |
-| `A13-L2-D1` | Advanced | A13captions_A15glossary | todo | [advanced/A13-A15-CaptionsGlossary/a13captions-a15glossary.todo.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/A13-A15-CaptionsGlossary/a13captions-a15glossary.todo.stories.ts) |
-| `A15-L2-D1` | Advanced | A13captions_A15glossary | todo | [advanced/A13-A15-CaptionsGlossary/a13captions-a15glossary.todo.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/A13-A15-CaptionsGlossary/a13captions-a15glossary.todo.stories.ts) |
-| `A15-L2-D2` | Advanced | A13captions_A15glossary | todo | [advanced/A13-A15-CaptionsGlossary/a13captions-a15glossary.todo.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/A13-A15-CaptionsGlossary/a13captions-a15glossary.todo.stories.ts) |
+| `A13-L2-D1` | Advanced | A13captions_A15glossary | pass | [advanced/A13-A15-CaptionsGlossary/a13captions-a15glossary.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/A13-A15-CaptionsGlossary/a13captions-a15glossary.stories.ts) |
+| `A15-L2-D1` | Advanced | A13captions_A15glossary | todo | [advanced/A13-A15-CaptionsGlossary/a13captions-a15glossary.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/A13-A15-CaptionsGlossary/a13captions-a15glossary.stories.ts) |
+| `A15-L2-D2` | Advanced | A13captions_A15glossary | todo | [advanced/A13-A15-CaptionsGlossary/a13captions-a15glossary.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/A13-A15-CaptionsGlossary/a13captions-a15glossary.stories.ts) |
 | `I17-L2-D1` | Advanced | I17 - Composite Item | pass | [advanced/I17-CompositeItem/i17-composite-item.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/I17-CompositeItem/i17-composite-item.stories.ts) |
 | `I20-L2-D11` | Advanced | I20 Shared Vocabulary CSS | pass | [advanced/I20-SharedVocabularyCss/i20-shared-vocabulary-css.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/I20-SharedVocabularyCss/i20-shared-vocabulary-css.stories.ts) |
 | `I20-L2-D1` | Advanced | I20 Shared Vocabulary CSS | pass | [advanced/I20-SharedVocabularyCss/i20-shared-vocabulary-css.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/I20-SharedVocabularyCss/i20-shared-vocabulary-css.stories.ts) |

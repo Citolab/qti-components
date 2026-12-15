@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+          identifier="level1-test-entry" 
+          xsi:schemaLocation="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_imscpv1p2_v1p0.xsd">
+  <metadata>
+    <schema>QTI Package</schema>
+    <schemaversion>3.0.1</schemaversion>
+  </metadata>
+  <organizations/>
+  <resources>
+    <resource identifier="a13-a15-captions-glossary" type="imsqti_item_xmlv3p0" href="qti-glossary-captions.xml">   
+      <file href="qti-glossary-captions.xml"/>
+      <file href="media/QTI2018.mp4"/>
+      <file href="media/QTI2018.ogg"/>
+      <file href="media/QTI2018_AD.mp4"/>
+      <file href="media/QTI2018_AD.ogg"/>
+      <file href="media/QTI2018captions.vtt"/>
+    </resource>
+    
+    <!-- This is a test for convenience...to display all choice interaction single cardinality items - except for the invalid item - in a single assessment -->
+    <resource identifier="L2-A13-A15-captions-glossary-Test" type="imsqti_test_xmlv3p0" href="assessment.xml">
+      <file href="assessment.xml"/>
+    </resource> 
+  </resources>
+</manifest>
