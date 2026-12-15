@@ -567,7 +567,7 @@ Totals: supported 339, partial 12, not supported 200.
 
 ## Conformance criteria
 
-Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (`criteria.json`). Status from the story's tags: `pass` runs and has a play function; `todo`, `xfail` and `no assert` are not passing yet; `no story` has none. 232 criteria: 220 pass, 12 todo, 0 xfail, 0 no assert, 0 no story.
+Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (`criteria.json`). Status from the story's tags: `pass` runs and has a play function; `todo`, `xfail` and `no assert` are not passing yet; `no story` has none. 232 criteria: 221 pass, 11 todo, 0 xfail, 0 no assert, 0 no story.
 
 | Criterion | Profile | Suite folder | Status | Story |
 | --- | --- | --- | --- | --- |
