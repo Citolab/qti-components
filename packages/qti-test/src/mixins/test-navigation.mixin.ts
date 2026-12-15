@@ -317,7 +317,7 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
      * What `start-at` opens instead of `fallback`, or undefined to keep it: the item, or with
      * `navigate="section"` its section. Only within the test part the candidate is in or starts in,
      * since test parts are taken in order; in a linear part only the item the candidate is on or may
-     * start on, since a candidate there cannot jump (host-api.md → Decided).
+     * start on, since a candidate there cannot jump (host-api-decisions.md → Decided).
      */
     #startAtTarget(type: 'item' | 'section', fallback: string | undefined): string | undefined {
       const startAt = this.startAt;

@@ -148,7 +148,7 @@ Do: rename the `--test-button-*` values to `--button-*` (`--button-size`, `--but
 `--button-hover-background-color`, `--button-active-background-color`, `--button-primary-*`,
 `--button-selected-*`); the same names as CitoTestUit and Kennisnet (see their entries). The slots
 are host API (CONTRACT §8, `plans/host-api.md` → Styling item 3): a rename or removal is a major.
-Evidence: the host survey in `plans/host-api.md` → Decided (2026-12-08), not re-read here; the
+Evidence: the host survey in `plans/host-api-decisions.md` → Decided (2026-12-08), not re-read here; the
 qti-player source is not in this checkout.
 
 ### Buttons and fields inherit the text size (roadmap 5 phase 10, tokens only)
@@ -156,7 +156,7 @@ qti-player source is not in this checkout.
 Status: recommended; nothing breaks on upgrade
 Members: `test-zoom-reset::part(button)` and `test-character-sheet::part(button)` `font-size`
 Do: set `font-size` on the element (or `qti-test`) instead of on the part; buttons and the text
-fields inherit it. Hosts style with tokens only (`plans/host-api.md` → Decided, 2026-12-10).
+fields inherit it. Hosts style with tokens only (`plans/host-api-decisions.md` → Decided, 2026-12-10).
 Evidence: read from `examples/examenkompas/index.html:63,66`, not run
 
 ### Hosts style with tokens only; plugin-api is internal (roadmap 5 phase 10)

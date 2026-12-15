@@ -352,7 +352,7 @@ Moving it means hooks in `test-navigation` and the state mixin, not new logic. T
   instead of counting itself. It moves to the time module.
 
 The host members that are about time (`clock`, `timing-save-interval`, `pause-when-hidden`) move to
-the module with it ([host-api.md](host-api.md) → Open decisions).
+the module with it ([host-api-decisions.md](host-api-decisions.md) → Open decisions).
 
 ### Sizing option (a), 2026-12-08
 
@@ -596,7 +596,7 @@ Each is a question for the user, with a recommendation.
 
 Holds again since 2026-12-09: the basic profile is not in 10.0 (parked, above), so 10.0's API is
 not touched by it. Its questions (an entry point, a hook, selection no longer automatic) are kept
-in [host-api.md](host-api.md) → Decided, the basic profile, for the experiment after 10.0.
+in [host-api-decisions.md](host-api-decisions.md) → Decided, the basic profile, for the experiment after 10.0.
 
 This must only extend what 10.0 defines in [host-api.md](host-api.md), never change it:
 

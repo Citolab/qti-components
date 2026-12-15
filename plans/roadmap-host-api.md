@@ -164,7 +164,7 @@ Done when: an item state saved in a test restores into a `qti-item` and back.
 
 - [ ] `qc-item-answer-key-shown` and `qc-item-correction-shown` (sent by the corrections package).
 - [ ] A load's lifecycle, one story set in `apps/e2e` with msw delaying or failing item responses
-      (`slow-loading-items.stories.ts` has the setup), see host-api.md → Decided "A load starts,
+      (`slow-loading-items.stories.ts` has the setup), see host-api-decisions.md → Decided "A load starts,
       then succeeds or fails, and a failure keeps the screen":
   - [ ] `:state(loading)` on `qti-test` and `qti-item`, from `qc-test-navigation-started` until
         the navigation ends.
@@ -268,7 +268,7 @@ decisions:
 
 ### 21. Backend scoring through a hook; requests as hooks
 
-Plan: [host-api.md](host-api.md) → Decided "Backend scoring through a hook" (2026-12-10, a
+Plan: [host-api-decisions.md](host-api-decisions.md) → Decided "Backend scoring through a hook" (2026-12-10, a
 proposal to design).
 10.x (decided 2026-12-14, user): it only adds a hook, and a backend score goes in with `setOutcomes`
 today.
@@ -286,7 +286,7 @@ today.
 - [ ] Not caught: the item's own response processing runs as now. Caught: the library waits,
       applies the outcomes, ends the attempt and sends `qc-item-attempt-ended`.
 - [ ] An `.api` story per path, and the Kennisnet host test scoring through it.
-- [ ] The request events are hooks (host-api.md → Decided, 2026-12-10): every request is
+- [ ] The request events are hooks (host-api-decisions.md → Decided, 2026-12-10): every request is
       cancelable, and `qti-test` and `qti-item` skip their default when a host called
       `preventDefault()`; an `.api` story per request.
 
@@ -304,7 +304,7 @@ submitted item), not by `processResponse()`. Q-63: a run that does not count is 
 
 ### 22. Hooks as events: transform and stimulus placement (10.x)
 
-Plan: [host-api.md](host-api.md) → Decided "Hooks are events; the transform callbacks and stimulus
+Plan: [host-api-decisions.md](host-api-decisions.md) → Decided "Hooks are events; the transform callbacks and stimulus
 placement become events" (2026-12-12, user). Additive: the callbacks and the internal event keep
 working through 10.x, so it is a minor; it is not on the list before 10.0.
 
@@ -343,7 +343,7 @@ findings and decisions:
 
 ### 24. A refused submit shows why; validation messages through a hook
 
-Plan: [host-api.md](host-api.md) → Decided "A refused submit shows why; validation messages through
+Plan: [host-api-decisions.md](host-api-decisions.md) → Decided "A refused submit shows why; validation messages through
 a hook" (2026-12-14, user proposal, to design here). 10.x (decided 2026-12-14, user): the hook only
 adds; keeping the controls enabled changes what hosts see, so it ships with host-migration entries.
 

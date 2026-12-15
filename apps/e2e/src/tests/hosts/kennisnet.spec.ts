@@ -462,7 +462,7 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
     it('enables Nakijken and the nav markers on "answered", read in a <test-stamp> template', async () => {
       // `navigation.ts`: the menu marks each answered item and Nakijken is enabled once the item on
       // screen is answered. The player reads it per item in a `<test-stamp>` template inside
-      // `<test-navigation>` (host-api.md → Decided): `valid` and `isDefaultResponse` of each item.
+      // `<test-navigation>` (host-api-decisions.md → Decided): `valid` and `isDefaultResponse` of each item.
       const kennisnet = placeKennisnet({
         children: `<test-stamp><template><template type="repeat" repeat="{{ activeTestpart.items }}"><span data-item="{{ item.identifier }}" data-valid="{{ item.valid }}" data-default="{{ item.isDefaultResponse }}"></span></template></template></test-stamp>`
       });

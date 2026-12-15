@@ -38,11 +38,11 @@ Found (2026-12-03): no host used `state` or the test's own start: all four resto
 `navigate` unset, so the start is breaking for them (required entries); Kennisnet sets `navigate`
 and gets a recommended entry (a promise fixes its dropped late state), not "no change". Items now
 shuffle their choices with the state's seed. `start-at` respects linear mode and, with
-`navigate="section"`, opens the item's section; it stays in the candidate's test part (host-api.md → Decided).
+`navigate="section"`, opens the item's section; it stays in the candidate's test part (host-api-decisions.md → Decided).
 
 ### 3. Corrections out of the core
 
-Plan: [host-api.md](../host-api.md) → Decided "The core does not know the corrections package" (#245).
+Plan: [host-api-decisions.md](../host-api-decisions.md) → Decided "The core does not know the corrections package" (#245).
 Scope: `packages/qti-corrections`, the four interaction `*.styles.ts` with `full-correct-response`
 (match, gap-match, associate, order), `qti-base` config, the item and interaction docs.
 
@@ -66,7 +66,7 @@ tests without `@qti-components/corrections` installed.
 
 ### 5. Options against QTI: research and docs page
 
-Decisions: [host-api.md](../host-api.md) → Decided, "Options against QTI" (2026-12-01). Docs page:
+Decisions: [host-api-decisions.md](../host-api-decisions.md) → Decided, "Options against QTI" (2026-12-01). Docs page:
 `apps/site/src/content/docs/qti-test/delivery-options.mdx`. Docs only.
 
 - [x] Per option: which hosts set it and why (read from host source, not run).
@@ -86,7 +86,7 @@ Found:
   (`projects/shared/src/lib/qti/qti-test.ts`, surveyed in `kennisnet.md`) sets it on `qti-test`.
   Phase 6's `configContext` on `qti-test` is the fix; the host files say so.
 - `configContext` keeps its name (user, 2026-12-03): the 2026-10-27 rename to `config` is reversed,
-  so no host changes it. `host-api.md` → Decided.
+  so no host changes it. `host-api-decisions.md` → Decided.
 
 ### 6. Options as attributes, `configContext` as a view
 
@@ -117,11 +117,11 @@ Found (2026-12-07):
   host file. `test-container` still has no config property (PL sets one; it does nothing).
 - The corrections options stay keys of `configContext` and pass through the view; their attributes
   are a row in `ROADMAP.md` → Also in 10.x, with the pass-through to revisit then
-  (`host-api.md` → Decided).
+  (`host-api-decisions.md` → Decided).
 - `allowReorder` and `inlineChoiceAutosize` are `boolean | undefined` properties (user;
-  `host-api.md` → Decided).
+  `host-api-decisions.md` → Decided).
 - `setOutcomes` on an item not on screen writes into the test state, and `qc-test-set-outcomes`
-  ships with it, replacing `qc-test-update-outcome` (user; `host-api.md` → Decided).
+  ships with it, replacing `qc-test-update-outcome` (user; `host-api-decisions.md` → Decided).
   `<test-scoring-buttons>` sends it.
 
 ### 10. Enforcement
@@ -129,7 +129,7 @@ Found (2026-12-07):
 Plan: [host-api.md](../host-api.md) → How this is enforced (#240, #251).
 
 - [x] Exports not in `host-api.md` are `@internal`, and CI fails on a public name it does not
-      list (reworded 2026-12-10, user; host-api.md → Decided "As private as possible in 10.0; four
+      list (reworded 2026-12-10, user; host-api-decisions.md → Decided "As private as possible in 10.0; four
       hosts"). No `.d.ts` trim and no member tags (narrowed the same day, user).
   - [x] Check Kennisnet's items for response processing and qti-player's members
         (`host-migration/qti-player.md`) against `host-api.md`, before anything is trimmed:
@@ -193,8 +193,8 @@ Plan: [host-api.md](../host-api.md) → How this is enforced (#240, #251).
   - [x] Host-shaped tests (2026-12-08): `apps/e2e/src/tests/hosts/kennisnet.spec.ts`, on the
         shared `host-harness.ts`.
 - [x] The `--button-*` slots in qti-theme `CONTRACT.md` §8 as host API, each reading its old
-      `--test-button-*` name for one major (decided 2026-12-08, host-api.md → Decided).
-- [x] The four Kennisnet decisions (2026-12-09, host-api.md → Decided). `<test-navigation>` not
+      `--test-button-*` name for one major (decided 2026-12-08, host-api-decisions.md → Decided).
+- [x] The four Kennisnet decisions (2026-12-09, host-api-decisions.md → Decided). `<test-navigation>` not
       deprecated needs no code (the plans say so). Before stripping: `QtiTestCorrection`,
       `QtiItemCorrection`, `CorrectionConfig` and `CorrectResponseMode` lose `@internal` and are
       exported as public types. The "answered" `it.todo` in `kennisnet.spec.ts` becomes a test
@@ -223,13 +223,13 @@ entries in `kennisnet.md`):
   stays, variables do not. `qti-test.setOutcomes(outcomes, itemRefId)` works, also for an item not on
   screen, and is what `kennisnet.md` now recommends. Proposed for phase 9 (a load's lifecycle):
   restore before `qc-item-rendered`, or say on this event that variables are written through the test.
-  Decided 2026-12-11 (issue #550, closed): the order stays and the event says so (host-api.md →
+  Decided 2026-12-11 (issue #550, closed): the order stays and the event says so (host-api-decisions.md →
   Decided).
 - Without `<test-navigation>` nothing ends an attempt: `qc-test-end-attempt` reaches `qti-test`
   but only `test-navigation` handles it, and used items are not closed (run); `computedContext`
   is provided there too (read). host-api.md's example and its Deprecated row still say to leave
   the wrapper out; the fold that would allow that was withdrawn (Decided, 2026-10-30, "not yet
-  revisited"). The host tests place it, as Kennisnet does. Open in host-api.md → Open decisions.
+  revisited"). The host tests place it, as Kennisnet does. Open in host-api-decisions.md → Open decisions.
 - With it, Kennisnet's `numAttempts` write through `updateItemVariables` counts: the first Nakijken
   closes an item with QTI's default `max-attempts` (1), so the `max-attempts="0"` package change in
   `kennisnet.md` is required.
@@ -242,7 +242,7 @@ entries in `kennisnet.md`):
   showed once #344 locked used items as they render.
 - `navigateTo` to the item on screen fetches and renders it again, so Kennisnet's reload after submit
   needs no request from the page. `href` is reachable through `qc-test-loaded`'s test element.
-- Four questions that need a decision, in host-api.md → Open decisions: whether `<test-navigation>`
+- Four questions that need a decision, in host-api-decisions.md → Open decisions: whether `<test-navigation>`
   is deprecated, "answered" for a host, a verdict for a manually scored open question, and types for
   the corrections options and methods.
 
@@ -346,7 +346,7 @@ Found (2026-12-08):
 
 Dropped 2026-12-07 (user): nothing is renamed. Our elements (`test-*`, `item-*`, `qti-test`,
 `qti-item`), the `qti-` events we send, the `data-qti-*` attributes and the internal `--qti-*`
-properties keep their names ([host-api.md](../host-api.md) → Decided "Our names stay as they are").
+properties keep their names ([host-api-decisions.md](../host-api-decisions.md) → Decided "Our names stay as they are").
 
 Found (2026-12-07), in case it comes back:
 
@@ -377,7 +377,7 @@ Done when: nothing in the published packages or the docs mentions QTI 2.x as sup
 ### 17. QTI support matrix, generated
 
 Decided 2026-12-04 with the user: 10.0 says exactly what it supports, and it is generated, not
-written. Plan: [qti-support-matrix.md](../qti-support-matrix.md) (decided 2026-12-08 with the user).
+written. Plan: [qti-support-matrix.md](qti-support-matrix.md) (decided 2026-12-08 with the user).
 Scope: `tools/`, `cem.config.mjs`, the docs site.
 
 - [x] A generator joins three sources into one table per QTI element and attribute: - the QTI 3 XSD, pinned to the conformance suite's version: what exists in QTI; - the custom-elements manifest: which `qti-*` elements and attributes we implement; - the conformance stories by criterion id (pass, todo, xfail from their tags; the run enforces them, plan decision 3): which
@@ -427,11 +427,11 @@ Done 2026-12-10 (#495–#519). Decided 2026-12-04 with the user: what 10.0 suppo
 says. Each item gets a story or spec that fails before the fix; a deviation that stays after all
 is a `Q-` entry in `plans/qti-decisions.md` and a "partial" row in phase 17, never silent.
 
-- [x] F-10: order reads only `min-choices` and `max-choices`, no alias (host-api.md → Decided).
+- [x] F-10: order reads only `min-choices` and `max-choices`, no alias (host-api-decisions.md → Decided).
 - [x] F-11: gaps are the order's interaction state (`interactionState`), and the response is QTI's,
       without gaps (qti-decisions.md Q-1, decided 2026-12-04 with the user).
 - [x] Simultaneous part: the background processing before the part is complete, documented as a
-      deviation in T6 (host-api.md → Decided, §2.8.2, §4.6), fixed or re-decided with the user:
+      deviation in T6 (host-api-decisions.md → Decided, §2.8.2, §4.6), fixed or re-decided with the user:
       results held until the part is submitted (Q-3, narrowed, decided 2026-12-08).
 - [x] Q13_L2_D106 (match, `qti-header-hidden`) passes; it is xfail today, which `stories.md` does not
       allow for conformance.
@@ -456,7 +456,7 @@ is a `Q-` entry in `plans/qti-decisions.md` and a "partial" row in phase 17, nev
       (`behaviour.adaptive-in-simultaneous`, its I3), which starts now and does not hold up 10.0
       (ROADMAP.md → 10.0). The "partial" row is phase 17's, linked to Q-4.
 - `show-solution` works as QTI says: **moved to 10.x** on 2026-12-10, with the user
-  ([show-solution.md](../show-solution.md); qti-decisions.md Q-56, host-api.md → Decided, "The solution
+  ([show-solution.md](../show-solution.md); qti-decisions.md Q-56, host-api-decisions.md → Decided, "The solution
   state"). 10.0 has the state itself: `qti-test.showSolution(show, itemId?)` enters and leaves it
   (#508). What the interactions show in it, `<test-show-solution>`, the corrections package's
   `solution-display`, the host-migration entries and `qti-item.showSolution` are that file's.
@@ -483,7 +483,7 @@ individual submission; a simultaneous part runs it when the part is submitted, a
 branch-rule story fails. Ticked without a code change.
 
 Found (2026-12-08, F-10): QTI's default for an order without `min-choices` is that every choice is
-required (info model §5.97); decided with the user to follow it (host-api.md → Decided, F-10). The
+required (info model §5.97); decided with the user to follow it (host-api-decisions.md → Decided, F-10). The
 order's stories, Q15-L1-D8 and Q15-L1-D9 use the QTI attributes now. Those two are our own IDs:
 upstream Q15 has L2 criteria only (Q15-L2-D1 to D5, D101 and up), so the L1 names do not map to the
 suite. `qti-graphic-order-interaction` reads `max-choices` but was not checked against the same
@@ -546,7 +546,7 @@ remaining deviation has a `Q-` entry.
 
 ### 20. The Kennisnet flow, shown in the qti-player wikiwijs example
 
-Plan: [host-api.md](../host-api.md) → Decided "Kennisnet's formative flow moves onto QTI"
+Plan: [host-api-decisions.md](../host-api-decisions.md) → Decided "Kennisnet's formative flow moves onto QTI"
 (2026-12-10). Shrinks the members Kennisnet uses. Built as a qti-player cookbook page, not in this
 repository (decided 2026-12-10, user): `examples/wikiwijs` in qti-player, on `10.0.0-next.75`, with
 its browser test `tests/Wikiwijs.test.ts`. Scoring is the items' own response processing for now;
@@ -598,7 +598,7 @@ Done when: the example plays the flow on a released `10.0.0-next.N` and its brow
 ### 23. Design tokens update (done 2026-12-14)
 
 Plan: [design-tokens-update.md](design-tokens-update.md); issue #571. Decided with the user
-(host-api.md → Decided, "Tokens for the button box and for feedback"), in 10.0.
+(host-api-decisions.md → Decided, "Tokens for the button box and for feedback"), in 10.0.
 
 - [x] Five box slots on the buttons, new names only: `--button-padding-inline`,
       `--button-border-width`, `--button-min-inline-size` (the test controls and the theme's

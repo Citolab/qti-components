@@ -77,7 +77,7 @@ export class QtiOrderInteraction extends DragDropSlottedSortableMixin(
   /*
    * The drag-drop mixin's bounds are derived from `min-choices` and `max-choices` (QTI 3 info model
    * §5.97) and never read from `min-associations` / `max-associations`, which QTI does not define on
-   * order (host-api.md → Decided, F-10). Redeclared without an attribute, so the association
+   * order (host-api-decisions.md → Decided, F-10). Redeclared without an attribute, so the association
    * attributes are neither observed nor reflected here.
    */
 

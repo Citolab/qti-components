@@ -691,7 +691,7 @@ Status: recommended; nothing breaks on upgrade
 Members: `::part(textarea)`, `::part(input)`, `::part(select)` font rules
 Do: set `font-size` on `qti-test` instead of on the parts. The text entry's and extended text's
 field inherit the size around them, like the inline choice and the buttons. Hosts style with tokens
-only (`plans/host-api.md` → Decided, 2026-12-10).
+only (`plans/host-api-decisions.md` → Decided, 2026-12-10).
 Evidence: read from `src/lib/ui/components/examen/info-texts.tsx:34-47` (PrototypesQTI checkout), not run
 
 ### Hosts style with tokens only; parts and states are internal (roadmap 5 phase 10)

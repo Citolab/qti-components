@@ -13,7 +13,7 @@ What belongs here:
 - **Deviation:** we knowingly do something other than QTI says, with the reason.
 
 What does not: our own API that QTI does not cover at all (attributes, events, tokens, plugins).
-That lives in `plans/host-api.md`. What a host must change lives in `plans/host-migration/*.md`.
+That lives in `plans/host-api.md`, and its decisions in `plans/host-api-decisions.md`. What a host must change lives in `plans/host-migration/*.md`.
 A decision can appear there too; it is still logged here.
 
 ## Entry format
@@ -30,12 +30,12 @@ keeps its number and heading as `Q-<n>: (withdrawn: QTI decides, <ref>)`.
 - **Open in QTI:** <what QTI leaves open or how the readings differ>
 - **We do:** <the behaviour, precise enough to test>
 - **Rejected:** <the alternatives, and why>
-- **Recorded also in:** <host-api.md Decided, roadmap row, host file, test or story that proves it>
+- **Recorded also in:** <host-api-decisions.md Decided, roadmap row, host file, test or story that proves it>
 - **Rows:** <deviation only: the support-matrix rows it makes partial, `qti-x` or `qti-x@attr`, comma-separated>
 ```
 
 `Rows:` is read by the QTI support matrix generator (roadmap 5 phase 17,
-[qti-support-matrix.md](qti-support-matrix.md) decision 4): every row it names shows as `partial`
+[qti-support-matrix.md](archive/qti-support-matrix.md) decision 4): every row it names shows as `partial`
 with a link to the entry. A `deviation` entry without it fails the matrix's drift spec once that
 exists; the entries written before 2026-12-08 get the field in the generator's PR.
 
@@ -50,7 +50,7 @@ vocab = shared vocabulary.
 ### Q-1: Ordered response: gaps are interaction state, the response is QTI's
 
 - **Kind:** silent
-- **Decided:** 2026-12-04, user (roadmap 5 phase 18; [host-api.md](host-api.md) → Open decisions). Withdraws
+- **Decided:** 2026-12-04, user (roadmap 5 phase 18; [host-api-decisions.md](host-api-decisions.md) → Open decisions). Withdraws
   the 2026-11-12 decision (NULL while a gap is open, PR #359).
 - **QTI:** impl §3.2.10 (ordered response); info §2.11.3.9 (the `ordered` operator never results in
   an empty container); info §2.11.3.34 (an empty container and an empty string are both NULL); info
@@ -73,7 +73,7 @@ vocab = shared vocabulary.
 - **Built:** 2026-12-08, roadmap 5 phase 18. The positions are a JSON array with `''` per open slot
   (`'["","","A"]'`), `null` when no slot is open before a placed choice; positions that do not hold
   the response's choices are ignored.
-- **Recorded also in:** [host-api.md](host-api.md) → Open decisions (F-11); [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md)
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Open decisions (F-11); [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md)
   F-11; roadmap 5 phase 18 (F-11 step); the corrections package is affected (to check).
 
 ### Q-2: Order reads only `min-choices` and `max-choices`
@@ -91,7 +91,7 @@ vocab = shared vocabulary.
 - **Rejected:** keeping `min-associations` and `max-associations` as an alias (a non-QTI attribute
   reading kept alive).
 - **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) F-10;
-  [host-api.md](host-api.md) → Decided ("Order reads only").
+  [host-api-decisions.md](host-api-decisions.md) → Decided ("Order reads only").
 - **Rows:** `qti-order-interaction@min-choices`, `qti-order-interaction@max-choices`
 
 ### Q-3: A simultaneous part is a paper exam; responses are processed in the background, results held
@@ -123,7 +123,7 @@ vocab = shared vocabulary.
   that ends an attempt (no attempts end in this model); publishing the background results as they
   come (the 2026-12-01 to 2026-12-08 behaviour: printed variables and test outcomes showed scores
   mid-part).
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("A simultaneous part is a paper
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided ("A simultaneous part is a paper
   exam"); [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T6; PR #405;
   [delivery-state.md](delivery-state.md) (`pendingOutcomes`); story
   `conformance/spec/submission/simultaneous.stories.ts`.
@@ -163,7 +163,7 @@ vocab = shared vocabulary.
   yet (T8).
 - **Rejected:** counting all time while the item is on screen (feedback and suspension would count).
 - **Confirmed 2026-12-04, user:** kept as a deviation, as written above.
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("What a time limit measures and
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided ("What a time limit measures and
   ends"); PR #415 candidate list. A `spec/` story for the rule to be confirmed (to verify).
 - **Rows:** `qti-outcome-declaration`
 
@@ -177,7 +177,7 @@ vocab = shared vocabulary.
   test and to a part always, and to a section or item-ref in a linear part only.
 - **Rejected:** blocking Next or Submit until `min-time` is met (no QTI text asks for it, and a
   candidate who has finished could be stuck).
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("What a time limit measures and
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided ("What a time limit measures and
   ends"); PR #415 candidate list.
 
 ### Q-7: `allow-late-submission` ends nothing; the late time is reported
@@ -191,7 +191,7 @@ vocab = shared vocabulary.
   accepted (QTI). Only the reporting is ours: the scope is reported `expired` and `late`, for the
   host to decide.
 - **Rejected:** ending the attempt at `max-time` even when late submission is allowed.
-- **Recorded also in:** [host-api.md](host-api.md) → Decided; PR #415 candidate list.
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided; PR #415 candidate list.
 
 ### Q-8: Time-up in a simultaneous part submits the items under the limit
 
@@ -210,7 +210,7 @@ vocab = shared vocabulary.
   submits"; roadmap 1 T8d3).
 - **Rejected:** scoring at time-up (answers are already scored); leaving the items open after the
   limit.
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("Time-up is an event");
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided ("Time-up is an event");
   PR #415 candidate list; story `QTI behaviour/Simultaneous submission` → "When the part's time runs
   out, my answers count and the test is scored".
 
@@ -226,7 +226,7 @@ vocab = shared vocabulary.
   `qc-test-navigation-failed`.
 - **Rejected:** leaving the item open after Next (the item would be reachable again with no
   attempt ended).
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("Next in a linear individual part ends the attempt").
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided ("Next in a linear individual part ends the attempt").
 
 ### Q-10: (withdrawn: QTI decides, impl §4.4.2.1)
 
@@ -244,7 +244,7 @@ vocab = shared vocabulary.
 - **We do:** each attribute is taken from the nearest level that sets it, one attribute at a time;
   the resolved values are in `item.sessionControl`.
 - **Rejected:** taking the whole session-control element from one level.
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("Session control inherits per attribute").
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided ("Session control inherits per attribute").
 
 ### Q-12: A subsection of a shuffled section stays a section
 
@@ -261,7 +261,7 @@ vocab = shared vocabulary.
   attributes or children other than `shuffle` is ignored, as §4.5.2 asks of an extension the engine
   does not know.
 - **Rejected:** lifting every subsection out of a shuffled section (the earlier behaviour).
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("Section ordering follows QTI").
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided ("Section ordering follows QTI").
 
 ### Q-13: A section-ref is merged on load; a repeated item-ref identifier is rejected
 
@@ -279,7 +279,7 @@ vocab = shared vocabulary.
 - **Gap (open on `next`):** branch rules should treat a referenced section as a leaf (§7.5), and
   nothing marks a merged section yet. T8b adds `fromSectionRef`, built on a feature branch on
   2026-12-03 and not yet merged; check whether it has landed before the PR.
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("A `qti-assessment-section-ref` is included").
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided ("A `qti-assessment-section-ref` is included").
 
 ### Q-14: A `with-replacement` clone is its own item instance
 
@@ -294,7 +294,7 @@ vocab = shared vocabulary.
   (Q-15).
 - **Rejected:** a new `qti-assessment-item-ref` element or a suffix that could be an authored
   identifier.
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("A `with-replacement` clone is its own
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided ("A `with-replacement` clone is its own
   item-ref"); `apps/e2e/src/tests/with-replacement-resume.spec.ts`.
 
 ### Q-15: A plain `Q01.SCORE` on a repeated item in a simultaneous part is the last submitted instance
@@ -313,7 +313,7 @@ vocab = shared vocabulary.
   was NULL with a warning, a deviation.
 - **Rejected:** the first instance (guesses which one the author meant); an error (would stop
   processing); NULL for instances submitted together (QTI names a value).
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("`Q01.2.SCORE` reads one instance",
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided ("`Q01.2.SCORE` reads one instance",
   "Expressions read submitted responses"); [roadmap-qti-navigation.md](roadmap-qti-navigation.md)
   T8 decision 4; story `QTI behaviour/Selection with replacement` → "Simultaneous plain lookup
   reads the last instance".
@@ -385,7 +385,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   answers for items the seeded selection now leaves out. They are not restored, the next state
   written leaves them out, and a console warning names them.
 - **Rejected:** restoring them (the item is not in the candidate's test).
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("Stored answers for items a selection
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided ("Stored answers for items a selection
   leaves out are dropped").
 
 ### Q-21: Start-at stays in the candidate's current test part
@@ -426,7 +426,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   stops it. The save rhythm is `timing-save-interval`; the clock is the browser's unless a host sets
   `clock`.
 - **Rejected:** an attribute on `qti-time-limits` for these (that element is the author's and QTI's).
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("The host decides how time is saved").
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided ("The host decides how time is saved").
 
 ### Q-24: Items in the info-item category come from the author's `category`
 
@@ -439,7 +439,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   info-item category. No derivation from "no interactions".
 - **Rejected:** a hard-coded `dep-informational` category, and deriving it from the lack of
   interactions.
-- **Recorded also in:** [host-api.md](host-api.md) → Decided (options table, `info-item-category`).
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided (options table, `info-item-category`).
 
 ### Q-25: Auto-scoring is deprecated, not kept for simultaneous parts
 
@@ -452,7 +452,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   part it adds nothing: every response change is processed in the background (Q-3), and submitting
   the part ends the one attempt. Deviation, documented.
 - **Rejected:** removing it in 10.0 (a break for hosts that use it, CTU, EK, PL).
-- **Recorded also in:** [host-api.md](host-api.md) → Decided (options table, `auto-score-items`);
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided (options table, `auto-score-items`);
   roadmap 5 phase 6.
 - **Rows:** `qti-test-part@submission-mode`
 
@@ -472,7 +472,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   message would ask for a change nobody can make; open whether it should.
 - **Rejected:** keeping reporting on every change; ignoring `false` before 11 (the key is honoured
   until it is removed).
-- **Recorded also in:** [host-api.md](host-api.md) → Decided (options table).
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided (options table).
 
 ### Q-27: (withdrawn: QTI decides, vocab §1.2.1.8)
 
@@ -487,7 +487,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **QTI:** vocab §1.2.7.2 decides precedence: `data-prompt` first, else platform defaults.
 - **Open in QTI:** the platform default text.
 - **We do:** when an item has no `data-prompt`, the option's default text is used. Precedence is QTI's.
-- **Recorded also in:** [host-api.md](host-api.md) → Decided (options table).
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided (options table).
 
 ### Q-29: Accessibility: a choice is activated on one named key phase
 
@@ -607,7 +607,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **We do:** `rules.mayBeginReview` says whether a closed item may be reviewed. What the candidate
   sees of a closed item with `allow-review="false"` is not enforced yet; a deviation until T7.
 - **Rejected:** enforcing it now (T7 owns it).
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("`allow-review` is reported");
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided ("`allow-review` is reported");
   roadmap 5 phase 6.
 - **Rows:** `qti-item-session-control@allow-review`
 
@@ -621,7 +621,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Open in QTI:** nothing; QTI gives the limit.
 - **We do:** with `auto-score-items`, the limit is lifted. Deviation, documented; removed with
   `auto-score-items` in 11.
-- **Recorded also in:** [host-api.md](host-api.md) → Decided (attempts, "A closed item is disabled").
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided (attempts, "A closed item is disabled").
 - **Rows:** `qti-item-session-control@max-attempts`
 
 ### Q-40: Keyboard sequences for place, order and pair
@@ -684,7 +684,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **QTI:** vocab §1.2.7.1 (`qti-input-width-*` sets the width and wins over the default).
 - **Open in QTI:** the default width when no width class is set.
 - **We do:** `inline-choice-autosize` is on by default; a `qti-input-width-*` class wins over it.
-- **Recorded also in:** [host-api.md](host-api.md) → Decided (options table).
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided (options table).
 
 ### Q-46: Choice reordering is on by default
 
@@ -693,7 +693,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **QTI:** none.
 - **Open in QTI:** whether a candidate may reorder choices.
 - **We do:** `allow-reorder` is on by default.
-- **Recorded also in:** [host-api.md](host-api.md) → Decided (options table, `allow-reorder`).
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided (options table, `allow-reorder`).
 
 ### Q-47: The shuffle seed is kept in the state
 
@@ -704,7 +704,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **We do:** `session.seed` is the seed the test was shuffled with, also when the host gave none and
   the test fell back to one from its URL. A state assigned after the test has loaded does not
   reshuffle it.
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("The seed used is in the state").
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided ("The seed used is in the state").
 
 ### Q-48: A position of only a section or part does not survive `stateFromContexts`
 
@@ -794,7 +794,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   its response processing, and shows them when it opens.
 - **Rejected:** only `external-scored` outcomes are settable (breaks every host's scoring today);
   refusing an item that is not on screen (hosts score items in any order).
-- **Recorded also in:** `plans/host-api.md` → Decided; the JSDoc of `setOutcomes` in
+- **Recorded also in:** `plans/host-api-decisions.md` → Decided; the JSDoc of `setOutcomes` in
   `test-processing.mixin.ts`; the stories in `qti-test.outcomes.api.stories.ts`.
 
 ### Q-53: A standard response processing template replaces the item's own rules (deviation)
@@ -844,7 +844,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   shown with its verdict before a person scores it reads as incorrect.
 - **Rejected:** a verdict attribute on the interaction (`candidate-correction`, or
   `data-qc-candidate-correction`): a second place to set what the score already says.
-- **Recorded also in:** `plans/host-api.md` → Decided; `plans/host-migration/kennisnet.md`.
+- **Recorded also in:** `plans/host-api-decisions.md` → Decided; `plans/host-migration/kennisnet.md`.
 
 ### Q-55: A pattern-mask is checked as a JavaScript regex, not the input's `pattern` attribute (deviation)
 
@@ -905,7 +905,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Built:** in two parts (2026-12-10, user): 10.0 enters and leaves the state
   (`qti-test.showSolution()`, #508); what the interactions show in it comes in 10.x
   ([show-solution.md](show-solution.md)). Until then the corrections package's old look stays.
-- **Recorded also in:** `plans/host-api.md` → Decided, "The solution state"; `plans/show-solution.md`.
+- **Recorded also in:** `plans/host-api-decisions.md` → Decided, "The solution state"; `plans/show-solution.md`.
 - **Rows:** `qti-item-session-control@show-solution`
 
 ### Q-57: A completed adaptive item is read-only
@@ -1081,7 +1081,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   `<test-show-feedback>` button (#197): feedback is not an item or a section, and the host decides
   where it shows. Showing `qti-test-feedback` in place, inside the test's own rendering: the host
   could not choose where.
-- **Recorded also in:** [host-api.md](host-api.md) → Test plugins and Decided;
+- **Recorded also in:** [host-api.md](host-api.md) → Test plugins and [host-api-decisions.md](host-api-decisions.md) → Decided;
   [roadmap-qti-navigation.md](roadmap-qti-navigation.md) → T7; `test-feedback.api.stories.ts`.
 
 ### Q-64: A simultaneous part handed in is recorded as submitted, also when no item was opened
@@ -1110,7 +1110,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Left open:** `test.submitted` in the stamp context and the state. `qc-test-submitted` is an event,
   so a reload after `submit()` loses it; a test-level flag would be additive later, once a host needs it
   (every simultaneous part's flag says the same per part).
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("A handed-in part is recorded"), the
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided ("A handed-in part is recorded"), the
   `<test-stamp>` table and the `qc-test-part-submitted` row; issue #558; host
   [qti-player](host-migration/qti-player.md) ("A handed-in part is recorded").
 
@@ -1139,7 +1139,7 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   non-cancelable notification after placing (the host would have to move our copy, as qti-player's
   examen did by deleting the item's slot); waiting for the host's text before the navigation counts
   as done (a `waitUntil` can be added later without a break).
-- **Recorded also in:** [host-api.md](host-api.md) → Decided ("Hooks are events…") and the
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided ("Hooks are events…") and the
   `qc-item-stimulus-place` rows; `qti-test.stimulus-place.api.stories.ts`,
   `qti-item.stimulus-place.api.stories.ts`; hosts [qti-player](host-migration/qti-player.md) and
   [citotestuit](host-migration/citotestuit.md).
