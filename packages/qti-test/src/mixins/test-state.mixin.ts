@@ -50,10 +50,10 @@ export interface ITestStateMixin {
   settledStateSeed(): Promise<string | null>;
 
   /**
-   * Where the test reads the time for `qti-time-limits` (roadmap 1 T5): any object with `now()`,
-   * milliseconds since the epoch. By default the browser's clock, which a change of the system time
-   * does not move. A host whose server keeps the time passes
-   * `syncedClock(serverNow)` from `@qti-components/delivery`; to resync, assign a new one. A
+   * Where the test reads the time for `qti-time-limits`: any object with `now()`, milliseconds
+   * since the epoch. By default the browser's clock, which a change of the system time does not
+   * move. A host whose server keeps the time passes `syncedClock(serverNow)` from
+   * `@qti-components/delivery`; to resync, assign a new one. A
    * property, not an attribute.
    */
   clock: Clock;

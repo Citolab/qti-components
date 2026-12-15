@@ -77,8 +77,21 @@ import type { IQtiTest } from '../../types/iqti-test';
  * @attr pci-allow - Delivery option: the `allow` attribute (permissions policy) of every portable custom interaction's iframe.
  * @attr timing-save-interval - Delivery option: with time limits, save the time spent every this many seconds (default 10).
  * @attr pause-when-hidden - Delivery option: with time limits, stop the time while the page is hidden.
+ * @event qc-test-loaded - The test XML is parsed: its structure and declarations are known. `detail` is the `qti-assessment-test`.
+ * @event qc-test-navigation-started - A navigation began; show a spinner. `detail` is `{ type, id }`.
+ * @event qc-test-navigated - A navigation succeeded and its items are rendered.
+ * @event qc-test-navigation-failed - A navigation was refused (in a linear part; `details.itemId` is the item kept) or an item did not load.
+ * @event qc-test-time-up - A `max-time` ran out without `allow-late-submission`: the item on screen is scored as it stood (in a simultaneous part, the items under the limit are submitted) and every item session under it is closed. Sent once per limit, and again after restoring a state whose time was up. Submitting is the host's.
+ * @event qc-test-items-skipped - A pre-condition or branch rule passed over items.
+ * @event qc-test-end-reached - A linear test has no next item.
+ * @event qc-test-submitted - `submit()` finished; the test outcomes are final.
+ * @event qc-item-rendered - An item is in the page; decorate it here. In a test the item-ref id and the stored values follow in the same task: read `assessmentItemRefId` in a microtask, and write values through the test.
+ * @event qc-item-response-changed - The candidate changed an answer.
+ * @event qc-item-outcomes-changed - Response processing applied outcomes, with their final values.
+ * @event qc-item-attempt-ended - A counted attempt ended; its outcomes are final. Not sent for a run that does not count, nor for `setOutcomes()`. An item of a simultaneous part that was never rendered gets none: `qc-test-part-submitted` covers it.
+ * @event qc-item-stimulus-place - A stimulus (`qti-assessment-stimulus-ref`) is about to be loaded into its item, once per reference. Cancelable: `preventDefault()` and place the text yourself; the test does not wait for it.
  * @event qc-test-state-changed - The candidate's persistable state changed. `detail` is a `QtiTestState`; assign it back to `state` to resume.
- * @event qc-test-part-submitted - A test part with simultaneous submission was submitted by `submit()`: each item the candidate opened has its one attempt and a closed session. `detail` is `{ testPart, items }` (the item-refs whose attempt ended; `[]` when none was opened). Sent once per part, also when no item was opened, and the state then lists the part in `submittedParts` (Q-64). Sent before the test's outcome processing.
+ * @event qc-test-part-submitted - A test part with simultaneous submission was submitted by `submit()`: each item the candidate opened has its one attempt and a closed session. `detail` is `{ testPart, items }` (the item-refs whose attempt ended; `[]` when none was opened). Sent once per part, also when no item was opened, and the state then lists the part in `submittedParts`. Sent before the test's outcome processing.
  * @event qc-test-state-refused - A value assigned to `state` is not a version 1 `QtiTestState`, or a promised state rejected, and was ignored; the test goes on without it. `detail` is `{ message, state }`. Sent once the test has loaded.
  * @event qti-test-context-updated - Deprecated: listen to `qc-test-state-changed` to persist a session. `detail` is the full test context, including declaration metadata and the answer key. Removed in the next major.
  */

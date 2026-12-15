@@ -46,14 +46,14 @@ any minor, without notice.
 | **Call and set** | the properties, attributes and methods on this page; `configContext` as a whole object                                                                                                                                                                                                                             | other public-looking members (`getLoadingProgress`, `updateAssessmentItemView`, `_testElement`, …); mutate `state`, `configContext` or a context object in place                                                                                                                            |
 | **Listen**       | the `qc-*` events on this page, on `<qti-test>` or `<qti-item>`                                                                                                                                                                                                                                                    | `qti-*` and other internal events; `cito-*` after the next major                                                                                                                                                                                                                            |
 | **Send**         | nothing: call the method; our plugins send the `qc-*` requests, and you may `preventDefault()` one to do it yourself (Hooks)                                                                                                                                                                                       | requests from the host page (call the method instead); internal events                                                                                                                                                                                                                      |
-| **Style**        | the design tokens: `--qc-*` inputs, the `--button-*` slots, and the component tokens an element documents; `font-size` and `color-scheme` on `qti-test` / `qti-item`; QTI element names and the QTI shared vocabulary classes an item carries; our sheets (`corrections-css`) in a container's `<template><style>` | `::part()` and `:state()` (they are ours, CONTRACT §3); selectors on our tags; `--qti-*` variables; our class names or attributes (`.full-correct-response`, `[dragging]`, `data-draggable`, …); the structure inside our shadow roots; our cascade layers; `@mixin`s                       |
+| **Style**        | the design tokens: `--qc-*` inputs, the `--button-*` slots, and the component tokens an element documents; `font-size` and `color-scheme` on `qti-test` / `qti-item`; QTI element names and the QTI shared vocabulary classes an item carries; our sheets (`corrections-css`) in a container's `<template><style>` | `::part()` and `:state()` (they are ours<!-- CONTRACT §3 -->); selectors on our tags; `--qti-*` variables; our class names or attributes (`.full-correct-response`, `[dragging]`, `data-draggable`, …); the structure inside our shadow roots; our cascade layers; `@mixin`s                |
 | **Alter**        | item and test XML through the transform callbacks; which element renders a QTI tag (`extendElementName`); feedback and rubric placement through the cancelable events                                                                                                                                              | nodes inside our shadow roots: add, remove or rewrite them; attributes we set on our own elements                                                                                                                                                                                           |
 | **Add**          | markup next to an interaction or item (in `qc-item-rendered`, `qc-item-answer-key-shown`, `qc-item-correction-shown`); per-item markup with `<template item-ref>`; our plugins (Test plugins)                                                                                                                      | markup inside an interaction; MutationObservers on our DOM (use a hook; if one is missing, that is our bug)                                                                                                                                                                                 |
 | **Extend**       | subclass `Interaction`, `QtiFeedback`, a `Qti*Interaction` or `Qti*InteractionCorrection` class, overriding their documented members                                                                                                                                                                               | override private (`#`) or undocumented members; register your elements under a `qti-` or `qc-` name                                                                                                                                                                                         |
 
-**Parts and states are ours.** Our elements expose them (CONTRACT §3) for the theme and our own
-sheets; they are documented, but they are not host API (decided 2026-12-10, [host-api-decisions.md](host-api-decisions.md) → Decided "Hosts style
-with tokens only"). Where a look cannot be had with the tokens, ask for a token.
+**Parts and states are ours.** Our elements expose them<!-- CONTRACT §3 --> for the theme and our own
+sheets; they are documented, but they are not host API<!-- decided 2026-12-10, [host-api-decisions.md](host-api-decisions.md) → Decided "Hosts style
+with tokens only" -->. Where a look cannot be had with the tokens, ask for a token.
 
 ## `<qti-test>` properties and attributes
 
@@ -107,10 +107,10 @@ relates to them, is under Delivery options.
 `setOutcomes` takes `[{ identifier, value }]`, the shape `qc-item-outcomes-changed` sends, so a
 backend result goes back in unchanged.
 
-`showCorrectResponse` and `showCandidateCorrection` hold until the next call (decided 2026-12-04):
+`showCorrectResponse` and `showCandidateCorrection` hold until the next call<!-- decided 2026-12-04 -->:
 navigation and a view change keep them, and an item rendered later arrives with them. Scorer view
 shows the answer key whatever was asked; a changed answer clears its item's verdicts (not yet on
-the drag-and-drop interactions, decided 2026-12-11), and an item shown again, its answer restored from
+the drag-and-drop interactions<!-- decided 2026-12-11 -->), and an item shown again, its answer restored from
 the state, arrives judged.
 
 ### Functions from `@qti-components/test`
@@ -164,13 +164,13 @@ Listen on the test; `detail` is typed in `HTMLElementEventMap`.
 | `qc-item-correction-shown`   | The candidate's verdicts have rendered (`showCandidateCorrection`, or after scoring).                                                                                                                                                                                          | `{ item, elements }`                                     | no         | new                                                 |
 | `qc-item-rubric-place`       | A rubric block is about to be placed. `preventDefault()` keeps it where it is.                                                                                                                                                                                                 | `{ className, element }`                                 | yes        | `qc-item-rubric-placement`                          |
 | `qc-item-stimulus-place`     | A stimulus (`qti-assessment-stimulus-ref`) is about to be loaded into its item, once per reference. `preventDefault()` and place the text yourself; the test does not wait for it.                                                                                             | `{ identifier, href, element, item }`                    | yes        | new (10.0, #573)                                    |
-| `qc-test-transform`          | The test XML loaded, before it renders. Change it through `detail.transformer`; `detail.waitUntil(promise)` for async work (10.x, phase 22).                                                                                                                                   |
-| `qc-item-transform`          | An item's XML loaded, before it renders. The same, with `detail.itemRef` (10.x, phase 22).                                                                                                                                                                                     |
+| `qc-test-transform`          | The test XML loaded, before it renders. Change it through `detail.transformer`; `detail.waitUntil(promise)` for async work (10.x<!-- phase 22 -->).                                                                                                                            |
+| `qc-item-transform`          | An item's XML loaded, before it renders. The same, with `detail.itemRef` (10.x<!-- phase 22 -->).                                                                                                                                                                              |
 
 **Naming.** `qc-<test|item>-<word>`. A notification is past tense (`navigated`, `hidden`). A
 cancelable event that asks before something happens is the plain verb (`feedback-show`,
 `rubric-place`, `stimulus-place`, `transform`). There is nothing else, except `<test-stamp>`'s `qc-stamp-context-updated`
-(decided 2026-11-27; see `<test-stamp>`).
+(see `<test-stamp>`)<!-- decided 2026-11-27 -->.
 
 **Gone from the host API** (they stay internal or fold into the table above):
 `qc-test-rendered` (into `qc-test-navigated`), `qc-item-ref-connected` (into `qc-item-rendered`),
@@ -192,7 +192,7 @@ that only see the DOM. A plugin dispatches the request on itself; it bubbles to 
 | `qc-test-update-plugin-state` | — (plugins only)                 | `{ plugin, value }`     |
 | `qc-test-update-comment`      | — (plugins only)                 | `{ itemId, comment }`   |
 
-`qc-test-update-outcome` becomes `qc-test-set-outcomes` (phase 6; the old request is a deprecated alias that warns once).
+`qc-test-update-outcome` becomes `qc-test-set-outcomes` (the old request is a deprecated alias that warns once)<!-- phase 6 -->.
 `qc-item-set-outcomes` stays: it is the item's own request, which its response processing sends.
 
 ## Delivery options
@@ -242,7 +242,7 @@ attribute is `undefined` (the interaction decides). The others are plain boolean
 
 **The corrections package adds its own** to its elements, the same way: `correct-response-mode`,
 `full-correct-response-only-when-incorrect` and `solution-display` (`replace`, the default, or
-`overlay`: how the solution state shows; 10.x, [show-solution.md](show-solution.md)) (its documentation lists them).
+`overlay`: how the solution state shows; 10.x<!-- [show-solution.md](show-solution.md) -->) (its documentation lists them).
 
 ## `<qti-item>`: one item on its own
 
@@ -292,8 +292,8 @@ Delivery options).
 `QtiItemState` is today's `QtiTestStateItem` under a shorter name (`{ identifier, variables, state,
 comment?, pendingOutcomes? }`, variables typed `response` / `outcome` / `template`, `state` the
 per-interaction state such as a PCI's, `comment` the candidate's under `allow-comment`,
-`pendingOutcomes` the outcomes held in a simultaneous part until it is submitted, [host-api-decisions.md](host-api-decisions.md) →
-Decided "A simultaneous part is a paper exam"). An item stored from a test restores into a `qti-item` and back without conversion.
+`pendingOutcomes` the outcomes held in a simultaneous part until it is submitted<!-- [host-api-decisions.md](host-api-decisions.md) →
+Decided "A simultaneous part is a paper exam" -->). An item stored from a test restores into a `qti-item` and back without conversion.
 
 ### `<qti-item>` methods
 

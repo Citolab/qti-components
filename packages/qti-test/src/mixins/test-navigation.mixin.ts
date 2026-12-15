@@ -61,7 +61,12 @@ export interface ITestNavigationMixin {
   navigate: 'item' | 'section' | null;
   startAt: string | null;
   requestTimeout: number;
+  /**
+   * Changes each item's XML after it loads, before it renders: called with the item's transformer
+   * and its item-ref, it returns the transformer (or a promise of it). A property, not an attribute.
+   */
   postLoadTransformCallback: PostLoadTransformCallback | null;
+  /** The same for the test XML: called with the test's transformer, it returns it (or a promise of it). */
   postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
   navigateTo(type: 'item' | 'section', id?: string): void;
   getLoadingProgress(): {

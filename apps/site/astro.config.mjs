@@ -11,6 +11,7 @@ export default defineConfig({
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/Citolab/qti-components' }],
       // Fails the build on a broken internal link or anchor in a page.
       plugins: [starlightLinksValidator()],
+      customCss: ['./src/styles/api.css'],
       sidebar: [
         {
           label: 'Getting Started',
@@ -68,6 +69,14 @@ export default defineConfig({
             { label: 'Custom', slug: 'interactions/custom' },
             { label: 'Portable Custom', slug: 'interactions/portable-custom' },
             { label: 'End Attempt', slug: 'interactions/end-attempt' }
+          ]
+        },
+        {
+          label: 'API reference',
+          items: [
+            { label: 'The host API', slug: 'api/overview' },
+            { label: '<qti-test>', slug: 'api/qti-test' },
+            { label: '<qti-item>', slug: 'api/qti-item' }
           ]
         },
         { label: 'Deprecations', slug: 'deprecations' },

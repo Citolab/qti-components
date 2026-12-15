@@ -519,11 +519,8 @@ export interface ITestNavigationMixin {
     navigate: 'item' | 'section' | null;
     // (undocumented)
     navigateTo(type: 'item' | 'section', id?: string): void;
-    // (undocumented)
     postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
     // Warning: (ae-forgotten-export) The symbol "PostLoadTransformCallback_2" needs to be exported by the entry point index.d.ts
-    //
-    // (undocumented)
     postLoadTransformCallback: PostLoadTransformCallback_2 | null;
     // (undocumented)
     requestTimeout: number;

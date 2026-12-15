@@ -85,9 +85,7 @@ export interface ITestNavigationMixin {
     navigate: 'item' | 'section' | null;
     // (undocumented)
     navigateTo(type: 'item' | 'section', id?: string): void;
-    // (undocumented)
     postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
-    // (undocumented)
     postLoadTransformCallback: PostLoadTransformCallback | null;
     // (undocumented)
     requestTimeout: number;

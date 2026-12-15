@@ -16,7 +16,10 @@ Roadmap 5 phase 25 builds it; phase 16 (prose out of Storybook) follows in 10.x.
   already did: the site's `build` script runs the check and CI's `package` job builds the site),
   and `starlight-links-validator` fails the build on a broken internal link or anchor in a page.
 - **The home page is Starlight's own splash page** (hero, cards, one live demo), in the default
-  look, until D5. 40 pages, no API reference, no `llms.txt` (issue #252).
+  look, until D5. No `llms.txt` yet (issue #252).
+- **D3 has its first pages**: `/api/overview/`, `/api/qti-test/` and `/api/qti-item/`, and
+  `/host-api.json`, generated as the site builds (D3 → How the reference is built). The other
+  reference sections of `host-api.md` follow.
 - **"Extending interactions" is internal** (decided 2026-12-15): it lives only in Storybook
   (`packages/qti-interactions/src/guides/`), not on the site.
 - `host-api.md` was 1985 lines: the reference sections (the surface), then the Decided log and
@@ -91,13 +94,43 @@ in CI on a PR that touches the site, `host-api.md`, a package's public source or
   the 5·11 cut gives `/`, `/9.x/` and `/next/`.
 - **D3 API reference, generated.** The generator (`host-api.md` + CEM → pages + `host-api.json`),
   the sync checks above, the docs rule updated. Done when: every reference section of
-  `host-api.md` has its pages and CI fails when they differ from a fresh run.
+  `host-api.md` has its pages, built as the site builds (so there is no committed copy to differ
+  from a fresh run).
+  - [x] The generator, the site loader and `/host-api.json`; pages for the rule, `<qti-test>`
+        (with the item handle, events and delivery options) and `<qti-item>` (2026-12-15).
+  - [ ] Pages for the rest: hooks, placement elements, `<template item-ref>`, `<test-stamp>`,
+        `<test-lock>`, the test plugins, styling and the `--qc-*` tokens, types and helpers,
+        deprecated names (with Upgrading).
+  - [ ] The other sync checks: code blocks against the CEM, the guides' snippets type-checked.
 - **D4 For LLMs.** `llms.txt`, `llms-full.txt`, `.md` per page, per version (issue #252). Done
   when: an agent given only `/next/llms.txt` finds every public member of 10.
 - **D5 Design, last.** A look of our own, chosen by the user (open below), once the content and
   the reference stand; until then the site keeps Starlight's default look. The home page should
   read as a stable, production-ready player. Done when: the home page, a guide, an API page and a
   live demo are restyled, in light and dark.
+
+### How the reference is built (decided 2026-12-15, by the user)
+
+- **At build time, nothing committed.** A content loader in `apps/site` (`src/api-loader.ts`) adds
+  the `/api/…` pages to the docs collection, built by `tools/host-api/host-api-reference.ts` from
+  `plans/host-api.md` and the custom-elements manifest; `/host-api.json` comes from the same run.
+  The pages get Starlight's layout, search and the link check like any other.
+  Rejected: committed pages diffed in CI (an extra copy to keep fresh).
+- **`host-api.md` decides what is public**, its grouping, order and types, and the prose around
+  the tables. **The text of a member is its JSDoc**, from the manifest; a built member without one
+  fails the build and `host-api-reference.spec.ts`. A mixin documents its members on its
+  interface, which the manifest reads through `tools/cem/interface-docs-plugin.mjs`.
+  Exception: the item you get from `item(id)` keeps `host-api.md`'s text, since the manifest
+  leaves out the non-attribute members of a QTI element on purpose (`public-members-plugin.mjs`).
+- **A member that is not built yet is shown, marked "planned"**, with `host-api.md`'s text: a gap
+  whose reason starts with "not built" (`GAPS`, now in `host-api-members.ts`, shared by the
+  stories spec and the generator).
+- **Plan notes in `host-api.md` are HTML comments** (dates, phases, Q- and issue numbers,
+  CONTRACT §, links into `plans/`). The generator drops comments, and fails on a plan note or a
+  repo link left in published text, also in a JSDoc it copies.
+- **A member is a heading of its own** (its name, a line with attribute, type and `detail`, then
+  its text): a table cell cannot hold a JSDoc of several paragraphs. Tables without members stay
+  tables. The Now column is never published.
 
 D3 and D4 before 10.0, so 10.0 ships with its reference; D2 when versions are picked up again. D5
 comes last; the prose move out of Storybook stays phase 16 (10.x).
