@@ -72,10 +72,11 @@ qti-hottext:active:not(:state(disabled)),
   scale: var(--qti-motion-press);
 }
 
-/* A control inside a choice presses with its choice, a touch more than the box around it. */
+/* A control inside a choice presses with its choice, a touch more than the box around it. Not the
+   control of a match table's cell: no selector can follow a `::part()` into another part, and one
+   invalid selector drops the whole rule (theme-selectors.spec.ts). */
 qti-simple-choice:active:not(:state(chip), :state(disabled))::part(control),
-qti-hottext:active:not(:state(disabled))::part(control),
-::part(cell):active ::part(control) {
+qti-hottext:active:not(:state(disabled))::part(control) {
   scale: calc(1 - 0.08 * var(--qti-motion));
 }
 
