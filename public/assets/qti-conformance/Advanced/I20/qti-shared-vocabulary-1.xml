@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item 
+  xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" 
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd" 
+  identifier="i19b-shared-css-vocab-1" title="i19b Shared CSS Vocabulary 1" 
+  time-dependent="false" adaptive="false">
+
+  <qti-item-body>
+    <div>
+      <![CDATA[
+      <style>
+      /* These styles not part of shared css */
+      .muted {color:#999999;font-size:smaller;}
+      /* For image spacing */
+      .img-margin-04 {margin:0 4px;}
+      </style>
+      ]]>
+    
+      <h4>Underline an Element</h4>
+
+      <p>Look at the <span class="qti-underline">underlined text</span> in this sentence.</p>
+
+      <h4>Italicize an Element</h4>
+
+      <p>Look at the <span class="qti-italic">italicized text</span> in this sentence.</p>
+    
+      <h4>Horizontal Alignment - Left, Center, Right <span class="muted">- table border added for effect</span></h4>
+
+      <table class="qti-fullwidth qti-bordered">
+        <tbody>
+          <tr>
+            <td class="qti-align-left">I am left-aligned text in a table cell.</td>
+          </tr>
+          <tr>
+            <td class="qti-align-center">I am center-aligned text in a table cell.</td>
+          </tr>
+          <tr>
+            <td class="qti-align-right">I am right-aligned text in a table cell.</td>
+          </tr>
+        </tbody>
+      </table>
+    
+      <h4>Vertical Alignment - Top, Middle, Baseline, Bottom <span class="muted">- 4x28 images and paragraph borders added for effect</span></h4>
+    
+      <p class="qti-bordered">
+        <img class="qti-valign-top img-margin-04" alt="placeholder" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAcCAYAAABGdB6IAAAAFUlEQVR42mNkYPhfz4AEGEcFhosAAM7zKeUTvPB1AAAAAElFTkSuQmCC" width="4" height="28"/>
+        I am top-valigned.
+      </p>
+      <p class="qti-bordered">
+        <img class="qti-valign-middle img-margin-04" alt="placeholder" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAcCAYAAABGdB6IAAAAFUlEQVR42mNkYPhfz4AEGEcFhosAAM7zKeUTvPB1AAAAAElFTkSuQmCC" width="4" height="28"/>
+        I am middle-valigned.
+      </p>
+      <p class="qti-bordered">
+        <img class="qti-valign-baseline img-margin-04" alt="placeholder" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAcCAYAAABGdB6IAAAAFUlEQVR42mNkYPhfz4AEGEcFhosAAM7zKeUTvPB1AAAAAElFTkSuQmCC" width="4" height="28"/>
+        I am baseline-valigned.
+      </p>
+      <p class="qti-bordered">
+        <img class="qti-valign-bottom img-margin-04" alt="placeholder"  src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAQAAAAcCAYAAABGdB6IAAAAFUlEQVR42mNkYPhfz4AEGEcFhosAAM7zKeUTvPB1AAAAAElFTkSuQmCC" width="4" height="28"/>
+        I am bottom-valigned.
+      </p>
+    
+      <h4>Make an Element Fullwidth (width=100%) <span class="muted">- table border added for effect</span></h4>
+    
+      <table class="qti-fullwidth qti-bordered">
+        <tbody>
+          <tr>
+            <td class="qti-align-left">I am left-aligned</td>
+          </tr>
+          <tr>
+            <td class="qti-align-center">I am center-aligned</td>
+          </tr>
+          <tr>
+            <td class="qti-align-right">I am right-aligned</td>
+          </tr>
+        </tbody>
+      </table>
+    
+      <h4>Add an Element Border <span class="muted">- second paragraph is bordered</span></h4>
+    
+      <p>
+        Ho hum.  I am a non-bordered paragraph.
+      </p>
+      <p class="qti-bordered">
+        Look at me! I am a bordered paragraph.
+      </p>
+      <p>
+        I am yet another non-bordered paragraph.
+      </p>
+    
+      <h4>Place an element in a Well <span class="muted">- second paragraph is in a well</span></h4>
+    
+      <p>
+        Ho hum.  I am a non-bordered paragraph.
+      </p>
+      <p class="qti-well">
+        Look at me! I am in a well!
+      </p>
+      <p>
+        I am yet another non-bordered paragraph.
+      </p>
+      
+      <h4>Display: inline-block</h4>
+      
+      <div>
+        This is some text with a nested table element <em>with</em> qti-display-inline-block: <table class="qti-display-inline-block qti-bordered qti-valign-middle"><tbody><tr><td>Row 1 Cell 1</td></tr><tr><td>Row 2 Cell 1</td></tr></tbody></table> that is displayed inline with the surrounding text.
+      </div>
+      
+    </div>
+  </qti-item-body>
+</qti-assessment-item>
