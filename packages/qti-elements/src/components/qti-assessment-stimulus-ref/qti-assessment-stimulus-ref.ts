@@ -59,6 +59,8 @@ export class QtiAssessmentStimulusRefConnectedEvent extends Event {
  * @customElement qti-assessment-stimulus-ref
  * @fires qc-item-stimulus-place - Cancelable: the stimulus is about to be loaded. `preventDefault()`
  *   and place it yourself. `detail`: `{ identifier, href, element, item }`.
+ * @attr {string} title - Not read: QTI meant it for finding the stimulus in a repository.
+ *
  * @public
  */
 export class QtiAssessmentStimulusRef extends LitElement {

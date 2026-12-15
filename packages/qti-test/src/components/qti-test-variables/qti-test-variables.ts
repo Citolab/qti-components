@@ -15,6 +15,8 @@ import type { QtiExpressionBase } from '@qti-components/base';
  * @attr {string} section-identifier - Count only item references inside the section with this identifier.
  * @attr {string} include-category - Space-separated categories; count only item references in one of them.
  * @attr {string} exclude-category - Space-separated categories; leave out item references in any of them.
+ * @attr {string} base-type - Not implemented. QTI: match only variables of this base-type, which is
+ *   also the result's; every numeric variable is matched here.
  *
  * @public
  */

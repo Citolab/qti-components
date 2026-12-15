@@ -19,9 +19,10 @@ import type { CSSResultGroup } from 'lit';
  *   selected, or its position when used for ordering.
  * @attr {boolean} [fixed=false] - Pins this choice in place when the enclosing interaction is
  *   shuffled.
- * @attr {string} template-identifier - Identifier of a template variable controlling this
- *   choice's visibility.
- * @attr {'show'|'hide'} [show-hide=show] - How `template-identifier` controls visibility.
+ * @attr {string} template-identifier - Not implemented. Identifier of a template variable
+ *   controlling this choice's visibility.
+ * @attr {'show'|'hide'} [show-hide=show] - Not implemented. How `template-identifier` controls
+ *   visibility.
  *
  * @csspart control - The box before the label (radio / checkbox / drag grip).
  * @csspart control-mark - The mark inside the box (inner dot / checkmark).

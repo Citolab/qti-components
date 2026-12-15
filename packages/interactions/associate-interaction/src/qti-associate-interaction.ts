@@ -16,6 +16,9 @@ import type { CSSResultGroup } from 'lit';
 /**
  * Drag-and-drop associate interaction: candidates pair associable choices.
  *
+ * @attr {boolean} [shuffle=false] - Requests shuffling of the choices. Applied by the transform
+ *   pipeline (`qti-transformers`), not by this element.
+ *
  * @slot prompt - The prompt shown above the choices.
  * @slot qti-simple-associable-choice - The associable choice sources.
  *

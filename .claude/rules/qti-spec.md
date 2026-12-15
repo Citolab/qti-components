@@ -41,6 +41,20 @@ validation.
 - QTI element and attribute names are spelled exactly as in the XSD; never invent a `qti-*`
   element, attribute or class.
 
+## Attribute support, in the class JSDoc
+
+- Every XSD attribute of a QTI element we render has an `@attr` line in its class JSDoc, so the
+  support matrix (`pnpm run qti-support`) and the host docs' `partial` badge and notice read it from
+  there, with no list kept by hand. `label` is left out (authoring data, QTI gives it no delivery
+  behaviour), and so are the HTML globals and `data-*`.
+- **Supported**: a plain description. Done elsewhere (a transform, a host) says where.
+- **Not supported**: the description starts `Not implemented.`, then what QTI means by it
+  (`* @attr {boolean} autostart - Not implemented. QTI: start the media as soon as …`).
+- **Partly supported** is a deviation: an entry in `plans/qti-decisions.md` that names the attribute
+  in its `Rows:` field; the JSDoc may link it.
+- An attribute with no `@attr` line fails `qti-support.spec.ts`.
+- `pnpm run qti-support:gaps [tag]` lists each element's gaps.
+
 ## Fixtures
 
 - Every valid item fixture validates against the XSD (planned, roadmap G3; not enforced yet).

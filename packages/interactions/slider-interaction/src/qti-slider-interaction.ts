@@ -9,6 +9,13 @@ import type { CSSResultGroup, PropertyValues } from 'lit';
 /**
  * Slider interaction: candidates pick a numeric value along a rail.
  *
+ * @attr {'horizontal'|'vertical'} orientation - Not implemented. QTI: a hint that the value has a
+ *   vertical or horizontal sense, such as a height.
+ * @attr {boolean} reverse - Not implemented. QTI: a hint that the bounds run the other way, such as a
+ *   depth below sea level.
+ * @attr {boolean} [step-label=false] - Not implemented. QTI: a request to label every step, not only
+ *   the ends.
+ *
  * @slot prompt - The prompt shown above the slider.
  *
  * @csspart slider - The slider root element.

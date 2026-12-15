@@ -4,6 +4,8 @@ import { QtiExpression } from '@qti-components/base';
  * The value of an item, outcome, response or template variable.
  *
  * @attr {string} identifier - Required. The variable whose value it returns.
+ * @attr {string} weight-identifier - Not implemented. QTI: in a test, the weight of the item
+ *   reference to multiply the value by.
  *
  * @public
  */

@@ -5,7 +5,22 @@ import styles from './qti-gap-img.styles';
 
 import type { CSSResultGroup } from 'lit';
 
-/** @public */
+/**
+ * @attr {string} identifier - Required. The value the response records when the image fills a gap.
+ * @attr {number} [match-max=1] - How many gaps the image may fill; `0` means no limit.
+ * @attr {number} [match-min=0] - Not implemented. QTI: the fewest gaps the image must fill.
+ * @attr {string} match-group - Not implemented. QTI: the identifiers of the gaps the image may fill;
+ *   any gap is allowed here.
+ * @attr {string} template-identifier - Not implemented. QTI: a template variable that shows or hides
+ *   the image.
+ * @attr {'show'|'hide'} [show-hide=show] - Not implemented. QTI: how `template-identifier` controls
+ *   the image.
+ * @attr {string} object-label - Not implemented. QTI: a label for the image.
+ * @attr {number} top - Not implemented. QTI: where the image starts, from the top of the graphic.
+ * @attr {number} left - Not implemented. QTI: where the image starts, from the left of the graphic.
+ *
+ * @public
+ */
 export class QtiGapImg extends LitElement {
   static override styles: CSSResultGroup = styles;
 

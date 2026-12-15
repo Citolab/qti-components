@@ -4,6 +4,8 @@ import { resolve } from 'path';
 import remarkGfm from 'remark-gfm';
 import tsconfigPaths from 'vite-tsconfig-paths';
 
+import { withPartialTag } from './extensions/partial-tag.ts';
+
 import type { StorybookConfig } from '@storybook/web-components-vite';
 
 /**
@@ -148,6 +150,8 @@ const config: StorybookConfig = {
         ...config.resolve
       }
     };
-  }
+  },
+  // `partial` on a component the QTI support matrix lists as partly supported (extensions/partial-tag.ts).
+  experimental_indexers: async existing => withPartialTag(existing ?? [])
 };
 export default config;

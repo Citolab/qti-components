@@ -1,7 +1,12 @@
 import { html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 
-/** @public */
+/**
+ * @attr {string} title - Not shown: QTI lets a delivery system show it to the candidate, but does not
+ *   require it.
+ *
+ * @public
+ */
 export class QtiTestPart extends LitElement {
   @property({ type: String }) identifier: string = '';
   override get title(): string {

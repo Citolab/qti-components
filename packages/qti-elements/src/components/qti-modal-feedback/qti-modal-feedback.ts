@@ -11,6 +11,9 @@ import { dispatchFeedback } from '../../internal/feedback-events';
  *
  * @csspart feedback - The feedback box (the dialog).
  *
+ * @attr {string} title - Not shown: QTI lets a delivery system show it, for example as the dialog's
+ *   title, but does not require it.
+ *
  * @public
  */
 export class QtiModalFeedback extends QtiFeedback {

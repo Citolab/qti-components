@@ -9,7 +9,23 @@ import type { BaseType, Cardinality } from '@qti-components/base';
 import type { InterpolationTableEntry, OutcomeVariable } from '@qti-components/base';
 import type { ItemContext } from '@qti-components/base';
 
-/** @public */
+/**
+ * @attr {string} view - Who the value is meant for. Not read: a declaration is never shown, whatever
+ *   its view (Q-65).
+ * @attr {string} interpretation - Not implemented. QTI: what the value means, for reporting.
+ * @attr {string} long-interpretation - Not implemented. QTI: a URI to a longer explanation of the
+ *   value, for reporting.
+ * @attr {number} normal-maximum - Not implemented. QTI: the highest value the outcome can take, read
+ *   by `qti-outcome-maximum`, which is not implemented either.
+ * @attr {number} normal-minimum - Not implemented. QTI: the lowest value the outcome can take, read by
+ *   `qti-outcome-minimum`, which is not implemented either.
+ * @attr {number} mastery-value - Not implemented. QTI: the value from which the candidate has mastered
+ *   what the outcome measures.
+ * @attr {string} variable-identifier-ref - Not implemented. QTI: the external variable that sets the
+ *   value; an outcome is set by its own identifier here (Q-52).
+ *
+ * @public
+ */
 export class QtiOutcomeDeclaration extends QtiVariableDeclaration {
   @property({ type: String, attribute: 'base-type' }) baseType: BaseType;
   @property({ type: String, attribute: 'external-scored' }) externalScored: 'human' | 'externalMachine' | null = null;

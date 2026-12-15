@@ -8,6 +8,9 @@ import type { CSSResultGroup } from 'lit';
 /**
  * Upload interaction: candidates attach a file as their response.
  *
+ * @attr {string} type - Not implemented. QTI: the MIME types the file is expected to have,
+ *   space-separated; any file is accepted here.
+ *
  * @slot prompt - The prompt shown above the file input.
  *
  * @csspart input - The file input element.

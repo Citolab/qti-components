@@ -114,5 +114,5 @@ Each addon has one job; a new one needs a stated job and a row here.
 | `@storybook/addon-vitest`    | runs every story's play function as a test                 |
 | `@storybook/addon-a11y`      | axe on every story (the accessibility gate)                |
 | `@storybook/addon-themes`    | the preset switcher (`data-qti-theme`)                     |
-| `storybook-addon-tag-badges` | sidebar badges for `todo`, `xfail`, `a11y-todo`            |
+| `storybook-addon-tag-badges` | sidebar badges for `todo`, `xfail`, `a11y-todo`, `partial` |
 | `@chromatic-com/storybook`   | none: Chromatic runs in no workflow; removed in roadmap G4 |
