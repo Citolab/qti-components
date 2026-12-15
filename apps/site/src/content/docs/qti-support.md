@@ -567,7 +567,7 @@ Totals: supported 339, partial 12, not supported 200.
 
 ## Conformance criteria
 
-Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (`criteria.json`). Status from the story's tags: `pass` runs and has a play function; `todo`, `xfail` and `no assert` are not passing yet; `no story` has none. 232 criteria: 213 pass, 19 todo, 0 xfail, 0 no assert, 0 no story.
+Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (`criteria.json`). Status from the story's tags: `pass` runs and has a play function; `todo`, `xfail` and `no assert` are not passing yet; `no story` has none. 232 criteria: 216 pass, 16 todo, 0 xfail, 0 no assert, 0 no story.
 
 | Criterion | Profile | Suite folder | Status | Story |
 | --- | --- | --- | --- | --- |
@@ -582,9 +582,9 @@ Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (
 | `I20-L2-D3` | Advanced | I20 Shared Vocabulary CSS | pass | [advanced/I20-SharedVocabularyCss/i20-shared-vocabulary-css.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/I20-SharedVocabularyCss/i20-shared-vocabulary-css.stories.ts) |
 | `I20-L2-D4` | Advanced | I20 Shared Vocabulary CSS | pass | [advanced/I20-SharedVocabularyCss/i20-shared-vocabulary-css.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/I20-SharedVocabularyCss/i20-shared-vocabulary-css.stories.ts) |
 | `I20-L2-D5` | Advanced | I20 Shared Vocabulary CSS | pass | [advanced/I20-SharedVocabularyCss/i20-shared-vocabulary-css.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/I20-SharedVocabularyCss/i20-shared-vocabulary-css.stories.ts) |
-| `I4-L2-D101` | Advanced | I4 Shared Stimulus | todo | [advanced/I4-SharedStimulus/i4-shared-stimulus.todo.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/I4-SharedStimulus/i4-shared-stimulus.todo.stories.ts) |
-| `I4-L2-D1` | Advanced | I4 Shared Stimulus | todo | [advanced/I4-SharedStimulus/i4-shared-stimulus.todo.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/I4-SharedStimulus/i4-shared-stimulus.todo.stories.ts) |
-| `I4-L2-D2` | Advanced | I4 Shared Stimulus | todo | [advanced/I4-SharedStimulus/i4-shared-stimulus.todo.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/I4-SharedStimulus/i4-shared-stimulus.todo.stories.ts) |
+| `I4-L2-D101` | Advanced | I4 Shared Stimulus | pass | [advanced/I4-SharedStimulus/i4-shared-stimulus.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/I4-SharedStimulus/i4-shared-stimulus.stories.ts) |
+| `I4-L2-D1` | Advanced | I4 Shared Stimulus | pass | [advanced/I4-SharedStimulus/i4-shared-stimulus.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/I4-SharedStimulus/i4-shared-stimulus.stories.ts) |
+| `I4-L2-D2` | Advanced | I4 Shared Stimulus | pass | [advanced/I4-SharedStimulus/i4-shared-stimulus.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/I4-SharedStimulus/i4-shared-stimulus.stories.ts) |
 | `I9-L2-D11` | Advanced | I17 - Composite Item | pass | [advanced/I17-CompositeItem/i17-composite-item.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/I17-CompositeItem/i17-composite-item.stories.ts) |
 | `I9-L2-D1` | Advanced | I17 - Composite Item | pass | [advanced/I17-CompositeItem/i17-composite-item.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/I17-CompositeItem/i17-composite-item.stories.ts) |
 | `I9-L2-D2` | Advanced | I17 - Composite Item | pass | [advanced/I17-CompositeItem/i17-composite-item.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/I17-CompositeItem/i17-composite-item.stories.ts) |
