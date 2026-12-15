@@ -17,6 +17,56 @@
       "sha": "30e72823484a89a66daf922c2aea134bcfbcfa7a"
     },
     {
+      "path": "Advanced/I4/Items/Item-1/unbelievable_night_item1.xml",
+      "from": "qti3.0/Advanced/I4 Shared Stimulus/Items/Item-1/unbelievable_night_item1.xml",
+      "sha": "74332e2d84e455f3486b73e0e881c311a98db022"
+    },
+    {
+      "path": "Advanced/I4/Items/Item-2/unbelievable_night_item2.xml",
+      "from": "qti3.0/Advanced/I4 Shared Stimulus/Items/Item-2/unbelievable_night_item2.xml",
+      "sha": "eeac8c295ba945fcbb8a24f9ddbdc476d8147a43"
+    },
+    {
+      "path": "Advanced/I4/Items/Item-3/unbelievable_night_item3.xml",
+      "from": "qti3.0/Advanced/I4 Shared Stimulus/Items/Item-3/unbelievable_night_item3.xml",
+      "sha": "513311fce3836f01319ab2be7fde92c0cf2da4fd"
+    },
+    {
+      "path": "Advanced/I4/Passages/UnbelievableNight/images/exemplarSection01_croc.png",
+      "from": "qti3.0/Advanced/I4 Shared Stimulus/Passages/UnbelievableNight/images/exemplarSection01_croc.png",
+      "sha": "1fd60af2be3b48918933671b8cb0faefc07e3e5e"
+    },
+    {
+      "path": "Advanced/I4/Passages/UnbelievableNight/images/exemplarSection01_flamingos.png",
+      "from": "qti3.0/Advanced/I4 Shared Stimulus/Passages/UnbelievableNight/images/exemplarSection01_flamingos.png",
+      "sha": "0bd6d94d89514cd08c28ec409e7ed39333ac2559"
+    },
+    {
+      "path": "Advanced/I4/Passages/UnbelievableNight/images/exemplarSection01_title.png",
+      "from": "qti3.0/Advanced/I4 Shared Stimulus/Passages/UnbelievableNight/images/exemplarSection01_title.png",
+      "sha": "4e00159ad4815ff1b64c92a6813a8a819bab21fd"
+    },
+    {
+      "path": "Advanced/I4/Passages/UnbelievableNight/stylesheets/unbelievable_night.css",
+      "from": "qti3.0/Advanced/I4 Shared Stimulus/Passages/UnbelievableNight/stylesheets/unbelievable_night.css",
+      "sha": "d7f445c883fe9850ac84327a6c4917f068a165cc"
+    },
+    {
+      "path": "Advanced/I4/Passages/UnbelievableNight/unbelievableNight.xml",
+      "from": "qti3.0/Advanced/I4 Shared Stimulus/Passages/UnbelievableNight/unbelievableNight.xml",
+      "sha": "4a072d6294b0287207ed1d4e3584d7b7d7ec2404"
+    },
+    {
+      "path": "Advanced/I4/assessment.xml",
+      "from": "qti3.0/Advanced/I4 Shared Stimulus/assessment.xml",
+      "sha": "952df4393747003c12cfde63033c45021ba66b9d"
+    },
+    {
+      "path": "Advanced/I4/imsmanifest.xml",
+      "from": "qti3.0/Advanced/I4 Shared Stimulus/imsmanifest.xml",
+      "sha": "bdbb9a90146111c05209693e718d78abfcf4b759"
+    },
+    {
       "path": "Advanced/Q10-hotspot/hotspot-interaction-multiple.xml",
       "from": "qti3.0/Advanced/Q10 - Hotspot/hotspot-interaction-multiple.xml",
       "sha": "197d9f3ced1feae175254edba0dc10d408b5b573"
@@ -380,6 +430,31 @@
       "path": "Advanced/S3-S4/s3selection_s4ordering.xml",
       "from": "qti3.0/Advanced/S3 and S4/s3selection_s4ordering.xml",
       "sha": "f9e2d1e8b226dc6e4946cba77c45f2dfb9c96afd"
+    },
+    {
+      "path": "Advanced/S5/assessment.xml",
+      "from": "qti3.0/Advanced/S5 - Rubric Block in Sections/assessment.xml",
+      "sha": "514a02911ca16c7b92638639f0b69daf48aea8a7"
+    },
+    {
+      "path": "Advanced/S5/imsmanifest.xml",
+      "from": "qti3.0/Advanced/S5 - Rubric Block in Sections/imsmanifest.xml",
+      "sha": "a3075f84fecacfddb2b32a95e9c523fd47e0871d"
+    },
+    {
+      "path": "Advanced/S5/items/choice-multiple-cardinality.xml",
+      "from": "qti3.0/Advanced/S5 - Rubric Block in Sections/items/choice-multiple-cardinality.xml",
+      "sha": "781e7798736329daf1de726e14adb36506ed7026"
+    },
+    {
+      "path": "Advanced/S5/items/choice-single-cardinality.xml",
+      "from": "qti3.0/Advanced/S5 - Rubric Block in Sections/items/choice-single-cardinality.xml",
+      "sha": "53d64d6db7326cce54be88f18106301fcc38791a"
+    },
+    {
+      "path": "Advanced/S5/items/text-entry.xml",
+      "from": "qti3.0/Advanced/S5 - Rubric Block in Sections/items/text-entry.xml",
+      "sha": "2cf580edd14c0cd8eac7d3750e4b908d92188311"
     },
     {
       "path": "Advanced/T1/assessment.xml",

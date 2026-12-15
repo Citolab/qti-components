@@ -846,6 +846,8 @@ export class QtiAssessmentItem extends LitElement {
     get state(): ItemContext['state'];
     set state(value: ItemContext['state']);
     // (undocumented)
+    static styles: CSSResultGroup;
+    // (undocumented)
     timeDependent: 'true' | 'false' | null;
     // (undocumented)
     get title(): string;
