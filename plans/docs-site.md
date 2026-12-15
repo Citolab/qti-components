@@ -13,8 +13,8 @@ Roadmap 5 phase 25 builds it; phase 16 (prose out of Storybook) follows in 10.x.
 - **When 5·11 merges `next` into `main`, the 9.x docs are gone**, unless something keeps them.
 - Starlight `^0.30.6` (old), the default look plus a green home page, 41 pages, no API reference,
   no `llms.txt` (issue #252), and `astro check` is not a CI gate (G4).
-- `host-api.md` is 1985 lines: the reference sections (the surface) up to "Decided", then the
-  Decided log and Open decisions (our reasoning). `tools/host-api/host-api-members.ts` already
+- `host-api.md` was 1985 lines: the reference sections (the surface), then the Decided log and
+  Open decisions (our reasoning), split off into `host-api-decisions.md` on 2026-12-14. `tools/host-api/host-api-members.ts` already
   parses the reference sections, and the CEM (`custom-elements.json`) has every element's JSDoc.
 
 ## What the site is
@@ -31,7 +31,7 @@ One site per major version, each the docs of what is published on npm for that m
 | Upgrading   | 9 → 10: what was renamed, removed or changed, for any host                    | generated from "Deprecated names" + log    |
 | For LLMs    | `llms.txt`, `llms-full.txt`, a `.md` of every page, `host-api.json`           | generated at build                         |
 
-Not published: the Decided log and Open decisions of `host-api.md` (the reference links to the
+Not published: `host-api-decisions.md`, the Decided log and Open decisions (the reference links to the
 decision where a reader needs the why), and `plans/host-migration/*` (they name hosts).
 
 ## Decisions proposed

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The QTI support matrix (roadmap 5 phase 17, plans/qti-support-matrix.md). Writes
+ * The QTI support matrix (roadmap 5 phase 17, plans/archive/qti-support-matrix.md). Writes
  * `apps/site/src/content/docs/qti-support.md`:
  *
  *   pnpm run qti-support

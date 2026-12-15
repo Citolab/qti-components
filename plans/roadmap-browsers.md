@@ -105,7 +105,7 @@ Decided with the user on 2026-12-11:
 - [ ] **B4** The browser baseline as host API. Needs B1 (the Safari floor holds only with its
       fallback).
 
-  - An entry in `host-api.md` → Decided with the floors above: Chrome and Edge current or two
+  - An entry in `host-api-decisions.md` → Decided with the floors above: Chrome and Edge current or two
     before (125 the lowest the code runs on, 128 the first that runs everything as intended),
     Safari and iPadOS 17.5, Firefox 147 with ESR 153.
   - A "Browser support" page on the Astro site, with B2's known limitations.

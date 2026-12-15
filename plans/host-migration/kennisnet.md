@@ -255,7 +255,7 @@ Members: `completionStatus` (item variables, test context, computed context)
 Do: stop reading `completionStatus === 'completed'` as "the candidate answered". It is now `not_attempted`
 until the item is shown, `unknown` while it is shown, and `completed` only after an attempt ended
 (`processResponse()` or end attempt). For "answered", read `valid && !isDefaultResponse` of each item
-in a `<test-stamp>` template inside `<test-navigation>` (decided 2026-12-09, host-api.md → Decided):
+in a `<test-stamp>` template inside `<test-navigation>` (decided 2026-12-09, host-api-decisions.md → Decided):
 the template gets `computedContext`, with every item, not only the one on screen. `<test-stamp>`
 comes from `@qti-components/extended` (see "The test plugins moved"), for example:
 
@@ -832,7 +832,7 @@ Members: `src`, `state` (a promise), `start-at`, `navigateTo`, `setOutcomes`, `u
 Do: keep `<test-navigation>` around `test-container`, as the player has it (`player.ts:37-41`).
 It ends attempts, closes used items and provides `computedContext`; without it Nakijken would never
 close an item and `<test-end-attempt>` does nothing (run). host-api.md listed it as deprecated;
-since 2026-12-09 it is not (host-api.md → Decided). Otherwise nothing beyond the entries above. `apps/e2e/src/tests/hosts/kennisnet.spec.ts`
+since 2026-12-09 it is not (host-api-decisions.md → Decided). Otherwise nothing beyond the entries above. `apps/e2e/src/tests/hosts/kennisnet.spec.ts`
 runs the player's flow in the shape this file describes: start-up with a promised state, resume from a stored 9.x
 session through `stateFromContexts`, the menu and Next/Previous through `navigateTo`, the hidden test
 behind the intro page, the reload of the item on screen after submit (`navigateTo` to the same item
@@ -920,7 +920,7 @@ Status: recommended; nothing breaks on upgrade
 Members: `::part(input)` and `::part(textarea)` `font-size: 1rem`
 Do: drop the `font-size` rules on the parts. The text entry's and extended text's field inherit the
 size around them, so `font-size` on `qti-test` (or the item's container) sets every field. Hosts
-style with tokens only (`plans/host-api.md` → Decided, 2026-12-10).
+style with tokens only (`plans/host-api-decisions.md` → Decided, 2026-12-10).
 Evidence: read from `shell/src/lib/styles/qti/text-entry-interaction.scss:23` and
 `extended-text-interaction.scss:8` (PrototypesQTI checkout), not run
 

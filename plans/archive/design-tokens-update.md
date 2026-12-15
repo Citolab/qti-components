@@ -1,7 +1,7 @@
 # Design tokens update
 
 Status: decided and built 2026-12-14 (roadmap 5 phase 23, issue #571), not as proposed here. What
-shipped and what was rejected is `host-api.md` → Decided, "Tokens for the button box and for
+shipped and what was rejected is `host-api-decisions.md` → Decided, "Tokens for the button box and for
 feedback"; this page stays as the proposal it was. In short: §1 shipped as five `--button-*` slots
 (new names, not `--test-button-*`); §2 became three optional feedback inputs a host sets per
 feedback element (no `--qc-depth` shadow, no `bubble | callout` keyword, no verdict read from a

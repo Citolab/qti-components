@@ -425,7 +425,7 @@ at the root.
 
 ### What a host's look needs beyond tier 1
 
-A host styles with tokens only (`plans/host-api.md` → Decided, 2026-12-10). Tier 1 stays small: at
+A host styles with tokens only (`plans/host-api-decisions.md` → Decided, 2026-12-10). Tier 1 stays small: at
 most one new core input. A knob a host needs takes the first of these that fits:
 
 - **Inherit it.** The character sheet's width is in `em`, so `font-size` on `<test-character-sheet>`
@@ -545,7 +545,7 @@ browser.
 
 ## 11. Overriding the theme: the third-party contract
 
-Hosts style with tokens only (`plans/host-api.md` → Decided, 2026-12-10). What a host may rely on
+Hosts style with tokens only (`plans/host-api-decisions.md` → Decided, 2026-12-10). What a host may rely on
 across releases, and how each kind of change is released, is `plans/host-api.md` → Styling → What we
 promise; a change to this section changes that page in the same commit.
 

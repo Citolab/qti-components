@@ -40,7 +40,7 @@ Not here, each with a slot in [ROADMAP.md](../ROADMAP.md): a processor that runs
 
 ### T1. The test model from the XML
 
-Plan: done; its decisions are in [host-api.md](../host-api.md) → Decided and
+Plan: done; its decisions are in [host-api-decisions.md](../host-api-decisions.md) → Decided and
 [delivery-state.md](../delivery-state.md).
 Scope: `packages/qti-test` (`test-navigation`, the navigation mixin, `test-next`,
 `qti-assessment-section`), `packages/qti-base` (`computed.types.ts`).
@@ -74,7 +74,7 @@ end-attempt specs and the linear, sequencing and adaptive stories pass.
 
 ### T2. One computed context
 
-Plan: done (2026-11-30); its decisions are in [host-api.md](../host-api.md) → Decided (the tree, its
+Plan: done (2026-11-30); its decisions are in [host-api-decisions.md](../host-api-decisions.md) → Decided (the tree, its
 shape, host data under `data`, `externalScored` from the item, the stamp's contract and event).
 Scope: `packages/qti-test` (`test-navigation`), `packages/qti-extended` (`test-stamp`),
 `packages/qti-base` (`computed.types.ts`).
@@ -105,7 +105,7 @@ host-migration entries for every host, linked from the changesets.
 
 ### T3. The item session lifecycle
 
-Plan: done (2026-11-30); its decisions are in [host-api.md](../host-api.md) → Decided and
+Plan: done (2026-11-30); its decisions are in [host-api-decisions.md](../host-api-decisions.md) → Decided and
 [delivery-state.md](../delivery-state.md) → The item session lifecycle.
 Scope: `packages/qti-test` (`test-navigation`, `test-next`, `test-prev`, `test-end-attempt`),
 `packages/qti-base` (`qti-feedback`), `packages/qti-corrections`.
@@ -229,10 +229,10 @@ Slices, one PR each into `next`:
   - [x] Conformance: T2-L2-D1 replaces its placeholder in `t12-sections.stories.ts`;
   - [x] `spec/time-limits` stories for `max-time` on part, section and item-ref, `min-time` in a
         linear part, `allow-late-submission`, and `duration` excluding suspended time;
-  - [x] `host-api.md` → Decided, changeset, docs page, this section ticked; no host-migration entry:
+  - [x] `host-api-decisions.md` → Decided, changeset, docs page, this section ticked; no host-migration entry:
         `<test-timer>` is new and no host member changed.
 
-Decided (user, 2026-12-01; in `host-api.md` → Decided since T5c):
+Decided (user, 2026-12-01; in `host-api-decisions.md` → Decided since T5c):
 
 1. Item `duration` counts `interacting` only (QTI's "all Candidate Sessions for all Attempts"),
    not `modalFeedback`, `initial`, `suspended`, `closed`, `review` or `solution`.
@@ -393,7 +393,7 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
      it does now (§2.9). Leaving a simultaneous part is T7's (10.x), which submits through
      `submitTestParts` and must run outcome processing after it, as `submit()` does.
 
-**Decided** (user, 2026-12-01; into `host-api.md` → Decided with the PR that builds each):
+**Decided** (user, 2026-12-01; into `host-api-decisions.md` → Decided with the PR that builds each):
 
 1. Slicing: T8a → T8b → T8c (any time) → T8d last, one PR each.
 2. `testContext` stops being an input in 10.0: assigning it restores nothing; hosts go through
@@ -409,7 +409,7 @@ current, evaluate)` and `firstItem(...)` with JSON vectors; `item-sequencing.ts`
 **Decided** (user, 2026-12-03):
 
 5. T8d is three PRs, T8d1 → T8d2 → T8d3 (replaces "one PR" for T8d in decision 1). Decision 4 now
-   holds in every part until T8d3 (`host-api.md` → Decided, 2026-12-03).
+   holds in every part until T8d3 (`host-api-decisions.md` → Decided, 2026-12-03).
 6. Two sets of values per item: `testContext`, `state` and the navigation keep the current answers,
    so a resumed test keeps its unsubmitted answers; expressions see the submitted ones (§7.47),
    taken at each submission. A version 1 state has none: an item with `numAttempts` above 0 gets

@@ -110,7 +110,7 @@ engine changes no route and no test.
 
 - [ ] A browser spec: basic `qti-test` gets the resolved test from the server, sends responses, shows
       the outcomes the server returns; a resume restores from the server's state.
-- [ ] Needs the basic profile, an experiment after 10.0 ([host-api.md](host-api.md) → Decided).
+- [ ] Needs the basic profile, an experiment after 10.0 ([host-api-decisions.md](host-api-decisions.md) → Decided).
 
 ### N5. Pure processing replaces JSDOM
 

@@ -31,11 +31,11 @@ A basic that ships before 11 is an extra entry point.
 ## 19. The basic profile, an experiment after 10.0
 
 **Parked (user, 2026-12-09).** Not in 10.0: after the release, an experiment on a branch of its
-own, not on `next` ([host-api.md](host-api.md) → Decided). The steps below are the sizing of
+own, not on `next` ([host-api-decisions.md](host-api-decisions.md) → Decided). The steps below are the sizing of
 option (a) and stay as the starting point; "10.0" in them reads "the experiment". A basic that
 ships before 11 is an extra entry point, because removing a feature from `qti-test` is a break.
 
-Sized 2026-12-08 ([host-api.md](host-api.md) → Decided, the basic profile). The sizing, with the
+Sized 2026-12-08 ([host-api-decisions.md](host-api-decisions.md) → Decided, the basic profile). The sizing, with the
 evidence and the open shapes, is [feature-modules.md](feature-modules.md) → Sizing option (a). Read
 from source, not run. Needs: 10.0 released; roadmap 1 T8 (done). Scope: `qti-test`,
 `qti-transformers`, `qti-delivery`, `qti-extended`, `apps/e2e`, the host-migration files, the site.

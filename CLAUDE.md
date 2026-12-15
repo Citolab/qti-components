@@ -59,7 +59,8 @@ Vitest projects (`vitest.config.ts`): `stories` runs every story's play function
 
 | Question                                         | Owner                                                  |
 | ------------------------------------------------ | ------------------------------------------------------ |
-| What hosts may use, every API decision           | `plans/host-api.md`                                    |
+| What hosts may use                               | `plans/host-api.md`                                    |
+| Every host API decision, and the open ones       | `plans/host-api-decisions.md`                          |
 | Where QTI is silent or ambiguous, what we chose  | `plans/qti-decisions.md`                               |
 | What each host uses and must change              | `plans/host-migration/*.md`                            |
 | What is built when, what is decided before it    | `plans/ROADMAP.md` and the roadmaps it lists           |
@@ -79,8 +80,8 @@ Read the matching rule before writing code in an area, even if it has not loaded
   ambiguous, or knowingly deviate from it, add an entry to `plans/qti-decisions.md` in the same
   change: the QTI references, what it leaves open, what we chose, what we rejected and the date.
   It is the source for the public "how we read QTI" documentation, so it holds every such decision,
-  past and new, also when the decision is recorded elsewhere too (`host-api.md`, a roadmap, a host
-  file). The host files say what a host must change; this log says where our behaviour is our own.
+  past and new, also when the decision is recorded elsewhere too (`host-api-decisions.md`, a roadmap, a
+  host file). The host files say what a host must change; this log says where our behaviour is our own.
 - **`qti-` belongs to 1EdTech.** A new name that is ours is `qc-` where names are shared: tokens
   (`--qc-*`) and events (`qc-*`). Existing names stay as they are (decided 2026-12-07): our
   elements (`test-*`, `item-*`, `qti-test`, `qti-item`), the older `qti-` events and `--qti-*`. An

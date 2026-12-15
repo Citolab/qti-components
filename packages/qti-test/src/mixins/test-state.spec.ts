@@ -183,7 +183,7 @@ describe('qti-test state', () => {
 
     it('drops, with a warning, the answers for an item the test does not present', () => {
       // A 9.x state was saved when qti-selection was ignored: it can hold answers for an item the
-      // seeded selection now leaves out (roadmap 1 T4, plans/host-api.md → Decided).
+      // seeded selection now leaves out (roadmap 1 T4, plans/host-api-decisions.md → Decided).
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
       const stored = savedState();
       stored.test.items.push({ identifier: 'NOT-SELECTED', variables: [{ identifier: 'RESPONSE', value: 'C' }] });

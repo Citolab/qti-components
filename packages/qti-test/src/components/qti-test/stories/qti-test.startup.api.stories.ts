@@ -10,7 +10,7 @@ import type { QtiTest } from '../qti-test';
 import type { QtiTestState } from '../../../types/qti-test-state';
 
 /**
- * How a test starts (`plans/host-api.md` → Decided "Start-up is explicit", #328): the host gives the
+ * How a test starts (`plans/host-api-decisions.md` → Decided "Start-up is explicit", #328): the host gives the
  * test its `src` and, to resume, its `state` (a value, or a promise of one), and never navigates
  * itself. The test opens the candidate's saved position with one navigation; `start-at` is a deep
  * link that wins over it; `navigate` defaults to `item`.

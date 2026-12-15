@@ -56,7 +56,7 @@ not read `valid`.
 
 Status: recommended, once on 9.x
 Do: PeilingLezen is a candidate first user of bookmarks and highlights in `state.session`
-(`plans/host-api.md`, "Carried over from the host survey" and "Open decisions").
+(`plans/host-api-decisions.md`, "Carried over from the host survey" and "Open decisions").
 
 ### Restored template values are kept (PR #226)
 
@@ -606,7 +606,7 @@ Evidence: read from qti-components source; the host was surveyed by imports only
 Status: informational; nothing here is promised from 10.0
 Members: the old part names (`ch`, `slot`, `dropslot`, `correct-option`), `[dragging]`,
 `<test-view-toggle>`
-Do: nothing is guaranteed for Peilinglezen (`plans/host-api.md` → Decided, "As private as
+Do: nothing is guaranteed for Peilinglezen (`plans/host-api-decisions.md` → Decided, "As private as
 possible"). It may use what the four hosts use (`plans/host-api.md`), but parts, states and
 attributes on our elements are internal and may change in any release.
 Evidence: decision, 2026-12-10

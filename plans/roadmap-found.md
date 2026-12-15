@@ -3,7 +3,7 @@
 Moved out of ROADMAP.md ("Found") on 2026-12-14 without changes. Things a phase found that changed the plan, in either roadmap. Newest first.
 
 A phase that finds something that changes a decision adds a line here; the decision itself goes into
-`host-api.md` → Decided (ROADMAP.md → How phases work).
+`host-api-decisions.md` → Decided (ROADMAP.md → How phases work).
 
 - 2026-12-11: roadmap B rewritten with the user, who asked whether old-browser tests should move
   to qti-player. Running the suites in Chrome for Testing 120 and 125 (B3) showed that the code
@@ -82,7 +82,7 @@ A phase that finds something that changes a decision adds a line here; the decis
 - 2026-12-03: roadmap 5 phase 3 found that "hosts load the correction paint themselves" cannot mean a
   page stylesheet: the theme lives in the container's shadow root. With the user: the sheet goes in
   the container's `<template><style>`, published as `corrections-css` (a string) and
-  `corrections.css`, and it restates the theme's layer order (`host-api.md` → Decided). No core code
+  `corrections.css`, and it restates the theme's layer order (`host-api-decisions.md` → Decided). No core code
   sets a correction state, so all correction paint left the theme; the four verdict and answer-key
   mixins went with it.
 
@@ -144,7 +144,7 @@ A phase that finds something that changes a decision adds a line here; the decis
 - 2026-10-30: phase 0 (land PR #347: host-api, this roadmap, the research plans) was done
   (0f2339a8) and is out of the table; 2, 5 and 12 need nothing.
 - 2026-10-30: phase 1 (fold `test-navigation` into `qti-test`) is dropped; `test-navigation` stays.
-  Phases 2, 3, 6, 7 and 14 no longer wait for it. `host-api.md` → Decided marks the fold withdrawn.
+  Phases 2, 3, 6, 7 and 14 no longer wait for it. `host-api-decisions.md` → Decided marks the fold withdrawn.
 - 2026-10-30: `computedContext` is read from the live DOM, mishandles nested sections, carries four
   of seven session-control attributes and reads `navigation-mode` off sections, which QTI
   defines on the test part only; the T track (T1–T3) fixes that.
@@ -152,5 +152,5 @@ A phase that finds something that changes a decision adds a line here; the decis
   the reason for phase 12.
 - 2026-10-27: `allowReorder` defaults to on (`config.context.ts:73`), not off (phase 5).
 - 2026-10-27: the corrections package subclasses `TestNavigation`, so phase 3 needs phase 1's extension point.
-  Settled 2026-12-01: phase 1 was dropped, so `TestNavigation` keeps it (`host-api.md` → Decided).
+  Settled 2026-12-01: phase 1 was dropped, so `TestNavigation` keeps it (`host-api-decisions.md` → Decided).
 - 2026-10-27: `testHostContext` is also read by `test-container` and the item-refs; it stays, narrowed (phase 1).

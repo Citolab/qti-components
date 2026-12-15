@@ -20,7 +20,7 @@ info model (info) and implementation guide (impl). "to verify" means not yet che
 
 | #   | navigation-mode | submission-mode | item                         | When an attempt ends                                                 | Response processing                                      | Feedback and lock                          | Status                                              | Source                        |
 | --- | --------------- | --------------- | ---------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------- | ----------------------------- |
-| 1   | linear          | individual      | non-adaptive                 | Next or End attempt (Q-9)                                            | on attempt end                                           | per `show-feedback`; closed items locked   | built (T3)                                          | host-api.md → Decided; Q-9    |
+| 1   | linear          | individual      | non-adaptive                 | Next or End attempt (Q-9)                                            | on attempt end                                           | per `show-feedback`; closed items locked   | built (T3)                                          | host-api-decisions.md → Decided; Q-9    |
 | 2   | nonlinear       | individual      | non-adaptive                 | Next or End attempt, any order                                       | on attempt end                                           | as row 1                                   | built (T3, T8)                                      | roadmap-qti-navigation T3, T8 |
 | 3   | linear          | individual      | adaptive                     | when `completionStatus` is reached or `max-attempts` runs out (Q-10) | on attempt end; the loop runs                            | as row 1                                   | built (T3b2b)                                       | Q-10; impl §4.4.2.1           |
 | 4   | nonlinear       | individual      | adaptive                     | as row 3, any order                                                  | as row 3                                                 | as row 1                                   | to verify with a spec story                         | impl §4.4.2.1 (to verify)     |
@@ -59,5 +59,5 @@ user: the deprecation date, and whether the hosts' migration entries are written
 ## Recorded also in
 
 - [qti-decisions.md](qti-decisions.md) Q-3, Q-4, Q-9, Q-10, Q-25, Q-39.
-- [host-api.md](host-api.md) → Decided (attempts, simultaneous part, options table).
+- [host-api-decisions.md](host-api-decisions.md) → Decided (attempts, simultaneous part, options table).
 - [roadmap-qti-navigation.md](roadmap-qti-navigation.md) T3, T6, T8.

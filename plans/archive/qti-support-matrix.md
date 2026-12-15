@@ -1,7 +1,7 @@
 # QTI support matrix: plan for roadmap 5 phase 17
 
 Status: done 2026-12-10 (multi-part tests partial through Q-60); decided 2026-12-08 with the user
-(the six decisions at the end). Phase: [roadmap-host-api.md](roadmap-host-api.md) → 17. Decided
+(the six decisions at the end). Phase: [roadmap-host-api.md](../roadmap-host-api.md) → 17. Decided
 2026-12-04 with the user: 10.0 says exactly what it supports, and the table is generated, not
 written.
 
@@ -10,7 +10,7 @@ written.
 One page on the site, generated and checked in, with two tables:
 
 1. **Elements and attributes.** One row per element and per attribute of the QTI 3 XSD, with one
-   status: `supported`, `partial` (links its `Q-` entry in [qti-decisions.md](qti-decisions.md)) or
+   status: `supported`, `partial` (links its `Q-` entry in [qti-decisions.md](../qti-decisions.md)) or
    `not supported`. A row also says how we support it: our own element, or read by another element
    (see "Read by another element").
 2. **Conformance criteria.** One row per Basic and Advanced criterion of the 1EdTech delivery suite:
