@@ -2,6 +2,36 @@
   "suite": "b058156e3d7c7bcc45e18b1c5cb334d8e556c5e2",
   "files": [
     {
+      "path": "Advanced/A13captions_A15glossary/assessment.xml",
+      "from": "qti3.0/Advanced/A13captions_A15glossary/assessment.xml",
+      "sha": "3308889cdc8a15dc05d1763142bb970e55787598"
+    },
+    {
+      "path": "Advanced/A13captions_A15glossary/imsmanifest.xml",
+      "from": "qti3.0/Advanced/A13captions_A15glossary/imsmanifest.xml",
+      "sha": "3d1dd1ab5d99613ce97f3435a75ac805bb7164a7"
+    },
+    {
+      "path": "Advanced/A13captions_A15glossary/media/QTI2018.mp4",
+      "from": "qti3.0/Advanced/A13captions_A15glossary/media/QTI2018.mp4",
+      "sha": "b1e2d0e287371a957e771e5c95810e6c9b60a8f6"
+    },
+    {
+      "path": "Advanced/A13captions_A15glossary/media/QTI2018.ogg",
+      "from": "qti3.0/Advanced/A13captions_A15glossary/media/QTI2018.ogg",
+      "sha": "d20df8aea525f38b29d1436ad4d77586d3706545"
+    },
+    {
+      "path": "Advanced/A13captions_A15glossary/media/QTI2018captions.vtt",
+      "from": "qti3.0/Advanced/A13captions_A15glossary/media/QTI2018captions.vtt",
+      "sha": "022fe427b378e060d8fd06f395a44b62ed5ea527"
+    },
+    {
+      "path": "Advanced/A13captions_A15glossary/qti-glossary-captions.xml",
+      "from": "qti3.0/Advanced/A13captions_A15glossary/qti-glossary-captions.xml",
+      "sha": "c86322ebf1f367628793c26f44705b24d6c41abe"
+    },
+    {
       "path": "Advanced/I17/shakespeare_biography.xml",
       "from": "qti3.0/Advanced/I17 - Composite Item/shakespeare_biography.xml",
       "sha": "146557eaf99d5d944427d1cb97a55c1aaa44c9b4"
