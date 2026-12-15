@@ -12,7 +12,14 @@ Roadmap 5 phase 25 builds it; phase 16 (prose out of Storybook) follows in 10.x.
   on `next` already describes 10 (`src` on `qti-test`, `test-url` deprecated).
 - **When 5·11 merges `next` into `main`, the 9.x docs are gone**, unless something keeps them.
 - Starlight `^0.30.6` (old), the default look plus a green home page, 41 pages, no API reference,
-  no `llms.txt` (issue #252), and `astro check` is not a CI gate (G4).
+  no `llms.txt` (issue #252). (`astro check` was already a CI gate: the site's `build` script runs
+  it, and CI's `package` job builds every workspace package, the site too, on any site change.)
+- **D1 done (2026-12-15):** Astro 7.5, Starlight 0.43, `starlight-links-validator` fails the build
+  on a broken internal link or anchor in a page. Current Starlight has no versions of its own; the
+  community `starlight-versions` plugin snapshots the docs into the repo, the approach rejected
+  below, so D2 builds from the lanes as proposed. For D2: the pages link with absolute paths
+  (`/qti-test/…`), which Starlight does not prefix with a `base`, so `/next/` needs them rewritten
+  (or made relative, which the link check then has to accept).
 - `host-api.md` was 1985 lines: the reference sections (the surface), then the Decided log and
   Open decisions (our reasoning), split off into `host-api-decisions.md` on 2026-12-14. `tools/host-api/host-api-members.ts` already
   parses the reference sections, and the CEM (`custom-elements.json`) has every element's JSDoc.
@@ -76,8 +83,8 @@ in CI on a PR that touches the site, `host-api.md`, a package's public source or
 
 ## Phases (roadmap 5 phase 25)
 
-- **D1 Upgrade and gate.** Starlight to current; `astro check && astro build` in CI; a link
-  checker. Done when: CI fails on a type error or a broken link in the site.
+- **D1 Upgrade and gate (done 2026-12-15).** Starlight to current; `astro check && astro build`
+  in CI; a link checker. Done when: CI fails on a type error or a broken link in the site.
 - **D2 Versions.** The deploy builds `main` → `/` and `next` → `/next/`, with the switcher and a
   prerelease banner; the release workflow of 5·11 freezes `/9.x/` from the last 9 tag. Must land
   before 5·11. Done when: `/next/` shows the docs of the latest `10.0.0-next.x`, and a dry run of

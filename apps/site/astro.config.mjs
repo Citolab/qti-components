@@ -1,14 +1,16 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import starlightLinksValidator from 'starlight-links-validator';
 
 export default defineConfig({
+  site: 'https://qti-components.citolab.nl',
   integrations: [
     starlight({
       title: 'QTI Components',
       description: 'Web components for rendering and running 1EdTech QTI 3.0 assessment items.',
-      social: {
-        github: 'https://github.com/Citolab/qti-components'
-      },
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/Citolab/qti-components' }],
+      // Fails the build on a broken internal link or anchor in a page.
+      plugins: [starlightLinksValidator()],
       sidebar: [
         {
           label: 'Getting Started',

@@ -41,10 +41,11 @@ in `CLAUDE.md` and `.claude/rules/`. Each step is its own PR into `next`.
 - [ ] **G3** Every fixture validates against the QTI 3 XSD (pinned to the suite's version); first
       measure which Invalid Examples the XSD rejects, the rest are rejected by the runtime and their
       stories assert it.
-- [ ] **G4** CI gates: `tsc` over stories, specs and tools; the accessibility gate below; `astro check`
-      and build; changeset presence; Chromatic removed; and, once confirmed, `prettier --check`,
-      stylelint over `*.styles.ts`, ESLint on `tools/**/*.mjs`, code under `docs/` out of the skip
-      filter; `syncpack` (`pnpm run deps:lint`) for consistent dependency versions (issue #250).
+- [ ] **G4** CI gates: `tsc` over stories, specs and tools; the accessibility gate below; changeset
+      presence (`astro check` and the site build, with a link check, are in CI since 5·25 D1);
+      Chromatic removed; and, once confirmed, `prettier --check`, stylelint over `*.styles.ts`,
+      ESLint on `tools/**/*.mjs`, code under `docs/` out of the skip filter; `syncpack`
+      (`pnpm run deps:lint`) for consistent dependency versions (issue #250).
 - [ ] **G5** The design-system contract as specs, generic over the CEM: every `part=` has `@csspart`
       and every `:state()` has `@cssstate`; interactions work with no theme; states never reflow;
       the `--qc-*` inputs the theme reads equal the tier-1 list and the Theming page; JSDoc on every
