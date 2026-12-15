@@ -32,7 +32,8 @@ Manual and deliberate; nothing publishes on merge.
 - A new changeset goes in `.changeset/` (root). `.changeset/pre/` holds changesets an earlier
   `next.N` release already consumed, moved there by `changeset version` in pre mode; a file placed
   there by hand is treated as released and never bumps a version. CI fails a PR that adds one there
-  (`tools/changesets/check-changeset-pre-dir.mjs`).
+  (`tools/changesets/check-changeset-pre-dir.mjs`), except a file the release bot's
+  `chore(release): changesets version` commit added, which the PR `next` → `main` carries.
 - `tools/changesets/check-release-lane.mjs` refuses a branch other than `main` without `pre.json`,
   and `main` with it.
 
