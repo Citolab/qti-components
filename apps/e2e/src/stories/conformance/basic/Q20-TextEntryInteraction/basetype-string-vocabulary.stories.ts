@@ -168,12 +168,12 @@ export const Q20_L1_D105: Story = {
   }
 };
 
-// The suite text says the input must be at least 4 characters wide, but the class it names
-// is qti-input-width-5, which the spec does not describe. Todo until the suite and the spec agree.
+// The item uses qti-input-width-5, which the shared vocabulary document does not list. The suite's author
+// confirmed the class is intended and the document is missing it
+// (https://github.com/1EdTech/qti-conformance/issues/206#issuecomment-7594091603). The criterion asks for
+// an input at least 4 characters wide.
 export const Q20_L1_D112: Story = {
   name: 'Q20-L1-D112',
-  // todo: https://github.com/1EdTech/qti-conformance/issues/206
-  tags: ['todo'],
   loaders: [
     async () => ({
       xml: await getItemByUri('assets/qti-conformance/Basic/Q20/text-entry-sv-2j.xml')
