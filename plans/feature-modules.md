@@ -1,7 +1,7 @@
 # Feature modules: load only the QTI a test or item uses
 
-Status: **to investigate** (proposed 2026-12-03, not decided). Slot: `ROADMAP.md` → "Not yet in a
-sub-roadmap"; a decision is due with roadmap 1 T8 (it fixes the processing order that features
+Status: **to investigate** (proposed 2026-12-03, not decided). Slot: [roadmap 8](roadmap-basic-profile.md)
+(since 2026-12-14); a decision was due with roadmap 1 T8 (it fixes the processing order that features
 would hook into), building it after 10.0.
 
 Widened 2026-12-04 with the user: a **basic profile** (below), a frontend-only `qti-test` without
@@ -352,7 +352,7 @@ Moving it means hooks in `test-navigation` and the state mixin, not new logic. T
   instead of counting itself. It moves to the time module.
 
 The host members that are about time (`clock`, `timing-save-interval`, `pause-when-hidden`) move to
-the module with it ([host-api.md](host-api.md) → Open decisions).
+the module with it ([host-api-decisions.md](host-api-decisions.md) → Open decisions).
 
 ### Sizing option (a), 2026-12-08
 
@@ -363,7 +363,7 @@ Option (a), sized before the user decides. 10.0 would ship two entries:
 - **advanced:** today's `qti-test`.
 
 Read from source on `next` (f8e6b11b), not run. Line counts are approximate. The work is roadmap 5
-phase 19 ([roadmap-host-api.md](roadmap-host-api.md)).
+phase 19 ([roadmap-basic-profile.md](roadmap-basic-profile.md), roadmap 8).
 
 **What the counts say.** All of (a) is about **2½ phases**, so by the reading rule it is **(b)**.
 A partial (a) is about **1¼ phases**, but the cheap features are not simultaneous submission and
@@ -596,7 +596,7 @@ Each is a question for the user, with a recommendation.
 
 Holds again since 2026-12-09: the basic profile is not in 10.0 (parked, above), so 10.0's API is
 not touched by it. Its questions (an entry point, a hook, selection no longer automatic) are kept
-in [host-api.md](host-api.md) → Decided, the basic profile, for the experiment after 10.0.
+in [host-api-decisions.md](host-api-decisions.md) → Decided, the basic profile, for the experiment after 10.0.
 
 This must only extend what 10.0 defines in [host-api.md](host-api.md), never change it:
 

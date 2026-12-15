@@ -31,6 +31,10 @@ import { css, html } from 'lit';
  *                                                  the filled look only
  *   --button-selected-background-color, --button-selected-color
  *                                                  a toggle that is on (the host carries :state(selected))
+ *   --button-padding-inline, --button-border-width, --button-min-inline-size
+ *                                                  the box's inner space, its edge and its least width
+ *   --button-justify-content, --button-gap          where the content sits and the space between its
+ *                                                  pieces (a list row: number, icon, name at the start)
  *
  *   --test-button-<same>                           aliases of the names above
  */
@@ -40,7 +44,7 @@ const content = css`var(--qti-color-base-content, var(--qc-color-base-content, v
 const neutral = css`var(--qti-color-neutral, var(--qc-color-neutral, var(--cito-color-neutral, CanvasText)))`;
 const neutralContent = css`var(--qti-color-neutral-content, var(--qc-color-neutral-content, var(--cito-color-neutral-content, Canvas)))`;
 const radius = css`var(--button-border-radius, var(--test-button-border-radius, var(--qti-radius-field, var(--qc-radius-field, var(--cito-radius-field, 0.2rem)))))`;
-const borderWidth = css`var(--qti-border-width, var(--qc-border-width, var(--cito-border-width, 1px)))`;
+const borderWidth = css`var(--button-border-width, var(--qti-border-width, var(--qc-border-width, var(--cito-border-width, 1px))))`;
 
 /**
  * A test control is drawn on an inner element (`.control`, part "button"), never on its host.
@@ -70,11 +74,12 @@ export const form = css`
   display: flex;
   flex: 1 1 auto;
   align-items: center;
-  justify-content: center;
-  gap: 0.375em;
+  justify-content: var(--button-justify-content, center);
+  gap: var(--button-gap, 0.375em);
   box-sizing: border-box;
   min-block-size: var(--button-size, var(--test-button-size, 2.25rem));
-  padding: 0 0.875rem;
+  min-inline-size: var(--button-min-inline-size, auto);
+  padding: 0 var(--button-padding-inline, 0.875rem);
   font: inherit;
   line-height: 1.25;
   cursor: pointer;

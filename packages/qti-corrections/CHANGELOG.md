@@ -1,5 +1,13 @@
 # @qti-components/corrections
 
+## 1.0.0-next.30
+
+### Patch Changes
+
+- [#578](https://github.com/Citolab/qti-components/pull/578) [`7ffa372`](https://github.com/Citolab/qti-components/commit/7ffa372e2ec7fe624f55617fc74b08e24953bfb5) Thanks [@herrKlein](https://github.com/herrKlein)! - `test-show-correct-response` paints from the `--button-*` slots, as the other test controls do. While the correct response is shown it takes `--button-selected-background-color` and `--button-selected-color`, so a page gives the on state its own look without a selector on the control (a page's `[shown]` rule is not needed any more). The box also reads `--button-background-color`, `--button-color`, `--button-border-color`, `--button-border-radius` and `--button-size`; with no slot set, the look is the same as before. See `plans/host-migration/qti-player.md` (the corrections toggle's selected look).
+- Updated dependencies [[`cea924e`](https://github.com/Citolab/qti-components/commit/cea924e8342864f51e68496a0bbd6ce46862159f)]:
+  - @qti-components/test@2.0.0-next.61
+
 ## 1.0.0-next.29
 
 ### Major Changes

@@ -148,7 +148,7 @@ Do: rename the `--test-button-*` values to `--button-*` (`--button-size`, `--but
 `--button-hover-background-color`, `--button-active-background-color`, `--button-primary-*`,
 `--button-selected-*`); the same names as CitoTestUit and Kennisnet (see their entries). The slots
 are host API (CONTRACT §8, `plans/host-api.md` → Styling item 3): a rename or removal is a major.
-Evidence: the host survey in `plans/host-api.md` → Decided (2026-12-08), not re-read here; the
+Evidence: the host survey in `plans/host-api-decisions.md` → Decided (2026-12-08), not re-read here; the
 qti-player source is not in this checkout.
 
 ### Buttons and fields inherit the text size (roadmap 5 phase 10, tokens only)
@@ -156,7 +156,7 @@ qti-player source is not in this checkout.
 Status: recommended; nothing breaks on upgrade
 Members: `test-zoom-reset::part(button)` and `test-character-sheet::part(button)` `font-size`
 Do: set `font-size` on the element (or `qti-test`) instead of on the part; buttons and the text
-fields inherit it. Hosts style with tokens only (`plans/host-api.md` → Decided, 2026-12-10).
+fields inherit it. Hosts style with tokens only (`plans/host-api-decisions.md` → Decided, 2026-12-10).
 Evidence: read from `examples/examenkompas/index.html:63,66`, not run
 
 ### Hosts style with tokens only; plugin-api is internal (roadmap 5 phase 10)
@@ -167,8 +167,8 @@ Members: `::part(button)`, `::part(feedback)`, `::part(sheet)`, `--qti-bookmark-
 `qc-feedback-show`
 Do: style the examples with tokens only (`plans/host-api.md` → Styling, decided 2026-12-10): the
 buttons with the `--button-*` slots (rename `--test-button-*`), feedback colours with
-`--qc-color-info`, `-success`, `-warning`; `--qc-color-bookmark` and `--qc-size-sheet` are
-component tokens still to build. `plugin-api` is internal: move `test-color-scheme` into our
+`--qc-color-info`, `-success`, `-warning`; `--qc-color-bookmark` is a component token still to
+build (`--qc-size-sheet` dropped 2026-12-14: set `font-size` on `test-character-sheet`). `plugin-api` is internal: move `test-color-scheme` into our
 packages or drop it from the examples. `qc-feedback-show` and `qc-item-rubric-placement` are
 renamed `qc-item-feedback-show` and `qc-item-rubric-place` (decided in `plans/host-api.md`, not
 built yet); listen to the new names once they ship; the old names stay as aliases for one major.
@@ -316,16 +316,57 @@ Evidence: read from the example pages and qti-components source, not run
 
 ### A column of its own for the reading texts: `qc-item-stimulus-place` (#573)
 
-Status: recommended (10.0 prerelease; nothing breaks)
-Members: `qc-item-stimulus-place` (cancelable, `{ identifier, href, element, item }`)
+Status: done in the examples (Citolab/qti-player#18, 2026-12-14)
+Members: `qc-item-stimulus-place` (cancelable, `{ identifier, href, element, item }`),
+`updateStimulusRef(target)`
 Do: `examen` can bring back its reading-text column. Listen to `qc-item-stimulus-place` on
 `qti-test` (added before the test loads, in the page's module script), `preventDefault()`, and put
 the text in the page's own column with `detail.element.updateStimulusRef(column)`, once per `href`
 (the questions of one opgave share it; the method resolves the texts' relative stylesheets and keeps
-their language). The items' own `data-stimulus-idref` slots then stay empty, so the page no longer
-removes them. It replaces the earlier script on the internal `qti-assessment-stimulus-ref-connected`,
-which removed the item's slot so the player would fill the page's slot instead. The test does not
+their language). The items' own `data-stimulus-idref` slots then stay empty; the page hides their
+empty `qti-layout-col6` with a rule in `test-container`'s template, so the question takes the row. It
+replaces the earlier script on the internal `qti-assessment-stimulus-ref-connected`, which removed the item's slot so the player would fill the page's slot instead. The test does not
 wait for the page's text: it can arrive after `qc-test-navigated`. Then update the page's "Over dit
 voorbeeld" dialog and qti-player's CLAUDE.md, which say the column waits for this hook.
 Evidence: read from `examples/examen/index.html:61-64` (now) and from Citolab/qti-player commit
 7199ec2 (the column on the internal event), not run
+Done: `examen` puts each text behind a tab of its own (an opgave can have two), and a `focusin` in a
+question brings its text to the front; the new `peilinglezen` page uses the same hook. Both run in
+qti-player's browser tests (`Examen.test.ts`, `Peilinglezen.test.ts`) on next.85.
+
+### Tokens for the button box and for feedback (#571, roadmap 5 phase 23)
+
+Status: recommended (10.0 prerelease; nothing breaks)
+Members: `--button-padding-inline`, `--button-border-width`, `--button-min-inline-size`,
+`--button-justify-content`, `--button-gap` (new slots); `--qc-color-feedback`,
+`--qc-color-feedback-accent`, `--qc-shadow-feedback` (new optional inputs)
+Do: bring back the looks the pages gave up with `::part()` (qti-player #15):
+
+- Feedback (`formatief` 146, `rekenen` 115, `vraagtypen` 163, `adaptief-item` 113, `adaptief-toets`
+  118): next to the `--fb` per class, set `--qc-color-feedback: color-mix(in oklab, var(--fb) 12%,
+transparent)`, `--qc-color-feedback-accent: var(--fb)` and `--qc-shadow-feedback: none` on
+  `qti-feedback-block`, the callout they had; on `qti-feedback-inline` the fill and `none` for the
+  shadow. The text colour can stay or go.
+- Question-list rows (`examenkompas` 84, `wikiwijs-formative` 87, `wikiwijs-summative` 88): set
+  `--button-justify-content: flex-start`, `--button-padding-inline` and `--button-gap` on `.row` /
+  `.nav-row` and drop the `.row-text` wrapper spans and their rule.
+- The circles and tool buttons of `examenkompas`: `--button-min-inline-size`, `--button-padding-inline`
+  and `--button-border-width: 2px` where it had `::part(button)` before.
+- The character sheet (`examenkompas` 63): no `--qc-size-sheet`; its sheet is `20em` wide now, so the
+  page's `test-character-sheet { font-size: 1.25rem; }` makes it 25rem (22rem before, through
+  `::part(sheet)`); set the `font-size` that gives the width wanted.
+
+Not in this change, 10.x: a disabled look of its own (`test-end-attempt[disabled]` in `vraagtypen`
+before) and `--qc-color-bookmark`.
+Evidence: read from the example pages and qti-player commit 4db6d37, not run
+
+### The question number in `<template item-ref>`: `item.index`
+
+Status: recommended (10.0 prerelease; nothing breaks)
+Members: `<template item-ref>`'s `xmlDoc`, `identifier` and `item` (with the `StampItem` fields)
+Do: `peilinglezen` can number its questions: `{{ item.index }}` in the page's `<template item-ref>`
+prints each question's number, also with a whole section on screen, where a stamp's `activeItem`
+cannot say which question it belongs to. Then take "the question number per item" off the page's
+"Niet overgenomen" list and out of qti-player's CLAUDE.md. Pages that only place `{{ xmlDoc }}`
+change nothing: that was already what the template rendered, and is now in the contract.
+Evidence: read from `examples/peilinglezen/index.html` (Citolab/qti-player#18), not run

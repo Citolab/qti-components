@@ -3,13 +3,14 @@ paths:
   - 'packages/qti-test/src/**'
   - 'packages/qti-item/src/**'
   - 'plans/host-api.md'
+  - 'plans/host-api-decisions.md'
   - 'plans/host-migration/**'
 ---
 
 # Host API and migration notes
 
-`plans/host-api.md` is the host API: what implementing parties may use, change and rely on, and
-every decision about it. A member not on that page is internal (`@internal`, stripped in phase 10).
+`plans/host-api.md` is the host API: what implementing parties may use, change and rely on.
+`plans/host-api-decisions.md` holds every decision about it, and the open ones. A member not on that page is internal (`@internal`, stripped in phase 10).
 `plans/host-migration/{kennisnet,citotestuit,peilinglezen,examenkompas,qti-player}.md` say what each host uses
 and must do. In the same commit as the change:
 
@@ -19,5 +20,5 @@ and must do. In the same commit as the change:
   a `recommended` entry to the affected hosts' files, naming the workaround it replaces.
 - A survey that shows a host using a member writes it into that host's file.
 - Entries found by reading source, not running the host, say so.
-- A decision goes into `host-api.md` → Decided; the roadmap phase that finds it gets a line under
+- A decision goes into `host-api-decisions.md` → Decided; the roadmap phase that finds it gets a line under
   Found.

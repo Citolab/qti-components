@@ -21,7 +21,7 @@ import type { QtiTest } from '@qti-components/test';
  *
  * Here a section selects 3 of its 2 items. With the seed `with-replacement` the luggage question
  * (`ITM-choice`) comes twice: the second time as its clone `ITM-choice#2`, an item session of its
- * own (decided 2026-11-27, `plans/host-api.md` → Decided).
+ * own (decided 2026-11-27, `plans/host-api-decisions.md` → Decided).
  */
 const meta: Meta = {
   title: 'QTI behaviour/Selection with replacement',

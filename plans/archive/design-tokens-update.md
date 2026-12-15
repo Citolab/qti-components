@@ -1,16 +1,19 @@
 # Design tokens update
 
-Status: proposal (2026-12-14, with the user), not planned. Roadmap 5 phase 23
-([roadmap-host-api.md](roadmap-host-api.md)) holds the steps; `ROADMAP.md` does not list it yet.
-Reference: qti-theme `CONTRACT.md` §8 (tokens) and §11 (override contract); `host-api.md` →
-Decided, 2026-12-10, "Hosts style with tokens only".
+Status: decided and built 2026-12-14 (roadmap 5 phase 23, issue #571), not as proposed here. What
+shipped and what was rejected is `host-api-decisions.md` → Decided, "Tokens for the button box and for
+feedback"; this page stays as the proposal it was. In short: §1 shipped as five `--button-*` slots
+(new names, not `--test-button-*`); §2 became three optional feedback inputs a host sets per
+feedback element (no `--qc-depth` shadow, no `bubble | callout` keyword, no verdict read from a
+class); §3 dropped (a `qc-` name is an input, never declared by the theme); §4 not done. The
+evidence below was counted before qti-player dropped every `::part()` rule (qti-player 4db6d37).
 
 ## Why
 
 10.0 makes parts internal: a host may style with tokens, and a `::part()` rule may break in any
 minor. Hosts still reach a few looks only through `::part()`, so each of those needs a token, a
 derived value hosts may read, or a decision that hosts do not get it (ROADMAP.md → "Left before
-10.0", the `::part()` decision; "Not yet in a sub-roadmap", the tokens row).
+10.0", the `::part()` decision; "Also in 10.x", the tokens row).
 
 Evidence, qti-player's examples on `10.0.0-next.81` (other hosts not audited yet):
 

@@ -59,7 +59,8 @@ Vitest projects (`vitest.config.ts`): `stories` runs every story's play function
 
 | Question                                         | Owner                                                  |
 | ------------------------------------------------ | ------------------------------------------------------ |
-| What hosts may use, every API decision           | `plans/host-api.md`                                    |
+| What hosts may use                               | `plans/host-api.md`                                    |
+| Every host API decision, and the open ones       | `plans/host-api-decisions.md`                          |
 | Where QTI is silent or ambiguous, what we chose  | `plans/qti-decisions.md`                               |
 | What each host uses and must change              | `plans/host-migration/*.md`                            |
 | What is built when, what is decided before it    | `plans/ROADMAP.md` and the roadmaps it lists           |
@@ -79,8 +80,8 @@ Read the matching rule before writing code in an area, even if it has not loaded
   ambiguous, or knowingly deviate from it, add an entry to `plans/qti-decisions.md` in the same
   change: the QTI references, what it leaves open, what we chose, what we rejected and the date.
   It is the source for the public "how we read QTI" documentation, so it holds every such decision,
-  past and new, also when the decision is recorded elsewhere too (`host-api.md`, a roadmap, a host
-  file). The host files say what a host must change; this log says where our behaviour is our own.
+  past and new, also when the decision is recorded elsewhere too (`host-api-decisions.md`, a roadmap, a
+  host file). The host files say what a host must change; this log says where our behaviour is our own.
 - **`qti-` belongs to 1EdTech.** A new name that is ours is `qc-` where names are shared: tokens
   (`--qc-*`) and events (`qc-*`). Existing names stay as they are (decided 2026-12-07): our
   elements (`test-*`, `item-*`, `qti-test`, `qti-item`), the older `qti-` events and `--qti-*`. An
@@ -155,18 +156,22 @@ Name the branch, the worktree and the PR number together when talking about any 
 - Ask before what others see: push, PR, merge, remote branch deletion, workflow run and release.
   Routine local git (worktrees, staging, deleting a merged or empty local branch) needs no ask.
   `.claude/settings.json` enforces the asks and denies.
-- A change into `next` that touches only `plans/` (plans, roadmaps, `host-migration/`) goes in one
-  go: approving its commit also approves the push, the PR and its auto-merge. Then remove the
-  worktree and local branch, and give the user `git push origin --delete <branch>` to run (the
-  hook and the deny rules block it here). Any other file in the diff, or a failing check, and the
-  asks above apply again.
-- Never `--admin`, never force-push, never push to `main` or `next` directly.
+- A change that touches only `plans/` (plans, roadmaps, `host-migration/`) needs no worktree and
+  no PR: in the root checkout on `next`, `git pull --ff-only origin next`, edit, commit, then
+  `git push origin next`. Approving its commit also approves the push. A change to
+  `plans/host-api.md` first passes `pnpm exec vitest run --project node tools/host-api`: CI runs
+  the tests on that push, but only after it has landed. The push bypasses the `ci` check of the
+  ruleset "Next" (it works with an admin's credentials). A rejected push (someone pushed first):
+  `git pull --rebase origin next`, then push again. Any file outside `plans/`, and the normal
+  route applies; `.claude/hooks/guard-git.mjs` refuses the rest.
+- Never `--admin`, never force-push, never push to `main` directly, nor to `next` except a
+  plans-only change as above.
 - No destructive git (`reset --hard`, `clean`, `checkout -- .`, `branch -D`, removing a worktree
   with changes) unless asked. Never revert changes you did not make; other sessions work in this
   repo in parallel. When unexpected modifications appear, stop and ask.
 - When reporting back: what changed and why, file references, which checks ran and which did not,
   and known gaps.
 - Work in a worktree; `.claude/hooks/guard-git.mjs` refuses commits in the root checkout on a lane
-  branch.
+  branch, except a plans-only commit on `next`.
 - Before a new check, hook or CI job: heavy verification (madge, attw, publint, the full suite)
   belongs in CI, not in the pre-commit hook.

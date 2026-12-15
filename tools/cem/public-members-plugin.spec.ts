@@ -81,7 +81,7 @@ describe('custom-elements.json', () => {
     .replace(/\n## What you may and may not do\n[\s\S]*?(?=\n## )/, '');
   // Every name it writes as code: `src`, `configContext`, `setOutcomes(outcomes)` → setOutcomes.
   const namesOnHostApi = new Set([...reference.matchAll(/`([A-Za-z_$][\w$]*)/g)].map(match => match[1]));
-  // host-api.md → Decided: `updateAssessmentItemView(item, view)` on `qti-test` and `qti-item` is API
+  // host-api-decisions.md → Decided: `updateAssessmentItemView(item, view)` on `qti-test` and `qti-item` is API
   // for subclasses (the corrections package overrides it), not `@internal`, and the page does not
   // name it in a table. Keep it public in the manifest; these are the only two exemptions.
   const SUBCLASS_API = new Set(['qti-test.updateAssessmentItemView', 'qti-item.updateAssessmentItemView']);

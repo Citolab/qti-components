@@ -1,5 +1,16 @@
 # @qti-components/extended
 
+## 1.0.0-next.18
+
+### Minor Changes
+
+- [#579](https://github.com/Citolab/qti-components/pull/579) [`cea924e`](https://github.com/Citolab/qti-components/commit/cea924e8342864f51e68496a0bbd6ce46862159f) Thanks [@herrKlein](https://github.com/herrKlein)! - Look: the sheet of `<test-character-sheet>` is `20em` wide instead of `20rem`, so `font-size` on the element scales it. There is no `--qc-size-sheet` token (decided against). Host migration: [qti-player](../plans/host-migration/qti-player.md) → "Tokens for the button box and for feedback".
+
+### Patch Changes
+
+- Updated dependencies [[`cea924e`](https://github.com/Citolab/qti-components/commit/cea924e8342864f51e68496a0bbd6ce46862159f)]:
+  - @qti-components/test@2.0.0-next.61
+
 ## 1.0.0-next.17
 
 ### Minor Changes

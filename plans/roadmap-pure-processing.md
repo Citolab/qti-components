@@ -1,5 +1,9 @@
 # Roadmap 3: response processing as pure functions
 
+**In short:** this roadmap makes response, outcome and template processing pure functions, the same
+code in the custom elements and under Node, checked by scoring vectors every engine runs (the .NET
+one too).
+
 The third sub-roadmap (see [ROADMAP.md](ROADMAP.md)): response, outcome and template processing as
 pure functions that run in the browser and under Node, from the same code. It starts when
 [roadmap 1](roadmap-qti-navigation.md) is done and runs next to roadmap 2 (the CitoTestUit pilot,

@@ -87,7 +87,25 @@ A reference to a single item within a section — this is what actually triggers
 
 Exposes an `assessmentItem` getter that returns the rendered `<qti-assessment-item>` once loaded. Dispatches `qc-item-ref-connected` with `{ identifier, href, category }` in the event detail.
 
-It also supports an optional `<template item-ref>` placed inside `<test-container>` for rendering extra per-item chrome (a bookmark, an index number, etc.) alongside the item — this uses the same [Heximal templates](https://github.com/heximal/templates) mechanism as `test-scoring-buttons` and `test-view-toggle` (see [Scoring & State](/qti-test/scoring-and-state/) and [View Helpers](/qti-test/view-helpers/)).
+It also supports an optional `<template item-ref>` placed inside `<qti-test>` for rendering your own markup around every item (a bookmark, a question number, etc.). It uses the same [Heximal templates](https://github.com/heximal/templates) mechanism as `test-scoring-buttons` and `test-view-toggle` (see [Scoring & State](/qti-test/scoring-and-state/) and [View Helpers](/qti-test/view-helpers/)), and renders with:
+
+- `xmlDoc`: the item. The template places it itself; a template without `{{ xmlDoc }}` renders no item.
+- `identifier`: the item instance (the item-ref identifier, `#2` for a `with-replacement` clone).
+- `item`: this item, with the same fields a `<test-stamp>` item has, such as `index` (its question number), `active`, `score` and `data`. Unset until the test has computed it.
+
+```html
+<qti-test navigate="section">
+  <template item-ref>
+    <section aria-label="Question {{ item.index }}">
+      <h2>Question {{ item.index }}</h2>
+      {{ xmlDoc }}
+    </section>
+  </template>
+  …
+</qti-test>
+```
+
+With a whole section on screen, this is where a question number goes: a stamp's `activeItem` cannot say which of the questions it belongs to.
 
 ## Shared texts (`qti-assessment-stimulus-ref`)
 

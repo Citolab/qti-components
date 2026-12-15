@@ -21,7 +21,7 @@ Check each and report what is missing:
 - **Host API**: a touched member in `plans/host-api.md` → entries in every affected
   `plans/host-migration/*.md`, linked from the changeset; JSDoc and site page updated.
 - **Roadmap**: a phase's status and steps ticked in this commit; anything that changed a decision
-  goes into `host-api.md` → Decided and a line under Found.
+  goes into `host-api-decisions.md` → Decided and a line under Found.
 - **VRT**: moved or renamed stories move their baselines; every re-blessed PNG opened and its
   change explained.
 - **Rules**: if the change had to break a rule in `CLAUDE.md` or `.claude/rules/`, the rule changes

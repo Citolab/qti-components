@@ -14,9 +14,9 @@ the whole design system.
 
 ## What a host may rely on (frozen, CONTRACT §11)
 
-Hosts style with tokens only (decided 2026-12-10, `plans/host-api.md` → Decided).
+Hosts style with tokens only (decided 2026-12-10, `plans/host-api-decisions.md` → Decided).
 
-- The tier-1 `--qc-*` inputs, the thirteen `--button-*` slots and the component tokens an element
+- The tier-1 `--qc-*` inputs, the eighteen `--button-*` slots and the component tokens an element
   documents with `@cssprop` (CONTRACT §8); `font-size` and `color-scheme` inherited from `qti-test`
   or `qti-item`; QTI element names (`qti-assessment-item-ref`, `qti-item-body`,
   `qti-feedback-block`) and the QTI shared vocabulary classes an item carries.

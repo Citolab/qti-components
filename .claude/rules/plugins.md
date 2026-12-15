@@ -1,7 +1,7 @@
 # Test plugins (`qti-extended`)
 
 - **Ours, placed by hosts.** The plugins are written by us; a host places them and does not write
-  its own (`plans/host-api.md` → Decided, 2026-12-10). A plugin uses the public API plus the plugin
+  its own (`plans/host-api-decisions.md` → Decided, 2026-12-10). A plugin uses the public API plus the plugin
   API that is internal to us (`@qti-components/test/plugin-api`, `computedContext` as a Lit
   context), and nothing else (`plugin-boundary.spec.ts`). When a plugin needs more, add it to the
   plugin API; never a private import from another package's internals.
@@ -13,4 +13,4 @@
   host API.
 - Bundled by the umbrella as `@citolab/qti-components/extended`, which registers them all; a host
   imports them there. `@qti-components/extended` imports the core packages directly, never the
-  umbrella (`plans/host-api.md` → Decided, 2026-12-12).
+  umbrella (`plans/host-api-decisions.md` → Decided, 2026-12-12).

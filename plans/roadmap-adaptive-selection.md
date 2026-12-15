@@ -1,5 +1,8 @@
 # Roadmap 4: adaptive selection (CAT)
 
+**In short:** this roadmap adds `qti-adaptive-selection`: a section whose items an external CAT
+engine chooses (IMS CAT 1.0), on 1's model and lifecycle.
+
 The fourth sub-roadmap (see [ROADMAP.md](ROADMAP.md)): `qti-adaptive-selection`, a section whose
 items an external CAT engine selects and orders one by one, through the IMS Computer Adaptive
 Testing 1.0 API. It starts when roadmap 2, the CitoTestUit server pilot, is done; it builds on

@@ -111,7 +111,7 @@ restoring on `next` (decided 2026-11-18):
 
 ## The item session lifecycle
 
-Roadmap 1 T3 (done 2026-11-30); the decisions that hosts see are in [host-api.md](host-api.md) →
+Roadmap 1 T3 (done 2026-11-30); the decisions that hosts see are in [host-api-decisions.md](host-api-decisions.md) →
 Decided. What the delivery keeps:
 
 - **The table** is `ITEM_LIFECYCLE` in `delivery` (`item-lifecycle.ts`, with its mermaid diagram and

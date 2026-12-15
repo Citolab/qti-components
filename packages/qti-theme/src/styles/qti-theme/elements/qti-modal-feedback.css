@@ -1,12 +1,14 @@
 /*
  * The feedback bubble, the same as qti-feedback-block: light grey, no border, large rounded corners and
  * a hard darker shadow. Its box stays the dialog's own (qti-modal-feedback.ts); the theme paints it.
+ * The host's inputs as on qti-feedback-block.
  */
 qti-modal-feedback::part(feedback) {
   border: 0;
   border-radius: var(--qti-feedback-radius);
-  background-color: var(--qti-callout-bg);
-  box-shadow: var(--qti-feedback-shadow);
+  background-color: var(--qc-color-feedback, var(--qti-callout-bg));
+  box-shadow: var(--qc-shadow-feedback, var(--qti-feedback-shadow));
+  border-inline-start: var(--qti-callout-accent-width) solid var(--qc-color-feedback-accent);
 }
 
 /* The dialog's padding is its spacing: no extra margin above the first or below the last paragraph. */

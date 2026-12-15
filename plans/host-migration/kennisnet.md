@@ -20,7 +20,10 @@ formative flow was run, in qti-player's wikiwijs example; the host itself was no
   their last check (`itemData`), whether an open question was graded, and the lock of each item in
   review (`disabled`, until `submit()` closes an individual part's items, Q-60, 10.x). Use the
   release after PR #562: on `10.0.0-next.79` an item shown again in review lost its marks.
-- **Summative (toets): likely, not checked.** What the player does and where it lands on 10.0:
+- **Summative (toets): yes, on QTI in qti-player (2026-12-14).** `examples/wikiwijs-summative` and its
+  `tests/WikiwijsSummative.test.ts` run hand-in, grading the open question with `setOutcomes`, the
+  result, the review with the answer key and a reload after hand-in; the host itself was not run.
+  What the player does and where it lands on 10.0:
   - free Vorige/Volgende up to the furthest item reached (`maxIndex`), no Nakijken: the player's
     own navigation over `navigateTo`, as today;
   - "Toets inleveren" on the last item runs the item's response processing without counting
@@ -33,16 +36,14 @@ formative flow was run, in qti-player's wikiwijs example; the host itself was no
     screen fetches it again (run in `kennisnet.spec.ts`);
   - grading the open questions after hand-in, then the result: `external-scored="human"` and
     `setOutcomes`, with the verdict from the score (Q-54; "A hand-scored open question …" below).
-  - Not covered by any test: a host-shaped test of this flow is on the list before 10.0
-    (ROADMAP.md → Left before 10.0).
 - **Fixed for both (2026-12-13):** a resumed item whose attempts are used took a click on its
   choices (roadmap 5 phase 10 → Found); it no longer does, run in `kennisnet.spec.ts`. Use the
   release that carries the fix.
 - **Not in 10.0, the player keeps patching:** the "Juiste antwoord" heading and the verdict icons
   wait for `qc-item-answer-key-shown` and `qc-item-correction-shown` (roadmap 5 phase 9, 10.x);
   until then the shadow DOM patches stay, and they may break in a minor ("Not in the library, still
-  in the host" below). The looks the player sets with `::part()` need a token or are lost (ROADMAP.md
-  → Left before 10.0).
+  in the host" below). The looks the player sets with `::part()` need a token or are lost: decided
+  2026-12-14 (roadmap 5 phase 23), box slots and feedback inputs in 10.0, the rest in 10.x.
 
 ## Unreleased after 9.3.0
 
@@ -254,7 +255,7 @@ Members: `completionStatus` (item variables, test context, computed context)
 Do: stop reading `completionStatus === 'completed'` as "the candidate answered". It is now `not_attempted`
 until the item is shown, `unknown` while it is shown, and `completed` only after an attempt ended
 (`processResponse()` or end attempt). For "answered", read `valid && !isDefaultResponse` of each item
-in a `<test-stamp>` template inside `<test-navigation>` (decided 2026-12-09, host-api.md → Decided):
+in a `<test-stamp>` template inside `<test-navigation>` (decided 2026-12-09, host-api-decisions.md → Decided):
 the template gets `computedContext`, with every item, not only the one on screen. `<test-stamp>`
 comes from `@qti-components/extended` (see "The test plugins moved"), for example:
 
@@ -831,7 +832,7 @@ Members: `src`, `state` (a promise), `start-at`, `navigateTo`, `setOutcomes`, `u
 Do: keep `<test-navigation>` around `test-container`, as the player has it (`player.ts:37-41`).
 It ends attempts, closes used items and provides `computedContext`; without it Nakijken would never
 close an item and `<test-end-attempt>` does nothing (run). host-api.md listed it as deprecated;
-since 2026-12-09 it is not (host-api.md → Decided). Otherwise nothing beyond the entries above. `apps/e2e/src/tests/hosts/kennisnet.spec.ts`
+since 2026-12-09 it is not (host-api-decisions.md → Decided). Otherwise nothing beyond the entries above. `apps/e2e/src/tests/hosts/kennisnet.spec.ts`
 runs the player's flow in the shape this file describes: start-up with a promised state, resume from a stored 9.x
 session through `stateFromContexts`, the menu and Next/Previous through `navigateTo`, the hidden test
 behind the intro page, the reload of the item on screen after submit (`navigateTo` to the same item
@@ -919,7 +920,7 @@ Status: recommended; nothing breaks on upgrade
 Members: `::part(input)` and `::part(textarea)` `font-size: 1rem`
 Do: drop the `font-size` rules on the parts. The text entry's and extended text's field inherit the
 size around them, so `font-size` on `qti-test` (or the item's container) sets every field. Hosts
-style with tokens only (`plans/host-api.md` → Decided, 2026-12-10).
+style with tokens only (`plans/host-api-decisions.md` → Decided, 2026-12-10).
 Evidence: read from `shell/src/lib/styles/qti/text-entry-interaction.scss:23` and
 `extended-text-interaction.scss:8` (PrototypesQTI checkout), not run
 

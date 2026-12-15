@@ -1,6 +1,6 @@
 # QTI 3 XSD, vendored
 
-The schemas the support matrix reads (roadmap 5 phase 17, [qti-support-matrix.md](../../../plans/qti-support-matrix.md),
+The schemas the support matrix reads (roadmap 5 phase 17, [qti-support-matrix.md](../../../plans/archive/qti-support-matrix.md),
 decision 1). Vendored byte for byte: do not reformat, trim or edit them. The SHA-256 below is the
 check; a changed file means a new pin, not an edit.
 

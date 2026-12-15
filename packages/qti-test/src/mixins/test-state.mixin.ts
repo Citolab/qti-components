@@ -378,7 +378,7 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
     /**
      * Answers for items this test does not present are not restored, and the next state leaves them
      * out: a selection (`qti-selection`) that leaves an item out, or a revised test. Said, not silent
-     * (roadmap 1 T4, `plans/host-api.md` → Decided).
+     * (roadmap 1 T4, `plans/host-api-decisions.md` → Decided).
      */
     #warnLeftOut(state: QtiTestState): void {
       const presented = new Set(this.testContext.items.map(item => item.identifier));

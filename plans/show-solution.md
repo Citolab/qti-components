@@ -1,7 +1,7 @@
 # `show-solution`: the solution state as QTI defines it
 
 Moved out of roadmap 5 phase 18 into 10.x on 2026-12-10, with the user. The decision is
-[qti-decisions.md](qti-decisions.md) Q-56 and [host-api.md](host-api.md) → Decided, "The solution
+[qti-decisions.md](qti-decisions.md) Q-56 and [host-api-decisions.md](host-api-decisions.md) → Decided, "The solution
 state". This file holds what is left to build, and what was found while starting it. When it is
 built, its decisions stay in those two files and this file is deleted.
 

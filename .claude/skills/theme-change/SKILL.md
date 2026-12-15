@@ -22,7 +22,7 @@ Read `.claude/rules/theme.md` and the CONTRACT.md sections the change touches.
 
 ## 2. Classify for hosts
 
-Hosts style with tokens only (`plans/host-api.md` → Decided, 2026-12-10): the `--qc-*` inputs, the
+Hosts style with tokens only (`plans/host-api-decisions.md` → Decided, 2026-12-10): the `--qc-*` inputs, the
 `--button-*` slots and the component tokens are host API; parts, states and the layers (brand
 included) are ours.
 

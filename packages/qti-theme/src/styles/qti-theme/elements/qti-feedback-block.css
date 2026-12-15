@@ -2,11 +2,18 @@
  * A speech bubble: a reply to the candidate's answer. Light grey, no border, large rounded corners and
  * a hard darker shadow just below it. Painted on the `feedback` part: that box exists only while the
  * feedback shows, so a hidden feedback draws nothing.
+ *
+ * A host repaints it with three optional inputs (CONTRACT §8), read here and not in tier 2 so that a
+ * value set on one feedback element (a colour per verdict, by the item's own class) reaches its part:
+ * `--qc-color-feedback` the fill, `--qc-shadow-feedback` the shadow, `--qc-color-feedback-accent` a bar
+ * on the start side. Unset, the accent leaves the border invalid at computed-value time, so no bar is
+ * drawn and the box keeps today's size.
  */
 qti-feedback-block::part(feedback) {
   border-radius: var(--qti-feedback-radius);
-  background-color: var(--qti-callout-bg);
-  box-shadow: var(--qti-feedback-shadow);
+  background-color: var(--qc-color-feedback, var(--qti-callout-bg));
+  box-shadow: var(--qc-shadow-feedback, var(--qti-feedback-shadow));
+  border-inline-start: var(--qti-callout-accent-width) solid var(--qc-color-feedback-accent);
   padding: var(--qti-padding-box);
   margin-top: var(--qti-gap);
 }

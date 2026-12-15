@@ -1,5 +1,22 @@
 # @qti-components/test
 
+## 2.0.0-next.62
+
+### Minor Changes
+
+- [#582](https://github.com/Citolab/qti-components/pull/582) [`7f10625`](https://github.com/Citolab/qti-components/commit/7f106258c5ac728619ef45f562b89dd9216d746f) Thanks [@herrKlein](https://github.com/herrKlein)! - The data a `<template item-ref>` renders with is host API: `xmlDoc` (the item, placed by the template), `identifier` (the item instance) and `item` with the stamp item's fields, so `{{ item.index }}` prints the question number next to every question, also when a whole section shows at once. Nothing changes in behaviour. Host migration: [qti-player](../plans/host-migration/qti-player.md) → "The question number in `<template item-ref>`".
+
+## 2.0.0-next.61
+
+### Minor Changes
+
+- [#579](https://github.com/Citolab/qti-components/pull/579) [`cea924e`](https://github.com/Citolab/qti-components/commit/cea924e8342864f51e68496a0bbd6ce46862159f) Thanks [@herrKlein](https://github.com/herrKlein)! - Tokens for the button box and for feedback ([#571](https://github.com/Citolab/qti-components/issues/571)). Five new `--button-*` slots: `--button-padding-inline`, `--button-border-width` and `--button-min-inline-size` on every button, and `--button-justify-content` and `--button-gap` on the test controls, so a question-list row can put its content at the start. Three new optional inputs for feedback: `--qc-color-feedback` (the fill), `--qc-color-feedback-accent` (a bar on the start side) and `--qc-shadow-feedback` (the shadow), which a host can set per feedback element through the item's own class for a colour per verdict. Every default is today's look. Host migration: [qti-player](../plans/host-migration/qti-player.md) → "Tokens for the button box and for feedback".
+
+### Patch Changes
+
+- Updated dependencies [[`cea924e`](https://github.com/Citolab/qti-components/commit/cea924e8342864f51e68496a0bbd6ce46862159f)]:
+  - @qti-components/theme@3.0.0-next.13
+
 ## 2.0.0-next.60
 
 ### Minor Changes

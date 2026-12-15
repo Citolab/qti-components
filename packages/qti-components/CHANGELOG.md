@@ -1,5 +1,23 @@
 # @citolab/qti-components
 
+## 10.0.0-next.87
+
+### Minor Changes
+
+- [#582](https://github.com/Citolab/qti-components/pull/582) [`7f10625`](https://github.com/Citolab/qti-components/commit/7f106258c5ac728619ef45f562b89dd9216d746f) Thanks [@herrKlein](https://github.com/herrKlein)! - The data a `<template item-ref>` renders with is host API: `xmlDoc` (the item, placed by the template), `identifier` (the item instance) and `item` with the stamp item's fields, so `{{ item.index }}` prints the question number next to every question, also when a whole section shows at once. Nothing changes in behaviour. Host migration: [qti-player](../plans/host-migration/qti-player.md) → "The question number in `<template item-ref>`".
+
+## 10.0.0-next.86
+
+### Minor Changes
+
+- [#579](https://github.com/Citolab/qti-components/pull/579) [`cea924e`](https://github.com/Citolab/qti-components/commit/cea924e8342864f51e68496a0bbd6ce46862159f) Thanks [@herrKlein](https://github.com/herrKlein)! - Look: the sheet of `<test-character-sheet>` is `20em` wide instead of `20rem`, so `font-size` on the element scales it. There is no `--qc-size-sheet` token (decided against). Host migration: [qti-player](../plans/host-migration/qti-player.md) → "Tokens for the button box and for feedback".
+
+- [#579](https://github.com/Citolab/qti-components/pull/579) [`cea924e`](https://github.com/Citolab/qti-components/commit/cea924e8342864f51e68496a0bbd6ce46862159f) Thanks [@herrKlein](https://github.com/herrKlein)! - Tokens for the button box and for feedback ([#571](https://github.com/Citolab/qti-components/issues/571)). Five new `--button-*` slots: `--button-padding-inline`, `--button-border-width` and `--button-min-inline-size` on every button, and `--button-justify-content` and `--button-gap` on the test controls, so a question-list row can put its content at the start. Three new optional inputs for feedback: `--qc-color-feedback` (the fill), `--qc-color-feedback-accent` (a bar on the start side) and `--qc-shadow-feedback` (the shadow), which a host can set per feedback element through the item's own class for a colour per verdict. Every default is today's look. Host migration: [qti-player](../plans/host-migration/qti-player.md) → "Tokens for the button box and for feedback".
+
+### Patch Changes
+
+- [#578](https://github.com/Citolab/qti-components/pull/578) [`7ffa372`](https://github.com/Citolab/qti-components/commit/7ffa372e2ec7fe624f55617fc74b08e24953bfb5) Thanks [@herrKlein](https://github.com/herrKlein)! - `test-show-correct-response` paints from the `--button-*` slots, as the other test controls do. While the correct response is shown it takes `--button-selected-background-color` and `--button-selected-color`, so a page gives the on state its own look without a selector on the control (a page's `[shown]` rule is not needed any more). The box also reads `--button-background-color`, `--button-color`, `--button-border-color`, `--button-border-radius` and `--button-size`; with no slot set, the look is the same as before. See `plans/host-migration/qti-player.md` (the corrections toggle's selected look).
+
 ## 10.0.0-next.85
 
 ### Minor Changes
