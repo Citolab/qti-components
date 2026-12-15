@@ -1,6 +1,9 @@
 {
   "extends": ["astro/tsconfigs/strict", "../../tsconfig.json"],
   "compilerOptions": {
+    // The site emits nothing; the base's `declaration` makes `astro check` demand portable
+    // types for `content.config.ts`, which Starlight's zod 4 schemas cannot give.
+    "declaration": false,
     "experimentalDecorators": true,
     "useDefineForClassFields": false
   },

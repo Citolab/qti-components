@@ -18,5 +18,5 @@ paths:
   no screenshots of components.
 - **Every public member** (in `plans/host-api.md`) has JSDoc: a description, `@fires`, `@csspart`,
   `@cssstate`. A change to a public member updates its site page in the same PR.
-- The site type-checks and builds in CI, `astro check && astro build` (planned, roadmap G4; not
-  enforced yet).
+- The site type-checks and builds in CI (`astro check && astro build`), and the build fails on a
+  broken internal link or anchor in a page (`starlight-links-validator`).
