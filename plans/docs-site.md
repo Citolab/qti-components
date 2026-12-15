@@ -4,25 +4,25 @@ Plan for [qti-components.citolab.nl](https://qti-components.citolab.nl/) (`apps/
 Roadmap 5 phase 25 builds it; phase 16 (prose out of Storybook) follows in 10.x. Proposed
 2026-12-14; the design direction (D5) is still the user's to choose.
 
-## Where it stands (2026-12-14)
+## Where it stands (2026-12-15)
 
 - **The live site documents 9.x.** `deploy-site.yml` builds `main` and runs only after a stable
   release; prereleases are skipped on purpose. So the hosts testing `10.0.0-next.x` (Kennisnet,
   CitoTestUit, QTI-Editor, Examenkompas) have no docs online that match what they run; the content
   on `next` already describes 10 (`src` on `qti-test`, `test-url` deprecated).
 - **When 5·11 merges `next` into `main`, the 9.x docs are gone**, unless something keeps them.
-- Starlight `^0.30.6` (old), the default look plus a green home page, 41 pages, no API reference,
-  no `llms.txt` (issue #252). (`astro check` was already a CI gate: the site's `build` script runs
-  it, and CI's `package` job builds every workspace package, the site too, on any site change.)
-- **D1 done (2026-12-15):** Astro 7.5, Starlight 0.43, `starlight-links-validator` fails the build
-  on a broken internal link or anchor in a page. Current Starlight has no versions of its own; the
-  community `starlight-versions` plugin snapshots the docs into the repo, the approach rejected
-  below, so D2 builds from the lanes as proposed. For D2: the pages link with absolute paths
-  (`/qti-test/…`), which Starlight does not prefix with a `base`, so `/next/` needs them rewritten
-  (or made relative, which the link check then has to accept).
+  Versions (D2) are parked (2026-12-15), so for now that is accepted.
+- **D1 is done** (#588): Astro 7.5 and Starlight 0.43; `astro check && astro build` gates CI (it
+  already did: the site's `build` script runs the check and CI's `package` job builds the site),
+  and `starlight-links-validator` fails the build on a broken internal link or anchor in a page.
+- **The home page is Starlight's own splash page** (hero, cards, one live demo), in the default
+  look, until D5. 40 pages, no API reference, no `llms.txt` (issue #252).
+- **"Extending interactions" is internal** (decided 2026-12-15): it lives only in Storybook
+  (`packages/qti-interactions/src/guides/`), not on the site.
 - `host-api.md` was 1985 lines: the reference sections (the surface), then the Decided log and
-  Open decisions (our reasoning), split off into `host-api-decisions.md` on 2026-12-14. `tools/host-api/host-api-members.ts` already
-  parses the reference sections, and the CEM (`custom-elements.json`) has every element's JSDoc.
+  Open decisions (our reasoning), split off into `host-api-decisions.md` on 2026-12-14.
+  `tools/host-api/host-api-members.ts` already parses the reference sections, and the CEM
+  (`custom-elements.json`) has every element's JSDoc.
 
 ## What the site is
 
@@ -85,7 +85,7 @@ in CI on a PR that touches the site, `host-api.md`, a package's public source or
 
 - **D1 Upgrade and gate (done 2026-12-15).** Starlight to current; `astro check && astro build`
   in CI; a link checker. Done when: CI fails on a type error or a broken link in the site.
-- **D2 Versions.** The deploy builds `main` → `/` and `next` → `/next/`, with the switcher and a
+- **D2 Versions (parked 2026-12-15, by the user).** The deploy builds `main` → `/` and `next` → `/next/`, with the switcher and a
   prerelease banner; the release workflow of 5·11 freezes `/9.x/` from the last 9 tag. Must land
   before 5·11. Done when: `/next/` shows the docs of the latest `10.0.0-next.x`, and a dry run of
   the 5·11 cut gives `/`, `/9.x/` and `/next/`.
@@ -94,11 +94,29 @@ in CI on a PR that touches the site, `host-api.md`, a package's public source or
   `host-api.md` has its pages and CI fails when they differ from a fresh run.
 - **D4 For LLMs.** `llms.txt`, `llms-full.txt`, `.md` per page, per version (issue #252). Done
   when: an agent given only `/next/llms.txt` finds every public member of 10.
-- **D5 Design.** A look of our own, chosen by the user (open below). Done when: the home page,
-  a guide, an API page and a live demo are restyled, in light and dark.
+- **D5 Design, last.** A look of our own, chosen by the user (open below), once the content and
+  the reference stand; until then the site keeps Starlight's default look. The home page should
+  read as a stable, production-ready player. Done when: the home page, a guide, an API page and a
+  live demo are restyled, in light and dark.
 
-D1–D4 before 10.0, so 10.0 ships with its reference and the 9.x docs are kept. D5 can land any
-time; the prose move out of Storybook stays phase 16 (10.x).
+D3 and D4 before 10.0, so 10.0 ships with its reference; D2 when versions are picked up again. D5
+comes last; the prose move out of Storybook stays phase 16 (10.x).
+
+### What versions would take (researched 2026-12-15, for when D2 resumes)
+
+- **Starlight has no versions of its own.** The community plugin `starlight-versions` (0.10.2,
+  "early development") copies the current docs into `src/content/docs/<version>/` on a dev-server
+  run, committed to the repo; the current docs are served at `/`, older ones at `/<version>/`, with
+  a version menu, an "older version" banner and search per version. A version cannot point to a
+  site deployed elsewhere.
+- **With our lanes** it means building the site from `next` ("10 (prerelease)" at `/` until 10.0),
+  or keeping 9 at `/` and the prerelease offline. An archived page's live demos import the
+  workspace packages, so a 9.x demo would run 10's code; the 9.x archive has to be made once from
+  the last 9 tag's content.
+- **The alternative** is one build per lane or tag into its own path plus a `versions.json` for a
+  small version menu of our own (as mkdocs' `mike` does; Vite and Vue do the same with a site per
+  major): every version's demos run its own code and `/` always matches a release, at the cost of
+  more deploy work.
 
 ## Open
 
