@@ -1,0 +1,58 @@
+---
+title: Home
+description: Web components that render and run 1EdTech QTI 3 assessment items and tests, in any web app.
+template: splash
+hero:
+  title: QTI Components
+  tagline: A QTI 3 player built as web components. Render items, run whole tests, score them and pick up where the candidate left off, in any web app.
+  actions:
+    - text: Get started
+      link: /getting-started/quick-start/
+      icon: right-arrow
+    - text: Read the introduction
+      link: /getting-started/introduction/
+      variant: minimal
+    - text: View on GitHub
+      link: https://github.com/Citolab/qti-components
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+import InteractionDemo from '../../components/InteractionDemo.astro';
+
+<CardGrid>
+  <Card title="Built on the standard" icon="approve-check">
+    Behaviour follows the QTI 3 schema and specification. Every 1EdTech conformance criterion is a test that runs on
+    every change; the [support matrix](/qti-support/) shows where each element stands.
+  </Card>
+  <Card title="A complete test player" icon="list-format">
+    Navigation, time limits, response and outcome processing, feedback, and [persist and
+    restore](/qti-test/persist-and-restore/), for whole tests, not only single items.
+  </Card>
+  <Card title="Every interaction" icon="puzzle">
+    All 20 QTI interaction types, each [documented](/interactions/overview/) with a live example.
+  </Card>
+  <Card title="Upgrades you can plan" icon="setting">
+    Semantic versioning. A renamed name keeps working, with a warning, for a whole major; the
+    [deprecations](/deprecations/) list says what replaces it.
+  </Card>
+  <Card title="Fits any stack" icon="laptop">
+    Plain custom elements: a Vite app, a React or Angular host, or a page without a build step.
+  </Card>
+  <Card title="Part of a toolkit" icon="open-book">
+    Works with the Citolab [QTI ecosystem](/qti-landscape/): an authoring editor, a converter and a playground.
+  </Card>
+</CardGrid>
+
+## Try it
+
+A real `<qti-choice-interaction>`, running on this page.
+
+<InteractionDemo>
+  <qti-choice-interaction response-identifier="RESPONSE" max-choices="1">
+    <qti-prompt>Pick one:</qti-prompt>
+    <qti-simple-choice identifier="A">It's just a picture</qti-simple-choice>
+    <qti-simple-choice identifier="B">It's a real web component</qti-simple-choice>
+  </qti-choice-interaction>
+</InteractionDemo>
