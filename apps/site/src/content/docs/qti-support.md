@@ -567,7 +567,7 @@ Totals: supported 339, partial 12, not supported 200.
 
 ## Conformance criteria
 
-Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (`criteria.json`). Status from the story's tags: `pass` runs and has a play function; `todo`, `xfail` and `no assert` are not passing yet; `no story` has none. 232 criteria: 213 pass, 19 todo, 0 xfail, 0 no assert, 0 no story.
+Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (`criteria.json`). Status from the story's tags: `pass` runs and has a play function; `todo`, `xfail` and `no assert` are not passing yet; `no story` has none. 232 criteria: 216 pass, 16 todo, 0 xfail, 0 no assert, 0 no story.
 
 | Criterion | Profile | Suite folder | Status | Story |
 | --- | --- | --- | --- | --- |
@@ -701,9 +701,9 @@ Basic and Advanced delivery criteria of the 1EdTech suite at the pinned commit (
 | `S4-L2-D11` | Advanced | S3 and S4 | pass | [advanced/S3-S4/s3-and-s4.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/S3-S4/s3-and-s4.stories.ts) |
 | `S4-L2-D12` | Advanced | S3 and S4 | pass | [advanced/S3-S4/s3-and-s4.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/S3-S4/s3-and-s4.stories.ts) |
 | `S4-L2-D1` | Advanced | S3 and S4 | pass | [advanced/S3-S4/s3-and-s4.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/S3-S4/s3-and-s4.stories.ts) |
-| `S5-L2-D1` | Advanced | S5 - Rubric Block in Sections | todo | [advanced/S5-RubricBlockInSections/s5-rubric-block-in-sections.todo.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/S5-RubricBlockInSections/s5-rubric-block-in-sections.todo.stories.ts) |
-| `S5-L2-D2` | Advanced | S5 - Rubric Block in Sections | todo | [advanced/S5-RubricBlockInSections/s5-rubric-block-in-sections.todo.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/S5-RubricBlockInSections/s5-rubric-block-in-sections.todo.stories.ts) |
-| `S5-L2-D3` | Advanced | S5 - Rubric Block in Sections | todo | [advanced/S5-RubricBlockInSections/s5-rubric-block-in-sections.todo.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/S5-RubricBlockInSections/s5-rubric-block-in-sections.todo.stories.ts) |
+| `S5-L2-D1` | Advanced | S5 - Rubric Block in Sections | pass | [advanced/S5-RubricBlockInSections/s5-rubric-block-in-sections.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/S5-RubricBlockInSections/s5-rubric-block-in-sections.stories.ts) |
+| `S5-L2-D2` | Advanced | S5 - Rubric Block in Sections | pass | [advanced/S5-RubricBlockInSections/s5-rubric-block-in-sections.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/S5-RubricBlockInSections/s5-rubric-block-in-sections.stories.ts) |
+| `S5-L2-D3` | Advanced | S5 - Rubric Block in Sections | pass | [advanced/S5-RubricBlockInSections/s5-rubric-block-in-sections.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/S5-RubricBlockInSections/s5-rubric-block-in-sections.stories.ts) |
 | `S9-L2-D1` | Advanced | T12 - Sections | pass | [advanced/T12-Sections/t12-sections.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/T12-Sections/t12-sections.stories.ts) |
 | `T1-L2-D1` | Advanced | T1 - Outcome Declaration | pass | [advanced/T1-OutcomeDeclaration/outcome-declaration.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/T1-OutcomeDeclaration/outcome-declaration.stories.ts) |
 | `T12-L2-D1` | Advanced | T12 - Sections | pass | [advanced/T12-Sections/t12-sections.stories.ts](https://github.com/Citolab/qti-components/blob/next/apps/e2e/src/stories/conformance/advanced/T12-Sections/t12-sections.stories.ts) |

@@ -382,6 +382,31 @@
       "sha": "f9e2d1e8b226dc6e4946cba77c45f2dfb9c96afd"
     },
     {
+      "path": "Advanced/S5/assessment.xml",
+      "from": "qti3.0/Advanced/S5 - Rubric Block in Sections/assessment.xml",
+      "sha": "514a02911ca16c7b92638639f0b69daf48aea8a7"
+    },
+    {
+      "path": "Advanced/S5/imsmanifest.xml",
+      "from": "qti3.0/Advanced/S5 - Rubric Block in Sections/imsmanifest.xml",
+      "sha": "a3075f84fecacfddb2b32a95e9c523fd47e0871d"
+    },
+    {
+      "path": "Advanced/S5/items/choice-multiple-cardinality.xml",
+      "from": "qti3.0/Advanced/S5 - Rubric Block in Sections/items/choice-multiple-cardinality.xml",
+      "sha": "781e7798736329daf1de726e14adb36506ed7026"
+    },
+    {
+      "path": "Advanced/S5/items/choice-single-cardinality.xml",
+      "from": "qti3.0/Advanced/S5 - Rubric Block in Sections/items/choice-single-cardinality.xml",
+      "sha": "53d64d6db7326cce54be88f18106301fcc38791a"
+    },
+    {
+      "path": "Advanced/S5/items/text-entry.xml",
+      "from": "qti3.0/Advanced/S5 - Rubric Block in Sections/items/text-entry.xml",
+      "sha": "2cf580edd14c0cd8eac7d3750e4b908d92188311"
+    },
+    {
       "path": "Advanced/T1/assessment.xml",
       "from": "qti3.0/Advanced/T1 - Outcome Declaration/assessment.xml",
       "sha": "caae7cdf19af7d019f3910c695f9eec9ec0aa624"

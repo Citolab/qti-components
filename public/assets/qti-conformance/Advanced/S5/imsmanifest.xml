@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest xmlns="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+          identifier="level2-S5-Rubric-Blocks-Sections" 
+          xsi:schemaLocation="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_imscpv1p2_v1p0.xsd">
+    <metadata>
+        <schema>QTI Package</schema>
+        <schemaversion>3.0.1</schemaversion>
+    </metadata>
+    <organizations/>
+    <resources>
+        <resource identifier="S5-rubric-block-sections-item1" type="imsqti_item_xmlv3p0" href="items/choice-single-cardinality.xml">   
+            <file href="items/choice-single-cardinality.xml"/>
+        </resource>
+        <resource identifier="S5-rubric-block-sections-item2" type="imsqti_item_xmlv3p0" href="items/choice-multiple-cardinality.xml">   
+            <file href="items/choice-multiple-cardinality.xml"/>
+        </resource>
+        <resource identifier="S5-rubric-block-sections-item3" type="imsqti_item_xmlv3p0" href="items/text-entry.xml">   
+            <file href="items/text-entry.xml"/>
+        </resource> 
+        <resource identifier="S5-RubricBlock-Sections" type="imsqti_test_xmlv3p0" href="assessment.xml">
+            <file href="assessment.xml"/>
+        </resource>
+    </resources>
+</manifest>
