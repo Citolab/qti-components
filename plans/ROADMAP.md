@@ -241,10 +241,11 @@ The phases' own dependencies are in [roadmap-host-api.md](roadmap-host-api.md) �
 
 The critical path is 5·25, then 5·11. Nothing else holds up the release.
 
-- [ ] **5·25 the docs site, D1–D4** ([docs-site.md](docs-site.md), added 2026-12-14): the live site
-      documents 9.x, so the hosts testing the prerelease have no docs online, and 5·11 would lose
-      the 9.x docs. Versions per major (`/`, `/next/`, `/9.x/`), the API reference generated from
-      `host-api.md` and the CEM, `llms.txt`, and CI checks that keep the site in sync with the code.
+- [ ] **5·25 the docs site, D3–D4** ([docs-site.md](docs-site.md), added 2026-12-14): the API
+      reference generated from `host-api.md` and the CEM, `llms.txt`, and CI checks that keep the
+      site in sync with the code. D1 (Astro 7, Starlight 0.43, link check) is done; D2, versions
+      per major, is parked (2026-12-15), so the hosts testing the prerelease still have no docs
+      online and 5·11 still loses the 9.x docs; the design (D5) comes last.
 - [ ] **5·11 ship the major** (its steps in [roadmap-host-api.md](roadmap-host-api.md)): every
       host-migration file complete; CitoTestUit, QTI-Editor and Examenkompas on a prerelease; the
       package READMEs point at `main`; the docs follow the cut; leave pre mode, cut `9.x`, merge
