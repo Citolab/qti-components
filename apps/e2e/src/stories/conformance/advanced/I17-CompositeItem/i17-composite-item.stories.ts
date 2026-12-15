@@ -93,7 +93,7 @@ const description = (story: string) => ({ docs: { description: { story } } });
 
 export const I17_L2_D1: Story = {
   name: 'I17-L2-D1',
-  // a11y-todo: phase G4 the text entry's input has no accessible name (axe "label"); the item gives it none
+  // a11y-todo: phase B1 (roadmap 6, naming rule Q-35) the text entry's input has no accessible name (axe "label")
   tags: ['a11y-todo'],
   parameters: description(
     'Display shakespeare_biography.xml where there are 3 distinct interactions presented to the candidate (2 choice and 1 text entry).'
@@ -144,7 +144,7 @@ export const I17_L2_D1: Story = {
 
 export const I9_L2_D1: Story = {
   name: 'I9-L2-D1',
-  // a11y-todo: phase G4 the text entry's input has no accessible name (axe "label"); the item gives it none
+  // a11y-todo: phase B1 (roadmap 6, naming rule Q-35) the text entry's input has no accessible name (axe "label")
   tags: ['a11y-todo'],
   parameters: description(
     'The system MUST score interaction response_1 as follows (SCORE_1 is evaluated using the <qti-match> operator): ' +
@@ -183,7 +183,7 @@ export const I9_L2_D1: Story = {
 
 export const I9_L2_D2: Story = {
   name: 'I9-L2-D2',
-  // a11y-todo: phase G4 the text entry's input has no accessible name (axe "label"); the item gives it none
+  // a11y-todo: phase B1 (roadmap 6, naming rule Q-35) the text entry's input has no accessible name (axe "label")
   tags: ['a11y-todo'],
   parameters: description(
     'The system MUST score interaction response_2 as follows (SCORE_2 is evaluated using the <qti-match> operator): ' +
@@ -222,7 +222,7 @@ export const I9_L2_D2: Story = {
 
 export const I9_L2_D3: Story = {
   name: 'I9-L2-D3',
-  // a11y-todo: phase G4 the text entry's input has no accessible name (axe "label"); the item gives it none
+  // a11y-todo: phase B1 (roadmap 6, naming rule Q-35) the text entry's input has no accessible name (axe "label")
   tags: ['a11y-todo'],
   parameters: description(
     'The system MUST score interaction response_3 as follows (SCORE_3 is evaluated using the <qti-map-response> operator): ' +
@@ -266,7 +266,7 @@ export const I9_L2_D3: Story = {
 
 export const I9_L2_D11: Story = {
   name: 'I9-L2-D11',
-  // a11y-todo: phase G4 the text entry's input has no accessible name (axe "label"); the item gives it none
+  // a11y-todo: phase B1 (roadmap 6, naming rule Q-35) the text entry's input has no accessible name (axe "label")
   tags: ['a11y-todo'],
   parameters: description(
     "The system MUST score the assessment as follows (SCORE is computed by summing; i.e., using the <qti-sum> operator, each interaction's subscore): " +
