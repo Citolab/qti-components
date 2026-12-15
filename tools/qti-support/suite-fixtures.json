@@ -2,6 +2,21 @@
   "suite": "b058156e3d7c7bcc45e18b1c5cb334d8e556c5e2",
   "files": [
     {
+      "path": "Advanced/I17/shakespeare_biography.xml",
+      "from": "qti3.0/Advanced/I17 - Composite Item/shakespeare_biography.xml",
+      "sha": "146557eaf99d5d944427d1cb97a55c1aaa44c9b4"
+    },
+    {
+      "path": "Advanced/I20/qti-shared-vocabulary-1.xml",
+      "from": "qti3.0/Advanced/I20 Shared Vocabulary CSS/qti-shared-vocabulary-1.xml",
+      "sha": "cdabe370df7dd8e21b752bd664ef1e82ff55bb7a"
+    },
+    {
+      "path": "Advanced/I20/qti-shared-vocabulary-2.xml",
+      "from": "qti3.0/Advanced/I20 Shared Vocabulary CSS/qti-shared-vocabulary-2.xml",
+      "sha": "30e72823484a89a66daf922c2aea134bcfbcfa7a"
+    },
+    {
       "path": "Advanced/Q10-hotspot/hotspot-interaction-multiple.xml",
       "from": "qti3.0/Advanced/Q10 - Hotspot/hotspot-interaction-multiple.xml",
       "sha": "197d9f3ced1feae175254edba0dc10d408b5b573"
