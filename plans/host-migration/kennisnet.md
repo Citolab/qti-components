@@ -1025,3 +1025,15 @@ Do: nothing. A host that limits which items the candidate may open from its own 
 paints the disabled look of the other test controls. Every link now carries `role="button"` and
 `aria-disabled` (a role the host sets itself is kept).
 Evidence: read from qti-components source, not run against the host
+
+### Select point shows its right areas again in full mode (#598)
+
+Status: fix (10.0); nothing required
+Members: `showCorrectResponse` on `qti-test` with `correctResponseMode: 'full'`
+Do: nothing to show the areas: they appear on the candidate's own image, as in 7.x, next to a wrong
+and a right answer, also for an item that declares only an area mapping (ITEM016). One difference
+from 7.x: an area mapped to 0 is not shown. No `.full-correct-response` copy follows a select point
+interaction any more: drop CSS or code that expects one.
+Evidence: the stories "Regression/corrections #598" on ITEM016; the host's live demonstration test on
+7.x (2026-12-16: formative, a right answer; summative, a right and a wrong one) shows the area each
+time; the host not run on 10.0

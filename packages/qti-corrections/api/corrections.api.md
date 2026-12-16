@@ -283,6 +283,7 @@ export class QtiPortableCustomInteractionCorrection extends QtiPortableCustomInt
 //
 // @public
 export class QtiSelectPointInteractionCorrection extends QtiSelectPointInteractionCorrection_base {
+    get correctness(): Readonly<Correctness | null>;
     // (undocumented)
     protected pointPart(_point: string, index: number): string;
     // (undocumented)
@@ -291,6 +292,7 @@ export class QtiSelectPointInteractionCorrection extends QtiSelectPointInteracti
     static styles: CSSResultGroup[];
     // (undocumented)
     toggleCandidateCorrection(show: boolean): void;
+    toggleFullCorrectResponse(show: boolean): Promise<void>;
     // (undocumented)
     toggleInternalCorrectResponse(show: boolean): void;
     // (undocumented)
