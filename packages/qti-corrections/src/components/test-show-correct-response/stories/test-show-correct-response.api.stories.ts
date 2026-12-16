@@ -82,14 +82,13 @@ export const ItemWithoutCorrectResponseDisablesTheButton: Story = {
     // query-exception: the test is inside the mounted demo's shadow root and has no accessible name.
     const test = canvasElement.querySelector('div')!.shadowRoot!.querySelector('qti-test')!;
     // The items' correct responses and mappings are taken out when the test loads, before the first item shows.
-    (test as unknown as { postLoadTransformCallback: unknown }).postLoadTransformCallback = (transformer: {
-      fn: (change: (xml: XMLDocument) => void) => unknown;
-    }) =>
-      transformer.fn(xml => {
+    test.addEventListener('qc-item-transform', ({ detail }) =>
+      detail.transformer.fn(xml => {
         for (const name of ['qti-correct-response', 'qti-mapping']) {
           for (const element of [...xml.getElementsByTagName(name)]) element.remove();
         }
-      });
+      })
+    );
     await canvas.findByShadowText('Which energy source does photosynthesis use?', {}, { timeout: 15000 });
 
     await step('The item has no correct response: the button says No answer and is disabled', async () => {

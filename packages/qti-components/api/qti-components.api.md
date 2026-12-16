@@ -502,6 +502,13 @@ export class ItemShowCorrectResponse extends LitElement {
 export const itemsInOrder: (testPart: ComputedTestPart) => ComputedItem[];
 
 // @public
+export interface ItemTransformDetail {
+    itemRef: HTMLElementTagNameMap['qti-assessment-item-ref'];
+    transformer: transformItemApi;
+    waitUntil: (work: PromiseLike<unknown>) => void;
+}
+
+// @public
 export type ItemVariableValue = Pick<VariableValue<string | string[] | null>, 'identifier' | 'value'> & Partial<Pick<VariableValue<string | string[] | null>, 'type'>>;
 
 // @public
@@ -518,8 +525,11 @@ export interface ITestNavigationMixin {
     navigate: 'item' | 'section' | null;
     // (undocumented)
     navigateTo(type: 'item' | 'section', id?: string): void;
+    // @deprecated
     postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
     // Warning: (ae-forgotten-export) The symbol "PostLoadTransformCallback_2" needs to be exported by the entry point index.d.ts
+    //
+    // @deprecated
     postLoadTransformCallback: PostLoadTransformCallback_2 | null;
     // (undocumented)
     requestTimeout: number;
@@ -683,6 +693,7 @@ export interface PublicEventMap {
         href: string;
         category: string;
     }>;
+    'qc-item-transform': CustomEvent<ItemTransformDetail>;
     'qc-test-end-attempt': CustomEvent<{
         itemId?: string;
     }>;
@@ -726,6 +737,7 @@ export interface PublicEventMap {
     'qc-test-switch-view': CustomEvent<View>;
     // Warning: (ae-forgotten-export) The symbol "TimeUp" needs to be exported by the entry point index.d.ts
     'qc-test-time-up': CustomEvent<TimeUp>;
+    'qc-test-transform': CustomEvent<TestTransformDetail>;
     'qc-test-update-comment': CustomEvent<{
         itemId: string;
         comment: string | null;
@@ -3466,6 +3478,12 @@ export class TestSubmit extends LitElement {
     render(): lit.TemplateResult<1>;
     // (undocumented)
     static styles: lit.CSSResult;
+}
+
+// @public
+export interface TestTransformDetail {
+    transformer: transformTestApi;
+    waitUntil: (work: PromiseLike<unknown>) => void;
 }
 
 // @public (undocumented)

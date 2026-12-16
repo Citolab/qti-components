@@ -380,3 +380,14 @@ Do: rename `qc-item-rubric-placement` to `qc-item-rubric-place` (`examples/vraag
 "Over dit voorbeeld" dialog. `preventDefault()` works as before. `detail.itemIdentifier` is now
 `detail.item`; no example reads it.
 Evidence: read from `examples/*/index.html`, not run
+
+### The transform callbacks are events (#601)
+
+Status: recommended (the callbacks work until 11, and warn once)
+Members: `qc-item-transform`, `qc-test-transform`; deprecated `postLoadTransformCallback`, `postLoadTestTransformCallback`
+Do: listen to `qc-test-transform` and `qc-item-transform` on `qti-test` instead of setting the
+callbacks (`examples/wikiwijs-formative/index.html:141,156`, `wikiwijs-summative/index.html:138,151`,
+`tijd/index.html:103`), in the same script, before `src` is set:
+`test.addEventListener('qc-test-transform', ({ detail }) => detail.transformer.fn(xml => …))`. The
+item-ref is `detail.itemRef`. Change the rows in each page's "Over dit voorbeeld" dialog too.
+Evidence: read from `examples/*/index.html`, not run

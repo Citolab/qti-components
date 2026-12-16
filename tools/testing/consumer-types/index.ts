@@ -40,9 +40,22 @@ const updateStimulus: (target: Element) => unknown = target => stimulus.element.
 test.addEventListener('qc-test-loaded', event => event.detail.title.trim());
 test.addEventListener('qc-item-rendered', event => event.detail.identifier.trim());
 test.addEventListener('qc-item-stimulus-place', event => event.detail.element.updateStimulusRef(test));
+test.addEventListener('qc-test-transform', ({ detail }) =>
+  detail.waitUntil(Promise.resolve(detail.transformer.fn(xml => xml.documentElement.setAttribute('title', 'A test'))))
+);
+test.addEventListener('qc-item-transform', ({ detail }) =>
+  detail.transformer.fn(xml => xml.documentElement.setAttribute('title', detail.itemRef.identifier ?? ''))
+);
+declare const itemTransform: Detail<PublicEventMap['qc-item-transform']>;
 // `any` would pass everything above.
 type IsAny<T> = 0 extends 1 & T ? true : false;
-const typed: [IsAny<typeof loaded>, IsAny<typeof rendered>, IsAny<typeof stimulus>] = [false, false, false];
+const typed: [
+  IsAny<typeof loaded>,
+  IsAny<typeof rendered>,
+  IsAny<typeof stimulus>,
+  IsAny<typeof itemTransform.transformer>,
+  IsAny<typeof itemTransform.itemRef>
+] = [false, false, false, false, false];
 
 void titles;
 void updateStimulus;

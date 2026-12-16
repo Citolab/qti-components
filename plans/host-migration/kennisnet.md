@@ -1080,3 +1080,14 @@ Do: listen to `qc-item-rubric-place` instead of `qti-rubric:discretionary-placem
 showed itself is gone.
 Evidence: run for the test's rubric block in `apps/e2e/src/tests/hosts/kennisnet.spec.ts`; the host
 read, not run
+
+### The transform callbacks are events (#601)
+
+Status: recommended (the callbacks work until 11, and warn once)
+Members: `qc-item-transform`, `qc-test-transform`; deprecated `postLoadTransformCallback`, `postLoadTestTransformCallback`
+Do: in `player/store/events.ts:139`, replace the callback by
+`qtiTest.addEventListener('qc-item-transform', ({ detail }) => detail.transformer.extendElementName('qti-modal-feedback', 'custom'))`.
+Add it once, where the player adds its other listeners: an event listener set again on every
+`qc-test-loaded` adds up, where the property was overwritten. With `qc-test-transform` the host can set
+`max-attempts="0"` and `navigation-mode="nonlinear"` on a test it delivers formatively.
+Evidence: the events run in `qti-test.transform.api.stories.ts`; the host read, not run

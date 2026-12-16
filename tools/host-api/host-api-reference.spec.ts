@@ -32,7 +32,8 @@ describe('the API reference built from host-api.md', () => {
   it('groups the hooks, and marks the ones that are not built', () => {
     const body = reference.pages.find(page => page.slug === 'qti-test')!.body;
     const hooks = body.slice(body.indexOf('## Hooks'), body.indexOf('## Delivery options'));
-    expect(hooks).toMatch(/\| <span class="api-planned">planned<\/span> `qc-item-transform`/);
+    expect(hooks).toMatch(/\| <span class="api-planned">planned<\/span> `qc-item-answer-key-shown`/);
+    expect(hooks).toMatch(/\| `qc-item-transform`/);
     expect(hooks).toMatch(/\| `qc-item-stimulus-place` \|/);
   });
 

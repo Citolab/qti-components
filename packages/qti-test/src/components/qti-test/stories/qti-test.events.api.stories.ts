@@ -61,8 +61,8 @@ const placeTest = (
   const test = document.createElement('qti-test') as QtiTest;
   test.setAttribute('navigate', 'item');
   if (limits || withoutItems) {
-    test.postLoadTestTransformCallback = (async transformer =>
-      transformer.fn(xml => {
+    test.addEventListener('qc-test-transform', ({ detail }) =>
+      detail.transformer.fn(xml => {
         const assessmentTest = xml.documentElement;
         // A part with no item-ref: nothing is opened, so a hand-in opens no item.
         if (withoutItems) xml.querySelectorAll('qti-assessment-item-ref').forEach(itemRef => itemRef.remove());
@@ -71,7 +71,8 @@ const placeTest = (
           timeLimits.setAttribute('max-time', String(limits));
           assessmentTest.insertBefore(timeLimits, assessmentTest.querySelector('qti-test-part'));
         }
-      })) as QtiTest['postLoadTestTransformCallback'];
+      })
+    );
   }
   test.innerHTML = `
     <test-navigation>

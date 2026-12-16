@@ -77,6 +77,8 @@ import type { IQtiTest } from '../../types/iqti-test';
  * @attr pci-allow - Delivery option: the `allow` attribute (permissions policy) of every portable custom interaction's iframe.
  * @attr timing-save-interval - Delivery option: with time limits, save the time spent every this many seconds (default 10).
  * @attr pause-when-hidden - Delivery option: with time limits, stop the time while the page is hidden.
+ * @event qc-test-transform - The test XML is loaded and not rendered yet. Change it through `detail.transformer`; `detail.waitUntil(promise)` holds the rendering for work that takes time. Every listener's changes count. Add the listener before the test loads, where you set `src`.
+ * @event qc-item-transform - The same for each item, every time it loads, with its item-ref in `detail.itemRef`.
  * @event qc-test-loaded - The test XML is parsed: its structure and declarations are known. `detail` is the `qti-assessment-test`.
  * @event qc-test-navigation-started - A navigation began; show a spinner. `detail` is `{ type, id }`.
  * @event qc-test-navigated - A navigation succeeded and its items are rendered.

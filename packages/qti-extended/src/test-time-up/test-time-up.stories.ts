@@ -7,7 +7,7 @@ import '../../../../.storybook/utilities.css';
 import { GETTING_STARTED_TEST } from '../getting-started.fixtures';
 
 import type { TestTimeUp } from './test-time-up';
-import type { QtiTest } from '@qti-components/test';
+import type { QtiTest, TestTransformDetail } from '@qti-components/test';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
 const { events, args, argTypes } = getStorybookHelpers('test-time-up');
@@ -40,8 +40,8 @@ const meta: Meta<TestTimeUp> = {
 export default meta;
 
 /** Gives the test a `max-time` of 30 seconds, as an author would in `qti-time-limits`. */
-const thirtySeconds: QtiTest['postLoadTestTransformCallback'] = async transformer =>
-  transformer.fn(xml => {
+const thirtySeconds = ({ detail }: CustomEvent<TestTransformDetail>) =>
+  detail.transformer.fn(xml => {
     const test = xml.documentElement;
     const limits = xml.createElementNS(test.namespaceURI, 'qti-time-limits');
     limits.setAttribute('max-time', '30');
@@ -50,7 +50,7 @@ const thirtySeconds: QtiTest['postLoadTestTransformCallback'] = async transforme
 
 export const Default: Story = {
   render: () =>
-    html`<qti-test navigate="item" .postLoadTestTransformCallback=${thirtySeconds}>
+    html`<qti-test navigate="item" @qc-test-transform=${thirtySeconds}>
       <test-navigation>
         <test-time-up>De tijd is om. Je antwoorden zijn bewaard.</test-time-up>
         <nav class="flex items-center gap-1 mb-2">

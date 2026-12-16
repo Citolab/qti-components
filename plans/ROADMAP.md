@@ -26,7 +26,7 @@ Alongside, without holding up the release: the import checker may start ([I1–I
 3. **The rest of test navigation**: test-part boundaries (T7), the built-in `duration` (T9)
    ([roadmap 1](roadmap-qti-navigation.md)).
 4. **The rest of the host API**: `qti-item` shaped like `qti-test` (5·8), hooks, loading and reset
-   (5·9), hooks as events (5·22), core stories in plain markup (5·4), docs prose on the site (5·16),
+   (5·9), core stories in plain markup (5·4), docs prose on the site (5·16),
    the solution state on screen ([show-solution.md](show-solution.md)), form-associated interactions
    ([form-associated-interactions.md](form-associated-interactions.md)).
 5. **Guardrails**: rule checks, fixtures against the XSD, the CI and accessibility gates, the
@@ -64,7 +64,7 @@ flowchart LR
   subgraph NEXT["10.x — next, in order"]
     direction TB
     B1["1 disabled input fix"]:::next --> B2["2 what hosts asked for<br/>5·21, 5·24, cookbook gaps"]:::next
-    B2 --> B3["3 rest of test navigation<br/>T7, T9"]:::next --> B4["4 rest of the host API<br/>5·4, 8, 9, 16, 22"]:::next
+    B2 --> B3["3 rest of test navigation<br/>T7, T9"]:::next --> B4["4 rest of the host API<br/>5·4, 8, 9, 16"]:::next
     B4 --> B5["5 guardrails<br/>G2–G5"]:::next --> B6["6 behaviour and accessibility<br/>S0–S4"]:::next
     B6 --> B7["7 browsers<br/>B1–B8"]:::next --> B8["8 server and processing<br/>roadmaps 3, 7, 2, 4"]:::next
     BX["experiment: basic profile<br/>roadmap 8"]:::side
@@ -108,19 +108,19 @@ Everything still open, in one place. Each line says where it lives and when it i
 A sub-roadmap is a topic that runs across releases; its phases land in 10.0, 10.x or later. "Now"
 says whether anyone works on it today.
 
-| #   | Roadmap                                                                     | 10.0 part                               | Now                                   | Later                                                      |
-| --- | --------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------- | ---------------------------------------------------------- |
-| 5   | [The host API major](roadmap-host-api.md) (2–25)                            | **5·25 and 5·11 left**; the rest done   | **active**                            | 4, 8, 9, 16, 21, 22, 24 in 10.x (TL;DR 10.x steps 2 and 4) |
-| 1   | [QTI test navigation](roadmap-qti-navigation.md) (T0–T9)                    | done: T0–T6, T8                         | paused until 10.0                     | T7, T9 in 10.x (step 3)                                    |
-| 6   | [Behaviour spec and accessibility](roadmap-behaviour-spec.md) (S0–S4)       | done: F-10, F-11 (phase 18), C2 (#365)  | paused; S0 and S1 were started        | S0–S4 in 10.x (step 6)                                     |
-| G   | [Guardrails](roadmap-guardrails.md) (G1–G5)                                 | done: G1, the part of G5 phase 17 needs | paused until 10.0                     | G2, G3, G4, the rest of G5 in 10.x (step 5)                |
-| B   | [Browser compatibility](roadmap-browsers.md) (B1–B8)                        | none needed; B3 built                   | paused until 10.0                     | the rest in 10.x; B6–B8 in qti-player (step 7)             |
-| I   | [The import checker, `qti-import`](qti-import.md) (I1–I4)                   | none: starts next to it                 | not started; may start now            | I1–I3 as they land (0.x), I4 with roadmap 8                |
-| 8   | [The basic profile and feature modules](roadmap-basic-profile.md) (19)      | none                                    | parked                                | an experiment after 10.0                                   |
-| 3   | [Response processing as pure functions](roadmap-pure-processing.md) (P1–P3) | none                                    | not started                           | 10.x, next to 2 (step 8)                                   |
-| 7   | [The server harness, `apps/server`](server-harness.md) (N1–N5)              | none: a private app, never released     | not started; N1–N3 may start (its Q2) | not tied to a release; N5 after roadmap 3                  |
-| 2   | CitoTestUit server pilot (a slot, no file yet)                              | none                                    | a slot until it gets a plan           | after 10.0 (step 8)                                        |
-| 4   | [Adaptive selection (CAT)](roadmap-adaptive-selection.md) (A1–A4)           | none                                    | not started                           | after 2 (step 8)                                           |
+| #   | Roadmap                                                                     | 10.0 part                               | Now                                   | Later                                                  |
+| --- | --------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------- | ------------------------------------------------------ |
+| 5   | [The host API major](roadmap-host-api.md) (2–25)                            | **5·25 and 5·11 left**; the rest done   | **active**                            | 4, 8, 9, 16, 21, 24 in 10.x (TL;DR 10.x steps 2 and 4) |
+| 1   | [QTI test navigation](roadmap-qti-navigation.md) (T0–T9)                    | done: T0–T6, T8                         | paused until 10.0                     | T7, T9 in 10.x (step 3)                                |
+| 6   | [Behaviour spec and accessibility](roadmap-behaviour-spec.md) (S0–S4)       | done: F-10, F-11 (phase 18), C2 (#365)  | paused; S0 and S1 were started        | S0–S4 in 10.x (step 6)                                 |
+| G   | [Guardrails](roadmap-guardrails.md) (G1–G5)                                 | done: G1, the part of G5 phase 17 needs | paused until 10.0                     | G2, G3, G4, the rest of G5 in 10.x (step 5)            |
+| B   | [Browser compatibility](roadmap-browsers.md) (B1–B8)                        | none needed; B3 built                   | paused until 10.0                     | the rest in 10.x; B6–B8 in qti-player (step 7)         |
+| I   | [The import checker, `qti-import`](qti-import.md) (I1–I4)                   | none: starts next to it                 | not started; may start now            | I1–I3 as they land (0.x), I4 with roadmap 8            |
+| 8   | [The basic profile and feature modules](roadmap-basic-profile.md) (19)      | none                                    | parked                                | an experiment after 10.0                               |
+| 3   | [Response processing as pure functions](roadmap-pure-processing.md) (P1–P3) | none                                    | not started                           | 10.x, next to 2 (step 8)                               |
+| 7   | [The server harness, `apps/server`](server-harness.md) (N1–N5)              | none: a private app, never released     | not started; N1–N3 may start (its Q2) | not tied to a release; N5 after roadmap 3              |
+| 2   | CitoTestUit server pilot (a slot, no file yet)                              | none                                    | a slot until it gets a plan           | after 10.0 (step 8)                                    |
+| 4   | [Adaptive selection (CAT)](roadmap-adaptive-selection.md) (A1–A4)           | none                                    | not started                           | after 2 (step 8)                                       |
 
 What waits for what, between the sub-roadmaps (a phase-level picture is in each one):
 
@@ -357,7 +357,7 @@ before 10.0 (its Q2). N4 needs the basic profile, an experiment after 10.0.
 | A refused submit shows why, validation through a hook (5·24), with migration entries | 10.x  | 2026-12-14             |
 | A disabled look, the bookmark and character-sheet tokens (rest of 5·23)              | 10.x  | 2026-12-14             |
 | The message catalogue's host surface                                                 | 10.x  | 2026-12-08             |
-| Phases 4, 8, 9, 16 and 22; roadmap 1 T7 and T9; roadmap 6                            | 10.x  | 2026-11-30, 2026-12-04 |
+| Phases 4, 8, 9 and 16; roadmap 1 T7 and T9; roadmap 6                                | 10.x  | 2026-11-30, 2026-12-04 |
 
 #### Also in 10.x
 
@@ -373,8 +373,6 @@ From "Found" (see [roadmap-found.md](roadmap-found.md)):
   item exists;
 - `test-show-correct-response` reads what a host asked with `showCorrectResponse(true)`, and a
   cleared verdict stays cleared on `qti-item` with `showCandidateCorrection(true)`;
-- hooks become events: `qc-test-transform` / `qc-item-transform` for the transform callbacks
-  ([roadmap-host-api.md](roadmap-host-api.md) phase 22; its `qc-item-stimulus-place` came in 10.0, #573);
 - interactions become plain form-associated custom elements, with one owner of the answer
   ([form-associated-interactions.md](form-associated-interactions.md); found by PR #562);
 - the drag-and-drop interactions keep their verdicts when a host changes the answer, as in 9
@@ -405,7 +403,7 @@ Host requests and gaps judged 10.x (they were rows under "Not yet in a sub-roadm
 | Which items changed since their last check, on the computed item (`computedContext`), so a formative host need not keep its own set (found by roadmap 5 phase 20)                                                                                                                                                                                                                                                                                                                                                                    | internal (`#changed` in `test-navigation`); hosts keep a set in `itemData`                  | 10.x (judged 2026-12-12)                                                           |
 | Whether a hand-scored outcome (`external-scored`) was set yet, on the computed item: QTI starts a numeric outcome at 0 without a default (info model §4.5), so `score` cannot tell "not graded" from 0 (found by roadmap 5 phase 20)                                                                                                                                                                                                                                                                                                 | not exposed; hosts track what they graded                                                   | 10.x (judged 2026-12-12)                                                           |
 | Show the `atEnd` `<test-feedback>` of a submitted test again after a restore: today it shows only once `submit()` runs again, so a host that saves `state` (qti-player's classroomready) cannot show the result page from it. Q-62 gets a line (found by the qti-player cookbook audit, 2026-12-11)                                                                                                                                                                                                                                  | `<test-feedback>` reacts to `qc-test-submitted` and later outcome changes only              | 10.x (judged 2026-12-12); qti-player PR #5 (classroomready) shows the gap          |
-| Say why feedback shows: `qc-item-feedback-show` has no cause, so a host cannot tell feedback from a just-ended attempt from feedback restored with a session; qti-player's vraagtypen guesses with a timer (cookbook audit)                                                                                                                                                                                                                                                                           | `detail`: `{ kind, identifier, outcomeIdentifier, element, item }`                          | 10.x (judged 2026-12-12)                                                           |
+| Say why feedback shows: `qc-item-feedback-show` has no cause, so a host cannot tell feedback from a just-ended attempt from feedback restored with a session; qti-player's vraagtypen guesses with a timer (cookbook audit)                                                                                                                                                                                                                                                                                                          | `detail`: `{ kind, identifier, outcomeIdentifier, element, item }`                          | 10.x (judged 2026-12-12)                                                           |
 | The test's own first navigation is not a candidate's: `qc-test-navigate` is sent for it too, and qti-player's wikiwijs keeps a `first` flag to skip it. Check whether `start-at` already changes it (cookbook audit)                                                                                                                                                                                                                                                                                                                 | sent as any other request                                                                   | 10.x; check after `start-at` adoption (judged 2026-12-12)                          |
 | Render cost of `navigate="section"`: a section of about 14 items repaints in full on every answer and scroll; qti-player's examen sets `content-visibility: auto` on `qti-assessment-item-ref` (50-1000 ms per frame without it). The theme sets it, or the section renders fewer items (cookbook audit)                                                                                                                                                                                                                             | the host sets it                                                                            | 10.x, next to "`test-container` holding only the current item" (judged 2026-12-12) |
 | Tokens for what `::part()` still does in hosts: the feedback shape (`box-shadow`, accent border, tint of `::part(feedback)`), button padding, alignment, minimum size and border width (`::part(button)`), and the on/disabled look of `test-*` elements that hosts select by attribute (`[disabled]`, `[shown]`, `[bookmarked]`). "Tokens only" (host-api-decisions.md → Decided, 2026-12-10) promised a token where a look cannot be had; these have none and no plan. Decide per item: a token, or lost to hosts (cookbook audit) | built 2026-12-14 (roadmap 5 phase 23): box slots and feedback inputs; the disabled look not | 10.x: `--button-disabled-*`                                                        |

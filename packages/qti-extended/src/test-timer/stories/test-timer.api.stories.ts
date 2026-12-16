@@ -5,7 +5,7 @@ import { within } from 'shadow-dom-testing-library';
 import { GETTING_STARTED_TEST } from '../../getting-started.fixtures';
 
 import type { TestTimer } from '../test-timer';
-import type { QtiTest } from '@qti-components/test';
+import type { QtiTest, TestTransformDetail } from '@qti-components/test';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
 /**
@@ -22,8 +22,8 @@ export default meta;
 type Story = StoryObj;
 
 /** The test gets `max-time="120"`; its items have no limit of their own. */
-const twoMinutes: QtiTest['postLoadTestTransformCallback'] = async transformer =>
-  transformer.fn(xml => {
+const twoMinutes = ({ detail }: CustomEvent<TestTransformDetail>) =>
+  detail.transformer.fn(xml => {
     const test = xml.documentElement;
     const limits = xml.createElementNS(test.namespaceURI, 'qti-time-limits');
     limits.setAttribute('max-time', '120');
@@ -32,7 +32,7 @@ const twoMinutes: QtiTest['postLoadTestTransformCallback'] = async transformer =
 
 export const ScopeWarnAtAndExpired: Story = {
   render: () =>
-    html`<qti-test navigate="item" .postLoadTestTransformCallback=${twoMinutes}>
+    html`<qti-test navigate="item" @qc-test-transform=${twoMinutes}>
       <test-navigation>
         <test-timer warn-at="30">Test</test-timer>
         <test-timer scope="item">Item</test-timer>

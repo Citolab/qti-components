@@ -5,7 +5,7 @@ import { within } from 'shadow-dom-testing-library';
 import { GETTING_STARTED_TEST } from '../../getting-started.fixtures';
 
 import type { TestTimeUp } from '../test-time-up';
-import type { QtiTest } from '@qti-components/test';
+import type { QtiTest, TestTransformDetail } from '@qti-components/test';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
 /**
@@ -21,8 +21,8 @@ export default meta;
 
 type Story = StoryObj;
 
-const thirtySeconds: QtiTest['postLoadTestTransformCallback'] = async transformer =>
-  transformer.fn(xml => {
+const thirtySeconds = ({ detail }: CustomEvent<TestTransformDetail>) =>
+  detail.transformer.fn(xml => {
     const test = xml.documentElement;
     const limits = xml.createElementNS(test.namespaceURI, 'qti-time-limits');
     limits.setAttribute('max-time', '30');
@@ -37,7 +37,7 @@ export const SubmitsTheTestOnceWhenTimeIsUp: Story = {
   render: () => {
     for (const name of Object.keys(heard)) delete heard[name];
     return html`<div @qc-test-submit=${count} @qc-test-time-up=${count} @time-up=${count}>
-      <qti-test navigate="item" .postLoadTestTransformCallback=${thirtySeconds}>
+      <qti-test navigate="item" @qc-test-transform=${thirtySeconds}>
         <test-navigation>
           <test-time-up submit>De tijd is om.</test-time-up>
           <test-container test-url=${GETTING_STARTED_TEST}></test-container>

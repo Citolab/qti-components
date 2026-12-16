@@ -5,6 +5,7 @@ import { within } from 'shadow-dom-testing-library';
 import { SCORING_TEST } from '../test-scoring-buttons.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
+import type { ItemTransformDetail } from '@qti-components/test';
 
 /**
  * What a host can rely on from `<test-scoring-buttons>` (`plans/host-api.md`): for a scorer, a row of
@@ -35,15 +36,15 @@ const scoreOf = (test: Test) =>
   );
 
 /** Mark the item as scored by hand, the QTI way: `external-scored` on its SCORE declaration. */
-const markScoredByHand = (transformer: { fn: (change: (xml: XMLDocument) => void) => unknown }) =>
-  transformer.fn(xml =>
+const markScoredByHand = ({ detail }: CustomEvent<ItemTransformDetail>) =>
+  detail.transformer.fn(xml =>
     [...xml.getElementsByTagName('qti-outcome-declaration')]
       .find(declaration => declaration.getAttribute('identifier') === 'SCORE')
       ?.setAttribute('external-scored', 'human')
   );
 
 const scoringTest = (transform?: typeof markScoredByHand) =>
-  html`<qti-test navigate="item" src=${SCORING_TEST} .postLoadTransformCallback=${transform}>
+  html`<qti-test navigate="item" src=${SCORING_TEST} @qc-item-transform=${transform}>
     <test-navigation>
       <test-container></test-container>
       <test-scoring-buttons>

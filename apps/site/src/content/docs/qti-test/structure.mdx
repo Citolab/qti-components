@@ -3,7 +3,7 @@ title: Structure
 description: The elements that describe a test's structure — qti-assessment-test, qti-test-part, qti-assessment-section, qti-assessment-item-ref.
 ---
 
-These four elements mirror the nesting of a QTI `assessmentTest.xml` document one-to-one. They're normally produced by `<test-container>` parsing the loaded XML, not authored by hand — but understanding their attributes helps when reading `computedContext` or writing a `postLoadTestTransformCallback`.
+These four elements mirror the nesting of a QTI `assessmentTest.xml` document one-to-one. They're normally produced by `<test-container>` parsing the loaded XML, not authored by hand — but understanding their attributes helps when reading `computedContext` or changing the test in a [`qc-test-transform`](/qti-test/navigation/#change-the-xml-before-it-renders) listener.
 
 ```
 qti-assessment-test

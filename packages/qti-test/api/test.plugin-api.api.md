@@ -19,6 +19,8 @@ import { PublicEventDeclaration } from '@qti-components/elements/public-events';
 import { SessionControl } from '@qti-components/base';
 import { TemplateResult } from 'lit';
 import type { TimeUp } from '@qti-components/delivery';
+import type { transformItemApi } from '@qti-components/transformers';
+import type { transformTestApi } from '@qti-components/transformers';
 import { VariableDeclaration } from '@qti-components/base';
 import { VariableValue } from '@qti-components/base';
 import { View } from '@qti-components/base';
@@ -102,6 +104,8 @@ export interface PublicEventMap {
         href: string;
         category: string;
     }>;
+    // Warning: (ae-forgotten-export) The symbol "ItemTransformDetail" needs to be exported by the entry point plugin-api.d.ts
+    'qc-item-transform': CustomEvent<ItemTransformDetail>;
     'qc-test-end-attempt': CustomEvent<{
         itemId?: string;
     }>;
@@ -144,6 +148,8 @@ export interface PublicEventMap {
     // (undocumented)
     'qc-test-switch-view': CustomEvent<View>;
     'qc-test-time-up': CustomEvent<TimeUp>;
+    // Warning: (ae-forgotten-export) The symbol "TestTransformDetail" needs to be exported by the entry point plugin-api.d.ts
+    'qc-test-transform': CustomEvent<TestTransformDetail>;
     'qc-test-update-comment': CustomEvent<{
         itemId: string;
         comment: string | null;

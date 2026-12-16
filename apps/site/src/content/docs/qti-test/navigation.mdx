@@ -47,7 +47,41 @@ Loads the test XML named by the `src` of its `<qti-test>` and hosts the parsed `
 | ---------- | -------- | -------------------------------------------------------------------------------------------------------- |
 | `test-url` | `string` | Deprecated: set `src` on `<qti-test>`. Used only while the test has no `src`; warns once. Removed in 11. |
 
-Supports an optional `postLoadTestTransformCallback` (read from the closest `<qti-test>`) to transform the parsed test before it's rendered, and applies a shuffle `seed` from `qtiContext.QTI_CONTEXT.seed` if one is set (`qtiContext` is the `QTI_CONTEXT` variable: test/candidate/environment identifiers plus the optional seed. It is provided by `<qti-test>`; `test-navigation.qtiContext` is a deprecated alias of it), so item selection and item/choice ordering are reproducible across reloads.
+Applies a shuffle `seed` from `qtiContext.QTI_CONTEXT.seed` if one is set (`qtiContext` is the `QTI_CONTEXT` variable: test/candidate/environment identifiers plus the optional seed. It is provided by `<qti-test>`; `test-navigation.qtiContext` is a deprecated alias of it), so item selection and item/choice ordering are reproducible across reloads.
+
+## Change the XML before it renders
+
+`<qti-test>` sends `qc-test-transform` when the test XML is loaded, and `qc-item-transform` each time an
+item's XML is. Neither is rendered yet. Change the XML through `detail.transformer`:
+
+```js
+const test = document.querySelector('qti-test');
+
+test.addEventListener('qc-test-transform', ({ detail }) =>
+  detail.transformer.fn(xml => {
+    for (const part of xml.querySelectorAll('qti-test-part')) part.setAttribute('navigation-mode', 'nonlinear');
+  })
+);
+
+test.addEventListener('qc-item-transform', ({ detail }) => {
+  console.log(detail.itemRef.identifier);
+  detail.transformer.extendElementName('qti-choice-interaction', 'my-school');
+});
+
+test.src = '/my-test/assessment.xml';
+```
+
+- **Add the listeners first**, then set `src`. A listener added after the XML loaded is not called.
+- **Listeners add up.** They run in the order you added them, and each finds the changes of the one before.
+- **Work that takes time** goes into `detail.waitUntil(promise)`; the test or the item renders when every
+  promise is done. Call it in the listener itself, not after an `await`. When a promise rejects, the
+  test or item does not render and the console says why, as when its file does not load.
+- **To replace the whole document**, for example with XML a converter made, parse it and then set the
+  item's folder, so its images still load:
+  `detail.transformer.parse(newXml).path('/my-test/items')`.
+
+They replace `postLoadTestTransformCallback` and `postLoadTransformCallback`, which run after the
+listeners, warn once, and are removed in 11.
 
 ## Requesting navigation
 

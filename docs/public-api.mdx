@@ -84,6 +84,8 @@ handles it, so dispatch it on that element or from inside it.
 | `qc-test-navigation-failed`   | Notification | `{ message, details?, itemId?, sectionId? }`         | `cito-test-navigation-failed`   | `qti-navigation-error`              |
 | `qc-test-rendered`            | Notification | `{ identifier, element }[]`, the items just rendered | `cito-test-rendered`            | `qti-test-loaded`                   |
 | `qc-test-loaded`              | Notification | the `QtiAssessmentTest`                              | `cito-test-loaded`              | `qti-assessment-test-connected`     |
+| `qc-test-transform`           | Notification | `{ transformer, waitUntil }`                         | none (new in 10.0)              |                                     |
+| `qc-item-transform`           | Notification | `{ transformer, itemRef, waitUntil }`                | none (new in 10.0)              |                                     |
 | `qc-test-state-changed`       | Notification | the state to save                                    | `cito-test-state-changed`       | `qti-state-changed`                 |
 | `qc-test-items-skipped`       | Notification | `{ ids }`                                            | `cito-test-items-skipped`       |                                     |
 | `qc-test-end-reached`         | Notification | none                                                 | `cito-test-end-reached`         |                                     |
@@ -149,8 +151,10 @@ Members of `<qti-assessment-item>`, for hosts that score outside the browser or 
 
 | Member                                       | Status        | Notes                                                                                                                                                                                 |
 | -------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `postLoadTransformCallback`                  | **Supported** | Change an item's DOM after it is transformed.                                                                                                                                         |
-| `postLoadTestTransformCallback`              | **Supported** | The same for a test document.                                                                                                                                                         |
+| `qc-item-transform`                          | **Supported** | Change an item's XML before it renders, through `detail.transformer`.                                                                                                                 |
+| `qc-test-transform`                          | **Supported** | The same for the test XML.                                                                                                                                                            |
+| `postLoadTransformCallback`                  | Deprecated    | Listen to `qc-item-transform`. Runs after its listeners; gone in 11.                                                                                                                  |
+| `postLoadTestTransformCallback`              | Deprecated    | Listen to `qc-test-transform`. Runs after its listeners; gone in 11.                                                                                                                  |
 | `transformer.extendElementName(tag, suffix)` | **Supported** | Register your own subclass under a suffixed tag name.                                                                                                                                 |
 | `<template item-ref>` on `qti-test`          | **Supported** | Wrap each item in your own markup.                                                                                                                                                    |
 | Subclassing `Interaction`                    | **Supported** | Write your own interaction. See [Creating an extended interaction](?path=/docs/extending-qti-creating-an-extended-interaction--docs).                                                 |

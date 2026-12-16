@@ -183,6 +183,8 @@ export interface PublicEventMap {
         href: string;
         category: string;
     }>;
+    // Warning: (ae-forgotten-export) The symbol "ItemTransformDetail" needs to be exported by the entry point test-plugin-api.d.ts
+    'qc-item-transform': CustomEvent<ItemTransformDetail>;
     'qc-test-end-attempt': CustomEvent<{
         itemId?: string;
     }>;
@@ -228,6 +230,8 @@ export interface PublicEventMap {
     'qc-test-switch-view': CustomEvent<View>;
     // Warning: (ae-forgotten-export) The symbol "TimeUp" needs to be exported by the entry point test-plugin-api.d.ts
     'qc-test-time-up': CustomEvent<TimeUp>;
+    // Warning: (ae-forgotten-export) The symbol "TestTransformDetail" needs to be exported by the entry point test-plugin-api.d.ts
+    'qc-test-transform': CustomEvent<TestTransformDetail>;
     'qc-test-update-comment': CustomEvent<{
         itemId: string;
         comment: string | null;

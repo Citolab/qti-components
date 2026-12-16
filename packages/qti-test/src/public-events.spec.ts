@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { PUBLIC_ITEM_EVENTS } from '@qti-components/elements/public-events';
 
-import { dispatchPublic, listenPublic, PUBLIC_EVENTS } from './public-events';
+import { dispatchPublic, dispatchTransform, listenPublic, PUBLIC_EVENTS } from './public-events';
 
 const raw = import.meta.glob<string>('/packages/qti-test/src/**/*.ts', {
   query: '?raw',
@@ -42,7 +42,9 @@ describe('public events', () => {
       'qc-test-update-comment',
       'qc-test-state-refused',
       'qc-test-time-up',
-      'qc-test-part-submitted'
+      'qc-test-part-submitted',
+      'qc-test-transform',
+      'qc-item-transform'
     ]);
   });
 
@@ -102,5 +104,40 @@ describe('dispatchPublic / listenPublic', () => {
     dispatchPublic(el, 'qc-test-loaded', test);
     dispatchPublic(el, 'qc-test-loaded', test);
     expect(handled).toBe(2);
+  });
+});
+
+describe('dispatchTransform', () => {
+  const transform = (listener: (waitUntil: (work: PromiseLike<unknown>) => void) => void) => {
+    const test = document.createElement('div');
+    test.addEventListener('qc-test-transform', ({ detail }) => listener(detail.waitUntil));
+    return dispatchTransform(test, 'qc-test-transform', { transformer: {} as never });
+  };
+
+  it('waits for every promise, also one handed over while waiting', async () => {
+    const done: string[] = [];
+    await transform(waitUntil =>
+      waitUntil(
+        Promise.resolve().then(() => {
+          done.push('first');
+          waitUntil(new Promise(resolve => setTimeout(resolve, 10)).then(() => done.push('second')));
+        })
+      )
+    );
+    expect(done).toEqual(['first', 'second']);
+  });
+
+  it('rejects when the work of any listener does', async () => {
+    const rendered = transform(waitUntil => {
+      waitUntil(Promise.resolve());
+      waitUntil(Promise.reject(new Error('No connection')));
+    });
+    await expect(rendered).rejects.toThrow('No connection');
+  });
+
+  it('throws on waitUntil after the wait: the change would be lost', async () => {
+    let late = () => {};
+    await transform(waitUntil => (late = () => waitUntil(Promise.resolve())));
+    expect(late).toThrow(/qc-test-transform.*in the listener itself/);
   });
 });

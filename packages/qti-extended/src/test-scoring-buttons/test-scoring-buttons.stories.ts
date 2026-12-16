@@ -7,6 +7,7 @@ import { getAssessmentTest } from '../../../../tools/testing/test-utils';
 import { SCORING_TEST } from './test-scoring-buttons.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
+import type { ItemTransformDetail } from '@qti-components/test';
 import type { TestScoringButtons } from './test-scoring-buttons';
 
 const { events, args, argTypes, template } = getStorybookHelpers('test-scoring-buttons');
@@ -67,15 +68,15 @@ export const Default: Story = {
 const ITEM_REF = 'ref-test-scoring-buttons';
 
 /** Mark the item as scored by hand, the QTI way: `external-scored` on its SCORE declaration. */
-const markScoredByHand = (transformer: { fn: (change: (xml: XMLDocument) => void) => unknown }) =>
-  transformer.fn(xml =>
+const markScoredByHand = ({ detail }: CustomEvent<ItemTransformDetail>) =>
+  detail.transformer.fn(xml =>
     [...xml.getElementsByTagName('qti-outcome-declaration')]
       .find(declaration => declaration.getAttribute('identifier') === 'SCORE')
       ?.setAttribute('external-scored', 'human')
   );
 
 const scoringTest = ({ transform, itemData = [] }: { transform?: typeof markScoredByHand; itemData?: unknown[] }) =>
-  html`<qti-test navigate="item" .postLoadTransformCallback=${transform}>
+  html`<qti-test navigate="item" @qc-item-transform=${transform}>
     <test-navigation .initContext=${itemData}>
       <test-container test-url=${SCORING_TEST}></test-container>
       <test-scoring-buttons>
