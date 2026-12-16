@@ -67,7 +67,7 @@ versie 8 niet meer nodig:
 | Eigen stylesheet in de shadow root van `test-container` injecteren                    | Ondersteund via `<test-container><template><style>`; eigen regels in `@layer qti-extended`                                                     |
 | `correctResponseMode` en `fullCorrectResponseOnlyWhenIncorrect` in `configContext`    | Werkt nog, maar het type is nu `ConfigContext & CorrectionConfig`                                                                              |
 | `cache-transform` op `test-navigation`                                                | Bestaat niet meer en deed al niets                                                                                                             |
-| Store met de hand herbouwen na het terugzetten van `testContext`                      | `qtiTest.state` en het event `qti-state-changed`                                                                                               |
+| Store met de hand herbouwen na het terugzetten van `testContext`                      | `qtiTest.state` en het event `qti-state-changed` (vanaf 10.0: `qc-test-state-changed`)                                                         |
 
 **De belangrijkste oorzaak:** de player laadt het thema van de bibliotheek niet. Het grip-icoon, de
 correctie-badges en de states komen uit dat thema; zonder thema bouwde de frontend ze zelf na.
@@ -151,7 +151,8 @@ worden. Zodra we toegang hebben, maken we er een echte pull request van en draai
 
 Naast de typefout hierboven:
 
-- `state` en het event `qti-state-changed` vervangen het heen-en-weer met `testContext`;
+- `state` en het event `qti-state-changed` (vanaf 10.0 heet het `qc-test-state-changed`) vervangen het
+  heen-en-weer met `testContext`;
   `qti-test-context-updated` blijft tot de volgende major werken.
 - `updateItemVariables` vuurt nu betrouwbaar, dus de workaround daarvoor kan weg.
 - Het attribuut `cache-transform` bestaat niet meer en doet niets.
