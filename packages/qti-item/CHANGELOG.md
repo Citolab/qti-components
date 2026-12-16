@@ -1,5 +1,14 @@
 # @qti-components/item
 
+## 2.0.0-next.18
+
+### Patch Changes
+
+- [#604](https://github.com/Citolab/qti-components/pull/604) [`00159fe`](https://github.com/Citolab/qti-components/commit/00159fe97069c2ae436a3febb18babb47004e248) Thanks [@herrKlein](https://github.com/herrKlein)! - Docs: every event and property that `plans/host-api.md` lists for `<qti-test>` and `<qti-item>` now has its description in the custom-elements manifest (`@citolab/qti-components/custom-elements.json`), and so in editor hovers and the docs site's API reference: the events `<qti-test>` and `<qti-item>` send are documented on the element, a mixin's members take their text from its interface (`state`, `clock`, `configContext`), and `getOutcome`, `postLoadTransformCallback` and `postLoadTestTransformCallback` are described. No behaviour changes.
+- Updated dependencies [[`00159fe`](https://github.com/Citolab/qti-components/commit/00159fe97069c2ae436a3febb18babb47004e248)]:
+  - @qti-components/elements@2.0.0-next.22
+  - @qti-components/processing@2.0.0-next.16
+
 ## 2.0.0-next.17
 
 ### Patch Changes
