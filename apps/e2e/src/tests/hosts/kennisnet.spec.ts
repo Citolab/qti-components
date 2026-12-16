@@ -583,8 +583,7 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
       const kennisnet = placeKennisnet();
       await itemOpened(kennisnet, 'ITEM001');
 
-      // `qc-item-rubric-placement` today; host-api.md renames it `qc-item-rubric-place`.
-      const placement = kennisnet.log.last<{ className: string; element: Element }>('qc-item-rubric-placement');
+      const placement = kennisnet.log.last<{ className: string; element: Element }>('qc-item-rubric-place');
       expect(placement?.detail.className).toBe('qti-rubric-discretionary-placement');
       expect(placement?.detail.element.textContent).toContain('Welkom bij de Kennisnet Demonstratietoets');
     });

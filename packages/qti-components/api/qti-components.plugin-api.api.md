@@ -168,7 +168,7 @@ export const PUBLIC_EVENTS: Record<PublicEventName, PublicEventDeclaration>;
 
 // @public
 export interface PublicEventDeclaration {
-    deprecated?: string;
+    deprecated?: string | readonly string[];
     // (undocumented)
     kind: 'request' | 'notification';
     // (undocumented)

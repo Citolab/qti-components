@@ -11,8 +11,9 @@ import type {
  *
  * Requests are verbs, notifications are past tense. All bubble and are composed.
  *
- * `deprecated` is the `cito-` name the event had in 9.x. `dispatchPublic` sends and `listenPublic`
- * handles both until the next major, then the field goes. The 7.x names (`qti-interaction-changed`,
+ * `deprecated` is the `cito-` name the event had in 9.x, or a list when a 10.0 prerelease also sent
+ * it under another `qc-` name. `dispatchPublic` sends and `listenPublic` handles them all until the
+ * next major, then the field goes. The 7.x names (`qti-interaction-changed`,
  * `qti-outcome-changed`, `qti-rubric:discretionary-placement`) are no longer sent or handled.
  *
  * @public
@@ -20,8 +21,8 @@ import type {
 export interface PublicEventDeclaration {
   kind: 'request' | 'notification';
   scope: 'test' | 'item';
-  /** The previous name. Dispatched and handled alongside the new one. */
-  deprecated?: string;
+  /** The previous name or names. Dispatched and handled alongside the new one. */
+  deprecated?: string | readonly string[];
 }
 
 /** @public */
@@ -31,7 +32,7 @@ export interface RubricPlacement {
 }
 
 /**
- * The detail of `qc-feedback-show` and `qc-feedback-hide`.
+ * The detail of `qc-item-feedback-show` and `qc-item-feedback-hidden`.
  *
  * @public
  */
@@ -43,8 +44,11 @@ export interface FeedbackEventDetail {
   outcomeIdentifier: string;
   /** The feedback element itself: read or clone its content (it stays in the DOM, hidden). */
   element: Element;
-  /** The identifier of the item it is in, when it is in one. */
-  itemIdentifier?: string;
+  /**
+   * The identifier of the item it is in (empty outside an item). In a test this is the item's own
+   * `identifier`, not its item-ref's (`assessmentItemRefId`).
+   */
+  item: string;
 }
 
 /**
@@ -117,7 +121,7 @@ export interface PublicItemEventMap {
    */
   'qc-item-attempt-ended': CustomEvent<ItemAttemptEndedDetail>;
   /** Cancelable: `preventDefault()` keeps the rubric block where it is. */
-  'qc-item-rubric-placement': CustomEvent<RubricPlacement>;
+  'qc-item-rubric-place': CustomEvent<RubricPlacement>;
   /**
    * Cancelable: a stimulus (`qti-assessment-stimulus-ref`) is about to be loaded into its item,
    * once per reference. `preventDefault()` and place the text yourself
@@ -130,9 +134,12 @@ export interface PublicItemEventMap {
    * Cancelable: the feedback element is about to show (its condition turned true). `preventDefault()`
    * keeps it hidden, so the host can show the content itself. Sent once per showing.
    */
-  'qc-feedback-show': CustomEvent<FeedbackEventDetail>;
-  /** The condition of a feedback that was shown (or taken over by the host) turned false again. */
-  'qc-feedback-hide': CustomEvent<FeedbackEventDetail>;
+  'qc-item-feedback-show': CustomEvent<FeedbackEventDetail>;
+  /**
+   * Feedback that was shown is hidden again: its condition turned false, or the candidate closed the
+   * modal. Not sent for feedback the host took over (it cancelled `qc-item-feedback-show`).
+   */
+  'qc-item-feedback-hidden': CustomEvent<FeedbackEventDetail>;
 }
 
 /** @public */
@@ -148,21 +155,37 @@ export const PUBLIC_ITEM_EVENTS: Record<PublicItemEventName, PublicEventDeclarat
   'qc-item-outcomes-changed': { kind: 'notification', scope: 'item', deprecated: 'cito-item-outcomes-changed' },
   // New in 10.0: no `cito-` alias.
   'qc-item-attempt-ended': { kind: 'notification', scope: 'item' },
-  'qc-item-rubric-placement': { kind: 'notification', scope: 'item', deprecated: 'cito-item-rubric-placement' },
+  'qc-item-rubric-place': {
+    kind: 'notification',
+    scope: 'item',
+    deprecated: ['qc-item-rubric-placement', 'cito-item-rubric-placement']
+  },
   // New in 10.0: no `cito-` alias. The internal `qti-assessment-stimulus-ref-connected` is still sent
   // after it, by the stimulus ref itself (it is an `Event` with `element` and `item`, not a detail).
   'qc-item-stimulus-place': { kind: 'notification', scope: 'item' },
-  'qc-feedback-show': { kind: 'notification', scope: 'item', deprecated: 'cito-feedback-show' },
-  'qc-feedback-hide': { kind: 'notification', scope: 'item', deprecated: 'cito-feedback-hide' }
+  'qc-item-feedback-show': {
+    kind: 'notification',
+    scope: 'item',
+    deprecated: ['qc-feedback-show', 'cito-feedback-show']
+  },
+  'qc-item-feedback-hidden': {
+    kind: 'notification',
+    scope: 'item',
+    deprecated: ['qc-feedback-hide', 'cito-feedback-hide']
+  }
 };
 
 declare global {
   interface HTMLElementEventMap extends PublicItemEventMap {}
 }
 
+/** The old names of a declared event: none, one or more. */
+const oldNames = ({ deprecated }: PublicEventDeclaration): readonly string[] =>
+  typeof deprecated === 'string' ? [deprecated] : (deprecated ?? []);
+
 /**
- * Dispatch `name` and its deprecated name with the same `detail` object, new name first. Returns
- * `false` when a listener of either cancelled the event. The detail is always an object.
+ * Dispatch `name` and its deprecated names with the same `detail` object, new name first. Returns
+ * `false` when a listener of any of them cancelled the event. The detail is always an object.
  * Shared by the item and test tiers; use `dispatchPublic` (item) or the test's own wrapper.
  *
  * @internal
@@ -175,18 +198,18 @@ export function dispatchDeclared(
   cancelable = false
 ): boolean {
   const init = { detail: detail ?? {}, bubbles: true, composed: true, cancelable };
-  const notCancelled = target.dispatchEvent(new CustomEvent(name, init));
-  const { deprecated } = declarations[name];
-  if (!deprecated) return notCancelled;
-  return target.dispatchEvent(new CustomEvent(deprecated, init)) && notCancelled;
+  let notCancelled = true;
+  for (const type of [name, ...oldNames(declarations[name])])
+    notCancelled = target.dispatchEvent(new CustomEvent(type, init)) && notCancelled;
+  return notCancelled;
 }
 
 const warned = new Set<string>();
 
 /**
- * Listen for `name` and its deprecated name. `dispatchDeclared` sends the old name straight after
- * the new one, synchronously, with the same `detail`: that one is skipped, so the handler runs
- * once. A host that sends only the old name is handled too, and warned once per name in the
+ * Listen for `name` and its deprecated names. `dispatchDeclared` sends the old names straight after
+ * the new one, synchronously, with the same `detail`: those are skipped, so the handler runs
+ * once. A host that sends only an old name is handled too, and warned once per name in the
  * console: only a sender outside our own components gets here without the new name before it.
  *
  * @internal
@@ -203,8 +226,7 @@ export function listenDeclared(
     queueMicrotask(() => (justHandled = undefined));
     handler(e);
   });
-  const { deprecated } = declarations[name];
-  if (deprecated) {
+  for (const deprecated of oldNames(declarations[name])) {
     target.addEventListener(deprecated, e => {
       if (justHandled !== undefined && (e as CustomEvent).detail === justHandled) return;
       if (!warned.has(deprecated)) {

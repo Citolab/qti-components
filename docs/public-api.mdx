@@ -110,18 +110,21 @@ All bubble and are composed. Each has a deprecated `cito-item-*` alias for one m
 | `qc-item-response-changed`      | **Supported** | The candidate answered. `detail`: `{ item, responseIdentifier, response }`.               |
 | `qc-item-outcome-changed`       | **Supported** | `detail`: `{ item, outcomeIdentifier, value }`, once per outcome per update, final value. |
 | `qc-item-outcomes-changed`      | **Supported** | `detail`: `{ item, outcomes: [{ identifier, value }] }`, once per update.                 |
-| `qc-item-rubric-placement`      | **Supported** | Cancelable: `preventDefault()` keeps the rubric block where it is.                        |
+| `qc-item-rubric-place`          | **Supported** | Cancelable: `preventDefault()` keeps the rubric block where it is.                        |
 | `qc-item-stimulus-place`        | **Supported** | New, no alias. Cancelable: `preventDefault()` and place the text yourself.                |
 
 ### Feedback events
 
-`qti-feedback-block`, `qti-feedback-inline` and `qti-modal-feedback` ask the host with these, just before they show or hide.
-Both bubble and are composed. `detail`: `{ kind: 'block' | 'inline' | 'modal', identifier, outcomeIdentifier, element, itemIdentifier? }`.
+`qti-feedback-block`, `qti-feedback-inline` and `qti-modal-feedback` tell the host with these when they show and hide.
+Both bubble and are composed. `detail`: `{ kind: 'block' | 'inline' | 'modal', identifier, outcomeIdentifier, element, item }`.
 
-| Event              | Kind                     | Notes                                                                                                                                                                                                              |
-| ------------------ | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `qc-feedback-show` | Notification, cancelable | The feedback is about to show. `preventDefault()` keeps it hidden (a modal does not open); its content stays in the DOM (`detail.element`) to show yourself. You are not asked again until its condition has gone. |
-| `qc-feedback-hide` | Notification, cancelable | It is showing and its condition turned false. `preventDefault()` keeps it showing. Not sent for feedback you took over: dismiss your own toast or dialog.                                                          |
+| Event                     | Kind                     | Notes                                                                                                                                                                                                              |
+| ------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `qc-item-feedback-show`   | Notification, cancelable | The feedback is about to show. `preventDefault()` keeps it hidden (a modal does not open); its content stays in the DOM (`detail.element`) to show yourself. You are not asked again until its condition has gone. |
+| `qc-item-feedback-hidden` | Notification             | It was showing and is hidden again: its condition turned false, or the candidate closed the modal. Not sent for feedback you took over: dismiss your own toast or dialog.                                          |
+
+The 10.0 prereleases sent these as `qc-feedback-show`, `qc-feedback-hide` and `qc-item-rubric-placement`.
+Those names, and their `cito-*` ones, are sent too until 11.
 
 ## Scoring and reviewing a single item
 

@@ -170,8 +170,7 @@ buttons with the `--button-*` slots (rename `--test-button-*`), feedback colours
 `--qc-color-info`, `-success`, `-warning`; `--qc-color-bookmark` is a component token still to
 build (`--qc-size-sheet` dropped 2026-12-14: set `font-size` on `test-character-sheet`). `plugin-api` is internal: move `test-color-scheme` into our
 packages or drop it from the examples. `qc-feedback-show` and `qc-item-rubric-placement` are
-renamed `qc-item-feedback-show` and `qc-item-rubric-place` (decided in `plans/host-api.md`, not
-built yet); listen to the new names once they ship; the old names stay as aliases for one major.
+renamed `qc-item-feedback-show` and `qc-item-rubric-place`: see the entry at the end (#603).
 Evidence: read from `examples/*/index.html` and `examples/minimal/test-color-scheme.js`
 (2026-12-10), not run
 
@@ -370,3 +369,14 @@ cannot say which question it belongs to. Then take "the question number per item
 "Niet overgenomen" list and out of qti-player's CLAUDE.md. Pages that only place `{{ xmlDoc }}`
 change nothing: that was already what the template rendered, and is now in the contract.
 Evidence: read from `examples/peilinglezen/index.html` (Citolab/qti-player#18), not run
+
+### Feedback and rubric events have their final names (#603)
+
+Status: recommended (the old names are sent until 11)
+Members: `qc-item-feedback-show`, `qc-item-feedback-hidden`, `qc-item-rubric-place`
+Do: rename `qc-item-rubric-placement` to `qc-item-rubric-place` (`examples/vraagtypen`, `formatief`,
+`adaptief-toets`, `adaptief-item`, `wikiwijs-formative`, `wikiwijs-summative`) and `qc-feedback-show` to
+`qc-item-feedback-show` (`examples/vraagtypen`, `formatief`), in the listeners and in each page's
+"Over dit voorbeeld" dialog. `preventDefault()` works as before. `detail.itemIdentifier` is now
+`detail.item`; no example reads it.
+Evidence: read from `examples/*/index.html`, not run

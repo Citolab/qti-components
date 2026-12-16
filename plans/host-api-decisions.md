@@ -8,6 +8,17 @@ that makes it (`.claude/rules/host-api.md`).
 
 ## Decided
 
+- **`qc-item-feedback-show`, `qc-item-feedback-hidden` and `qc-item-rubric-place` are sent, the old
+  names are aliases until 11** (2026-12-16, issue #603, 10.0). The contract named them; the
+  prereleases sent `qc-feedback-show`, `qc-feedback-hide` and `qc-item-rubric-placement`. An event may
+  have more than one old name (`deprecated` takes a list), and the old ones are the same event: same
+  `detail`, cancelable when the new one is. So `qc-feedback-hide` now comes after the feedback is
+  hidden and cannot be cancelled, and the `detail` has `item` instead of `itemIdentifier`. No 9.x
+  release sent the feedback events, and no host we know cancels the hide or reads `itemIdentifier`.
+  Closing a modal feedback counts as hiding it. Rejected: keeping a separate cancelable
+  `qc-feedback-hide` and the `itemIdentifier` field for a major, which would carry prerelease-only
+  behaviour into 10.x.
+
 - **A right answer never gets a copy with the correct response; `fullCorrectResponseOnlyWhenIncorrect`
   is gone** (2026-12-16, user, issue #599, 10.0). It was made for one host, which set it to its
   default (`true`) everywhere but in its teacher preview; no other host we know set it. Inline choice

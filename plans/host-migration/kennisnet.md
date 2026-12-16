@@ -172,7 +172,8 @@ Do:
 Status: recommended; nothing breaks on upgrade (old names are sent and handled until the next major)
 Members: `qti-interaction-changed`, `qti-outcome-changed`, `qti-assessment-item-connected`, `qti-rubric:discretionary-placement`
 Do: rename as you touch them: `cito-item-response-changed`, `cito-item-outcome-changed`,
-`cito-item-rendered`, `cito-item-rubric-placement` (cancelable, like the old one). `detail` is
+`cito-item-rendered`, `cito-item-rubric-placement` (cancelable, like the old one; on 10.0
+`qc-item-rubric-place`, #603). `detail` is
 unchanged. Listening for both names runs your handler twice; pick one.
 Evidence: read, not run
 
@@ -833,7 +834,7 @@ Status: findings; nothing new to change beyond the entries above
 Members: `src`, `state` (a promise), `start-at`, `navigateTo`, `setOutcomes`, `updateItemVariables`,
 `showCandidateCorrection`, `view`, `configContext`, `qc-test-loaded`, `qc-test-navigated`,
 `qc-test-state-changed`, `qc-item-rendered`, `qc-item-response-changed`, `qc-item-outcomes-changed`,
-`qc-item-rubric-placement`, `<template><style>`
+`qc-item-rubric-place`, `<template><style>`
 Do: keep `<test-navigation>` around `test-container`, as the player has it (`player.ts:37-41`).
 It ends attempts, closes used items and provides `computedContext`; without it Nakijken would never
 close an item and `<test-end-attempt>` does nothing (run). host-api.md listed it as deprecated;
@@ -857,7 +858,7 @@ select-point usage text in `qc-item-rendered`, Nakijken and submit. What it foun
   `ConfigContext & CorrectionConfig` and assign it without a cast (run).
 - A manual score on an open question (`player.ts:260-301`): see "A hand-scored open question takes
   its verdict from the score" below (run).
-- The test's discretionary rubric block arrives in `qc-item-rubric-placement`, with the block as
+- The test's discretionary rubric block arrives in `qc-item-rubric-place`, with the block as
   `element`, as `store/events.ts:56-61` expects.
 - Not testable until roadmap 5 phase 9: the "Juiste antwoord" heading (`qc-item-answer-key-shown`),
   the verdict icons (`qc-item-correction-shown`) and `refIdentifier` in `qc-item-rendered`; the
@@ -1067,3 +1068,15 @@ Do: nothing. `addEventListener('qc-test-loaded', event => event.detail.title)` a
 `PublicEventMap['qc-test-loaded']` now type-check from `@citolab/qti-components`. A `declare global`
 of your own for these events still compiles and can go.
 Evidence: `pnpm run consumer-types` (a project that installs the packed package); the host not run
+
+### The rubric event is `qc-item-rubric-place` (#603)
+
+Status: breaking on the way from 7.x (that name is gone); new events to use for feedback
+Members: `qc-item-rubric-place`, `qc-item-feedback-show`, `qc-item-feedback-hidden`
+Do: listen to `qc-item-rubric-place` instead of `qti-rubric:discretionary-placement`
+(`shared/src/lib/qti/events.ts:12,23,45`, `player/store/events.ts:56,172`). `detail` is the same
+(`{ className, element }`) and so is `preventDefault()`. To show feedback in your own place, cancel
+`qc-item-feedback-show` and use `detail.element`; `qc-item-feedback-hidden` tells when feedback the item
+showed itself is gone.
+Evidence: run for the test's rubric block in `apps/e2e/src/tests/hosts/kennisnet.spec.ts`; the host
+read, not run

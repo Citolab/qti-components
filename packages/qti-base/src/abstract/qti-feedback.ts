@@ -100,20 +100,17 @@ export abstract class QtiFeedback extends LitElement {
       this.#pending = value;
       return;
     }
-    const next = allowed && this.#conditionHolds(value) ? 'on' : 'off';
-    if (next === 'on') {
+    if (allowed && this.#conditionHolds(value)) {
       if (this.showStatus === 'on' || this.#hostShows) return;
-      if (!this.feedbackShowing()) {
-        // The host takes over showing: this stays off and the host shows the content itself.
-        this.#hostShows = true;
-        this.showStatus = 'off';
-        return;
-      }
+      // The host can take over showing: this stays off and the host shows the content itself.
+      this.#hostShows = !this.feedbackShowing();
+      this.showStatus = this.#hostShows ? 'off' : 'on';
     } else {
+      const wasShowing = this.showStatus === 'on';
       this.#hostShows = false;
-      if (this.showStatus === 'on' && !this.feedbackHiding()) return;
+      this.showStatus = 'off';
+      if (wasShowing) this.feedbackHidden();
     }
-    this.showStatus = next;
   }
 
   #conditionHolds(value: boolean) {
@@ -122,16 +119,14 @@ export abstract class QtiFeedback extends LitElement {
 
   /**
    * Called when this feedback is about to show. Return `false` to keep it hidden: the host shows the
-   * content itself. The elements dispatch `qc-feedback-show` here.
+   * content itself. The elements dispatch `qc-item-feedback-show` here.
    */
   protected feedbackShowing(): boolean {
     return true;
   }
 
-  /** Called when this feedback is about to hide. Return `false` to keep it showing: the host hides it itself. */
-  protected feedbackHiding(): boolean {
-    return true;
-  }
+  /** Called when feedback that was shown is hidden again. The elements dispatch `qc-item-feedback-hidden` here. */
+  protected feedbackHidden(): void {}
 
   /**
    * Whether the item's session lets feedback show (`rules.mayShowFeedback`: while attempts are
