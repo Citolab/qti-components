@@ -182,6 +182,23 @@ describe('qc-item-feedback-show / qc-item-feedback-hidden', () => {
     expect(hidden.map(d => d.element)).toEqual([modal]);
   });
 
+  it('a closed modal stays closed when the answer changes, and shows again after the next attempt', async () => {
+    const { answer, modal } = await setup();
+    const assessmentItem = root.querySelector('qti-assessment-item') as QtiAssessmentItem;
+    const ofModal = (details: FeedbackEventDetail[]) => details.filter(d => d.element === modal).length;
+    await answer('ChoiceB');
+    modal.shadowRoot!.querySelector('button')!.click();
+
+    assessmentItem.updateResponseVariable('RESPONSE', 'ChoiceA');
+    await modal.updateComplete;
+    expect(dialogOf(modal).open).toBe(false);
+    expect([ofModal(shown), ofModal(hidden)]).toEqual([1, 1]);
+
+    await answer('ChoiceB');
+    expect(dialogOf(modal).open).toBe(true);
+    expect([ofModal(shown), ofModal(hidden)]).toEqual([2, 1]);
+  });
+
   it.each(['qc-feedback-show', 'cito-feedback-show'])('%s, the old name, still comes and still cancels', async old => {
     let heard = 0;
     host.addEventListener(old, e => {
