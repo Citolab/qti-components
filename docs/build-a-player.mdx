@@ -20,10 +20,10 @@ That one import registers every element used below, `<test-stamp>` included.
 
 <Canvas of={Player.Skeleton} sourceState="shown" />
 
-- `qti-test` is the root: it owns the session. `navigate="item"` shows one item at a time.
+- `qti-test` is the root: it loads the test from `src` and owns the session. `navigate="item"` shows one item at a time.
 - `test-navigation` provides the test's state to everything inside it. Put your controls anywhere
   inside, in any layout.
-- `test-container` loads the test from `test-url` and shows the current item.
+- `test-container` shows the current item.
 - `test-prev` and `test-next` move through it.
 
 ## 2. Say where the candidate is
@@ -58,7 +58,5 @@ Add the `debug` attribute to a stamp to print everything it can read above the t
 
 ## Where next
 
-- [Theming](?path=/story/implementation-theming--theming): give the player your colours, type and shape.
-- [State](?path=/docs/implementation-state--docs): start a test, store its state and come back to it.
-- [Plugins](?path=/docs/qti-test-plugins-bookmark--docs): bookmarks, text to speech, scoring and the
-  other controls you can drop into the player.
+- [Store and restore the state](?path=/docs/getting-started--docs#3-store-and-restore-the-state): save a candidate's
+  answers and come back to them.

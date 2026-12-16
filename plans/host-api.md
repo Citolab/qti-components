@@ -357,7 +357,7 @@ internal (`@qti-components/base/internal`), not host API.
 
 A hook is a point where you step into our process: change what we are about to render, stop it and
 take over, or decorate what we just rendered. Methods are commands; notifications only report; hooks
-are the third kind. Everything on this list is already in the tables above. This chapter groups it.
+are the third kind. Everything on this list is also in the tables of properties and events; this chapter groups it.
 
 **Which form a hook takes:**
 
@@ -365,33 +365,33 @@ are the third kind. Everything on this list is already in the tables above. This
   (`qc-item-transform`), whose `detail` holds what to change; every listener changes it in place, and
   `detail.waitUntil(promise)` makes us wait for async work. Listeners add up; there is nothing to
   cancel.
-- It **replaces what we do** (backend scoring, phase 21): a cancelable event, with `preventDefault()`
+- It **replaces what we do** (backend scoring<!-- , phase 21 -->): a cancelable event, with `preventDefault()`
   and `detail.respondWith(promise)`; one listener answers.
 - It may **stop us**: a cancelable event, named with the plain verb (`feedback-show`).
 - It lets you **decorate after we render**: a notification event, past tense (`rendered`, `shown`).
 - It **injects markup or CSS**: a `<template>` child.
 
-| Hook                                                           | Kind              | When                                   | What you can do                                                                                 |
-| -------------------------------------------------------------- | ----------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `qc-test-transform` (`postLoadTestTransformCallback` until 11) | event + waitUntil | the test XML loaded, before render     | Change the test XML (10.x, phase 22).                                                           |
-| `qc-item-transform` (`postLoadTransformCallback` until 11)     | event + waitUntil | each item's XML loaded, before render  | Change the item XML; with `extendElementName`, render your own subclass of one of our elements. |
-| `qc-item-stimulus-place`                                       | cancelable event  | a stimulus is about to load            | Place it yourself: `detail.element.updateStimulusRef(target)`, once per `href` (#573).          |
-| `qc-item-feedback-show`                                        | cancelable event  | feedback is about to show              | Stop it and show the content yourself.                                                          |
-| `qc-item-rubric-place`                                         | cancelable event  | a rubric block is about to move        | Keep it where it is.                                                                            |
-| `qc-item-rendered` (and `qc-test-navigated`'s `items`)         | event             | an item is in the page                 | Decorate or annotate the item, once per render.                                                 |
-| `qc-item-answer-key-shown`                                     | event             | the answer key has rendered            | Decorate the answer key: a heading, an icon.                                                    |
-| `qc-item-correction-shown`                                     | event             | the candidate's verdicts have rendered | Decorate the verdicts.                                                                          |
-| `<template item-ref>` in `qti-test`                            | template          | each item renders                      | Your markup per item, with the fields in "`<template item-ref>` in `<qti-test>`".               |
-| `<template><style>` in `test-container` / `item-container`     | template          | the container's shadow root is created | Our sheets that must reach inside it, such as `corrections-css` (see Styling).                  |
-| `qc-item-attempt-ended`                                        | event             | an attempt ended, outcomes are final   | Act on the result: switch the view, show the answer key, log the attempt.                       |
-| the requests (`qc-test-*`, `qc-item-*` you send)               | cancelable event  | one of our plugins asks for an action  | `preventDefault()` and do it yourself: ask before `qc-test-submit`. Not built (phase 21).       |
+| Hook                                                           | Kind              | When                                   | What you can do                                                                                       |
+| -------------------------------------------------------------- | ----------------- | -------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `qc-test-transform` (`postLoadTestTransformCallback` until 11) | event + waitUntil | the test XML loaded, before render     | Change the test XML (10.x<!-- , phase 22 -->).                                                        |
+| `qc-item-transform` (`postLoadTransformCallback` until 11)     | event + waitUntil | each item's XML loaded, before render  | Change the item XML; with `extendElementName`, render your own subclass of one of our elements.       |
+| `qc-item-stimulus-place`                                       | cancelable event  | a stimulus is about to load            | Place it yourself: `detail.element.updateStimulusRef(target)`, once per `href`<!-- (#573) -->.        |
+| `qc-item-feedback-show`                                        | cancelable event  | feedback is about to show              | Stop it and show the content yourself.                                                                |
+| `qc-item-rubric-place`                                         | cancelable event  | a rubric block is about to move        | Keep it where it is.                                                                                  |
+| `qc-item-rendered` (and `qc-test-navigated`'s `items`)         | event             | an item is in the page                 | Decorate or annotate the item, once per render.                                                       |
+| `qc-item-answer-key-shown`                                     | event             | the answer key has rendered            | Decorate the answer key: a heading, an icon.                                                          |
+| `qc-item-correction-shown`                                     | event             | the candidate's verdicts have rendered | Decorate the verdicts.                                                                                |
+| `<template item-ref>` in `qti-test`                            | template          | each item renders                      | Your markup per item, with the fields in "`<template item-ref>` in `<qti-test>`".                     |
+| `<template><style>` in `test-container` / `item-container`     | template          | the container's shadow root is created | Our sheets that must reach inside it, such as `corrections-css` (see Styling).                        |
+| `qc-item-attempt-ended`                                        | event             | an attempt ended, outcomes are final   | Act on the result: switch the view, show the answer key, log the attempt.                             |
+| the requests (`qc-test-*`, `qc-item-*` you send)               | cancelable event  | one of our plugins asks for an action  | `preventDefault()` and do it yourself: ask before `qc-test-submit`. Not built yet<!-- (phase 21) -->. |
 
 Not hooks: `qc-test-state-changed`, `qc-item-response-changed` and `qc-item-outcomes-changed` report
 only; a method you call yourself sends no request; subclassing `Interaction` or `QtiFeedback` is
 Extending. There is deliberately no hook that puts markup inside an interaction's shadow root: what a
 host wants there is a token (a `--qc-*` icon) or belongs next to the interaction.
 
-**After an attempt: `qc-item-attempt-ended`** (2026-10-28, replaces `<test-check-item>`). The
+**After an attempt: `qc-item-attempt-ended`** (replaces `<test-check-item>`<!-- , 2026-10-28 -->). The
 removed `<test-check-item>` ended the attempt of the item on screen and then switched the test to the
 `scorer` view, with none of the guards `<test-end-attempt>` has, and it switched before the outcomes
 were final. A host that wants that behaviour listens for the end of the attempt instead:
@@ -406,13 +406,13 @@ qtiTest.addEventListener('qc-item-attempt-ended', () => {
 It covers every way a counted attempt ends: `<test-end-attempt>`, a QTI end-attempt interaction,
 `processResponse()` from script, Next in a linear part and `submit()` of a simultaneous part. It runs
 once the outcomes are final, and not for a run that does not count (`processResponse(false)`, a
-`count-attempt="false"` button; Q-63) or for `setOutcomes()`. With `auto-score-items` every change is
+`count-attempt="false"` button<!-- ; Q-63 -->) or for `setOutcomes()`. With `auto-score-items` every change is
 an attempt, so the example above switches to the scorer's view on the first click: listen for it only
 where that is wanted. A host never listens to the internal `qti-item-context-updated` for this.
-An item of a simultaneous part that was never rendered gets none (see the gap under the table).
+An item of a simultaneous part that was never rendered gets none<!-- (see the gap under the table) -->.
 
 Stopping a navigation ("you have unanswered questions") is `preventDefault()` on the
-`qc-test-navigate` request a plugin sends (decided 2026-12-10, "The request events are the hooks");
+`qc-test-navigate` request a plugin sends<!-- (decided 2026-12-10, "The request events are the hooks") -->;
 a cancelable `qc-test-navigation-started` is not needed.
 
 ### Checked against Kennisnet

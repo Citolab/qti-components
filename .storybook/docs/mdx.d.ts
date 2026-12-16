@@ -6,10 +6,26 @@ declare module '*.mdx' {
   export default MDXContent;
 }
 
-/** The support matrix's gaps per element, built at start-up (`main.ts`). */
+/** The support matrix's gaps per element (`generated-modules.ts`). */
 declare module 'virtual:qti-support-gaps' {
   import type { SupportGap } from '../../tools/qti-support/generate.mjs';
 
   const gaps: Record<string, SupportGap>;
   export default gaps;
+}
+
+/** The support matrix (`generated-modules.ts`). */
+declare module 'virtual:qti-support-matrix' {
+  import type { Matrix } from '../../tools/qti-support/generate.mjs';
+
+  const matrix: Pick<Matrix, 'rows' | 'criterionRows'>;
+  export default matrix;
+}
+
+/** The API reference (`generated-modules.ts`). */
+declare module 'virtual:host-api' {
+  import type { Reference } from '../../tools/host-api/host-api-reference';
+
+  const reference: Pick<Reference, 'pages' | 'members'>;
+  export default reference;
 }

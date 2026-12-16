@@ -26,12 +26,20 @@ const preview: Preview = {
     // (blocks/support-notice.tsx, from the support matrix); the text, which is JSDoc (the
     // component's through the custom-elements manifest, or the story file's meta); then every story
     // as an example with its own JSDoc and its source collapsed. No Controls.
-    docs: { ...lab.parameters?.docs, page: AutodocsTemplate },
+    // The contents list both levels: a reference page has a heading per member, grouped.
+    docs: { ...lab.parameters?.docs, page: AutodocsTemplate, toc: { headingSelector: 'h2, h3' } },
     options: {
       storySort: {
         method: 'alphabetical',
-        // Reading order for a host: the two guides, the elements you talk to, then the interactions.
-        order: ['Getting started', 'Implementation', ['Build a player'], 'QTI Test', 'Interactions', 'QTI support']
+        // Reading order for a host: the two guides, the generated reference, then the interactions.
+        order: [
+          'Getting started',
+          'Implementation',
+          ['Build a player'],
+          'Reference',
+          ['Host API', 'qti-test', 'Hooks', 'QTI support'],
+          'Interactions'
+        ]
       }
     }
   },

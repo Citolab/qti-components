@@ -36,3 +36,4 @@ export interface SupportGap {
 }
 export declare function supportGaps(): Record<string, SupportGap>;
 export declare function undocumentedAttributes(): string[];
+export declare function sha256(file: string): string;

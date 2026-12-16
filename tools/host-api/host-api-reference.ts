@@ -30,6 +30,8 @@ type PageSpec = {
     heading?: string;
     /** Whose members the section's tables list: the gap id's first word. */
     owner?: 'qti-test' | 'qti-item' | 'item';
+    /** For a table that stays a table: whose members its first column names, to mark the planned ones. */
+    marksPlannedOf?: 'qti-test';
   }[];
 };
 
@@ -54,6 +56,7 @@ export const PAGES: PageSpec[] = [
       },
       { from: '`<qti-test>` events you listen to', heading: 'Events you listen to', owner: 'qti-test' },
       { from: '`<qti-test>` events you send', heading: 'Events plugins send', owner: 'qti-test' },
+      { from: 'Hooks', heading: 'Hooks', marksPlannedOf: 'qti-test' },
       { from: 'Delivery options', heading: 'Delivery options', owner: 'qti-test' }
     ]
   },
@@ -102,6 +105,8 @@ export type ReferenceMember = {
   owner: string;
   /** The first column's name, and the second's when that is a name too (the attribute). */
   names: string[];
+  /** The first column as written, with a method's arguments: `navigateTo(type, id?)`. */
+  label: string;
   page: string;
   section: string;
   /** The type column of host-api.md, when the table has one. */
@@ -191,19 +196,29 @@ const unescape = (cell: string) => cell.replace(/\\\|/g, '|');
  */
 function transformTable(
   table: string[],
-  context: { manifest: Manifest; owner?: PageSpec['sections'][number]['owner']; page: string; section: string },
+  context: {
+    manifest: Manifest;
+    owner?: PageSpec['sections'][number]['owner'];
+    marksPlannedOf?: PageSpec['sections'][number]['marksPlannedOf'];
+    page: string;
+    section: string;
+  },
   members: ReferenceMember[],
   problems: string[]
 ): string[] {
   const header = cellsOf(table[0]);
   const keep = header.map((cell, index) => (cell === 'Now' ? -1 : index)).filter(index => index !== -1);
   const pick = (cells: string[]) => keep.map(index => cells[index] ?? '');
-  const { owner } = context;
+  const { owner, marksPlannedOf } = context;
+  const marked = (cells: string[]) => {
+    const name = marksPlannedOf && nameIn(cells[0]);
+    return name && isPlanned(`${marksPlannedOf} ${name}`) ? [`${PLANNED_BADGE} ${cells[0]}`, ...cells.slice(1)] : cells;
+  };
   if (!owner)
     return [
       rowOf(pick(header)),
       rowOf(pick(cellsOf(table[1]))),
-      ...table.slice(2).map(row => rowOf(pick(cellsOf(row))))
+      ...table.slice(2).map(row => rowOf(pick(marked(cellsOf(row)))))
     ];
 
   const textColumn = header.findIndex(cell => TEXT_COLUMNS.has(cell));
@@ -242,6 +257,7 @@ function transformTable(
         id,
         owner,
         names,
+        label: unescape(cells[0]).replace(/`/g, ''),
         page: context.page,
         section: context.section,
         type: typeColumn === -1 || !cells[typeColumn] ? undefined : unescape(cells[typeColumn]).replace(/`/g, ''),
@@ -285,7 +301,13 @@ export function buildReference(hostApi = readHostApi(), manifest = readManifest(
     const parts = page.sections.map(section => {
       const text = transformSection(
         sectionText(hostApi, section.from),
-        { manifest, owner: section.owner, page: page.slug, section: section.heading ?? page.title },
+        {
+          manifest,
+          owner: section.owner,
+          marksPlannedOf: section.marksPlannedOf,
+          page: page.slug,
+          section: section.heading ?? page.title
+        },
         members,
         problems
       );

@@ -1,14 +1,16 @@
 import { useOf } from '@storybook/addon-docs/blocks';
-// eslint-disable-next-line import/no-unresolved -- a Vite virtual module, built by main.ts at start-up
+// eslint-disable-next-line import/no-unresolved -- a Vite virtual module (../generated-modules.ts)
 import gaps from 'virtual:qti-support-gaps';
 
-import type { CSSProperties, ReactNode } from 'react';
+import { inline } from './inline';
+
+import type { CSSProperties } from 'react';
 import type { SupportGap } from '../../../tools/qti-support/generate.mjs';
 
 /**
  * A notice above a component's docs page: what of it QTI defines and we do not fully support. Built
- * from the support matrix at start-up (`supportGaps()` in `tools/qti-support/generate.mjs`, served
- * by `main.ts` here as `virtual:qti-support-gaps`); nothing is typed by hand.
+ * from the support matrix (`supportGaps()` in `tools/qti-support/generate.mjs`, served by
+ * `../generated-modules.ts`); nothing is typed by hand.
  *
  * - **Partly supported**: one line per decision in `plans/qti-decisions.md`, in its own words, with
  *   the attributes it names.
@@ -17,10 +19,6 @@ import type { SupportGap } from '../../../tools/qti-support/generate.mjs';
  *
  * No notice when there is no gap; the sidebar's `partial` badge follows the same data.
  */
-
-/** A decision title with `code` in backticks, as React nodes. */
-const inline = (text: string): ReactNode[] =>
-  text.split(/(`[^`]+`)/).map((part, i) => (part.startsWith('`') ? <code key={i}>{part.slice(1, -1)}</code> : part));
 
 const box: CSSProperties = {
   border: '1px solid #d4a72c',

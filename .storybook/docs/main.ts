@@ -1,8 +1,10 @@
 import base from '../main.ts';
 import { withPartialTag } from '../extensions/partial-tag.ts';
-import { supportGaps } from '../../tools/qti-support/generate.mjs';
+import { generatedModules } from './generated-modules.ts';
 
 import type { StorybookConfig } from '@storybook/web-components-vite';
+
+const up = (path: string) => (path.startsWith('../') ? `../${path}` : path);
 
 /**
  * The host docs: a second Storybook for third parties, on the same stories as the lab
@@ -15,6 +17,8 @@ import type { StorybookConfig } from '@storybook/web-components-vite';
  *   folder (the scenario stories: api, behavior, forms, a11y, config, theming, regression;
  *   `.claude/rules/stories.md`), the building blocks, the elements, the plugin pages (the full-test
  *   guide shows the ones a host uses) and the guides for extending (internal).
+ * - **What is generated.** `pages/` holds the host API and the QTI support matrix. Their content
+ *   comes from the generators the Astro site uses (`generated-modules.ts`).
  * - **What shows.** `preview.ts` here turns on `autodocs` and `!dev` for every story, so each
  *   component is one docs page with its stories as examples on it. A file that is only a test
  *   carries `!autodocs` in its meta: no docs page, and its stories stay out of the sidebar. In the
@@ -22,20 +26,6 @@ import type { StorybookConfig } from '@storybook/web-components-vite';
  *
  * Paths resolve from this folder, so every entry is one level deeper than in `../main.ts`.
  */
-/**
- * The support matrix's gaps per element, as a module the `SupportNotice` block imports
- * (`blocks/support-notice.tsx`). Built once at start-up from the XSD, the custom-elements manifest
- * and `plans/qti-decisions.md`.
- */
-const supportGapsModule = {
-  name: 'qti-support-gaps',
-  resolveId: (id: string) => (id === 'virtual:qti-support-gaps' ? '\0virtual:qti-support-gaps' : undefined),
-  load: (id: string) =>
-    id === '\0virtual:qti-support-gaps' ? `export default ${JSON.stringify(supportGaps())};` : undefined
-};
-
-const up = (path: string) => (path.startsWith('../') ? `../${path}` : path);
-
 const config: StorybookConfig = {
   ...base,
   stories: [
@@ -46,6 +36,8 @@ const config: StorybookConfig = {
     },
     // Guide 2, a full test with plugins: Build a player.
     { directory: '../../docs', files: 'build-a-player.@(stories.ts|mdx)' },
+    // Generated reference: the host API and the QTI support matrix.
+    { directory: './pages', files: '*.mdx' },
     // Every interaction's main story, except: end attempt, whose main stories are behaviour tests
     // under "QTI behaviour" (it waits for a page of its own), and the custom interaction (not for hosts).
     {
@@ -64,7 +56,7 @@ const config: StorybookConfig = {
   ),
   async viteFinal(viteConfig, options) {
     const config = await base.viteFinal!(viteConfig, options);
-    return { ...config, plugins: [...(config.plugins ?? []), supportGapsModule] };
+    return { ...config, plugins: [...(config.plugins ?? []), generatedModules()] };
   },
   /*
    * One sidebar entry per component. In the lab a component is a folder: its main story is
