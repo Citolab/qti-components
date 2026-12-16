@@ -10,9 +10,9 @@ const labTools: unknown[] = [baselineOverlayDecorator, webComponentInspectDecora
 
 /**
  * The host docs' preview: the lab's (themes, styles, every element registered), with every story
- * turned into an example on its component's docs page. `autodocs` gives each file a docs page;
- * `!dev` keeps the stories themselves out of the sidebar. A file that sets `!autodocs` in its meta
- * is left out of the host docs altogether (see `main.ts` here).
+ * turned into an example on its component's docs page: `!dev` keeps the stories themselves out of
+ * the sidebar. As in the lab, a file has a docs page only when its meta says `autodocs`, so this
+ * Storybook shows no page the lab does not have (see `main.ts` here).
  */
 const preview: Preview = {
   ...lab,
@@ -31,11 +31,11 @@ const preview: Preview = {
     options: {
       storySort: {
         method: 'alphabetical',
-        // Reading order for a host: the two guides, the generated reference, then the interactions.
+        // Reading order for a host: the guides, the generated reference, then the interactions.
         order: [
           'Getting started',
           'Implementation',
-          ['Build a player'],
+          ['Build a player', 'Theming', 'State'],
           'Reference',
           ['Host API', 'qti-test', 'Hooks', 'QTI support'],
           'Interactions'
@@ -43,7 +43,7 @@ const preview: Preview = {
       }
     }
   },
-  tags: ['autodocs', '!dev']
+  tags: ['!autodocs', '!dev']
 };
 
 export default preview;

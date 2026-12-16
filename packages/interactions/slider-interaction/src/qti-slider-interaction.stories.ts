@@ -25,7 +25,8 @@ const meta: Meta<QtiSliderInteraction & { 'data-testid' }> = {
     actions: {
       handles: events
     }
-  }
+  },
+  tags: ['autodocs']
 };
 export default meta;
 

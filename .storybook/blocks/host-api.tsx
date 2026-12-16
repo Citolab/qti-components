@@ -3,7 +3,7 @@ import { Markdown, PureArgsTable } from '@storybook/addon-docs/blocks';
 import reference from 'virtual:host-api';
 
 import type { ComponentProps } from 'react';
-import type { ReferenceMember } from '../../../tools/host-api/host-api-reference';
+import type { ReferenceMember } from '../../tools/host-api/host-api-reference';
 
 /**
  * The host API, from the generator behind the Astro site's `/api/` pages

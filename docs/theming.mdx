@@ -1,0 +1,19 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import styling from '../apps/site/src/content/docs/guides/styling.mdx?raw';
+import { SitePage } from '../.storybook/blocks/site-page';
+import * as Theming from './theming.stories';
+
+<Meta of={Theming} tags={['dev']} />
+
+# Theming
+
+The same test three times: without a theme, with a brand, and dark. Only the CSS inputs differ.
+
+<Canvas of={Theming.Default} />
+
+<Canvas of={Theming.Brand} sourceState="shown" />
+
+<Canvas of={Theming.Dark} sourceState="shown" />
+
+<SitePage source={styling} />

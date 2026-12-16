@@ -22,7 +22,7 @@ const theme = create({
 /**
  * The host docs' manager. Of the lab's badges only `partial` is shown: an interaction the QTI support
  * matrix lists as partly supported (`../extensions/partial-tag.ts`), whose page opens with the notice
- * that says what (`blocks/support-notice.tsx`). The lab badges a folder; here each interaction is one
+ * that says what (`../blocks/support-notice.tsx`). The lab badges a folder; here each interaction is one
  * page, so the badge sits on the page entry, and on the page itself.
  */
 addons.setConfig({

@@ -21,7 +21,8 @@ const meta: Meta<QtiMediaInteraction> = {
     actions: {
       handles: events
     }
-  }
+  },
+  tags: ['autodocs']
 };
 export default meta;
 

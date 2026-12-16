@@ -20,7 +20,7 @@ const meta: Meta<QtiInlineChoiceInteraction> = {
       handles: events
     }
   },
-  tags: ['iol']
+  tags: ['autodocs', 'iol']
 };
 export default meta;
 

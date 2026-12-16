@@ -341,7 +341,7 @@ const NOT_A_GAP = new Set(['label']);
  *   with a description that starts `Not implemented.` (that description is the `note`).
  *
  * The host docs' badge and notice read this (`.storybook/extensions/partial-tag.ts`,
- * `.storybook/docs/blocks/support-notice.tsx`); `pnpm run qti-support:gaps` prints it. An element
+ * `.storybook/blocks/support-notice.tsx`); `pnpm run qti-support:gaps` prints it. An element
  * with neither is left out.
  */
 export const supportGaps = () => {

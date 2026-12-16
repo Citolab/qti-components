@@ -30,7 +30,7 @@ const meta: Meta<QtiPortableCustomInteraction> = {
       handles: events
     }
   },
-  tags: []
+  tags: ['autodocs']
 };
 export default meta;
 

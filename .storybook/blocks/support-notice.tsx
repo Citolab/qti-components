@@ -5,7 +5,7 @@ import gaps from 'virtual:qti-support-gaps';
 import { inline } from './inline';
 
 import type { CSSProperties } from 'react';
-import type { SupportGap } from '../../../tools/qti-support/generate.mjs';
+import type { SupportGap } from '../../tools/qti-support/generate.mjs';
 
 /**
  * A notice above a component's docs page: what of it QTI defines and we do not fully support. Built

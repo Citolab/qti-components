@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import tsconfigPaths from 'vite-tsconfig-paths';
 
 import { withPartialTag } from './extensions/partial-tag.ts';
+import { generatedModules } from './generated-modules.ts';
 
 import type { StorybookConfig } from '@storybook/web-components-vite';
 
@@ -145,7 +146,7 @@ const config: StorybookConfig = {
   async viteFinal(config: any) {
     return {
       ...config,
-      plugins: [...(config.plugins || []), tsconfigPaths()],
+      plugins: [...(config.plugins || []), tsconfigPaths(), generatedModules()],
       resolve: {
         ...config.resolve
       }

@@ -8,7 +8,7 @@ declare module '*.mdx' {
 
 /** The support matrix's gaps per element (`generated-modules.ts`). */
 declare module 'virtual:qti-support-gaps' {
-  import type { SupportGap } from '../../tools/qti-support/generate.mjs';
+  import type { SupportGap } from '../tools/qti-support/generate.mjs';
 
   const gaps: Record<string, SupportGap>;
   export default gaps;
@@ -16,7 +16,7 @@ declare module 'virtual:qti-support-gaps' {
 
 /** The support matrix (`generated-modules.ts`). */
 declare module 'virtual:qti-support-matrix' {
-  import type { Matrix } from '../../tools/qti-support/generate.mjs';
+  import type { Matrix } from '../tools/qti-support/generate.mjs';
 
   const matrix: Pick<Matrix, 'rows' | 'criterionRows'>;
   export default matrix;
@@ -24,7 +24,7 @@ declare module 'virtual:qti-support-matrix' {
 
 /** The API reference (`generated-modules.ts`). */
 declare module 'virtual:host-api' {
-  import type { Reference } from '../../tools/host-api/host-api-reference';
+  import type { Reference } from '../tools/host-api/host-api-reference';
 
   const reference: Pick<Reference, 'pages' | 'members'>;
   export default reference;

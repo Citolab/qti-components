@@ -22,7 +22,8 @@ const meta: Meta<QtiGraphicAssociateInteraction> = {
     actions: {
       handles: events
     }
-  }
+  },
+  tags: ['autodocs']
 };
 export default meta;
 

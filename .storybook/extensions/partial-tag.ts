@@ -8,7 +8,7 @@ import type { Indexer } from 'storybook/internal/types';
  * Tags a component's main story `partial` when the QTI support matrix finds a gap in it
  * (`supportGaps()` in `tools/qti-support/generate.mjs`): an XSD attribute its JSDoc does not
  * declare or marks `Not implemented.`, or a row a decision in `plans/qti-decisions.md` names. The
- * same gaps fill the notice on the component's docs page (`docs/blocks/support-notice.tsx`), so a
+ * same gaps fill the notice on the component's docs page (`../blocks/support-notice.tsx`), so a
  * badge always has its explanation.
  * Both Storybooks use this: the lab badges the component's folder (`folder-tags.ts`), the host docs
  * its page. Nothing is tagged by hand.

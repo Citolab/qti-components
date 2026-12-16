@@ -25,7 +25,8 @@ const meta: Meta<QtiGraphicGapMatchInteraction> = {
     actions: {
       handles: events
     }
-  }
+  },
+  tags: ['autodocs']
 };
 export default meta;
 

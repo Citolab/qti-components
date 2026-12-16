@@ -1,28 +1,24 @@
 import base from '../main.ts';
 import { withPartialTag } from '../extensions/partial-tag.ts';
-import { generatedModules } from './generated-modules.ts';
 
 import type { StorybookConfig } from '@storybook/web-components-vite';
 
 const up = (path: string) => (path.startsWith('../') ? `../${path}` : path);
 
 /**
- * The host docs: a second Storybook for third parties, on the same stories as the lab
- * (`pnpm run storybook:docs`, port 6008). It reuses the lab's config and changes only what hosts
- * see:
+ * The host docs: a second Storybook for third parties (`pnpm run storybook:docs`, port 6008). It is
+ * a subset of the lab: every page and story here is in the lab too, and `docs-subset.spec.ts` fails
+ * when one is not. It reuses the lab's config and changes only what hosts see:
  *
- * - **Which files.** Only what a host builds with: the two guides (a minimal test, a full test with
- *   plugins), `qti-test` and the interactions. Left out: `qti-item` (until it is aligned with
- *   `qti-test`), `apps/e2e` (conformance, regression, cookbook), every component's `stories/`
+ * - **Which files.** Only what a host builds with: the guides (a minimal test, a full test with
+ *   plugins, theming, the state), `qti-test` and the interactions. Left out: `qti-item` (until it is
+ *   aligned with `qti-test`), `apps/e2e` (conformance, regression, cookbook), every component's `stories/`
  *   folder (the scenario stories: api, behavior, forms, a11y, config, theming, regression;
  *   `.claude/rules/stories.md`), the building blocks, the elements, the plugin pages (the full-test
  *   guide shows the ones a host uses) and the guides for extending (internal).
- * - **What is generated.** `pages/` holds the host API and the QTI support matrix. Their content
- *   comes from the generators the Astro site uses (`generated-modules.ts`).
- * - **What shows.** `preview.ts` here turns on `autodocs` and `!dev` for every story, so each
- *   component is one docs page with its stories as examples on it. A file that is only a test
- *   carries `!autodocs` in its meta: no docs page, and its stories stay out of the sidebar. In the
- *   lab, `!autodocs` is the default already, so that tag changes nothing there.
+ * - **What shows.** `preview.ts` here sets `!dev` on every story, so each component is one docs page
+ *   with its stories as examples on it. A component has that page when its main story file has the
+ *   `autodocs` tag, here and in the lab.
  *
  * Paths resolve from this folder, so every entry is one level deeper than in `../main.ts`.
  */
@@ -34,10 +30,10 @@ const config: StorybookConfig = {
       directory: '../../packages/qti-test/src/components/qti-test',
       files: '@(getting-started.mdx|qti-test.stories.ts)'
     },
-    // Guide 2, a full test with plugins: Build a player.
-    { directory: '../../docs', files: 'build-a-player.@(stories.ts|mdx)' },
+    // The other guides: a full test with plugins, theming, and saving and restoring the state.
+    { directory: '../../docs', files: '@(build-a-player|theming|state).@(stories.ts|mdx)' },
     // Generated reference: the host API and the QTI support matrix.
-    { directory: './pages', files: '*.mdx' },
+    { directory: '../../docs/reference', files: '*.mdx' },
     // Every interaction's main story, except: end attempt, whose main stories are behaviour tests
     // under "QTI behaviour" (it waits for a page of its own), and the custom interaction (not for hosts).
     {
@@ -54,10 +50,6 @@ const config: StorybookConfig = {
   staticDirs: (base.staticDirs as (string | { from: string; to: string })[]).map(dir =>
     typeof dir === 'string' ? up(dir) : { ...dir, from: up(dir.from) }
   ),
-  async viteFinal(viteConfig, options) {
-    const config = await base.viteFinal!(viteConfig, options);
-    return { ...config, plugins: [...(config.plugins ?? []), generatedModules()] };
-  },
   /*
    * One sidebar entry per component. In the lab a component is a folder: its main story is
    * `…/Choice/Overview`, next to `…/Choice/API`, `…/Choice/Forms` and the rest. The host docs have

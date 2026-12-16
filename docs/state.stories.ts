@@ -39,15 +39,18 @@ const loadedItem = (canvasElement: HTMLElement, title: string) =>
 export const SaveAndResume: StoryObj = {
   parameters: { testTimeout: 60000 },
   render: () =>
-    stateHost(`
+    stateHost(
+      GETTING_STARTED_TEST,
+      `
       <test-navigation class="flex flex-col gap-2">
-        <test-container class="block h-100 overflow-auto" test-url="${GETTING_STARTED_TEST}"></test-container>
+        <test-container class="block h-100 overflow-auto"></test-container>
         <nav class="flex justify-between">
           <test-prev>Previous</test-prev>
           <test-next>Next</test-next>
         </nav>
       </test-navigation>
-    `),
+    `
+    ),
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
 

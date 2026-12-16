@@ -1,7 +1,7 @@
 import { resolve } from 'path';
 
-import { buildReference } from '../../tools/host-api/host-api-reference.ts';
-import { buildMatrix, repoRoot, supportGaps } from '../../tools/qti-support/generate.mjs';
+import { buildReference } from '../tools/host-api/host-api-reference.ts';
+import { buildMatrix, repoRoot, supportGaps } from '../tools/qti-support/generate.mjs';
 
 import type { Plugin } from 'vite';
 
@@ -19,7 +19,7 @@ const supportMatrix = () => {
 };
 
 /**
- * What the host docs show that is generated, not written: each a module a block imports. The same
+ * What both Storybooks show that is generated, not written: each a module a block imports. The same
  * generators build the Astro site's pages, so neither place holds a copy.
  */
 const MODULES: Record<string, () => unknown> = {
