@@ -273,7 +273,7 @@ export class QtiAssessmentSection extends LitElement {
     visible: boolean;
 }
 
-// @public (undocumented)
+// @public
 export class QtiAssessmentTest extends LitElement {
     // (undocumented)
     connectedCallback(): Promise<void>;
@@ -402,7 +402,7 @@ export class QtiTestFeedback extends QtiModalFeedback {
     static styles: CSSResult;
 }
 
-// @public (undocumented)
+// @public
 export class QtiTestPart extends LitElement {
     // (undocumented)
     class: string;

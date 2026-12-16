@@ -796,7 +796,7 @@ export type QtiAreaMapping = {
     areaMapEntries: QtiAreaMapEntry[];
 };
 
-// @public (undocumented)
+// @public
 export class QtiAssessmentItem extends LitElement {
     // (undocumented)
     adaptive: 'true' | 'false';
@@ -947,7 +947,7 @@ export class QtiAssessmentStimulusRef extends LitElement {
     updateStimulusRef(stimulusRef: Element): Promise<void>;
 }
 
-// @public (undocumented)
+// @public
 export class QtiAssessmentTest extends LitElement {
     // (undocumented)
     connectedCallback(): Promise<void>;
@@ -1136,7 +1136,7 @@ export const qtiContext: {
     __context__: Readonly<QtiContext>;
 };
 
-// @public (undocumented)
+// @public
 export class QtiContextDeclaration extends LitElement {
     // (undocumented)
     cardinality: 'single' | 'multiple' | 'ordered' | 'record';
@@ -1449,7 +1449,7 @@ export class QtiGap extends LitElement {
     tabindex: number | undefined;
 }
 
-// @public (undocumented)
+// @public
 export class QtiGapImg extends LitElement {
     // (undocumented)
     connectedCallback(): void;
@@ -2210,7 +2210,7 @@ export class QtiOrderInteractionCorrection extends QtiOrderInteractionCorrection
 export class QtiOutcomeCondition extends QtiConditionBase {
 }
 
-// @public (undocumented)
+// @public
 export class QtiOutcomeDeclaration extends QtiVariableDeclaration {
     // (undocumented)
     baseType: BaseType;
@@ -2653,7 +2653,7 @@ export class QtiSetTemplateValue extends QtiRule {
 
 // Warning: (ae-forgotten-export) The symbol "QtiSimpleAssociableChoice_base" needs to be exported by the entry point index.d.ts
 //
-// @public (undocumented)
+// @public
 export class QtiSimpleAssociableChoice extends QtiSimpleAssociableChoice_base {
     readonly acceptsDeclarativeDrops = true;
     // (undocumented)
@@ -2754,7 +2754,7 @@ export class QtiStatsOperator extends QtiExpression<number | null> {
     get resultBaseType(): BaseType;
 }
 
-// @public (undocumented)
+// @public
 export class QtiStringMatch extends QtiExpression<boolean> {
     // (undocumented)
     caseSensitive: string;
@@ -2875,7 +2875,7 @@ export class QtiTestFeedback extends QtiModalFeedback {
     static styles: lit.CSSResult;
 }
 
-// @public (undocumented)
+// @public
 export class QtiTestPart extends LitElement {
     // (undocumented)
     class: string;

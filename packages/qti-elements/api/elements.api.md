@@ -99,7 +99,7 @@ export interface PublicItemEventMap {
 // @public (undocumented)
 export type PublicItemEventName = keyof PublicItemEventMap;
 
-// @public (undocumented)
+// @public
 export class QtiAssessmentItem extends LitElement {
     // (undocumented)
     adaptive: 'true' | 'false';
@@ -200,7 +200,7 @@ export class QtiContentBody extends LitElement {
     protected updated(changedProperties: Map<string | number | symbol, unknown>): void;
 }
 
-// @public (undocumented)
+// @public
 export class QtiContextDeclaration extends LitElement {
     // (undocumented)
     cardinality: 'single' | 'multiple' | 'ordered' | 'record';
@@ -275,7 +275,7 @@ export class QtiModalFeedback extends QtiFeedback {
     protected updated(changedProperties: Map<string | number | symbol, unknown>): void;
 }
 
-// @public (undocumented)
+// @public
 export class QtiOutcomeDeclaration extends QtiVariableDeclaration {
     // (undocumented)
     baseType: BaseType;

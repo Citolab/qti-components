@@ -99,7 +99,7 @@ export class QtiGap extends LitElement {
     tabindex: number | undefined;
 }
 
-// @public (undocumented)
+// @public
 export class QtiGapImg extends LitElement {
     // (undocumented)
     connectedCallback(): void;
@@ -176,7 +176,7 @@ export class QtiPrompt extends LitElement {
 
 // Warning: (ae-forgotten-export) The symbol "QtiSimpleAssociableChoice_base" needs to be exported by the entry point index.d.ts
 //
-// @public (undocumented)
+// @public
 export class QtiSimpleAssociableChoice extends QtiSimpleAssociableChoice_base {
     readonly acceptsDeclarativeDrops = true;
     // (undocumented)
