@@ -29,7 +29,12 @@ import type { CSSResultGroup } from 'lit';
  *   visibility.
  */
 // tslint:disable: indent
-/** @public */
+/**
+ * @attr {string} match-group - Not implemented. QTI: the identifiers of the choices this one may be
+ *   associated with; any pairing is allowed here.
+ *
+ * @public
+ */
 export class QtiSimpleAssociableChoice extends ActiveElementMixin(LitElement, 'qti-simple-associable-choice') {
   static override styles: CSSResultGroup = styles;
 

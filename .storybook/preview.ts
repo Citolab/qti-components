@@ -35,6 +35,7 @@ import './themes.css';
 // scopes its own brand adopts its stylesheets into its own shadow instead (see kennisnet.stories.ts).
 import customElements from '../custom-elements.json';
 import { toBePositionedRelativeTo } from '../tools/testing/setup/toBePositionedRelativeTo';
+import AutodocsTemplate from './autodocs-template.mdx';
 import { baselineOverlayDecorator, baselineOverlayGlobalTypes } from './extensions/baseline-overlay';
 import { webComponentInspectDecorator, webComponentInspectGlobalTypes } from './extensions/webcomponent-inspect';
 import '../packages/qti-components/src';
@@ -119,6 +120,7 @@ const preview: Preview = {
 
   parameters: {
     docs: {
+      page: AutodocsTemplate,
       toc: true,
       codePanel: true,
       source: {
@@ -150,6 +152,8 @@ const preview: Preview = {
           'Getting started',
           'Implementation',
           ['Build a player', 'Theming', 'State', 'Cookbook'],
+          'Reference',
+          ['Host API', 'qti-test', 'Hooks', 'QTI support'],
           'QTI Test',
           [
             'Overview',

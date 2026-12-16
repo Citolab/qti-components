@@ -10,7 +10,10 @@ import styles from './qti-gap-match-interaction.styles.js';
 
 import type { CSSResultGroup } from 'lit';
 /**
- * Drag-and-drop gap-match interaction: candidates drag choices into gap targets.
+ * A block interaction that contains a number of gaps that the candidate can fill from an
+ * associated set of choices.
+ *
+ * QTI: [3.2.5 Gap Match Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.7sroqk3xl8e1)
  *
  * @customElement qti-gap-match-interaction
  *

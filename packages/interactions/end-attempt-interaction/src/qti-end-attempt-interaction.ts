@@ -9,11 +9,15 @@ import styles from './qti-end-attempt-interaction.styles';
 import type { CSSResultGroup } from 'lit';
 import type { ItemContext } from '@qti-components/base';
 /**
- * A button that ends the current attempt.
+ * A special interaction that immediately ends the current attempt on an assessment item. It may
+ * be used, for example, to let the candidate request a hint or model solution, or in an adaptive
+ * item to show feedback or move to the next in a series of interactions.
  *
  * It follows its item: it cannot be pressed while the item is `disabled` or `readonly`, or once an
  * adaptive item is done. An adaptive item that sets `completionStatus` to `completed` closes its
  * session, so no further attempt can start (QTI info model §2.5).
+ *
+ * QTI: [3.2.21 End Attempt Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.b3g8rgbtuwqp)
  *
  * @csspart button - The end-attempt button element.
  *

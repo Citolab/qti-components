@@ -10,12 +10,6 @@ const { events, args, argTypes, template } = getStorybookHelpers('qti-gap-match-
 
 type Story = StoryObj<QtiGapMatchInteraction & typeof args>;
 
-/**
- *
- * ### [3.2.5 Gap Match Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.7sroqk3xl8e1)
- * a block interaction that contains a number of gaps that the candidate can fill from an associated set of choices.
- *
- */
 const meta: Meta<QtiGapMatchInteraction> = {
   component: 'qti-gap-match-interaction',
   title: 'Interactions/Gap Match/Overview',

@@ -8,7 +8,12 @@ import { dispatchPublic } from '../../public-events';
 
 import type { TestContext } from '@qti-components/base';
 
-/** @public */
+/**
+ * @attr {string} tool-name - Not read: the authoring tool that wrote the test, as metadata.
+ * @attr {string} tool-version - Not read: the version of that tool, as metadata.
+ *
+ * @public
+ */
 export class QtiAssessmentTest extends LitElement {
   @property({ type: String }) identifier: string;
   @property({ type: String })

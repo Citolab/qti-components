@@ -30,4 +30,10 @@ export declare const XSD_EARLIER: string;
 export declare const repoRoot: string;
 export declare function buildMatrix(): Matrix;
 export declare function buildPage(): string;
+export interface SupportGap {
+  partial: { attribute: string | null; decisions: { id: string; title: string; url: string }[] }[];
+  missing: { attribute: string; note: string | null }[];
+}
+export declare function supportGaps(): Record<string, SupportGap>;
+export declare function undocumentedAttributes(): string[];
 export declare function sha256(file: string): string;

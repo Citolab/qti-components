@@ -61,10 +61,30 @@ function hasCorrectResponseValue(value: PciResponseValue | null | undefined): bo
 }
 
 /**
- * Portable custom interaction (PCI): hosts a third-party interaction module.
+ * Places a Portable Custom Interaction (PCI) in the item: an interaction with its own user
+ * interface and behaviour, built as a JavaScript (AMD) module.
  *
- * No parts: the PCI renders its own markup into the default slot (or into an iframe) and the
- * element adds nothing of its own to theme.
+ * The PCI runs in an iframe. Its response and its state are part of the item session, like those of
+ * any other interaction. Every `data-*` attribute reaches the PCI in its `properties`.
+ *
+ * A PCI from a content package is prepared before it renders, by the `configurePci` transform, which
+ * the host calls in `postLoadTransformCallback`. It sets `data-base-url`, copies the module paths from
+ * the package's module resolution files into `qti-interaction-modules`, and gives two PCIs of the
+ * same type in one item different type identifiers. It does not add a missing `module`.
+ *
+ * QTI: [3.2.23 Portable Custom Interaction (PCI)](https://www.imsglobal.org/spec/qti/v3p0/impl#h.98xaka8g51za)
+ *
+ * @attr {string} response-identifier - Required. Identifier of the bound response variable.
+ * @attr {string} custom-interaction-type-identifier - Required. Identifies the type of PCI; QTI
+ *   recommends a URN, such as `urn:fdc:example.com:2023:pci:graphing`.
+ * @attr {string} module - Required, also with `qti-interaction-modules`, where QTI makes it
+ *   optional. Id of the AMD module to load.
+ * @attr {string} data-base-url - Not QTI. The folder the module's paths, and every relative URL
+ *   inside the PCI, resolve against. The `configurePci` transform sets it; without it, the site's root.
+ * @attr {string} data-require-paths - Not QTI. JSON object of extra RequireJS `paths`: module id to URL.
+ * @attr {string} data-require-shim - Not QTI. JSON object of RequireJS `shim`, for scripts that are
+ *   not AMD modules.
+ * @attr {boolean} data-use-default-paths - Not QTI. Has no effect.
  *
  * @cssstate disabled - The interaction is switched off.
  * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
@@ -104,7 +124,7 @@ export class QtiPortableCustomInteraction extends Interaction {
   @property({ type: String, attribute: 'data-require-shim' })
   requireShimJson: string = '';
 
-  /** A RequireJS to load in the iframe instead of the inlined copy (src/vendor/require-js.ts). */
+  /** Not QTI. A RequireJS to load in the iframe instead of the built-in copy. */
   @property({ type: String, attribute: 'data-require-js-url' })
   requireJsUrl: string = '';
 
@@ -115,8 +135,8 @@ export class QtiPortableCustomInteraction extends Interaction {
   useDefaultPaths = false;
 
   /**
-   * Item lifecycle status handed to the PCI in its `getInstance` configuration.
-   * A delivery engine sets `solution` to let a PCI render the correct response.
+   * Not QTI. The item status the PCI gets when it starts. It gets the correct response only with
+   * `solution` or `review`.
    */
   @property({ type: String, attribute: 'data-status' })
   status: PciInteractionStatus = 'interacting';

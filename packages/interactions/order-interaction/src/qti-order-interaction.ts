@@ -16,7 +16,10 @@ import type { PropertyValueMap } from 'lit';
 import type { ItemContext } from '@qti-components/base';
 
 /**
- * Order interaction: candidates arrange choices into a target sequence.
+ * The candidate's task is to reorder the choices; the order in which the choices are displayed
+ * initially is significant.
+ *
+ * QTI: [3.2.10 Order](https://www.imsglobal.org/spec/qti/v3p0/impl#h.4n8gips6tlv4)
  *
  * @customElement qti-order-interaction
  *

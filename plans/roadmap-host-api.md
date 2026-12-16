@@ -400,8 +400,10 @@ docs. Scope: `apps/site`, `tools/`, `.github/workflows/deploy-site.yml`, `.claud
 - [ ] D2 Versions: `main` → `/`, `next` → `/next/`, a switcher and a prerelease banner; 5·11 freezes
       `/9.x/` from the last 9 tag. Parked 2026-12-15 by the user (docs-site.md → What versions
       would take).
-- [ ] D3 The API reference generated from `host-api.md` and the CEM, with `host-api.json`; CI fails
-      when it differs from a fresh run; the sync checks of the plan; the docs rule updated.
+- [ ] D3 The API reference generated from `host-api.md` and the CEM, with `host-api.json`, as the
+      site builds (nothing committed, so nothing to differ from a fresh run); the sync checks of
+      the plan; the docs rule updated. First slice (2026-12-15): the generator, `/host-api.json`
+      and the pages for the rule, `<qti-test>` and `<qti-item>`.
 - [ ] D4 `llms.txt`, `llms-full.txt` and a `.md` of every page, per version (issue #252).
 - [ ] D5 Design: a look of our own (direction open, docs-site.md → Open); not needed for 10.0.
 

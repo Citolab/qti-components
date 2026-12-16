@@ -20,6 +20,7 @@ declare class TestProcessingInterface {
   setOutcomes(outcomes: readonly OutcomeValue[], itemId?: string): void;
   /** @deprecated Use `setOutcomes([{ identifier, value }])`. */
   updateOutcomeVariable(identifier: string, value: string | string[] | undefined): void;
+  /** A test-level outcome variable, by identifier: its declaration and its current `value`. */
   getOutcome(identifier: string): Readonly<OutcomeVariable>;
   getVariable(identifier: string): Readonly<VariableDeclaration<string | string[] | null>>;
   outcomeProcessing(): boolean;

@@ -1,0 +1,17 @@
+/* The API reference (`/api/…`): a member that is not built yet. An outline, readable in both themes. */
+.api-planned {
+  display: inline-block;
+  margin-inline-end: 0.25rem;
+  padding: 0 0.375rem;
+  border: 1px solid currentColor;
+  border-radius: 0.25rem;
+  color: var(--sl-color-orange);
+  font-family: var(--sl-font-system-mono);
+  font-size: var(--sl-text-xs);
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+:root[data-theme='light'] .api-planned {
+  color: var(--sl-color-orange-high);
+}

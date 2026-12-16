@@ -13,16 +13,6 @@ const { events, args, argTypes, template } = getStorybookHelpers('qti-position-o
 
 type Story = StoryObj<QtiPositionObjectInteraction & typeof args>;
 
-/**
- * ### [3.2.16 Position Object Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.7jm6la7pne1i)
- * A single image the candidate places, one or more times, on another image (the stage). The
- * response is the list of points where the object's centre point landed, in the stage image's
- * own coordinates.
- *
- * Drag the object onto the map, or click it and then click the map. With the keyboard: focus the
- * object and press Enter; move a placed copy with the arrow keys (Shift for bigger steps), remove
- * it with Delete. Drag a copy off the map to take it away.
- */
 const meta: Meta<QtiPositionObjectInteraction> = {
   component: 'qti-position-object-interaction',
   title: 'Interactions/Position Object/Overview',
@@ -32,7 +22,8 @@ const meta: Meta<QtiPositionObjectInteraction> = {
     actions: {
       handles: events
     }
-  }
+  },
+  tags: ['autodocs']
 };
 export default meta;
 

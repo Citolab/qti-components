@@ -17,6 +17,14 @@ import type { CSSResultGroup } from 'lit';
  * @attr {number} data-order - Graphic order: the 1-based position the candidate gave this choice.
  *   A theme prints it with `attr(data-order)`. Reflected from the `order` property; the old
  *   `aria-ordervalue` spelling (not an ARIA attribute) is written too for one major.
+ * @attr {'circle'|'rect'|'ellipse'|'poly'|'default'} shape - Required. The hotspot's outline; the
+ *   interaction reads it with `coords`. `default` is the whole image.
+ * @attr {string} coords - Required. The outline's comma-separated numbers, in the graphic's pixels.
+ * @attr {string} hotspot-label - Not implemented. QTI: a text alternative for the hotspot.
+ * @attr {string} template-identifier - Not implemented. QTI: a template variable that shows or hides
+ *   the hotspot.
+ * @attr {'show'|'hide'} [show-hide=show] - Not implemented. QTI: how `template-identifier` controls
+ *   the hotspot.
  *
  * @public
  */

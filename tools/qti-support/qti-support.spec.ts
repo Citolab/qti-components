@@ -3,7 +3,9 @@
  * checked-in page differs from a fresh run, or when one of the matrix's inputs has drifted: the
  * pinned suite, the vendored XSDs, a deviation with no `Rows:`, a `Rows:` entry the XSD does not
  * have, a read-by entry whose reader no longer names it, or an alias that matches nothing. It also
- * fails when a suite fixture in `public/assets/qti-conformance/` is no longer the suite's file.
+ * fails when a suite fixture in `public/assets/qti-conformance/` is no longer the suite's file, and
+ * when an XSD attribute of an element we register has no `@attr` line in its class JSDoc
+ * (`.claude/rules/qti-spec.md` → Attribute support).
  *
  * Fix the input, then `pnpm run qti-support`; never edit the page by hand. A suite fixture is never
  * edited either: restore it with `node tools/qti-support/extract-fixtures.mjs --restore`.
@@ -15,7 +17,16 @@ import { describe, expect, it } from 'vitest';
 
 import { ALIASES } from './aliases.mjs';
 import { suiteFixtureProblems } from './suite-fixtures.mjs';
-import { buildMatrix, buildPage, PAGE_PATH, repoRoot, sha256, XSD_EARLIER, XSD_REFERENCE } from './generate.mjs';
+import {
+  buildMatrix,
+  buildPage,
+  PAGE_PATH,
+  repoRoot,
+  sha256,
+  undocumentedAttributes,
+  XSD_EARLIER,
+  XSD_REFERENCE
+} from './generate.mjs';
 
 const read = (path: string) => readFileSync(join(repoRoot, path), 'utf8');
 
@@ -55,5 +66,10 @@ describe('QTI support matrix', () => {
       expect(ids.has(alias.from), `${alias.from} is not a suite criterion`).toBe(true);
       expect(alias.evidence, `${alias.from} has no evidence`).not.toBe('');
     }
+  });
+
+  it('every XSD attribute of an element we register has an @attr line in its class JSDoc', () => {
+    // Add the line: a description when the element reads it, `Not implemented. QTI: …` when not.
+    expect(undocumentedAttributes()).toEqual([]);
   });
 });

@@ -4,6 +4,7 @@ description: Save a candidate's test session and resume it later — qtiTest.sta
 ---
 
 A `<qti-test>` has one property and one event for this. Where you store the state is up to you.
+The state is a `QtiTestState`: plain JSON, safe to `JSON.stringify`.
 
 ```js
 const qtiTest = document.querySelector('qti-test'); // <qti-test src="…">
@@ -49,13 +50,16 @@ interface QtiTestState {
       }[];
       state?: Record<string, string | null>; // per-interaction state, e.g. a PCI's getState()
       comment?: string; // the candidate's comment, under allow-comment (see below)
+      pendingOutcomes?: { identifier: string; value: string | string[] | null }[]; // scores held until a simultaneous part is handed in
     }[];
     outcomes: { identifier: string; value: string | string[] | null }[];
   };
   session: {
+    plugins?: Record<string, unknown>; // what plugins keep, e.g. the bookmarks
     navPartId?: string | null;
     navSectionId?: string | null;
     navItemRefId?: string | null;
+    submittedParts?: string[]; // the simultaneous test parts handed in
     seed?: string | null; // the seed the test was selected and shuffled with
     timing?: {
       // only in a test with qti-time-limits; milliseconds from qtiTest.clock
@@ -82,8 +86,11 @@ import { syncedClock } from '@qti-components/delivery';
 qtiTest.clock = syncedClock(serverNow); // milliseconds since the epoch
 ```
 
-Values only: no answer key, no declaration metadata. Treat it as opaque and store it as-is. An item
-that `qti-selection with-replacement="true"` presents more than once has an entry per instance: the
+Values only: no answer key, no declaration metadata. Treat it as opaque and store it as-is. The
+`DeliveryState` you may meet in `@qti-components/delivery` is the engine's own working state, not
+something to store.
+
+An item that `qti-selection with-replacement="true"` presents more than once has an entry per instance: the
 first under its item-ref identifier, a clone under its instance id (`item-3#2`), which is also what
 `navItemRefId`, `navigateTo('item', …)` and `updateItemVariables` take.
 

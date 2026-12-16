@@ -13,12 +13,6 @@ const { events, args, argTypes, template } = getStorybookHelpers('qti-choice-int
 
 type Story = StoryObj<QtiChoiceInteraction & typeof args>;
 
-/**
- *
- * ### [3.2.2 Choice Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.j9nu1oa1tu3b)
- * Presents a set of choices to the candidate. The candidate's task is to select one or more of the choices, up to a maximum number of choices allowed.
- *
- */
 const meta: Meta<
   QtiChoiceInteraction & { classLabel: InputType; classLabelSuffix: InputType; classOrientation: InputType }
 > = {

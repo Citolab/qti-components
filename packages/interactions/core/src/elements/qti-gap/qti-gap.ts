@@ -33,6 +33,8 @@ import type { CSSResultGroup } from 'lit';
  *   controlling this gap's visibility.
  * @attr {'show'|'hide'} [show-hide=show] - Not implemented. How `template-identifier` controls
  *   visibility.
+ * @attr {string} match-group - Not implemented. QTI: the identifiers of the choices that may fill
+ *   this gap; any choice fits here.
  *
  * @csspart drop - The region a chip lands in. Reserves the widest chip's box; see qti-gap.styles.
  *

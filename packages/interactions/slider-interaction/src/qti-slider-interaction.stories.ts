@@ -13,12 +13,6 @@ const { events, args, argTypes, template } = getStorybookHelpers('qti-slider-int
 
 type Story = StoryObj<QtiSliderInteraction & typeof args>;
 
-/**
- *
- * ### [3.2.18 Slider Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.s61xcrj4qcyj)
- * presents the candidate with a control for selecting a numerical value between a lower and upper bound..
- *
- */
 const meta: Meta<QtiSliderInteraction & { 'data-testid' }> = {
   component: 'qti-slider-interaction',
   title: 'Interactions/Slider/Overview',
@@ -31,7 +25,8 @@ const meta: Meta<QtiSliderInteraction & { 'data-testid' }> = {
     actions: {
       handles: events
     }
-  }
+  },
+  tags: ['autodocs']
 };
 export default meta;
 

@@ -41,7 +41,12 @@ interface ResponseProcessor {
   processResponse(options: { numAttempts: number; endsAttempt: false }): OutcomeEntry[];
 }
 
-/** @public */
+/**
+ * @attr {string} tool-name - Not read: the authoring tool that wrote the item, as metadata.
+ * @attr {string} tool-version - Not read: the version of that tool, as metadata.
+ *
+ * @public
+ */
 export class QtiAssessmentItem extends LitElement {
   static override styles: CSSResultGroup = styles;
 

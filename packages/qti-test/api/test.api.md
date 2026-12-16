@@ -85,9 +85,7 @@ export interface ITestNavigationMixin {
     navigate: 'item' | 'section' | null;
     // (undocumented)
     navigateTo(type: 'item' | 'section', id?: string): void;
-    // (undocumented)
     postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
-    // (undocumented)
     postLoadTransformCallback: PostLoadTransformCallback | null;
     // (undocumented)
     requestTimeout: number;
@@ -275,7 +273,7 @@ export class QtiAssessmentSection extends LitElement {
     visible: boolean;
 }
 
-// @public (undocumented)
+// @public
 export class QtiAssessmentTest extends LitElement {
     // (undocumented)
     connectedCallback(): Promise<void>;
@@ -404,7 +402,7 @@ export class QtiTestFeedback extends QtiModalFeedback {
     static styles: CSSResult;
 }
 
-// @public (undocumented)
+// @public
 export class QtiTestPart extends LitElement {
     // (undocumented)
     class: string;
