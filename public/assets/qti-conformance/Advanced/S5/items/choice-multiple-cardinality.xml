@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd" identifier="S5-rubric-block-sections-item2" title="S5 - Rubric Block - Sections - Item 2" adaptive="false" time-dependent="false">
+    <qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="identifier"/>
+    <qti-item-body>
+        <h2>S5 - Rubric Block in Sections - Item 2</h2>
+        <qti-choice-interaction response-identifier="RESPONSE" min-choices="0" max-choices="3">
+            <qti-prompt>Select 0 to N SimpleChoices below and end the attempt by submitting the response.</qti-prompt>
+            <qti-simple-choice identifier="choice_a">choice_a</qti-simple-choice>
+            <qti-simple-choice identifier="choice_b">choice_b</qti-simple-choice>
+            <qti-simple-choice identifier="choice_c">choice_c</qti-simple-choice>
+        </qti-choice-interaction>
+    </qti-item-body>
+</qti-assessment-item>

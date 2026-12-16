@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+    NOTES:
+    
+    1. includes a video with captions
+    2. glossary-on-screen in a catalog
+    3. this example also used in Elevated Accessibility that has transcript and audio descriptions
+    4. this example uses shared layout css to create a two-column item with video on the left and the stem on the right.
+-->
+<qti-assessment-item 
+  xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" 
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd" 
+  identifier="a13-a15-captions-glossary" title="A13-A15 Video, Captions, Glossary" time-dependent="false" xml:lang="en-US" adaptive="false">
+  <qti-response-declaration base-type="identifier" cardinality="single" identifier="RESPONSE">
+    <qti-correct-response>
+      <qti-value>i2</qti-value>
+    </qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration base-type="float" cardinality="single" identifier="SCORE">
+    <qti-default-value>
+      <qti-value>1</qti-value>
+    </qti-default-value>
+  </qti-outcome-declaration>
+  <qti-item-body>
+    <div class="qti-layout-row">
+      <div class="qti-layout-col6">
+      
+        <p>Watch the video below before answering the question.</p>
+        <video width="320" height="180" controls="controls">
+          <source src="media/QTI2018.mp4" type="video/mp4"/>
+          <source src="media/QTI2018.ogg" type="video/ogg"/>
+          <track src="media/QTI2018captions.vtt" kind="captions" label="English" srclang="en"/>
+        </video>
+      
+      </div>
+      <div class="qti-layout-col6">
+      
+        <qti-choice-interaction max-choices="1" min-choices="1" response-identifier="RESPONSE">
+          <qti-prompt>The letters on the man's sweatshirt are an <span data-catalog-idref="glosscat">acronym</span> for which institution?</qti-prompt>
+          <qti-simple-choice identifier="i1">
+            <p>Question and Test Interoperability Standard</p>
+          </qti-simple-choice>
+          <qti-simple-choice identifier="i2">
+            <p>Rhode Island School of Design</p>
+          </qti-simple-choice>
+          <qti-simple-choice identifier="i3">
+            <p>Region 1 Storage Device</p>
+          </qti-simple-choice>
+          <qti-simple-choice identifier="i4">
+            <p>Learning Impact Leadership Institute</p>
+          </qti-simple-choice>
+        </qti-choice-interaction>
+      
+      </div>
+    </div>
+
+  </qti-item-body>
+  
+  <qti-catalog-info>
+    <qti-catalog id="glosscat">
+      <qti-card support="glossary-on-screen">
+        <qti-html-content>An abbreviation usually created using the first letters of other words and pronounced as a word.</qti-html-content>
+      </qti-card>
+    </qti-catalog>
+  </qti-catalog-info>
+  
+  <qti-response-processing template="https://purl.imsglobal.org/spec/qti/v3p0/rptemplates/match_correct.xml"/>
+</qti-assessment-item>

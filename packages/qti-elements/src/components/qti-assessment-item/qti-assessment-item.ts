@@ -5,8 +5,9 @@ import { property } from 'lit/decorators.js';
 import { itemContext, itemContextVariables } from '@qti-components/base/internal';
 
 import { dispatchPublic } from '../../public-events';
+import styles from './qti-assessment-item.styles';
 
-import type { PropertyValues } from 'lit';
+import type { CSSResultGroup, PropertyValues } from 'lit';
 import type { QtiTemplateProcessing } from '../qti-template-processing/qti-template-processing.js';
 import type { InteractionChangedDetails, OutcomeEntry, SetOutcomesDetails } from '../../internal/event-types.ts';
 import type { ResponseInteraction } from '@qti-components/base';
@@ -26,6 +27,9 @@ import type { ItemContext } from '@qti-components/base';
  * @event qti-item-context-updated - Emitted when through a user action the itemContext is updated,
  * typically on interaction with the interactions, or calling response processing.
  * @fires qc-item-attempt-ended - An attempt ended and its outcomes are final (`ItemAttemptEndedDetail`).
+ *
+ * @slot - the item's content: declarations, `qti-item-body`, processing and `qti-catalog-info` (hidden:
+ *   catalogs are not supported yet).
  */
 
 /**
@@ -44,6 +48,8 @@ interface ResponseProcessor {
  * @public
  */
 export class QtiAssessmentItem extends LitElement {
+  static override styles: CSSResultGroup = styles;
+
   #itemTitle: string | undefined;
   #templateProcessing: QtiTemplateProcessing | null = null;
 

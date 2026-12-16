@@ -1,5 +1,11 @@
 # @citolab/qti-components
 
+## 10.0.0-next.89
+
+### Minor Changes
+
+- [#593](https://github.com/Citolab/qti-components/pull/593) [`6361661`](https://github.com/Citolab/qti-components/commit/63616619b60b0c1f36014b8bc9774e79a4c3e935) Thanks [@herrKlein](https://github.com/herrKlein)! - Look: an item no longer shows its `qti-catalog-info`. The catalog's support content (glossary cards, simplified texts) appeared as plain text below the item body; it is now hidden, as it already was in a stimulus, until catalogs are supported ([#592](https://github.com/Citolab/qti-components/issues/592)).
+
 ## 10.0.0-next.88
 
 ### Minor Changes

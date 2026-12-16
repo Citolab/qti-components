@@ -22,7 +22,7 @@ Status: recommended; nothing breaks on upgrade
 Members: `qti-test-context-updated`, `qtiTest.testContext`, `navigateTo`
 Do:
 
-- Save from `qti-state-changed` instead of `qti-test-context-updated`
+- Save from `qc-test-state-changed` (`qti-state-changed` on 9.x) instead of `qti-test-context-updated`
   (`AssessmentPlayerView.tsx:663-725`). Its payload is built after the update, so the live
   `qtiTest.testContext` read for stale payloads (`:641-661`) is no longer needed. Keep the debounce
   and the awaited flush at hand-in.
@@ -251,10 +251,10 @@ Evidence: read from `AssessmentPlayerView.tsx`, `ttsControls.ts`, not run
 ### Public events renamed `qc-*` (feat/parts-states-vocabulary)
 
 Status: breaking for the 7.x names; `cito-*` deprecated, still sent for one major
-Members: `qti-request-navigation`, `on-test-switch-view`, `qti-navigation-loading-started`, `qti-test-loaded`, `qti-assessment-test-connected`, `qti-interaction-changed`, `qti-outcome-changed`, and the `cito-test-navigation-started` listener
+Members: `qti-request-navigation`, `on-test-switch-view`, `qti-navigation-loading-started`, `qti-test-loaded`, `qti-assessment-test-connected`, `qti-interaction-changed`, `qti-outcome-changed`, `qti-state-changed`, and the `cito-test-navigation-started` listener
 Do: listen to and dispatch the `qc-*` names (`cito-test-navigate` → `qc-test-navigate`, `cito-test-rendered` →
 `qc-test-rendered`, `cito-item-response-changed` → `qc-item-response-changed`, …; same `detail`). The `cito-*`
-names are still sent and handled for one major, so this can wait, but the 7.x names (`qti-request-navigation`, `on-test-switch-view`, `qti-navigation-loading-started`, `qti-test-loaded`, `qti-assessment-test-connected`, `qti-interaction-changed`, `qti-outcome-changed`) are no
+names are still sent and handled for one major, so this can wait, but the 7.x names (`qti-request-navigation`, `on-test-switch-view`, `qti-navigation-loading-started`, `qti-test-loaded`, `qti-assessment-test-connected`, `qti-interaction-changed`, `qti-outcome-changed`, `qti-state-changed`) are no
 longer sent or handled: the navigation fallback that dispatches `qti-request-navigation` and the loading spinner on `qti-navigation-loading-started` move to `qc-test-navigate` and `qc-test-navigation-started` in the same upgrade; `cito-test-navigation-started` keeps working until then.
 Evidence: read from the event table of the public-API survey (C), not run
 
