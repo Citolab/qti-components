@@ -8,6 +8,22 @@ that makes it (`.claude/rules/host-api.md`).
 
 ## Decided
 
+- **A right answer never gets a copy with the correct response; `fullCorrectResponseOnlyWhenIncorrect`
+  is gone** (2026-12-16, user, issue #599, 10.0). It was made for one host, which set it to its
+  default (`true`) everywhere but in its teacher preview; no other host we know set it. Inline choice
+  ignored it and always showed the copy, so a right answer read the same word twice. Now every
+  interaction follows one rule without an option, judged per interaction: an item with a right and a
+  wrong field shows one copy. Select point shows its areas next to a right answer too (#598): they are
+  no copy, and say how far the right place reaches. Rejected: a `<test-stamp>` template that decides
+  when to call `showCorrectResponse`: it knows an item, not its separate interactions. The promised
+  attribute `full-correct-response-only-when-incorrect` goes with it. `correctResponseMode` stays;
+  `solution-display="overlay"` is to replace `full` in the solution state (10.x, show-solution.md).
+  The rule holds for the drag questions too (2026-12-16, user). Up to 9.x their answers were compared as
+  one text with a list, so a right one counted as wrong and did get a copy, as the live Wikiwijs player
+  (7.x) still shows. Rejected: keeping that copy to match the live player. It was our fault, not the
+  host's choice, and one rule for every question type is easier to understand.
+  Supersedes the mentions of the option in the older entries below.
+
 - **The data of `<template item-ref>` is host API** (2026-12-14, user). The qti-player cookbook's
   Peilinglezen page shows a section's questions together and could not number them: a stamp sees
   the whole part, so inside the template it cannot tell which question it sits next to, and the

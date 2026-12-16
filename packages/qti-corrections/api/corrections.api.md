@@ -45,7 +45,6 @@ import type { View } from '@qti-components/base';
 // @public
 export interface CorrectionConfig {
     correctResponseMode?: CorrectResponseMode;
-    fullCorrectResponseOnlyWhenIncorrect?: boolean;
 }
 
 // @public (undocumented)
@@ -237,7 +236,6 @@ export class QtiInlineChoiceInteractionCorrection extends QtiInlineChoiceInterac
     // (undocumented)
     static get styles(): (CSSResult | CSSResultGroup[])[];
     toggleInternalCorrectResponse(show: boolean): void;
-    get withholdsFullCorrectResponseWhenCorrect(): boolean;
 }
 
 // @public

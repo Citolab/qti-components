@@ -19,7 +19,6 @@ type Corrected = HTMLElement & {
   response: string | string[] | null;
   showCorrectResponse: boolean;
   updateComplete: Promise<boolean>;
-  configContext: unknown;
 };
 
 if (!customElements.get('qti-inline-choice-interaction')) {
@@ -78,17 +77,15 @@ describe('inline-choice, showing the correct response', () => {
   /**
    * The case the old inline marker handled worst — it printed the correct option a second time right
    * beside an identical answer, and in doing so stole the nodes that answer was made of.
-   *
-   * The key still appears: this element overrides the base's withholding, because asking for the
-   * correct response and being shown nothing is indistinguishable from a broken feature.
+   * A right answer gets no copy either (#599): the same word would stand there twice.
    */
-  test('a correct answer gets the key too, and keeps its own answer', async () => {
+  test('a correct answer gets no copy, and keeps its own answer', async () => {
     const element = await mount('B');
 
     expect(triggerText(element), 'sanity: the answer is there to begin with').toBe('Kennedy');
     await show(element, true);
 
-    expect(keyWrapper(element)?.classList.contains('full-correct-response'), 'shown, not withheld').toBe(true);
+    expect(keyWrapper(element)).toBeNull();
     expect(triggerText(element)).toBe('Kennedy');
   });
 

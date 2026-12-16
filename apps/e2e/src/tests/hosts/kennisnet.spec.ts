@@ -80,8 +80,7 @@ const placeKennisnet = (options: Partial<PlaceOptions> = {}): KennisnetTest =>
       // The corrections keys pass through `configContext` (host-api.md → Delivery options), typed
       // with the public `CorrectionConfig`.
       const config: ConfigContext & CorrectionConfig = {
-        correctResponseMode: 'full',
-        fullCorrectResponseOnlyWhenIncorrect: true
+        correctResponseMode: 'full'
       };
       test.configContext = config;
       test.postLoadTransformCallback = transformer => transformer.extendElementName('qti-modal-feedback', 'custom');
@@ -123,8 +122,7 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
       expect(test.configContext).toMatchObject({
         disableAtMaxChoices: true,
         inlineChoicePrompt: 'selecteer',
-        correctResponseMode: 'full',
-        fullCorrectResponseOnlyWhenIncorrect: true
+        correctResponseMode: 'full'
       });
     });
 
@@ -567,7 +565,7 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
       await expect.poll(() => choiceInteractions(item1)).toBe(2);
     });
 
-    it('shows no key next to a right answer (fullCorrectResponseOnlyWhenIncorrect)', async () => {
+    it('shows no key next to a right answer', async () => {
       const kennisnet = placeKennisnet();
       const item1 = await itemOpened(kennisnet, 'ITEM001');
       choose(item1, 'choice3');

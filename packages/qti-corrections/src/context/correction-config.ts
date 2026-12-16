@@ -1,6 +1,7 @@
 /**
  * How the correction-capable elements show the answer key: `internal` marks it inside the
- * interaction, `full` shows a filled-in copy of the interaction next to it.
+ * interaction, `full` shows a filled-in copy of the interaction next to it, unless the candidate's
+ * answer is right.
  *
  * @public
  */
@@ -14,6 +15,4 @@ export type CorrectResponseMode = 'internal' | 'full';
 export interface CorrectionConfig {
   /** How `showCorrectResponse(true)` shows the answer key; `internal` when unset. */
   correctResponseMode?: CorrectResponseMode;
-  /** In `full` mode, show the filled-in copy only next to a wrong answer; `true` when unset. */
-  fullCorrectResponseOnlyWhenIncorrect?: boolean;
 }

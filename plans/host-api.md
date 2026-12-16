@@ -255,8 +255,8 @@ core does what QTI says. `configContext.pciIframe` stays as the object over `pci
 because a bare attribute can only switch something on; their property is `boolean | undefined`, and no
 attribute is `undefined` (the interaction decides). The others are plain boolean attributes.
 
-**The corrections package adds its own** to its elements, the same way: `correct-response-mode`,
-`full-correct-response-only-when-incorrect` and `solution-display` (`replace`, the default, or
+**The corrections package adds its own** to its elements, the same way: `correct-response-mode`
+and `solution-display` (`replace`, the default, or
 `overlay`: how the solution state shows; 10.x<!-- [show-solution.md](show-solution.md) -->) (its documentation lists them).
 
 ## `<qti-item>`: one item on its own

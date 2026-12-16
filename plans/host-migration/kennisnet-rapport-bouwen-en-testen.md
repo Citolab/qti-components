@@ -41,11 +41,13 @@ FontAwesome Pro is bovendien een licentie; die pakketten staan niet op de publie
 qti-components gebruiken importeert een ander privépakket. Tegen de nieuwe versie geeft de
 typecheck één echte fout:
 
-- `projects/shared/src/lib/qti/qti-test.ts`: `correctResponseMode` (en
-  `fullCorrectResponseOnlyWhenIncorrect`) staan niet meer in het type `ConfigContext`. Ze horen nu
-  bij `CorrectionConfig`, dat ook geëxporteerd wordt. Oplossing: het object typen als
-  `ConfigContext & CorrectionConfig`. Het gedrag verandert niet; de waarden worden nog op dezelfde
-  plek gelezen.
+- `projects/shared/src/lib/qti/qti-test.ts`: `correctResponseMode` staat niet meer in het type
+  `ConfigContext`. Het hoort nu bij `CorrectionConfig`, dat ook geëxporteerd wordt. Oplossing: het
+  object typen als `ConfigContext & CorrectionConfig`. Het gedrag verandert niet; de waarde wordt nog
+  op dezelfde plek gelezen. `fullCorrectResponseOnlyWhenIncorrect` bestaat niet meer (2026-12-16,
+  #599): haal de regel weg. Een goed antwoord krijgt nooit een kopie met het goede antwoord.
+  Dat geldt nu ook voor de sleepvragen (match en volgorde). In jullie huidige speler staat daar nog wel
+  "Juiste antwoord" naast een goed antwoord; dat was een fout in onze bibliotheek.
 
 De overige fouten komen alleen doordat FontAwesome Pro ontbreekt.
 
@@ -65,7 +67,7 @@ versie 8 niet meer nodig:
 | `span.correct-option` opmaken                                                         | Bestaat niet meer: het juiste antwoord is een kloon met het attribuut `answer-key`                                                             |
 | Select point: MutationObserver die een Font Awesome-pin tekent                        | Ingebouwde marker, in te stellen met `--qti-select-point-icon`, `-marker-size`, `-marker-anchor`, `-marker-color`; correct/fout kleurt vanzelf |
 | Eigen stylesheet in de shadow root van `test-container` injecteren                    | Ondersteund via `<test-container><template><style>`; eigen regels in `@layer qti-extended`                                                     |
-| `correctResponseMode` en `fullCorrectResponseOnlyWhenIncorrect` in `configContext`    | Werkt nog, maar het type is nu `ConfigContext & CorrectionConfig`                                                                              |
+| `correctResponseMode` in `configContext`                                              | Werkt nog, maar het type is nu `ConfigContext & CorrectionConfig`; `fullCorrectResponseOnlyWhenIncorrect` vervalt                              |
 | `cache-transform` op `test-navigation`                                                | Bestaat niet meer en deed al niets                                                                                                             |
 | Store met de hand herbouwen na het terugzetten van `testContext`                      | `qtiTest.state` en het event `qti-state-changed` (vanaf 10.0: `qc-test-state-changed`)                                                         |
 

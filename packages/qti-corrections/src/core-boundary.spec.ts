@@ -24,7 +24,7 @@ import { describe, expect, it } from 'vitest';
 const NAMES = [
   /@qti-components\/corrections|qti-corrections/, // the package
   /\b(showCorrectResponse|showCandidateCorrection|toggleCandidateCorrection|candidateCorrection)\b/, // its members
-  /\b(correctResponseMode|fullCorrectResponseOnlyWhenIncorrect|CorrectionConfig|CorrectResponseMode)\b/, // its options
+  /\b(correctResponseMode|CorrectionConfig|CorrectResponseMode)\b/, // its options
   /correct-response-mode|full-correct-response|show-correct-response|show-candidate-correction/, // attributes and classes
   /\b(item|test)-(show-correct-response|show-candidate-correction|switch-correct-response-mode)\b/, // its controls and requests
   /\b[A-Z]\w*Correction\b|\b(CorrectResponse|CandidateCorrection|ChoiceCorrection|DragDropCorrection)Mixin\b/, // its classes

@@ -51,14 +51,14 @@ In the scorer view (`qc-test-switch-view` with `'scorer'`), the corrections `<qt
 response of every item by itself.
 
 On an inline interaction (inline choice, text entry) the correct response is not painted into the field:
-it appears as a read-only copy of the interaction beside it, holding the correct answer. It shows whether or
-not the candidate was right; the mark on their own answer says who was.
+it appears as a read-only copy of the interaction beside it, holding the correct answer. A right answer gets
+no copy: it would show the same answer twice. The mark on the candidate's own answer says that it was right.
 
 ## Controls for a single item
 
 For a `<qti-item>` outside a test there are three buttons: `<item-show-correct-response>`,
 `<item-show-candidate-correction>` and `<item-correct-response-mode>`, which switches between marking the
-correct response on the interaction and showing a full, read-only copy of it.
+correct response on the interaction and showing a full, read-only copy of it beside a wrong answer.
 
 ## Where next
 

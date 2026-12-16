@@ -200,7 +200,6 @@ export const configContext: {
 // @public
 export interface CorrectionConfig {
     correctResponseMode?: CorrectResponseMode;
-    fullCorrectResponseOnlyWhenIncorrect?: boolean;
 }
 
 // @public (undocumented)
@@ -1796,7 +1795,6 @@ export class QtiInlineChoiceInteractionCorrection extends QtiInlineChoiceInterac
     // (undocumented)
     static get styles(): (lit.CSSResult | lit.CSSResultGroup[])[];
     toggleInternalCorrectResponse(show: boolean): void;
-    get withholdsFullCorrectResponseWhenCorrect(): boolean;
 }
 
 // @public (undocumented)
