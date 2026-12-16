@@ -61,65 +61,30 @@ function hasCorrectResponseValue(value: PciResponseValue | null | undefined): bo
 }
 
 /**
- * This component hosts an IMS QTI 3 Portable Custom Interaction (PCI) inside an iframe and
- * bridges response/state/configuration between item runtime and PCI AMD modules.
+ * Places a Portable Custom Interaction (PCI) in the item: an interaction with its own user
+ * interface and behaviour, built as a JavaScript (AMD) module.
  *
- * No parts: the PCI renders its own markup into the default slot (or into an iframe) and the
- * element adds nothing of its own to theme.
+ * The PCI runs in an iframe. Its response and its state are part of the item session, like those of
+ * any other interaction. Every `data-*` attribute reaches the PCI in its `properties`.
  *
- * ### Spec References
- * - PCI overview (3.7.12): https://www.imsglobal.org/spec/qti/v3p0/impl#h.jsncxx6a57ao
- * - Authoring element overview (3.2.23): https://www.imsglobal.org/spec/qti/v3p0/impl#h.98xaka8g51za
- * - Module resolution options (3.7.12.1 - 3.7.12.4): https://www.imsglobal.org/spec/qti/v3p0/impl#h.rrz6g7fej3px
- * - Lifecycle examples (3.7.12.5): https://www.imsglobal.org/spec/qti/v3p0/impl#h.vf2yl2nwwnu
- * - Communication bridge methods (3.7.7): https://www.imsglobal.org/spec/qti/v3p0/impl#h.ibcksu8902cr
- * - Factory/instance contract (3.7.12.7.1): https://www.imsglobal.org/spec/qti/v3p0/impl#h.1mc9puik2ft6
- *
- * IMS lifecycle figure source images:
- * - Figure 109: https://www.imsglobal.org/sites/default/files/specs/images/qti/3p0/impl3image39.png
- * - Figure 110: https://www.imsglobal.org/sites/default/files/specs/images/qti/3p0/impl3image41.png
- *
- * ### Required Authoring Inputs
- * - `response-identifier`: binds this interaction to a response variable.
- * - `module`: AMD module id to load.
- * - `custom-interaction-type-identifier`: PCI type identifier (prefer URN form).
- *
- * ### Optional Authoring Inputs
- * - `qti-interaction-modules` / `qti-interaction-module`: per-module path overrides.
- * - `qti-interaction-markup`: markup passed to PCI for custom UI.
- * - `qti-template-variable`: pass resolved template values to PCI.
- * - `qti-context-variable`: pass resolved context values to PCI.
- * - `<properties>` element: raw properties markup forwarded to PCI.
- * - `data-*` attributes: forwarded as PCI `properties` values.
- *   advanced RequireJS configuration controls.
- *
- * ### Implementation Guide Coverage (this component)
- * - Implemented: host element contract, response/state bridge, `data-*` to properties,
- *   interaction markup forwarding, per-module overrides.
- * - Partially implemented: IMS default/fallback config-file conventions (`module_resolution.js`,
- *   `fallback_module_resolution.js`) are represented through explicit path/shim config rather than
- *   direct filename-based auto-loading.
- * - Not implemented: some optional lifecycle hooks described by IMS are not fully surfaced as
- *   dedicated host APIs.
- *
- * ### Quick Authoring Recipe
- * ```xml
- * <qti-portable-custom-interaction
- *   response-identifier="RESPONSE"
- *   module="exampleLikertScale"
- *   custom-interaction-type-identifier="urn:fdc:example.org:2026:pci:likert"
- *   data-base-url="/assets/qti-portable-interaction/example"
- * >
- *   <qti-interaction-modules>
- *     <qti-interaction-module id="exampleLikertScale" primary-path="modules/likert" />
- *   </qti-interaction-modules>
- *   <qti-template-variable template-identifier="SCALE_TITLE"></qti-template-variable>
- *   <qti-context-variable identifier="QTI_CONTEXT"></qti-context-variable>
- *   <qti-interaction-markup></qti-interaction-markup>
- * </qti-portable-custom-interaction>
- * ```
+ * A PCI from a content package is prepared before it renders, by the `configurePci` transform, which
+ * the host calls in `postLoadTransformCallback`. It sets `data-base-url`, copies the module paths from
+ * the package's module resolution files into `qti-interaction-modules`, and gives two PCIs of the
+ * same type in one item different type identifiers. It does not add a missing `module`.
  *
  * QTI: [3.2.23 Portable Custom Interaction (PCI)](https://www.imsglobal.org/spec/qti/v3p0/impl#h.98xaka8g51za)
+ *
+ * @attr {string} response-identifier - Required. Identifier of the bound response variable.
+ * @attr {string} custom-interaction-type-identifier - Required. Identifies the type of PCI; QTI
+ *   recommends a URN, such as `urn:fdc:example.com:2023:pci:graphing`.
+ * @attr {string} module - Required, also with `qti-interaction-modules`, where QTI makes it
+ *   optional. Id of the AMD module to load.
+ * @attr {string} data-base-url - Not QTI. The folder the module's paths, and every relative URL
+ *   inside the PCI, resolve against. The `configurePci` transform sets it; without it, the site's root.
+ * @attr {string} data-require-paths - Not QTI. JSON object of extra RequireJS `paths`: module id to URL.
+ * @attr {string} data-require-shim - Not QTI. JSON object of RequireJS `shim`, for scripts that are
+ *   not AMD modules.
+ * @attr {boolean} data-use-default-paths - Not QTI. Has no effect.
  *
  * @cssstate disabled - The interaction is switched off.
  * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
@@ -159,7 +124,7 @@ export class QtiPortableCustomInteraction extends Interaction {
   @property({ type: String, attribute: 'data-require-shim' })
   requireShimJson: string = '';
 
-  /** A RequireJS to load in the iframe instead of the inlined copy (src/vendor/require-js.ts). */
+  /** Not QTI. A RequireJS to load in the iframe instead of the built-in copy. */
   @property({ type: String, attribute: 'data-require-js-url' })
   requireJsUrl: string = '';
 
@@ -170,8 +135,8 @@ export class QtiPortableCustomInteraction extends Interaction {
   useDefaultPaths = false;
 
   /**
-   * Item lifecycle status handed to the PCI in its `getInstance` configuration.
-   * A delivery engine sets `solution` to let a PCI render the correct response.
+   * Not QTI. The item status the PCI gets when it starts. It gets the correct response only with
+   * `solution` or `review`.
    */
   @property({ type: String, attribute: 'data-status' })
   status: PciInteractionStatus = 'interacting';

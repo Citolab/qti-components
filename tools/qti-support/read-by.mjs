@@ -71,7 +71,57 @@ export const READ_BY = [
     reader: 'packages/qti-elements/src/components/qti-outcome-declaration/qti-outcome-declaration.ts',
     note: 'querySelectorAll in the match table'
   },
+  {
+    node: 'qti-interaction-modules',
+    reader: 'packages/interactions/portable-custom-interaction/src/qti-portable-custom-interaction.ts',
+    note: '#getInteractionModules()'
+  },
+  {
+    node: 'qti-interaction-module',
+    reader: 'packages/interactions/portable-custom-interaction/src/qti-portable-custom-interaction.ts',
+    note: '#getInteractionModules()'
+  },
+  {
+    node: 'qti-interaction-markup',
+    reader: 'packages/interactions/portable-custom-interaction/src/qti-portable-custom-interaction.ts',
+    note: '#addMarkupToIframe()'
+  },
+  {
+    node: 'qti-template-variable',
+    reader: 'packages/interactions/portable-custom-interaction/src/qti-portable-custom-interaction.ts',
+    note: 'getTemplateVariables()'
+  },
+  {
+    node: 'qti-context-variable',
+    reader: 'packages/interactions/portable-custom-interaction/src/qti-portable-custom-interaction.ts',
+    note: 'getContextVariables()'
+  },
   // Attributes of the elements above, each where it is read.
+  {
+    node: 'qti-interaction-modules@primary-configuration',
+    reader: 'packages/qti-transformers/src/item/configure-pci.ts',
+    note: 'read by the configurePci transform'
+  },
+  {
+    node: 'qti-interaction-module@primary-path',
+    reader: 'packages/interactions/portable-custom-interaction/src/qti-portable-custom-interaction.ts',
+    note: '#getInteractionModules()'
+  },
+  {
+    node: 'qti-interaction-module@fallback-path',
+    reader: 'packages/interactions/portable-custom-interaction/src/qti-portable-custom-interaction.ts',
+    note: '#getInteractionModules()'
+  },
+  {
+    node: 'qti-template-variable@template-identifier',
+    reader: 'packages/interactions/portable-custom-interaction/src/qti-portable-custom-interaction.ts',
+    note: 'getTemplateVariables()'
+  },
+  {
+    node: 'qti-context-variable@identifier',
+    reader: 'packages/interactions/portable-custom-interaction/src/qti-portable-custom-interaction.ts',
+    note: 'getContextVariables()'
+  },
   {
     node: 'qti-mapping@default-value',
     reader: 'packages/qti-elements/src/components/qti-response-declaration/qti-response-declaration.ts',
