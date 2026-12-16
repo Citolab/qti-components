@@ -153,7 +153,8 @@ The built-in dialog is `qti-modal-feedback::part(feedback)`.
 
 ### 2.9 State and scoring (`store/events.ts`, `store/mutators.ts:128-161`, `actions/check-item.ts`)
 
-- Recommended: save from `qti-state-changed` (or `qtiTest.state`) instead of
+- Recommended: save from `qti-state-changed` (9.x only; 10.0 sends `qc-test-state-changed` and no
+  longer the old name), or read `qtiTest.state`, instead of
   `qti-test-context-updated`; restore with `qtiTest.state = saved`, before or after load. Then the
   hand-rebuild in `mutators.ts:128-161` can go.
 - `updateItemVariables` now fires reliably; remove the workaround (`check-item.ts:34-38`).

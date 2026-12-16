@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item 
+  xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" 
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd" 
+  identifier="i19b-shared-css-vocab-2" title="i19b Shared CSS Vocabulary 2" 
+  time-dependent="false" adaptive="false">
+
+  <qti-item-body>
+    <div>
+      <![CDATA[
+      <style>
+      /* Utility CSS to demonstrate column virtual borders - no effect on layout. */
+      [class*="qti-layout-col"] {background-color:#eee;}
+      </style>
+      ]]>
+    
+      <h4>qti-layout-row, qti-layout-col</h4>
+
+      <hr />
+      <br />
+
+      <div class="qti-layout-row">
+        <div class="qti-layout-col1">
+          The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col1">
+          The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col1">
+          The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col1">
+          The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col1">
+          The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col1">
+          The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col1">
+          The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col1">
+          The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col1">
+          The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col1">
+          The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col1">
+          The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col1">
+          The quick brown fox jumps over the lazy dog.
+        </div>
+      </div>
+
+      <hr />
+
+      <div class="qti-layout-row">
+        <div class="qti-layout-col2">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col2">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col2">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col2">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col2">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col2">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+      </div>
+
+      <hr />
+
+      <div class="qti-layout-row">
+        <div class="qti-layout-col3">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col3">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col3">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col3">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+      </div>
+
+      <hr />
+
+      <div class="qti-layout-row">
+        <div class="qti-layout-col4">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col4">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col4">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+      </div>
+
+      <hr />
+
+      <div class="qti-layout-row">
+        <div class="qti-layout-col5">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col7">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+      </div>
+
+      <hr />
+
+      <div class="qti-layout-row">
+        <div class="qti-layout-col6">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col6">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+      </div>
+
+      <hr />
+
+      <div class="qti-layout-row">
+        <div class="qti-layout-col12">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+      </div>
+
+      <hr />
+
+      <h4>qti-layout-row, qti-layout-col, qti-layout-offset</h4>
+
+      <hr />
+
+      <div class="qti-layout-row">
+        <div class="qti-layout-col6 qti-layout-offset3">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+      </div>
+
+      <hr />
+
+      <div class="qti-layout-row">
+        <div class="qti-layout-col4 qti-layout-offset2">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col4">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+      </div>
+
+      <hr />
+
+      <div class="qti-layout-row">
+        <div class="qti-layout-col2 qti-layout-offset1">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col4 qti-layout-offset1">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+        <div class="qti-layout-col2 qti-layout-offset1">
+          The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.  The quick brown fox jumps over the lazy dog.
+        </div>
+      </div>
+
+      <hr />
+    </div>
+  </qti-item-body>
+</qti-assessment-item>

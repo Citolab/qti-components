@@ -395,9 +395,11 @@ Added 2026-12-14 with the user. Plan: [docs-site.md](docs-site.md). In 10.0 (D1�
 documents 9.x, the hosts testing `10.0.0-next.x` have no docs online, and 5·11 would lose the 9.x
 docs. Scope: `apps/site`, `tools/`, `.github/workflows/deploy-site.yml`, `.claude/rules/docs.md`.
 
-- [ ] D1 Starlight upgraded; `astro check && astro build` and a link check in CI (the site part of G4).
+- [x] D1 Starlight upgraded; `astro check && astro build` and a link check in CI (the site part of G4;
+      done 2026-12-15: Astro 7.5, Starlight 0.43, `starlight-links-validator`).
 - [ ] D2 Versions: `main` → `/`, `next` → `/next/`, a switcher and a prerelease banner; 5·11 freezes
-      `/9.x/` from the last 9 tag.
+      `/9.x/` from the last 9 tag. Parked 2026-12-15 by the user (docs-site.md → What versions
+      would take).
 - [ ] D3 The API reference generated from `host-api.md` and the CEM, with `host-api.json`; CI fails
       when it differs from a fresh run; the sync checks of the plan; the docs rule updated.
 - [ ] D4 `llms.txt`, `llms-full.txt` and a `.md` of every page, per version (issue #252).

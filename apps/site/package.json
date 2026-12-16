@@ -12,16 +12,17 @@
     "clean": "rm -rf dist .astro"
   },
   "dependencies": {
-    "@astrojs/starlight": "^0.30.6",
+    "@astrojs/starlight": "^0.43.3",
     "@citolab/qti-components": "workspace:^",
-    "@heximal/templates": "^0.1.5",
-    "@lit/context": "^1.1.6",
-    "astro": "^5.7.2",
-    "lit": "^3.3.2"
+    "@heximal/templates": "catalog:",
+    "@lit/context": "catalog:",
+    "astro": "^7.5.1",
+    "lit": "catalog:"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.4",
-    "@astrojs/mdx": "^4.3.14",
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/mdx": "^8.2.0",
+    "starlight-links-validator": "^0.27.2",
     "typescript": "^5.9.3"
   }
 }

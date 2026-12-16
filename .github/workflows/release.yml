@@ -67,6 +67,8 @@ jobs:
 
       - name: Configure git for release commit
         run: |
+          # This identity and the release commit subject below are what tools/changesets/changeset-pre-dir.mjs
+          # (RELEASE_COMMIT) lets through under .changeset/pre/; change them together.
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 

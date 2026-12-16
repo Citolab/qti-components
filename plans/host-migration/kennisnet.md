@@ -75,9 +75,10 @@ Status: recommended; nothing breaks on upgrade
 Members: `qti-test-context-updated`, `qtiTest.testContext`, `navigateTo`
 Do:
 
-- Save from `qti-state-changed` (or read `qtiTest.state`) instead of `qti-test-context-updated`
+- Save from `qc-test-state-changed` (or read `qtiTest.state`) instead of `qti-test-context-updated`
   (`store/events.ts:85-99`, `actions/persist.ts`). Keep `currentItemId`, `maxIndex`, `submitted`
-  and `manualScores` next to the stored state.
+  and `manualScores` next to the stored state. On 9.x the event was `qti-state-changed`; 10.0 no
+  longer sends that name.
 - Restore with `qtiTest.state = saved`, before or after load, instead of the `testContext` cast on
   `qti-assessment-test-connected` plus `navigateTo` (`store/events.ts:117-148`).
 - Delete the by-hand store rebuild (`mutators.ts:128-161`); it existed because assigning
@@ -312,7 +313,8 @@ allow one attempt need nothing.
 
 ### One vocabulary for parts and states (feat/parts-states-vocabulary)
 
-Status: breaking in the next major; old names still set in this one
+Status: superseded for 10.0 by "Hosts style with tokens only" below: do not move to the new part and
+state names, move to tokens. (Was: breaking in the next major; old names still set in this one.)
 Members: `:state(drag)`, `::part(drag)`, `:state(dragging)`, `:state(candidate-partially-correct)`,
 `::part(correction-correct|-incorrect|-partially-correct)`, `[data-drag-clone]`
 Do: read the new names from qti-theme `CONTRACT.md` §3 and move the selectors in `draggables.ts`,
@@ -335,17 +337,18 @@ Do: rename `--cito-x` to `--qc-x` in the brand block (same names after the prefi
 `--qti-motion` become `--qc-spacing` and `--qc-motion`; `--test-button-*` on the test controls becomes
 `--button-*` (the end-attempt and upload buttons read the same slots). Nothing breaks until the next
 major: the theme reads `--qc-x` first and `--cito-x` second. The `--qti-*` tokens listed as "still the
-same" in the 9.x guide are internal from now on (CONTRACT §11): read `--qc-*`, parts and states, and
-put host CSS in `test-container`'s `<template><style>` (the supported replacement for injecting a
-sheet into its shadow root, `player.ts:189-226`).
+same" in the 9.x guide are internal from now on (CONTRACT §11): set `--qc-*` and `--button-*` on `qti-test`
+instead of injecting a sheet into the shadow root (`player.ts:189-226`); `test-container`'s
+`<template><style>` is for the corrections sheet only ("Hosts style with tokens only" below).
 Gone, not aliased: `--cito-color-well` (a well is the surface colour; paint `.qti-well` for another),
 `--cito-shadow-drag`, `--cito-color-marker`.
 Evidence: read from `qti-vars.scss`, `icon-mask-css-vars.ts`, `player.ts`, not run
 
-### The theme contract: a tier-1 block plus a brand sheet (docs/theme-contract)
+### The theme contract: a tier-1 block (docs/theme-contract)
 
-Status: recommended; nothing breaks on upgrade
-Members: `--qc-*`, parts and states, QTI element names and vocabulary classes (`plans/host-api.md` →
+Status: recommended. The brand sheet this entry first advised (parts and states in our brand layer) is
+not host API since 2026-12-10: see "Hosts style with tokens only" below
+Members: `--qc-*`, QTI element names and vocabulary classes (`plans/host-api.md` →
 Styling → What we promise)
 Do: rebuild the player sheets (`scss/qti-styles.scss` and `scss/qti/*.scss`, 1,147 lines) on what is
 promised, in this order:
@@ -356,12 +359,14 @@ promised, in this order:
 - Drop the copies of the QTI vocabulary classes in `qti-styles.scss:49-112` (`.qti-align-*`,
   `.qti-valign-*`, `.qti-underline`, `.qti-fullwidth`, `.qti-hidden`, `.qti-visually-hidden`,
   `.qti-bordered`, `.qti-well`): `item.css` ships them.
-- The verdict icons drawn with `::before` and mask icons (text entry, hottext, order chips) become
-  the `correction` badge part with its verdict token; the answer-key paint (`.full-correct-response`)
-  becomes `:state(answer-key)`.
+- Drop the verdict icons drawn with `::before` and mask icons (text entry, hottext, order chips) and
+  the answer-key paint (`.full-correct-response`): the corrections sheet draws both, in the verdict
+  tokens and `--qc-color-info`.
 - What is left and is Kennisnet's own look (bold feedback, the rubric block as a bordered info box,
-  chip shadows, the match-table edges) goes on parts and states in
-  `@layer qti-components.interactions.brand`, inside `test-container`'s `<template><style>`.
+  chip shadows, the match-table edges) goes on tokens where there is one (`--qc-shadow-chip`,
+  `--qc-color-border`, the `--qc-color-feedback*` inputs) and on the QTI element names
+  (`qti-feedback-block`, `qti-rubric-block`). Where neither can do it, ask for a token; do not use
+  `::part()`, `:state()` or `@layer qti-components.interactions.brand`.
 - The Bootstrap `.btn` definitions for author HTML and the progress bar stay the host's own.
 
 Workarounds this replaces: `[style*='opacity: 0']`, the `!important` against the bank's own
@@ -440,10 +445,10 @@ Evidence: read from qti-components source; the host's tests were not checked for
 ### Public events renamed `qc-*` (feat/parts-states-vocabulary)
 
 Status: breaking for the 7.x names; `cito-*` deprecated, still sent for one major
-Members: `qti-request-navigation`, `on-test-switch-view`, `qti-test-loaded`, `qti-assessment-test-connected`, `qti-assessment-item-ref-connected`, `qti-interaction-changed`, `qti-outcome-changed`, `qti-rubric:discretionary-placement`
+Members: `qti-request-navigation`, `on-test-switch-view`, `qti-test-loaded`, `qti-assessment-test-connected`, `qti-assessment-item-ref-connected`, `qti-interaction-changed`, `qti-outcome-changed`, `qti-rubric:discretionary-placement`, `qti-state-changed`
 Do: listen to and dispatch the `qc-*` names (`cito-test-navigate` → `qc-test-navigate`, `cito-test-rendered` →
 `qc-test-rendered`, `cito-item-response-changed` → `qc-item-response-changed`, …; same `detail`). The `cito-*`
-names are still sent and handled for one major, so this can wait, but the 7.x names (`qti-request-navigation`, `on-test-switch-view`, `qti-test-loaded`, `qti-assessment-test-connected`, `qti-assessment-item-ref-connected`, `qti-interaction-changed`, `qti-outcome-changed`, `qti-rubric:discretionary-placement`) are no
+names are still sent and handled for one major, so this can wait, but the 7.x names (`qti-request-navigation`, `on-test-switch-view`, `qti-test-loaded`, `qti-assessment-test-connected`, `qti-assessment-item-ref-connected`, `qti-interaction-changed`, `qti-outcome-changed`, `qti-rubric:discretionary-placement`, `qti-state-changed`) are no
 longer sent or handled: every listener or dispatch on one of them (the 9.x guide, entries on events) moves to its `qc-*` name in the same upgrade.
 Evidence: read from the event table of the public-API survey (K), not run
 
