@@ -1058,3 +1058,12 @@ Check: in the demonstration test, answer question 8 right and open it in review:
 Evidence: `packages/qti-corrections/src/correctness.spec.ts`; the stories "Regression/corrections #599" on
 ITEM006; the live demonstration test (summative, 2026-12-16) with every question answered right; the host
 not run on 10.0
+
+### The public event types are complete (#600)
+
+Status: fix (10.0); nothing required
+Members: `qc-test-loaded`, `qc-item-rendered`, `qc-item-stimulus-place` (types only)
+Do: nothing. `addEventListener('qc-test-loaded', event => event.detail.title)` and
+`PublicEventMap['qc-test-loaded']` now type-check from `@citolab/qti-components`. A `declare global`
+of your own for these events still compiles and can go.
+Evidence: `pnpm run consumer-types` (a project that installs the packed package); the host not run

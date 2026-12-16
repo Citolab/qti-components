@@ -166,6 +166,7 @@ export interface PublicEventMap {
     'qc-test-items-skipped': CustomEvent<{
         ids: string[];
     }>;
+    'qc-test-loaded': CustomEvent<HTMLElementTagNameMap['qti-assessment-test']>;
     // (undocumented)
     'qc-test-navigate': CustomEvent<NavigationTarget>;
     // (undocumented)

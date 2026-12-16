@@ -6,9 +6,9 @@ export type {
   PublicEventDeclaration,
   PublicItemEventMap,
   PublicItemEventName,
-  RubricPlacement
+  RubricPlacement,
+  StimulusPlaceDetail
 } from './public-events';
-export type { StimulusPlaceDetail } from './components/qti-assessment-stimulus-ref/qti-assessment-stimulus-ref';
 export type {
   InteractionChangedDetails,
   OutcomeChangedDetails,

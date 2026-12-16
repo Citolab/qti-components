@@ -785,16 +785,3 @@ declare global {
     'qti-assessment-item': QtiAssessmentItem;
   }
 }
-
-declare module '../../public-events' {
-  interface PublicItemEventMap {
-    /**
-     * The item rendered: its interactions are in the DOM and its validity is known. Decorate it here.
-     * In a test, the test sets `assessmentItemRefId` and restores the item's values from `state`
-     * right after this event, in the same task: read the ref id in a microtask
-     * (`queueMicrotask(() => item.assessmentItemRefId)`) and write variables through the test
-     * (`qtiTest.setOutcomes(outcomes, itemRefId)`), not on the item.
-     */
-    'qc-item-rendered': CustomEvent<QtiAssessmentItem>;
-  }
-}

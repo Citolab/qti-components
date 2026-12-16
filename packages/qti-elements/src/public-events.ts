@@ -61,11 +61,44 @@ export interface ItemAttemptEndedDetail {
   completionStatus: string;
 }
 
+/**
+ * The detail of `qc-item-stimulus-place`: a stimulus an item refers to is about to be loaded.
+ *
+ * @public
+ */
+export interface StimulusPlaceDetail {
+  /** The `identifier` of the `qti-assessment-stimulus-ref`: what `data-stimulus-idref` refers to. */
+  identifier: string;
+  /**
+   * The stimulus file, resolved against the item's location: the URL we would load. Items that
+   * share a text have the same `href`.
+   */
+  href: string;
+  /**
+   * The reference itself. `element.updateStimulusRef(target)` loads the text and places it in
+   * `target`; `element.closest('qti-assessment-item')` is its item.
+   */
+  element: HTMLElementTagNameMap['qti-assessment-stimulus-ref'];
+  /**
+   * The identifier of the item that refers to the stimulus (empty outside an item). In a test this
+   * is the item's own `identifier`, not its item-ref's (`assessmentItemRefId`).
+   */
+  item: string;
+}
+
+// An element in a detail is named by its tag (`HTMLElementTagNameMap`), not imported: the element's module
+// imports this one, so that import would be a cycle. Every event is declared here, not added by the
+// element's module with `declare module`: the bundled types lose that path (#600).
 /** @public */
 export interface PublicItemEventMap {
-  // `qc-item-rendered` (detail: the `QtiAssessmentItem`) is added by qti-assessment-item.ts and
-  // `qc-item-stimulus-place` by qti-assessment-stimulus-ref.ts, so this module imports no element:
-  // that import would be a cycle.
+  /**
+   * The item rendered: its interactions are in the DOM and its validity is known. Decorate it here.
+   * In a test, the test sets `assessmentItemRefId` and restores the item's values from `state`
+   * right after this event, in the same task: read the ref id in a microtask
+   * (`queueMicrotask(() => item.assessmentItemRefId)`) and write variables through the test
+   * (`qtiTest.setOutcomes(outcomes, itemRefId)`), not on the item.
+   */
+  'qc-item-rendered': CustomEvent<HTMLElementTagNameMap['qti-assessment-item']>;
   'qc-item-response-changed': CustomEvent<InteractionChangedDetails>;
   /**
    * Request: the item applies these outcomes in one update. Response processing sends it; a host
@@ -85,6 +118,14 @@ export interface PublicItemEventMap {
   'qc-item-attempt-ended': CustomEvent<ItemAttemptEndedDetail>;
   /** Cancelable: `preventDefault()` keeps the rubric block where it is. */
   'qc-item-rubric-placement': CustomEvent<RubricPlacement>;
+  /**
+   * Cancelable: a stimulus (`qti-assessment-stimulus-ref`) is about to be loaded into its item,
+   * once per reference. `preventDefault()` and place the text yourself
+   * (`detail.element.updateStimulusRef(target)`): a column of your own, once per `href`. Not
+   * cancelled, the text goes where it does without a listener: the item's `data-stimulus-idref`
+   * slot, or one the host put in the test.
+   */
+  'qc-item-stimulus-place': CustomEvent<StimulusPlaceDetail>;
   /**
    * Cancelable: the feedback element is about to show (its condition turned true). `preventDefault()`
    * keeps it hidden, so the host can show the content itself. Sent once per showing.

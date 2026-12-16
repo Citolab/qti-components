@@ -46,9 +46,3 @@ declare global {
     'qti-assessment-test': QtiAssessmentTest;
   }
 }
-
-declare module '../../public-events' {
-  interface PublicEventMap {
-    'qc-test-loaded': CustomEvent<QtiAssessmentTest>;
-  }
-}

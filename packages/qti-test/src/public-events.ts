@@ -89,8 +89,8 @@ export interface PublicEventMap {
   'qc-test-navigation-started': CustomEvent<NavigationTarget>;
   'qc-test-navigation-failed': CustomEvent<NavigationFailure>;
   'qc-test-rendered': CustomEvent<{ identifier: string; element: Element }[]>;
-  // `qc-test-loaded` (detail: the `QtiAssessmentTest`) is added by qti-assessment-test.ts, so this
-  // module imports no element: that import would be a cycle.
+  /** The `qti-assessment-test` element, named by its tag: importing it would be a cycle (see the item's map). */
+  'qc-test-loaded': CustomEvent<HTMLElementTagNameMap['qti-assessment-test']>;
   'qc-test-state-changed': CustomEvent<QtiTestState>;
   /** A value assigned to `state` could not be read and was ignored: the test goes on without it. */
   'qc-test-state-refused': CustomEvent<StateRefusal>;

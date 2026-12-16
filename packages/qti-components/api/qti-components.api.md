@@ -692,6 +692,7 @@ export interface PublicEventMap {
     'qc-test-items-skipped': CustomEvent<{
         ids: string[];
     }>;
+    'qc-test-loaded': CustomEvent<HTMLElementTagNameMap['qti-assessment-test']>;
     // (undocumented)
     'qc-test-navigate': CustomEvent<NavigationTarget>;
     // (undocumented)
@@ -752,10 +753,12 @@ export interface PublicItemEventMap {
     'qc-item-attempt-ended': CustomEvent<ItemAttemptEndedDetail>;
     'qc-item-outcome-changed': CustomEvent<OutcomeChangedDetails>;
     'qc-item-outcomes-changed': CustomEvent<OutcomesChangedDetails>;
+    'qc-item-rendered': CustomEvent<HTMLElementTagNameMap['qti-assessment-item']>;
     // (undocumented)
     'qc-item-response-changed': CustomEvent<InteractionChangedDetails>;
     'qc-item-rubric-placement': CustomEvent<RubricPlacement>;
     'qc-item-set-outcomes': CustomEvent<SetOutcomesDetails>;
+    'qc-item-stimulus-place': CustomEvent<StimulusPlaceDetail>;
 }
 
 // @public (undocumented)
@@ -3201,7 +3204,7 @@ export interface StateRefusal {
 
 // @public
 export interface StimulusPlaceDetail {
-    element: QtiAssessmentStimulusRef;
+    element: HTMLElementTagNameMap['qti-assessment-stimulus-ref'];
     href: string;
     identifier: string;
     item: string;
