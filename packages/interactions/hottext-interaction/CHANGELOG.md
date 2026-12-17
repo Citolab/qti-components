@@ -1,5 +1,13 @@
 # @qti-components/hottext-interaction
 
+## 2.0.0-next.7
+
+### Patch Changes
+
+- [#604](https://github.com/Citolab/qti-components/pull/604) [`00159fe`](https://github.com/Citolab/qti-components/commit/00159fe97069c2ae436a3febb18babb47004e248) Thanks [@herrKlein](https://github.com/herrKlein)! - Docs: each interaction's description now opens with the summary from the QTI implementation guide and ends with a link to its section there ("QTI: [3.2.2 Choice Interaction](…)"). No behaviour changes.
+- Updated dependencies [[`00159fe`](https://github.com/Citolab/qti-components/commit/00159fe97069c2ae436a3febb18babb47004e248)]:
+  - @qti-components/interactions-core@3.0.0-next.17
+
 ## 2.0.0-next.6
 
 ### Major Changes

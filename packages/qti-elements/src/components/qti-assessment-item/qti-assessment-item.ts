@@ -41,7 +41,12 @@ interface ResponseProcessor {
   processResponse(options: { numAttempts: number; endsAttempt: false }): OutcomeEntry[];
 }
 
-/** @public */
+/**
+ * @attr {string} tool-name - Not read: the authoring tool that wrote the item, as metadata.
+ * @attr {string} tool-version - Not read: the version of that tool, as metadata.
+ *
+ * @public
+ */
 export class QtiAssessmentItem extends LitElement {
   static override styles: CSSResultGroup = styles;
 
@@ -778,18 +783,5 @@ export class QtiAssessmentItem extends LitElement {
 declare global {
   interface HTMLElementTagNameMap {
     'qti-assessment-item': QtiAssessmentItem;
-  }
-}
-
-declare module '../../public-events' {
-  interface PublicItemEventMap {
-    /**
-     * The item rendered: its interactions are in the DOM and its validity is known. Decorate it here.
-     * In a test, the test sets `assessmentItemRefId` and restores the item's values from `state`
-     * right after this event, in the same task: read the ref id in a microtask
-     * (`queueMicrotask(() => item.assessmentItemRefId)`) and write variables through the test
-     * (`qtiTest.setOutcomes(outcomes, itemRefId)`), not on the item.
-     */
-    'qc-item-rendered': CustomEvent<QtiAssessmentItem>;
   }
 }

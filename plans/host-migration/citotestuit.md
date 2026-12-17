@@ -976,3 +976,15 @@ item's identifier (the old event carried the item element: `detail.element.close
 places the text (paths resolved, language kept). Not cancelled, the text goes where it does today.
 Evidence: from the file name recorded in the extended-package entry above; the file itself was not
 read or run
+
+### The transform callbacks are events (#601)
+
+Status: recommended (the callbacks work until 11, and warn once)
+Members: `qc-item-transform`, `qc-test-transform`; deprecated `postLoadTransformCallback`, `postLoadTestTransformCallback`
+Do: in `AssessmentPlayerView.tsx:1035-1043`, listen to both events instead and remove the listeners in
+the effect's cleanup (a listener adds up, where the property was overwritten). `applyQtiTransformations`
+is async and returns a new transformer, so put its document back, in `waitUntil`:
+`detail.waitUntil(applyQtiTransformations(detail.transformer, detail.itemRef).then(result => detail.transformer.parse(result.xml())))`.
+It ends without a `path()` today, so this renders the same. The same for the test, with
+`markInfoItemRefs` applied to the result before its `xml()`.
+Evidence: read from `AssessmentPlayerView.tsx` and `packages/data/src/lib/qti.ts:83-418`, not run

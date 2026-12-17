@@ -1,5 +1,16 @@
 # @qti-components/test
 
+## 2.0.0-next.63
+
+### Patch Changes
+
+- [#604](https://github.com/Citolab/qti-components/pull/604) [`00159fe`](https://github.com/Citolab/qti-components/commit/00159fe97069c2ae436a3febb18babb47004e248) Thanks [@herrKlein](https://github.com/herrKlein)! - Docs: every event and property that `plans/host-api.md` lists for `<qti-test>` and `<qti-item>` now has its description in the custom-elements manifest (`@citolab/qti-components/custom-elements.json`), and so in editor hovers and the docs site's API reference: the events `<qti-test>` and `<qti-item>` send are documented on the element, a mixin's members take their text from its interface (`state`, `clock`, `configContext`), and `getOutcome`, `postLoadTransformCallback` and `postLoadTestTransformCallback` are described. No behaviour changes.
+
+- [#604](https://github.com/Citolab/qti-components/pull/604) [`00159fe`](https://github.com/Citolab/qti-components/commit/00159fe97069c2ae436a3febb18babb47004e248) Thanks [@herrKlein](https://github.com/herrKlein)! - Docs: every QTI 3 attribute of an element we register is now described in the custom-elements manifest (`@citolab/qti-components/custom-elements.json`), so in editor hovers and the support matrix: what the element does with it, or `Not implemented.` and what QTI means by it. Among them: `autostart`, `loop`, `min-plays` and `max-plays` on `qti-media-interaction`, `orientation`, `reverse` and `step-label` on `qti-slider-interaction`, `type` on `qti-upload-interaction`, and `match-group`, `template-identifier` and `show-hide` on the choice elements, which are not implemented; `shape`, `coords` and `match-max` on the hotspots, and `shuffle` on `qti-associate-interaction` (applied by the transform), which are. `qti-simple-choice` no longer documents `template-identifier` and `show-hide` as working. No behaviour changes.
+- Updated dependencies [[`00159fe`](https://github.com/Citolab/qti-components/commit/00159fe97069c2ae436a3febb18babb47004e248)]:
+  - @qti-components/elements@2.0.0-next.22
+  - @qti-components/processing@2.0.0-next.16
+
 ## 2.0.0-next.62
 
 ### Minor Changes

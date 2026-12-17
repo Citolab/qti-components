@@ -74,8 +74,8 @@ option. Turn this off only when your own styles size the field.
 
 **`info-item-category`.** QTI has no "information item". The `category` on an item-ref is the
 author's own list. Name the category your tests use for information pages, and those items get no
-question number. If your tests mark them in several ways, add one category to each in
-`postLoadTestTransformCallback`.
+question number. If your tests mark them in several ways, add one category to each in a
+[`qc-test-transform`](/qti-test/navigation/#change-the-xml-before-it-renders) listener.
 
 **`pci-sandbox` and `pci-allow`.** How a portable custom interaction is isolated is left to the delivery system.
 `pci-sandbox="allow-scripts"` gives the PCI an opaque origin, so it cannot reach your page, its storage
@@ -116,6 +116,5 @@ The full list is on [Deprecations](/deprecations/).
 
 - `navigate`, `start-at` and `request-timeout` are about paging and loading the test, not about
   how items behave: see [Navigation](/qti-test/navigation/).
-- The correction options (`correctResponseMode`, `fullCorrectResponseOnlyWhenIncorrect`) belong to
-  `@qti-components/corrections`.
+- The correction option `correctResponseMode` belongs to `@qti-components/corrections`.
 - Plugins such as `<test-lock>` take their settings as attributes on their own element.

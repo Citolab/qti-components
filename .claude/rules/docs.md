@@ -14,6 +14,10 @@ paths:
 - **Pages are short and task-first**: one task per page, plain English, one live demo (the Getting
   started test), code a host can copy. Rules stay in `CONTRACT.md` and `plans/host-api.md`; pages
   link to them rather than restate them.
+- **The API reference (`/api/…`) is generated, never written**: from `plans/host-api.md` (what is
+  public) and the JSDoc in the custom-elements manifest (the text), as the site builds
+  (`tools/host-api/host-api-reference.ts`, `apps/site/src/api-loader.ts`). Guides link to it. Fix
+  a page there by fixing `host-api.md` or the JSDoc.
 - **Live demos** import the built workspace packages and the shared fixtures; no Storybook iframes,
   no screenshots of components.
 - **Every public member** (in `plans/host-api.md`) has JSDoc: a description, `@fires`, `@csspart`,

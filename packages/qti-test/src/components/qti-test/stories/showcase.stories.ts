@@ -5,7 +5,8 @@ import '../../../../../../.storybook/utilities.css';
 import { SHOWCASE_TEST } from '../showcase.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
-import type { ModuleResolutionConfig, transformItemApi } from '@qti-components/transformers';
+import type { ModuleResolutionConfig } from '@qti-components/transformers';
+import type { ItemTransformDetail } from '../../../public-events';
 import type { QtiTest } from '../qti-test';
 
 /**
@@ -29,13 +30,13 @@ const ITEMS = [
 
 /**
  * A PCI resolves its modules against `data-base-url`, which only `configurePci` sets, so a host with
- * a PCI in its test passes a callback like this one. The showcase PCI has no `module_resolution.js`.
+ * a PCI in its test listens to `qc-item-transform` like this. The showcase PCI has no `module_resolution.js`.
  */
-const configurePci = (transformer: transformItemApi, itemRef: { href: string }) => {
-  const path = new URL(itemRef.href, window.location.origin).pathname;
+const configurePci = ({ detail: { transformer, itemRef, waitUntil } }: CustomEvent<ItemTransformDetail>) => {
+  const path = new URL(itemRef.href!, window.location.origin).pathname;
   const baseUrl = path.substring(0, path.lastIndexOf('/'));
   const noModuleResolution = async (): Promise<ModuleResolutionConfig> => null;
-  return transformer.configurePci(baseUrl, noModuleResolution);
+  waitUntil(transformer.configurePci(baseUrl, noModuleResolution));
 };
 
 const loadedItem = (canvasElement: HTMLElement, identifier: string) =>
@@ -52,7 +53,7 @@ const loadedItem = (canvasElement: HTMLElement, identifier: string) =>
 export const Showcase: StoryObj = {
   parameters: { testTimeout: 180000, chromatic: { disableSnapshot: true } },
   render: () => html`
-    <qti-test navigate="item" .postLoadTransformCallback=${configurePci}>
+    <qti-test navigate="item" @qc-item-transform=${configurePci}>
       <test-navigation class="flex flex-col gap-3" style="max-width: 60rem; margin-inline: auto">
         <!-- With navigate="item", a test-section-link leaves no item active (Next stays disabled), so each
              section button is a link to that section's first item. -->

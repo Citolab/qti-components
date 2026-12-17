@@ -12,12 +12,6 @@ const { events, args, argTypes, template } = getStorybookHelpers('qti-select-poi
 
 type Story = StoryObj<QtiSelectPointInteraction & typeof args>;
 
-/**
- *
- * ### [3.2.17 Select Point Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.ev30y6ze263d)
- * a graphic interaction in which the candidate's task is to select one or more points.
- *
- */
 const meta: Meta<QtiSelectPointInteraction> = {
   component: 'qti-select-point-interaction',
   title: 'Interactions/Select Point/Overview',

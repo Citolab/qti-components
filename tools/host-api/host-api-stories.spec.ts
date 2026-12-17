@@ -3,7 +3,7 @@ import { resolve } from 'path';
 
 import { describe, expect, it } from 'vitest';
 
-import { filesNaming, membersOf, repoRoot, testFiles } from './host-api-members';
+import { filesNaming, GAPS, membersOf, repoRoot, testFiles } from './host-api-members';
 
 /**
  * Every member `plans/host-api.md` promises has a contract story: an `.api` (or, for delivery
@@ -11,58 +11,22 @@ import { filesNaming, membersOf, repoRoot, testFiles } from './host-api-members'
  * that a story names the member; that its play function fails when the member breaks is for
  * review.
  *
- * `GAPS` lists the members without one today, each with why. It only shrinks: a member that gets
- * a story must leave it, and a new member arrives with its story.
+ * `GAPS` (in `host-api-members.ts`) lists the members without one today, each with why. It only
+ * shrinks: a member that gets a story must leave it, and a new member arrives with its story.
  */
-
-const PHASE_8 = 'not built: roadmap 5 phase 8 (`<qti-item>` has the shape of `<qti-test>`)';
-const PHASE_9 = 'not built: roadmap 5 phase 9 (hooks, `reset`)';
-const PHASE_22 = 'not built: roadmap 5 phase 22 (hooks are events, 10.x)';
-
-const GAPS: Record<string, string> = {
-  'qti-test requestTimeout': 'not built: the property exists, but nothing reads it',
-  'qti-test endAttempt': 'not built: only the `qc-test-end-attempt` request today',
-  'qti-test reset': PHASE_9,
-  'qti-test item': 'not built: `computedContext.itemElement(instance)` today',
-  'item refIdentifier': 'not built: `assessmentItemRefId` today',
-  'qti-test qc-item-feedback-show': 'not built under this name: `qc-feedback-show` today',
-  'qti-test qc-item-feedback-hidden': 'not built under this name: `qc-feedback-hide` today',
-  'qti-test qc-item-answer-key-shown': PHASE_9,
-  'qti-test qc-item-correction-shown': PHASE_9,
-  'qti-test qc-item-rubric-place': 'not built under this name: `qc-item-rubric-placement` today',
-  'qti-test qc-test-transform': PHASE_22,
-  'qti-test qc-item-transform': PHASE_22,
-  'qti-item qc-item-transform': PHASE_22,
-  'qti-item src': PHASE_8,
-  'qti-item xml': PHASE_8,
-  'qti-item state': PHASE_8,
-  'qti-item disabled': PHASE_8,
-  'qti-item readonly': PHASE_8,
-  'qti-item postLoadTransformCallback': PHASE_8,
-  'qti-item endAttempt': PHASE_8,
-  'qti-item reset': PHASE_9,
-  'qti-item item': PHASE_8,
-  'qti-item qc-item-loaded': PHASE_8,
-  'qti-item qc-item-load-failed': PHASE_8,
-  'qti-item qc-item-state-changed': PHASE_8,
-  'qti-item qc-item-feedback-show': 'not built under this name: `qc-feedback-show` today',
-  'qti-item qc-item-feedback-hidden': 'not built under this name: `qc-feedback-hide` today',
-  'qti-item qc-item-answer-key-shown': PHASE_9,
-  'qti-item qc-item-correction-shown': PHASE_9,
-  'qti-item qc-item-rubric-place': 'not built under this name: `qc-item-rubric-placement` today',
-  'qti-item qc-item-end-attempt': PHASE_8,
-  'qti-item qc-item-set-outcomes': PHASE_8,
-  'qti-item qc-item-switch-view': 'not built under this name: `item-switch-view` today',
-  'qti-item qc-item-show-correct-response': 'not built under this name: `item-show-correct-response` today',
-  'qti-item qc-item-show-candidate-correction': 'not built under this name: `item-show-candidate-correction` today'
-};
 
 /**
  * Gaps a story names for another element's member of the same name, which the name check cannot
  * tell apart: the item-handle stories in `qti-item.api.stories.ts` set the inner item's `disabled`
- * and `readonly`, not `<qti-item>`'s. They stay gaps until their own story exists.
+ * and `readonly` and call its `getOutcome()` and `showSolution()`, not `<qti-item>`'s. They stay
+ * gaps until their own story exists.
  */
-const NAMED_FOR_ANOTHER_ELEMENT = new Set(['qti-item disabled', 'qti-item readonly']);
+const NAMED_FOR_ANOTHER_ELEMENT = new Set([
+  'qti-item disabled',
+  'qti-item readonly',
+  'qti-item getOutcome',
+  'qti-item showSolution'
+]);
 
 const members = membersOf(readFileSync(resolve(repoRoot, 'plans/host-api.md'), 'utf8'));
 const files = testFiles();

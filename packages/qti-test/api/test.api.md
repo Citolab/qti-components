@@ -95,6 +95,13 @@ export { ItemResult }
 export const itemsInOrder: (testPart: ComputedTestPart) => ComputedItem[];
 
 // @public
+export interface ItemTransformDetail {
+    itemRef: HTMLElementTagNameMap['qti-assessment-item-ref'];
+    transformer: transformItemApi;
+    waitUntil: (work: PromiseLike<unknown>) => void;
+}
+
+// @public
 export type ItemVariableValue = Pick<VariableValue<string | string[] | null>, 'identifier' | 'value'> & Partial<Pick<VariableValue<string | string[] | null>, 'type'>>;
 
 // @public
@@ -111,9 +118,9 @@ export interface ITestNavigationMixin {
     navigate: 'item' | 'section' | null;
     // (undocumented)
     navigateTo(type: 'item' | 'section', id?: string): void;
-    // (undocumented)
+    // @deprecated
     postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
-    // (undocumented)
+    // @deprecated
     postLoadTransformCallback: PostLoadTransformCallback | null;
     // (undocumented)
     requestTimeout: number;
@@ -188,6 +195,7 @@ export interface PublicEventMap {
         href: string;
         category: string;
     }>;
+    'qc-item-transform': CustomEvent<ItemTransformDetail>;
     'qc-test-end-attempt': CustomEvent<{
         itemId?: string;
     }>;
@@ -197,6 +205,7 @@ export interface PublicEventMap {
     'qc-test-items-skipped': CustomEvent<{
         ids: string[];
     }>;
+    'qc-test-loaded': CustomEvent<HTMLElementTagNameMap['qti-assessment-test']>;
     // (undocumented)
     'qc-test-navigate': CustomEvent<NavigationTarget>;
     // (undocumented)
@@ -229,6 +238,7 @@ export interface PublicEventMap {
     // (undocumented)
     'qc-test-switch-view': CustomEvent<View>;
     'qc-test-time-up': CustomEvent<TimeUp>;
+    'qc-test-transform': CustomEvent<TestTransformDetail>;
     'qc-test-update-comment': CustomEvent<{
         itemId: string;
         comment: string | null;
@@ -304,7 +314,7 @@ export class QtiAssessmentSection extends LitElement {
     visible: boolean;
 }
 
-// @public (undocumented)
+// @public
 export class QtiAssessmentTest extends LitElement {
     // (undocumented)
     connectedCallback(): Promise<void>;
@@ -433,7 +443,7 @@ export class QtiTestFeedback extends QtiModalFeedback {
     static styles: CSSResult;
 }
 
-// @public (undocumented)
+// @public
 export class QtiTestPart extends LitElement {
     // (undocumented)
     class: string;
@@ -748,6 +758,12 @@ export class TestSubmit extends LitElement {
     render(): TemplateResult<1>;
     // (undocumented)
     static styles: CSSResult;
+}
+
+// @public
+export interface TestTransformDetail {
+    transformer: transformTestApi;
+    waitUntil: (work: PromiseLike<unknown>) => void;
 }
 
 // (No @packageDocumentation comment for this package)

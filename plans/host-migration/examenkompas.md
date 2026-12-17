@@ -724,3 +724,14 @@ Do: nothing. A host that limits which items the candidate may open from its own 
 paints the disabled look of the other test controls. Every link now carries `role="button"` and
 `aria-disabled` (a role the host sets itself is kept).
 Evidence: read from qti-components source, not run against the host
+
+### The transform callbacks are events (#601)
+
+Status: recommended (the callbacks work until 11, and warn once)
+Members: `qc-item-transform`, `qc-test-transform`; deprecated `postLoadTransformCallback`, `postLoadTestTransformCallback`
+Do: in `assessment.tsx:241-243`, listen to both events instead, in the effect that adds the other
+listeners. `transformQtiItem` builds a new document, so put it back with `parse()`, and set the path
+after it, not in the builder (a path set twice breaks the images): `const { transformer, itemRef } = detail;
+transformer.parse(transformQtiItem(transformer.xml(), '', false).xml()).path(processPath(itemRef.href || ''))`.
+For the test: `transformer.fn(xml => …)` with the title removal of `transformQtAssessmentTest`.
+Evidence: read from `assessment.tsx` and `lib/data/qti.ts:10-90`; replacing a document runs in `qti-test.transform.api.stories.ts`; the host not run

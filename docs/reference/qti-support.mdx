@@ -1,0 +1,25 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+import { CriterionMatrix, ElementMatrix } from '../../.storybook/blocks/support-matrix';
+
+<Meta title="Reference/QTI support" tags={['dev']} />
+
+# QTI support
+
+What this library supports of QTI 3, generated from the QTI 3.0.1 schema, the components and the 1EdTech conformance suite.
+
+- **supported**: it works as QTI describes, or is metadata that needs no handling.
+- **partial**: it works, with a difference from QTI. The note links to the decision that explains it.
+- **not supported**: it has no effect.
+
+## Elements and attributes
+
+Standard HTML and ARIA attributes (`id`, `class`, `lang`, `role`, `aria-*`, `data-*`) are left out.
+
+<ElementMatrix />
+
+## Conformance criteria
+
+The Basic and Advanced delivery criteria of the 1EdTech suite. **pass** means a test in this repository checks it; **todo** means it is not tested or does not pass yet.
+
+<CriterionMatrix />

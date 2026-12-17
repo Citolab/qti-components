@@ -239,6 +239,8 @@ export const buildMatrix = () => {
     const reader = existsSync(join(repoRoot, r.reader)) ? read(r.reader) : null;
     if (reader === null) problems.push(`read-by ${r.node}: reader ${r.reader} does not exist`);
     else if (!reader.includes(el)) problems.push(`read-by ${r.node}: ${r.reader} does not name ${el}`);
+    else if (attr && !reader.includes(`'${attr}'`) && !reader.includes(`"${attr}"`))
+      problems.push(`read-by ${r.node}: ${r.reader} does not read '${attr}'`);
   }
   for (const [row] of partial) {
     const [el, attr] = row.split('@');
@@ -324,6 +326,79 @@ export const buildMatrix = () => {
   return { rows, criterionRows, orphans, decisions, problems };
 };
 
+/**
+ * `label` is on every QTI body element and no component reads it; QTI gives it no behaviour a
+ * candidate sees, so it is not counted as a gap (it stays "not supported" in the matrix).
+ */
+const NOT_A_GAP = new Set(['label']);
+
+/**
+ * What of each element we do not fully support, decided by the matrix and nothing else:
+ *
+ * - `partial`: a row a decision in `plans/qti-decisions.md` names in its `Rows:` field, with the
+ *   decision (`attribute` is null for a row that names the element itself);
+ * - `missing`: an XSD attribute the element does not read: absent from its JSDoc (`@attr`), or there
+ *   with a description that starts `Not implemented.` (that description is the `note`).
+ *
+ * The host docs' badge and notice read this (`.storybook/extensions/partial-tag.ts`,
+ * `.storybook/blocks/support-notice.tsx`); `pnpm run qti-support:gaps` prints it. An element
+ * with neither is left out.
+ */
+export const supportGaps = () => {
+  const { rows } = buildMatrix();
+  const manifest = readManifest();
+  const decisions = new Map(readDecisions().map(d => [d.id, d]));
+  const gaps = {};
+  const of = element => (gaps[element] ??= { partial: [], missing: [] });
+  for (const d of decisions.values()) {
+    for (const row of d.rows) {
+      const [element, attribute = null] = row.split('@');
+      const list = of(element).partial;
+      let entry = list.find(e => e.attribute === attribute);
+      if (!entry) list.push((entry = { attribute, decisions: [] }));
+      entry.decisions.push({
+        id: d.id,
+        title: d.title,
+        url: `${REPO_BLOB}plans/qti-decisions.md#${anchorOf(d.id, d.title)}`
+      });
+    }
+  }
+  for (const { name, status } of rows) {
+    const [element, attribute] = name.split('@');
+    if (!attribute || status !== 'not supported' || NOT_A_GAP.has(attribute)) continue;
+    const doc = manifest.get(element)?.attrs.get(attribute);
+    const note = doc?.startsWith('Not implemented.') ? doc.replace(/^Not implemented\.\s*/, '') || null : null;
+    of(element).missing.push({ attribute, note });
+  }
+  for (const gap of Object.values(gaps)) {
+    gap.partial.sort((a, b) => sortByName(a.attribute ?? '', b.attribute ?? ''));
+    gap.missing.sort((a, b) => sortByName(a.attribute, b.attribute));
+  }
+  return gaps;
+};
+
+/**
+ * The XSD attributes of the elements we register that have no `@attr` line in their class JSDoc
+ * (and are not read elsewhere, `read-by.mjs`), as `element@attribute`. The convention
+ * (`.claude/rules/qti-spec.md`): every one has a line, a plain description when supported, one that
+ * starts `Not implemented.` when not; `qti-support.spec.ts` fails on any.
+ */
+export const undocumentedAttributes = () => {
+  const xsd = readSchema(XSD_REFERENCE);
+  const manifest = readManifest();
+  const readBy = new Set(READ_BY.map(r => r.node));
+  const missing = [];
+  for (const [element, attrs] of xsd) {
+    const cem = manifest.get(element);
+    if (!cem) continue;
+    for (const attr of attrs) {
+      if (leftOut(attr) || NOT_A_GAP.has(attr) || cem.attrs.has(attr) || readBy.has(`${element}@${attr}`)) continue;
+      missing.push(`${element}@${attr}`);
+    }
+  }
+  return missing.sort(sortByName);
+};
+
 /* ── The page ───────────────────────────────────────────────────────────────────────────────── */
 
 const cell = text => text.replace(/\|/g, '\\|');
@@ -390,7 +465,20 @@ export const buildPage = () => {
 
 /* ── CLI ────────────────────────────────────────────────────────────────────────────────────── */
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1] && process.argv.includes('--gaps')) {
+  // `pnpm run qti-support:gaps [tag-prefix]`: what each element misses, one line per element.
+  const filter = process.argv.find((arg, i) => i > 1 && !arg.startsWith('--')) ?? '';
+  for (const [element, { partial, missing }] of Object.entries(supportGaps()).sort(([a], [b]) => sortByName(a, b))) {
+    if (!element.startsWith(filter)) continue;
+    const parts = [];
+    if (missing.length) parts.push(`missing: ${missing.map(m => m.attribute).join(', ')}`);
+    if (partial.length)
+      parts.push(
+        `partial: ${partial.map(p => `${p.attribute ?? '(element)'} (${p.decisions.map(d => d.id).join(', ')})`).join(', ')}`
+      );
+    console.log(`${element}  ${parts.join('; ')}`);
+  }
+} else if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const { problems } = buildMatrix();
   if (problems.length) {
     console.error(problems.join('\n'));

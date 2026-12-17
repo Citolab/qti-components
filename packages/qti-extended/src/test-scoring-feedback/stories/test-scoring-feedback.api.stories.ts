@@ -6,6 +6,7 @@ import { GETTING_STARTED_TEST } from '../../getting-started.fixtures';
 import { SCORING_TEST, SIMULTANEOUS_TEST } from './test-scoring-feedback.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
+import type { TestTransformDetail } from '@qti-components/test';
 
 /**
  * What a host can rely on from `<test-scoring-feedback>` (`plans/host-api.md`): one line about the item
@@ -28,8 +29,8 @@ type Story = StoryObj;
 const ITEM_REF = 'ref-test-scoring-buttons';
 
 /** Put the one item-ref in the `informational` category, the QTI way: `category` on the item-ref. */
-const markInformational = (transformer: { fn: (change: (xml: XMLDocument) => void) => unknown }) =>
-  transformer.fn(xml =>
+const markInformational = ({ detail }: CustomEvent<TestTransformDetail>) =>
+  detail.transformer.fn(xml =>
     xml.querySelector(`qti-assessment-item-ref[identifier="${ITEM_REF}"]`)?.setAttribute('category', 'informational')
   );
 
@@ -121,7 +122,7 @@ export const ShowsTheInformationalTextForAnInfoItem: Story = {
       navigate="item"
       src=${SCORING_TEST}
       info-item-category="informational"
-      .postLoadTestTransformCallback=${markInformational}
+      @qc-test-transform=${markInformational}
     >
       <test-navigation>
         <test-container></test-container>

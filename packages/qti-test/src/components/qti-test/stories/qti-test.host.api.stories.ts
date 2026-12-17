@@ -831,13 +831,14 @@ export const ClockMeasuresTimeLimits: StoryObj = {
     const test = document.createElement('qti-test') as QtiTest;
     test.setAttribute('navigate', 'item');
     test.clock = { now: () => now };
-    test.postLoadTestTransformCallback = (async transformer =>
-      transformer.fn(xml => {
+    test.addEventListener('qc-test-transform', ({ detail }) =>
+      detail.transformer.fn(xml => {
         const assessmentTest = xml.documentElement;
         const limits = xml.createElementNS(assessmentTest.namespaceURI, 'qti-time-limits');
         limits.setAttribute('max-time', '600');
         assessmentTest.insertBefore(limits, assessmentTest.querySelector('qti-test-part'));
-      })) as QtiTest['postLoadTestTransformCallback'];
+      })
+    );
     test.innerHTML = `<test-navigation><test-container test-url="/assets/test-entry/assessment.xml"></test-container></test-navigation>`;
     hostOf(canvasElement).append(test);
     await loadedItem(canvasElement, ITEM_1);

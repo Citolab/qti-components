@@ -33,7 +33,7 @@ export function dispatchPublic<K extends PublicItemEventName>(target: EventTarge
 export interface FeedbackEventDetail {
     element: Element;
     identifier: string;
-    itemIdentifier?: string;
+    item: string;
     // (undocumented)
     kind: 'block' | 'inline' | 'modal';
     outcomeIdentifier: string;
@@ -75,7 +75,7 @@ export interface OutcomesChangedDetails {
 
 // @public
 export interface PublicEventDeclaration {
-    deprecated?: string;
+    deprecated?: string | readonly string[];
     // (undocumented)
     kind: 'request' | 'notification';
     // (undocumented)
@@ -84,22 +84,24 @@ export interface PublicEventDeclaration {
 
 // @public (undocumented)
 export interface PublicItemEventMap {
-    'qc-feedback-hide': CustomEvent<FeedbackEventDetail>;
-    'qc-feedback-show': CustomEvent<FeedbackEventDetail>;
     // Warning: (ae-forgotten-export) The symbol "ItemAttemptEndedDetail" needs to be exported by the entry point index.d.ts
     'qc-item-attempt-ended': CustomEvent<ItemAttemptEndedDetail>;
+    'qc-item-feedback-hidden': CustomEvent<FeedbackEventDetail>;
+    'qc-item-feedback-show': CustomEvent<FeedbackEventDetail>;
     'qc-item-outcome-changed': CustomEvent<OutcomeChangedDetails>;
     'qc-item-outcomes-changed': CustomEvent<OutcomesChangedDetails>;
+    'qc-item-rendered': CustomEvent<HTMLElementTagNameMap['qti-assessment-item']>;
     // (undocumented)
     'qc-item-response-changed': CustomEvent<InteractionChangedDetails>;
-    'qc-item-rubric-placement': CustomEvent<RubricPlacement>;
+    'qc-item-rubric-place': CustomEvent<RubricPlacement>;
     'qc-item-set-outcomes': CustomEvent<SetOutcomesDetails>;
+    'qc-item-stimulus-place': CustomEvent<StimulusPlaceDetail>;
 }
 
 // @public (undocumented)
 export type PublicItemEventName = keyof PublicItemEventMap;
 
-// @public (undocumented)
+// @public
 export class QtiAssessmentItem extends LitElement {
     // (undocumented)
     adaptive: 'true' | 'false';
@@ -200,7 +202,7 @@ export class QtiContentBody extends LitElement {
     protected updated(changedProperties: Map<string | number | symbol, unknown>): void;
 }
 
-// @public (undocumented)
+// @public
 export class QtiContextDeclaration extends LitElement {
     // (undocumented)
     cardinality: 'single' | 'multiple' | 'ordered' | 'record';
@@ -227,7 +229,7 @@ export class QtiFeedbackBlock extends QtiFeedback {
     // (undocumented)
     connectedCallback(): void;
     // (undocumented)
-    protected feedbackHiding(): boolean;
+    protected feedbackHidden(): void;
     protected feedbackShowing(): boolean;
     // (undocumented)
     render(): TemplateResult<1>;
@@ -240,7 +242,7 @@ export class QtiFeedbackInline extends QtiFeedback {
     // (undocumented)
     connectedCallback(): void;
     // (undocumented)
-    protected feedbackHiding(): boolean;
+    protected feedbackHidden(): void;
     protected feedbackShowing(): boolean;
     // (undocumented)
     render: () => TemplateResult<1>;
@@ -263,7 +265,7 @@ export class QtiModalFeedback extends QtiFeedback {
     // (undocumented)
     connectedCallback(): void;
     // (undocumented)
-    protected feedbackHiding(): boolean;
+    protected feedbackHidden(): void;
     protected feedbackShowing(): boolean;
     // (undocumented)
     openFeedback(): void;
@@ -275,7 +277,7 @@ export class QtiModalFeedback extends QtiFeedback {
     protected updated(changedProperties: Map<string | number | symbol, unknown>): void;
 }
 
-// @public (undocumented)
+// @public
 export class QtiOutcomeDeclaration extends QtiVariableDeclaration {
     // (undocumented)
     baseType: BaseType;
@@ -421,7 +423,7 @@ export interface SetOutcomesDetails {
 
 // @public
 export interface StimulusPlaceDetail {
-    element: QtiAssessmentStimulusRef;
+    element: HTMLElementTagNameMap['qti-assessment-stimulus-ref'];
     href: string;
     identifier: string;
     item: string;

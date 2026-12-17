@@ -9,7 +9,10 @@ import styles from './qti-hottext-interaction.styles';
 import type { ChoicesInterface } from '@qti-components/interactions-core';
 import type { CSSResultGroup, PropertyValues } from 'lit';
 /**
- * Hottext interaction: candidates select highlighted words within a text block.
+ * Presents a set of choices to the candidate as selectable runs of text embedded within a
+ * surrounding context, such as a passage of text.
+ *
+ * QTI: [3.2.7 Hot Text Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.sbnpx830yzqu)
  *
  * @customElement qti-hottext-interaction
  *

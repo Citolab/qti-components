@@ -14,7 +14,10 @@ import type { QtiHotspotChoice } from '@qti-components/interactions-core/element
 import type { CSSResultGroup } from 'lit';
 import type { ValidityKind, ValidityTrigger } from '@qti-components/base';
 /**
- * Graphic associate interaction: candidates connect points/hotspots on an image with lines.
+ * A graphic interaction with a corresponding set of choices that are defined as areas of the
+ * graphic image. The candidate's task is to associate the areas (hotspots) with each other.
+ *
+ * QTI: [3.2.13 Graphic Associate Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.acwq9g2z1cwt)
  *
  * @slot prompt - The prompt shown above the image.
  * @slot - Default slot for hotspot choices layered over the image.

@@ -528,7 +528,7 @@ export class QtiStatsOperator extends QtiExpression<number | null> {
     get resultBaseType(): BaseType;
 }
 
-// @public (undocumented)
+// @public
 export class QtiStringMatch extends QtiExpression<boolean> {
     // (undocumented)
     caseSensitive: string;

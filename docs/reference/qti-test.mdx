@@ -1,0 +1,32 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import * as QtiTest from '../../packages/qti-test/src/components/qti-test/qti-test.stories';
+import { HostApiTable } from '../../.storybook/blocks/host-api';
+
+<Meta title="Reference/qti-test" tags={['dev']} />
+
+# qti-test
+
+The element you talk to for a whole test: set its properties, call its methods, listen to its events.
+
+<Canvas of={QtiTest.Default} />
+
+## Properties and attributes
+
+<HostApiTable page="qti-test" section="Properties and attributes" />
+
+## Methods
+
+<HostApiTable page="qti-test" section="Methods" />
+
+## The item you get from item(id)
+
+<HostApiTable page="qti-test" section="The item you get from item(id)" />
+
+## Events you listen to
+
+<HostApiTable page="qti-test" section="Events you listen to" />
+
+## Hooks
+
+To change or stop what the test is about to do, see [Hooks](?path=/docs/reference-hooks--docs).

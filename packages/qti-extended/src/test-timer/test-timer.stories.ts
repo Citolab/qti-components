@@ -7,7 +7,7 @@ import '../../../../.storybook/utilities.css';
 import { GETTING_STARTED_TEST } from '../getting-started.fixtures';
 
 import type { TestTimer } from './test-timer';
-import type { QtiTest } from '@qti-components/test';
+import type { QtiTest, TestTransformDetail } from '@qti-components/test';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
 const { events, args, argTypes } = getStorybookHelpers('test-timer');
@@ -38,8 +38,8 @@ const meta: Meta<TestTimer> = {
 export default meta;
 
 /** Gives the test a `max-time` of 10 minutes, as an author would in `qti-time-limits`. */
-const tenMinutes: QtiTest['postLoadTestTransformCallback'] = async transformer =>
-  transformer.fn(xml => {
+const tenMinutes = ({ detail }: CustomEvent<TestTransformDetail>) =>
+  detail.transformer.fn(xml => {
     const test = xml.documentElement;
     const limits = xml.createElementNS(test.namespaceURI, 'qti-time-limits');
     limits.setAttribute('max-time', '600');
@@ -48,7 +48,7 @@ const tenMinutes: QtiTest['postLoadTestTransformCallback'] = async transformer =
 
 export const Default: Story = {
   render: () =>
-    html`<qti-test navigate="item" .postLoadTestTransformCallback=${tenMinutes}>
+    html`<qti-test navigate="item" @qc-test-transform=${tenMinutes}>
       <test-navigation>
         <nav class="flex items-center gap-2 mb-2">
           <test-prev>Vorige</test-prev>

@@ -38,6 +38,13 @@ import type { ComputedItemContext } from '@qti-components/base';
  * @attr inline-choice-autosize - Delivery option: `true` (default) or `false`, size an inline choice to its widest option.
  * @attr pci-sandbox - Delivery option: the `sandbox` attribute of every portable custom interaction's iframe.
  * @attr pci-allow - Delivery option: the `allow` attribute (permissions policy) of every portable custom interaction's iframe.
+ * @fires qc-item-rendered - The item is in the page; decorate it here.
+ * @fires qc-item-response-changed - The candidate changed an answer.
+ * @fires qc-item-outcomes-changed - Response processing applied outcomes, with their final values.
+ * @fires qc-item-feedback-show - Feedback is about to show. Cancelable: `preventDefault()` keeps it hidden so you can show `detail.element`'s content yourself. `detail` is `{ kind, identifier, outcomeIdentifier, element, item }`.
+ * @fires qc-item-feedback-hidden - Feedback that was shown is hidden again: its condition turned false, or the candidate closed the modal. Not sent for feedback you took over. `detail` as for `qc-item-feedback-show`.
+ * @fires qc-item-rubric-place - Instructions (a rubric block with the class `qti-rubric-discretionary-placement`) are about to be placed above the question. Cancelable: `preventDefault()` keeps the block where it is. `detail` is `{ className, element }`.
+ * @fires qc-item-stimulus-place - A stimulus (`qti-assessment-stimulus-ref`) is about to be loaded into the item, once per reference. Cancelable: `preventDefault()` and place the text yourself.
  * @fires qc-item-attempt-ended - A counted attempt ended and its outcomes are final (`{ item, numAttempts, completionStatus }`).
  *
  * ```html

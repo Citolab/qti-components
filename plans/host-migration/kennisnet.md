@@ -172,7 +172,8 @@ Do:
 Status: recommended; nothing breaks on upgrade (old names are sent and handled until the next major)
 Members: `qti-interaction-changed`, `qti-outcome-changed`, `qti-assessment-item-connected`, `qti-rubric:discretionary-placement`
 Do: rename as you touch them: `cito-item-response-changed`, `cito-item-outcome-changed`,
-`cito-item-rendered`, `cito-item-rubric-placement` (cancelable, like the old one). `detail` is
+`cito-item-rendered`, `cito-item-rubric-placement` (cancelable, like the old one; on 10.0
+`qc-item-rubric-place`, #603). `detail` is
 unchanged. Listening for both names runs your handler twice; pick one.
 Evidence: read, not run
 
@@ -761,12 +762,12 @@ Evidence: read from `projects/shared/src/lib/player/store/events.ts` and
 
 Status: recommended; one deprecated key
 Members: `configContext` on `qti-test` (`disableAfterIfMaxChoicesReached`, `inlineChoicePrompt`,
-`correctResponseMode`, `fullCorrectResponseOnlyWhenIncorrect`)
+`correctResponseMode`)
 Do: nothing is required. Each option is now an attribute on `qti-test` with a reflecting property,
 and `configContext` is a view over them: assigning it sets the keys it names and keeps the others.
 `disableAfterIfMaxChoicesReached` (`qti-test.ts:74`) still works and warns once; rename it to
-`disableAtMaxChoices` (the `disable-at-max-choices` attribute). The corrections keys are no
-attribute yet and pass through `configContext` as given.
+`disableAtMaxChoices` (the `disable-at-max-choices` attribute). `correctResponseMode` is no
+attribute yet and passes through `configContext` as given.
 Evidence: read from `projects/shared/src/lib/qti/qti-test.ts:68-80`, not run
 
 ### `itemData` on `qti-test` replaces `initContext`; `setOutcomes` ships (roadmap 5, phase 6)
@@ -833,7 +834,7 @@ Status: findings; nothing new to change beyond the entries above
 Members: `src`, `state` (a promise), `start-at`, `navigateTo`, `setOutcomes`, `updateItemVariables`,
 `showCandidateCorrection`, `view`, `configContext`, `qc-test-loaded`, `qc-test-navigated`,
 `qc-test-state-changed`, `qc-item-rendered`, `qc-item-response-changed`, `qc-item-outcomes-changed`,
-`qc-item-rubric-placement`, `<template><style>`
+`qc-item-rubric-place`, `<template><style>`
 Do: keep `<test-navigation>` around `test-container`, as the player has it (`player.ts:37-41`).
 It ends attempts, closes used items and provides `computedContext`; without it Nakijken would never
 close an item and `<test-end-attempt>` does nothing (run). host-api.md listed it as deprecated;
@@ -848,16 +849,16 @@ select-point usage text in `qc-item-rendered`, Nakijken and submit. What it foun
 - A resumed item whose attempts are used comes up `disabled`, but its choices do not: a click still
   changes the answer (a library bug, roadmap 5 phase 10 → Found). The item locked during the
   session takes no answer.
-- The corrections keys in `configContext` take effect: in full mode a wrong answer gets the full
+- `correctResponseMode` in `configContext` takes effect: in full mode a wrong answer gets the full
   answer key next to it, a right one none.
-- The corrections keys the directive sets (`correctResponseMode`, `fullCorrectResponseOnlyWhenIncorrect`,
-  `qti-test.ts:72-83`) pass through `configContext`. `CorrectionConfig`, `CorrectResponseMode`,
+- The corrections key the directive sets (`correctResponseMode`, `qti-test.ts:72-83`) passes through
+  `configContext`; `fullCorrectResponseOnlyWhenIncorrect` is gone (#599, below). `CorrectionConfig`, `CorrectResponseMode`,
   `QtiTestCorrection` and `QtiItemCorrection` are public types of `@qti-components/corrections`
   (decided 2026-12-09, built in roadmap 5 phase 10): type the object as
   `ConfigContext & CorrectionConfig` and assign it without a cast (run).
 - A manual score on an open question (`player.ts:260-301`): see "A hand-scored open question takes
   its verdict from the score" below (run).
-- The test's discretionary rubric block arrives in `qc-item-rubric-placement`, with the block as
+- The test's discretionary rubric block arrives in `qc-item-rubric-place`, with the block as
   `element`, as `store/events.ts:56-61` expects.
 - Not testable until roadmap 5 phase 9: the "Juiste antwoord" heading (`qc-item-answer-key-shown`),
   the verdict icons (`qc-item-correction-shown`) and `refIdentifier` in `qc-item-rendered`; the
@@ -952,7 +953,7 @@ guards it until the player moves)
 Members: `<test-end-attempt>`, `<test-navigation>`, `qti-item-session-control` `max-attempts`,
 `computedContext` (`numAttempts`, `score`, `maxScore`, `externalScored`, `data`), `itemData`,
 `setOutcomes`, `showCandidateCorrection`, `showCorrectResponse`, `configContext`
-(`correctResponseMode`, `fullCorrectResponseOnlyWhenIncorrect`), the item's `disabled`,
+(`correctResponseMode`), the item's `disabled`,
 `qc-item-response-changed`, `qc-item-rendered`, `qc-stamp-context-updated`,
 `postLoadTestTransformCallback`; replaces `updateItemVariables`
 Do: the oefentoets can run on QTI instead of the player's own bookkeeping. The qti-player example
@@ -987,8 +988,7 @@ does, and is the reference to copy from:
 - **Review after Resultaat.** `submit()` does not close the items of an individual part yet
   (qti-decisions.md Q-60, 10.x), so `showSolution(true)` would refuse them. Lock each item shown in
   review with `disabled` in `qc-item-rendered` (its `detail` is the item) and keep the answer key as
-  today: `showCorrectResponse(true)` with `correctResponseMode: 'full'` and
-  `fullCorrectResponseOnlyWhenIncorrect: true`, the corrections sheet in `test-container`'s
+  today: `showCorrectResponse(true)` with `correctResponseMode: 'full'`, the corrections sheet in `test-container`'s
   `<template><style>`. The corrections overlay of the solution state
   (`solution-display="overlay"`, 10.x, `plans/show-solution.md`) replaces it when it ships.
 
@@ -1025,3 +1025,69 @@ Do: nothing. A host that limits which items the candidate may open from its own 
 paints the disabled look of the other test controls. Every link now carries `role="button"` and
 `aria-disabled` (a role the host sets itself is kept).
 Evidence: read from qti-components source, not run against the host
+
+### Select point shows its right areas again in full mode (#598)
+
+Status: fix (10.0); nothing required
+Members: `showCorrectResponse` on `qti-test` with `correctResponseMode: 'full'`
+Do: nothing to show the areas: they appear on the candidate's own image, as in 7.x, next to a wrong
+and a right answer, also for an item that declares only an area mapping (ITEM016). One difference
+from 7.x: an area mapped to 0 is not shown. No `.full-correct-response` copy follows a select point
+interaction any more: drop CSS or code that expects one.
+Evidence: the stories "Regression/corrections #598" on ITEM016; the host's live demonstration test on
+7.x (2026-12-16: formative, a right answer; summative, a right and a wrong one) shows the area each
+time; the host not run on 10.0
+
+### No copy beside a right answer, without a setting (#599)
+
+Status: breaking (10.0), small: a key to delete
+Members: `configContext` on `qti-test` (`fullCorrectResponseOnlyWhenIncorrect`, gone)
+Do: delete `fullCorrectResponseOnlyWhenIncorrect` from the object in `qti-test.ts:70-85`. It is no
+longer in `CorrectionConfig`, so an object typed with it does not compile; at run time it is ignored.
+The formative and summative player set it to `true`; on 10.0 they get the same without it.
+
+**Differs from the live player, on purpose** (2026-12-16): a right answer never gets a copy, whatever the
+question type. The live 7.x player does show "Juiste antwoord" beside a right answer in the drag
+questions: match (ITEM007, 008, 009, 017) and order (ITEM013, 014), questions 7 to 10, 14 and 15 of the
+demonstration test. It does so although the setting is `true`: 7.x compares the dragged answers as one
+text with a list, so a right one never counts as right. Choices, inline choices, text fields, hottext and
+gap match get no copy there either. 10.0 compares them one by one and is the same everywhere.
+
+Preview mode set the key to `false`: a teacher who answers right there no longer gets a copy beside it.
+Without an answer, or with a wrong one, the copy shows as before.
+Check: in the demonstration test, answer question 8 right and open it in review: the marks, no copy.
+Evidence: `packages/qti-corrections/src/correctness.spec.ts`; the stories "Regression/corrections #599" on
+ITEM006; the live demonstration test (summative, 2026-12-16) with every question answered right; the host
+not run on 10.0
+
+### The public event types are complete (#600)
+
+Status: fix (10.0); nothing required
+Members: `qc-test-loaded`, `qc-item-rendered`, `qc-item-stimulus-place` (types only)
+Do: nothing. `addEventListener('qc-test-loaded', event => event.detail.title)` and
+`PublicEventMap['qc-test-loaded']` now type-check from `@citolab/qti-components`. A `declare global`
+of your own for these events still compiles and can go.
+Evidence: `pnpm run consumer-types` (a project that installs the packed package); the host not run
+
+### The rubric event is `qc-item-rubric-place` (#603)
+
+Status: breaking on the way from 7.x (that name is gone); new events to use for feedback
+Members: `qc-item-rubric-place`, `qc-item-feedback-show`, `qc-item-feedback-hidden`
+Do: listen to `qc-item-rubric-place` instead of `qti-rubric:discretionary-placement`
+(`shared/src/lib/qti/events.ts:12,23,45`, `player/store/events.ts:56,172`). `detail` is the same
+(`{ className, element }`) and so is `preventDefault()`. To show feedback in your own place, cancel
+`qc-item-feedback-show` and use `detail.element`; `qc-item-feedback-hidden` tells when feedback the item
+showed itself is gone.
+Evidence: run for the test's rubric block in `apps/e2e/src/tests/hosts/kennisnet.spec.ts`; the host
+read, not run
+
+### The transform callbacks are events (#601)
+
+Status: recommended (the callbacks work until 11, and warn once)
+Members: `qc-item-transform`, `qc-test-transform`; deprecated `postLoadTransformCallback`, `postLoadTestTransformCallback`
+Do: in `player/store/events.ts:139`, replace the callback by
+`qtiTest.addEventListener('qc-item-transform', ({ detail }) => detail.transformer.extendElementName('qti-modal-feedback', 'custom'))`.
+Add it once, where the player adds its other listeners: an event listener set again on every
+`qc-test-loaded` adds up, where the property was overwritten. With `qc-test-transform` the host can set
+`max-attempts="0"` and `navigation-mode="nonlinear"` on a test it delivers formatively.
+Evidence: the events run in `qti-test.transform.api.stories.ts`; the host read, not run

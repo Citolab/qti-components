@@ -400,7 +400,7 @@ export interface QtiExpressionBase<T> {
 export abstract class QtiFeedback extends LitElement {
     // (undocumented)
     checkShowFeedback(outcomeIdentifier: string): void;
-    protected feedbackHiding(): boolean;
+    protected feedbackHidden(): void;
     protected feedbackShowing(): boolean;
     // (undocumented)
     protected identifier: string;

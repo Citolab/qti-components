@@ -222,7 +222,6 @@ export const configContext: {
 // @public
 export interface CorrectionConfig {
     correctResponseMode?: CorrectResponseMode;
-    fullCorrectResponseOnlyWhenIncorrect?: boolean;
 }
 
 // @public (undocumented)
@@ -271,7 +270,7 @@ export function dispatchPublic<K extends PublicItemEventName>(target: EventTarge
 export interface FeedbackEventDetail {
     element: Element;
     identifier: string;
-    itemIdentifier?: string;
+    item: string;
     // (undocumented)
     kind: 'block' | 'inline' | 'modal';
     outcomeIdentifier: string;
@@ -542,6 +541,13 @@ export class ItemShowCorrectResponse extends LitElement {
 export const itemsInOrder: (testPart: ComputedTestPart) => ComputedItem[];
 
 // @public
+export interface ItemTransformDetail {
+    itemRef: HTMLElementTagNameMap['qti-assessment-item-ref'];
+    transformer: transformItemApi;
+    waitUntil: (work: PromiseLike<unknown>) => void;
+}
+
+// @public
 export type ItemVariableValue = Pick<VariableValue<string | string[] | null>, 'identifier' | 'value'> & Partial<Pick<VariableValue<string | string[] | null>, 'type'>>;
 
 // @public
@@ -558,11 +564,11 @@ export interface ITestNavigationMixin {
     navigate: 'item' | 'section' | null;
     // (undocumented)
     navigateTo(type: 'item' | 'section', id?: string): void;
-    // (undocumented)
+    // @deprecated
     postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
     // Warning: (ae-forgotten-export) The symbol "PostLoadTransformCallback_2" needs to be exported by the entry point index.d.ts
     //
-    // (undocumented)
+    // @deprecated
     postLoadTransformCallback: PostLoadTransformCallback_2 | null;
     // (undocumented)
     requestTimeout: number;
@@ -725,7 +731,7 @@ export type PostLoadTransformCallback = (transformer: transformItemApi, itemRef:
 
 // @public
 export interface PublicEventDeclaration {
-    deprecated?: string;
+    deprecated?: string | readonly string[];
     // (undocumented)
     kind: 'request' | 'notification';
     // (undocumented)
@@ -740,6 +746,7 @@ export interface PublicEventMap {
         href: string;
         category: string;
     }>;
+    'qc-item-transform': CustomEvent<ItemTransformDetail>;
     'qc-test-end-attempt': CustomEvent<{
         itemId?: string;
     }>;
@@ -749,6 +756,7 @@ export interface PublicEventMap {
     'qc-test-items-skipped': CustomEvent<{
         ids: string[];
     }>;
+    'qc-test-loaded': CustomEvent<HTMLElementTagNameMap['qti-assessment-test']>;
     // (undocumented)
     'qc-test-navigate': CustomEvent<NavigationTarget>;
     // (undocumented)
@@ -782,6 +790,7 @@ export interface PublicEventMap {
     'qc-test-switch-view': CustomEvent<View>;
     // Warning: (ae-forgotten-export) The symbol "TimeUp" needs to be exported by the entry point index.d.ts
     'qc-test-time-up': CustomEvent<TimeUp>;
+    'qc-test-transform': CustomEvent<TestTransformDetail>;
     'qc-test-update-comment': CustomEvent<{
         itemId: string;
         comment: string | null;
@@ -803,16 +812,18 @@ export type PublicEventName = keyof PublicEventMap;
 
 // @public (undocumented)
 export interface PublicItemEventMap {
-    'qc-feedback-hide': CustomEvent<FeedbackEventDetail>;
-    'qc-feedback-show': CustomEvent<FeedbackEventDetail>;
     // Warning: (ae-forgotten-export) The symbol "ItemAttemptEndedDetail" needs to be exported by the entry point index.d.ts
     'qc-item-attempt-ended': CustomEvent<ItemAttemptEndedDetail>;
+    'qc-item-feedback-hidden': CustomEvent<FeedbackEventDetail>;
+    'qc-item-feedback-show': CustomEvent<FeedbackEventDetail>;
     'qc-item-outcome-changed': CustomEvent<OutcomeChangedDetails>;
     'qc-item-outcomes-changed': CustomEvent<OutcomesChangedDetails>;
+    'qc-item-rendered': CustomEvent<HTMLElementTagNameMap['qti-assessment-item']>;
     // (undocumented)
     'qc-item-response-changed': CustomEvent<InteractionChangedDetails>;
-    'qc-item-rubric-placement': CustomEvent<RubricPlacement>;
+    'qc-item-rubric-place': CustomEvent<RubricPlacement>;
     'qc-item-set-outcomes': CustomEvent<SetOutcomesDetails>;
+    'qc-item-stimulus-place': CustomEvent<StimulusPlaceDetail>;
 }
 
 // @public (undocumented)
@@ -852,7 +863,7 @@ export type QtiAreaMapping = {
     areaMapEntries: QtiAreaMapEntry[];
 };
 
-// @public (undocumented)
+// @public
 export class QtiAssessmentItem extends LitElement {
     // (undocumented)
     adaptive: 'true' | 'false';
@@ -1003,7 +1014,7 @@ export class QtiAssessmentStimulusRef extends LitElement {
     updateStimulusRef(stimulusRef: Element): Promise<void>;
 }
 
-// @public (undocumented)
+// @public
 export class QtiAssessmentTest extends LitElement {
     // (undocumented)
     connectedCallback(): Promise<void>;
@@ -1192,7 +1203,7 @@ export const qtiContext: {
     __context__: Readonly<QtiContext>;
 };
 
-// @public (undocumented)
+// @public
 export class QtiContextDeclaration extends LitElement {
     // (undocumented)
     cardinality: 'single' | 'multiple' | 'ordered' | 'record';
@@ -1444,7 +1455,7 @@ export class QtiExtendedTextInteractionCorrection extends QtiExtendedTextInterac
 export abstract class QtiFeedback extends LitElement {
     // (undocumented)
     checkShowFeedback(outcomeIdentifier: string): void;
-    protected feedbackHiding(): boolean;
+    protected feedbackHidden(): void;
     protected feedbackShowing(): boolean;
     // (undocumented)
     protected identifier: string;
@@ -1463,7 +1474,7 @@ export class QtiFeedbackBlock extends QtiFeedback {
     // (undocumented)
     connectedCallback(): void;
     // (undocumented)
-    protected feedbackHiding(): boolean;
+    protected feedbackHidden(): void;
     protected feedbackShowing(): boolean;
     // (undocumented)
     render(): lit.TemplateResult<1>;
@@ -1476,7 +1487,7 @@ export class QtiFeedbackInline extends QtiFeedback {
     // (undocumented)
     connectedCallback(): void;
     // (undocumented)
-    protected feedbackHiding(): boolean;
+    protected feedbackHidden(): void;
     protected feedbackShowing(): boolean;
     // (undocumented)
     render: () => lit.TemplateResult<1>;
@@ -1505,7 +1516,7 @@ export class QtiGap extends LitElement {
     tabindex: number | undefined;
 }
 
-// @public (undocumented)
+// @public
 export class QtiGapImg extends LitElement {
     // (undocumented)
     connectedCallback(): void;
@@ -1852,7 +1863,6 @@ export class QtiInlineChoiceInteractionCorrection extends QtiInlineChoiceInterac
     // (undocumented)
     static get styles(): (lit.CSSResult | lit.CSSResultGroup[])[];
     toggleInternalCorrectResponse(show: boolean): void;
-    get withholdsFullCorrectResponseWhenCorrect(): boolean;
 }
 
 // @public (undocumented)
@@ -2158,7 +2168,7 @@ export class QtiModalFeedback extends QtiFeedback {
     // (undocumented)
     connectedCallback(): void;
     // (undocumented)
-    protected feedbackHiding(): boolean;
+    protected feedbackHidden(): void;
     protected feedbackShowing(): boolean;
     // (undocumented)
     openFeedback(): void;
@@ -2266,7 +2276,7 @@ export class QtiOrderInteractionCorrection extends QtiOrderInteractionCorrection
 export class QtiOutcomeCondition extends QtiConditionBase {
 }
 
-// @public (undocumented)
+// @public
 export class QtiOutcomeDeclaration extends QtiVariableDeclaration {
     // (undocumented)
     baseType: BaseType;
@@ -2678,6 +2688,7 @@ export class QtiSelectPointInteraction extends Interaction {
 //
 // @public
 export class QtiSelectPointInteractionCorrection extends QtiSelectPointInteractionCorrection_base {
+    get correctness(): Readonly<Correctness | null>;
     // (undocumented)
     protected pointPart(_point: string, index: number): string;
     // (undocumented)
@@ -2686,6 +2697,7 @@ export class QtiSelectPointInteractionCorrection extends QtiSelectPointInteracti
     static styles: lit.CSSResultGroup[];
     // (undocumented)
     toggleCandidateCorrection(show: boolean): void;
+    toggleFullCorrectResponse(show: boolean): Promise<void>;
     // (undocumented)
     toggleInternalCorrectResponse(show: boolean): void;
     // (undocumented)
@@ -2709,7 +2721,7 @@ export class QtiSetTemplateValue extends QtiRule {
 
 // Warning: (ae-forgotten-export) The symbol "QtiSimpleAssociableChoice_base" needs to be exported by the entry point index.d.ts
 //
-// @public (undocumented)
+// @public
 export class QtiSimpleAssociableChoice extends QtiSimpleAssociableChoice_base {
     readonly acceptsDeclarativeDrops = true;
     // (undocumented)
@@ -2810,7 +2822,7 @@ export class QtiStatsOperator extends QtiExpression<number | null> {
     get resultBaseType(): BaseType;
 }
 
-// @public (undocumented)
+// @public
 export class QtiStringMatch extends QtiExpression<boolean> {
     // (undocumented)
     caseSensitive: string;
@@ -2931,7 +2943,7 @@ export class QtiTestFeedback extends QtiModalFeedback {
     static styles: lit.CSSResult;
 }
 
-// @public (undocumented)
+// @public
 export class QtiTestPart extends LitElement {
     // (undocumented)
     class: string;
@@ -3300,7 +3312,7 @@ export interface StateRefusal {
 
 // @public
 export interface StimulusPlaceDetail {
-    element: QtiAssessmentStimulusRef;
+    element: HTMLElementTagNameMap['qti-assessment-stimulus-ref'];
     href: string;
     identifier: string;
     item: string;
@@ -3571,6 +3583,12 @@ export class TestSubmit extends LitElement {
     render(): lit.TemplateResult<1>;
     // (undocumented)
     static styles: lit.CSSResult;
+}
+
+// @public
+export interface TestTransformDetail {
+    transformer: transformTestApi;
+    waitUntil: (work: PromiseLike<unknown>) => void;
 }
 
 // @public (undocumented)

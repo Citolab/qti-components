@@ -5,6 +5,7 @@ import { within } from 'shadow-dom-testing-library';
 import { SCORING_TEST } from './test-scoring-feedback.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
+import type { TestTransformDetail } from '@qti-components/test';
 
 /**
  * What `<test-scoring-feedback>` says for the active item. An info item, one in the test's
@@ -23,17 +24,13 @@ type Story = StoryObj;
 const ITEM_REF = 'ref-test-scoring-buttons';
 
 /** Put the one item-ref in the `informational` category, the QTI way: `category` on the item-ref. */
-const markInformational = (transformer: { fn: (change: (xml: XMLDocument) => void) => unknown }) =>
-  transformer.fn(xml =>
+const markInformational = ({ detail }: CustomEvent<TestTransformDetail>) =>
+  detail.transformer.fn(xml =>
     xml.querySelector(`qti-assessment-item-ref[identifier="${ITEM_REF}"]`)?.setAttribute('category', 'informational')
   );
 
 const feedbackTest = (infoItemCategory?: string) =>
-  html`<qti-test
-    navigate="item"
-    .configContext=${{ infoItemCategory }}
-    .postLoadTestTransformCallback=${markInformational}
-  >
+  html`<qti-test navigate="item" .configContext=${{ infoItemCategory }} @qc-test-transform=${markInformational}>
     <test-navigation>
       <test-container test-url=${SCORING_TEST}></test-container>
       <test-scoring-feedback

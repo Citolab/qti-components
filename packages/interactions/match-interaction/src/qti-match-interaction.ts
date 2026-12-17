@@ -15,7 +15,11 @@ import type { CSSResultGroup, PropertyValues } from 'lit';
 import type { ResponseInteraction } from '@qti-components/base';
 import type { QtiSimpleAssociableChoice } from '@qti-components/interactions-core/elements/qti-simple-associable-choice';
 /**
- * Match interaction: candidates pair items from two sets, either as drag-and-drop or as a tabular grid.
+ * A block interaction that presents candidates with two sets of choices and allows them to create
+ * associations between pairs of choices in the two sets, but not between pairs of choices in the
+ * same set. It shows as drag and drop, or as a grid with `qti-match-tabular`.
+ *
+ * QTI: [3.2.9 Match Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.be4ll1tm4t99)
  *
  * @customElement qti-match-interaction
  *

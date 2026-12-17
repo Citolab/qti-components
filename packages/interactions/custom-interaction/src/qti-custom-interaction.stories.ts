@@ -16,17 +16,6 @@ const { events, args, argTypes } = getStorybookHelpers('qti-custom-interaction',
 
 type Story = StoryObj<QtiCustomInteraction & typeof args>;
 
-/**
- *
- *
- * # qti-custom-interaction
- *
- * [qti-custom-interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.ml3l73qfo5e3)
- *
- * The qti-custom-interaction renders a custom interaction that is not part of the QTI specification.
- * This is part of Facet's custom interaction implementation, which is documented here: [Custom Interactions](<https://qti-components.citolab.nl/documentation/Custom Script Interaction API Reference 1.0.pdf>).
- *
- */
 const meta: Meta<QtiCustomInteraction> = {
   title: 'Interactions/Custom/Overview',
   component: 'qti-custom-interaction',

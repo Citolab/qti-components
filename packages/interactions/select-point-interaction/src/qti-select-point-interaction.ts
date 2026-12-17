@@ -13,7 +13,9 @@ import styles from './qti-select-point-interaction.styles';
 import type { CSSResultGroup } from 'lit';
 import type { QtiAreaMapEntry, QtiAreaMapping, ValidityKind, ValidityTrigger } from '@qti-components/base';
 /**
- * Select-point interaction: candidates place points onto a background image.
+ * A graphic interaction in which the candidate's task is to select one or more points.
+ *
+ * QTI: [3.2.17 Select Point Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.ev30y6ze263d)
  *
  * @customElement qti-select-point-interaction
  *

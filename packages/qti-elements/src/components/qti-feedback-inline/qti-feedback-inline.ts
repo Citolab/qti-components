@@ -26,13 +26,13 @@ export class QtiFeedbackInline extends QtiFeedback {
 
   override render = () => html` <slot part="feedback" class="${ifDefined(this.showStatus)}"></slot> `;
 
-  /** `qc-feedback-show`: a listener that calls `preventDefault()` keeps this hidden and shows it itself. */
+  /** `qc-item-feedback-show`: a listener that calls `preventDefault()` keeps this hidden and shows it itself. */
   protected override feedbackShowing(): boolean {
-    return dispatchFeedback(this, 'qc-feedback-show', 'inline', this.identifier);
+    return dispatchFeedback(this, 'qc-item-feedback-show', 'inline', this.identifier);
   }
 
-  protected override feedbackHiding(): boolean {
-    return dispatchFeedback(this, 'qc-feedback-hide', 'inline', this.identifier);
+  protected override feedbackHidden(): void {
+    dispatchFeedback(this, 'qc-item-feedback-hidden', 'inline', this.identifier);
   }
 
   public override connectedCallback(): void {

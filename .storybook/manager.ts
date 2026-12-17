@@ -50,13 +50,13 @@ addons.setConfig({
       },
       display: { sidebar: [{ type: 'story' }], toolbar: false, mdx: true }
     },
-    // Interaction maturity: computed by extensions/folder-tags.ts from the conformance stories.
+    // An interaction the QTI support matrix lists as partly supported (extensions/partial-tag.ts).
     {
-      tags: 'stable',
+      tags: 'partial',
       badge: {
-        text: 'Stable',
-        style: { backgroundColor: '#dafbe1', color: '#116329' },
-        tooltip: 'Stable: part of the public API, covered by evidence stories, no known failures'
+        text: 'Partial',
+        style: { backgroundColor: '#fff8c5', color: '#7d4e00' },
+        tooltip: 'Not all of QTI yet: the docs page lists what'
       },
       display: { sidebar: [{ type: 'group', skipInherited: false }], toolbar: false, mdx: false }
     },

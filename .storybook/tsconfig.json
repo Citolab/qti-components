@@ -2,6 +2,8 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "jsx": "react-jsx",
     "types": [
       "@types/dom-view-transitions",
       "vitest/globals"
@@ -9,6 +11,7 @@
   },
   "include": [
     "**/*.ts",
+    "**/*.tsx",
     "../tools/storybook/vite-env.d.ts"
   ]
 }

@@ -35,9 +35,9 @@ const mount = (markup: string) => {
 export const Skeleton: StoryObj = {
   render: () =>
     mount(`
-      <qti-test navigate="item">
+      <qti-test src="/assets/api/examples/assessment.xml" navigate="item">
         <test-navigation class="flex flex-col gap-2 w-full aspect-4/3">
-          <test-container class="flex-1 min-h-0 overflow-auto" test-url="/assets/api/examples/assessment.xml"></test-container>
+          <test-container class="flex-1 min-h-0 overflow-auto"></test-container>
           <nav class="flex justify-between">
             <test-prev>Previous</test-prev>
             <test-next>Next</test-next>
@@ -51,7 +51,7 @@ export const Skeleton: StoryObj = {
 export const Progress: StoryObj = {
   render: () =>
     mount(`
-      <qti-test navigate="item">
+      <qti-test src="/assets/api/examples/assessment.xml" navigate="item">
         <test-navigation class="flex flex-col gap-2 w-full aspect-4/3">
           <header>
             <test-stamp>
@@ -60,7 +60,7 @@ export const Progress: StoryObj = {
               </template>
             </test-stamp>
           </header>
-          <test-container class="flex-1 min-h-0 overflow-auto" test-url="/assets/api/examples/assessment.xml"></test-container>
+          <test-container class="flex-1 min-h-0 overflow-auto"></test-container>
           <nav class="flex justify-between">
             <test-prev>Previous</test-prev>
             <test-next>Next</test-next>
@@ -74,7 +74,7 @@ export const Progress: StoryObj = {
 export const Navigation: StoryObj = {
   render: () =>
     mount(`
-      <qti-test navigate="item">
+      <qti-test src="/assets/api/examples/assessment.xml" navigate="item">
         <test-navigation class="flex flex-col gap-2 w-full aspect-4/3">
           <header>
             <test-stamp>
@@ -83,7 +83,7 @@ export const Navigation: StoryObj = {
               </template>
             </test-stamp>
           </header>
-          <test-container class="flex-1 min-h-0 overflow-auto" test-url="/assets/api/examples/assessment.xml"></test-container>
+          <test-container class="flex-1 min-h-0 overflow-auto"></test-container>
           <nav class="flex items-center gap-2">
             <test-prev>Previous</test-prev>
             <test-stamp class="flex flex-1 flex-wrap justify-center gap-1">

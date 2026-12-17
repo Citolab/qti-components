@@ -30,13 +30,13 @@ export class QtiFeedbackBlock extends QtiFeedback {
     return html` <slot part="feedback" class="feedback ${this.showStatus}"></slot> `;
   }
 
-  /** `qc-feedback-show`: a listener that calls `preventDefault()` keeps this hidden and shows it itself. */
+  /** `qc-item-feedback-show`: a listener that calls `preventDefault()` keeps this hidden and shows it itself. */
   protected override feedbackShowing(): boolean {
-    return dispatchFeedback(this, 'qc-feedback-show', 'block', this.identifier);
+    return dispatchFeedback(this, 'qc-item-feedback-show', 'block', this.identifier);
   }
 
-  protected override feedbackHiding(): boolean {
-    return dispatchFeedback(this, 'qc-feedback-hide', 'block', this.identifier);
+  protected override feedbackHidden(): void {
+    dispatchFeedback(this, 'qc-item-feedback-hidden', 'block', this.identifier);
   }
 
   public override connectedCallback(): void {

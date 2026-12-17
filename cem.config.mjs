@@ -4,6 +4,7 @@ import { getTsProgram, typeParserPlugin } from '@wc-toolkit/type-parser';
 import { cemSorterPlugin } from '@wc-toolkit/cem-sorter';
 import { cemInheritancePlugin } from '@wc-toolkit/cem-inheritance';
 import { cemValidatorPlugin } from '@wc-toolkit/cem-validator';
+import { interfaceDocsPlugin } from './tools/cem/interface-docs-plugin.mjs';
 import { publicMembersPlugin } from './tools/cem/public-members-plugin.mjs';
 import { stableSymbolNamesPlugin } from './tools/cem/stable-symbol-names-plugin.mjs';
 import { patchJsxReactRef } from './tools/build/patch-jsx-react-ref.mjs';
@@ -217,6 +218,8 @@ export default {
   /** Custom elements manifest plugins */
   plugins: [
     typeParserPlugin(),
+    // Before inheritance: a mixin's members take their text from its interface.
+    interfaceDocsPlugin(),
     cemInheritancePlugin({}),
     elementManifestDefinitionsPlugin(),
     // After inheritance and the tag names, before the JSX types: what it removes is not published.

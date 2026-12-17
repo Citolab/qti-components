@@ -41,25 +41,28 @@ export abstract class QtiFeedback extends LitElement {
   }
 
   /** What the last context carried that decides this feedback, to tell a relevant update from noise. */
-  #seen?: string;
+  #seen?: { outcome: string; numAttempts: number };
 
   @consume({ context: computedContext, subscribe: true })
   @state()
   private _computedContext?: ComputedContext;
 
   /**
-   * Re-decide when this feedback's outcome changed, or once an attempt has been made. Before the
-   * first attempt an unchanged outcome says nothing yet: a `hide` feedback would otherwise switch
-   * on for an item nobody has answered.
+   * Re-decide when this feedback's outcome changed, or when another attempt was made with the same
+   * outcome: a modal the candidate closed shows again then, and not when they only change their
+   * answer (Q-68). Before the first attempt an unchanged outcome says nothing yet: a `hide` feedback
+   * would otherwise switch on for an item nobody has answered.
    */
   #followItem(context: ItemContext | undefined) {
     const variables = context?.variables;
     if (!variables || !this.outcomeIdentifier) return;
     const outcome = JSON.stringify(variables.find(v => v.identifier === this.outcomeIdentifier)?.value ?? null);
     const numAttempts = Number(variables.find(v => v.identifier === 'numAttempts')?.value) || 0;
-    const relevant = this.#seen === undefined ? numAttempts > 0 : this.#seen !== outcome || numAttempts > 0;
-    this.#seen = outcome;
-    if (relevant) this.checkShowFeedback(this.outcomeIdentifier);
+    const seen = this.#seen;
+    this.#seen = { outcome, numAttempts };
+    const outcomeChanged = seen !== undefined && seen.outcome !== outcome;
+    const attemptMade = numAttempts > 0 && seen?.numAttempts !== numAttempts;
+    if (outcomeChanged || attemptMade) this.checkShowFeedback(this.outcomeIdentifier);
   }
 
   public checkShowFeedback(outcomeIdentifier: string) {
@@ -100,20 +103,17 @@ export abstract class QtiFeedback extends LitElement {
       this.#pending = value;
       return;
     }
-    const next = allowed && this.#conditionHolds(value) ? 'on' : 'off';
-    if (next === 'on') {
+    if (allowed && this.#conditionHolds(value)) {
       if (this.showStatus === 'on' || this.#hostShows) return;
-      if (!this.feedbackShowing()) {
-        // The host takes over showing: this stays off and the host shows the content itself.
-        this.#hostShows = true;
-        this.showStatus = 'off';
-        return;
-      }
+      // The host can take over showing: this stays off and the host shows the content itself.
+      this.#hostShows = !this.feedbackShowing();
+      this.showStatus = this.#hostShows ? 'off' : 'on';
     } else {
+      const wasShowing = this.showStatus === 'on';
       this.#hostShows = false;
-      if (this.showStatus === 'on' && !this.feedbackHiding()) return;
+      this.showStatus = 'off';
+      if (wasShowing) this.feedbackHidden();
     }
-    this.showStatus = next;
   }
 
   #conditionHolds(value: boolean) {
@@ -122,16 +122,14 @@ export abstract class QtiFeedback extends LitElement {
 
   /**
    * Called when this feedback is about to show. Return `false` to keep it hidden: the host shows the
-   * content itself. The elements dispatch `qc-feedback-show` here.
+   * content itself. The elements dispatch `qc-item-feedback-show` here.
    */
   protected feedbackShowing(): boolean {
     return true;
   }
 
-  /** Called when this feedback is about to hide. Return `false` to keep it showing: the host hides it itself. */
-  protected feedbackHiding(): boolean {
-    return true;
-  }
+  /** Called when feedback that was shown is hidden again. The elements dispatch `qc-item-feedback-hidden` here. */
+  protected feedbackHidden(): void {}
 
   /**
    * Whether the item's session lets feedback show (`rules.mayShowFeedback`: while attempts are

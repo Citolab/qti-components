@@ -28,6 +28,8 @@ const responseProcessingTemplates: Record<string, string> = {
  * @attr {string} template - A standard response processing template by URL. Its last path segment
  *   (`match_correct`, `map_response`, `map_response_point`) picks the built-in rules, which replace
  *   the element's own; the URL itself is not fetched. Another template is ignored.
+ * @attr {string} template-location - Not read, as QTI allows: a standard template is known by its
+ *   `template` URL alone (Q-53).
  *
  * @public
  */

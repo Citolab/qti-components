@@ -6,7 +6,21 @@ import styles from './qti-media-interaction.styles';
 
 import type { CSSResultGroup } from 'lit';
 /**
- * Media interaction: wraps an embedded media object (audio/video) and tracks play events.
+ * Gives more control over the way the candidate interacts with a time-based media object, and
+ * reports the number of times the media object was experienced in the value of the associated
+ * response variable.
+ *
+ * QTI: [3.2.15 Media](https://www.imsglobal.org/spec/qti/v3p0/impl#h.u9utgghwf8ck)
+ *
+ * @attr {boolean} autostart - Not implemented. QTI: start the media as soon as the attempt starts,
+ *   instead of under the candidate's control.
+ * @attr {boolean} [loop=false] - Not implemented. QTI: once started, play continuously (up to
+ *   `max-plays`).
+ * @attr {number} [min-plays=0] - Not implemented. QTI: the fewest plays for a valid response; every
+ *   response counts as valid here.
+ * @attr {number} [max-plays=0] - Not implemented. QTI: the most plays allowed; `0` is no limit.
+ * @attr {string} coords - Not implemented. QTI: the size and place of the media, as
+ *   `left-x, top-y, right-x, bottom-y`.
  *
  * @slot prompt - The prompt shown above the media element.
  * @slot - Default slot for the embedded media element.

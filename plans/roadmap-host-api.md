@@ -39,7 +39,7 @@ graph LR
   P18[18 Deviations fixed] --> P11
   P11 -. "after 10.0, on a branch" .-> P19["19 Basic profile, roadmap 8"]
   P21[21 Backend scoring hook] --> P20[20 Kennisnet flow on QTI]
-  P22["22 Hooks as events (10.x)"]
+  P22["22 Hooks as events"]
   P18 --> P20
   P20 --> P10
   P24[24 Refused submit shows why; validity hook]
@@ -80,7 +80,7 @@ Critical path: 25 and then 11 are left before 10.0 (5, 6, 10, 17, 18, 20 and 23 
 | 19  | The basic profile → [roadmap 8](roadmap-basic-profile.md) | 11                 | parked  |
 | 20  | Kennisnet's flow in the qti-player example                | 18                 | done    |
 | 21  | Backend scoring hook; requests as hooks (10.x)            | none               | todo    |
-| 22  | Hooks as events: transform, stimulus (10.x)               | none               | todo    |
+| 22  | Hooks as events: transform, stimulus                      | none               | done    |
 | 23  | Design tokens update                                      | 12                 | done    |
 | 24  | Refused submit shows why; validity hook (10.x)            | none               | todo    |
 | 25  | Docs site: versions, API reference, LLMs                  | none               | todo    |
@@ -144,8 +144,8 @@ deprecated names warn once. The steps, findings and decisions:
 10.x (moved out of 10.0 on 2026-12-04: only additive; removing `item-container` members waits for 11). Plan: [host-api.md](host-api.md) → `<qti-item>`, Decided "`<qti-item>` has the shape of `<qti-test>`" (#236).
 Scope: `packages/qti-item`.
 
-- [ ] `src`, `xml`, `state`, `view`, `configContext`, `qtiContext`, `disabled`, `readonly`, the transform
-      callback on `qti-item`; `item-container` keeps only the registry and the `<template><style>`.
+- [ ] `src`, `xml`, `state`, `view`, `configContext`, `qtiContext`, `disabled`, `readonly`, `qc-item-transform`
+      on `qti-item` (not the deprecated callback); `item-container` keeps only the registry and the `<template><style>`.
 - [ ] `QtiItemState` round-trips between a test and a standalone item; `qc-item-state-changed`.
 - [ ] `<qti-item>` handles its requests itself, `qc-item-set-outcomes` first: a plugin beside the
       item sends it to `<qti-item>`, not to the inner item (found in phase 10).
@@ -302,17 +302,18 @@ processing; it applies the held outcomes through `updateItemVariables` and `subm
 event for it is sent by the test after it applies them (`reportAttemptEnded()` on each rendered
 submitted item), not by `processResponse()`. Q-63: a run that does not count is not announced.
 
-### 22. Hooks as events: transform and stimulus placement (10.x)
+### 22. Hooks as events: transform and stimulus placement
 
 Plan: [host-api-decisions.md](host-api-decisions.md) → Decided "Hooks are events; the transform callbacks and stimulus
 placement become events" (2026-12-12, user). Additive: the callbacks and the internal event keep
-working through 10.x, so it is a minor; it is not on the list before 10.0.
+working through 10.x, so it is a minor. **Done**, for 10.0 (moved ahead 2026-12-15, user; #573, #601);
+only `qc-item-transform` on `<qti-item>` is left, with the rest of its loading in phase 8.
 
-- [ ] `qc-test-transform` and `qc-item-transform` (not cancelable) on `qti-test` (and `qc-item-transform`
-      on `qti-item`), with `{ transformer, itemRef?, waitUntil }`: every listener changes the
-      transformer in place, we wait for every `waitUntil` promise, then render. Where they run:
-      `test-container.ts:148` and `test-navigation.mixin.ts:744`, where the callbacks are awaited now.
-- [ ] `postLoadTestTransformCallback` and `postLoadTransformCallback` run after the listeners and warn
+- [x] `qc-test-transform` and `qc-item-transform` (not cancelable) on `qti-test`, with
+      `{ transformer, itemRef?, waitUntil }`: every listener changes the transformer in place, we wait
+      for every `waitUntil` promise, then render. They run where the callbacks are awaited (`test-container.ts` `#load`, `test-navigation.mixin.ts`
+      `_loadSingleItem`); stories `qti-test.transform`.
+- [x] `postLoadTestTransformCallback` and `postLoadTransformCallback` run after the listeners and warn
       once (deprecated, gone in 11); their rows in `host-api.md` and the site say so.
 - [x] `qc-item-stimulus-place` (`{ identifier, href, element, item }`, cancelable) sent where
       `qti-assessment-stimulus-ref.ts` sends `qti-assessment-stimulus-ref-connected` now; not
@@ -323,10 +324,10 @@ working through 10.x, so it is a minor; it is not on the list before 10.0.
       the text, which then counts it as placed without waiting; `.api` stories
       `qti-test.stimulus-place` and `qti-item.stimulus-place`; hosts qti-player and CitoTestUit
       have their `recommended` entries.
-- [ ] An `.api` story per event (caught and not caught, a listener with `waitUntil`, two listeners
+- [x] An `.api` story per event (caught and not caught, a listener with `waitUntil`, two listeners
       adding up), and the JSDoc `@fires` entries for the CEM.
-- [ ] Host-migration entries (recommended, nothing breaks): Kennisnet and qti-player (`wikiwijs`
-      sets both callbacks) move to the transform events; qti-player's `examen` and CitoTestUit move
+- [x] Host-migration entries (recommended, nothing breaks): Kennisnet, Examenkompas, Peilinglezen and
+      qti-player (`wikiwijs` sets both callbacks) move to the transform events; qti-player's `examen` and CitoTestUit move
       their stimulus placement to `qc-item-stimulus-place`.
 - [ ] Design with phase 21: `respondWith` (replace our default) and `waitUntil` (change it) as one
       helper for every cancelable hook; whether the "prepare" hook is `qc-test-prepare`.
@@ -400,8 +401,10 @@ docs. Scope: `apps/site`, `tools/`, `.github/workflows/deploy-site.yml`, `.claud
 - [ ] D2 Versions: `main` → `/`, `next` → `/next/`, a switcher and a prerelease banner; 5·11 freezes
       `/9.x/` from the last 9 tag. Parked 2026-12-15 by the user (docs-site.md → What versions
       would take).
-- [ ] D3 The API reference generated from `host-api.md` and the CEM, with `host-api.json`; CI fails
-      when it differs from a fresh run; the sync checks of the plan; the docs rule updated.
+- [ ] D3 The API reference generated from `host-api.md` and the CEM, with `host-api.json`, as the
+      site builds (nothing committed, so nothing to differ from a fresh run); the sync checks of
+      the plan; the docs rule updated. First slice (2026-12-15): the generator, `/host-api.json`
+      and the pages for the rule, `<qti-test>` and `<qti-item>`.
 - [ ] D4 `llms.txt`, `llms-full.txt` and a `.md` of every page, per version (issue #252).
 - [ ] D5 Design: a look of our own (direction open, docs-site.md → Open); not needed for 10.0.
 

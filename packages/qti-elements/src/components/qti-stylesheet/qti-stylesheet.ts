@@ -7,6 +7,11 @@ import type { PropertyValueMap } from 'lit';
  *
  * @attr {string} href - Required. The stylesheet's URL. It is fetched and applied inside an
  *   `@scope` on the parent element.
+ * @attr {string} type - Not implemented. QTI: the stylesheet's MIME type; it is always applied as
+ *   CSS.
+ * @attr {string} media - Not implemented. QTI: the media the stylesheet applies to; it is always
+ *   applied as `screen`.
+ * @attr {string} title - Not read: an optional name for the stylesheet, with no behaviour in QTI.
  *
  * @public
  */

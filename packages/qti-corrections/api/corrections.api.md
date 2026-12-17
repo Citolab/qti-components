@@ -45,7 +45,6 @@ import type { View } from '@qti-components/base';
 // @public
 export interface CorrectionConfig {
     correctResponseMode?: CorrectResponseMode;
-    fullCorrectResponseOnlyWhenIncorrect?: boolean;
 }
 
 // @public (undocumented)
@@ -237,7 +236,6 @@ export class QtiInlineChoiceInteractionCorrection extends QtiInlineChoiceInterac
     // (undocumented)
     static get styles(): (CSSResult | CSSResultGroup[])[];
     toggleInternalCorrectResponse(show: boolean): void;
-    get withholdsFullCorrectResponseWhenCorrect(): boolean;
 }
 
 // @public
@@ -283,6 +281,7 @@ export class QtiPortableCustomInteractionCorrection extends QtiPortableCustomInt
 //
 // @public
 export class QtiSelectPointInteractionCorrection extends QtiSelectPointInteractionCorrection_base {
+    get correctness(): Readonly<Correctness | null>;
     // (undocumented)
     protected pointPart(_point: string, index: number): string;
     // (undocumented)
@@ -291,6 +290,7 @@ export class QtiSelectPointInteractionCorrection extends QtiSelectPointInteracti
     static styles: CSSResultGroup[];
     // (undocumented)
     toggleCandidateCorrection(show: boolean): void;
+    toggleFullCorrectResponse(show: boolean): Promise<void>;
     // (undocumented)
     toggleInternalCorrectResponse(show: boolean): void;
     // (undocumented)

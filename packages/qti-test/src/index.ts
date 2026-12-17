@@ -44,11 +44,13 @@ export type {
 } from '@qti-components/delivery';
 // The details of the public events, and the event map `HTMLElementEventMap` extends with them.
 export type {
+  ItemTransformDetail,
   NavigationFailure,
   NavigationTarget,
   PublicEventMap,
   PublicEventName,
-  StateRefusal
+  StateRefusal,
+  TestTransformDetail
 } from './public-events.js';
 export type {
   QtiTestPluginState,

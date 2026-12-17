@@ -8,21 +8,18 @@ import '../../../../../.storybook/utilities.css';
 import type { TemplateResult } from 'lit';
 import type { QtiTestState } from '@qti-components/test';
 
-/** Same seed on every load, or a resumed test shows items and choices in a different order. */
-export const SEED = 'session-1';
-
 /**
  * The chrome a host puts around a `<qti-test>` to save and resume it, for the cookbook stories.
  *
  * - Keeps the state from `qc-test-state-changed`, whose `detail` is the state. A
  *   `<test-print-state>` dropped into the test shows it, to the right of the player.
- * - "Restart from saved state" builds a fresh test and assigns the kept `state` and the same seed
- *   before the test is attached, which is what a host does after a page reload.
+ * - "Restart from saved state" builds a fresh test and assigns the kept `state`, which is what a
+ *   host does after a page reload. The shuffle seed is in the state.
  *
  * Built with plain DOM so it works on the docs page too, where `play` does not run. `markup` may be a
  * string: the docs stories have no `lit` of their own.
  */
-export const stateHost = (markup: TemplateResult | string): HTMLElement => {
+export const stateHost = (src: string, markup: TemplateResult | string): HTMLElement => {
   const inner = typeof markup === 'string' ? unsafeHTML(markup) : markup;
   const root = document.createElement('div');
   root.className = 'flex flex-col gap-2';
@@ -34,14 +31,6 @@ export const stateHost = (markup: TemplateResult | string): HTMLElement => {
   restart.disabled = true;
 
   let saved: QtiTestState | undefined;
-  const qtiContext = {
-    QTI_CONTEXT: {
-      testIdentifier: 'test',
-      candidateIdentifier: 'candidate',
-      environmentIdentifier: 'default',
-      seed: SEED
-    }
-  };
 
   // The state's column stretches to the player's height and the tree fills it, so a long state
   // scrolls instead of making the row taller.
@@ -59,8 +48,8 @@ export const stateHost = (markup: TemplateResult | string): HTMLElement => {
     // `.state` is assigned while the test is detached: safe before or after it loads.
     render(
       state
-        ? html`<qti-test navigate="item" .qtiContext=${qtiContext} .state=${state}>${content}</qti-test>`
-        : html`<qti-test navigate="item" .qtiContext=${qtiContext}>${content}</qti-test>`,
+        ? html`<qti-test src=${src} navigate="item" .state=${state}>${content}</qti-test>`
+        : html`<qti-test src=${src} navigate="item">${content}</qti-test>`,
       container
     );
     container.querySelector('qti-test')!.addEventListener('qc-test-state-changed', event => {
