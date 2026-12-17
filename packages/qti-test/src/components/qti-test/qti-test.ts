@@ -77,6 +77,8 @@ import type { IQtiTest } from '../../types/iqti-test';
  * @attr pci-allow - Delivery option: the `allow` attribute (permissions policy) of every portable custom interaction's iframe.
  * @attr timing-save-interval - Delivery option: with time limits, save the time spent every this many seconds (default 10).
  * @attr pause-when-hidden - Delivery option: with time limits, stop the time while the page is hidden.
+ * @event qc-test-transform - The test XML is loaded and not rendered yet. Change it through `detail.transformer`; `detail.waitUntil(promise)` holds the rendering for work that takes time. Every listener's changes count. Add the listener before the test loads, where you set `src`.
+ * @event qc-item-transform - The same for each item, every time it loads, with its item-ref in `detail.itemRef`.
  * @event qc-test-loaded - The test XML is parsed: its structure and declarations are known. `detail` is the `qti-assessment-test`.
  * @event qc-test-navigation-started - A navigation began; show a spinner. `detail` is `{ type, id }`.
  * @event qc-test-navigated - A navigation succeeded and its items are rendered.
@@ -89,6 +91,9 @@ import type { IQtiTest } from '../../types/iqti-test';
  * @event qc-item-response-changed - The candidate changed an answer.
  * @event qc-item-outcomes-changed - Response processing applied outcomes, with their final values.
  * @event qc-item-attempt-ended - A counted attempt ended; its outcomes are final. Not sent for a run that does not count, nor for `setOutcomes()`. An item of a simultaneous part that was never rendered gets none: `qc-test-part-submitted` covers it.
+ * @event qc-item-feedback-show - Feedback is about to show. Cancelable: `preventDefault()` keeps it hidden so you can show `detail.element`'s content yourself. `detail` is `{ kind, identifier, outcomeIdentifier, element, item }`.
+ * @event qc-item-feedback-hidden - Feedback that was shown is hidden again: its condition turned false, or the candidate closed the modal. Not sent for feedback you took over. `detail` as for `qc-item-feedback-show`.
+ * @event qc-item-rubric-place - Instructions (a rubric block with the class `qti-rubric-discretionary-placement`) are about to be placed above the question. Cancelable: `preventDefault()` keeps the block where it is. `detail` is `{ className, element }`.
  * @event qc-item-stimulus-place - A stimulus (`qti-assessment-stimulus-ref`) is about to be loaded into its item, once per reference. Cancelable: `preventDefault()` and place the text yourself; the test does not wait for it.
  * @event qc-test-state-changed - The candidate's persistable state changed. `detail` is a `QtiTestState`; assign it back to `state` to resume.
  * @event qc-test-part-submitted - A test part with simultaneous submission was submitted by `submit()`: each item the candidate opened has its one attempt and a closed session. `detail` is `{ testPart, items }` (the item-refs whose attempt ended; `[]` when none was opened). Sent once per part, also when no item was opened, and the state then lists the part in `submittedParts`. Sent before the test's outcome processing.

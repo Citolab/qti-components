@@ -27,11 +27,9 @@ export const HOST_EVENTS = [
   'qc-item-rendered',
   'qc-item-response-changed',
   'qc-item-outcomes-changed',
-  // Built under these names today; host-api.md renames them `qc-item-feedback-show`,
-  // `qc-item-feedback-hidden` and `qc-item-rubric-place`. Swap them here when they are renamed.
-  'qc-feedback-show',
-  'qc-feedback-hide',
-  'qc-item-rubric-placement'
+  'qc-item-feedback-show',
+  'qc-item-feedback-hidden',
+  'qc-item-rubric-place'
 ] as const;
 
 export type HostEvent = (typeof HOST_EVENTS)[number];

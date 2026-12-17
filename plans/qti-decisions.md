@@ -1143,3 +1143,25 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   `qc-item-stimulus-place` rows; `qti-test.stimulus-place.api.stories.ts`,
   `qti-item.stimulus-place.api.stories.ts`; hosts [qti-player](host-migration/qti-player.md) and
   [citotestuit](host-migration/citotestuit.md).
+
+### Q-68: A closed modal feedback shows again after the next attempt, not before
+
+- **Kind:** silent
+- **Decided:** 2026-12-16, user (found while building issue #603)
+- **QTI:** info §5.93 (`ModalFeedback`): it "is shown to the candidate directly following response
+  processing", and its visibility "is controlled by assigning a value (or values) to this outcome
+  variable during responseProcessing"; §2.2.1: "each invocation of response processing" is "at the end
+  of each attempt". So a changed answer alone never shows it. Impl §3.7.3: it "must be dismissed by
+  the candidate after it is read", and how it is displayed "is left to the delivery platform"; the
+  delivery engine decides what shows "after each attempt, following a round of response and outcome
+  processing".
+- **Open in QTI:** whether feedback the candidate dismissed shows again while its outcome still has the
+  same value.
+- **We do:** once closed, it stays closed while the candidate changes their answer. It shows again
+  after another counted attempt, also when the outcome is the same, or when its outcome gets another
+  value that calls for it. An attempt that does not count and leaves the outcome as it was does not
+  show it again.
+- **Rejected:** showing it again on any change of the item (what we did: the dialog came back over the
+  question as soon as the candidate chose another answer); keeping it closed until its condition has
+  turned false (a second attempt with the same mistake would get no feedback).
+- **Recorded also in:** `packages/qti-elements/src/components/qti-feedback/qti-feedback-events.spec.ts`

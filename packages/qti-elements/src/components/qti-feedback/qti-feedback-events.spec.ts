@@ -51,7 +51,7 @@ const item = html`<qti-assessment-item identifier="feedback-events">
   </qti-modal-feedback>
 </qti-assessment-item>`;
 
-describe('qc-feedback-show / qc-feedback-hide', () => {
+describe('qc-item-feedback-show / qc-item-feedback-hidden', () => {
   let host: HTMLDivElement;
   let root: ShadowRoot;
   let shown: FeedbackEventDetail[];
@@ -64,8 +64,8 @@ describe('qc-feedback-show / qc-feedback-hide', () => {
     root = host.attachShadow({ mode: 'open' });
     shown = [];
     hidden = [];
-    host.addEventListener('qc-feedback-show', e => shown.push(e.detail));
-    host.addEventListener('qc-feedback-hide', e => hidden.push(e.detail));
+    host.addEventListener('qc-item-feedback-show', e => shown.push(e.detail));
+    host.addEventListener('qc-item-feedback-hidden', e => hidden.push(e.detail));
   });
 
   afterEach(() => host.remove());
@@ -117,11 +117,11 @@ describe('qc-feedback-show / qc-feedback-hide', () => {
     );
     expect(shown).toHaveLength(4);
     const blockDetail = shown.find(d => d.element === block)!;
-    expect(blockDetail).toMatchObject({ outcomeIdentifier: 'FEEDBACK', itemIdentifier: 'feedback-events' });
+    expect(blockDetail).toMatchObject({ outcomeIdentifier: 'FEEDBACK', item: 'feedback-events' });
   });
 
   it('preventDefault keeps a block, inline and modal feedback hidden, with its content in the DOM', async () => {
-    host.addEventListener('qc-feedback-show', e => e.preventDefault());
+    host.addEventListener('qc-item-feedback-show', e => e.preventDefault());
     const { answer, block, inline, modal, hideBlock } = await setup();
     await answer('ChoiceB');
 
@@ -158,18 +158,70 @@ describe('qc-feedback-show / qc-feedback-hide', () => {
     expect(block.showStatus).toBe('on');
   });
 
-  it('cancelling hide keeps the feedback showing: the host hides it itself', async () => {
-    host.addEventListener('qc-feedback-hide', e => {
-      if (e.detail.kind === 'block' && e.detail.identifier === 'incorrect') e.preventDefault();
+  it('hidden comes once the feedback is off, and cannot be cancelled', async () => {
+    const seen: [string, boolean][] = [];
+    host.addEventListener('qc-item-feedback-hidden', e => {
+      e.preventDefault();
+      if (e.detail.kind !== 'block' || e.detail.identifier !== 'incorrect') return;
+      seen.push([(e.detail.element as QtiFeedbackBlock).showStatus, e.defaultPrevented]);
     });
     const { answer, block } = await setup();
     await answer('ChoiceB');
     await answer('ChoiceA');
-    expect(block.showStatus).toBe('on');
+    expect(seen).toEqual([['off', false]]);
+    expect(block.showStatus).toBe('off');
+  });
+
+  it('closing a modal hides it, so hidden comes', async () => {
+    const { answer, modal } = await setup();
+    await answer('ChoiceB');
+    expect(hidden).toHaveLength(0);
+
+    modal.shadowRoot!.querySelector('button')!.click();
+    expect(dialogOf(modal).open).toBe(false);
+    expect(hidden.map(d => d.element)).toEqual([modal]);
+  });
+
+  it('a closed modal stays closed when the answer changes, and shows again after the next attempt', async () => {
+    const { answer, modal } = await setup();
+    const assessmentItem = root.querySelector('qti-assessment-item') as QtiAssessmentItem;
+    const ofModal = (details: FeedbackEventDetail[]) => details.filter(d => d.element === modal).length;
+    await answer('ChoiceB');
+    modal.shadowRoot!.querySelector('button')!.click();
+
+    assessmentItem.updateResponseVariable('RESPONSE', 'ChoiceA');
+    await modal.updateComplete;
+    expect(dialogOf(modal).open).toBe(false);
+    expect([ofModal(shown), ofModal(hidden)]).toEqual([1, 1]);
+
+    await answer('ChoiceB');
+    expect(dialogOf(modal).open).toBe(true);
+    expect([ofModal(shown), ofModal(hidden)]).toEqual([2, 1]);
+  });
+
+  it.each(['qc-feedback-show', 'cito-feedback-show'])('%s, the old name, still comes and still cancels', async old => {
+    let heard = 0;
+    host.addEventListener(old, e => {
+      heard++;
+      e.preventDefault();
+    });
+    const { answer, block } = await setup();
+    await answer('ChoiceB');
+    expect(heard).toBe(4);
+    expect(block.showStatus).toBe('off');
+  });
+
+  it.each(['qc-feedback-hide', 'cito-feedback-hide'])('%s, the old name, still comes', async old => {
+    let heard = 0;
+    host.addEventListener(old, () => heard++);
+    const { answer } = await setup();
+    await answer('ChoiceB');
+    await answer('ChoiceA');
+    expect(heard).toBe(4);
   });
 
   it('a feedback the host took over stays off and is asked again at every attempt, with no hide', async () => {
-    host.addEventListener('qc-feedback-show', e => {
+    host.addEventListener('qc-item-feedback-show', e => {
       if (e.detail.kind === 'modal') e.preventDefault();
     });
     const { answer, modal } = await setup();

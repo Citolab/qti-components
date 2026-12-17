@@ -617,3 +617,12 @@ Status: none unless the player uses a plugin
 Members: the import `@qti-components/extended`
 Do: if `player/` imports `@qti-components/extended`, import `@citolab/qti-components/extended` instead and drop the dependency.
 Evidence: read from this file's entry "The test plugins moved", not run
+
+### The transform callbacks are events (#601)
+
+Status: recommended (the callbacks work until 11, and warn once)
+Members: `qc-item-transform`, `qc-test-transform`; deprecated `postLoadTransformCallback`, `postLoadTestTransformCallback`
+Do: in `player/src/main.ts:132`, the callback does `transformer.parse(transformer.xml()).fn(…)`. In a
+`qc-item-transform` listener, call `detail.transformer.fn(…)` without the `parse()`: the XML is already
+parsed, and `parse()` forgets the item's folder. Add the listener once, before the test loads.
+Evidence: read from `player/src/main.ts`, not run

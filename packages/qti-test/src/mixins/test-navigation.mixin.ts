@@ -6,7 +6,7 @@ import { qtiTransformItem } from '@qti-components/transformers';
 
 import { itemFactsContext } from '../internal/item-facts.context';
 import { idOf, resolveFirstItem, resolveNextItem } from '../internal/item-sequencing';
-import { dispatchPublic, listenPublic } from '../public-events';
+import { dispatchPublic, dispatchTransform, listenPublic } from '../public-events';
 
 import type { QtiAssessmentStimulusRefConnectedEvent } from '@qti-components/elements/internal';
 import type { QtiAssessmentItem } from '@qti-components/elements';
@@ -17,6 +17,7 @@ import type { QtiAssessmentTest } from '../components/qti-assessment-test/qti-as
 import type { TestContainer } from '../components/test-container/test-container';
 import type { LinearNextRefusal, PostLoadTestTransformCallback } from '../internal/test-host.context';
 import type { ItemFactsByRef } from '../internal/item-facts.context';
+import type { PropertyValues } from 'lit';
 import type { TestBaseInterface } from './test-base';
 
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
@@ -64,9 +65,15 @@ export interface ITestNavigationMixin {
   /**
    * Changes each item's XML after it loads, before it renders: called with the item's transformer
    * and its item-ref, it returns the transformer (or a promise of it). A property, not an attribute.
+   *
+   * @deprecated Listen to `qc-item-transform`. Removed in 11.
    */
   postLoadTransformCallback: PostLoadTransformCallback | null;
-  /** The same for the test XML: called with the test's transformer, it returns it (or a promise of it). */
+  /**
+   * The same for the test XML: called with the test's transformer, it returns it (or a promise of it).
+   *
+   * @deprecated Listen to `qc-test-transform`. Removed in 11.
+   */
   postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
   navigateTo(type: 'item' | 'section', id?: string): void;
   getLoadingProgress(): {
@@ -109,8 +116,23 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
 
     #warnedNavigateNull = false;
     @property({ type: Number, attribute: 'request-timeout' }) requestTimeout: number = 30000;
+
+    /**
+     * Changes each item's XML after it loads, before it renders; it runs after the listeners of
+     * `qc-item-transform`.
+     *
+     * @deprecated Listen to `qc-item-transform`. Warns once per element. Removed in 11.
+     */
     @property({ attribute: false }) postLoadTransformCallback: PostLoadTransformCallback | null = null;
+
+    /**
+     * The same for the test XML; it runs after the listeners of `qc-test-transform`.
+     *
+     * @deprecated Listen to `qc-test-transform`. Warns once per element. Removed in 11.
+     */
     @property({ attribute: false }) postLoadTestTransformCallback: PostLoadTestTransformCallback | null = null;
+
+    #warnedCallbacks = new Set<string>();
 
     /** @internal The test element the items render in; host-api.md → Call and set: not for hosts. */
     public _testElement: QtiAssessmentTest;
@@ -147,6 +169,21 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     // Track loaded/loading stimulus hrefs to prevent duplicates
     private _loadedStimulusHrefs = new Set<string>();
     private _loadingStimulusHrefs = new Set<string>();
+
+    protected override willUpdate(changed: PropertyValues): void {
+      super.willUpdate(changed);
+      for (const [callback, event] of [
+        ['postLoadTestTransformCallback', 'qc-test-transform'],
+        ['postLoadTransformCallback', 'qc-item-transform']
+      ] as const) {
+        if (!changed.has(callback) || !this[callback] || this.#warnedCallbacks.has(callback)) continue;
+        this.#warnedCallbacks.add(callback);
+        console.warn(
+          `[qti-components] \`${callback}\` on \`<qti-test>\` is deprecated and will be removed in 11. ` +
+            `Listen to \`${event}\` instead.`
+        );
+      }
+    }
 
     constructor(...args: any[]) {
       super(...args);
@@ -754,6 +791,8 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
         const seed = this.sessionContext?.seed ?? this.qtiContext?.QTI_CONTEXT?.seed;
         let transformer = (await qtiTransformItem().load(itemRef.href, controller.signal)).shuffleInteractions(seed);
 
+        await dispatchTransform(this, 'qc-item-transform', { transformer, itemRef });
+        // The deprecated callback runs after the listeners, until 11.
         if (this.postLoadTransformCallback) {
           transformer = await this.postLoadTransformCallback(transformer, itemRef);
         }

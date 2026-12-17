@@ -130,7 +130,7 @@ export type ComputedItem = Readonly<
     /**
      * `external-scored` on the item's `SCORE` outcome declaration, as QTI puts it; null when the item
      * is not externally scored. Read from the item when it is fetched: unset until then. A host that
-     * decides scoring itself sets the attribute in `postLoadTransformCallback`.
+     * decides scoring itself sets the attribute in a `qc-item-transform` listener.
      */
     externalScored?: 'human' | 'externalMachine' | null;
     /**

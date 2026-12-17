@@ -186,23 +186,28 @@ export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>
       const correctResponse = this.correctResponse;
       if (!correctResponse) return null;
 
-      const currentResponse = this.response;
-      if (
-        currentResponse === null ||
-        currentResponse === undefined ||
-        currentResponse === '' ||
-        (Array.isArray(currentResponse) && currentResponse.length === 0)
-      ) {
-        return null;
-      }
+      // A drag interaction gives its answers as one comma-separated text. No identifier or pair holds a comma.
+      const response = this.response ?? [];
+      const entries = Array.isArray(response)
+        ? response
+        : Array.isArray(correctResponse)
+          ? response.split(',')
+          : [response];
 
-      const correctArr = Array.isArray(correctResponse) ? correctResponse : [correctResponse];
-      const responseArr = Array.isArray(currentResponse) ? currentResponse : [currentResponse];
-      const filteredResponseArr = responseArr.filter(r => r !== '');
+      const variable = this.responseVariable;
+      // A pair has no direction: "A B" is "B A".
+      const normalize = (entry: string) => (variable?.baseType === 'pair' ? entry.split(' ').sort().join(' ') : entry);
+      const correctArr = (Array.isArray(correctResponse) ? correctResponse : [correctResponse]).map(normalize);
+      const filteredResponseArr = entries.filter(entry => entry !== '').map(normalize);
       if (filteredResponseArr.length === 0) return null;
 
-      const correctCount = filteredResponseArr.filter(r => correctArr.includes(r)).length;
-      const incorrectCount = filteredResponseArr.filter(r => !correctArr.includes(r)).length;
+      // In an ordered response an entry is right in its own place only. Without a declaration, an order
+      // interaction on its own is ordered too.
+      const ordered = variable ? variable.cardinality === 'ordered' : this.localName.includes('-order-interaction');
+      const isRight = (entry: string, index: number) =>
+        ordered ? correctArr[index] === entry : correctArr.includes(entry);
+      const correctCount = filteredResponseArr.filter(isRight).length;
+      const incorrectCount = filteredResponseArr.length - correctCount;
 
       if (
         correctCount === correctArr.length &&
@@ -239,21 +244,12 @@ export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>
     }
 
     /**
-     * Whether the full correct response is withheld from a candidate who is already correct.
-     *
-     * Withheld by default, unless the item configures `fullCorrectResponseOnlyWhenIncorrect: false`
-     * — the behaviour `show-full-correct-response` has always had, on the reasoning that a correct
-     * answer already *is* the key.
-     *
-     * An interaction that routes its internal mode here overrides this to false: there, the caller
-     * asked to show the correct response, and silently showing nothing is worse than showing the
-     * candidate the answer they already gave.
+     * Shows a copy of the interaction, filled in with the correct response, after this one. A right
+     * answer gets no copy: it already is the correct response. That is judged per interaction, so an
+     * item with a right and a wrong field shows one copy, beside the wrong one (#599).
      */
-    protected get withholdsFullCorrectResponseWhenCorrect(): boolean {
-      return (this.configContext as CorrectionConfig | undefined)?.fullCorrectResponseOnlyWhenIncorrect !== false;
-    }
-
     protected async toggleFullCorrectResponse(show: boolean): Promise<void> {
+      this.#fullCorrectResponseAsked = show;
       const nextSibling = this.nextSibling;
       const nextSiblingIsFullCorrectResponse =
         nextSibling instanceof HTMLDivElement && nextSibling?.classList.contains('full-correct-response');
@@ -264,10 +260,7 @@ export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>
         return;
       }
 
-      const showFullCorrectResponse =
-        show && (!this.withholdsFullCorrectResponseWhenCorrect || this.correctness !== Correctness.Correct);
-
-      if (!showFullCorrectResponse) {
+      if (!show || this.correctness === Correctness.Correct) {
         if (!nextSiblingIsFullCorrectResponse) {
           return;
         }
@@ -302,6 +295,17 @@ export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>
       clone.response = Array.isArray(correctResponse)
         ? ([...correctResponse] as string[])
         : (correctResponse as string);
+    }
+
+    #fullCorrectResponseAsked = false;
+
+    /**
+     * Judges the copy again once a drag interaction has placed a restored answer: the test asks for the
+     * copy as the item renders, when that answer may still be waiting for its drop targets.
+     * @internal
+     */
+    public judgeFullCorrectResponse(): void {
+      if (this.#fullCorrectResponseAsked) void this.toggleFullCorrectResponse(true);
     }
 
     public toggleInternalCorrectResponse(show: boolean): void {
@@ -365,6 +369,6 @@ export interface CorrectResponseInterface {
   toggleInternalCorrectResponse(show: boolean): void;
   /** Protected at runtime. */
   toggleFullCorrectResponse(show: boolean): Promise<void>;
-  /** Protected at runtime; declared here so a subclass can `override` it. */
-  readonly withholdsFullCorrectResponseWhenCorrect: boolean;
+  /** @internal */
+  judgeFullCorrectResponse(): void;
 }

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd"
+  identifier="capital-item" title="The capital" adaptive="false" time-dependent="false" xml:lang="en">
+  <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
+    <qti-correct-response><qti-value>amsterdam</qti-value></qti-correct-response>
+  </qti-response-declaration>
+  <qti-outcome-declaration identifier="FEEDBACK" cardinality="single" base-type="identifier"/>
+  <qti-item-body>
+    <qti-choice-interaction max-choices="1" response-identifier="RESPONSE">
+      <qti-prompt>What is the capital of the Netherlands?</qti-prompt>
+      <qti-simple-choice identifier="amsterdam">Amsterdam</qti-simple-choice>
+      <qti-simple-choice identifier="the-hague">The Hague</qti-simple-choice>
+    </qti-choice-interaction>
+    <qti-rubric-block class="qti-rubric-discretionary-placement" use="instructions" view="candidate">
+      <qti-content-body><p>Choose one answer.</p></qti-content-body>
+    </qti-rubric-block>
+    <qti-feedback-block identifier="the-hague" outcome-identifier="FEEDBACK" show-hide="show">
+      <qti-content-body><p>The government sits there, but it is not the capital.</p></qti-content-body>
+    </qti-feedback-block>
+  </qti-item-body>
+  <qti-response-processing>
+    <qti-set-outcome-value identifier="FEEDBACK">
+      <qti-variable identifier="RESPONSE"/>
+    </qti-set-outcome-value>
+  </qti-response-processing>
+</qti-assessment-item>

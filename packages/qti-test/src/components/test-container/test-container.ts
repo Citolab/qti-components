@@ -9,6 +9,7 @@ import { qtiTransformTest } from '@qti-components/transformers';
 import itemCss from '@qti-components/theme/item-css';
 
 import { testHostContext } from '../../internal/test-host.context';
+import { dispatchTransform } from '../../public-events';
 
 import type { PropertyValues } from 'lit';
 import type { QtiContext } from '@qti-components/base';
@@ -99,9 +100,6 @@ export class TestContainer extends LitElement {
     );
   }
 
-  /** Callback function to transform the test after loading */
-  // @property({ type: Function }) postLoadTestTransformCallback: PostLoadTestTransformCallback | null = null;
-
   /** The URL to load: the test's `src`, else the deprecated `test-url`. */
   get #url(): string | null {
     return this.testHost?.src || this.testURL || null;
@@ -136,8 +134,9 @@ export class TestContainer extends LitElement {
       // The test is fetched while a promised state settles; only the selection waits for the seed.
       const [loaded, seed] = await Promise.all([qtiTransformTest().load(url), this.#seed()]);
       let api = loaded.applySelection(seed).shuffleOrdering(seed);
-      // Apply external transformation if provided
       const qtiTest = this.testHost;
+      await dispatchTransform(qtiTest ?? this, 'qc-test-transform', { transformer: api });
+      // The deprecated callback runs after the listeners, until 11.
       if (qtiTest?.postLoadTestTransformCallback) {
         // Create a temporary document to get the test element reference
         const tempDoc = api.htmlDoc(this.#resolvedCustomElementRegistry ?? undefined);

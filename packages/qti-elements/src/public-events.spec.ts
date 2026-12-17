@@ -24,10 +24,19 @@ describe('public item events', () => {
   });
 
   it('every declared name uses the qc- prefix, and an alias the cito- prefix', () => {
+    // Renamed within the 10.0 prereleases: both the prerelease name and its cito- name are aliases.
+    const renamed: Record<string, string> = {
+      'qc-item-feedback-show': 'qc-feedback-show',
+      'qc-item-feedback-hidden': 'qc-feedback-hide',
+      'qc-item-rubric-place': 'qc-item-rubric-placement'
+    };
+    const toCito = (name: string) => name.replace(/^qc-/, 'cito-');
     for (const [name, { deprecated }] of Object.entries(PUBLIC_ITEM_EVENTS)) {
       expect(name.startsWith('qc-')).toBe(true);
+      const old = renamed[name];
+      if (old) expect(deprecated, name).toEqual([old, toCito(old)]);
       // An event new in 10.0 has no alias; one renamed from 9.x has exactly its cito- name.
-      if (deprecated !== undefined) expect(deprecated).toBe(name.replace(/^qc-/, 'cito-'));
+      else if (deprecated !== undefined) expect(deprecated, name).toBe(toCito(name));
     }
     expect(text.match(/'cito-[a-z-]+'/g)).toBeNull();
   });
@@ -50,15 +59,26 @@ describe('dispatchPublic / listenPublic (item)', () => {
     expect(handled).toBe(2);
   });
 
-  it('a cancel on either name reports the event as cancelled', () => {
-    const el = document.createElement('div');
-    el.addEventListener('cito-item-rubric-placement', e => e.preventDefault());
-    const placed = dispatchPublic(el, 'qc-item-rubric-placement', { className: 'x', element: el }, true);
-    expect(placed).toBe(false);
+  it.each(['qc-item-rubric-place', 'qc-item-rubric-placement', 'cito-item-rubric-placement'])(
+    'a cancel on %s reports the event as cancelled',
+    name => {
+      const el = document.createElement('div');
+      el.addEventListener(name, e => e.preventDefault());
+      expect(dispatchPublic(el, 'qc-item-rubric-place', { className: 'x', element: el }, true)).toBe(false);
+    }
+  );
 
-    const el2 = document.createElement('div');
-    el2.addEventListener('qc-item-rubric-placement', e => e.preventDefault());
-    expect(dispatchPublic(el2, 'qc-item-rubric-placement', { className: 'x', element: el2 }, true)).toBe(false);
+  it('an event with two old names sends all three once; a listener runs once', () => {
+    const el = document.createElement('div');
+    const names: string[] = [];
+    for (const name of ['qc-item-rubric-place', 'qc-item-rubric-placement', 'cito-item-rubric-placement'])
+      el.addEventListener(name, e => names.push(e.type));
+    let handled = 0;
+    listenPublic(el, 'qc-item-rubric-place', () => handled++);
+
+    dispatchPublic(el, 'qc-item-rubric-place', { className: 'x', element: el }, true);
+    expect(names).toEqual(['qc-item-rubric-place', 'qc-item-rubric-placement', 'cito-item-rubric-placement']);
+    expect(handled).toBe(1);
   });
 
   it('warns once when a host sends the old name alone, and never for our own dual dispatch', () => {

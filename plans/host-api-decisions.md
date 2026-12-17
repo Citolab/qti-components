@@ -8,6 +8,52 @@ that makes it (`.claude/rules/host-api.md`).
 
 ## Decided
 
+- **`qc-test-transform` and `qc-item-transform` are in 10.0; failed work stops the load**
+  (2026-12-16, issue #601; the events themselves were decided 2026-12-12, "Hooks are events" below).
+  What was left to design:
+
+  - A rejected `waitUntil` promise ends the load as a failing callback does, and as a file that is not
+    there: the test or the item does not render, and the console says why. Rendering it without the
+    change could show a candidate what the host meant to take out. `qc-test-load-failed` and a failed
+    navigation that keeps the item (phase 9) will report this case too.
+  - `waitUntil` is called in the listener itself. Once the wait is over it throws: the XML is
+    rendered, so the change would be lost without a word.
+  - Listeners are added before the test loads, in the code that sets `src`, as the property was. There
+    is no replay for a late one.
+  - A listener that builds a new document puts it back with `transformer.parse(xml)` and then
+    `path(folder)`; there is no return value, so one listener cannot drop the changes of another.
+  - On `<qti-item>` the event comes with the rest of its loading (roadmap 5 phase 8): the callback was
+    never there. Rejected: a first version on `item-container`, which phase 8 replaces.
+  - The stimulus text gets no transform event, as the callback never ran for it: cancel
+    `qc-item-stimulus-place` to place your own.
+
+- **`qc-item-feedback-show`, `qc-item-feedback-hidden` and `qc-item-rubric-place` are sent, the old
+  names are aliases until 11** (2026-12-16, issue #603, 10.0). The contract named them; the
+  prereleases sent `qc-feedback-show`, `qc-feedback-hide` and `qc-item-rubric-placement`. An event may
+  have more than one old name (`deprecated` takes a list), and the old ones are the same event: same
+  `detail`, cancelable when the new one is. So `qc-feedback-hide` now comes after the feedback is
+  hidden and cannot be cancelled, and the `detail` has `item` instead of `itemIdentifier`. No 9.x
+  release sent the feedback events, and no host we know cancels the hide or reads `itemIdentifier`.
+  Closing a modal feedback counts as hiding it. Rejected: keeping a separate cancelable
+  `qc-feedback-hide` and the `itemIdentifier` field for a major, which would carry prerelease-only
+  behaviour into 10.x.
+
+- **A right answer never gets a copy with the correct response; `fullCorrectResponseOnlyWhenIncorrect`
+  is gone** (2026-12-16, user, issue #599, 10.0). It was made for one host, which set it to its
+  default (`true`) everywhere but in its teacher preview; no other host we know set it. Inline choice
+  ignored it and always showed the copy, so a right answer read the same word twice. Now every
+  interaction follows one rule without an option, judged per interaction: an item with a right and a
+  wrong field shows one copy. Select point shows its areas next to a right answer too (#598): they are
+  no copy, and say how far the right place reaches. Rejected: a `<test-stamp>` template that decides
+  when to call `showCorrectResponse`: it knows an item, not its separate interactions. The promised
+  attribute `full-correct-response-only-when-incorrect` goes with it. `correctResponseMode` stays;
+  `solution-display="overlay"` is to replace `full` in the solution state (10.x, show-solution.md).
+  The rule holds for the drag questions too (2026-12-16, user). Up to 9.x their answers were compared as
+  one text with a list, so a right one counted as wrong and did get a copy, as the live Wikiwijs player
+  (7.x) still shows. Rejected: keeping that copy to match the live player. It was our fault, not the
+  host's choice, and one rule for every question type is easier to understand.
+  Supersedes the mentions of the option in the older entries below.
+
 - **The data of `<template item-ref>` is host API** (2026-12-14, user). The qti-player cookbook's
   Peilinglezen page shows a section's questions together and could not number them: a stamp sees
   the whole part, so inside the template it cannot tell which question it sits next to, and the
@@ -115,7 +161,7 @@ callout` with the accent read from a verdict class (`qti-feedback-correct` is an
     source can say it).
 
 - **Hooks are events; the transform callbacks and stimulus placement become events** (2026-12-12,
-  user; to build in roadmap 5 phase 22, 10.x). Supersedes "It must return a value: a callback
+  user; built for 10.0 in roadmap 5 phase 22, see the entry on #601 above). Supersedes "It must return a value: a callback
   property" in Hooks.
 
   - `qc-test-transform` and `qc-item-transform` (`{ transformer, itemRef?, waitUntil }`) replace
@@ -144,8 +190,7 @@ callout` with the accent read from a verdict class (`qti-feedback-correct` is an
   - The rule: a hook that changes what we are about to do is an event with `waitUntil`;
     one that replaces what we do is a cancelable event with `respondWith`. Hooks then come in one
     form, apart from the `<template>` children for markup and CSS.
-  - To design in phase 22: a listener must be added before the XML loads (in the module that sets
-    `src`, as with the property today); whether the "prepare" hook ("The basic profile is not in
+  - Still open: whether the "prepare" hook ("The basic profile is not in
     10.0" below) is `qc-test-prepare` with `detail.seed`.
 
 - **`qc-item-rendered` keeps the item as `detail`, and its order** (2026-12-11, user; issue #550,

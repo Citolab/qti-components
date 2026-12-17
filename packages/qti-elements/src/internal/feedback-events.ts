@@ -7,22 +7,22 @@ interface FeedbackElement extends Element {
 }
 
 /**
- * Send `qc-feedback-show` or `qc-feedback-hide` from a feedback element, just before it shows or
- * hides. Both are cancelable; this returns `false` when the host cancels, i.e. takes over.
+ * Send `qc-item-feedback-show` just before a feedback element shows, or `qc-item-feedback-hidden`
+ * once it is hidden. Only the first is cancelable: this returns `false` when the host cancels it,
+ * i.e. takes over.
  */
 export function dispatchFeedback(
   element: FeedbackElement,
-  name: 'qc-feedback-show' | 'qc-feedback-hide',
+  name: 'qc-item-feedback-show' | 'qc-item-feedback-hidden',
   kind: FeedbackEventDetail['kind'],
   identifier: string
 ): boolean {
-  const itemIdentifier = element.closest('qti-assessment-item')?.getAttribute('identifier') ?? undefined;
   const detail: FeedbackEventDetail = {
     kind,
     identifier,
     outcomeIdentifier: element.outcomeIdentifier,
     element,
-    ...(itemIdentifier ? { itemIdentifier } : {})
+    item: element.closest('qti-assessment-item')?.getAttribute('identifier') ?? ''
   };
-  return dispatchPublic(element, name, detail, true);
+  return dispatchPublic(element, name, detail, name === 'qc-item-feedback-show');
 }

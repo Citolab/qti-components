@@ -8,31 +8,6 @@ import { dispatchPublic } from '../../public-events';
 import type { QtiAssessmentItem } from '../qti-assessment-item/qti-assessment-item';
 
 /**
- * The detail of `qc-item-stimulus-place`: a stimulus an item refers to is about to be loaded.
- *
- * @public
- */
-export interface StimulusPlaceDetail {
-  /** The `identifier` of the `qti-assessment-stimulus-ref`: what `data-stimulus-idref` refers to. */
-  identifier: string;
-  /**
-   * The stimulus file, resolved against the item's location: the URL we would load. Items that
-   * share a text have the same `href`.
-   */
-  href: string;
-  /**
-   * The reference itself. `element.updateStimulusRef(target)` loads the text and places it in
-   * `target`; `element.closest('qti-assessment-item')` is its item.
-   */
-  element: QtiAssessmentStimulusRef;
-  /**
-   * The identifier of the item that refers to the stimulus (empty outside an item). In a test this
-   * is the item's own `identifier`, not its item-ref's (`assessmentItemRefId`).
-   */
-  item: string;
-}
-
-/**
  * Sent after `qc-item-stimulus-place`, for the test that loads the stimuli. `placedByHost` says a
  * host cancelled `qc-item-stimulus-place`: the test then only counts the reference as done.
  * Hosts that listened to this name move to `qc-item-stimulus-place`; it stays until 11.
@@ -121,18 +96,5 @@ export class QtiAssessmentStimulusRef extends LitElement {
 declare global {
   interface HTMLElementTagNameMap {
     'qti-assessment-stimulus-ref': QtiAssessmentStimulusRef;
-  }
-}
-
-declare module '../../public-events' {
-  interface PublicItemEventMap {
-    /**
-     * Cancelable: a stimulus (`qti-assessment-stimulus-ref`) is about to be loaded into its item,
-     * once per reference. `preventDefault()` and place the text yourself
-     * (`detail.element.updateStimulusRef(target)`): a column of your own, once per `href`. Not
-     * cancelled, the text goes where it does without a listener: the item's `data-stimulus-idref`
-     * slot, or one the host put in the test.
-     */
-    'qc-item-stimulus-place': CustomEvent<StimulusPlaceDetail>;
   }
 }
