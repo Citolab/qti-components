@@ -1,5 +1,21 @@
 # @qti-components/item
 
+## 2.0.0-next.19
+
+### Minor Changes
+
+- [#605](https://github.com/Citolab/qti-components/pull/605) [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703) Thanks [@herrKlein](https://github.com/herrKlein)! - The feedback and rubric events have their final names ([#603](https://github.com/Citolab/qti-components/issues/603)): `qc-item-feedback-show`, `qc-item-feedback-hidden` and `qc-item-rubric-place`. The prerelease names `qc-feedback-show`, `qc-feedback-hide` and `qc-item-rubric-placement`, and the `cito-*` names, are sent too until 11; cancelling works under each name.
+
+  **Breaking** for hosts on a 10.0 prerelease: `qc-item-feedback-hidden` (and so `qc-feedback-hide`) comes after the feedback is hidden and cannot be cancelled, it also comes when the candidate closes a modal, and `detail.itemIdentifier` is now `detail.item`. Subclasses of `QtiFeedback` override `feedbackHidden()` instead of `feedbackHiding()`.
+
+  Host migration: `plans/host-migration/qti-player.md` and `plans/host-migration/kennisnet.md`.
+
+### Patch Changes
+
+- Updated dependencies [[`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703), [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703), [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703), [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703)]:
+  - @qti-components/base@3.0.0-next.35
+  - @qti-components/elements@2.0.0-next.23
+
 ## 2.0.0-next.18
 
 ### Patch Changes

@@ -1,5 +1,25 @@
 # @qti-components/base
 
+## 3.0.0-next.35
+
+### Major Changes
+
+- [#605](https://github.com/Citolab/qti-components/pull/605) [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703) Thanks [@herrKlein](https://github.com/herrKlein)! - The feedback and rubric events have their final names ([#603](https://github.com/Citolab/qti-components/issues/603)): `qc-item-feedback-show`, `qc-item-feedback-hidden` and `qc-item-rubric-place`. The prerelease names `qc-feedback-show`, `qc-feedback-hide` and `qc-item-rubric-placement`, and the `cito-*` names, are sent too until 11; cancelling works under each name.
+
+  **Breaking** for hosts on a 10.0 prerelease: `qc-item-feedback-hidden` (and so `qc-feedback-hide`) comes after the feedback is hidden and cannot be cancelled, it also comes when the candidate closes a modal, and `detail.itemIdentifier` is now `detail.item`. Subclasses of `QtiFeedback` override `feedbackHidden()` instead of `feedbackHiding()`.
+
+  Host migration: `plans/host-migration/qti-player.md` and `plans/host-migration/kennisnet.md`.
+
+### Patch Changes
+
+- [#605](https://github.com/Citolab/qti-components/pull/605) [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703) Thanks [@herrKlein](https://github.com/herrKlein)! - A `qti-modal-feedback` the candidate closed no longer opens again when they change their answer. It shows again after their next attempt.
+
+- [#605](https://github.com/Citolab/qti-components/pull/605) [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703) Thanks [@herrKlein](https://github.com/herrKlein)! - `<qti-test>` sends `qc-test-transform` and `qc-item-transform` when the XML of the test, or of an item, is loaded and not rendered yet ([#601](https://github.com/Citolab/qti-components/issues/601)). A listener changes it through `detail.transformer`, and holds the rendering with `detail.waitUntil(promise)`. The changes of every listener add up.
+
+  `postLoadTestTransformCallback` and `postLoadTransformCallback` are deprecated: they run after the listeners, warn once, and are removed in 11.
+
+  Host migration (recommended): the entry "The transform callbacks are events ([#601](https://github.com/Citolab/qti-components/issues/601))" in `plans/host-migration/` `qti-player.md`, `kennisnet.md`, `examenkompas.md`, `peilinglezen.md` and `citotestuit.md`.
+
 ## 3.0.0-next.34
 
 ### Patch Changes

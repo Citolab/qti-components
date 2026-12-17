@@ -1,5 +1,47 @@
 # @citolab/qti-components
 
+## 10.0.0-next.91
+
+### Major Changes
+
+- [#605](https://github.com/Citolab/qti-components/pull/605) [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703) Thanks [@herrKlein](https://github.com/herrKlein)! - The feedback and rubric events have their final names ([#603](https://github.com/Citolab/qti-components/issues/603)): `qc-item-feedback-show`, `qc-item-feedback-hidden` and `qc-item-rubric-place`. The prerelease names `qc-feedback-show`, `qc-feedback-hide` and `qc-item-rubric-placement`, and the `cito-*` names, are sent too until 11; cancelling works under each name.
+
+  **Breaking** for hosts on a 10.0 prerelease: `qc-item-feedback-hidden` (and so `qc-feedback-hide`) comes after the feedback is hidden and cannot be cancelled, it also comes when the candidate closes a modal, and `detail.itemIdentifier` is now `detail.item`. Subclasses of `QtiFeedback` override `feedbackHidden()` instead of `feedbackHiding()`.
+
+  Host migration: `plans/host-migration/qti-player.md` and `plans/host-migration/kennisnet.md`.
+
+- [#605](https://github.com/Citolab/qti-components/pull/605) [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703) Thanks [@herrKlein](https://github.com/herrKlein)! - **Breaking:** the corrections key `fullCorrectResponseOnlyWhenIncorrect` is removed ([#599](https://github.com/Citolab/qti-components/issues/599)). A right answer never gets a copy with the correct response beside it.
+
+  - That was already the default. Delete the key from your `configContext`: it is no longer in `CorrectionConfig`, and is ignored at run time. A host that set it to `false` no longer gets a copy beside a right answer.
+  - Fix: an inline choice follows the rule too. It showed the copy beside a right answer whatever the setting, so the same word stood there twice.
+  - Fix: the drag questions (match, gap match, graphic gap match, associate, order) follow it too. Their answers were compared as one text with a list, so a right one counted as wrong: it got a copy, and the interaction's own verdict was `candidate-incorrect`. 7.x and 9.x have the same fault, so a host that upgrades sees these copies go.
+  - Fix: a graphic order counts the order. The right hotspots in a wrong order counted as right, so the candidate did not get the correct response.
+  - The overridable `withholdsFullCorrectResponseWhenCorrect` on the correction classes goes with it.
+
+  Host notes: `plans/host-migration/kennisnet.md`.
+
+### Minor Changes
+
+- [#605](https://github.com/Citolab/qti-components/pull/605) [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703) Thanks [@herrKlein](https://github.com/herrKlein)! - Fix: a select point item shows its right areas again with `correctResponseMode: 'full'` ([#598](https://github.com/Citolab/qti-components/issues/598)).
+
+  - The right areas appear on the candidate's own image, as in 7.x. The copy of the image with one marker is gone, also for `show-full-correct-response`. An item that declares only an area mapping, without a correct response, showed nothing in this mode and now shows its areas.
+  - The areas show next to a right answer too, as in 7.x: they say how far the right place reaches.
+  - A point is judged by area, the way it is scored. A point inside a right area but not exactly on the declared point counted as incorrect for the interaction's own verdict (`:state(candidate-incorrect)`). An area mapped to 0 or less is no longer marked or shown as right.
+
+  Host notes: `plans/host-migration/kennisnet.md`.
+
+- [#605](https://github.com/Citolab/qti-components/pull/605) [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703) Thanks [@herrKlein](https://github.com/herrKlein)! - `<qti-test>` sends `qc-test-transform` and `qc-item-transform` when the XML of the test, or of an item, is loaded and not rendered yet ([#601](https://github.com/Citolab/qti-components/issues/601)). A listener changes it through `detail.transformer`, and holds the rendering with `detail.waitUntil(promise)`. The changes of every listener add up.
+
+  `postLoadTestTransformCallback` and `postLoadTransformCallback` are deprecated: they run after the listeners, warn once, and are removed in 11.
+
+  Host migration (recommended): the entry "The transform callbacks are events ([#601](https://github.com/Citolab/qti-components/issues/601))" in `plans/host-migration/` `qti-player.md`, `kennisnet.md`, `examenkompas.md`, `peilinglezen.md` and `citotestuit.md`.
+
+### Patch Changes
+
+- [#605](https://github.com/Citolab/qti-components/pull/605) [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703) Thanks [@herrKlein](https://github.com/herrKlein)! - A `qti-modal-feedback` the candidate closed no longer opens again when they change their answer. It shows again after their next attempt.
+
+- [#605](https://github.com/Citolab/qti-components/pull/605) [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703) Thanks [@herrKlein](https://github.com/herrKlein)! - Types: `qc-test-loaded`, `qc-item-rendered` and `qc-item-stimulus-place` are in the published event maps ([#600](https://github.com/Citolab/qti-components/issues/600)). `PublicEventMap['qc-test-loaded']`, `PublicItemEventMap['qc-item-rendered']` and `addEventListener('qc-test-loaded', event => event.detail.title)` now type-check in a project that installs `@citolab/qti-components`; a `declare global` of your own for these events can go.
+
 ## 10.0.0-next.90
 
 ### Patch Changes
