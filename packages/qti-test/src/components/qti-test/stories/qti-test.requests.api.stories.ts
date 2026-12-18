@@ -27,10 +27,10 @@ const SESSION_CONTROL_TEST = '/assets/qti-test-package/assessment-session-contro
 const ITEM_1 = 'T1 - Test Entry - Item 1';
 
 const markup = (url: string, startAt?: string) => html`
-  <qti-test navigate="item" start-at=${startAt ?? nothing}>
+  <qti-test src=${url} navigate="item" start-at=${startAt ?? nothing}>
     <test-navigation>
       <span data-testid="plugin"></span>
-      <test-container test-url=${url}></test-container>
+      <test-container></test-container>
     </test-navigation>
   </qti-test>
 `;

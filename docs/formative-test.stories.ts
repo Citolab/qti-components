@@ -22,10 +22,10 @@ const meta: Meta = {
 };
 export default meta;
 
-const markup = `<qti-test navigate="item">
+const markup = `<qti-test src="${GETTING_STARTED_TEST}" navigate="item">
   <test-navigation class="flex flex-col gap-2">
     <p data-progress class="m-0 font-bold"></p>
-    <test-container class="block h-100 overflow-auto" test-url="${GETTING_STARTED_TEST}"></test-container>
+    <test-container class="block h-100 overflow-auto"></test-container>
     <p data-feedback role="status" class="m-0"></p>
     <nav class="flex justify-between">
       <button type="button" data-previous>Previous</button>

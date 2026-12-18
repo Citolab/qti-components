@@ -13,7 +13,7 @@ import type { QtiTest } from '../qti-test';
 /**
  * `src` on `<qti-test>` (`plans/host-api.md` → `<qti-test>` properties): the URL of the
  * `assessmentTest` XML. The test is told where it comes from; the `test-container` inside only
- * shows it. `test-url` on `test-container` is the deprecated name, kept until 11.
+ * shows it.
  */
 const meta: Meta = {
   title: 'API Reference/Test src API',
@@ -39,9 +39,6 @@ const loadedItem = (canvasElement: HTMLElement, title: string) =>
 
 const loadedTitles = async (canvasElement: HTMLElement) =>
   (await getAssessmentItemsFromTestContainer(canvasElement)).map(item => item.dataset.title);
-
-const deprecationWarnings = (warn: ReturnType<typeof spyOn>) =>
-  warn.mock.calls.filter(call => String(call[0]).includes('test-url'));
 
 /** The whole markup a host needs: the test with its `src`, and a container to show it in. */
 export const SrcLoadsTheTest: StoryObj = {
@@ -75,52 +72,6 @@ export const ChangingSrcLoadsAnotherTest: StoryObj = {
 
     await step('The host points src at another test: its first item opens', async () => {
       test.src = STIMULUS_TEST;
-      await loadedItem(canvasElement, STIMULUS_FIRST_ITEM);
-      expect(await loadedTitles(canvasElement)).toEqual([STIMULUS_FIRST_ITEM]);
-    });
-  }
-};
-
-/** `test-url` on the container still loads the test, and warns once that `src` replaces it. */
-export const DeprecatedTestUrlStillLoads: StoryObj = {
-  parameters: { testTimeout: 60000 },
-  render: () => html`<div data-testid="host"></div>`,
-  play: async ({ canvasElement, step }) => {
-    const warn = spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      const host = within(canvasElement).getByTestId('host');
-      host.innerHTML = `
-        <qti-test navigate="item">
-          <test-container test-url="${ENTRY_TEST}"></test-container>
-        </qti-test>`;
-
-      await step('The test opens on its first item', async () => {
-        await loadedItem(canvasElement, CONFORMANCE_FIRST_ITEM);
-      });
-      await step('A warning names src on qti-test as the replacement, once', async () => {
-        // query-exception: test-container has no accessible role or name; the alias lives on it.
-        const container = host.querySelector('test-container') as HTMLElement & { testURL: string };
-        container.testURL = STIMULUS_TEST;
-        await loadedItem(canvasElement, STIMULUS_FIRST_ITEM);
-        expect(deprecationWarnings(warn)).toHaveLength(1);
-        expect(String(deprecationWarnings(warn)[0][0])).toContain('src');
-      });
-    } finally {
-      warn.mockRestore();
-    }
-  }
-};
-
-/** When both are set, `src` on the test wins over `test-url` on the container. */
-export const SrcWinsOverTestUrl: StoryObj = {
-  parameters: { testTimeout: 60000 },
-  render: () => html`
-    <qti-test src=${STIMULUS_TEST} navigate="item">
-      <test-container test-url=${ENTRY_TEST}></test-container>
-    </qti-test>
-  `,
-  play: async ({ canvasElement, step }) => {
-    await step('The test named by src opens, not the one named by test-url', async () => {
       await loadedItem(canvasElement, STIMULUS_FIRST_ITEM);
       expect(await loadedTitles(canvasElement)).toEqual([STIMULUS_FIRST_ITEM]);
     });

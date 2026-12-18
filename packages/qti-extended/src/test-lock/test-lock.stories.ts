@@ -40,17 +40,14 @@ export default meta;
 
 export const Default: Story = {
   render: () =>
-    html`<qti-test navigate="item">
+    html`<qti-test src=${GETTING_STARTED_TEST} navigate="item">
       <test-navigation>
         <test-lock code="1234">De toets is vergrendeld omdat je de pagina hebt verlaten.</test-lock>
         <nav class="flex items-center gap-1 mb-2">
           <test-prev>Vorige</test-prev>
           <test-next>Volgende</test-next>
         </nav>
-        <test-container
-          test-url=${GETTING_STARTED_TEST}
-          class="block h-[32rem] overflow-auto border rounded"
-        ></test-container>
+        <test-container class="block h-[32rem] overflow-auto border rounded"></test-container>
       </test-navigation>
     </qti-test>`,
   play: async ({ canvasElement }) => {

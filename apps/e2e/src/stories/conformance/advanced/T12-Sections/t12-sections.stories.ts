@@ -19,9 +19,9 @@ const meta: Meta = {
   title: 'Testing/Conformance/advanced/T12 - Sections',
   parameters: { controls: { disable: true }, a11y: { test: 'off' } },
   render: () => html`
-    <qti-test navigate="item">
+    <qti-test src="/assets/qti-conformance/Advanced/T12/assessment.xml" navigate="item">
       <test-navigation>
-        <test-container test-url="/assets/qti-conformance/Advanced/T12/assessment.xml"></test-container>
+        <test-container></test-container>
         <test-end-attempt>End attempt</test-end-attempt>
         <test-next>Next</test-next>
       </test-navigation>
@@ -96,10 +96,10 @@ export const T2_L2_D1: Story = {
     testTimeout: 60000
   },
   render: () => html`
-    <qti-test navigate="item">
+    <qti-test src="/assets/qti-conformance/Advanced/T12/assessment.xml" navigate="item">
       <test-navigation>
         <test-timer>Time remaining</test-timer>
-        <test-container test-url="/assets/qti-conformance/Advanced/T12/assessment.xml"></test-container>
+        <test-container></test-container>
         <test-end-attempt>End attempt</test-end-attempt>
         <test-next>Next</test-next>
       </test-navigation>

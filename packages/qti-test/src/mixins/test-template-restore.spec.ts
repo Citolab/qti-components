@@ -3,6 +3,8 @@ import '@citolab/qti-components';
 import { html, render } from 'lit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { TEST_CONTEXT } from '@qti-components/base/internal';
+
 import type { QtiAssessmentItem } from '@qti-components/elements';
 import type { QtiTest } from '../components/qti-test/qti-test';
 import type { QtiAssessmentItemRef } from '../components/qti-assessment-item-ref/qti-assessment-item-ref';
@@ -84,7 +86,7 @@ describe('qti-test template values', () => {
   it('keeps the drawn values in the test context, so a stored session carries them', async () => {
     const value = drawn(await loadItem());
 
-    const stored = qtiTest.testContext.items
+    const stored = qtiTest[TEST_CONTEXT].items
       .find(i => i.identifier === 'ITEM-1')
       ?.variables?.find(v => v.identifier === 'n');
     expect(stored?.value).toBe(value);

@@ -190,11 +190,10 @@ describe('qti-assessment-item response processing scope', () => {
     for (const e of outcomes) expect(e.value).toEqual(e.published);
   });
 
-  it('sends qc-item-outcome-changed and cito-item-outcome-changed once per outcome, after the publish, with the final values', async () => {
+  it('sends qc-item-outcome-changed once per outcome, after the publish, with the final values', async () => {
     const { item, process } = await setup(itemWith('false'));
     const seen: Record<string, { outcome: string; value: unknown; published: unknown }[]> = {
-      'qc-item-outcome-changed': [],
-      'cito-item-outcome-changed': []
+      'qc-item-outcome-changed': []
     };
     for (const name of Object.keys(seen)) {
       item.addEventListener(name, (e: Event) => {
@@ -207,7 +206,6 @@ describe('qti-assessment-item response processing scope', () => {
     for (const list of Object.values(seen)) list.length = 0;
     process(); // a repeat attempt: no SCORE 0 or empty FEEDBACK from the reset in between
 
-    expect(seen['cito-item-outcome-changed']).toEqual(seen['qc-item-outcome-changed']);
     const events = seen['qc-item-outcome-changed'];
     const identifiers = events.map(e => e.outcome);
     expect(new Set(identifiers).size).toBe(identifiers.length);

@@ -1,3 +1,5 @@
+import { TEST_CONTEXT } from '@qti-components/base/internal';
+
 import { dispatchPublic, listenPublic } from '../public-events';
 
 import type { QtiOutcomeProcessing } from '../components/qti-outcome-processing/qti-outcome-processing';
@@ -18,8 +20,6 @@ export interface OutcomeValue {
 
 declare class TestProcessingInterface {
   setOutcomes(outcomes: readonly OutcomeValue[], itemId?: string): void;
-  /** @deprecated Use `setOutcomes([{ identifier, value }])`. */
-  updateOutcomeVariable(identifier: string, value: string | string[] | undefined): void;
   /** A test-level outcome variable, by identifier: its declaration and its current `value`. */
   getOutcome(identifier: string): Readonly<OutcomeVariable>;
   getVariable(identifier: string): Readonly<VariableDeclaration<string | string[] | null>>;
@@ -94,7 +94,7 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
       // QTI starts every run of the test's outcome processing from the declared defaults, so an
       // accumulating rule (`SCORE_TOTAL = sum + SCORE_TOTAL`) gives the same total on every run.
       this.setTestOutcomeValues(
-        (this.testContext.testOutcomeVariables ?? []).map(v => ({
+        (this[TEST_CONTEXT].testOutcomeVariables ?? []).map(v => ({
           identifier: v.identifier,
           value: v.defaultValue ?? null
         }))
@@ -147,7 +147,7 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
           `qti-assessment-item-ref[identifier="${CSS.escape(itemId)}"]`
         )?.assessmentItem;
         if (rendered) rendered.setOutcomes(outcomes);
-        else if (!this.testContext.items.some(i => i.identifier === itemId)) {
+        else if (!this[TEST_CONTEXT].items.some(i => i.identifier === itemId)) {
           console.warn(`[qti-test] setOutcomes: the test has no item "${itemId}".`);
         } else {
           this.updateItemVariables(
@@ -171,31 +171,6 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
       }
       if (values.length) this.setTestOutcomeValues(values);
     }
-
-    /** @deprecated Use `setOutcomes([{ identifier, value }])`. Warns once; removed in 11. */
-    public updateOutcomeVariable(identifier: string, value: string | string[] | undefined) {
-      if (!this.#warnedUpdateOutcomeVariable) {
-        this.#warnedUpdateOutcomeVariable = true;
-        console.warn(
-          '[qti-components] `qti-test.updateOutcomeVariable` is deprecated and will be removed in 11. ' +
-            'Use `setOutcomes([{ identifier, value }])` instead.'
-        );
-      }
-      const outcomeVariable = this.getOutcome(identifier);
-      if (!outcomeVariable) {
-        console.warn(`Can not set qti-outcome-identifier: ${identifier}, it is not available`);
-        return;
-      }
-      // Kept as it was: a multiple outcome gets the value appended.
-      this.setTestOutcomeValues([
-        {
-          identifier,
-          value: outcomeVariable.cardinality === 'single' ? value : [...(outcomeVariable.value ?? []), value as string]
-        }
-      ]);
-    }
-
-    #warnedUpdateOutcomeVariable = false;
 
     /**
      * What a test's `qti-set-outcome-value` asks (QTI 3 info model, setValue): the outcome gets the
@@ -221,7 +196,7 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
     }
     /** @internal Read a test variable; hosts read `state` or `item(id)`, and `getOutcome()` for outcomes. */
     public getVariable(identifier: string): Readonly<VariableDeclaration<string | string[] | null>> {
-      return this.testContext.testOutcomeVariables?.find(v => v.identifier === identifier) || null;
+      return this[TEST_CONTEXT].testOutcomeVariables?.find(v => v.identifier === identifier) || null;
     }
     /* --------------------------- ENABLED WHEN UNIT TESTING OUTCOME PROCESSING ------------------------------------ */
   }

@@ -1,6 +1,7 @@
 import { expect, spyOn, waitFor, within } from 'storybook/test';
 import { html } from 'lit';
 
+import { TEST_CONTEXT } from '@qti-components/base/internal';
 import { asSeed } from '@qti-components/base';
 
 import { LINEAR_TEST, NONLINEAR_TEST, SHUFFLED_TEST, TWO_PART_TEST } from '../test-startup.fixtures';
@@ -268,7 +269,7 @@ export const TheStateCarriesTheSeed: StoryObj = {
 /** A resumed state shuffles with its own seed, not with a different one the host passes. */
 export const ASavedSeedKeepsTheOrder: StoryObj = {
   play: async ({ canvasElement, step }) => {
-    const order = (test: QtiTest) => test.testContext.items.map(item => item.identifier);
+    const order = (test: QtiTest) => test[TEST_CONTEXT].items.map(item => item.identifier);
     const qtiContext = (seed: string) => ({
       QTI_CONTEXT: { testIdentifier: '', candidateIdentifier: '', environmentIdentifier: 'default', seed: asSeed(seed) }
     });
@@ -300,26 +301,5 @@ export const ASavedSeedKeepsTheOrder: StoryObj = {
       expect(order(resumed.test)).toEqual(orderSeen);
       expect(resumed.test.state.session.seed).toBe('a');
     });
-  }
-};
-
-/** `navigate = null` is the deprecated "do not start": it still holds the test back, and warns. */
-export const NavigateNullStillDoesNotStart: StoryObj = {
-  play: async ({ canvasElement, step }) => {
-    const warn = spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      const { test, navigations } = startTest(canvasElement, {
-        src: NONLINEAR_TEST,
-        before: test => (test.navigate = null)
-      });
-      await step('The test loads but opens no item, and warns that null is deprecated', async () => {
-        await waitFor(() => expect(test.testContext.items.length).toBeGreaterThan(0), { timeout: 15000 });
-        await settle();
-        expect(navigations).toEqual([]);
-        expect(warn.mock.calls.some(call => String(call[0]).includes('navigate'))).toBe(true);
-      });
-    } finally {
-      warn.mockRestore();
-    }
   }
 };

@@ -3,6 +3,8 @@ import '@citolab/qti-components';
 import { html, render } from 'lit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { SESSION_CONTEXT } from '@qti-components/base/internal';
+
 import type { TemplateResult } from 'lit';
 import type { ConfigContext } from '@qti-components/base';
 import type { QtiAssessmentItem } from '@qti-components/elements';
@@ -13,8 +15,7 @@ import type { TestEndAttempt } from '../test-end-attempt/test-end-attempt';
 /**
  * When `qti-test` reports validity (`plans/qti-decisions.md` Q-26): when an attempt ends, by End
  * Attempt or by Next in a linear individual part, the interactions report their validity, so a
- * too-few message shows. `reportValidityAfterScoring` is deprecated and honoured until 11: `false`
- * still keeps the report back.
+ * too-few message shows. `validation-display-mode="none"` hides it.
  */
 
 const testMarkup = (navigationMode: 'linear' | 'nonlinear') => html`
@@ -76,7 +77,12 @@ describe('qti-test reports validity when an attempt ends', () => {
     document.body.append(host);
     await settle();
     qtiTest.querySelector<QtiAssessmentItemRef>('qti-assessment-item-ref[identifier="ITEM-1"]')!.xmlDoc = itemDoc();
-    qtiTest.sessionContext = { ...qtiTest.sessionContext, navPartId: 'P1', navSectionId: 'S1', navItemRefId: 'ITEM-1' };
+    qtiTest[SESSION_CONTEXT] = {
+      ...qtiTest[SESSION_CONTEXT],
+      navPartId: 'P1',
+      navSectionId: 'S1',
+      navItemRefId: 'ITEM-1'
+    };
     await settle();
     // One choice of the two asked for: too few, which a change does not report.
     item().querySelector<HTMLElement>('qti-simple-choice[identifier="A"]')!.click();
@@ -109,15 +115,5 @@ describe('qti-test reports validity when an attempt ends', () => {
     qtiTest.navigateTo('item', 'ITEM-2');
 
     expect(shown()).toBe(true);
-  });
-
-  it('still honours the deprecated reportValidityAfterScoring: false', async () => {
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await mount(testMarkup('nonlinear'), { reportValidityAfterScoring: false });
-
-    host.querySelector<TestEndAttempt>('#end-1')!.click();
-    await settle();
-
-    expect(shown()).toBe(false);
   });
 });

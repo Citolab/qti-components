@@ -21,9 +21,9 @@ const meta: Meta = {
   title: 'Testing/Conformance/elective/T7 - Nested Sections',
   parameters: { controls: { disable: true }, a11y: { test: 'off' } },
   render: () => html`
-    <qti-test navigate="item">
+    <qti-test src="/assets/qti-conformance/Elective/T7-nested-sections/sections.xml" navigate="item">
       <test-navigation>
-        <test-container test-url="/assets/qti-conformance/Elective/T7-nested-sections/sections.xml"></test-container>
+        <test-container></test-container>
         <test-end-attempt>End attempt</test-end-attempt>
         <test-next>Next</test-next>
       </test-navigation>

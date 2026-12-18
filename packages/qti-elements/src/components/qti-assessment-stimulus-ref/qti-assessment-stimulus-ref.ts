@@ -10,7 +10,7 @@ import type { QtiAssessmentItem } from '../qti-assessment-item/qti-assessment-it
 /**
  * Sent after `qc-item-stimulus-place`, for the test that loads the stimuli. `placedByHost` says a
  * host cancelled `qc-item-stimulus-place`: the test then only counts the reference as done.
- * Hosts that listened to this name move to `qc-item-stimulus-place`; it stays until 11.
+ * Internal: a host listens to `qc-item-stimulus-place`.
  *
  * @internal
  */

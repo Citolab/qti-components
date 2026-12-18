@@ -44,9 +44,9 @@ export const SlowLoadingItems: Story = {
     }
   },
   render: () => {
-    return html`<qti-test navigate="item"
+    return html`<qti-test src="/assets/test-entry/assessment.xml" navigate="item"
       ><test-navigation
-        ><test-container test-url="/assets/test-entry/assessment.xml"></test-container>
+        ><test-container></test-container>
         <nav><test-prev>Vorige</test-prev><test-next>Volgende</test-next></nav></test-navigation
       ></qti-test
     >`;

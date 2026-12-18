@@ -61,7 +61,7 @@ import type { ItemContext } from '@qti-components/base';
 export class QtiOrderInteraction extends DragDropSlottedSortableMixin(
   // In the `extends` clause, not a `const`: the manifest analyzer follows only this form, and an
   // element behind a `const` inherits no attribute there (tools/cem/attribute-reads.spec.ts).
-  DragDropSlottedMixin(Interaction, `qti-simple-choice`, `[part~='drop']`, `slot[part~='drags']`),
+  DragDropSlottedMixin(Interaction, `qti-simple-choice`, `[part~='drop']`, `slot[part~='bank']`),
   '[data-draggable="true"]'
 ) {
   static override styles = styles;
@@ -104,7 +104,7 @@ export class QtiOrderInteraction extends DragDropSlottedSortableMixin(
 
     return html` <slot name="prompt"> </slot>
       <div part="container">
-        <slot part="bank drags"> </slot>
+        <slot part="bank"> </slot>
         <div part="drops">
           ${[...Array(this.nrChoices)].map((_, i) => {
             const identifier = `droplist${i}`;

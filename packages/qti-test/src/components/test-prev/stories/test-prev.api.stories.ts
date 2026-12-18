@@ -50,25 +50,6 @@ export const ButtonSlotsPaintTheNeutralControl: StoryObj = {
   }
 };
 
-/** A control still reads its old `--test-button-*` names where the new ones are not set. */
-export const OldButtonNamesStillPaintTheControl: StoryObj = {
-  render: () => html`
-    <div style="--test-button-background-color: rgb(16, 17, 18); --test-button-color: rgb(19, 20, 21)">
-      <test-prev>previous</test-prev>
-    </div>
-  `,
-  play: async ({ canvasElement, step }) => {
-    await step('The control is filled rgb(16, 17, 18) and its text is rgb(19, 20, 21), as before', async () => {
-      const control = drawnControl(canvasElement.querySelector<HTMLElement>('test-prev')!);
-      await waitFor(() => {
-        const style = getComputedStyle(control);
-        expect(style.backgroundColor).toBe('rgb(16, 17, 18)');
-        expect(style.color).toBe('rgb(19, 20, 21)');
-      });
-    });
-  }
-};
-
 /** The box slots of 10.0: inner space, edge width, least width, and where the content sits. */
 export const ButtonBoxSlotsShapeTheControl: StoryObj = {
   render: () => html`

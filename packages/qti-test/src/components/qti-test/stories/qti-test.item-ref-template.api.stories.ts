@@ -28,7 +28,7 @@ export default meta;
  */
 export const EachQuestionGetsItsOwnNumberAndState: StoryObj = {
   render: () =>
-    html`<qti-test navigate="section">
+    html`<qti-test src=${STIMULUS_PLACE_TEST} navigate="section">
       <template item-ref>
         <section aria-label="Question {{ item.index }}" data-instance="{{ identifier }}">
           <h2>Question {{ item.index }}</h2>
@@ -37,7 +37,7 @@ export const EachQuestionGetsItsOwnNumberAndState: StoryObj = {
         </section>
       </template>
       <test-navigation>
-        <test-container test-url=${STIMULUS_PLACE_TEST}></test-container>
+        <test-container></test-container>
       </test-navigation>
     </qti-test>`,
   play: async ({ canvasElement, step }) => {

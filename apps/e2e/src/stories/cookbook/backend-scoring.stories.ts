@@ -57,9 +57,9 @@ export const ScoreOnABackend: StoryObj = {
     const stage = document.createElement('div');
 
     render(
-      html`<qti-test navigate="item">
+      html`<qti-test src="/assets/test-entry/assessment.xml" navigate="item">
         <test-navigation>
-          <test-container test-url="/assets/test-entry/assessment.xml"></test-container>
+          <test-container></test-container>
         </test-navigation>
       </qti-test>`,
       stage

@@ -37,6 +37,23 @@ that makes it (`.claude/rules/host-api.md`).
   Rejected: keeping them until 11, which leaves two names for everything through 10.x.
   Also decided: tests and stories in qti-components name no host; host flows are tested in
   qti-player, which runs against every `next` PR (phase 26 B).
+  Done in part A (2026-12-18, `feat/no-9x-names`), with these calls made while building it:
+  `testContext` and `sessionContext` leave `qti-test` (user, 2026-12-18): the test keeps them under
+  symbol keys (`TEST_CONTEXT`, `SESSION_CONTEXT` in `@qti-components/base/internal`), so the mixins
+  share them and a host cannot reach them by name. Reading `qtiTest.testContext` gives `undefined`;
+  assigning it sets a plain property the test ignores, which replaces "ignored with a warning"
+  (2026-12-01, below). Rejected: keeping them as readable `@internal` getters, which lets a host's
+  reads keep working by accident until an internal change breaks them; a `#private` field, which the
+  mixins cannot share. A plugin spec may import the keys to place the candidate.
+  `TestContext`, `ItemContext` and `SessionContext` stay exported and `@public`, documented as the
+  engine's shapes, because public declarations name them (an `@internal` type there fails API
+  Extractor's `ae-incompatible-release-tags`). The item's `processResponse()` and
+  `resetResponses()` are `@internal`; a host ends and resets with `qti-item` / `qti-test`. 10.0 has
+  no public run that does not count an attempt (Kennisnet's background scoring) until phase 21.
+  Kept as internal hooks, not aliases: the `answer-key` attribute on the answer-key clone (its
+  bank is hidden by `:host([answer-key])`, layout) and the `.full-correct-response` class.
+  `stateFromContexts` and the `Stored*` types stay: stored 9.x sessions still need migrating.
+  QTI's own deprecations stay (`orientation`, `substring`).
 
 - **`qc-test-transform` and `qc-item-transform` are in 10.0; failed work stops the load**
   (2026-12-16, issue #601; the events themselves were decided 2026-12-12, "Hooks are events" below).

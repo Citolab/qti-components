@@ -1,68 +1,53 @@
 ---
 title: Deprecations
-description: What is deprecated, what replaces it, and what is planned to be removed in the next major release.
+description: What 10.0 removed from 9.x, what replaces it, and what is planned.
 ---
 
-Anything listed here still works. A removal only ever happens in a major release, and only after
-the member has been marked deprecated in a minor one. Each entry names what to use instead.
+10.0 has no deprecated names. Every name that 9.x or the 10.0 prereleases marked deprecated is
+gone: it is not sent, not handled and not read, and nothing warns. Each row below names what to use
+instead. The host migration notes say, per host, where it used the old name.
 
-How you are told:
+## Removed in 10.0
 
-- **`@deprecated` in the source.** It shows in your editor, in `tsc` and lint rules, and in the
-  custom-elements manifest. It only reaches you if you use TypeScript or typed JSX.
-- **A console warning**, for the few members where a host can act on it. It is printed once per
-  element and names the replacement. Marked below.
-- **The release notes and the host migration notes** for every change that touches the
-  Public API (in Storybook).
+| Removed                                                                                                             | Use instead                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `test-url` / `testURL` on `test-container`                                                                          | `src` on `qti-test`                                                                                         |
+| `test-navigation.qtiContext`                                                                                        | `qtiTest.qtiContext`: the same value, same behaviour                                                        |
+| `test-navigation.configContext`                                                                                     | the options on `qti-test`: attributes, or its `configContext`                                               |
+| `test-navigation.initContext`                                                                                       | `itemData` on `qti-test`: the same array                                                                    |
+| `auto-score-items` on `test-navigation`                                                                             | scoring that follows the test part's `submission-mode`; see [Delivery options](/qti-test/delivery-options/) |
+| `navigate = null` on `qti-test` (do not start)                                                                      | assign `state` (a promise is fine) and let the test start                                                   |
+| `disableAfterMaxReached`, `disableAfterIfMaxChoicesReached` in `configContext`                                      | `disable-at-max-choices` / `disableAtMaxChoices`                                                            |
+| `reportValidityAfterScoring` in `configContext`                                                                     | nothing: validity reports when an attempt ends; `validation-display-mode="none"` hides it                   |
+| `require-answer` on `test-end-attempt`                                                                              | `allow-skipping` and `validate-responses` on `qti-item-session-control`                                     |
+| `updateOutcomeVariable` on `qti-test` and on the item, `setOutcomeVariable` on the item                             | `setOutcomes([{ identifier, value }])`                                                                      |
+| `postLoadTestTransformCallback`, `postLoadTransformCallback` on `qti-test`                                          | the `qc-test-transform` and `qc-item-transform` events                                                      |
+| `qtiTest.testContext`, `qtiTest.sessionContext`                                                                     | `qtiTest.state` to persist, `item(id)` for one item, `view` on `qti-test`. Reading them gives `undefined`   |
+| `qti-test-context-updated` event                                                                                    | `qc-test-state-changed`, and `qtiTest.state` to restore                                                     |
+| `SessionContext.navItemLoading` and `navTestLoading`                                                                | nothing: the library never set them                                                                         |
+| `processResponse()`, `resetResponses()` on the item                                                                 | `endAttempt()` and `reset()` on `qti-item`, or on `qti-test` with the item's id                             |
+| `item.responses` (assigning it)                                                                                     | `item.variables`, or `state` on `qti-item`                                                                  |
+| `IInteraction`, `filterArgsForSpread`                                                                               | `RegisteredInteraction`, the `spreadArgs` directive                                                         |
+| every `cito-*` event; `qc-test-update-outcome`                                                                      | the `qc-*` name; `qc-test-set-outcomes` with `{ outcomes, itemId }`                                         |
+| `qc-feedback-show`, `qc-feedback-hide` (10.0 prereleases)                                                           | `qc-item-feedback-show`, `qc-item-feedback-hidden`                                                          |
+| `qc-item-rubric-placement` (10.0 prereleases)                                                                       | `qc-item-rubric-place`                                                                                      |
+| `qti-stamp-context-updated` from `<test-stamp>`                                                                     | `qc-stamp-context-updated`                                                                                  |
+| the `--cito-*` tokens, the `--test-button-*` slots                                                                  | the `--qc-*` tokens, the `--button-*` slots; see [Styling](/guides/styling/)                                |
+| the 9.x part and state names (`::part(drags)`, `:state(drag)`, `:state(correct-response)`, …) and `aria-ordervalue` | the names in the theme's `CONTRACT.md` §3. Parts and states are not host API: style with tokens             |
 
-## Removed in the next major release
+The types `TestContext`, `ItemContext` and `SessionContext` are still exported, because public
+declarations name them, but they are the engine's own shapes: what you store is `QtiTestState`, what
+a plugin reads is `ComputedContext`. A session stored by 9.x restores through `stateFromContexts`;
+see [Persist & restore](/qti-test/persist-and-restore/).
 
-| Deprecated                                                                              | Use instead                                                                                                 | Console warning |
-| --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- | --------------- |
-| `test-navigation.qtiContext`                                                            | `qtiTest.qtiContext`: the same value, same behaviour                                                        | yes, on write   |
-| `qti-test-context-updated` event                                                        | `qc-test-state-changed`, and `qtiTest.state` to restore                                                     | no              |
-| `SessionContext.navItemLoading` and `navTestLoading`                                    | nothing: the library never set them                                                                         | no              |
-| `test-url` / `testURL` on `test-container`                                              | `src` on `qti-test`                                                                                         | yes             |
-| `navigate = null` on `qti-test` (do not start)                                          | assign `state` (a promise is fine) and let the test start                                                   | yes             |
-| `test-navigation.configContext`                                                         | the options on `qti-test`: attributes, or its `configContext`                                               | yes, on write   |
-| `disableAfterMaxReached`, `disableAfterIfMaxChoicesReached` in `configContext`          | `disable-at-max-choices` / `disableAtMaxChoices`                                                            | yes             |
-| `auto-score-items` on `test-navigation`                                                 | scoring that follows the test part's `submission-mode`; see [Delivery options](/qti-test/delivery-options/) | yes             |
-| `reportValidityAfterScoring` in `configContext`                                         | nothing: validity reports when an attempt ends; `validation-display-mode="none"` hides it                   | yes             |
-| `require-answer` on `test-end-attempt`                                                  | `allow-skipping` and `validate-responses` on `qti-item-session-control`                                     | yes             |
-| `test-navigation.initContext`                                                           | `itemData` on `qti-test`: the same array                                                                    | yes, on write   |
-| `updateOutcomeVariable` on `qti-test` and on the item, `setOutcomeVariable` on the item | `setOutcomes([{ identifier, value }])`                                                                      | yes             |
-| `qc-test-update-outcome` request                                                        | `qc-test-set-outcomes` with `{ outcomes, itemId }`                                                          | yes             |
-| `qtiTest.testContext`                                                                   | `qtiTest.state` to persist, `computedContext` in a plugin, `item(id)` for one item                          | yes, on write   |
-| `qtiTest.sessionContext`                                                                | `qtiTest.state` to persist, `computedContext` in a plugin, `view` on `qti-test`                             | no              |
-| `postLoadTestTransformCallback` on `qti-test`                                           | the `qc-test-transform` event                                                                               | yes             |
-| `postLoadTransformCallback` on `qti-test`                                               | the `qc-item-transform` event                                                                               | yes             |
-| `qc-feedback-show`, `qc-feedback-hide` (10.0 prereleases)                               | `qc-item-feedback-show`, `qc-item-feedback-hidden`                                                          | no              |
-| `qc-item-rubric-placement` (10.0 prereleases), `cito-item-rubric-placement`             | `qc-item-rubric-place`                                                                                      | no              |
-| `TestContext`, `ItemContext`, `SessionContext` types                                    | `QtiTestState` for what you store, `ComputedContext` for what a plugin reads                                | no              |
+## Planned
 
-Assigning `testContext` is ignored (it is derived from the test's state); reading it and
-`sessionContext` keeps working until the next major.
+Decided, not built yet.
 
-`test-navigation.qtiContext` and `test-navigation.configContext` are aliases today: they read and
-write the enclosing `qti-test`'s value, so setting the shuffle seed or an option there keeps working. See [Persist & restore](/qti-test/persist-and-restore/).
+| Planned                                                                | Replacement                                                |
+| ---------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Dispatching `qc-test-switch-view` and `test-show-candidate-correction` | a `view` property and a `showCandidateCorrection` method   |
+| `test-show-correct-response`                                           | the `<template>`-driven pattern used by `test-view-toggle` |
 
-## Planned, not yet marked in the source
-
-These are decided but not deprecated in code yet, so nothing warns about them.
-
-| Planned                                                                | Replacement                                              |
-| ---------------------------------------------------------------------- | -------------------------------------------------------- |
-| Dispatching `qc-test-switch-view` and `test-show-candidate-correction` | a `view` property and a `showCandidateCorrection` method |
-
-## Deprecated, no removal date
-
-| Deprecated                             | Use instead                                                | Console warning |
-| -------------------------------------- | ---------------------------------------------------------- | --------------- |
-| `item.responses`                       | `item.variables`                                           | no              |
-| `qti-choice-interaction` `orientation` | the `qti-orientation-horizontal` / `-vertical` classes     | no              |
-| `IInteraction`                         | `RegisteredInteraction`                                    | no              |
-| `test-show-correct-response`           | the `<template>`-driven pattern used by `test-view-toggle` | no              |
-| `filterArgsForSpread`                  | the `spreadArgs` directive                                 | no              |
-
-"No removal date" means it is marked deprecated and will be removed in a later major release, not
-the next one. It moves to the first table when a date is set.
+`orientation` on `qti-choice-interaction` is QTI's own attribute, which QTI 3 deprecates for the
+`qti-orientation-*` classes; it keeps working as QTI defines it.

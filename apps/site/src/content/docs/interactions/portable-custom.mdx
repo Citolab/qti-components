@@ -6,22 +6,22 @@ description: qti-portable-custom-interaction — host a QTI 3 Portable Custom In
 **Portable Custom Interaction (PCI)** — hosts an IMS QTI 3 [Portable Custom Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.jsncxx6a57ao) inside an iframe and bridges response/state/configuration between the item runtime and the PCI's AMD module. This is the modern successor to the legacy [Custom interaction](/interactions/custom/) (CES) mechanism.
 
 :::note
-No live example on this page yet. Real PCI packages *do* exist in this repo (e.g. `public/assets/qti-portable-interaction/baking_soda/`) and could power a working demo, but wiring one up (RequireJS bootstrapping, the iframe handshake, asset paths) is more involved than the other interaction pages and hasn't been done yet — worth a follow-up if a live PCI demo is wanted here.
+No live example on this page yet. Real PCI packages _do_ exist in this repo (e.g. `public/assets/qti-portable-interaction/baking_soda/`) and could power a working demo, but wiring one up (RequireJS bootstrapping, the iframe handshake, asset paths) is more involved than the other interaction pages and hasn't been done yet — worth a follow-up if a live PCI demo is wanted here.
 :::
 
 ## `qti-portable-custom-interaction`
 
-| Attribute | Notes |
-|---|---|
-| `module` | AMD module id to load via RequireJS, e.g. `"pci-getallen"`. |
-| `custom-interaction-type-identifier` | The PCI's type identifier (spec prefers a URN, e.g. `urn:fdc:hmhco.com:pci:shading`). |
-| `data-require-paths` | JSON object of RequireJS `paths` overrides. |
-| `data-require-shim` | JSON object of RequireJS `shim` config. |
-| `data-require-js-url` | A RequireJS to load inside the iframe instead of the inlined copy. |
-| `data-components-cdn-url` | A qti-components bundle (ES module) to import inside the iframe, e.g. your own copy of `@citolab/qti-components/cdn/index.js`. Not loaded when absent. |
-| `data-components-css-url` | A stylesheet to link inside the iframe, e.g. your own copy of `@citolab/qti-components/item.css`. Not loaded when absent. |
-| `data-base-url` | Base URL prefix used to resolve module paths and assets. |
-| any other `data-*` | Forwarded (hyphenated key, normalized) into the PCI's `properties` object. |
+| Attribute                            | Notes                                                                                                                                                  |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `module`                             | AMD module id to load via RequireJS, e.g. `"pci-getallen"`.                                                                                            |
+| `custom-interaction-type-identifier` | The PCI's type identifier (spec prefers a URN, e.g. `urn:fdc:hmhco.com:pci:shading`).                                                                  |
+| `data-require-paths`                 | JSON object of RequireJS `paths` overrides.                                                                                                            |
+| `data-require-shim`                  | JSON object of RequireJS `shim` config.                                                                                                                |
+| `data-require-js-url`                | A RequireJS to load inside the iframe instead of the inlined copy.                                                                                     |
+| `data-components-cdn-url`            | A qti-components bundle (ES module) to import inside the iframe, e.g. your own copy of `@citolab/qti-components/cdn/index.js`. Not loaded when absent. |
+| `data-components-css-url`            | A stylesheet to link inside the iframe, e.g. your own copy of `@citolab/qti-components/item.css`. Not loaded when absent.                              |
+| `data-base-url`                      | Base URL prefix used to resolve module paths and assets.                                                                                               |
+| any other `data-*`                   | Forwarded (hyphenated key, normalized) into the PCI's `properties` object.                                                                             |
 
 The PCI runs in a `srcdoc` iframe that loads nothing from a public CDN: RequireJS and the QTI 3 shared vocabulary
 stylesheet (`qti-layout-row`, `qti-well`, `qti-padding-*`, …) are inlined from this version of qti-components. The item's
@@ -29,12 +29,12 @@ stylesheet (`qti-layout-row`, `qti-well`, `qti-padding-*`, …) are inlined from
 
 ## Child elements
 
-| Element | Purpose |
-|---|---|
-| `<qti-interaction-modules>` / `<qti-interaction-module id="..." primary-path="...">` | Per-module RequireJS path overrides. |
-| `<qti-interaction-markup>` | Raw markup forwarded into the iframe as the PCI's container content. |
-| `<qti-template-variable template-identifier="...">` | Resolves a template variable and passes it to the PCI. |
-| `<qti-context-variable identifier="...">` | Resolves a context variable (including `QTI_CONTEXT`) for the PCI. |
+| Element                                                                              | Purpose                                                              |
+| ------------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `<qti-interaction-modules>` / `<qti-interaction-module id="..." primary-path="...">` | Per-module RequireJS path overrides.                                 |
+| `<qti-interaction-markup>`                                                           | Raw markup forwarded into the iframe as the PCI's container content. |
+| `<qti-template-variable template-identifier="...">`                                  | Resolves a template variable and passes it to the PCI.               |
+| `<qti-context-variable identifier="...">`                                            | Resolves a context variable (including `QTI_CONTEXT`) for the PCI.   |
 
 ## Module contract
 

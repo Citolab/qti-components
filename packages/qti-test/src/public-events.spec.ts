@@ -26,26 +26,8 @@ describe('public events', () => {
     for (const name of Object.keys(PUBLIC_EVENTS)) expect(text, name).toContain(`'${name}'`);
   });
 
-  it('every declared name uses the qc- prefix, and its alias, if it had a 9.x name, the cito- prefix', () => {
-    for (const [name, { deprecated }] of Object.entries(PUBLIC_EVENTS)) {
-      expect(name.startsWith('qc-')).toBe(true);
-      if (deprecated !== undefined) expect(deprecated).toBe(name.replace(/^qc-/, 'cito-'));
-    }
-  });
-
-  it('only events new in 10.0 have no cito- alias', () => {
-    const withoutAlias = Object.entries(PUBLIC_EVENTS)
-      .filter(([, { deprecated }]) => deprecated === undefined)
-      .map(([name]) => name);
-    expect(withoutAlias).toEqual([
-      'qc-test-set-outcomes',
-      'qc-test-update-comment',
-      'qc-test-state-refused',
-      'qc-test-time-up',
-      'qc-test-part-submitted',
-      'qc-test-transform',
-      'qc-item-transform'
-    ]);
+  it('every declared name uses the qc- prefix', () => {
+    for (const name of Object.keys(PUBLIC_EVENTS)) expect(name.startsWith('qc-'), name).toBe(true);
   });
 
   it('no source dispatches or listens to a cito- or 7.x name directly', () => {
@@ -65,7 +47,7 @@ describe('public events', () => {
 });
 
 describe('dispatchPublic / listenPublic', () => {
-  it('sends both names, and a listener runs once for them', () => {
+  it('sends only the qc- name', () => {
     const el = document.createElement('div');
     const names: string[] = [];
     el.addEventListener('cito-test-navigate', e => names.push(e.type));
@@ -75,25 +57,8 @@ describe('dispatchPublic / listenPublic', () => {
 
     dispatchPublic(el, 'qc-test-navigate', { type: 'item', id: 'i1' });
 
-    expect(names).toEqual(['qc-test-navigate', 'cito-test-navigate']);
+    expect(names).toEqual(['qc-test-navigate']);
     expect(handled).toBe(1);
-  });
-
-  it('a host that sends only the old name is still handled', () => {
-    const el = document.createElement('div');
-    let detail: unknown;
-    listenPublic(el, 'qc-test-navigate', e => (detail = e.detail));
-    el.dispatchEvent(new CustomEvent('cito-test-navigate', { detail: { type: 'item', id: 'i2' } }));
-    expect(detail).toEqual({ type: 'item', id: 'i2' });
-  });
-
-  it('a notification is sent under its qc- name and then its cito- alias', () => {
-    const el = document.createElement('div');
-    const seen: string[] = [];
-    el.addEventListener('qc-test-navigated', e => seen.push(e.type));
-    el.addEventListener('cito-test-navigated', e => seen.push(e.type));
-    dispatchPublic(el, 'qc-test-navigated', { type: 'item', id: 'i1' });
-    expect(seen).toEqual(['qc-test-navigated', 'cito-test-navigated']);
   });
 
   it('a second dispatch with the same detail object is handled again', () => {

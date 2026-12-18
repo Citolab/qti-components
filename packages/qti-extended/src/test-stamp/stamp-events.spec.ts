@@ -22,9 +22,7 @@ describe("the stamp's event", () => {
     expect([...used]).toEqual(Object.keys(STAMP_EVENTS));
   });
 
-  it('is qc-, with its old qti- name as the alias', () => {
-    expect(STAMP_EVENTS).toEqual({
-      'qc-stamp-context-updated': { kind: 'notification', deprecated: 'qti-stamp-context-updated' }
-    });
+  it('is qc-, with no alias', () => {
+    expect(STAMP_EVENTS).toEqual({ 'qc-stamp-context-updated': { kind: 'notification' } });
   });
 });

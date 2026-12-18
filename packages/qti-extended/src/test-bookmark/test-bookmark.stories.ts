@@ -47,9 +47,9 @@ export default meta;
 export const Default: Story = {
   tags: ['no-tests'],
   render: args =>
-    html` <qti-test navigate="item">
+    html` <qti-test src=${SHOWCASE_TEST} navigate="item">
       <test-navigation>
-        <test-container test-url=${SHOWCASE_TEST}></test-container>
+        <test-container></test-container>
         ${template(args)}
       </test-navigation>
     </qti-test>`
@@ -73,7 +73,7 @@ const deepAll = <T extends Element>(root: ParentNode, selector: string): T[] => 
  */
 export const HorizontalPlayer: Story = {
   render: () => html`
-    <qti-test navigate="item">
+    <qti-test src=${TEST_URL} navigate="item">
       <test-navigation>
         <div class="border rounded-lg bg-white p-0 flex flex-col h-[calc(100dvh-2rem)] overflow-hidden">
           <header class="flex items-center justify-between gap-3 px-3 py-2 border-b">
@@ -81,7 +81,7 @@ export const HorizontalPlayer: Story = {
             <test-bookmark aria-label="Bookmark this item"></test-bookmark>
           </header>
           <div class="flex-1 min-h-0 overflow-auto p-4">
-            <test-container test-url=${TEST_URL}></test-container>
+            <test-container></test-container>
           </div>
           <footer class="flex items-center justify-between gap-3 px-3 py-2 border-t">
             <test-prev>Previous</test-prev>
@@ -142,7 +142,7 @@ export const HorizontalPlayer: Story = {
  */
 export const VerticalPlayer: Story = {
   render: () => html`
-    <qti-test navigate="section">
+    <qti-test src=${TEST_URL} navigate="section">
       <template item-ref>
         <div
           style="display: flex; align-items: center; justify-content: space-between; padding: 0.5rem 0.75rem; border-bottom: 1px solid #0002; font-size: 0.875rem"
@@ -170,7 +170,7 @@ export const VerticalPlayer: Story = {
             </test-stamp>
           </header>
           <div class="flex-1 min-h-0 overflow-auto p-4">
-            <test-container test-url=${TEST_URL}></test-container>
+            <test-container></test-container>
           </div>
           <footer class="flex items-center gap-3 px-3 py-2 border-t">
             <test-stamp class="flex flex-wrap gap-1">

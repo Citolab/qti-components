@@ -24,13 +24,14 @@ import type { QtiContext } from '@qti-components/base';
 import { QtiExpression } from '@qti-components/base';
 import type { QtiItemState } from '@qti-components/base';
 import { QtiModalFeedback } from '@qti-components/elements/elements';
+import { SESSION_CONTEXT } from '@qti-components/base/internal';
 import { SessionContext } from '@qti-components/base';
 import type { SubmittedTestContext } from '@qti-components/base';
 import type { TemplateFunction } from '@heximal/templates';
 import { TemplateResult } from 'lit';
+import { TEST_CONTEXT } from '@qti-components/base/internal';
 import type { TestContext } from '@qti-components/base';
 import type { TimeUp } from '@qti-components/delivery';
-import type { transformItemApi } from '@qti-components/transformers';
 import type { transformTestApi } from '@qti-components/transformers';
 import { VariableDeclaration } from '@qti-components/base';
 import type { VariableValue } from '@qti-components/base';
@@ -55,10 +56,6 @@ export interface Condition extends Element {
 export interface IMyQtiTest {
     // (undocumented)
     configContext: ConfigContext;
-    // @deprecated (undocumented)
-    sessionContext: Readonly<SessionContext>;
-    // @deprecated (undocumented)
-    testContext: Readonly<TestContext>;
     updateItemVariables(itemRefID: string, variables: readonly ItemVariableValue[], state?: ItemContext['state']): void;
     view: View;
 }
@@ -84,13 +81,9 @@ export interface ITestNavigationMixin {
         isComplete: boolean;
     };
     // (undocumented)
-    navigate: 'item' | 'section' | null;
+    navigate: 'item' | 'section';
     // (undocumented)
     navigateTo(type: 'item' | 'section', id?: string): void;
-    // @deprecated
-    postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
-    // @deprecated
-    postLoadTransformCallback: PostLoadTransformCallback | null;
     // (undocumented)
     requestTimeout: number;
     // (undocumented)
@@ -106,7 +99,10 @@ export interface ITestProcessingMixin {
     // (undocumented)
     outcomeProcessing(): boolean;
     // (undocumented)
-    updateOutcomeVariable(identifier: string, value: string | string[] | undefined): void;
+    setOutcomes(outcomes: readonly {
+        identifier: string;
+        value: string | string[] | null | undefined;
+    }[], itemId?: string): void;
 }
 
 // @public (undocumented)
@@ -146,12 +142,6 @@ export interface NavigationTarget {
 
 // @internal
 export const pluginState: <K extends keyof QtiTestPluginState & string>(context: Pick<ComputedContext, "plugins"> | undefined, plugin: K) => QtiTestPluginState[K] | undefined;
-
-// @public
-export type PostLoadTestTransformCallback = (transformer: transformTestApi, testElement: QtiAssessmentTest) => transformTestApi | Promise<transformTestApi>;
-
-// @public
-export type PostLoadTransformCallback = (transformer: transformItemApi, itemRef: QtiAssessmentItemRef) => transformItemApi | Promise<transformItemApi>;
 
 // @public (undocumented)
 export interface PublicEventMap {
@@ -210,12 +200,6 @@ export interface PublicEventMap {
     'qc-test-update-comment': CustomEvent<{
         itemId: string;
         comment: string | null;
-    }>;
-    // @deprecated (undocumented)
-    'qc-test-update-outcome': CustomEvent<{
-        assessmentItemRefId: string;
-        outcomeVariableId: string;
-        value: number | string;
     }>;
     'qc-test-update-plugin-state': CustomEvent<{
         plugin: string;
@@ -566,8 +550,6 @@ export class TestContainer extends LitElement {
     // @internal
     testDoc: DocumentFragment | null;
     protected testHost?: TestHost;
-    // @deprecated (undocumented)
-    testURL: string | null;
     // @internal
     testXML: string | null;
     // (undocumented)
@@ -587,8 +569,6 @@ export class TestEndAttempt extends LitElement {
     item?: string;
     // (undocumented)
     render(): TemplateResult<1>;
-    // @deprecated
-    requireAnswer: boolean;
     // (undocumented)
     static styles: CSSResult;
     // (undocumented)
@@ -616,34 +596,17 @@ export class TestNavigation extends LitElement {
     constructor();
     protected get activeAssessmentItem(): QtiAssessmentItem | undefined;
     protected afterAttemptEnded(_assessmentItem: QtiAssessmentItem | undefined, _computedItem: ComputedItem | undefined, _done: boolean): void;
-    // @deprecated (undocumented)
-    autoScoreItems: boolean;
     // (undocumented)
     protected computedContext: ComputedContext;
     protected computedItemFor(identifier: string): ComputedItem | undefined;
-    // @deprecated (undocumented)
-    get configContext(): Readonly<ConfigContext>;
-    set configContext(value: Readonly<ConfigContext> | null | undefined);
     // (undocumented)
     connectedCallback(): void;
     // (undocumented)
     disconnectedCallback(): void;
     // (undocumented)
     identifier: string | undefined;
-    // @deprecated (undocumented)
-    get initContext(): {
-        identifier: string;
-        [key: string]: any;
-    }[];
-    set initContext(value: {
-        identifier: string;
-        [key: string]: any;
-    }[]);
     // Warning: (ae-forgotten-export) The symbol "ItemFactsByRef" needs to be exported by the entry point index.d.ts
     protected _itemFacts?: ItemFactsByRef;
-    // @deprecated (undocumented)
-    get qtiContext(): QtiContext;
-    set qtiContext(value: QtiContext);
     // (undocumented)
     render(): TemplateResult<1>;
     // (undocumented)

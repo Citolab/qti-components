@@ -33,13 +33,6 @@ export class TestContainer extends LitElement {
   customElementRegistry: CustomElementRegistry | null = null;
 
   /**
-   * @deprecated Set `src` on `qti-test`. The URL of the test to load, used only while the
-   * `qti-test` has no `src`. Warns once per element. Removed in 11.
-   */
-  @property({ type: String, attribute: 'test-url' })
-  testURL: string | null = null;
-
-  /**
    * A parsed HTML document
    *
    * @internal
@@ -56,7 +49,7 @@ export class TestContainer extends LitElement {
   testXML: string | null = null;
 
   /**
-   * The `qti-test` this container is in: its `src`, and the host's `postLoadTestTransformCallback`.
+   * The `qti-test` this container is in: its `src` and its seed.
    * The test re-sends itself when `src` changes, so this updates although the value is the same.
    */
   protected testHost?: TestHost;
@@ -81,9 +74,8 @@ export class TestContainer extends LitElement {
 
   /** Template content if provided */
   #templateContent: unknown = null;
-  /** The URL last loaded, so a re-sent test host or an unchanged alias does not load it again. */
+  /** The URL last loaded, so a re-sent test host does not load it again. */
   #loadedURL: string | null = null;
-  #warnedTestURL = false;
   #resolvedCustomElementRegistry: CustomElementRegistry | null = null;
 
   protected override createRenderRoot(): HTMLElement | DocumentFragment {
@@ -100,20 +92,13 @@ export class TestContainer extends LitElement {
     );
   }
 
-  /** The URL to load: the test's `src`, else the deprecated `test-url`. */
+  /** The URL to load: the test's `src`. */
   get #url(): string | null {
-    return this.testHost?.src || this.testURL || null;
+    return this.testHost?.src || null;
   }
 
   protected override updated(changed: PropertyValues): void {
     super.updated(changed);
-    if (changed.has('testURL') && this.testURL && !this.#warnedTestURL) {
-      this.#warnedTestURL = true;
-      console.warn(
-        '[qti-components] `test-url` / `testURL` on `<test-container>` is deprecated and will be removed in 11. ' +
-          'Set `src` on `<qti-test>` instead.'
-      );
-    }
     const url = this.#url;
     if (url && url !== this.#loadedURL) {
       this.#loadedURL = url;
@@ -133,20 +118,8 @@ export class TestContainer extends LitElement {
     try {
       // The test is fetched while a promised state settles; only the selection waits for the seed.
       const [loaded, seed] = await Promise.all([qtiTransformTest().load(url), this.#seed()]);
-      let api = loaded.applySelection(seed).shuffleOrdering(seed);
-      const qtiTest = this.testHost;
-      await dispatchTransform(qtiTest ?? this, 'qc-test-transform', { transformer: api });
-      // The deprecated callback runs after the listeners, until 11.
-      if (qtiTest?.postLoadTestTransformCallback) {
-        // Create a temporary document to get the test element reference
-        const tempDoc = api.htmlDoc(this.#resolvedCustomElementRegistry ?? undefined);
-        const testElement = tempDoc.querySelector('qti-assessment-test') as any;
-
-        if (testElement) {
-          // Apply the callback with the test element
-          api = await qtiTest.postLoadTestTransformCallback(api, testElement);
-        }
-      }
+      const api = loaded.applySelection(seed).shuffleOrdering(seed);
+      await dispatchTransform(this.testHost ?? this, 'qc-test-transform', { transformer: api });
 
       // A newer URL was asked for while this one loaded: drop this one.
       if (url !== this.#loadedURL) return;

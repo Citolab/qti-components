@@ -14,11 +14,11 @@ const meta: Meta = {
 item points at the text with a \`qti-assessment-stimulus-ref\`, and a section groups the items that share it.
 
 \`\`\`html
-<qti-test navigate="section">
+<qti-test src="reading-test.xml" navigate="section">
   <div class="reading">
     <div data-stimulus-idref="Stimulus1"></div>   <!-- the text goes here -->
     <test-navigation>
-      <test-container test-url="reading-test.xml"></test-container>
+      <test-container></test-container>
     </test-navigation>
   </div>
 </qti-test>
@@ -50,11 +50,11 @@ export const TextBesideItsQuestions: StoryObj = {
         align-items: start;
       }
     </style>
-    <qti-test navigate="section">
+    <qti-test src="/assets/qti-assessment-stimulus-ref/unbelievable-night-test.xml" navigate="section">
       <div class="reading">
         <div data-stimulus-idref="Stimulus1"></div>
         <test-navigation>
-          <test-container test-url="/assets/qti-assessment-stimulus-ref/unbelievable-night-test.xml"></test-container>
+          <test-container></test-container>
         </test-navigation>
       </div>
     </qti-test>

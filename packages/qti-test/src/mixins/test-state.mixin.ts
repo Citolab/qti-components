@@ -1,3 +1,4 @@
+import { SESSION_CONTEXT, TEST_CONTEXT } from '@qti-components/base/internal';
 import { checkpointTiming, resumeTiming } from '@qti-components/delivery';
 
 import { qtiTestTiming, storedTiming } from '../internal/test-timing';
@@ -179,7 +180,7 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
     /** One plugin's entry, as JSON: the test stores it without reading it. `null` removes it. */
     #updatePluginState({ plugin, value }: { plugin: string; value: unknown }): void {
       if (typeof plugin !== 'string' || plugin === '') return;
-      const { [plugin]: _removed, ...others } = this.sessionContext.plugins ?? {};
+      const { [plugin]: _removed, ...others } = this[SESSION_CONTEXT].plugins ?? {};
       let next: Record<string, unknown> = others;
       if (value !== null && value !== undefined) {
         try {
@@ -189,13 +190,13 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
           return;
         }
       }
-      this.sessionContext = { ...this.sessionContext, plugins: next };
+      this[SESSION_CONTEXT] = { ...this[SESSION_CONTEXT], plugins: next };
     }
 
     get state(): QtiTestState {
       // The values come from the live delivery state; the position and plugins are not live yet
       // (roadmap 1 T8 decision 7) and are read from the session context, as `stateFromContexts` does.
-      const contexts = stateFromContexts(null, this.sessionContext);
+      const contexts = stateFromContexts(null, this[SESSION_CONTEXT]);
       const handedIn = this.deliveryState.submittedParts ?? [];
       const state: QtiTestState = {
         ...contexts,
@@ -260,10 +261,10 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
         return;
       }
 
-      const { navItemRefId, navSectionId } = this.sessionContext;
+      const { navItemRefId, navSectionId } = this[SESSION_CONTEXT];
       this.#apply(value);
 
-      const restored = this.sessionContext;
+      const restored = this[SESSION_CONTEXT];
       if (restored.navItemRefId && restored.navItemRefId !== navItemRefId) {
         this.#requestNavigation('item', restored.navItemRefId);
       } else if (!restored.navItemRefId && restored.navSectionId && restored.navSectionId !== navSectionId) {
@@ -273,7 +274,7 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
 
     protected override updated(changed: PropertyValues): void {
       super.updated(changed);
-      if (!this.#ready || !(changed.has('testContext') || changed.has('sessionContext'))) return;
+      if (!this.#ready || !(changed.has(TEST_CONTEXT) || changed.has(SESSION_CONTEXT))) return;
       this.#emit(false);
     }
 
@@ -317,8 +318,8 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
       // against the current position — sees the restored item as current and lets it load.
       // Plugins are replaced, not merged: a state without them clears what an earlier one left.
       const { timing: _timing, submittedParts: _handedIn, ...session } = state.session;
-      this.sessionContext = {
-        ...this.sessionContext,
+      this[SESSION_CONTEXT] = {
+        ...this[SESSION_CONTEXT],
         ...this.#validSession(session),
         plugins: state.session.plugins && typeof state.session.plugins === 'object' ? { ...state.session.plugins } : {}
       };
@@ -330,7 +331,7 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
      * (roadmap 1 T4, `plans/host-api-decisions.md` → Decided).
      */
     #warnLeftOut(state: QtiTestState): void {
-      const presented = new Set(this.testContext.items.map(item => item.identifier));
+      const presented = new Set(this[TEST_CONTEXT].items.map(item => item.identifier));
       const leftOut = state.test.items.map(item => item.identifier).filter(identifier => !presented.has(identifier));
       if (leftOut.length === 0) return;
       console.warn(
@@ -345,7 +346,7 @@ export const TestStateMixin = <T extends Constructor<TestBaseInterface>>(superCl
       return {
         ...(exists('qti-test-part', session.navPartId) ? { navPartId: session.navPartId } : {}),
         ...(exists('qti-assessment-section', session.navSectionId) ? { navSectionId: session.navSectionId } : {}),
-        ...(this.testContext.items.some(i => i.identifier === session.navItemRefId)
+        ...(this[TEST_CONTEXT].items.some(i => i.identifier === session.navItemRefId)
           ? { navItemRefId: session.navItemRefId }
           : {})
       };

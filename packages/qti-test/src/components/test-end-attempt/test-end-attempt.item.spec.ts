@@ -3,6 +3,8 @@ import '@citolab/qti-components';
 import { html, render } from 'lit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { SESSION_CONTEXT, TEST_CONTEXT } from '@qti-components/base/internal';
+
 import type { TestEndAttempt } from './test-end-attempt';
 import type { QtiTest } from '../qti-test/qti-test';
 import type { QtiAssessmentItemRef } from '../qti-assessment-item-ref/qti-assessment-item-ref';
@@ -66,7 +68,7 @@ describe('test-end-attempt for an item of its own', () => {
   const buttonOf = (identifier: string) => itemRef(identifier).querySelector<TestEndAttempt>('test-end-attempt')!;
   const numAttempts = (identifier: string) =>
     Number(
-      qtiTest.testContext.items
+      qtiTest[TEST_CONTEXT].items
         .find(i => i.identifier === identifier)
         ?.variables?.find(v => v.identifier === 'numAttempts')?.value
     ) || 0;
@@ -82,8 +84,8 @@ describe('test-end-attempt for an item of its own', () => {
     // Both items on screen, as with navigate="section"; ITEM-1 is the active one.
     itemRef('ITEM-1').xmlDoc = itemDoc('ITEM-1');
     itemRef('ITEM-2').xmlDoc = itemDoc('ITEM-2');
-    qtiTest.sessionContext = {
-      ...qtiTest.sessionContext,
+    qtiTest[SESSION_CONTEXT] = {
+      ...qtiTest[SESSION_CONTEXT],
       navPartId: 'P1',
       navSectionId: 'S1',
       navItemRefId: 'ITEM-1'

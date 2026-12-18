@@ -26,10 +26,15 @@
 /** The `qti-` elements that are ours, not 1EdTech's (CLAUDE.md → `qti-` belongs to 1EdTech). */
 export const OWN_QTI_TAGS = new Set(['qti-test', 'qti-item']);
 
-/** A public instance member: not private, protected, `#private` or static. */
+/**
+ * A public instance member: not private, protected, `#private`, symbol-keyed or static. A
+ * symbol-keyed member (`[TEST_CONTEXT]`) reaches the manifest with no name, or named `[KEY]`; a
+ * host cannot name it.
+ */
 export function isPublicMember(member) {
   if (member.static) return false;
-  if (member.name?.startsWith('#')) return false;
+  if (typeof member.name !== 'string' || member.name === '' || member.name.startsWith('[')) return false;
+  if (member.name.startsWith('#')) return false;
   return !member.privacy || member.privacy === 'public';
 }
 

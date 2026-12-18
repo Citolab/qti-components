@@ -146,7 +146,7 @@ and `false` unlocks them.
 
 ### Deprecated members (PR #225)
 
-Status: deprecated, removed in next major
+Status: deprecated, removed in next major — removed in 10.0, see “10.0 without the 9.x names” below
 Do: stop depending on `qti-test-context-updated`; `navItemLoading` / `navTestLoading` were never
 set.
 
@@ -445,7 +445,7 @@ Evidence: read from qti-components source; the host's tests were not checked for
 
 ### Public events renamed `qc-*` (feat/parts-states-vocabulary)
 
-Status: breaking for the 7.x names; `cito-*` deprecated, still sent for one major
+Status: breaking for the 7.x names; `cito-*` deprecated, still sent for one major — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `qti-request-navigation`, `on-test-switch-view`, `qti-test-loaded`, `qti-assessment-test-connected`, `qti-assessment-item-ref-connected`, `qti-interaction-changed`, `qti-outcome-changed`, `qti-rubric:discretionary-placement`, `qti-state-changed`
 Do: listen to and dispatch the `qc-*` names (`cito-test-navigate` → `qc-test-navigate`, `cito-test-rendered` →
 `qc-test-rendered`, `cito-item-response-changed` → `qc-item-response-changed`, …; same `detail`). The `cito-*`
@@ -640,7 +640,7 @@ Evidence: read from qti-components source and `frontend/player.html`, not run
 
 ### `src` on `qti-test`; `test-url` on `test-container` deprecated (roadmap 5 phase 2)
 
-Status: recommended (deprecated alias until 11)
+Status: recommended (deprecated alias until 11) — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `test-container` `test-url`
 Do: set the URL on the test instead of the container: `player.elements.test.setAttribute('src', …)`
 in place of `testContainer.setAttribute('test-url', …)` (`frontend/scripts/player/test/initTest.ts:56`).
@@ -735,7 +735,7 @@ Evidence: read from `projects/shared/src/lib/player/store/state.ts:22-30`, `stor
 
 ### `setOutcomes` replaces `updateOutcomeVariable` and `setOutcomeVariable` (roadmap 5, phase 6)
 
-Status: recommended; nothing breaks (the old names stay as deprecated aliases for one major, and
+Status: recommended; nothing breaks (the old names stay as deprecated aliases for one major, and — removed in 10.0, see “10.0 without the 9.x names” below
 `updateItemVariables` is not deprecated)
 Members: `setOutcomeVariable`, `updateItemVariables`, `setOutcomes` (new, on `qti-test`, `qti-item`
 and the item element)
@@ -760,7 +760,7 @@ Evidence: read from `projects/shared/src/lib/player/store/events.ts` and
 
 ### Delivery options are attributes; `configContext` merges (roadmap 5, phase 6)
 
-Status: recommended; one deprecated key
+Status: recommended; one deprecated key — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `configContext` on `qti-test` (`disableAfterIfMaxChoicesReached`, `inlineChoicePrompt`,
 `correctResponseMode`)
 Do: nothing is required. Each option is now an attribute on `qti-test` with a reflecting property,
@@ -772,7 +772,7 @@ Evidence: read from `projects/shared/src/lib/qti/qti-test.ts:68-80`, not run
 
 ### `itemData` on `qti-test` replaces `initContext`; `setOutcomes` ships (roadmap 5, phase 6)
 
-Status: deprecated; recommended
+Status: deprecated; recommended — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `initContext` (on `test-navigation`), `itemData` (new, on `qti-test`), `setOutcomes`
 Do: where the player still sets `initContext` (the T2b entry above names `updateItems.ts:58-67`),
 set `itemData` on `qti-test` instead, the same array; `initContext` is now an alias and warns once.
@@ -781,7 +781,7 @@ Evidence: today's checkout searched for `initContext`, none found; not run
 
 ### What you import is public; element classes as types (roadmap 5, phase 10)
 
-Status: recommended; `TestContext` and `ItemContext` deprecated
+Status: recommended; `TestContext` and `ItemContext` deprecated — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `TestContainer`, `IQtiTest`, `ITestNavigationMixin`, `QtiRubricBlock`, `QtiGapText`, `QtiSimpleAssociableChoice`, `TestContext`, `ItemContext`, `VariableValue`
 Do: nothing when you move from the `@kennisnet/qti-components` fork to `@citolab/qti-components`
 10: host-api.md lists all of these, so they are not stripped from the `.d.ts`. The element classes
@@ -793,7 +793,7 @@ Evidence: read from `projects/shared/src/lib/qti/{test-container,events,qti-test
 
 ### `testContext` and `sessionContext` deprecated; `view` on `qti-test` (roadmap 5, phase 10)
 
-Status: deprecated
+Status: deprecated — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `qtiTest.testContext` (read), `testContext.items[].href`
 Do: nothing for 10.0: reading `testContext` works until 11. Before 11, read `href` from the
 `qti-assessment-item-ref` (`check-item.ts:48`, see "`href` is not in `state`") and the values from
@@ -1110,3 +1110,29 @@ Do: where the host names the type of an item in `state.test.items`, import `QtiI
 `@citolab/qti-components` (or `@qti-components/base`) instead. The shape is the same, plus an optional
 `seed` that only a standalone `<qti-item>` fills; a stored state needs no change. No alias.
 Evidence: read from the `QtiTestStateItem` entries above, not run
+
+### 10.0 without the 9.x names (roadmap 5, phase 26 part A)
+
+Status: breaking
+Members: `testContext` / `TestContext` / `ItemContext` / `sessionContext`, `item.processResponse`,
+`item.setOutcomeVariable`, `testURL`, `postLoadTransformCallback`,
+`disableAfterIfMaxChoicesReached`, `::part(drags)`, the `cito-*` events
+Do: The rows of `plans/host-api.md` → Removed in 10.0 are the whole map. Nothing below warns any more:
+an old name is not sent, not handled, not read; a removed property is simply not there.
+
+- `testContext` and `sessionContext` are gone from `qti-test`: reading gives `undefined`, and
+  assigning sets a plain property that the test ignores. Persist and resume with `state`, read one item with
+  `qtiTest.item(id)`. The types stay exported.
+- `item.setOutcomeVariable(id, value)` (4) → `item.setOutcomes([{ identifier: id, value }])`.
+- `item.processResponse(false)` (6, the background scoring in `actions/submit.ts`) is internal now.
+  It is a run that does not count an attempt, and 10.0 has no public member for that:
+  `qtiTest.endAttempt(itemId)` counts one, so it is not a replacement. The method is still there;
+  calling it is at the player's own risk (it may change in any release) until the backend-scoring
+  hook of roadmap 5, phase 21 exists.
+- `testURL` (2) → `src` on `qti-test`.
+- `postLoadTransformCallback` (2) → a `qc-item-transform` listener; `detail.transformer` changes the
+  XML in place (`extendElementName` included).
+- `disableAfterIfMaxChoicesReached` → `disableAtMaxChoices`.
+- `::part(drags)` → `::part(bank)`; parts are ours now, so prefer a token where one exists.
+
+Evidence: counted by searching the player source (2026-12-18), not run

@@ -17,9 +17,6 @@
           "group": "Surface",
           "optional": false,
           "into": "--qti-color-base-100",
-          "aliases": [
-            "--cito-color-base-100"
-          ],
           "default": "light-dark(oklch(100% 0 none), oklch(20% 0 none))",
           "editor": {
             "key": "base100",
@@ -44,9 +41,6 @@
           "group": "Surface",
           "optional": false,
           "into": "--qti-color-base-content",
-          "aliases": [
-            "--cito-color-base-content"
-          ],
           "default": "light-dark(oklch(21% 0 none), oklch(96% 0 none))",
           "editor": {
             "key": "baseContent",
@@ -71,9 +65,6 @@
           "group": "Brand",
           "optional": false,
           "into": "--qti-color-primary",
-          "aliases": [
-            "--cito-color-primary"
-          ],
           "default": "light-dark(oklch(21% 0 none), oklch(96% 0 none))",
           "editor": {
             "key": "primary",
@@ -98,9 +89,6 @@
           "group": "Brand",
           "optional": false,
           "into": "--qti-color-primary-content",
-          "aliases": [
-            "--cito-color-primary-content"
-          ],
           "default": "light-dark(oklch(100% 0 none), oklch(21% 0 none))",
           "editor": {
             "key": "primaryContent",
@@ -125,9 +113,6 @@
           "group": "Brand",
           "optional": false,
           "into": "--qti-color-neutral",
-          "aliases": [
-            "--cito-color-neutral"
-          ],
           "default": "light-dark(oklch(17.76% 0 none), oklch(92% 0 none))",
           "editor": {
             "key": "neutral",
@@ -152,9 +137,6 @@
           "group": "Brand",
           "optional": false,
           "into": "--qti-color-neutral-content",
-          "aliases": [
-            "--cito-color-neutral-content"
-          ],
           "default": "light-dark(oklch(100% 0 none), oklch(17.76% 0 none))",
           "editor": {
             "key": "neutralContent",
@@ -172,9 +154,6 @@
           "group": "Brand",
           "optional": false,
           "into": "--qti-color-chip",
-          "aliases": [
-            "--cito-color-chip"
-          ],
           "default": "var(--qti-color-base-100)",
           "editor": {
             "key": "chip",
@@ -191,9 +170,6 @@
           "group": "Brand",
           "optional": false,
           "readIn": "packages/qti-theme/src/styles/qti-theme/qti-mixins.css",
-          "aliases": [
-            "--cito-color-chip-content"
-          ],
           "default": "inherit",
           "editor": {
             "key": "chipContent",
@@ -210,9 +186,6 @@
           "group": "Brand",
           "optional": true,
           "readIn": "packages/qti-theme/src/styles/qti-theme/qti-mixins.css",
-          "aliases": [
-            "--cito-color-chip-border"
-          ],
           "default": "var(--qti-component-border-color)",
           "editor": {
             "key": "chipBorder",
@@ -229,9 +202,6 @@
           "group": "Brand",
           "optional": true,
           "readIn": "packages/qti-theme/src/styles/qti-theme/qti-mixins.css",
-          "aliases": [
-            "--cito-color-drag-icon"
-          ],
           "default": "color-mix(in oklab, currentColor 40%, transparent)",
           "editor": {
             "key": "dragIcon",
@@ -248,7 +218,6 @@
           "group": "Brand",
           "optional": true,
           "into": "--qti-grip-width",
-          "aliases": [],
           "default": "0.25em",
           "editor": {
             "key": "dragIconSize",
@@ -265,9 +234,6 @@
           "group": "Brand",
           "optional": true,
           "into": "--qti-grip-mask",
-          "aliases": [
-            "--cito-icon-drag"
-          ],
           "default": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 16'%3E%3Ccircle cx='2' cy='3' r='1.4'/%3E%3Ccircle cx='2' cy='8' r='1.4'/%3E%3Ccircle cx='2' cy='13' r='1.4'/%3E%3C/svg%3E\")",
           "shown": "three dots",
           "editor": {
@@ -285,9 +251,6 @@
           "group": "Brand",
           "optional": true,
           "into": "--qti-drag-lift",
-          "aliases": [
-            "--cito-shadow-chip"
-          ],
           "default": "0 calc(2 * var(--qti-border-width)) 0 color-mix(in oklab, var(--qti-color-base-content) calc(var(--qti-depth) * 20%), transparent)",
           "shown": "a lift that follows `--qc-depth`",
           "editor": {
@@ -305,9 +268,6 @@
           "group": "Brand",
           "optional": true,
           "readIn": "packages/interactions/select-point-interaction/src/qti-select-point-interaction.styles.ts",
-          "aliases": [
-            "--cito-icon-marker"
-          ],
           "default": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 384 512'%3E%3Cpath d='M172.268 501.67C26.97 291.031 0 269.413 0 192 0 85.961 85.961 0 192 0s192 85.961 192 192c0 77.413-26.97 99.031-172.268 309.67-9.535 13.774-29.93 13.773-39.464 0zM192 272c44.183 0 80-35.817 80-80s-35.817-80-80-80-80 35.817-80 80 35.817 80 80 80z'/%3E%3C/svg%3E\")",
           "shown": "a pin",
           "editor": {
@@ -325,9 +285,6 @@
           "group": "Brand",
           "optional": true,
           "readIn": "packages/interactions/select-point-interaction/src/qti-select-point-interaction.styles.ts",
-          "aliases": [
-            "--cito-marker-anchor"
-          ],
           "default": "-100%",
           "editor": {
             "key": "markerAnchor",
@@ -344,9 +301,6 @@
           "group": "Brand",
           "optional": true,
           "into": "--qti-border-color",
-          "aliases": [
-            "--cito-color-border"
-          ],
           "default": "color-mix(in oklab, var(--qti-color-base-content) 45%, var(--qti-color-base-100))",
           "editor": {
             "key": "border",
@@ -364,10 +318,7 @@
           "group": "Brand",
           "optional": true,
           "into": "--qti-color-focus",
-          "aliases": [
-            "--cito-color-focus"
-          ],
-          "default": "var(--qc-color-primary, var(--cito-color-primary, light-dark(oklch(60% 0.15 250), oklch(72% 0.13 250))))",
+          "default": "var(--qc-color-primary, light-dark(oklch(60% 0.15 250), oklch(72% 0.13 250)))",
           "shown": "`--qc-color-primary`, else a mid blue",
           "editor": {
             "key": "focus",
@@ -384,7 +335,6 @@
           "group": "Brand",
           "optional": true,
           "readIn": "packages/qti-theme/src/styles/qti-theme/elements/qti-feedback-block.css",
-          "aliases": [],
           "default": "var(--qti-callout-bg)",
           "shown": "the bubble's light grey",
           "editor": {
@@ -402,7 +352,6 @@
           "group": "Brand",
           "optional": true,
           "readIn": "packages/qti-theme/src/styles/qti-theme/elements/qti-feedback-block.css",
-          "aliases": [],
           "default": null,
           "shown": "no bar",
           "editor": {
@@ -420,7 +369,6 @@
           "group": "Brand",
           "optional": true,
           "readIn": "packages/qti-theme/src/styles/qti-theme/elements/qti-feedback-block.css",
-          "aliases": [],
           "default": "var(--qti-feedback-shadow)",
           "shown": "a hard line below the bubble",
           "editor": {
@@ -446,9 +394,6 @@
           "group": "States",
           "optional": false,
           "into": "--qti-color-info",
-          "aliases": [
-            "--cito-color-info"
-          ],
           "default": "oklch(56.14% 0.1437 245.8)",
           "editor": {
             "key": "info",
@@ -473,9 +418,6 @@
           "group": "States",
           "optional": false,
           "into": "--qti-color-success",
-          "aliases": [
-            "--cito-color-success"
-          ],
           "default": "oklch(53.64% 0.166 139.96)",
           "editor": {
             "key": "success",
@@ -500,9 +442,6 @@
           "group": "States",
           "optional": false,
           "into": "--qti-color-warning",
-          "aliases": [
-            "--cito-color-warning"
-          ],
           "default": "oklch(79.62% 0.1708 71.71)",
           "editor": {
             "key": "warning",
@@ -527,9 +466,6 @@
           "group": "States",
           "optional": false,
           "into": "--qti-color-error",
-          "aliases": [
-            "--cito-color-error"
-          ],
           "default": "oklch(56.75% 0.2329 29.23)",
           "editor": {
             "key": "error",
@@ -550,9 +486,6 @@
           "group": "Shape",
           "optional": false,
           "into": "--qti-radius-field",
-          "aliases": [
-            "--cito-radius-field"
-          ],
           "default": "0.2rem",
           "editor": {
             "key": "radiusField",
@@ -576,9 +509,6 @@
           "group": "Shape",
           "optional": false,
           "into": "--qti-radius-selector",
-          "aliases": [
-            "--cito-radius-selector"
-          ],
           "default": "var(--qti-border-radius)",
           "editor": {
             "key": "radiusSelector",
@@ -602,9 +532,6 @@
           "group": "Shape",
           "optional": false,
           "into": "--qti-radius-box",
-          "aliases": [
-            "--cito-radius-box"
-          ],
           "default": "var(--qti-border-radius)",
           "editor": {
             "key": "radiusBox",
@@ -631,9 +558,6 @@
           "group": "Shape",
           "optional": false,
           "into": "--qti-border-width",
-          "aliases": [
-            "--cito-border-width"
-          ],
           "default": "1px",
           "editor": {
             "key": "borderWidth",
@@ -660,7 +584,6 @@
           "group": "Size",
           "optional": false,
           "into": "--qti-spacing",
-          "aliases": [],
           "default": "0.5rem",
           "editor": {
             "key": "spacing",
@@ -683,9 +606,6 @@
           "group": "Size",
           "optional": false,
           "into": "--qti-size-selector",
-          "aliases": [
-            "--cito-size-selector"
-          ],
           "default": "0.25em",
           "editor": {
             "key": "sizeSelector",
@@ -712,9 +632,6 @@
           "group": "Size",
           "optional": false,
           "into": "--qti-size-field",
-          "aliases": [
-            "--cito-size-field"
-          ],
           "default": "0.125rem",
           "editor": {
             "key": "sizeField",
@@ -737,9 +654,6 @@
           "group": "Type",
           "optional": false,
           "readIn": "packages/qti-theme/src/styles/qti-theme/reset.css",
-          "aliases": [
-            "--cito-font-family"
-          ],
           "default": "inherit",
           "editor": {
             "key": "fontFamily",
@@ -756,7 +670,6 @@
           "group": "Type",
           "optional": false,
           "readIn": "packages/qti-theme/src/styles/qti-theme/reset.css",
-          "aliases": [],
           "default": "inherit",
           "editor": {
             "key": "fontFamilyHeading",
@@ -774,7 +687,6 @@
           "group": "Type",
           "optional": false,
           "into": "--qti-field-line-height",
-          "aliases": [],
           "default": "1.5",
           "editor": {
             "key": "lineHeight",
@@ -797,9 +709,6 @@
           "group": "Feel",
           "optional": false,
           "into": "--qti-depth",
-          "aliases": [
-            "--cito-depth"
-          ],
           "default": "0",
           "editor": {
             "key": "depth",
@@ -822,7 +731,6 @@
           "group": "Feel",
           "optional": false,
           "into": "--qti-motion",
-          "aliases": [],
           "default": "1",
           "editor": {
             "key": "motion",
@@ -845,7 +753,6 @@
           "group": "Feel",
           "optional": false,
           "into": "--qti-border-style",
-          "aliases": [],
           "default": "solid",
           "editor": {
             "key": "borderStyle",

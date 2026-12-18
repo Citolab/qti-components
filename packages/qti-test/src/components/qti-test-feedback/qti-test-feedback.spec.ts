@@ -67,7 +67,7 @@ describe('qti-test-feedback', () => {
         </qti-test>`;
       const test = container.querySelector('qti-test') as QtiTest;
       await expect.poll(() => test.getOutcome('FEEDBACK')).toBeTruthy();
-      test.updateOutcomeVariable('FEEDBACK', value);
+      test.setOutcomes([{ identifier: 'FEEDBACK', value: value }]);
       return test;
     };
 

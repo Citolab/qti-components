@@ -133,7 +133,7 @@ qtiTest.addEventListener('qc-item-attempt-ended', e => {
 });
 ```
 
-It is not sent for a run that does not count (`processResponse(false)`, an end-attempt button with `count-attempt="false"`) or for `setOutcomes()`. With `auto-score-items` every change is an attempt, so it follows every change. An item of a simultaneous part that was never rendered gets no event: `qc-test-part-submitted` (`{ testPart, items }`) covers it.
+It is not sent for a run that does not count (an end-attempt button with `count-attempt="false"`) or for `setOutcomes()`. An item of a simultaneous part that was never rendered gets no event: `qc-test-part-submitted` (`{ testPart, items }`) covers it.
 
 ## The solution state: `showSolution()`
 

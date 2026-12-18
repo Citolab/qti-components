@@ -34,9 +34,9 @@ const meta: Meta = {
 export default meta;
 
 const render = () => html`
-  <qti-test navigate="item">
+  <qti-test src=${BRANCH_ON_TEST_OUTCOME_TEST} navigate="item">
     <test-navigation>
-      <test-container test-url=${BRANCH_ON_TEST_OUTCOME_TEST}></test-container>
+      <test-container></test-container>
       <test-end-attempt>End Attempt</test-end-attempt>
       <test-next>Next</test-next>
     </test-navigation>

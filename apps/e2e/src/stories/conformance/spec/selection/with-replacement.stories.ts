@@ -27,9 +27,9 @@ const meta: Meta = {
   title: 'QTI behaviour/Selection with replacement',
   tags: ['!autodocs', 'qti-spec'],
   render: () => html`
-    <qti-test navigate="item" .qtiContext=${{ QTI_CONTEXT: { seed: 'with-replacement' } }}>
+    <qti-test src=${WITH_REPLACEMENT_TEST} navigate="item" .qtiContext=${{ QTI_CONTEXT: { seed: 'with-replacement' } }}>
       <test-navigation>
-        <test-container test-url=${WITH_REPLACEMENT_TEST}></test-container>
+        <test-container></test-container>
         <test-prev>Previous</test-prev>
         <test-next>Next</test-next>
       </test-navigation>
@@ -66,7 +66,7 @@ export const AnItemSelectedTwiceIsTwoItemSessions: Story = {
 
     await step('The test presents 3 items from 2: each once, then the luggage question again', async () => {
       await seesLuggageQuestion(canvasElement);
-      expect(candidate.test().testContext.items.map(item => item.identifier)).toEqual([
+      expect(candidate.test().state.test.items.map(item => item.identifier)).toEqual([
         'ITM-choice',
         'ITM-choice#2',
         'ITM-text'
@@ -109,9 +109,13 @@ export const AnItemSelectedTwiceIsTwoItemSessions: Story = {
 export const OutcomeProcessingReadsEachInstance: Story = {
   parameters: { testTimeout: 60000 },
   render: () => html`
-    <qti-test navigate="item" .qtiContext=${{ QTI_CONTEXT: { seed: 'with-replacement' } }}>
+    <qti-test
+      src=${WITH_REPLACEMENT_LOOKUPS_TEST}
+      navigate="item"
+      .qtiContext=${{ QTI_CONTEXT: { seed: 'with-replacement' } }}
+    >
       <test-navigation>
-        <test-container test-url=${WITH_REPLACEMENT_LOOKUPS_TEST}></test-container>
+        <test-container></test-container>
         <test-prev>Previous</test-prev>
         <test-next>Next</test-next>
         <test-end-attempt>End attempt</test-end-attempt>
@@ -166,9 +170,13 @@ export const OutcomeProcessingReadsEachInstance: Story = {
 export const SimultaneousPlainLookupReadsTheLastInstance: Story = {
   parameters: { testTimeout: 60000 },
   render: () => html`
-    <qti-test navigate="item" .qtiContext=${{ QTI_CONTEXT: { seed: 'with-replacement' } }}>
+    <qti-test
+      src=${WITH_REPLACEMENT_SIMULTANEOUS_TEST}
+      navigate="item"
+      .qtiContext=${{ QTI_CONTEXT: { seed: 'with-replacement' } }}
+    >
       <test-navigation>
-        <test-container test-url=${WITH_REPLACEMENT_SIMULTANEOUS_TEST}></test-container>
+        <test-container></test-container>
         <test-prev>Previous</test-prev>
         <test-next>Next</test-next>
       </test-navigation>

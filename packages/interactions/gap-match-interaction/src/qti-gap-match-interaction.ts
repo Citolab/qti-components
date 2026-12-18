@@ -46,7 +46,7 @@ import type { CSSResultGroup } from 'lit';
  * @public
  */
 export class QtiGapMatchInteraction extends DragDropSlottedSortableMixin(
-  DragDropSlottedMixin(Interaction, 'qti-gap-text', 'qti-gap', `slot[part~='drags']`),
+  DragDropSlottedMixin(Interaction, 'qti-gap-text', 'qti-gap', `slot[part~='bank']`),
   '[data-draggable="true"]'
 ) {
   static override styles: CSSResultGroup = styles;
@@ -56,7 +56,7 @@ export class QtiGapMatchInteraction extends DragDropSlottedSortableMixin(
 
   override render() {
     return html`<slot name="prompt"> </slot>
-      <slot part="bank drags" name="drags"></slot>
+      <slot part="bank" name="drags"></slot>
       <slot part="drops"></slot>
       <div role="alert" part="message" id="validation-message"></div>`;
   }

@@ -89,11 +89,11 @@ export class TestCharacterSheet extends LitElement {
         gap: 0.125rem;
         width: var(--test-character-sheet-width, 20em);
         max-width: calc(100vw - 1rem);
-        border: var(--qti-border-width, var(--qc-border-width, var(--cito-border-width, 1px))) solid
+        border: var(--qti-border-width, var(--qc-border-width, 1px)) solid
           var(--qti-border-color, color-mix(in oklab, CanvasText 45%, Canvas));
-        border-radius: var(--qti-radius-box, var(--qc-radius-box, var(--cito-radius-box, 0.5rem)));
-        background: var(--qti-color-base-100, var(--qc-color-base-100, var(--cito-color-base-100, Canvas)));
-        color: var(--qti-color-base-content, var(--qc-color-base-content, var(--cito-color-base-content, CanvasText)));
+        border-radius: var(--qti-radius-box, var(--qc-radius-box, 0.5rem));
+        background: var(--qti-color-base-100, var(--qc-color-base-100, Canvas));
+        color: var(--qti-color-base-content, var(--qc-color-base-content, CanvasText));
         box-shadow: 0 8px 24px -8px rgb(0 0 0 / 0.35);
         font: inherit;
       }

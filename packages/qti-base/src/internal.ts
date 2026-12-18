@@ -9,6 +9,7 @@ export { itemContext } from './context/item.context';
 export { computedItemContext } from './context/computed-item.context';
 export { itemContextVariables } from './context/types/item.types';
 export { INITIAL_SESSION_CONTEXT } from './context/session.context';
+export { SESSION_CONTEXT, TEST_CONTEXT } from './context/test-keys';
 export { INITIAL_TEST_CONTEXT, submittedTestContext } from './context/test.context';
 export { boxSizing } from './styles/box-sizing.styles';
 export { dropRegion } from './styles/drop-region.styles';

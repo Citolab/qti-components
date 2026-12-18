@@ -6,7 +6,10 @@ import { page } from 'vitest/browser';
 
 import { WITH_REPLACEMENT_LOOKUPS_TEST } from '../stories/conformance/spec/selection/selection.fixtures';
 
-import type { QtiTest, QtiTestState } from '@qti-components/test';
+import type { QtiTest, QtiTestState, TestTransformDetail } from '@qti-components/test';
+
+/** Changes the test XML as it loads, before it renders. */
+type TestTransform = (event: CustomEvent<TestTransformDetail>) => void;
 
 /**
  * A resumed test's outcome processing reads the answers that were submitted before, not the ones
@@ -28,7 +31,7 @@ describe('a resumed test reads the submitted answers (CitoTestUit)', () => {
    * The part with `max-attempts="0"`, as a package would carry it: the fixture has no
    * `qti-item-session-control`, so QTI's default of one attempt closes an item with one counted.
    */
-  const unlimitedAttempts: QtiTest['postLoadTestTransformCallback'] = transformer =>
+  const unlimitedAttempts: TestTransform = ({ detail: { transformer } }) =>
     transformer.fn(xml => {
       const part = xml.querySelector('qti-test-part')!;
       const control = xml.createElementNS(part.namespaceURI, 'qti-item-session-control');
@@ -36,16 +39,17 @@ describe('a resumed test reads the submitted answers (CitoTestUit)', () => {
       part.prepend(control);
     });
 
-  const mount = async (state: QtiTestState, transform?: QtiTest['postLoadTestTransformCallback']): Promise<QtiTest> => {
+  const mount = async (state: QtiTestState, transform?: TestTransform): Promise<QtiTest> => {
     host = document.createElement('div');
     render(
       html`<qti-test
+        src=${WITH_REPLACEMENT_LOOKUPS_TEST}
         navigate="item"
         .qtiContext=${{ QTI_CONTEXT: { seed: 'with-replacement' } }}
-        .postLoadTestTransformCallback=${transform}
+        @qc-test-transform=${transform}
       >
         <test-navigation>
-          <test-container test-url=${WITH_REPLACEMENT_LOOKUPS_TEST}></test-container>
+          <test-container></test-container>
         </test-navigation>
       </qti-test>`,
       host
@@ -53,7 +57,7 @@ describe('a resumed test reads the submitted answers (CitoTestUit)', () => {
     const qtiTest = host.querySelector('qti-test') as QtiTest;
     qtiTest.state = state;
     document.body.append(host);
-    await expect.poll(() => qtiTest.sessionContext.navItemRefId, { timeout: 5000 }).toBe('ITM-choice');
+    await expect.poll(() => qtiTest.state.session.navItemRefId, { timeout: 5000 }).toBe('ITM-choice');
     return qtiTest;
   };
 
@@ -113,12 +117,12 @@ describe('a resumed test reads the submitted answers (CitoTestUit)', () => {
     // resolves this locator, although the element is there, connected and visible.
     (otherChoice.element() as HTMLElement).click();
     await expect
-      .poll(() => qtiTest.testContext.items[0].variables.find(v => v.identifier === 'RESPONSE')?.value, {
+      .poll(() => qtiTest.state.test.items[0].variables.find(v => v.identifier === 'RESPONSE')?.value, {
         timeout: 5000
       })
       .not.toBe('ChoiceA');
     await expect
-      .poll(() => qtiTest.testContext.items[0].variables.find(v => v.identifier === 'RESPONSE')?.type, {
+      .poll(() => qtiTest.state.test.items[0].variables.find(v => v.identifier === 'RESPONSE')?.type, {
         timeout: 5000
       })
       .toBe('response');

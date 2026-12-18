@@ -477,18 +477,18 @@ export const DraggableContainerHasDropInDication: Story = {
     const gapG1 = assessmentItem.querySelector('qti-gap[identifier="G1"]') as QtiGapText;
     const qtiGapMatchInteraction = assessmentItem.querySelector('qti-gap-match-interaction') as QtiGapMatchInteraction;
 
-    await step('dragging a choice puts the interaction in the dropzone-active state', async () => {
-      // State, not CSS: while a choice is in flight the interaction exposes the `dragzone-active`
+    await step('dragging a choice puts the interaction in the drag-active state', async () => {
+      // State, not CSS: while a choice is in flight the interaction exposes the `drag-active`
       // custom state (see drag-drop-core.mixin), and the theme is free to paint that state however it
       // likes — a border, a background, an outline. Asserting the STATE keeps this test valid across
       // restyles of the drop indication (e.g. the drop-highlight border→background change) instead of
       // pinning it to a specific computed colour.
       const dragging = drag(gapTextWinter, { to: gapG1, duration: 400 });
-      await waitFor(() => expect(qtiGapMatchInteraction.matches(':state(dragzone-active)')).toBe(true));
+      await waitFor(() => expect(qtiGapMatchInteraction.matches(':state(drag-active)')).toBe(true));
       await dragging;
 
       // The transient drop-indication state clears once the drop completes.
-      expect(qtiGapMatchInteraction.matches(':state(dragzone-active)')).toBe(false);
+      expect(qtiGapMatchInteraction.matches(':state(drag-active)')).toBe(false);
       // …and the choice landed in the gap (chip lives in the gap's shadow root).
       expect((await within(gapG1).findAllByShadowText('winter')).length).toBeGreaterThan(0);
     });

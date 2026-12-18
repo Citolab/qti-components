@@ -53,16 +53,13 @@ const withoutSupportFor =
 
 const page = () =>
   html`<test-feature-support-check class="mb-2"></test-feature-support-check>
-    <qti-test navigate="item">
+    <qti-test src=${GETTING_STARTED_TEST} navigate="item">
       <test-navigation>
         <nav class="flex items-center gap-1 mb-2">
           <test-prev>Vorige</test-prev>
           <test-next>Volgende</test-next>
         </nav>
-        <test-container
-          test-url=${GETTING_STARTED_TEST}
-          class="block h-[24rem] overflow-auto border rounded"
-        ></test-container>
+        <test-container class="block h-[24rem] overflow-auto border rounded"></test-container>
       </test-navigation>
     </qti-test>`;
 

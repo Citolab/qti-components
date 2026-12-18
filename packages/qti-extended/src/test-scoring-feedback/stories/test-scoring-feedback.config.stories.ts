@@ -30,9 +30,14 @@ const markInformational = ({ detail }: CustomEvent<TestTransformDetail>) =>
   );
 
 const feedbackTest = (infoItemCategory?: string) =>
-  html`<qti-test navigate="item" .configContext=${{ infoItemCategory }} @qc-test-transform=${markInformational}>
+  html`<qti-test
+    src=${SCORING_TEST}
+    navigate="item"
+    .configContext=${{ infoItemCategory }}
+    @qc-test-transform=${markInformational}
+  >
     <test-navigation>
-      <test-container test-url=${SCORING_TEST}></test-container>
+      <test-container></test-container>
       <test-scoring-feedback
         data-informational="Dit is informatie, er valt niets te scoren."
         data-text-no-response="Je hebt nog geen antwoord gegeven."

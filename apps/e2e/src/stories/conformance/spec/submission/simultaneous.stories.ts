@@ -7,7 +7,10 @@ import { SIMULTANEOUS_TEST } from './submission.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import type { QtiAssessmentItem } from '@qti-components/elements';
-import type { QtiTest } from '@qti-components/test';
+import type { QtiTest, TestTransformDetail } from '@qti-components/test';
+
+/** Changes the test XML as it loads, before it renders. */
+type TestTransform = (event: CustomEvent<TestTransformDetail>) => void;
 
 /**
  * A test part with `submission-mode="simultaneous"` is a paper exam (QTI 3 info model §2.8.2,
@@ -29,9 +32,9 @@ const meta: Meta = {
 export default meta;
 
 const simultaneousTest = () => html`
-  <qti-test navigate="item">
+  <qti-test src=${SIMULTANEOUS_TEST} navigate="item">
     <test-navigation>
-      <test-container test-url=${SIMULTANEOUS_TEST}></test-container>
+      <test-container></test-container>
       <test-end-attempt>End Attempt</test-end-attempt>
       <test-submit>Submit</test-submit>
       <test-scoring-feedback
@@ -63,7 +66,7 @@ const candidate = async (canvasElement: HTMLElement) => {
 
   /** A variable of any item-ref, as the test holds it (also for an item not on screen). */
   const variableOf = (itemRef: string, identifier: string) =>
-    test.testContext.items.find(i => i.identifier === itemRef)?.variables.find(v => v.identifier === identifier)?.value;
+    test.state.test.items.find(i => i.identifier === itemRef)?.variables.find(v => v.identifier === identifier)?.value;
   /** A result the background run holds for an item until the part is submitted, as the saved state has it. */
   const pendingOf = (itemRef: string, identifier: string) =>
     test.state.test.items.find(i => i.identifier === itemRef)?.pendingOutcomes?.find(v => v.identifier === identifier)
@@ -108,8 +111,7 @@ const candidate = async (canvasElement: HTMLElement) => {
     },
     endAttemptButton,
     variableOf,
-    testOutcome: (identifier: string) =>
-      test.testContext.testOutcomeVariables?.find(v => v.identifier === identifier)?.value,
+    testOutcome: (identifier: string) => test.getOutcome(identifier)?.value,
     /** Whether the text is on screen in the item: hidden feedback has no layout box. */
     sees: (text: string) => {
       const node = withinLight(item).queryByText(text);
@@ -331,7 +333,7 @@ let now = 0;
 const clock = { now: () => now };
 
 /** The part gets a one-minute `qti-time-limits` as the test loads, where the XSD puts it. */
-const oneMinutePart: QtiTest['postLoadTestTransformCallback'] = async transformer =>
+const oneMinutePart: TestTransform = ({ detail: { transformer } }) =>
   transformer.fn(xml => {
     const part = xml.getElementsByTagName('qti-test-part')[0];
     const limits = xml.createElementNS(part.namespaceURI, 'qti-time-limits');
@@ -349,9 +351,9 @@ export const TimeUpSubmitsAndScoresThePart: StoryObj = {
   render: () => {
     now = 1_000_000;
     return html`
-      <qti-test navigate="item" .clock=${clock} .postLoadTestTransformCallback=${oneMinutePart}>
+      <qti-test src=${SIMULTANEOUS_TEST} navigate="item" .clock=${clock} @qc-test-transform=${oneMinutePart}>
         <test-navigation>
-          <test-container test-url=${SIMULTANEOUS_TEST}></test-container>
+          <test-container></test-container>
           <test-end-attempt>End Attempt</test-end-attempt>
           <test-submit>Submit</test-submit>
         </test-navigation>

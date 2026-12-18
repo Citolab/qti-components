@@ -39,9 +39,9 @@ const ITEM_3 = 'T1 - Text Entry Interaction';
 const STIMULUS_TEST = '/assets/qti-test-package-stimulus/assessment.xml';
 
 const testMarkup = (navigate: 'item' | 'section' = 'item', testUrl = '/assets/test-entry/assessment.xml') => html`
-  <qti-test navigate=${navigate}>
+  <qti-test src=${testUrl} navigate=${navigate}>
     <test-navigation>
-      <test-container test-url=${testUrl}></test-container>
+      <test-container></test-container>
       <test-prev>Previous</test-prev>
       <test-next>Next</test-next>
     </test-navigation>
@@ -96,7 +96,7 @@ export const NavigateToAnUnknownTargetKeepsTheItem: StoryObj = {
   play: async ({ canvasElement, step }) => {
     const test = testOf(canvasElement);
     const failed = fn();
-    test.addEventListener('cito-test-navigation-failed', failed);
+    test.addEventListener('qc-test-navigation-failed', failed);
     await loadedItem(canvasElement, ITEM_1);
 
     await step('to an item id the test does not have: it fails, the first item stays', async () => {
@@ -231,28 +231,6 @@ export const UpdateItemVariables: StoryObj = {
   }
 };
 
-/**
- * Deprecated, but both main hosts still depend on it, so it keeps firing until they have moved to
- * `qc-test-state-changed`. Remove this story together with the event.
- */
-export const DeprecatedContextUpdatedEvent: StoryObj = {
-  parameters: { testTimeout: 60000 },
-  render: () => html`<div data-testid="host">${testMarkup('item')}</div>`,
-  play: async ({ canvasElement }) => {
-    const test = testOf(canvasElement);
-    const updated = fn();
-    test.addEventListener('qti-test-context-updated', updated);
-
-    const item = await loadedItem(canvasElement, ITEM_1);
-    within(item).getByText('Correct').click();
-
-    await waitFor(() => expect(updated).toHaveBeenCalled());
-    const [event] = updated.mock.calls.at(-1) as [CustomEvent];
-    // The payload is the live test context: what the hosts read their answers from today.
-    expect(event.detail.items).toBeInstanceOf(Array);
-  }
-};
-
 /** The text in the closed trigger of an inline choice: the prompt, until something is picked. */
 const inlineChoicePrompt = (item: HTMLElement) =>
   item
@@ -264,16 +242,13 @@ const inlineChoicePrompt = (item: HTMLElement) =>
  * Mounts the stimulus test with `setup` applied before it attaches, and resolves once it has
  * loaded: navigating earlier is ignored, because there is no test document to navigate in yet.
  */
-const mountStimulusTest = async (
-  canvasElement: HTMLElement,
-  setup: (parts: { test: QtiTest; navigation: HTMLElement & { qtiContext: any } }) => void
-) => {
+const mountStimulusTest = async (canvasElement: HTMLElement, setup: (parts: { test: QtiTest }) => void) => {
   const host = hostOf(canvasElement);
   host.replaceChildren();
   const container = document.createElement('div');
   render(testMarkup('item', STIMULUS_TEST), container);
   const test = container.querySelector<QtiTest>('qti-test');
-  setup({ test, navigation: container.querySelector('test-navigation') });
+  setup({ test });
   const loaded = new Promise(resolve => test.addEventListener('qc-test-rendered', resolve, { once: true }));
   host.append(container);
   await loaded;
@@ -333,17 +308,17 @@ const choiceLabels = (item: HTMLElement) =>
 
 /** Mounts a fresh test whose session carries `seed`, and returns the order a shuffled item shows. */
 const shuffledOrder = async (canvasElement: HTMLElement, seed: string) => {
-  const test = await mountStimulusTest(canvasElement, ({ navigation }) => {
-    navigation.qtiContext = { QTI_CONTEXT: { ...navigation.qtiContext.QTI_CONTEXT, seed } };
+  const test = await mountStimulusTest(canvasElement, ({ test }) => {
+    test.qtiContext = { QTI_CONTEXT: { ...test.qtiContext.QTI_CONTEXT, seed } as QtiContext['QTI_CONTEXT'] };
   });
   test.navigateTo('item', 'ITM-choice_multiple');
   return choiceLabels(await loadedItem(canvasElement, 'Composition of Water'));
 };
 
 /**
- * The seed a host writes to `test-navigation.qtiContext` decides how choices are shuffled, so a
- * resumed session shows the same order. CitoTestUit generates one per session on its backend and
- * depends on exactly this. Phase 3 adds a provider on `qti-test`; this must keep working.
+ * The seed a host writes to `qti-test.qtiContext` decides how choices are shuffled, so a resumed
+ * session shows the same order. CitoTestUit generates one per session on its backend and depends on
+ * exactly this.
  */
 export const SeedFixesTheShuffle: StoryObj = {
   parameters: { testTimeout: 60000 },
@@ -357,173 +332,6 @@ export const SeedFixesTheShuffle: StoryObj = {
     expect(again).toEqual(first);
     expect(other).not.toEqual(first);
     expect([...other].sort()).toEqual([...first].sort());
-  }
-};
-
-/** The same, set where it now belongs: on `qti-test`. Same seed, same order as through the alias. */
-export const SeedOnQtiTest: StoryObj = {
-  parameters: { testTimeout: 60000 },
-  render: () => html`<div data-testid="host"></div>`,
-  play: async ({ canvasElement }) => {
-    const orderFor = async (seed: string) => {
-      const test = await mountStimulusTest(canvasElement, ({ test }) => {
-        test.qtiContext = { QTI_CONTEXT: { ...test.qtiContext.QTI_CONTEXT, seed } as QtiContext['QTI_CONTEXT'] };
-      });
-      test.navigateTo('item', 'ITM-choice_multiple');
-      return choiceLabels(await loadedItem(canvasElement, 'Composition of Water'));
-    };
-
-    const onTest = await orderFor('session-one');
-    const throughAlias = await shuffledOrder(canvasElement, 'session-one');
-    const other = await orderFor('session-two');
-
-    expect(onTest).toHaveLength(6);
-    expect(onTest).toEqual(throughAlias);
-    expect(other).not.toEqual(onTest);
-  }
-};
-
-/**
- * `test-navigation.qtiContext` is the same object as `qti-test`'s, not a copy that can drift: what
- * either side writes, the other reads, and the test fills in its own identifier on load.
- */
-export const NavigationQtiContextIsTheTests: StoryObj = {
-  parameters: { testTimeout: 60000 },
-  render: () => html`<div data-testid="host"></div>`,
-  play: async ({ canvasElement }) => {
-    let navigation: HTMLElement & { qtiContext: QtiContext };
-    const test = await mountStimulusTest(canvasElement, parts => (navigation = parts.navigation));
-
-    expect(navigation.qtiContext).toBe(test.qtiContext);
-    expect(test.qtiContext.QTI_CONTEXT.testIdentifier).toBe('Examples');
-
-    navigation.qtiContext = { QTI_CONTEXT: { ...test.qtiContext.QTI_CONTEXT, candidateIdentifier: 'via-alias' } };
-    expect(test.qtiContext.QTI_CONTEXT.candidateIdentifier).toBe('via-alias');
-
-    test.qtiContext = { QTI_CONTEXT: { ...test.qtiContext.QTI_CONTEXT, candidateIdentifier: 'via-test' } };
-    expect(navigation.qtiContext.QTI_CONTEXT.candidateIdentifier).toBe('via-test');
-  }
-};
-
-/**
- * A navigation rendered inside a custom element's shadow root, with the `qti-test` outside it.
- * Context crosses that boundary and `closest()` does not, so the alias has to climb out of the
- * shadow root itself or a seed written there would be held for ever.
- */
-export const NavigationInsideAShadowRoot: StoryObj = {
-  render: () => html`<div data-testid="host"></div>`,
-  play: async ({ canvasElement }) => {
-    const test = document.createElement('qti-test') as QtiTest;
-    const wrapper = document.createElement('div');
-    test.append(wrapper);
-    const navigation = document.createElement('test-navigation') as HTMLElement & { qtiContext: QtiContext };
-    wrapper.attachShadow({ mode: 'open' }).append(navigation);
-    hostOf(canvasElement).append(test);
-
-    navigation.qtiContext = {
-      QTI_CONTEXT: { ...navigation.qtiContext.QTI_CONTEXT, candidateIdentifier: 'from-shadow' }
-    };
-
-    expect(test.qtiContext.QTI_CONTEXT.candidateIdentifier).toBe('from-shadow');
-  }
-};
-
-/** Two navigations that were never in a test must not share one default object. */
-export const UnattachedNavigationsDoNotShareADefault: StoryObj = {
-  render: () => html`<div data-testid="host"></div>`,
-  play: async () => {
-    const make = () => document.createElement('test-navigation') as HTMLElement & { qtiContext: QtiContext };
-    const a = make();
-    const b = make();
-
-    a.qtiContext.QTI_CONTEXT.candidateIdentifier = 'only-a';
-
-    expect(b.qtiContext.QTI_CONTEXT.candidateIdentifier).toBe('');
-  }
-};
-
-/**
- * How a React host builds it. React sets an element's props before it attaches the element to its
- * parent, so `<test-navigation qtiContext={…}>` is written while the navigation is not yet in the
- * `qti-test`. CitoTestUit passes its per-session seed exactly like this, so the write has to be
- * held and handed over when the navigation connects, early enough for the container to shuffle
- * with it.
- */
-export const SeedWrittenBeforeTheNavigationIsInTheTest: StoryObj = {
-  parameters: { testTimeout: 60000 },
-  render: () => html`<div data-testid="host"></div>`,
-  play: async ({ canvasElement }) => {
-    const orderWhenBuiltLikeReact = async (seed: string) => {
-      const host = hostOf(canvasElement);
-      host.replaceChildren();
-
-      const test = document.createElement('qti-test') as QtiTest;
-      test.setAttribute('navigate', 'item');
-      const navigation = document.createElement('test-navigation') as HTMLElement & { qtiContext: QtiContext };
-      navigation.qtiContext = {
-        QTI_CONTEXT: {
-          testIdentifier: '',
-          candidateIdentifier: '',
-          environmentIdentifier: 'default',
-          seed
-        } as QtiContext['QTI_CONTEXT']
-      };
-      const container = document.createElement('test-container');
-      container.setAttribute('test-url', STIMULUS_TEST);
-
-      navigation.append(container);
-      test.append(navigation);
-      const loaded = new Promise(resolve => test.addEventListener('qc-test-rendered', resolve, { once: true }));
-      host.append(test);
-      await loaded;
-
-      test.navigateTo('item', 'ITM-choice_multiple');
-      return choiceLabels(await loadedItem(canvasElement, 'Composition of Water'));
-    };
-
-    const first = await orderWhenBuiltLikeReact('session-one');
-    const again = await orderWhenBuiltLikeReact('session-one');
-    const other = await orderWhenBuiltLikeReact('session-two');
-    const throughTest = await shuffledOrder(canvasElement, 'session-one');
-
-    expect(first).toEqual(again);
-    expect(first).toEqual(throughTest);
-    expect(other).not.toEqual(first);
-  }
-};
-
-/**
- * Writing the deprecated alias says so, once per element and with the replacement named. Reading it
- * and the library's own writes do not: a host would otherwise be warned about what it never did.
- */
-export const DeprecatedAliasWarnsOnceOnWrite: StoryObj = {
-  parameters: { testTimeout: 60000 },
-  render: () => html`<div data-testid="host"></div>`,
-  play: async ({ canvasElement }) => {
-    const warn = spyOn(console, 'warn').mockImplementation(() => {});
-    // Other code warns too while items load in the background; count only this deprecation's.
-    const aliasWarnings = () => warn.mock.calls.filter(call => String(call[0]).includes('test-navigation.qtiContext'));
-    try {
-      let navigation: HTMLElement & { qtiContext: QtiContext };
-      const test = await mountStimulusTest(canvasElement, parts => (navigation = parts.navigation));
-
-      // Loading the test makes the navigation fill in the test identifier itself: no warning.
-      expect(test.qtiContext.QTI_CONTEXT.testIdentifier).toBe('Examples');
-      void navigation.qtiContext;
-      expect(aliasWarnings()).toHaveLength(0);
-
-      navigation.qtiContext = { QTI_CONTEXT: { ...test.qtiContext.QTI_CONTEXT, candidateIdentifier: 'a' } };
-      navigation.qtiContext = { QTI_CONTEXT: { ...test.qtiContext.QTI_CONTEXT, candidateIdentifier: 'b' } };
-
-      expect(aliasWarnings()).toHaveLength(1);
-      expect(String(aliasWarnings()[0][0])).toContain('<qti-test>');
-
-      // Setting it on the test, where it belongs, never warns.
-      test.qtiContext = { QTI_CONTEXT: { ...test.qtiContext.QTI_CONTEXT, candidateIdentifier: 'c' } };
-      expect(aliasWarnings()).toHaveLength(1);
-    } finally {
-      warn.mockRestore();
-    }
   }
 };
 
@@ -764,32 +572,6 @@ export const StateRefusedEvent: StoryObj = {
 };
 
 /**
- * `postLoadTestTransformCallback` is set on `qti-test` and applied by the `test-container`. A host
- * that renders its navigation and container inside a component's own shadow root still expects it
- * to run: context crosses a shadow root, and looking the test up with `closest()` does not.
- */
-export const PostLoadTestTransformCallbackInsideAShadowRoot: StoryObj = {
-  parameters: { testTimeout: 60000 },
-  render: () => html`<div data-testid="host"></div>`,
-  play: async ({ canvasElement }) => {
-    const test = document.createElement('qti-test') as QtiTest;
-    test.setAttribute('navigate', 'item');
-    const callback = fn(async (transformer: unknown) => transformer);
-    test.postLoadTestTransformCallback = callback as unknown as QtiTest['postLoadTestTransformCallback'];
-
-    const wrapper = document.createElement('div');
-    const root = wrapper.attachShadow({ mode: 'open' });
-    root.innerHTML = `<test-navigation><test-container test-url="${STIMULUS_TEST}"></test-container></test-navigation>`;
-    test.append(wrapper);
-    const loaded = new Promise(resolve => test.addEventListener('qc-test-rendered', resolve, { once: true }));
-    hostOf(canvasElement).append(test);
-    await loaded;
-
-    expect(callback).toHaveBeenCalledTimes(1);
-  }
-};
-
-/**
  * `outcomeProcessing()` runs the test's own outcome processing. A host that loads the test through
  * `test-container` has it in the container's shadow root, where a plain `querySelector` on the
  * `qti-test` does not reach: the call found nothing and returned `false` without a word.
@@ -802,9 +584,9 @@ export const OutcomeProcessingInTheContainersShadowRoot: StoryObj = {
     host.replaceChildren();
     const container = document.createElement('div');
     render(
-      html`<qti-test navigate="item">
+      html`<qti-test src="/assets/api/biologie/assessment.xml" navigate="item">
         <test-navigation>
-          <test-container test-url="/assets/api/biologie/assessment.xml"></test-container>
+          <test-container></test-container>
         </test-navigation>
       </qti-test>`,
       container
@@ -839,7 +621,8 @@ export const ClockMeasuresTimeLimits: StoryObj = {
         assessmentTest.insertBefore(limits, assessmentTest.querySelector('qti-test-part'));
       })
     );
-    test.innerHTML = `<test-navigation><test-container test-url="/assets/test-entry/assessment.xml"></test-container></test-navigation>`;
+    test.src = '/assets/test-entry/assessment.xml';
+    test.innerHTML = `<test-navigation><test-container></test-container></test-navigation>`;
     hostOf(canvasElement).append(test);
     await loadedItem(canvasElement, ITEM_1);
 
@@ -858,9 +641,9 @@ export const ViewShowsTheContentForThatAudience: StoryObj = {
   parameters: { testTimeout: 60000 },
   render: () => html`
     <div data-testid="host">
-      <qti-test navigate="item" view="scorer">
+      <qti-test src="/assets/test-entry/assessment.xml" navigate="item" view="scorer">
         <test-navigation>
-          <test-container test-url="/assets/test-entry/assessment.xml"></test-container>
+          <test-container></test-container>
         </test-navigation>
       </qti-test>
     </div>
@@ -879,34 +662,6 @@ export const ViewShowsTheContentForThatAudience: StoryObj = {
       test.view = 'candidate';
       await waitFor(() => expect(rubric).toBeVisible());
       expect(test.getAttribute('view')).toBe('scorer');
-    });
-  }
-};
-
-/**
- * `postLoadTransformCallback` changes each item after it loads and before it shows, with the
- * item-ref it was loaded for: here it renames the item, and the item on screen has the new title.
- */
-export const PostLoadTransformCallbackChangesEachItem: StoryObj = {
-  parameters: { testTimeout: 60000 },
-  render: () => html`<div data-testid="host"></div>`,
-  play: async ({ canvasElement, step }) => {
-    const test = document.createElement('qti-test') as QtiTest;
-    test.setAttribute('navigate', 'item');
-    const callback = fn<QtiTest['postLoadTransformCallback'] & {}>((transformer, itemRef) =>
-      transformer.fn(xml => xml.documentElement.setAttribute('title', `Changed for ${itemRef.identifier}`))
-    );
-    test.postLoadTransformCallback = callback;
-    test.innerHTML = `<test-navigation><test-container test-url="/assets/test-entry/assessment.xml"></test-container></test-navigation>`;
-    hostOf(canvasElement).append(test);
-
-    await step('The first item shows under the title the callback gave it', async () => {
-      await loadedItem(canvasElement, 'Changed for t1-test-entry-item1');
-    });
-
-    await step('The callback ran once, for that item-ref', async () => {
-      expect(callback).toHaveBeenCalledTimes(1);
-      expect(callback.mock.calls[0][1].identifier).toBe('t1-test-entry-item1');
     });
   }
 };

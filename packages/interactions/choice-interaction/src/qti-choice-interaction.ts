@@ -48,7 +48,7 @@ export class QtiChoiceInteraction
 {
   static override styles: CSSResultGroup = styles;
 
-  /** @deprecated, use 'qti-orientation-horizontal' or 'qti-orientation-vertical' instead */
+  /** QTI's own attribute, which QTI 3 deprecates for the `qti-orientation-*` classes. */
   @property({ type: String })
   public orientation: Orientation = 'vertical';
 
@@ -61,7 +61,7 @@ export class QtiChoiceInteraction
   override render() {
     return html`
       <slot part="prompt" name="prompt"></slot>
-      <slot part="choices slot" @slotchange=${this.#handleSlotChange}></slot>
+      <slot part="choices" @slotchange=${this.#handleSlotChange}></slot>
       <div part="message" role="alert" id="validation-message"></div>
     `;
   }

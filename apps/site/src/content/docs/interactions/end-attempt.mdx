@@ -2,6 +2,7 @@
 title: End attempt interaction
 description: qti-end-attempt-interaction — a button that ends the current attempt.
 ---
+
 import InteractionDemo from '../../../components/InteractionDemo.astro';
 
 **[3.2.21 End Attempt Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.b3g8rgbtuwqp)** — a special interaction that immediately ends the current attempt. Typically used to let the candidate request a hint or model solution, or to move on in an adaptive item.
@@ -29,9 +30,9 @@ Clicking it dispatches an `end-attempt` event (bubbles/composed) with `detail: {
 
 ## `qti-end-attempt-interaction`
 
-| Attribute | Type | Default | Notes |
-|---|---|---|---|
-| `response-identifier` | `string` | — | Reported in the `end-attempt` event detail. |
-| `disabled` | `boolean` (reflect) | `false` | |
-| `count-attempt` | `'true' \| 'false'` | `null` (counts) | Whether pressing it counts as an attempt. Only `'false'` does not count. |
-| `title` | `string` | `'end attempt'` | The button's label text. |
+| Attribute             | Type                | Default         | Notes                                                                    |
+| --------------------- | ------------------- | --------------- | ------------------------------------------------------------------------ |
+| `response-identifier` | `string`            | —               | Reported in the `end-attempt` event detail.                              |
+| `disabled`            | `boolean` (reflect) | `false`         |                                                                          |
+| `count-attempt`       | `'true' \| 'false'` | `null` (counts) | Whether pressing it counts as an attempt. Only `'false'` does not count. |
+| `title`               | `string`            | `'end attempt'` | The button's label text.                                                 |

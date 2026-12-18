@@ -40,11 +40,11 @@ function getHighlightSheet(): CSSStyleSheet {
     highlightSheet = new CSSStyleSheet();
     highlightSheet.replaceSync(`
       ::highlight(${HIGHLIGHT_ELEMENT}) {
-        background-color: var(--test-tts-element-highlight, color-mix(in oklab, var(--qti-color-info, var(--qc-color-info, var(--cito-color-info, Highlight))) 15%, transparent));
+        background-color: var(--test-tts-element-highlight, color-mix(in oklab, var(--qti-color-info, var(--qc-color-info, Highlight)) 15%, transparent));
         color: inherit;
       }
       ::highlight(${HIGHLIGHT_WORD}) {
-        background-color: var(--test-tts-word-highlight, color-mix(in oklab, var(--qti-color-warning, var(--qc-color-warning, var(--cito-color-warning, Mark))) 55%, transparent));
+        background-color: var(--test-tts-word-highlight, color-mix(in oklab, var(--qti-color-warning, var(--qc-color-warning, Mark)) 55%, transparent));
         color: inherit;
       }
     `);
@@ -117,7 +117,7 @@ export abstract class TtsButtonBase extends LitElement {
     }
     button {
       ${styles.btn};
-      min-inline-size: var(--button-size, var(--test-button-size, 2.25rem));
+      min-inline-size: var(--button-size, 2.25rem);
       padding-inline: 0.5rem;
       /* Containing block for the visually hidden .label. Without it the label is placed against
          the nearest positioned ancestor, which can sit outside a scroll container and make the
@@ -143,11 +143,8 @@ export abstract class TtsButtonBase extends LitElement {
        a browser without :state(), so the look keys on that. */
     button[aria-pressed='true'],
     button[aria-pressed='true']:hover {
-      background-color: var(
-        --button-selected-background-color,
-        var(--test-button-selected-background-color, var(--qti-selected-bg, Highlight))
-      );
-      color: var(--button-selected-color, var(--test-button-selected-color, var(--qti-selected-color, HighlightText)));
+      background-color: var(--button-selected-background-color, var(--qti-selected-bg, Highlight));
+      color: var(--button-selected-color, var(--qti-selected-color, HighlightText));
     }
     svg,
     ::slotted(svg) {
@@ -229,7 +226,7 @@ export abstract class TtsButtonBase extends LitElement {
  * and slotted content replaces the icon — a slotted `<svg>` is sized like the default one. Give a
  * control with a slotted icon a `label`, since an icon has no text to name the button by. Buttons read the qti-theme tokens (with the theme's
  * defaults as fallbacks), are painted through the `--button-*` slots every button in the theme shares
- * (`--test-button-*` still works as an alias), and can be sized with `--button-size` and
+ * and can be sized with `--button-size` and
  * `--test-tts-icon-size`.
  *
  * ### Language resolution
@@ -292,7 +289,7 @@ export abstract class TtsButtonBase extends LitElement {
  * <!-- 4. one player in the toolbar, following navigation -->
  * <test-navigation>
  *   <header><test-item-to-speech>…</test-item-to-speech></header>
- *   <test-container test-url="…"></test-container>
+ *   <test-container></test-container>
  * </test-navigation>
  * ```
  *
@@ -469,17 +466,14 @@ export class TestItemToSpeech extends LitElement {
     this.#itemRef = this.closest<QtiAssessmentItemRef>('qti-assessment-item-ref');
     if (this.#itemRef) {
       // Item-ref mode: `qc-item-rendered` (bubbles, composed) passes our own item-ref when our item
-      // renders again. Listened to under both names, directly: `listenPublic` has no unsubscribe,
-      // and a reset is idempotent, so the alias copy of the dual dispatch is harmless.
+      // renders again. Listened to directly: `listenPublic` has no unsubscribe.
       this.#itemRef.addEventListener('qc-item-rendered', this.#boundHandleItemConnected);
-      this.#itemRef.addEventListener('cito-item-rendered', this.#boundHandleItemConnected); // old name, one major
     } else {
       // Cursor mode: the test sends `qc-test-navigation-started` as soon as it takes a navigation
       // request — stop right away instead of waiting for the new position to arrive through the
       // computed context. A notification goes up from the test, so it is heard on the document and
-      // kept only when it comes from the test this player sits in. Both names, for the reason above.
+      // kept only when it comes from the test this player sits in.
       this.ownerDocument.addEventListener('qc-test-navigation-started', this.#boundHandleNavigation);
-      this.ownerDocument.addEventListener('cito-test-navigation-started', this.#boundHandleNavigation); // old name, one major
     }
   }
 
@@ -493,9 +487,7 @@ export class TestItemToSpeech extends LitElement {
     this.#stopPicking();
     this.#clearAllHighlights();
     this.#itemRef?.removeEventListener('qc-item-rendered', this.#boundHandleItemConnected);
-    this.#itemRef?.removeEventListener('cito-item-rendered', this.#boundHandleItemConnected);
     this.ownerDocument.removeEventListener('qc-test-navigation-started', this.#boundHandleNavigation);
-    this.ownerDocument.removeEventListener('cito-test-navigation-started', this.#boundHandleNavigation);
     this.#itemRef = null;
     this.#stimulusObserver?.disconnect();
     this.#stimulusObserver = null;

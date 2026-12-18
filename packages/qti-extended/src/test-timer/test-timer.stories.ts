@@ -48,17 +48,14 @@ const tenMinutes = ({ detail }: CustomEvent<TestTransformDetail>) =>
 
 export const Default: Story = {
   render: () =>
-    html`<qti-test navigate="item" @qc-test-transform=${tenMinutes}>
+    html`<qti-test src=${GETTING_STARTED_TEST} navigate="item" @qc-test-transform=${tenMinutes}>
       <test-navigation>
         <nav class="flex items-center gap-2 mb-2">
           <test-prev>Vorige</test-prev>
           <test-next>Volgende</test-next>
           <test-timer warn-at="60">Tijd over</test-timer>
         </nav>
-        <test-container
-          test-url=${GETTING_STARTED_TEST}
-          class="block h-[32rem] overflow-auto border rounded"
-        ></test-container>
+        <test-container class="block h-[32rem] overflow-auto border rounded"></test-container>
       </test-navigation>
     </qti-test>`,
   play: async ({ canvasElement, step }) => {

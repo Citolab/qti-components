@@ -6,7 +6,7 @@ import { CandidateCorrectionMixin } from '../mixins/candidate-correction.mixin';
 
 /**
  * @csspart knob - The ghost knob at the correct response position carries the `answer-key` token
- *   (`knob answer-key`), followed by the old `knob-correct` token for one major.
+ *   (`knob answer-key`).
  *
  * @public
  */
@@ -50,7 +50,7 @@ export class QtiSliderInteractionCorrection extends CandidateCorrectionMixin(Qti
   protected override renderRailSupplement(): unknown {
     return this.#correctResponseNumber === null
       ? nothing
-      : html`<div id="knob-correct" part="knob answer-key knob-correct">
+      : html`<div id="knob-correct" part="knob answer-key">
           <div id="value" part="value">${this.#correctResponseNumber}</div>
         </div>`;
   }

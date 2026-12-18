@@ -14,7 +14,6 @@ type Token = {
   optional: boolean;
   into?: string;
   readIn?: string;
-  aliases: string[];
   default: string | null;
 };
 
@@ -55,12 +54,9 @@ const componentTokens = new Map(
 );
 
 describe('qc.tokens.json, the one source of the tier-1 inputs', () => {
-  it('builds the theme line from the input, its old names and its default', () => {
-    expect(readChain({ name: '--qc-a', aliases: ['--cito-a'], default: '1px' })).toBe(
-      'var(--qc-a, var(--cito-a, 1px))'
-    );
-    expect(readChain({ name: '--qc-a', aliases: [], default: '1px' })).toBe('var(--qc-a, 1px)');
-    expect(readChain({ name: '--qc-a', aliases: ['--cito-a'], default: null })).toBe('var(--qc-a, var(--cito-a))');
+  it('builds the theme line from the input and its default', () => {
+    expect(readChain({ name: '--qc-a', default: '1px' })).toBe('var(--qc-a, 1px)');
+    expect(readChain({ name: '--qc-a', default: null })).toBe('var(--qc-a)');
   });
 
   it('generated the CSS, the CONTRACT table and the docs table from the current file (`pnpm run tokens`)', async () => {
@@ -81,21 +77,6 @@ describe('qc.tokens.json, the one source of the tier-1 inputs', () => {
     CSSPROP.lastIndex = 0;
     const both = [...componentTokens].filter(([name]) => byName.has(name)).map(([name, path]) => `${path}: ${name}`);
     expect(both).toEqual([]);
-  });
-
-  it('every read of an input falls back to its old names, in order', () => {
-    const skipped = files
-      .filter(path => path.startsWith('packages/'))
-      .flatMap(path => {
-        const text = flat(path);
-        return tokens.flatMap(t => {
-          if (!t.aliases.length) return [];
-          const reads = text.split(readsOf(t.name)).slice(1);
-          const chain = t.aliases.map(alias => ` var(${alias}`).join(',');
-          return reads.filter(rest => !rest.startsWith(`,${chain}`)).map(() => `${path}: ${t.name}`);
-        });
-      });
-    expect(skipped).toEqual([]);
   });
 
   it('an input read in place is read in the file it names', () => {

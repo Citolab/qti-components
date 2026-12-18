@@ -3,6 +3,7 @@ import '@citolab/qti-components';
 import { html, render } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { TEST_CONTEXT } from '@qti-components/base/internal';
 import { stateFromContexts } from '@qti-components/test';
 
 import { WITH_REPLACEMENT_LOOKUPS_TEST } from '../stories/conformance/spec/selection/selection.fixtures';
@@ -37,7 +38,7 @@ const stateJson = (qtiTest: QtiTest) => {
 const contextJson = (qtiTest: QtiTest) =>
   JSON.parse(
     JSON.stringify({
-      items: qtiTest.testContext.items.map(({ identifier, href, category, valid, state, comment, variables }) => ({
+      items: qtiTest[TEST_CONTEXT].items.map(({ identifier, href, category, valid, state, comment, variables }) => ({
         identifier,
         href,
         category,
@@ -53,7 +54,7 @@ const contextJson = (qtiTest: QtiTest) =>
           defaultValue
         }))
       })),
-      testOutcomeVariables: qtiTest.testContext.testOutcomeVariables?.map(
+      testOutcomeVariables: qtiTest[TEST_CONTEXT].testOutcomeVariables?.map(
         ({ identifier, type, value, baseType, cardinality, defaultValue }) => ({
           identifier,
           type,
@@ -77,9 +78,9 @@ describe('qti-test state and testContext JSON', () => {
   ): Promise<Mounted> => {
     host = document.createElement('div');
     render(
-      html`<qti-test navigate=${navigate} .qtiContext=${seed ? { QTI_CONTEXT: { seed } } : undefined}>
+      html`<qti-test src=${url} navigate=${navigate} .qtiContext=${seed ? { QTI_CONTEXT: { seed } } : undefined}>
         <test-navigation>
-          <test-container test-url=${url}></test-container>
+          <test-container></test-container>
         </test-navigation>
       </qti-test>`,
       host
@@ -87,7 +88,7 @@ describe('qti-test state and testContext JSON', () => {
     const qtiTest = host.querySelector('qti-test') as QtiTest;
     before?.(qtiTest);
     document.body.append(host);
-    await expect.poll(() => qtiTest.testContext.items.length, { timeout: 5000 }).toBe(items);
+    await expect.poll(() => qtiTest.state.test.items.length, { timeout: 5000 }).toBe(items);
     const item = async (identifier: string) => {
       const find = () =>
         host
@@ -143,7 +144,7 @@ describe('qti-test state and testContext JSON', () => {
     qtiTest.submit();
     expect({ state: stateJson(qtiTest), context: contextJson(qtiTest) }).toMatchSnapshot('submitted');
 
-    qtiTest.updateOutcomeVariable('PLAIN_IS_NULL', 'false');
+    qtiTest.setOutcomes([{ identifier: 'PLAIN_IS_NULL', value: 'false' }]);
     qtiTest.updateItemComment('ITM-text', null);
     expect({ state: stateJson(qtiTest), context: contextJson(qtiTest) }).toMatchSnapshot(
       'outcome set, comment cleared'
@@ -156,7 +157,7 @@ describe('qti-test state and testContext JSON', () => {
 
   it('reads the same with a section on screen', async () => {
     const { qtiTest, item } = await mount(DEMO_TEST, 16, { navigate: 'section', seed: 'demo' });
-    await expect.poll(() => qtiTest.sessionContext.navSectionId, { timeout: 5000 }).toBeTruthy();
+    await expect.poll(() => qtiTest.state.session.navSectionId, { timeout: 5000 }).toBeTruthy();
     await item('item-1');
     expect({ state: stateJson(qtiTest), context: contextJson(qtiTest) }).toMatchSnapshot('section');
   });
@@ -174,7 +175,7 @@ describe('qti-test state and testContext JSON', () => {
           test.state = stateFromContexts(stored, { navItemRefId: stored.navItemId });
         }
       });
-      await expect.poll(() => qtiTest.sessionContext.navItemRefId, { timeout: 5000 }).toBe(stored.navItemId);
+      await expect.poll(() => qtiTest.state.session.navItemRefId, { timeout: 5000 }).toBe(stored.navItemId);
       await item(stored.navItemId);
       expect({ state: stateJson(qtiTest), context: contextJson(qtiTest) }).toMatchSnapshot(name);
     });

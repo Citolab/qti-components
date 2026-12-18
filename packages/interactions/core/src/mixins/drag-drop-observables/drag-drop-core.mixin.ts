@@ -1115,7 +1115,7 @@ export const DragDropCoreMixin = <T extends Constructor<Interaction>>(
      * A drag is in progress: the host and every target carry `drag-active` (CONTRACT.md §3). The
      * bank carries it only when the chip comes from a target: then the bank can take it back, and
      * lights up as a place to drop. A chip lifted out of the bank itself gives the bank nothing to
-     * say. The host's old pair `dragzone-enabled` + `dragzone-active` is set alongside for one major.
+     * say.
      */
     protected activateAllDroppables(fromDroppable = false): void {
       this.setDragActive(true);
@@ -1143,7 +1143,7 @@ export const DragDropCoreMixin = <T extends Constructor<Interaction>>(
     }
 
     private setDragActive(on: boolean): void {
-      setState((this as any)._internals?.states, 'drag-active', on, ['dragzone-active', 'dragzone-enabled']);
+      setState((this as any)._internals?.states, 'drag-active', on);
     }
 
     public resetDragState(): void {

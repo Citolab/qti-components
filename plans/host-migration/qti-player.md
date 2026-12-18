@@ -5,7 +5,7 @@ Baseline: the examples in [Citolab/qti-player](https://github.com/Citolab/qti-pl
 
 ### `src` on `qti-test`; `test-url` on `test-container` deprecated (roadmap 5 phase 2)
 
-Status: recommended (deprecated alias until 11)
+Status: recommended (deprecated alias until 11) — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `test-container` `test-url`
 Do: in each example, move `test-url="…"` from `<test-container>` to `<qti-test src="…">`
 (`examples/adaptief-item/index.html:92, 101`, `examples/rekenen/index.html:92` and the others with
@@ -411,3 +411,18 @@ Do: where the host names the type of an item in `state.test.items`, import `QtiI
 `@citolab/qti-components` (or `@qti-components/base`) instead. The shape is the same, plus an optional
 `seed` that only a standalone `<qti-item>` fills; a stored state needs no change. No alias.
 Evidence: read from the `QtiTestStateItem.pendingOutcomes` entry above; the pages are plain JavaScript, not run
+
+### 10.0 without the 9.x names (roadmap 5, phase 26 part A)
+
+Status: breaking
+Members: `qc-item-rubric-placement`, `qc-feedback-show`,
+`postLoadTestTransformCallback`
+Do: The rows of `plans/host-api.md` → Removed in 10.0 are the whole map. Nothing below warns any more:
+an old name is not sent, not handled, not read; a removed property is simply not there.
+
+- `qc-item-rubric-placement` (16 places) → `qc-item-rubric-place`, same `detail`.
+- `qc-feedback-show` (7) → `qc-item-feedback-show`, same `detail` and still cancelable.
+- `postLoadTestTransformCallback` (the two Wikiwijs pages) → a `qc-test-transform` listener;
+  `detail.transformer` changes the XML in place.
+
+Evidence: counted by searching `examples/` (2026-12-18), not run

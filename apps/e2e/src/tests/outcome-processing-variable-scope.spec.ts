@@ -57,8 +57,7 @@ const assessmentTest = html`
   </qti-test>
 `;
 
-const outcomeOf = (qtiTest: QtiTest, identifier: string) =>
-  qtiTest.testContext.testOutcomeVariables?.find(v => v.identifier === identifier)?.value ?? null;
+const outcomeOf = (qtiTest: QtiTest, identifier: string) => qtiTest.getOutcome(identifier)?.value ?? null;
 
 describe('outcome processing reads test-level outcomes through qti-variable', () => {
   let qtiTest: QtiTest;

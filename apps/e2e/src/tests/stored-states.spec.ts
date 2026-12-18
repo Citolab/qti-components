@@ -50,9 +50,9 @@ describe('stored 9.x states restore (CitoTestUit)', () => {
   const mount = async (before?: (qtiTest: QtiTest) => void): Promise<QtiTest> => {
     host = document.createElement('div');
     render(
-      html`<qti-test navigate="item">
+      html`<qti-test src=${TEST_URL} navigate="item">
         <test-navigation>
-          <test-container test-url=${TEST_URL}></test-container>
+          <test-container></test-container>
         </test-navigation>
       </qti-test>`,
       host
@@ -61,7 +61,7 @@ describe('stored 9.x states restore (CitoTestUit)', () => {
     before?.(qtiTest);
     document.body.append(host);
     // CitoTestUit's guard: assign only once the test has put its item-refs in the context.
-    await expect.poll(() => qtiTest.testContext.items.length, { timeout: 5000 }).toBe(16);
+    await expect.poll(() => qtiTest.state.test.items.length, { timeout: 5000 }).toBe(16);
     return qtiTest;
   };
 
@@ -74,10 +74,10 @@ describe('stored 9.x states restore (CitoTestUit)', () => {
 
         qtiTest.state = stateFromContexts(stored, { navItemRefId: stored.navItemId });
 
-        await expect.poll(() => qtiTest.sessionContext.navItemRefId, { timeout: 5000 }).toBe(stored.navItemId);
+        await expect.poll(() => qtiTest.state.session.navItemRefId, { timeout: 5000 }).toBe(stored.navItemId);
 
         for (const item of stored.items) {
-          const restored = qtiTest.testContext.items.find(i => i.identifier === item.identifier)?.variables;
+          const restored = qtiTest.state.test.items.find(i => i.identifier === item.identifier)?.variables;
           for (const identifier of ['RESPONSE', 'SCORE', 'numAttempts', 'completionStatus']) {
             expect(
               asRead(valueOf(restored, identifier) as StoredVariable['value']),
@@ -94,10 +94,10 @@ describe('stored 9.x states restore (CitoTestUit)', () => {
           test.state = stateFromContexts(stored, { navItemRefId: stored.navItemId });
         });
 
-        await expect.poll(() => qtiTest.sessionContext.navItemRefId, { timeout: 5000 }).toBe(stored.navItemId);
+        await expect.poll(() => qtiTest.state.session.navItemRefId, { timeout: 5000 }).toBe(stored.navItemId);
 
         for (const item of stored.items) {
-          const restored = qtiTest.testContext.items.find(i => i.identifier === item.identifier)?.variables;
+          const restored = qtiTest.state.test.items.find(i => i.identifier === item.identifier)?.variables;
           for (const identifier of ['RESPONSE', 'SCORE', 'numAttempts', 'completionStatus']) {
             expect(valueOf(restored, identifier), `${item.identifier} ${identifier}`).toEqual(
               asRead(valueOf(item.variables, identifier) as StoredVariable['value'])
@@ -110,7 +110,7 @@ describe('stored 9.x states restore (CitoTestUit)', () => {
         const qtiTest = await mount();
 
         qtiTest.state = stateFromContexts(stored, { navItemRefId: stored.navItemId });
-        await expect.poll(() => qtiTest.sessionContext.navItemRefId, { timeout: 5000 }).toBe(stored.navItemId);
+        await expect.poll(() => qtiTest.state.session.navItemRefId, { timeout: 5000 }).toBe(stored.navItemId);
 
         const state = qtiTest.state;
         expect(state.version).toBe(1);
@@ -126,18 +126,6 @@ describe('stored 9.x states restore (CitoTestUit)', () => {
         }
         // Derived values are never stored (plans/delivery-state.md).
         expect(JSON.stringify(state)).not.toMatch(/"sessionControl"|"done"/);
-      });
-
-      it('ignores an assigned testContext with a warning that names stateFromContexts', async () => {
-        const qtiTest = await mount();
-        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-        const before = JSON.stringify(qtiTest.state.test);
-
-        qtiTest.testContext = { ...qtiTest.testContext, items: stored.items as never };
-
-        expect(warn).toHaveBeenCalledWith(expect.stringMatching(/testContext is ignored.*stateFromContexts/));
-        warn.mockRestore();
-        expect(JSON.stringify(qtiTest.state.test)).toBe(before);
       });
     });
   }

@@ -27,9 +27,9 @@ const ITEMS = ['t1-test-entry-item1', 't1-test-entry-item2', 't1-test-entry-item
 const HAIKU = 'Gentle rain descends';
 
 const structuresTest = () => html`
-  <qti-test navigate="item">
+  <qti-test src=${TEST_STRUCTURES_TEST} navigate="item">
     <test-navigation>
-      <test-container test-url=${TEST_STRUCTURES_TEST}></test-container>
+      <test-container></test-container>
       <test-prev>Previous</test-prev>
       <test-next>Next</test-next>
       <test-item-link item-id="t1-test-entry-item3">Question 3</test-item-link>

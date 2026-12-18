@@ -133,9 +133,9 @@ export const ATextEntryAnswerChangeClearsItsVerdict: Story = {
 export const ATestStateAnswerChangeClearsTheVerdicts: Story = {
   parameters: { testTimeout: 60000 },
   render: () =>
-    mountWithCorrections(`<qti-test navigate="item">
+    mountWithCorrections(`<qti-test src="${GETTING_STARTED_TEST}" navigate="item">
   <test-navigation>
-    <test-container test-url="${GETTING_STARTED_TEST}"></test-container>
+    <test-container></test-container>
   </test-navigation>
 </qti-test>`),
   play: async ({ canvasElement, step }) => {
@@ -176,9 +176,9 @@ export const ATestStateAnswerChangeClearsTheVerdicts: Story = {
 export const AnItemShownAgainKeepsItsVerdictsWhileCandidateCorrectionHolds: Story = {
   parameters: { testTimeout: 60000 },
   render: () =>
-    mountWithCorrections(`<qti-test navigate="item">
+    mountWithCorrections(`<qti-test src="${GETTING_STARTED_TEST}" navigate="item">
   <test-navigation>
-    <test-container test-url="${GETTING_STARTED_TEST}"></test-container>
+    <test-container></test-container>
   </test-navigation>
 </qti-test>`),
   play: async ({ canvasElement, step }) => {

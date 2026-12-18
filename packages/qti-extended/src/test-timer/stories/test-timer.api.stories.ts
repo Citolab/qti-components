@@ -32,11 +32,11 @@ const twoMinutes = ({ detail }: CustomEvent<TestTransformDetail>) =>
 
 export const ScopeWarnAtAndExpired: Story = {
   render: () =>
-    html`<qti-test navigate="item" @qc-test-transform=${twoMinutes}>
+    html`<qti-test src=${GETTING_STARTED_TEST} navigate="item" @qc-test-transform=${twoMinutes}>
       <test-navigation>
         <test-timer warn-at="30">Test</test-timer>
         <test-timer scope="item">Item</test-timer>
-        <test-container test-url=${GETTING_STARTED_TEST}></test-container>
+        <test-container></test-container>
       </test-navigation>
     </qti-test>`,
   play: async ({ canvasElement, step }) => {

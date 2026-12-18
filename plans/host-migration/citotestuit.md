@@ -88,7 +88,7 @@ Do: check these flows before upgrading.
 
 ### `qtiContext` is provided by `qti-test`; `test-navigation.qtiContext` is an alias (Phase 3, PR #230)
 
-Status: deprecated (the alias works unchanged); recommended
+Status: deprecated (the alias works unchanged); recommended — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `test-navigation.qtiContext` (the `qtiContext={runtimeQtiContext}` prop and the
 read-then-write that merges the seed), `asSeed`
 Do:
@@ -122,7 +122,7 @@ elements in light DOM), not run
 
 ### Deprecated members (PR #225)
 
-Status: deprecated, removed in next major
+Status: deprecated, removed in next major — removed in 10.0, see “10.0 without the 9.x names” below
 Do: stop depending on `qti-test-context-updated`; `navItemLoading` / `navTestLoading` were never
 set.
 
@@ -250,7 +250,7 @@ Evidence: read from `AssessmentPlayerView.tsx`, `ttsControls.ts`, not run
 
 ### Public events renamed `qc-*` (feat/parts-states-vocabulary)
 
-Status: breaking for the 7.x names; `cito-*` deprecated, still sent for one major
+Status: breaking for the 7.x names; `cito-*` deprecated, still sent for one major — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `qti-request-navigation`, `on-test-switch-view`, `qti-navigation-loading-started`, `qti-test-loaded`, `qti-assessment-test-connected`, `qti-interaction-changed`, `qti-outcome-changed`, `qti-state-changed`, and the `cito-test-navigation-started` listener
 Do: listen to and dispatch the `qc-*` names (`cito-test-navigate` → `qc-test-navigate`, `cito-test-rendered` →
 `qc-test-rendered`, `cito-item-response-changed` → `qc-item-response-changed`, …; same `detail`). The `cito-*`
@@ -576,7 +576,7 @@ backend `DeliveryReplayService`, `ReplayLogNormalizer`, `ReplayInteractionSynthe
 
 ### Options against QTI: `auto-score-items` and `reportValidityAfterScoring` deprecated (roadmap 5, phase 5)
 
-Status: deprecated in 10.0 (both still work and warn once), removed in 11
+Status: deprecated in 10.0 (both still work and warn once), removed in 11 — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `auto-score-items` (on `test-navigation`), `configContext` (`reportValidityAfterScoring`,
 `inlineChoicePrompt`, `infoItemCategory`, `validationDisplayMode`, `disableAfterIfMaxChoicesReached`)
 Do: nothing yet. Then:
@@ -658,7 +658,7 @@ Evidence: read from qti-components source; the host's tests were not checked for
 
 ### `src` on `qti-test`; `test-url` on `test-container` deprecated (roadmap 5 phase 2)
 
-Status: recommended (deprecated alias until 11)
+Status: recommended (deprecated alias until 11) — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `test-container` `test-url`
 Do: move the URL from `<test-container test-url={…}>` (`AssessmentPlayerView.tsx:2272, 2492, 2515`)
 to `<qti-test src={…}>`, and keep `<test-container>` empty. `test-url` keeps loading the test until
@@ -782,7 +782,7 @@ searched for the three members and the outcome requests, not run
 
 ### Delivery options are attributes; `configContext` merges (roadmap 5, phase 6)
 
-Status: recommended; one deprecated key
+Status: recommended; one deprecated key — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `configContext` on `qti-test` (`disableAfterIfMaxChoicesReached`, `reportValidityAfterScoring`,
 `inlineChoicePrompt`, `validationDisplayMode`, `infoItemCategory`)
 Do: nothing is required. Each option is now an attribute on `qti-test` with a reflecting property,
@@ -797,7 +797,7 @@ Evidence: read from `frontend/packages/ui/src/assessment-player/AssessmentPlayer
 
 ### `itemData` on `qti-test` replaces `initContext`; `qc-test-set-outcomes` (roadmap 5, phase 6)
 
-Status: deprecated; nothing breaks
+Status: deprecated; nothing breaks — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `initContext` (on `test-navigation`), `itemData` (new, on `qti-test`), `<test-scoring-buttons>`
 Do: move the `initContext={items.map(…)}` prop (`AssessmentPlayerView.tsx:2190`) from
 `<test-navigation>` to `<qti-test>` as `itemData={…}`, the same array. `initContext` is now an alias
@@ -818,7 +818,7 @@ Evidence: read from `frontend/packages/ui/src/assessment-player/AssessmentPlayer
 
 ### `testContext` and `sessionContext` deprecated; `view` on `qti-test` (roadmap 5, phase 10)
 
-Status: deprecated
+Status: deprecated — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `qtiTest.testContext` (read)
 Do: nothing for 10.0: reading `testContext` works until 11, and editors strike it through. Before
 11, read the values where `hasRecordedWork.ts` and `interactionReplayBuffer.ts` read `testContext`
@@ -1032,3 +1032,50 @@ Do: where the host names the type of an item in `state.test.items`, import `QtiI
 `@citolab/qti-components` (or `@qti-components/base`) instead. The shape is the same, plus an optional
 `seed` that only a standalone `<qti-item>` fills; a stored state needs no change. No alias.
 Evidence: read from the `QtiTestStateItem.comment` and `.pendingOutcomes` entries above; the frontend does not import the type (searched), not run
+
+### 10.0 without the 9.x names (roadmap 5, phase 26 part A)
+
+Status: breaking
+Members: `testContext` / `TestContext` / `ItemContext` / `SessionContext` / `sessionContext`,
+`test-url`, the `--test-button-*` slots, `:state(correct-response)`, `reportValidityAfterScoring`,
+`qti-stamp-context-updated`, `postLoadTransformCallback`, `postLoadTestTransformCallback`,
+`initContext` and `qtiContext` on `test-navigation`, `disableAfterIfMaxChoicesReached`,
+`auto-score-items`, `item.responses`, the `cito-*` events
+Do: The rows of `plans/host-api.md` → Removed in 10.0 are the whole map. Nothing below warns any more:
+an old name is not sent, not handled, not read; a removed property is simply not there.
+
+- `testContext` and `sessionContext` are gone from `qti-test`: reading gives `undefined`, and
+  assigning sets a plain property that the test ignores. Persist and resume with `state` (a stored 9.x context:
+  `stateFromContexts`), read one item with `qtiTest.item(id)`, set `view` on `qti-test`. The types
+  `TestContext`, `ItemContext` and `SessionContext` stay exported, as the engine's shapes. Two
+  effects, neither with an error from us:
+  - every read of `qtiTest.testContext` (128 places) gives `undefined` until something assigns
+    it, so code like `testContext.items` throws a TypeError of its own;
+  - the restore effect (`packages/ui/src/assessment-player/AssessmentPlayerView.tsx:1501-1510`)
+    restores nothing: `testRef.current.testContext = { ...testContext }` only sets a property, and
+    its guard `hasRecordedWork(testRef.current.testContext)` then reads back the object it assigned,
+    not the candidate's work. Assign `qtiTest.state = stateFromContexts(testContext)` once instead
+    (the entry on `testContext` being read only, above, has the steps). The `testContext={…}` JSX
+    props in the apps (`AssessmentPlayer.tsx:384`, `AsssessmentResult.tsx:312, 328`, …) are props of
+    CitoTestUit's own `AssessmentPlayerView`, not of `qti-test`, so they are not affected themselves.
+- `test-url` on `test-container` (7 places) → `src` on `qti-test`.
+- `--test-button-*` (7 places) → the same `--button-*` slot.
+- `:state(correct-response)` (3) → `:state(answer-key)`; parts and states are ours now, so prefer a
+  token where one exists.
+- `qtiContext={…}` on `test-navigation` (the per-session seed) → `qtiContext` on `qti-test`; the
+  seed then reaches the shuffle the same way. `initContext` → `itemData` on `qti-test`. Silent
+  if missed: with the property gone, React 19 sets `initContext={…}` on `test-navigation`
+  (`AssessmentPlayerView.tsx:2190`) as an attribute, so the per-item data is lost with no error;
+  the `auto-score-items` attribute two lines up is likewise ignored.
+- `configContext` keys: `reportValidityAfterScoring` is ignored (validity reports when an attempt
+  ends; `validation-display-mode="none"` hides it); `disableAfterIfMaxChoicesReached` →
+  `disableAtMaxChoices`.
+- `auto-score-items` → nothing: scoring follows `submission-mode`.
+- `postLoadTransformCallback` / `postLoadTestTransformCallback` → a `qc-item-transform` /
+  `qc-test-transform` listener; `detail.transformer` changes the XML in place, `detail.waitUntil`
+  holds rendering for async work.
+- `qti-stamp-context-updated` → `qc-stamp-context-updated`.
+- `item.responses = [...]` on review screens → `item.variables`, or `qtiItem.state`.
+- The `cito-*` events (`cito-navigate`, 5 places) → their `qc-*` name.
+
+Evidence: counted by searching `frontend/` (2026-12-18), not run

@@ -21,10 +21,6 @@ export interface IQtiTest extends LitElement, ITestNavigationMixin, ITestProcess
 /** @public */
 export interface IMyQtiTest {
   // Properties from TestBase
-  /** @deprecated Read `state` to persist, `computedContext` in a plugin, `item(id)` for one item's variables. Removed in 11. */
-  testContext: Readonly<TestContext>;
-  /** @deprecated Read `state` to persist, `computedContext` in a plugin; set `view` on `qti-test`. Removed in 11. */
-  sessionContext: Readonly<SessionContext>;
   configContext: ConfigContext;
   /** Who looks at the test: `candidate` (the default), `scorer`, … An input, never stored in `state`. */
   view: View;
@@ -37,7 +33,10 @@ export interface IMyQtiTest {
 /** @public */
 export interface ITestProcessingMixin {
   // Methods from TestProcessingMixin
-  updateOutcomeVariable(identifier: string, value: string | string[] | undefined): void;
+  setOutcomes(
+    outcomes: readonly { identifier: string; value: string | string[] | null | undefined }[],
+    itemId?: string
+  ): void;
   getOutcome(identifier: string): Readonly<OutcomeVariable>;
   getVariable(identifier: string): Readonly<VariableDeclaration<string | string[] | null>>;
   outcomeProcessing(): boolean;

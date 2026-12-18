@@ -83,7 +83,9 @@ const placeKennisnet = (options: Partial<PlaceOptions> = {}): KennisnetTest =>
         correctResponseMode: 'full'
       };
       test.configContext = config;
-      test.postLoadTransformCallback = transformer => transformer.extendElementName('qti-modal-feedback', 'custom');
+      test.addEventListener('qc-item-transform', ({ detail }) =>
+        detail.transformer.extendElementName('qti-modal-feedback', 'custom')
+      );
       options.before?.(test);
     }
   }) as KennisnetTest;
@@ -397,13 +399,14 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
       // none, so it is added here the way the package would carry it, on the test part.
       const kennisnet = placeKennisnet({
         before: test => {
-          test.postLoadTestTransformCallback = transformer =>
-            transformer.fn(xml => {
+          test.addEventListener('qc-test-transform', ({ detail }) =>
+            detail.transformer.fn(xml => {
               const part = xml.querySelector('qti-test-part')!;
               const control = xml.createElementNS(part.namespaceURI, 'qti-item-session-control');
               control.setAttribute('max-attempts', '0');
               part.prepend(control);
-            });
+            })
+          );
           test.addEventListener('qc-item-response-changed', () =>
             (test as QtiTestCorrection).showCandidateCorrection(false)
           );

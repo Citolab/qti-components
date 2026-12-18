@@ -7,8 +7,7 @@ import { parsePairs, type CorrectableChoice } from './shared';
 
 /**
  * @csspart control - A tabular cell; once judged, a checked cell carries the verdict token
- *   (`control … candidate-correct` / `candidate-incorrect`), followed by the old bare `correct` /
- *   `incorrect` token for one major. `control-mark` carries the same tokens.
+ *   (`control … candidate-correct` / `candidate-incorrect`). `control-mark` carries the same tokens.
  *
  * @public
  */
@@ -48,7 +47,7 @@ export class QtiMatchInteractionCorrection extends DragDropCorrectionMixin(QtiMa
 
   protected override getCellStateVariant(value: string, checked: boolean): string {
     if (!this.showCandidateCorrection || !checked) return '';
-    // The verdict state's name as a token (CONTRACT.md §3), then the old bare token for one major.
-    return this.#correctPairs.has(value) ? 'candidate-correct correct' : 'candidate-incorrect incorrect';
+    // The verdict state's name as a token (CONTRACT.md §3).
+    return this.#correctPairs.has(value) ? 'candidate-correct' : 'candidate-incorrect';
   }
 }

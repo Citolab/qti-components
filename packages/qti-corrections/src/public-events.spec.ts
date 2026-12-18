@@ -36,11 +36,8 @@ describe('public events', () => {
     for (const name of Object.keys(PUBLIC_CORRECTION_EVENTS)) expect(text, name).toContain(`'${name}'`);
   });
 
-  it('every declared name uses the qc- prefix and has no alias: they are new in 10.0', () => {
-    for (const [name, { deprecated }] of Object.entries(PUBLIC_CORRECTION_EVENTS)) {
-      expect(name.startsWith('qc-')).toBe(true);
-      expect(deprecated, name).toBeUndefined();
-    }
+  it('every declared name uses the qc- prefix', () => {
+    for (const name of Object.keys(PUBLIC_CORRECTION_EVENTS)) expect(name.startsWith('qc-'), name).toBe(true);
   });
 
   it('no source sends or listens to the names these requests replace', () => {

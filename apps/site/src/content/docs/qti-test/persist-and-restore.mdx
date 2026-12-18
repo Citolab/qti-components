@@ -137,9 +137,9 @@ qtiTest.state = stateFromContexts(stored, { navItemRefId: stored.navItemId });
 It keeps the values only and writes them as strings, so a number stored as a JSON number reads back
 as text. Save the new `state` from then on.
 
-Assigning the stored context to `qtiTest.testContext`, as 9.x did, restores nothing from 10.0: the
-test context is derived from the test's state after every change, so the assignment is ignored with
-a console warning. Changing it in place changes nothing either.
+Assigning the stored context to `qtiTest.testContext`, as 9.x did, does not work in 10.0:
+`testContext` is gone from `qti-test`, so the assignment only sets a property that the test ignores.
+Use `stateFromContexts` as above.
 
 ## Setting a single value
 
@@ -152,5 +152,5 @@ qtiTest.updateItemVariables('item-ref-1', [{ identifier: 'SCORE', value: '1' }])
 
 ## Replaces
 
-`qti-test-context-updated` and reading `testContext` for persistence are deprecated. They expose the
-full test context, including the answer key. Assigning `testContext` is ignored from 10.0.
+`qti-test-context-updated` and reading `testContext` for persistence, as 9.x did. Both are gone from
+the host API in 10.0: they exposed the full test context, including the answer key.

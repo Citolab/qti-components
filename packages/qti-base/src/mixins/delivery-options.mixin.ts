@@ -37,18 +37,6 @@ export const SHARED_DELIVERY_OPTIONS = [
 /** Plain boolean attributes: off is their default, so the view leaves them out when off. */
 const OFF_BY_DEFAULT = new Set<string>(['disableAtMaxChoices', 'pauseWhenHidden']);
 
-/** Old `configContext` keys still accepted until 11, and the option each now sets. */
-const RENAMED: Record<string, keyof ConfigContext> = {
-  disableAfterMaxReached: 'disableAtMaxChoices',
-  disableAfterIfMaxChoicesReached: 'disableAtMaxChoices'
-};
-
-/** Keys honoured until 11 that are no attribute: kept as given, and warned about once. */
-const DEPRECATED_KEYS: Record<string, string> = {
-  reportValidityAfterScoring:
-    'validity reports when an attempt ends or a part is submitted; `validation-display-mode="none"` hides it'
-};
-
 /**
  * The delivery options `qti-item` and `qti-test` share, as attributes and as `configContext`.
  *
@@ -112,7 +100,6 @@ export const DeliveryOptionsMixin = <T extends Constructor<LitElement>>(superCla
     /** Keys that are no attribute, kept as assigned. */
     #passThrough: Record<string, unknown> = {};
     #published = '{}';
-    #warned = new Set<string>();
     #provider = new ContextProvider(this, { context: configContext, initialValue: {} });
 
     constructor(...args: any[]) {
@@ -155,14 +142,6 @@ export const DeliveryOptionsMixin = <T extends Constructor<LitElement>>(superCla
     }
 
     #assign(key: string, value: unknown): void {
-      if (key in RENAMED) {
-        this.#warnOnce(
-          key,
-          `\`${key}\` in \`configContext\` is deprecated and will be removed in 11. ` +
-            `Use \`${RENAMED[key]}\` (the \`disable-at-max-choices\` attribute) instead.`
-        );
-        key = RENAMED[key];
-      }
       if (key === 'pciIframe') {
         // Like the view: a key left out keeps its attribute; `pciIframe: undefined` removes both.
         const iframe = value as ConfigContext['pciIframe'];
@@ -173,12 +152,6 @@ export const DeliveryOptionsMixin = <T extends Constructor<LitElement>>(superCla
       if (this.deliveryOptionNames.includes(key)) {
         (this as Record<string, unknown>)[key] = value;
         return;
-      }
-      if (key in DEPRECATED_KEYS) {
-        this.#warnOnce(
-          key,
-          `\`${key}\` in \`configContext\` is deprecated and will be removed in 11: ${DEPRECATED_KEYS[key]}.`
-        );
       }
       if (value === undefined) delete this.#passThrough[key];
       else this.#passThrough[key] = value;
@@ -191,12 +164,6 @@ export const DeliveryOptionsMixin = <T extends Constructor<LitElement>>(superCla
       if (key === this.#published) return;
       this.#published = key;
       this.#provider.setValue(config);
-    }
-
-    #warnOnce(key: string, message: string): void {
-      if (this.#warned.has(key)) return;
-      this.#warned.add(key);
-      console.warn(`[qti-components] ${message}`);
     }
 
     protected override willUpdate(changed: PropertyValues): void {

@@ -11,7 +11,7 @@ const meta: Meta = {
   title: 'Testing/E2E/test-integration',
   component: 'test-integration',
   render: () => {
-    return html` <qti-test navigate="section">
+    return html` <qti-test src="/assets/qti-test-package-stimulus/assessment.xml" navigate="section">
       <style>
         .qti-base-stimulus:empty {
           display: none;
@@ -28,7 +28,7 @@ const meta: Meta = {
         <div class="flex justify-between">
           <div class="qti-base-stimulus w-1/2" data-stimulus-idref="Stimulus1"></div>
 
-          <test-container class="w-1/2" test-url="/assets/qti-test-package-stimulus/assessment.xml">
+          <test-container class="w-1/2">
             <template
               ><style>
                 .qti-layout-col6:has(.qti-base-stimulus:empty) {

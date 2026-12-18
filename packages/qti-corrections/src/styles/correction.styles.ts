@@ -6,8 +6,7 @@ import { css } from 'lit';
  * The component decides where the badge sits in the markup — last, after the label — and how big
  * its box is. It decides nothing about how it looks. The disc, the tick, the cross, and whether it
  * is lifted out of flow at all are the theme's, keyed on ::part(correction candidate-correct) /
- * ::part(correction candidate-incorrect) / ::part(correction candidate-partial) (CONTRACT.md §3; the
- * old single tokens correction-correct etc. stay on the part for one major).
+ * ::part(correction candidate-incorrect) / ::part(correction candidate-partial) (CONTRACT.md §3).
  *
  * It replaces six implementations of one idea: four ::after glyph blocks in kennisnet, an
  * ::before/::after pair in order-interaction, and a .correct-option span that gap-match and match
@@ -16,7 +15,7 @@ import { css } from 'lit';
  * to prevent.
  *
  * Reachable everywhere. A chip has three homes, and inside a drop target's shadow root the document
- * cannot see its badge: parts do not chain, so ::part(drag)::part(correction) is inert. A part
+ * cannot see its badge: parts do not chain, so ::part(chip)::part(correction) is inert. A part
  * token survives exportparts, so one bare ::part(correction candidate-correct) reaches the badge in the drag
  * bank, on the floating clone, and inside a gap. Verified in Chromium.
  *

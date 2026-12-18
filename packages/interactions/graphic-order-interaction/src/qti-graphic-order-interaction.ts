@@ -99,7 +99,7 @@ export class QtiGraphicOrderInteraction
   }
 
   /*
-   * Pins and `aria-ordervalue` are a pure function of the response, so any route into it repaints
+   * Pins and `data-order` are a pure function of the response, so any route into it repaints
    * them: a candidate's click, a restored attempt, a correct-response display, an author setting
    * the property. Nothing has to remember to keep a second copy of the ordering in step.
    */

@@ -10,8 +10,8 @@ import { correctionPart } from '../styles/correction.styles';
  *
  * @cssstate candidate-correct - The candidate's answer on this element is correct.
  * @cssstate candidate-incorrect - The candidate's answer on this element is incorrect.
- * @cssstate candidate-partial - The candidate's answer on this element is partially correct (alias `candidate-partially-correct`, one major).
- * @csspart correction - The verdict badge; its second token is the verdict state (`candidate-correct`, `candidate-incorrect`, `candidate-partial`), followed by the old `correction-<verdict>` token for one major.
+ * @cssstate candidate-partial - The candidate's answer on this element is partially correct.
+ * @csspart correction - The verdict badge; its second token is the verdict state (`candidate-correct`, `candidate-incorrect`, `candidate-partial`).
  *
  * @public
  */
