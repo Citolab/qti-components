@@ -1,5 +1,16 @@
 # @qti-components/inline-choice-interaction
 
+## 3.0.0-next.13
+
+### Major Changes
+
+- [#617](https://github.com/Citolab/qti-components/pull/617) [`5801c8c`](https://github.com/Citolab/qti-components/commit/5801c8ca51b4254af556726ce62caad713186a0c) Thanks [@herrKlein](https://github.com/herrKlein)! - **Breaking:** a custom validation message is read only under QTI's names, `data-min-selections-message` and `data-max-selections-message` (shared vocabulary §1.2.8.3). `data-min-associations-message` and `data-max-associations-message` (match, associate, gap match, graphic associate) and inline choice's `data-min-choices-message` are no longer read: an item that uses them gets the default message. `validityMessageAttributes()` is gone from the drag-drop interactions. See `plans/host-migration/upgrades.md` → Unreleased and `plans/qti-decisions.md` Q-71.
+
+### Patch Changes
+
+- Updated dependencies [[`5801c8c`](https://github.com/Citolab/qti-components/commit/5801c8ca51b4254af556726ce62caad713186a0c)]:
+  - @qti-components/interactions-core@3.0.0-next.20
+
 ## 3.0.0-next.12
 
 ### Major Changes
