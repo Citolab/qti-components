@@ -10,7 +10,9 @@ when the changesets version commit lands, `Unreleased` becomes that version.
 
 ## Unreleased
 
-The next prerelease (expected `10.0.0-next.94`; #608 is merged, its version commit is not in yet).
+Nothing yet.
+
+## 10.0.0-next.94
 
 10.0 without the 9.x names (#608): every name that was kept "for one major" is gone, with no
 alias, fallback or warning. Why, for all of them: 10.0 is the break anyway, so a host moves once,
