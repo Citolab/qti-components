@@ -11,6 +11,10 @@ each file below says which members its host uses.
 - [qti-player.md](qti-player.md): plain HTML examples on `@next` builds
 - [qti-editor.md](qti-editor.md): the item preview of the editor application; the packages only transform
 
+[upgrades.md](upgrades.md) is the same changes by release: one section per `next` prerelease from
+`10.0.0-next.91`, what to replace, with what and why. A change a host must act on adds its row
+there under `Unreleased` too.
+
 ## Rule
 
 A change that touches a member listed in `plans/host-api.md` adds or updates the entries here in
