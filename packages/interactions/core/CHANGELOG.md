@@ -1,5 +1,11 @@
 # @qti-components/interactions-core
 
+## 3.0.0-next.19
+
+### Patch Changes
+
+- [#613](https://github.com/Citolab/qti-components/pull/613) [`3d9091b`](https://github.com/Citolab/qti-components/commit/3d9091bbe631011dc8c902c54d09314b45d345fd) Thanks [@herrKlein](https://github.com/herrKlein)! - Drag-and-drop no longer animates a chip that has no size (0×0, e.g. in an answer-key copy that is not laid out yet): its FLIP scale was `NaN`, which Firefox logs as "Invalid keyframe value for property transform" ([#610](https://github.com/Citolab/qti-components/issues/610)).
+
 ## 3.0.0-next.18
 
 ### Major Changes

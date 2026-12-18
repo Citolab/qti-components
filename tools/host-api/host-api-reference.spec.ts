@@ -37,6 +37,18 @@ describe('the API reference built from host-api.md', () => {
     expect(hooks).toMatch(/\| `qc-item-stimulus-place` \|/);
   });
 
+  it('has a page for every reference section: placement, stamps, plugins, styling, types, removed names', () => {
+    const body = (slug: string) => reference.pages.find(page => page.slug === slug)?.body ?? '';
+    expect(body('placement')).toMatch(/`test-container`/);
+    expect(body('placement')).toMatch(/## `<template item-ref>` in `<qti-test>`/);
+    expect(body('test-stamp')).toMatch(/`activeTestpart\.submitted`/);
+    expect(body('plugins')).toMatch(/`<test-bookmark>`/);
+    expect(body('plugins')).toMatch(/## `<test-lock>`/);
+    expect(body('styling')).toMatch(/`--qc-color-primary`/);
+    expect(body('types')).toMatch(/stateFromContexts/);
+    expect(body('removed')).toMatch(/`test-url`/);
+  });
+
   it('publishes no Now column', () => {
     for (const page of reference.pages) expect(page.body).not.toMatch(/\|\s*Now\s*\|/);
   });
