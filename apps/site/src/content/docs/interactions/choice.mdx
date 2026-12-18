@@ -62,8 +62,12 @@ Exposes a `checked` getter backed by the `--checked` CSS custom state.
 
 ## Showing a correct response
 
-```html
-<qti-choice-interaction response-identifier="RESPONSE" max-choices="1" correct-response="A" show-correct-response>
-  ...
-</qti-choice-interaction>
+The correct response comes from the item's `qti-correct-response`; the host shows it with
+`showCorrectResponse(true)` on `<qti-item>` or `<qti-test>`, with `@qti-components/corrections`
+registered. A host does not set attributes on the interaction for it.
+
+```xml
+<qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="identifier">
+  <qti-correct-response><qti-value>A</qti-value></qti-correct-response>
+</qti-response-declaration>
 ```

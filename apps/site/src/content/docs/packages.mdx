@@ -48,17 +48,19 @@ Test plugins: the navigation links `<test-item-link>` and `<test-section-link>`,
 ## `@qti-components/corrections`
 
 Formative correction, which is not QTI, so the core does not know it: the same elements with an
-answer key and the candidate's verdicts added (`showCorrectResponse`, `showCandidateCorrection`, the
-`correct-response` and `show-*` attributes), plus the controls `item-show-correct-response`,
-`item-show-candidate-correction`, `item-correct-response-mode` and `test-show-correct-response`.
+answer key and the candidate's verdicts added (`showCorrectResponse`, `showCandidateCorrection`),
+plus the controls `item-show-correct-response`, `item-show-candidate-correction`,
+`item-correct-response-mode` and `test-show-correct-response`.
 Register it instead of the standard set with `import '@citolab/qti-components/corrections'`, never
 next to it. Its paint is its own sheet, `corrections-css` (a string) or `corrections.css`, which the
 host puts in the container's `<template><style>`; see [Styling and theming](/guides/styling/#show-corrections).
 
 A host shows corrections by calling the host element, never the item inside a container:
 
-```js
-const test = document.querySelector('qti-test');
+```ts
+import type { QtiTestCorrection } from '@citolab/qti-components';
+
+const test = document.querySelector('qti-test') as QtiTestCorrection; // registered from /corrections
 test.showCorrectResponse(true); // the answer key in every rendered item
 test.showCandidateCorrection(true); // the candidate's answers marked right or wrong
 ```

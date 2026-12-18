@@ -16,10 +16,12 @@ Roadmap 5 phase 25 builds it; phase 16 (prose out of Storybook) follows in 10.x.
   already did: the site's `build` script runs the check and CI's `package` job builds the site),
   and `starlight-links-validator` fails the build on a broken internal link or anchor in a page.
 - **The home page is Starlight's own splash page** (hero, cards, one live demo), in the default
-  look, until D5. No `llms.txt` yet (issue #252).
+  look, until D5.
 - **D3 has every page** (2026-12-18): every reference section of `host-api.md` under `/api/`, and
-  `/host-api.json`, generated as the site builds (D3 → How the reference is built). Left in D3: the
-  two sync checks.
+  `/host-api.json`, generated as the site builds (D3 → How the reference is built), and the code on
+  the pages is checked (2026-12-18). D3 is done.
+- **D4 is done** (2026-12-18): `/llms.txt`, `/llms-full.txt` and a `.md` next to every page,
+  generated as the site builds; one set, not one per version, while D2 is parked.
 - **"Extending interactions" is internal** (decided 2026-12-15): it lives only in Storybook
   (`packages/qti-interactions/src/guides/`), not on the site.
 - `host-api.md` was 1985 lines: the reference sections (the surface), then the Decided log and
@@ -77,7 +79,24 @@ in CI on a PR that touches the site, `host-api.md`, a package's public source or
   has a page (extends `host-api-stories.spec.ts` and G5's JSDoc check).
 - **Code on the pages is checked**: every element and attribute in an `html` code block exists in
   the CEM and is not deprecated, unless the block is marked as showing the old name; the JS
-  snippets of the guides live in files a test type-checks or runs.
+  snippets of the guides live in files a test type-checks or runs. Built (2026-12-18) as checks in
+  the site build, with node specs beside them (`tools/site-docs/`), since a PR that touches only
+  the site runs the build and not the tests:
+  - `html` blocks and the markup of the live demos: every custom element is registered (CEM) or a
+    QTI element (XSD); on a registered one every attribute is in the CEM, global, or (on a `qti-*`
+    element) a QTI attribute of the XSD. A QTI element the CEM does not register is the XSD's.
+  - `html`, `js` and `ts` blocks name nothing from `host-api.md` → Removed in 10.0, read from that
+    table (whole names; `cito-*` a prefix; a name still public elsewhere, as `configContext`, is
+    left out). No block needs an "old name" mark yet, so there is none.
+  - `js` and `ts` blocks are type-checked against the built packages where they stand, not moved
+    into files: the pages stay as they read, and the check gives the same guarantee. Names a
+    snippet does not declare are the host's (`any`); `qtiTest` is a `QtiTest`. An interface a page
+    writes out that we export (`QtiTestState`, `ComputedTimeLimit`) must match the real one both
+    ways.
+  - The first run found two errors in the pages: `choice.mdx` showed `correct-response` and
+    `show-correct-response` on the interaction (attributes of the corrections variants that hosts
+    do not set; a host calls `showCorrectResponse()`), and `navigation.mdx` had `type: 'item' |
+'section'` in a value.
 - **Live demos** import the workspace packages (as now), so a demo that breaks breaks the build.
 - **Links**: the build fails on a broken internal link or anchor.
 - **The version matches**: each version is built from its lane, so `/next/` cannot document what
@@ -106,9 +125,19 @@ in CI on a PR that touches the site, `host-api.md`, a package's public source or
         are HTML comments now. `/deprecations/` points at `/api/removed/` instead of keeping its own
         copy of the table, and the link checker skips `/api/` (it cannot see pages a loader adds;
         the generator checks them).
-  - [ ] The other sync checks: code blocks against the CEM, the guides' snippets type-checked.
-- **D4 For LLMs.** `llms.txt`, `llms-full.txt`, `.md` per page, per version (issue #252). Done
-  when: an agent given only `/next/llms.txt` finds every public member of 10.
+  - [x] The other sync checks (2026-12-18): code blocks against the CEM and the removed names, the
+        guides' snippets type-checked (Keeping it in sync → Code on the pages).
+- **D4 For LLMs.** `llms.txt`, `llms-full.txt`, `.md` per page (issue #252). Done when: an agent
+  given only `/llms.txt` finds every public member of 10. One set while D2 (versions) is parked;
+  `/next/llms.txt` comes with D2.
+  - [x] Built (2026-12-18), `tools/site-docs/llms.ts` and three endpoints in `apps/site/src/pages`:
+        `llms.txt` groups the pages (start, API reference, `<qti-test>`, interactions, guides,
+        more), each line linking the page's `.md`; `llms-full.txt` is every page in that order.
+        A page's `.md` drops the MDX imports and the cards, and a live demo becomes the `html`
+        block of what it shows. The support matrix (125 KB, generated from the XSD) is under
+        "Optional" and not in `llms-full.txt`. `llms.spec.ts` checks that every page is in
+        `llms.txt` and every member name of the reference in `llms-full.txt`; since the API pages
+        are built from those members, that holds as long as the API pages are in the file.
 - **D5 Design, last.** A look of our own, chosen by the user (open below), once the content and
   the reference stand; until then the site keeps Starlight's default look. The home page should
   read as a stable, production-ready player. Done when: the home page, a guide, an API page and a
