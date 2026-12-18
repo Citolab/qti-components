@@ -77,4 +77,65 @@ jobs:
       # npm copies through verbatim. Packed by npm, every tarball would declare `"lit": "catalog:"`,
       # which is not a version range, and fail to install in a host.
       - name: Publish previews to pkg.pr.new
-        run: pnpm exec pkg-pr-new publish --pnpm './packages/*' './packages/interactions/*'
+        run: pnpm exec pkg-pr-new publish --pnpm './packages/*' './packages/interactions/*' --json=pkg-pr-new.json
+
+      - name: Read the umbrella's preview URL
+        id: url
+        run: echo "umbrella=$(jq -r '.packages[] | select(.name == "@citolab/qti-components") | .url' pkg-pr-new.json)" >> "$GITHUB_OUTPUT"
+
+    outputs:
+      umbrella: ${{ steps.url.outputs.umbrella }}
+
+  # qti-player's browser tests (the cookbook pages: Wikiwijs, Peilinglezen, Examenkompas, the
+  # adaptive and ClassroomReady examples) against this PR's build, so a change that breaks a host
+  # flow shows on the PR that makes it (roadmap 5 phase 26 B0). Informational: not part of the
+  # required `ci` check, and it only runs when the preview above publishes.
+  #
+  # A deliberate break: push a branch with the same name to Citolab/qti-player with the pages
+  # updated; this job then tests that branch instead of main.
+  host-flows:
+    needs: preview
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Pick the qti-player branch
+        id: branch
+        env:
+          HEAD_REF: ${{ github.head_ref || github.ref_name }}
+        run: |
+          if git ls-remote --exit-code --heads https://github.com/Citolab/qti-player.git "$HEAD_REF" > /dev/null; then
+            echo "ref=$HEAD_REF" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout qti-player
+        uses: actions/checkout@v5
+        with:
+          repository: Citolab/qti-player
+          ref: ${{ steps.branch.outputs.ref }}
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24.15.0
+          cache: 'pnpm'
+
+      - name: Install qti-player
+        run: pnpm install --frozen-lockfile
+
+      - name: Use this PR's build
+        env:
+          UMBRELLA: ${{ needs.preview.outputs.umbrella }}
+        run: |
+          test -n "$UMBRELLA"
+          pnpm add "@citolab/qti-components@$UMBRELLA"
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run qti-player's browser tests
+        run: pnpm test:browser

@@ -488,10 +488,13 @@ into 10.0, keep none.
 
 **Part B: host-neutral tests and stories.** Found 2026-12-18 (8 files written around a host).
 
-- [ ] B0 Before anything leaves: a CI job that runs qti-player's `pnpm test:browser` against the
+- [x] B0 Before anything leaves: a CI job that runs qti-player's `pnpm test:browser` against the
       `next` build of a PR (pkg.pr.new), so a host flow still fails a qti-components change.
-      Without it, coverage is lost until a release. Where it lives (here or in qti-player) is
-      decided in this step.
+      Without it, coverage is lost until a release. Done 2026-12-18: here, the `host-flows` job in
+      `pr-preview.yml`, after the preview publishes; it tests qti-player's branch of the same name
+      when there is one (a deliberate break), else `main`. Informational first (user); make it
+      required once it has run reliably, knowing it only runs when the preview's path filter
+      matches.
 - [ ] B1 To qti-player: `apps/e2e/src/tests/hosts/` (`kennisnet.spec.ts`, `host-harness.ts`,
       `hosts.fixtures.ts`, the player-state fixture) and the cookbook stories
       (`apps/e2e/src/stories/cookbook/`: CitoTestUit "Review a finished attempt", PeilingLezen "A
