@@ -537,6 +537,16 @@ Do: nothing more than the entry above: consuming `testContext` is unsupported fr
 context goes in 11. The navigation bar's `computedContext` keeps its name.
 Evidence: read from the entries above, not run
 
+### `item(id)` on `qti-test` reads one item (roadmap 5, phase 26 A0)
+
+Status: recommended
+Members: `qtiTest.item(identifier)`, replacing `qtiTest.testContext.items` for one item's values
+Do: where the host reads one item's variables from `testContext` or keeps the item from
+`qc-item-rendered`, call `qtiTest.item(itemRefId)`: the rendered item, or `undefined` when it is
+not on screen. Write values through `qtiTest.setOutcomes(outcomes, itemRefId)`, which also reaches
+an item that is not on screen; read a saved value of such an item from `qtiTest.state`.
+Evidence: read from qti-components source, not run in the host
+
 ### `qti-multiple` and `qti-ordered` flatten; a test's `qti-set-outcome-value` sets a container (roadmap 5, phase 18)
 
 Status: behaviour change towards QTI (patch)

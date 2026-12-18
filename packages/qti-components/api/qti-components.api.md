@@ -2855,6 +2855,7 @@ export class QtiTest extends QtiTest_base {
     // (undocumented)
     protected get deliveryOptionNames(): readonly string[];
     infoItemCategory: string | undefined;
+    item(identifier: string): QtiAssessmentItem | undefined;
     itemData: {
         identifier: string;
         [field: string]: unknown;
