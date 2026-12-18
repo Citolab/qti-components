@@ -50,14 +50,12 @@ const correctionsSheet = new CSSStyleSheet();
 correctionsSheet.replaceSync(correctionsCss);
 
 type BoundContainerState = {
-  itemXML?: string;
   testXML?: string;
 };
 
 const collectBoundContainerState = (root: ParentNode): BoundContainerState[] =>
   Array.from(root.querySelectorAll<HTMLElement & BoundContainerState>('item-container, test-container')).map(
     container => ({
-      itemXML: container.itemXML,
       testXML: container.testXML
     })
   );
@@ -104,7 +102,7 @@ export const withCorrection: Decorator = story => {
   shadow.innerHTML = `<div>${markup}</div>`;
   applyContainerRegistry(shadow);
 
-  // Rehydrate lit property bindings (e.g. .testXML/.itemXML) that are not preserved by innerHTML.
+  // Rehydrate lit property bindings (e.g. .testXML) that are not preserved by innerHTML.
   const mountedContainers = Array.from(
     shadow.querySelectorAll<HTMLElement & { customElementRegistry: CustomElementRegistry } & BoundContainerState>(
       'item-container, test-container'
@@ -115,10 +113,6 @@ export const withCorrection: Decorator = story => {
     const sourceState = sourceContainerState[index];
     if (!sourceState) {
       return;
-    }
-
-    if (typeof sourceState.itemXML === 'string') {
-      container.itemXML = sourceState.itemXML;
     }
 
     if (typeof sourceState.testXML === 'string') {

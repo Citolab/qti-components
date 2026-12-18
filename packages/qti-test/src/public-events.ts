@@ -1,10 +1,14 @@
-import { dispatchDeclared, listenDeclared } from '@qti-components/elements/public-events';
+import {
+  dispatchDeclared,
+  dispatchTransform as dispatchTransformWith,
+  listenDeclared
+} from '@qti-components/elements/public-events';
 
 import type { View } from '@qti-components/base';
-import type { PublicEventDeclaration } from '@qti-components/elements/public-events';
+import type { ItemTransformDetail, PublicEventDeclaration } from '@qti-components/elements/public-events';
 import type { QtiTestState } from './types/qti-test-state';
 import type { TimeUp } from '@qti-components/delivery';
-import type { transformItemApi, transformTestApi } from '@qti-components/transformers';
+import type { transformTestApi } from '@qti-components/transformers';
 
 /**
  * The public events of the test. The name tells you it is public: everything here starts with
@@ -44,26 +48,6 @@ export interface TestTransformDetail {
   /**
    * Waits for `work` before the test renders. Call it in the listener itself, not after an `await`.
    * When `work` rejects the test does not render, as when its file does not load.
-   */
-  waitUntil: (work: PromiseLike<unknown>) => void;
-}
-
-/**
- * The detail of `qc-item-transform`: an item's XML is loaded and not rendered yet.
- *
- * @public
- */
-export interface ItemTransformDetail {
-  /**
-   * The loaded item. Its methods change the XML in place: every listener works on the same item. To
-   * replace the whole document, `parse()` the new XML and then set the item's folder with `path()`.
-   */
-  transformer: transformItemApi;
-  /** The item-ref the item is loaded for: its `identifier`, `href` and `category`. */
-  itemRef: HTMLElementTagNameMap['qti-assessment-item-ref'];
-  /**
-   * Waits for `work` before the item renders. Call it in the listener itself, not after an `await`.
-   * When `work` rejects the item does not render, as when its file does not load.
    */
   waitUntil: (work: PromiseLike<unknown>) => void;
 }
@@ -227,25 +211,12 @@ export function listenPublic<K extends PublicEventName>(
  *
  * @internal
  */
-export async function dispatchTransform<K extends 'qc-test-transform' | 'qc-item-transform'>(
+export function dispatchTransform<K extends 'qc-test-transform' | 'qc-item-transform'>(
   target: EventTarget,
   name: K,
   detail: Omit<PublicEventMap[K]['detail'], 'waitUntil'>
 ): Promise<void> {
-  let pending: PromiseLike<unknown>[] = [];
-  let done = false;
-  const waitUntil = (work: PromiseLike<unknown>) => {
-    if (done) throw new Error(`[qti-components] ${name}: call waitUntil() in the listener itself, not after an await.`);
-    pending.push(work);
-  };
-  dispatchPublic(target, name, { ...detail, waitUntil } as Parameters<typeof dispatchPublic<K>>[2]);
-  try {
-    while (pending.length) {
-      const work = pending;
-      pending = [];
-      await Promise.all(work);
-    }
-  } finally {
-    done = true;
-  }
+  return dispatchTransformWith<PublicEventMap[K]['detail']>(name, detail, full =>
+    dispatchPublic(target, name, full as Parameters<typeof dispatchPublic<K>>[2])
+  );
 }

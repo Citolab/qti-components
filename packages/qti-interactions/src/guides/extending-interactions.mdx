@@ -109,7 +109,7 @@ every element that has a `type:<suffix>` class to `<tag>-<suffix>`, keeping its 
 
 ```ts
 const transformed = await qtiTransformItem().parse(xml).extendElementsWithClass('type');
-itemContainer.itemXML = transformed.xml(); // <qti-slider-interaction-five-pager class="type:five-pager" …>
+qtiItem.xml = transformed.xml(); // <qti-slider-interaction-five-pager class="type:five-pager" …>
 ```
 
 ```ts

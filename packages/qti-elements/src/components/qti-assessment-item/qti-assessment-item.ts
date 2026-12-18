@@ -16,6 +16,17 @@ import type { VariableDeclaration, VariableValue } from '@qti-components/base';
 import type { OutcomeVariable, ResponseVariable, TemplateVariable } from '@qti-components/base';
 import type QtiRegisterVariable from '../../internal/events/qti-register-variable.ts';
 import type { ItemContext } from '@qti-components/base';
+import type { QtiItemState } from '@qti-components/base';
+
+/** The variable types a persisted state keeps; anything else (a built-in without one) goes without. */
+const STATE_KINDS = ['response', 'outcome', 'template', 'context'] as const;
+
+/** A value as a state keeps it: strings, a list of strings, or NULL; a number becomes a string. */
+const stateValue = (value: unknown): string | string[] | null => {
+  if (value === null || value === undefined) return null;
+  if (Array.isArray(value)) return value.map(String);
+  return String(value);
+};
 
 /**
  * @summary The qti-assessment-item element contains all the other QTI 3 item structures.
@@ -27,6 +38,8 @@ import type { ItemContext } from '@qti-components/base';
  * @event qti-item-context-updated - Emitted when through a user action the itemContext is updated,
  * typically on interaction with the interactions, or calling response processing.
  * @fires qc-item-attempt-ended - An attempt ended and its outcomes are final (`ItemAttemptEndedDetail`).
+ * @fires qc-item-loaded - The item is parsed and its declarations are known (`{ identifier }`).
+ * @fires qc-item-state-changed - The item's persistable state changed (`QtiItemState`), at most once per task.
  *
  * @slot - the item's content: declarations, `qti-item-body`, processing and `qti-catalog-info` (hidden:
  *   catalogs are not supported yet).
@@ -188,6 +201,7 @@ export class QtiAssessmentItem extends LitElement {
     // a different answer can mean a different verdict. Look once they have.
     void this.updateComplete.then(() => this.#revalidate());
     if (this.isConnected) this.#beginFirstAttempt();
+    this.#stateChanged();
   }
 
   public get state(): ItemContext['state'] {
@@ -199,7 +213,46 @@ export class QtiAssessmentItem extends LitElement {
       ...this._context,
       state: value ? { ...value } : undefined
     };
+    this.#stateChanged();
   }
+
+  /**
+   * The item's persistable state, as `qc-item-state-changed` sends it: the values without their
+   * declarations, each interaction's own state, and the seed a `<qti-item>` shuffled it with.
+   * `<qti-item>` hands it out as its `state`; in a test the identifier is the item-ref's.
+   *
+   * @internal
+   */
+  public get persistableState(): QtiItemState {
+    const { variables, state } = this._context;
+    const seed = this.dataset.qcSeed;
+    return {
+      identifier: this.assessmentItemRefId || this.identifier,
+      variables: variables.map(({ identifier, type, value }) => ({
+        identifier,
+        ...(STATE_KINDS.includes(type as (typeof STATE_KINDS)[number])
+          ? { type: type as (typeof STATE_KINDS)[number] }
+          : {}),
+        value: stateValue(value)
+      })),
+      ...(state && Object.keys(state).length ? { state: { ...state } } : {}),
+      ...(seed ? { seed } : {})
+    };
+  }
+
+  #stateChangePending = false;
+
+  /** Sends `qc-item-state-changed` once, after the changes of this task. */
+  #stateChanged(): void {
+    if (this.#stateChangePending || !this.isConnected) return;
+    this.#stateChangePending = true;
+    queueMicrotask(() => {
+      this.#stateChangePending = false;
+      if (this.isConnected) dispatchPublic(this, 'qc-item-state-changed', this.persistableState);
+    });
+  }
+
+  #onContextUpdated = () => this.#stateChanged();
 
   #initialContext: Readonly<ItemContext> = { ...this._context, variables: this._context.variables };
   /**
@@ -242,6 +295,7 @@ export class QtiAssessmentItem extends LitElement {
       // The verdict goes in first, so whoever hears the item connect reads it with the rest.
       this.validate(false);
       this.#beginFirstAttempt();
+      dispatchPublic(this, 'qc-item-loaded', { identifier: this.identifier });
       dispatchPublic(this, 'qc-item-rendered', this);
       // Internal plumbing: the test and the item container listen for this name.
       this.dispatchEvent(
@@ -268,6 +322,7 @@ export class QtiAssessmentItem extends LitElement {
     this.addEventListener('qti-set-template-value', this.#handleSetTemplateValue);
     this.addEventListener('qti-set-correct-response', this.#handleSetCorrectResponse);
     this.addEventListener('qti-interaction-response', this.#handleUpdateResponseVariable);
+    this.addEventListener('qti-item-context-updated', this.#onContextUpdated);
   }
 
   #removeEventListeners() {
@@ -278,6 +333,7 @@ export class QtiAssessmentItem extends LitElement {
     this.removeEventListener('qti-set-template-value', this.#handleSetTemplateValue);
     this.removeEventListener('qti-set-correct-response', this.#handleSetCorrectResponse);
     this.removeEventListener('qti-interaction-response', this.#handleUpdateResponseVariable);
+    this.removeEventListener('qti-item-context-updated', this.#onContextUpdated);
   }
 
   #handleRegisterVariable = (e: QtiRegisterVariable) => {
@@ -494,6 +550,7 @@ export class QtiAssessmentItem extends LitElement {
   public resetResponses() {
     this._context = this.#initialContext;
     if (this.isConnected) this.#beginFirstAttempt();
+    this.#stateChanged();
   }
 
   /**

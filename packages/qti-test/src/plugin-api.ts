@@ -18,7 +18,6 @@ export { activeItem, activeSection, activeTestPart, itemsInOrder, sectionsInOrde
 export type {
   QtiTestPluginState,
   QtiTestState,
-  QtiTestStateItem,
   QtiTestStateSession,
   QtiTestStateValue,
   QtiTestStopwatch,

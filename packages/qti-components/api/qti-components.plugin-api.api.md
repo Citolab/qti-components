@@ -261,22 +261,10 @@ export interface QtiTestState {
     session: QtiTestStateSession;
     // (undocumented)
     test: {
-        items: QtiTestStateItem[];
+        items: QtiItemState[];
         outcomes: QtiTestStateValue[];
     };
     version: 1;
-}
-
-// @public (undocumented)
-export interface QtiTestStateItem {
-    comment?: string;
-    identifier: string;
-    pendingOutcomes?: QtiTestStateValue[];
-    state?: Record<string, string | null>;
-    // (undocumented)
-    variables: (QtiTestStateValue & {
-        type?: 'response' | 'outcome' | 'template' | 'context';
-    })[];
 }
 
 // @public
@@ -361,6 +349,10 @@ export interface VariableValue<T> {
 
 // @public (undocumented)
 export type View = 'author' | 'candidate' | 'proctor' | 'scorer' | 'testConstructor' | 'tutor' | '';
+
+// Warnings were encountered during analysis:
+//
+// dist/qti-test-state-FoGUmm-H.d.ts:71:9 - (ae-forgotten-export) The symbol "QtiItemState" needs to be exported by the entry point test-plugin-api.d.ts
 
 // (No @packageDocumentation comment for this package)
 

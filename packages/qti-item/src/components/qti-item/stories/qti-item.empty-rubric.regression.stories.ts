@@ -21,8 +21,8 @@ type Story = StoryObj;
 export const ScorerViewEmptyRubricBlockTakesNoSpace: Story = {
   parameters: { testTimeout: 30000 },
   render: () =>
-    html`<qti-item view="scorer">
-      <item-container item-url="/assets/api/biologie/items/32ceta.xml"></item-container>
+    html`<qti-item view="scorer" src="/assets/api/biologie/items/32ceta.xml">
+      <item-container></item-container>
     </qti-item>`,
   play: async ({ canvasElement, step }) => {
     const assessmentItem = await getAssessmentItemFromItemContainer(canvasElement);

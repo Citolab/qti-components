@@ -194,9 +194,9 @@ const loadPciItem = async (canvasElement: HTMLElement, itemName: string) => {
     .parse(qti)
     .configurePci(baseUrl, getModuleResolutionConfig, 'qti-portable-custom-interaction-test');
 
-  const itemContainer = canvasElement.querySelector('#item-container') as ItemContainer | null;
-  if (itemContainer) {
-    itemContainer.itemXML = transform.xml();
+  const qtiItem = canvasElement.querySelector('qti-item');
+  if (qtiItem) {
+    qtiItem.xml = transform.xml();
   }
 };
 
@@ -351,7 +351,11 @@ const assertPciLoaded = async (
   return { assessmentItem, pciElements };
 };
 
-const createConsoleCapture = (pciElements: NodeListOf<Element>) => {
+/**
+ * Collects what the PCIs log. Listens on the item container's shadow root, where `qti-pci-console`
+ * bubbles to, from before the item loads: a PCI can log before the item is found in the page.
+ */
+const createConsoleCapture = (root: EventTarget) => {
   const messages: string[] = [];
   const handler = (event: Event) => {
     const detail = (event as CustomEvent<{ level: string; args: string[] }>).detail;
@@ -359,16 +363,10 @@ const createConsoleCapture = (pciElements: NodeListOf<Element>) => {
     const text = detail.args?.join(' ') ?? '';
     messages.push(text);
   };
-  pciElements.forEach(el => {
-    el.addEventListener('qti-pci-console', handler as EventListener);
-  });
+  root.addEventListener('qti-pci-console', handler as EventListener);
   return {
     messages,
-    cleanup: () => {
-      pciElements.forEach(el => {
-        el.removeEventListener('qti-pci-console', handler as EventListener);
-      });
-    }
+    cleanup: () => root.removeEventListener('qti-pci-console', handler as EventListener)
   };
 };
 
@@ -420,13 +418,12 @@ const createPciStory = ({
   render: () =>
     endAttemptCheck ? renderPciItemWithEndAttempt(endAttemptCheck.message || 'Invalid response.') : renderPciItem(),
   play: async ({ canvasElement }) => {
+    const container = canvasElement.querySelector('#item-container') as ItemContainer;
+    await container.updateComplete;
+    const consoleCapture =
+      consoleExpectations && consoleExpectations.length > 0 ? createConsoleCapture(container.shadowRoot!) : null;
     await loadPciItem(canvasElement, itemName);
-    let consoleCapture: ReturnType<typeof createConsoleCapture> | null = null;
-    const { assessmentItem } = await assertPciLoaded(canvasElement, expectedPciCount, pciElements => {
-      if (consoleExpectations && consoleExpectations.length > 0) {
-        consoleCapture = createConsoleCapture(pciElements);
-      }
-    });
+    const { assessmentItem } = await assertPciLoaded(canvasElement, expectedPciCount);
 
     if (consoleCapture && consoleExpectations) {
       await assertConsoleMessages(consoleCapture.messages, consoleExpectations);

@@ -17,8 +17,8 @@ QTI defines several audiences for the same item content — `author`, `candidate
 An item delivered on its own has no session to carry a view, so `<qti-item>` takes one directly (`ItemViewMixin`). Everything else matches: `[view]` content inside the item is toggled with `.show`, and with `@qti-components/corrections` loaded, `'scorer'` also calls `showCorrectResponse(true)`.
 
 ```html
-<qti-item view="scorer">
-  <item-container item-url="./path/to/item.xml"></item-container>
+<qti-item view="scorer" src="./path/to/item.xml">
+  <item-container></item-container>
 </qti-item>
 ```
 

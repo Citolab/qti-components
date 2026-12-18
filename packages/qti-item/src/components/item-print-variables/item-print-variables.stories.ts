@@ -26,9 +26,9 @@ export default meta;
 
 /** The item, scaled down, with the table of its variables beside it. */
 const render: Story['render'] = args =>
-  html` <qti-item>
+  html` <qti-item src=${args['item-url']}>
     <div style="display: flex; gap: 1rem;">
-      <item-container style="width: 400px" item-url=${args['item-url']}>
+      <item-container style="width: 400px">
         <template>
           <style>
             qti-assessment-item {

@@ -998,3 +998,37 @@ is async and returns a new transformer, so put its document back, in `waitUntil`
 It ends without a `path()` today, so this renders the same. The same for the test, with
 `markInfoItemRefs` applied to the result before its `xml()`.
 Evidence: read from `AssessmentPlayerView.tsx` and `packages/data/src/lib/qti.ts:83-418`, not run
+
+### `<qti-item>` has the shape of `<qti-test>`; `item-container` loads nothing of its own (roadmap 5, phase 8)
+
+Status: recommended (the preview keeps working)
+Members: `qti-item` `src`, `xml`, `state`, `disabled`, `readonly`, `endAttempt()`, `reset()`,
+`getOutcome()`, `item`, `qc-item-state-changed`, `qc-item-loaded`, `qc-item-load-failed`,
+`qc-item-transform`; removed: `item-url` / `itemURL` / `itemXML` on `item-container`, the internal
+requests `item-switch-view`, `item-show-correct-response`, `item-show-candidate-correction`,
+`item-switch-correct-response-mode`
+Do: nothing is required: the previews (`packages/ui/src/ItemPreview.tsx:48`,
+`ScalingItemPreview.tsx:171`, `StimulusPeek.tsx`) and the admin's screenshot page
+(`apps/admin/src/features/screenshots/pages/ScreenshotPreviewPage.tsx:568`) set `itemDoc` on
+`item-container` inside a `<qti-item>`, which still renders. `itemDoc` is internal, though (as is
+the `itemDoc` typing in `packages/ui/src/custom-elements.d.ts:9-15`):
+
+- move to `qtiItem.xml = serialized` (or `src`), with a `qc-item-transform` listener for the
+  stimulus split (`stimulusOnly`, `withoutStimulus`);
+- read the rendered item from `qtiItem.item` instead of the container's shadow root
+  (`ScreenshotPreviewPage.tsx:234-237`, `ScalingItemPreview.tsx:360-405`);
+- the screenshot page's ready signal can wait for `qc-item-loaded` on the `<qti-item>`;
+- a preview that shows a saved answer can assign the stored `QtiItemState` (`state.test.items[i]`)
+  to `qtiItem.state` as is.
+
+Evidence: read from the files above; `item-url`, `itemXML` and the `item-*` request names not used
+(searched `frontend/`), not run
+
+### `QtiTestStateItem` is `QtiItemState`, from `@qti-components/base` (roadmap 5, phase 8)
+
+Status: breaking (type only)
+Members: `QtiTestStateItem` (removed), `QtiItemState`
+Do: where the host names the type of an item in `state.test.items`, import `QtiItemState` from
+`@citolab/qti-components` (or `@qti-components/base`) instead. The shape is the same, plus an optional
+`seed` that only a standalone `<qti-item>` fills; a stored state needs no change. No alias.
+Evidence: read from the `QtiTestStateItem.comment` and `.pendingOutcomes` entries above; the frontend does not import the type (searched), not run

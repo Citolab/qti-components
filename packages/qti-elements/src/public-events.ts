@@ -1,3 +1,5 @@
+import type { QtiItemState } from '@qti-components/base';
+import type { transformItemApi } from '@qti-components/transformers';
 import type {
   InteractionChangedDetails,
   OutcomeChangedDetails,
@@ -90,6 +92,39 @@ export interface StimulusPlaceDetail {
   item: string;
 }
 
+/**
+ * The detail of `qc-item-transform`: an item's XML is loaded and not rendered yet.
+ *
+ * @public
+ */
+export interface ItemTransformDetail {
+  /**
+   * The loaded item. Its methods change the XML in place: every listener works on the same item. To
+   * replace the whole document, `parse()` the new XML and then set the item's folder with `path()`.
+   */
+  transformer: transformItemApi;
+  /**
+   * In a test, the item-ref the item is loaded for (the `qti-assessment-item-ref`): its
+   * `identifier`, `href` and `category`. Absent on a `<qti-item>`.
+   */
+  itemRef?: HTMLElement & { identifier?: string; href?: string; category?: string };
+  /**
+   * Waits for `work` before the item renders. Call it in the listener itself, not after an `await`.
+   * When `work` rejects the item does not render, as when its file does not load.
+   */
+  waitUntil: (work: PromiseLike<unknown>) => void;
+}
+
+/**
+ * The detail of `qc-item-loaded`: the item is parsed and its declarations are known.
+ *
+ * @public
+ */
+export interface ItemLoadedDetail {
+  /** The item's own identifier. */
+  identifier: string;
+}
+
 // An element in a detail is named by its tag (`HTMLElementTagNameMap`), not imported: the element's module
 // imports this one, so that import would be a cycle. Every event is declared here, not added by the
 // element's module with `declare module`: the bundled types lose that path (#600).
@@ -140,6 +175,17 @@ export interface PublicItemEventMap {
    * modal. Not sent for feedback the host took over (it cancelled `qc-item-feedback-show`).
    */
   'qc-item-feedback-hidden': CustomEvent<FeedbackEventDetail>;
+  /**
+   * The item is parsed and its declarations are known, before its values are restored. Sent by the
+   * item, so on a `<qti-item>` and in a test alike.
+   */
+  'qc-item-loaded': CustomEvent<ItemLoadedDetail>;
+  /**
+   * The item's persistable state changed: a response, an outcome, a template value, an interaction's
+   * own state, an attempt. At most once per task. The one event to persist a `<qti-item>` on; in a
+   * test it is sent too, with the item-ref identifier, and `qc-test-state-changed` carries the test.
+   */
+  'qc-item-state-changed': CustomEvent<QtiItemState>;
 }
 
 /** @public */
@@ -172,7 +218,9 @@ export const PUBLIC_ITEM_EVENTS: Record<PublicItemEventName, PublicEventDeclarat
     kind: 'notification',
     scope: 'item',
     deprecated: ['qc-feedback-hide', 'cito-feedback-hide']
-  }
+  },
+  'qc-item-loaded': { kind: 'notification', scope: 'item' },
+  'qc-item-state-changed': { kind: 'notification', scope: 'item' }
 };
 
 declare global {
@@ -255,4 +303,35 @@ export function listenPublic<K extends PublicItemEventName>(
   handler: (e: PublicItemEventMap[K]) => void
 ): void {
   listenDeclared(target, PUBLIC_ITEM_EVENTS, name, handler as (e: Event) => void);
+}
+
+/**
+ * Dispatch a transform event (`qc-test-transform`, `qc-item-transform`) through `send` and wait for
+ * the work its listeners hand to `waitUntil`, also work handed over while waiting. Rejects when any
+ * of it does. `waitUntil` throws once the wait is over: the XML is rendered by then, so the change
+ * would be lost without a word.
+ *
+ * @internal
+ */
+export async function dispatchTransform<D extends { waitUntil: (work: PromiseLike<unknown>) => void }>(
+  name: string,
+  detail: Omit<D, 'waitUntil'>,
+  send: (detail: D) => void
+): Promise<void> {
+  let pending: PromiseLike<unknown>[] = [];
+  let done = false;
+  const waitUntil = (work: PromiseLike<unknown>) => {
+    if (done) throw new Error(`[qti-components] ${name}: call waitUntil() in the listener itself, not after an await.`);
+    pending.push(work);
+  };
+  send({ ...detail, waitUntil } as D);
+  try {
+    while (pending.length) {
+      const work = pending;
+      pending = [];
+      await Promise.all(work);
+    }
+  } finally {
+    done = true;
+  }
 }

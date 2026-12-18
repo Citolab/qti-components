@@ -383,23 +383,20 @@ export interface IQtiTest extends LitElement, ITestNavigationMixin, ITestProcess
 
 // @public (undocumented)
 export class ItemContainer extends LitElement {
+    constructor();
     // (undocumented)
-    connectedCallback(): Promise<void>;
+    connectedCallback(): void;
     // (undocumented)
     protected createRenderRoot(): HTMLElement | DocumentFragment;
     customElementRegistry: CustomElementRegistry | null;
-    // (undocumented)
-    protected handleItemURLChange(): Promise<void>;
-    // (undocumented)
-    protected handleItemXMLChange(): void;
     // @internal
     itemDoc: DocumentFragment | null;
-    itemURL: string | null;
-    itemXML: string | null;
     // (undocumented)
     protected qtiContext: QtiContext;
     // (undocumented)
     render(): lit.TemplateResult<1>;
+    // (undocumented)
+    protected updated(changed: PropertyValues): void;
 }
 
 // @public @deprecated
@@ -427,6 +424,18 @@ export class ItemCorrectResponseMode extends LitElement {
 
 // @public
 export type ItemLifecycleState = 'initial' | 'interacting' | 'modalFeedback' | 'suspended' | 'closed' | 'review' | 'solution';
+
+// @public
+export interface ItemLoadedDetail {
+    identifier: string;
+}
+
+// @public
+export interface ItemLoadFailure {
+    // (undocumented)
+    message: string;
+    src: string | null;
+}
 
 // @public (undocumented)
 export class ItemPrintVariables extends LitElement {
@@ -503,7 +512,11 @@ export const itemsInOrder: (testPart: ComputedTestPart) => ComputedItem[];
 
 // @public
 export interface ItemTransformDetail {
-    itemRef: HTMLElementTagNameMap['qti-assessment-item-ref'];
+    itemRef?: HTMLElement & {
+        identifier?: string;
+        href?: string;
+        category?: string;
+    };
     transformer: transformItemApi;
     waitUntil: (work: PromiseLike<unknown>) => void;
 }
@@ -677,6 +690,17 @@ export type PostLoadTestTransformCallback = (transformer: transformTestApi, test
 export type PostLoadTransformCallback = (transformer: transformItemApi, itemRef: QtiAssessmentItemRef) => transformItemApi | Promise<transformItemApi>;
 
 // @public
+export interface PublicCorrectionEventMap {
+    'qc-item-show-candidate-correction': CustomEvent<{
+        show: boolean;
+    }>;
+    'qc-item-show-correct-response': CustomEvent<ShowCorrectResponseRequest>;
+}
+
+// @public (undocumented)
+export type PublicCorrectionEventName = keyof PublicCorrectionEventMap;
+
+// @public
 export interface PublicEventDeclaration {
     deprecated?: string | readonly string[];
     // (undocumented)
@@ -763,6 +787,7 @@ export interface PublicItemEventMap {
     'qc-item-attempt-ended': CustomEvent<ItemAttemptEndedDetail>;
     'qc-item-feedback-hidden': CustomEvent<FeedbackEventDetail>;
     'qc-item-feedback-show': CustomEvent<FeedbackEventDetail>;
+    'qc-item-loaded': CustomEvent<ItemLoadedDetail>;
     'qc-item-outcome-changed': CustomEvent<OutcomeChangedDetails>;
     'qc-item-outcomes-changed': CustomEvent<OutcomesChangedDetails>;
     'qc-item-rendered': CustomEvent<HTMLElementTagNameMap['qti-assessment-item']>;
@@ -770,11 +795,25 @@ export interface PublicItemEventMap {
     'qc-item-response-changed': CustomEvent<InteractionChangedDetails>;
     'qc-item-rubric-place': CustomEvent<RubricPlacement>;
     'qc-item-set-outcomes': CustomEvent<SetOutcomesDetails>;
+    'qc-item-state-changed': CustomEvent<QtiItemState>;
     'qc-item-stimulus-place': CustomEvent<StimulusPlaceDetail>;
 }
 
 // @public (undocumented)
 export type PublicItemEventName = keyof PublicItemEventMap;
+
+// @public
+export interface PublicQtiItemEventMap {
+    'qc-item-end-attempt': CustomEvent<Record<string, never>>;
+    'qc-item-load-failed': CustomEvent<ItemLoadFailure>;
+    'qc-item-switch-view': CustomEvent<{
+        view: View;
+    }>;
+    'qc-item-transform': CustomEvent<ItemTransformDetail>;
+}
+
+// @public (undocumented)
+export type PublicQtiItemEventName = keyof PublicQtiItemEventMap;
 
 // Warning: (ae-forgotten-export) The symbol "QtiAnd_base" needs to be exported by the entry point index.d.ts
 //
@@ -834,6 +873,8 @@ export class QtiAssessmentItem extends LitElement {
     identifier: string;
     protected interactionElements: RegisteredInteraction[];
     get itemContext(): Readonly<ItemContext>;
+    // @internal
+    get persistableState(): QtiItemState;
     processResponse(countNumAttempts?: boolean, reportValidityAfterScoring?: boolean): boolean;
     readonly: boolean;
     // (undocumented)
@@ -1857,19 +1898,32 @@ export class QtiIsNull extends QtiExpression<boolean> {
 // @public (undocumented)
 export class QtiItem extends QtiItem_base {
     constructor();
-    // (undocumented)
     protected assessmentItem?: QtiAssessmentItem;
-    // (undocumented)
+    // @internal
     computedContext: ComputedItemContext;
-    // (undocumented)
-    disconnectedCallback(): void;
+    disabled: boolean;
+    endAttempt(): boolean;
+    getOutcome(identifier: string): Readonly<OutcomeVariable> | undefined;
+    get item(): QtiAssessmentItem | undefined;
     qtiContext: QtiContext;
+    readonly: boolean;
     // (undocumented)
     render(): lit.TemplateResult<1>;
+    reset(): void;
     setOutcomes(outcomes: readonly {
         identifier: string;
         value: string | string[] | null | undefined;
     }[]): void;
+    get src(): string | null;
+    set src(value: string | null);
+    get state(): QtiItemState | undefined;
+    set state(value: QtiItemState | null | undefined);
+    // @internal
+    get stateSeed(): string | undefined;
+    // (undocumented)
+    protected updated(changed: PropertyValues): void;
+    get xml(): string | null;
+    set xml(value: string | null);
 }
 
 // @public (undocumented)
@@ -1883,8 +1937,6 @@ export class QtiItemBody extends LitElement {
 // @public
 export class QtiItemCorrection extends QtiItem {
     constructor();
-    // (undocumented)
-    disconnectedCallback(): void;
     showCandidateCorrection(show: boolean): void;
     showCorrectResponse(show: boolean): void;
     // @internal
@@ -1911,6 +1963,23 @@ export class QtiItemSessionControl extends LitElement {
     showSolution: boolean;
     // (undocumented)
     validateResponses: boolean;
+}
+
+// @public
+export interface QtiItemState {
+    comment?: string;
+    identifier: string;
+    pendingOutcomes?: {
+        identifier: string;
+        value: string | string[] | null;
+    }[];
+    seed?: string;
+    state?: Record<string, string | null>;
+    variables: {
+        identifier: string;
+        value: string | string[] | null;
+        type?: 'response' | 'outcome' | 'template' | 'context';
+    }[];
 }
 
 // @public (undocumented)
@@ -2920,22 +2989,10 @@ export interface QtiTestState {
     session: QtiTestStateSession;
     // (undocumented)
     test: {
-        items: QtiTestStateItem[];
+        items: QtiItemState[];
         outcomes: QtiTestStateValue[];
     };
     version: 1;
-}
-
-// @public (undocumented)
-export interface QtiTestStateItem {
-    comment?: string;
-    identifier: string;
-    pendingOutcomes?: QtiTestStateValue[];
-    state?: Record<string, string | null>;
-    // (undocumented)
-    variables: (QtiTestStateValue & {
-        type?: 'response' | 'outcome' | 'template' | 'context';
-    })[];
 }
 
 // @public
@@ -3204,6 +3261,13 @@ export interface SetOutcomesDetails {
     outcomes: OutcomeEntry[];
     // (undocumented)
     responseProcessed?: boolean;
+}
+
+// @public
+export interface ShowCorrectResponseRequest {
+    mode?: CorrectResponseMode;
+    // (undocumented)
+    show: boolean;
 }
 
 // @public

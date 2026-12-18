@@ -26,8 +26,8 @@ type Story = StoryObj;
 export const QtiItem: Story = {
   render: (args, { loaded: { items } }) => {
     return html`
-      <qti-item>
-        <item-container item-url="${items[args.itemIndex].href}"></item-container>
+      <qti-item src="${items[args.itemIndex].href}">
+        <item-container></item-container>
       </qti-item>
     `;
   },

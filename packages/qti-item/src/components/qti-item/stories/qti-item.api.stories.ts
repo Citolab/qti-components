@@ -61,8 +61,8 @@ const responseOf = (item: Item) => item.getVariable('RESPONSE')?.value ?? null;
 /** `setOutcomes` applies scores from a backend or a human scorer, in the shape the item reports them. */
 export const SetOutcomesSetsTheScore: StoryObj = {
   render: () => html`
-    <qti-item>
-      <item-container item-url=${CHOICE_ITEM}></item-container>
+    <qti-item src=${CHOICE_ITEM}>
+      <item-container></item-container>
     </qti-item>
   `,
   play: async ({ canvasElement, step }) => {
@@ -83,8 +83,8 @@ export const SetOutcomesSetsTheScore: StoryObj = {
 /** `view` says who looks at the item: a scorer sees the scorer's rubric, a candidate does not. */
 export const ViewShowsTheContentForThatAudience: StoryObj = {
   render: () => html`
-    <qti-item>
-      <item-container item-url=${SCORER_RUBRIC_ITEM}></item-container>
+    <qti-item src=${SCORER_RUBRIC_ITEM}>
+      <item-container></item-container>
     </qti-item>
   `,
   play: async ({ canvasElement, step }) => {
@@ -130,9 +130,8 @@ export const QtiContextSeedFixesTheChoiceOrder: StoryObj = {
           seed: asSeed(seed)
         }
       };
-      const container = document.createElement('item-container');
-      container.setAttribute('item-url', SHUFFLED_ITEM);
-      qtiItem.append(container);
+      qtiItem.src = SHUFFLED_ITEM;
+      qtiItem.append(document.createElement('item-container'));
       host.append(qtiItem);
       await loadedItem(canvasElement);
       const choices = await Promise.all(ELEMENTS.map(name => choice(host, new RegExp(`^\\s*${name}\\s*$`))));
@@ -166,7 +165,8 @@ export const RenderedAndResponseChangedReachTheHost: StoryObj = {
     for (const name of ['qc-item-rendered', 'qc-item-response-changed']) {
       qtiItem.addEventListener(name, e => (heard[name] ??= []).push((e as CustomEvent).detail));
     }
-    qtiItem.innerHTML = `<item-container item-url="${CHOICE_ITEM}"></item-container>`;
+    qtiItem.src = CHOICE_ITEM;
+    qtiItem.innerHTML = `<item-container></item-container>`;
     host.append(qtiItem);
     const item = await loadedItem(canvasElement);
 
@@ -194,8 +194,8 @@ export const RenderedAndResponseChangedReachTheHost: StoryObj = {
 /** The item's `disabled` locks it: the candidate cannot answer, until it is unlocked. */
 export const DisabledItemTakesNoAnswer: StoryObj = {
   render: () => html`
-    <qti-item>
-      <item-container item-url=${CHOICE_ITEM}></item-container>
+    <qti-item src=${CHOICE_ITEM}>
+      <item-container></item-container>
     </qti-item>
   `,
   play: async ({ canvasElement, step }) => {
@@ -221,8 +221,8 @@ export const DisabledItemTakesNoAnswer: StoryObj = {
 /** The item's `readonly` shows the answers but takes no new ones. */
 export const ReadonlyItemKeepsItsAnswer: StoryObj = {
   render: () => html`
-    <qti-item>
-      <item-container item-url=${CHOICE_ITEM}></item-container>
+    <qti-item src=${CHOICE_ITEM}>
+      <item-container></item-container>
     </qti-item>
   `,
   play: async ({ canvasElement, step }) => {
@@ -251,8 +251,8 @@ export const ReadonlyItemKeepsItsAnswer: StoryObj = {
  */
 export const ProcessResponseScoresTheItem: StoryObj = {
   render: () => html`
-    <qti-item>
-      <item-container item-url=${CHOICE_ITEM}></item-container>
+    <qti-item src=${CHOICE_ITEM}>
+      <item-container></item-container>
     </qti-item>
   `,
   play: async ({ canvasElement, step }) => {

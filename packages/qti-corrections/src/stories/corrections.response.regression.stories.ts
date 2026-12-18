@@ -49,8 +49,8 @@ const loaded = (container: Element | null, selector = 'qti-simple-choice') =>
 export const ANewAnswerClearsTheVerdictsUntilCandidateCorrectionIsShownAgain: Story = {
   parameters: { testTimeout: 30000 },
   render: () =>
-    mountWithCorrections(`<qti-item>
-  <item-container item-url="${GETTING_STARTED_PHOTOSYNTHESIS}"></item-container>
+    mountWithCorrections(`<qti-item src="${GETTING_STARTED_PHOTOSYNTHESIS}">
+  <item-container></item-container>
 </qti-item>`),
   play: async ({ canvasElement, step }) => {
     const root = canvasElement.querySelector('div')!.shadowRoot!;
@@ -90,8 +90,8 @@ export const ANewAnswerClearsTheVerdictsUntilCandidateCorrectionIsShownAgain: St
 export const ATextEntryAnswerChangeClearsItsVerdict: Story = {
   parameters: { testTimeout: 30000 },
   render: () =>
-    mountWithCorrections(`<qti-item>
-  <item-container item-url="/assets/api/kennisnet/ITEM003.xml"></item-container>
+    mountWithCorrections(`<qti-item src="/assets/api/kennisnet/ITEM003.xml">
+  <item-container></item-container>
 </qti-item>`),
   play: async ({ canvasElement, step }) => {
     const root = canvasElement.querySelector('div')!.shadowRoot!;

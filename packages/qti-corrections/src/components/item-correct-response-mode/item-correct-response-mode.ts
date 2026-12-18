@@ -4,6 +4,8 @@ import { consume } from '@lit/context';
 
 import { configContext } from '@qti-components/base';
 
+import { dispatchCorrectionEvent } from '../../public-events';
+
 import type { ConfigContext } from '@qti-components/base';
 import type { CorrectionConfig, CorrectResponseMode } from '../../context/correction-config';
 
@@ -22,12 +24,8 @@ export class ItemCorrectResponseMode extends LitElement {
   };
 
   #switchMode(view: CorrectResponseMode) {
-    this.dispatchEvent(
-      new CustomEvent('item-switch-correct-response-mode', {
-        detail: view,
-        bubbles: true
-      })
-    );
+    // A new mode takes the answer key away; the next show uses the mode.
+    dispatchCorrectionEvent(this, 'qc-item-show-correct-response', { show: false, mode: view });
   }
 
   override render() {

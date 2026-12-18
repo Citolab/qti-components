@@ -7,7 +7,7 @@ import { getAssessmentTest } from '../../../../tools/testing/test-utils';
 import { SCORING_TEST } from './test-scoring-buttons.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
-import type { ItemTransformDetail } from '@qti-components/test';
+import type { ItemTransformDetail } from '@qti-components/elements';
 import type { TestScoringButtons } from './test-scoring-buttons';
 
 const { events, args, argTypes, template } = getStorybookHelpers('test-scoring-buttons');

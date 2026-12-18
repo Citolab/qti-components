@@ -73,10 +73,10 @@ type Question = keyof typeof QUESTIONS;
 
 const mount = async (question: Question) => {
   const { type, correct, body } = QUESTIONS[question];
-  const container = document.createElement('item-container') as HTMLElement & { itemXML: string };
-  const host = document.createElement('qti-item') as HTMLElement & { configContext: unknown };
+  const container = document.createElement('item-container');
+  const host = document.createElement('qti-item') as HTMLElement & { configContext: unknown; xml: string };
   host.configContext = { correctResponseMode: 'full' };
-  container.itemXML = `<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="item" title="item" adaptive="false" time-dependent="false">
+  host.xml = `<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="item" title="item" adaptive="false" time-dependent="false">
     <qti-response-declaration identifier="RESPONSE" cardinality="${type}"><qti-correct-response>
       ${correct.map(value => `<qti-value>${value}</qti-value>`).join('')}</qti-correct-response></qti-response-declaration>
     <qti-item-body>${body}</qti-item-body></qti-assessment-item>`;

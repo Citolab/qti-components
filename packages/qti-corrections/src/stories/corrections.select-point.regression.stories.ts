@@ -26,7 +26,7 @@ const EUROPE = { url: '/assets/api/kennisnet/ITEM016.xml', image: 'Kaart van Eur
 type Host = HTMLElement & { configContext: unknown; showCorrectResponse(show: boolean): void };
 
 const mountFull = (url: string) => {
-  const mounted = mountWithCorrections(`<qti-item><item-container item-url="${url}"></item-container></qti-item>`);
+  const mounted = mountWithCorrections(`<qti-item src="${url}"><item-container></item-container></qti-item>`);
   const host = mounted.shadowRoot!.querySelector('qti-item') as unknown as Host;
   host.configContext = { correctResponseMode: 'full' };
   return mounted;

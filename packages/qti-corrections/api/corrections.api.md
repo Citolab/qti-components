@@ -114,6 +114,17 @@ export class ItemShowCorrectResponse extends LitElement {
 }
 
 // @public
+export interface PublicCorrectionEventMap {
+    'qc-item-show-candidate-correction': CustomEvent<{
+        show: boolean;
+    }>;
+    'qc-item-show-correct-response': CustomEvent<ShowCorrectResponseRequest>;
+}
+
+// @public (undocumented)
+export type PublicCorrectionEventName = keyof PublicCorrectionEventMap;
+
+// @public
 export class QtiAssessmentItemCorrection extends QtiAssessmentItem {
     constructor();
     // (undocumented)
@@ -241,8 +252,6 @@ export class QtiInlineChoiceInteractionCorrection extends QtiInlineChoiceInterac
 // @public
 export class QtiItemCorrection extends QtiItem {
     constructor();
-    // (undocumented)
-    disconnectedCallback(): void;
     showCandidateCorrection(show: boolean): void;
     showCorrectResponse(show: boolean): void;
     // @internal
@@ -350,6 +359,13 @@ export class QtiTextEntryInteractionCorrection extends QtiTextEntryInteractionCo
     static styles: CSSResultGroup[];
     // (undocumented)
     toggleInternalCorrectResponse(show: boolean): void;
+}
+
+// @public
+export interface ShowCorrectResponseRequest {
+    mode?: CorrectResponseMode;
+    // (undocumented)
+    show: boolean;
 }
 
 // @public
