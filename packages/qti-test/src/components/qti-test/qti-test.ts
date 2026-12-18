@@ -14,6 +14,8 @@ import { TestStateMixin } from '../../mixins/test-state.mixin';
 import type { PropertyValues } from 'lit';
 import type { QtiContext } from '@qti-components/base';
 import type { IQtiTest } from '../../types/iqti-test';
+import type { QtiAssessmentItem } from '@qti-components/elements';
+import type { QtiAssessmentItemRef } from '../qti-assessment-item-ref/qti-assessment-item-ref';
 
 /**
  * `<qti-test>` is a custom element designed for rendering and interacting with QTI (Question and Test Interoperability) tests.
@@ -161,6 +163,20 @@ export class QtiTest extends TestNavigationMixin(
         ? this.setSolutionState(show, itemRefId)
         : 'the item sessions are kept by <test-navigation>, which this test does not have.';
     if (refusal) console.warn(`qti-test.showSolution(${show}) refused: ${refusal}`);
+  }
+
+  /**
+   * The rendered item of the item-ref `identifier` (or a clone's instance, `item-3#2`), or
+   * `undefined` when that item is not on screen or the test has no such item-ref. Read its
+   * `variables`, or lock it with `disabled`; write outcomes through `setOutcomes(outcomes,
+   * identifier)`, which also reaches an item that is not on screen.
+   */
+  public item(identifier: string): QtiAssessmentItem | undefined {
+    return (
+      this._testElement?.querySelector<QtiAssessmentItemRef>(
+        `qti-assessment-item-ref[identifier="${CSS.escape(identifier)}"]`
+      )?.assessmentItem ?? undefined
+    );
   }
 
   protected override updated(changed: PropertyValues): void {

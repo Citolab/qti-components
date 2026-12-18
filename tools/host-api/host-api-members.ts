@@ -97,7 +97,6 @@ export const GAPS: Record<string, string> = {
   'qti-test requestTimeout': 'not built: the property exists, but nothing reads it',
   'qti-test endAttempt': 'not built: only the `qc-test-end-attempt` request today',
   'qti-test reset': PHASE_9,
-  'qti-test item': 'not built: `computedContext.itemElement(instance)` today',
   'item refIdentifier': 'not built: `assessmentItemRefId` today',
   'qti-test qc-item-answer-key-shown': PHASE_9,
   'qti-test qc-item-correction-shown': PHASE_9,

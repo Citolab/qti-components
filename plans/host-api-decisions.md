@@ -8,6 +8,20 @@ that makes it (`.claude/rules/host-api.md`).
 
 ## Decided
 
+- **10.0 ships without deprecated aliases** (2026-12-18, user; roadmap 5 phase 26). Every name
+  10.0 kept "for one major" (host-api.md → Deprecated names: the `cito-*` events and tokens,
+  `--test-button-*`, the old part and state names, `test-url`, the `test-navigation` properties,
+  `auto-score-items`, `require-answer`, `reportValidityAfterScoring`, the old outcome setters and
+  option keys, the old event names) is removed in 10.0, with its warning; host-api.md keeps an
+  old → new table, "Removed in 10.0", for migrating. Why: 10.0 is already the break, so hosts move
+  once, and the library carries no 9.x code into 10.x. Replaces "a renamed member keeps its old
+  name as a deprecated alias for one major" (ROADMAP.md → Releases) and the one-major aliases in
+  the entries below; those entries keep their history. Open in phase 26 A0: the names whose
+  replacement is not built (`testContext` → `item(id)`, the transform callback on `qti-item`).
+  Rejected: keeping them until 11, which leaves two names for everything through 10.x.
+  Also decided: tests and stories in qti-components name no host; host flows are tested in
+  qti-player, which runs against every `next` PR (phase 26 B).
+
 - **`qc-test-transform` and `qc-item-transform` are in 10.0; failed work stops the load**
   (2026-12-16, issue #601; the events themselves were decided 2026-12-12, "Hooks are events" below).
   What was left to design:

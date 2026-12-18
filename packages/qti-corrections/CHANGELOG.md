@@ -1,5 +1,37 @@
 # @qti-components/corrections
 
+## 1.0.0-next.31
+
+### Major Changes
+
+- [#605](https://github.com/Citolab/qti-components/pull/605) [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703) Thanks [@herrKlein](https://github.com/herrKlein)! - **Breaking:** the corrections key `fullCorrectResponseOnlyWhenIncorrect` is removed ([#599](https://github.com/Citolab/qti-components/issues/599)). A right answer never gets a copy with the correct response beside it.
+
+  - That was already the default. Delete the key from your `configContext`: it is no longer in `CorrectionConfig`, and is ignored at run time. A host that set it to `false` no longer gets a copy beside a right answer.
+  - Fix: an inline choice follows the rule too. It showed the copy beside a right answer whatever the setting, so the same word stood there twice.
+  - Fix: the drag questions (match, gap match, graphic gap match, associate, order) follow it too. Their answers were compared as one text with a list, so a right one counted as wrong: it got a copy, and the interaction's own verdict was `candidate-incorrect`. 7.x and 9.x have the same fault, so a host that upgrades sees these copies go.
+  - Fix: a graphic order counts the order. The right hotspots in a wrong order counted as right, so the candidate did not get the correct response.
+  - The overridable `withholdsFullCorrectResponseWhenCorrect` on the correction classes goes with it.
+
+  Host notes: `plans/host-migration/kennisnet.md`.
+
+### Minor Changes
+
+- [#605](https://github.com/Citolab/qti-components/pull/605) [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703) Thanks [@herrKlein](https://github.com/herrKlein)! - Fix: a select point item shows its right areas again with `correctResponseMode: 'full'` ([#598](https://github.com/Citolab/qti-components/issues/598)).
+
+  - The right areas appear on the candidate's own image, as in 7.x. The copy of the image with one marker is gone, also for `show-full-correct-response`. An item that declares only an area mapping, without a correct response, showed nothing in this mode and now shows its areas.
+  - The areas show next to a right answer too, as in 7.x: they say how far the right place reaches.
+  - A point is judged by area, the way it is scored. A point inside a right area but not exactly on the declared point counted as incorrect for the interaction's own verdict (`:state(candidate-incorrect)`). An area mapped to 0 or less is no longer marked or shown as right.
+
+  Host notes: `plans/host-migration/kennisnet.md`.
+
+### Patch Changes
+
+- Updated dependencies [[`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703), [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703), [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703), [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703)]:
+  - @qti-components/base@3.0.0-next.35
+  - @qti-components/elements@2.0.0-next.23
+  - @qti-components/test@2.0.0-next.64
+  - @qti-components/item@2.0.0-next.19
+
 ## 1.0.0-next.30
 
 ### Patch Changes

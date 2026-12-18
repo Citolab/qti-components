@@ -44,6 +44,8 @@ graph LR
   P20 --> P10
   P24[24 Refused submit shows why; validity hook]
   P25[25 Docs site: versions, API reference] --> P11
+  P26[26 No 9.x names; host-neutral tests] --> P11
+  P26 --> P25
   P25 -. "then, 10.x" .-> P16
   P2 --> P11
   P3 --> P11
@@ -54,36 +56,39 @@ graph LR
   G5a["G5, part: every element in the CEM"] --> P17
 ```
 
-Critical path: 25 and then 11 are left before 10.0 (5, 6, 10, 17, 18, 20 and 23 are done, 2026-12-14).
+Critical path: 26, 25 and then 11 are left before 10.0 (5, 6, 10, 17, 18, 20 and 23 are done,
+2026-12-14). 26 was added 2026-12-18; 25's generated reference reads host-api.md, so it waits for
+26's shorter one.
 4, 8, 9 and 16 are 10.x (narrowed 2026-12-04), 21 and 24 too (2026-12-14); 14 was dropped (2026-12-07).
 
 ## Status
 
-| #   | Phase                                                     | Needs              | Status  |
-| --- | --------------------------------------------------------- | ------------------ | ------- |
-| 2   | `src` on `qti-test` and start-up                          | none               | done    |
-| 3   | Corrections out of the core                               | none               | done    |
-| 4   | Core stories in the plain markup (10.x)                   | 2, 3               | todo    |
-| 5   | Options against QTI: research and docs page               | none               | done    |
-| 6   | Options as attributes, `configContext` as a view          | 5                  | done    |
-| 8   | `<qti-item>` has the shape of `<qti-test>` (10.x)         | 2, 6               | todo    |
-| 9   | Hooks, `:state(loading)`, `reset` (10.x)                  | 2, 3               | todo    |
-| 10  | Enforcement                                               | 6, 20              | done    |
-| 11  | Ship the major                                            | 10, 12, 17, 18, 25 | todo    |
-| 12  | Design tokens: one source for the tier-1 inputs           | none               | done    |
-| 13  | Side-effect-free registration                             | G1                 | done    |
-| 14  | `qc-` names for our own elements                          | G1                 | dropped |
-| 15  | QTI 3 only                                                | none               | done    |
-| 16  | Docs prose on the Astro site (10.x)                       | G1                 | todo    |
-| 17  | QTI support matrix, generated                             | none               | done    |
-| 18  | Every deviation in what we support fixed                  | T8                 | done    |
-| 19  | The basic profile → [roadmap 8](roadmap-basic-profile.md) | 11                 | parked  |
-| 20  | Kennisnet's flow in the qti-player example                | 18                 | done    |
-| 21  | Backend scoring hook; requests as hooks (10.x)            | none               | todo    |
-| 22  | Hooks as events: transform, stimulus                      | none               | done    |
-| 23  | Design tokens update                                      | 12                 | done    |
-| 24  | Refused submit shows why; validity hook (10.x)            | none               | todo    |
-| 25  | Docs site: versions, API reference, LLMs                  | none               | todo    |
+| #   | Phase                                                      | Needs                  | Status  |
+| --- | ---------------------------------------------------------- | ---------------------- | ------- |
+| 2   | `src` on `qti-test` and start-up                           | none                   | done    |
+| 3   | Corrections out of the core                                | none                   | done    |
+| 4   | Core stories in the plain markup (10.x)                    | 2, 3                   | todo    |
+| 5   | Options against QTI: research and docs page                | none                   | done    |
+| 6   | Options as attributes, `configContext` as a view           | 5                      | done    |
+| 8   | `<qti-item>` has the shape of `<qti-test>` (10.x)          | 2, 6                   | todo    |
+| 9   | Hooks, `:state(loading)`, `reset` (10.x)                   | 2, 3                   | todo    |
+| 10  | Enforcement                                                | 6, 20                  | done    |
+| 11  | Ship the major                                             | 10, 12, 17, 18, 25, 26 | todo    |
+| 12  | Design tokens: one source for the tier-1 inputs            | none                   | done    |
+| 13  | Side-effect-free registration                              | G1                     | done    |
+| 14  | `qc-` names for our own elements                           | G1                     | dropped |
+| 15  | QTI 3 only                                                 | none                   | done    |
+| 16  | Docs prose on the Astro site (10.x)                        | G1                     | todo    |
+| 17  | QTI support matrix, generated                              | none                   | done    |
+| 18  | Every deviation in what we support fixed                   | T8                     | done    |
+| 19  | The basic profile → [roadmap 8](roadmap-basic-profile.md)  | 11                     | parked  |
+| 20  | Kennisnet's flow in the qti-player example                 | 18                     | done    |
+| 21  | Backend scoring hook; requests as hooks (10.x)             | none                   | todo    |
+| 22  | Hooks as events: transform, stimulus                       | none                   | done    |
+| 23  | Design tokens update                                       | 12                     | done    |
+| 24  | Refused submit shows why; validity hook (10.x)             | none                   | todo    |
+| 25  | Docs site: versions, API reference, LLMs                   | none                   | todo    |
+| 26  | 10.0 without the 9.x names; host-neutral tests and stories | none                   | todo    |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
 part of G5 that phase 17 needs; phases 4, 8, 9 and 16 and roadmap 1's T7 ship in 10.x (narrowed
@@ -411,3 +416,101 @@ docs. Scope: `apps/site`, `tools/`, `.github/workflows/deploy-site.yml`, `.claud
 Done when: `/next/` documents the latest prerelease with a generated API reference an agent can
 read from `llms.txt`, and CI fails when the reference, a code block or a link no longer matches the
 code.
+
+### 26. 10.0 without the 9.x names; host-neutral tests and stories
+
+Added 2026-12-18 with the user. Lane `next` (breaking), before 5·11; a slice per PR, each with a
+`major` changeset. Two parts that touch the same specs and stories, so one phase.
+
+**Why.** 10.0 kept every renamed member as a deprecated alias "for one major", so 11 had only
+removals left. The user chose to do 11's removals now: 10.0 ships the new API only, with no
+alias, fallback or warning. And the tests and stories in qti-components that are written around a
+named host move to qti-player (the cookbook) or are renamed after the behaviour they guard, so the
+library is tested only through its public API and does not know its hosts. This replaces the
+decision "a renamed member keeps its old name as a deprecated alias for one major"
+(host-api-decisions.md → Decided, 2026-12-18).
+
+**Part A: no 9.x names.** Each step removes the code, its warning, its `@deprecated` JSDoc, its
+alias stories and its tests, and moves its row from host-api.md → Deprecated names to a table
+"Removed in 10.0" (old → new, no "honoured until"), which is the map hosts migrate with.
+
+- [ ] A0 Decide the four whose replacement is not built yet (below, "To decide"); until then
+      they are out of A1–A6. `item(id)` on `qti-test` built (2026-12-18, `feat/qti-test-item-handle`).
+- [ ] A1 Events: the `cito-*` aliases, `qti-stamp-context-updated`, `qc-feedback-show`,
+      `qc-feedback-hide`, `qc-item-rubric-placement`, `qc-test-update-outcome`, the internal
+      `item-switch-view`, `item-show-correct-response`, `item-show-candidate-correction`,
+      `item-switch-correct-response-mode`; `deprecated` support in the event helper goes if nothing
+      uses it.
+- [ ] A2 Theme: the `--cito-*` and `--test-button-*` fallbacks in `qti-theme` (variables, mixins,
+      `qc.tokens.json`), the old part and state names set next to the CONTRACT §3 ones
+      (`:state(drag)`, `::part(drags)`, `correction-correct`, `correct-response`, …); CONTRACT.md
+      loses its alias notes. VRT baselines must not move; any that do are checked, not re-blessed.
+- [ ] A3 `qti-test` and the test controls: `test-url` / `testURL`, `test-navigation`'s
+      `configContext`, `initContext`, `qtiContext` and `auto-score-items`, `test-end-attempt`'s
+      `require-answer`, `reportValidityAfterScoring`, `navigate` unset or `null` as "do not start".
+- [ ] A4 Options and outcomes: `disableAfterIfMaxChoicesReached`, `disableAfterMaxReached`,
+      `updateOutcomeVariable`, `setOutcomeVariable`.
+- [ ] A5 The inner item: `processResponse()` and `resetResponses()` leave the public surface
+      (`@internal`; `qti-test` keeps using them).
+- [ ] A6 Every other `@deprecated` in `packages/*/src` (13 files on 2026-12-18) is removed or, if
+      it is not a 9.x name, gets a row and a reason in host-api.md. `warnDeprecated` goes if
+      nothing calls it. The API reports (`pnpm run api:update`) and the CEM shrink accordingly.
+- [ ] A7 The documents follow: host-api.md (Deprecated names → "Removed in 10.0", the Size table,
+      "How this is enforced" without the deprecation line), every `plans/host-migration/*.md` entry
+      that says "alias", "still sent", "fallback" or "honoured until 11" says "removed, use …"
+      and is marked breaking, the "Changes that hit every host" table likewise, CLAUDE.md's
+      "`cito-*` names are one-major aliases", `.claude/rules/*` that mention aliases, and the site
+      pages. ROADMAP.md → 11 has nothing planned.
+
+**To decide (A0).** These have no replacement in 10.0 today. Recommended: build the small ones
+into 10.0, keep none.
+
+| Deprecated                                                   | Its replacement                          | Built?                                           | Recommended                                                                                                                       |
+| ------------------------------------------------------------ | ---------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| `testContext`, `TestContext`, `ItemContext`                  | `state`, `item(id)`                      | `state` yes; `item(id)` yes (2026-12-18)         | built: `item(id)` on `qti-test`, the rendered item or `undefined`                                                                 |
+| `sessionContext`, `SessionContext`                           | `state`, `view`                          | yes                                              | remove                                                                                                                            |
+| `item-url`, `itemURL`, `itemXML` on `item-container`         | `qti-item` `src`, `xml`                  | yes                                              | remove; `item-container` itself stays until 5·8                                                                                   |
+| `postLoadTransformCallback`, `postLoadTestTransformCallback` | `qc-test-transform`; `qc-item-transform` | on `qti-test` yes; on `qti-item` with 5·8 (10.x) | remove from `qti-test`; on `qti-item`, pull `qc-item-transform` into 10.0 or keep the callback there as plain API, not deprecated |
+| `computedContext` on `qti-item`                              | none: internal                           | —                                                | `@internal`, off the public surface                                                                                               |
+
+`updateItemVariables` stays (host-api.md: not deprecated, decided with the next item-tier change).
+
+**Part B: host-neutral tests and stories.** Found 2026-12-18 (8 files written around a host).
+
+- [ ] B0 Before anything leaves: a CI job that runs qti-player's `pnpm test:browser` against the
+      `next` build of a PR (pkg.pr.new), so a host flow still fails a qti-components change.
+      Without it, coverage is lost until a release. Where it lives (here or in qti-player) is
+      decided in this step.
+- [ ] B1 To qti-player: `apps/e2e/src/tests/hosts/` (`kennisnet.spec.ts`, `host-harness.ts`,
+      `hosts.fixtures.ts`, the player-state fixture) and the cookbook stories
+      (`apps/e2e/src/stories/cookbook/`: CitoTestUit "Review a finished attempt", PeilingLezen "A
+      text beside its questions" (qti-player's `peilinglezen` already covers it), `backend-scoring`,
+      `state-host.ts`). What `kennisnet.spec.ts` pins down that is library behaviour gets a
+      host-neutral test or `.api` story first, named after the member in host-api.md.
+- [ ] B2 Renamed after the behaviour, kept: `stored-states.spec.ts` and its fixtures (a stored
+      state restores), `submitted-values.spec.ts`, `with-replacement-resume.spec.ts`,
+      `outcome-processing-lit.spec.ts`; the origin stays as one comment line. The "9.x stored
+      states" tests stay as long as `stateFromContexts` is public (it is a function, not an alias).
+- [ ] B3 The VRT suite `qti-corrections/src/stories/kennisnet` becomes the corrections VRT suite
+      (title, id, folder); Kennisnet stays as one theme preset. Its 17 baselines move with the id.
+      `kennisnet.legacy.spec.ts` is an old-browser test (roadmap B5), not a 9.x one: it moves with
+      the folder.
+- [ ] B4 The host comments in `.api`, `.config` and `.regression` stories and specs (6 files) stay
+      as history where they say why a behaviour exists; titles and `describe` names carry no host.
+- [ ] B5 A spec that fails on a host name (Kennisnet, CitoTestUit, Examenkompas, PeilingLezen,
+      Wikiwijs, ClassroomReady) in a story title or a `describe`, so it stays that way; the
+      stories and tests rules (`.claude/rules/stories.md`, `tests.md`) say the library is tested
+      through the public API only, host flows live in qti-player.
+
+**Not in this phase:** `plans/host-migration/*.md` stay here (what a host must change is ours to
+say); the old-browser code and `LEGACY=1` (roadmap B5, 10.x); `public/assets/api/kennisnet` stays
+while the VRT suite uses it.
+
+**Risk.** The day-one hosts (CitoTestUit, QTI-Editor, Examenkompas) and qti-player run the
+prereleases: once A lands they must move off every old name before they take the next prerelease,
+not during 10.x. Each slice's changeset links the host-migration entries it changes.
+
+Done when: `grep -r '@deprecated' packages/*/src` finds only rows host-api.md explains, the API
+reports and the CEM list no 9.x name, host-api.md has "Removed in 10.0" instead of "Deprecated
+names", no story title or `describe` in qti-components names a host, and qti-player's browser
+tests run against every `next` PR.

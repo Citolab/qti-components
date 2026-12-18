@@ -1,5 +1,28 @@
 # @qti-components/test
 
+## 2.0.0-next.64
+
+### Minor Changes
+
+- [#605](https://github.com/Citolab/qti-components/pull/605) [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703) Thanks [@herrKlein](https://github.com/herrKlein)! - The feedback and rubric events have their final names ([#603](https://github.com/Citolab/qti-components/issues/603)): `qc-item-feedback-show`, `qc-item-feedback-hidden` and `qc-item-rubric-place`. The prerelease names `qc-feedback-show`, `qc-feedback-hide` and `qc-item-rubric-placement`, and the `cito-*` names, are sent too until 11; cancelling works under each name.
+
+  **Breaking** for hosts on a 10.0 prerelease: `qc-item-feedback-hidden` (and so `qc-feedback-hide`) comes after the feedback is hidden and cannot be cancelled, it also comes when the candidate closes a modal, and `detail.itemIdentifier` is now `detail.item`. Subclasses of `QtiFeedback` override `feedbackHidden()` instead of `feedbackHiding()`.
+
+  Host migration: `plans/host-migration/qti-player.md` and `plans/host-migration/kennisnet.md`.
+
+- [#605](https://github.com/Citolab/qti-components/pull/605) [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703) Thanks [@herrKlein](https://github.com/herrKlein)! - `<qti-test>` sends `qc-test-transform` and `qc-item-transform` when the XML of the test, or of an item, is loaded and not rendered yet ([#601](https://github.com/Citolab/qti-components/issues/601)). A listener changes it through `detail.transformer`, and holds the rendering with `detail.waitUntil(promise)`. The changes of every listener add up.
+
+  `postLoadTestTransformCallback` and `postLoadTransformCallback` are deprecated: they run after the listeners, warn once, and are removed in 11.
+
+  Host migration (recommended): the entry "The transform callbacks are events ([#601](https://github.com/Citolab/qti-components/issues/601))" in `plans/host-migration/` `qti-player.md`, `kennisnet.md`, `examenkompas.md`, `peilinglezen.md` and `citotestuit.md`.
+
+### Patch Changes
+
+- [#605](https://github.com/Citolab/qti-components/pull/605) [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703) Thanks [@herrKlein](https://github.com/herrKlein)! - Types: `qc-test-loaded`, `qc-item-rendered` and `qc-item-stimulus-place` are in the published event maps ([#600](https://github.com/Citolab/qti-components/issues/600)). `PublicEventMap['qc-test-loaded']`, `PublicItemEventMap['qc-item-rendered']` and `addEventListener('qc-test-loaded', event => event.detail.title)` now type-check in a project that installs `@citolab/qti-components`; a `declare global` of your own for these events can go.
+- Updated dependencies [[`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703), [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703), [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703), [`3edd79b`](https://github.com/Citolab/qti-components/commit/3edd79b386ec37dc7104b4c293db54d27cd56703)]:
+  - @qti-components/base@3.0.0-next.35
+  - @qti-components/elements@2.0.0-next.23
+
 ## 2.0.0-next.63
 
 ### Patch Changes

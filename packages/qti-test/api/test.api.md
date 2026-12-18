@@ -22,7 +22,7 @@ import { LitElement } from 'lit';
 import { OutcomeVariable } from '@qti-components/base';
 import { OutcomeVariableResult } from '@qti-components/delivery';
 import type { PropertyValues } from 'lit';
-import { QtiAssessmentItem } from '@qti-components/elements';
+import type { QtiAssessmentItem } from '@qti-components/elements';
 import type { QtiContext } from '@qti-components/base';
 import { QtiExpression } from '@qti-components/base';
 import { QtiModalFeedback } from '@qti-components/elements/elements';
@@ -416,6 +416,7 @@ export class QtiTest extends QtiTest_base {
     // (undocumented)
     protected get deliveryOptionNames(): readonly string[];
     infoItemCategory: string | undefined;
+    item(identifier: string): QtiAssessmentItem | undefined;
     itemData: {
         identifier: string;
         [field: string]: unknown;

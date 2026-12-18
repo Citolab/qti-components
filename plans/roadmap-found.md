@@ -5,6 +5,12 @@ Moved out of ROADMAP.md ("Found") on 2026-12-14 without changes. Things a phase 
 A phase that finds something that changes a decision adds a line here; the decision itself goes into
 `host-api-decisions.md` → Decided (ROADMAP.md → How phases work).
 
+- 2026-12-18: roadmap 5 phase 26 added with the user, who asked whether the host tests should move
+  to qti-player and then chose to do 11's removals in 10.0. A search found 8 tests and stories in
+  qti-components written around a named host (Kennisnet, CitoTestUit, Examenkompas,
+  PeilingLezen), and ~23 deprecated names in host-api.md plus the `--cito-*` / `--test-button-*` theme fallbacks. Two removals have no replacement yet
+  (`item(id)`, `qc-item-transform` on `qti-item`): phase 26 A0. 11 has nothing planned.
+
 - 2026-12-11: roadmap B rewritten with the user, who asked whether old-browser tests should move
   to qti-player. Running the suites in Chrome for Testing 120 and 125 (B3) showed that the code
   needs anchor positioning, `light-dark()`, `round()` and `@scope` without a fallback, so the
