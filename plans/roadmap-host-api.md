@@ -435,7 +435,7 @@ alias stories and its tests, and moves its row from host-api.md → Deprecated n
 "Removed in 10.0" (old → new, no "honoured until"), which is the map hosts migrate with.
 
 - [ ] A0 Decide the four whose replacement is not built yet (below, "To decide"); until then
-      they are out of A1–A6.
+      they are out of A1–A6. `item(id)` on `qti-test` built (2026-12-18, `feat/qti-test-item-handle`).
 - [ ] A1 Events: the `cito-*` aliases, `qti-stamp-context-updated`, `qc-feedback-show`,
       `qc-feedback-hide`, `qc-item-rubric-placement`, `qc-test-update-outcome`, the internal
       `item-switch-view`, `item-show-correct-response`, `item-show-candidate-correction`,
@@ -467,7 +467,7 @@ into 10.0, keep none.
 
 | Deprecated                                                   | Its replacement                          | Built?                                           | Recommended                                                                                                                       |
 | ------------------------------------------------------------ | ---------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `testContext`, `TestContext`, `ItemContext`                  | `state`, `item(id)`                      | `state` yes; `item(id)` no                       | build `item(id)` on `qti-test` (a getter over the rendered items) in 10.0                                                         |
+| `testContext`, `TestContext`, `ItemContext`                  | `state`, `item(id)`                      | `state` yes; `item(id)` yes (2026-12-18)         | built: `item(id)` on `qti-test`, the rendered item or `undefined`                                                                 |
 | `sessionContext`, `SessionContext`                           | `state`, `view`                          | yes                                              | remove                                                                                                                            |
 | `item-url`, `itemURL`, `itemXML` on `item-container`         | `qti-item` `src`, `xml`                  | yes                                              | remove; `item-container` itself stays until 5·8                                                                                   |
 | `postLoadTransformCallback`, `postLoadTestTransformCallback` | `qc-test-transform`; `qc-item-transform` | on `qti-test` yes; on `qti-item` with 5·8 (10.x) | remove from `qti-test`; on `qti-item`, pull `qc-item-transform` into 10.0 or keep the callback there as plain API, not deprecated |

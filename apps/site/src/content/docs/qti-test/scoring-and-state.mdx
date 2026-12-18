@@ -152,6 +152,8 @@ Renders a human-scoring UI for the active item, driven by a `<template>` child (
 
 Clicking an `<input>` inside the template dispatches `qc-test-set-outcomes` with `{ outcomes: [{ identifier: 'SCORE', value }], itemId }`, which `<qti-test>` applies to the active item as `setOutcomes` does. A host that scores outside the template calls `qtiTest.setOutcomes([{ identifier: 'SCORE', value }], itemId)` itself; for an item not on screen the score goes into the test state.
 
+To read an item's values back, `qtiTest.item(itemId)` returns the rendered item (its `variables`, `getOutcome()`), or `undefined` when it is not on screen; then read the item from `qtiTest.state`.
+
 ```html
 <test-scoring-buttons>
   <template>
