@@ -12,11 +12,11 @@ import correctionsCss from '@qti-components/corrections/corrections-css';
 import itemCss from '@qti-components/theme/item-css';
 
 import themesCss from '../../../../../.storybook/themes.css?inline';
-import meta, * as stories from './kennisnet.stories';
-import { KENNISNET_STORY_WIDTH } from './story-width';
+import meta, * as stories from './vrt.stories';
+import { VRT_STORY_WIDTH } from './story-width';
 
 /**
- * The Kennisnet VRT stories as Chrome 120 renders them, for the Storybook overlay.
+ * The corrections VRT stories, on the Kennisnet preset, as Chrome 120 renders them, for the Storybook overlay.
  *
  * Runs in the `legacy` project (`pnpm run test:legacy`): a browser without `:state()`, where the
  * custom-state shim and the theme's `[data-state~=…]` fallback arms do the work. Each story is
@@ -29,7 +29,7 @@ import { KENNISNET_STORY_WIDTH } from './story-width';
  * is why the decorator is not applied.
  */
 
-const SCREENSHOT_DIR = 'packages/qti-corrections/src/stories/kennisnet/__screenshots__/kennisnet.stories.ts';
+const SCREENSHOT_DIR = 'packages/qti-corrections/src/stories/vrt/__screenshots__/vrt.stories.ts';
 const sanitizeStoryId = (id: string) => id.replace(/[^a-z0-9]+/gi, '-');
 
 const sheet = (css: string) => {
@@ -77,7 +77,7 @@ test.each(entries.map(([key, story]) => [key, story] as const))('%s', async (key
 
   document.body.innerHTML = '';
   const host = document.createElement('div');
-  host.style.width = KENNISNET_STORY_WIDTH;
+  host.style.width = VRT_STORY_WIDTH;
   host.style.backgroundColor = 'white'; // as the story's withFixedWidth: white, not the preset's page
   document.body.appendChild(host);
   const shadow = host.attachShadow({ mode: 'open' });

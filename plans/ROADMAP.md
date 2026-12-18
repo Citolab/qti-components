@@ -243,11 +243,10 @@ The phases' own dependencies are in [roadmap-host-api.md](roadmap-host-api.md) �
 
 The critical path is 5·26, 5·25, then 5·11. Nothing else holds up the release.
 
-- [ ] **5·26 10.0 without the 9.x names; host-neutral tests and stories** (added 2026-12-18,
-      today): every deprecated alias, fallback and warning removed (part A, after A0 decides the
-      four whose replacement is not built yet); the host-named tests and cookbook stories move to
-      qti-player behind a CI job that runs qti-player's tests on every `next` PR, the rest renamed
-      after their behaviour (part B). Steps in [roadmap-host-api.md](roadmap-host-api.md).
+- [x] **5·26 10.0 without the 9.x names; host-neutral tests and stories** (added 2026-12-18,
+      done 2026-12-18: #608, #609 and `test/host-neutral`): every deprecated alias, fallback and
+      warning removed (part A); a CI job runs qti-player's tests on every package PR, and the
+      host-shaped tests and cookbook stories stay here, named after their behaviour (part B). Steps in [roadmap-host-api.md](roadmap-host-api.md).
 
 - [ ] **5·25 the docs site, D3–D4** ([docs-site.md](docs-site.md), added 2026-12-14): the API
       reference generated from `host-api.md` and the CEM, `llms.txt`, and CI checks that keep the
@@ -270,7 +269,7 @@ The critical path is 5·26, 5·25, then 5·11. Nothing else holds up the release
 - **Found and fixed on the way:**
   - a resumed item whose attempts are used took a click on its choices (2026-12-13; the choices and
     active-element mixins pass `disabled` and `readonly` on from the first render;
-    `kennisnet.spec.ts`);
+    `delivery.spec.ts`);
   - a changeset under `.changeset/pre/` was never released; `changeset-check` now fails a PR that
     adds one there (2026-12-13);
   - the release after PR #562 is out, `10.0.0-next.80` with extended `1.0.0-next.15`, and
@@ -390,7 +389,7 @@ From "Found" (see [roadmap-found.md](roadmap-found.md)):
 - the JSX types: file the second wc-toolkit bug (attribute-only props typed `unknown` when their class
   is exported; the first is jsx-types#61) and drop `tools/build/patch-jsx-*.mjs` once both are fixed
   upstream (roadmap 5 phase 10 → Found, #551);
-- `kennisnet.spec.ts`'s `it.todo` for #550 becomes a test: the ref id read in a microtask after
+- `delivery.spec.ts`'s `it.todo` for #550 becomes a test: the ref id read in a microtask after
   `qc-item-rendered`;
 - `tsc` runs in CI and passes locally (G4);
 - the solution state shows on screen ([show-solution.md](show-solution.md), moved from roadmap 5

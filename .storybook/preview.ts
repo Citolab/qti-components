@@ -32,7 +32,7 @@ import '../packages/qti-corrections/src/styles/corrections.css';
 import './themes.css';
 // The single QTI theme, inlined into the preview document so every story is themed. This replaces
 // the old multi-substrate switcher (one theme now — see the theme-architecture pivot); a story that
-// scopes its own brand adopts its stylesheets into its own shadow instead (see kennisnet.stories.ts).
+// scopes its own brand adopts its stylesheets into its own shadow instead (see vrt/vrt.stories.ts).
 import customElements from '../custom-elements.json';
 import { toBePositionedRelativeTo } from '../tools/testing/setup/toBePositionedRelativeTo';
 import AutodocsTemplate from './autodocs-template.mdx';

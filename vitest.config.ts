@@ -182,7 +182,7 @@ export default defineConfig({
                     toMatchScreenshot: {
                       comparatorName: 'pixelmatch',
                       comparatorOptions: {
-                        // INERT for the kennisnet VRT suite. Those stories do NOT use
+                        // INERT for the corrections VRT suite. Those stories do NOT use
                         // toMatchScreenshot — they compare in a hand-rolled afterEach in
                         // .storybook/vitest.vrt.setup.ts, and the effective tolerance is
                         // ALLOWED_MISMATCHED_PIXEL_RATIO there. Changing the number here does
@@ -274,7 +274,7 @@ export default defineConfig({
                 browser: {
                   enabled: true,
                   headless: true,
-                  // Wide enough for the 960px Kennisnet stories, tall enough for the contact sheet.
+                  // Wide enough for the 960px VRT stories, tall enough for the contact sheet.
                   viewport: { width: 1280, height: 2000 },
                   screenshotFailures: false,
                   instances: [

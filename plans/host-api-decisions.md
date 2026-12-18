@@ -428,7 +428,7 @@ show-solution="true"/>` with `postLoadTestTransformCallback`, so its packages do
   host-shaped tests). A host that needs, for every item, whether it is answered reads each item's
   `valid` and `isDefaultResponse` from `computedContext` in a `<test-stamp>` template inside
   `<test-navigation>`. No host property, and no plugin of the host's own. `kennisnet.md` says so,
-  and the "answered" `it.todo` in `apps/e2e/src/tests/hosts/kennisnet.spec.ts` becomes a test
+  and the "answered" `it.todo` in `apps/e2e/src/tests/delivery/delivery.spec.ts` becomes a test
   (roadmap 5 phase 10). Rejected: deriving it from the response in `state` (the host would repeat
   our rules) and a new host property (more surface in 10.0; it can still come in a minor).
 - **A hand-scored verdict comes from the score** (2026-12-09, user; found by the Kennisnet

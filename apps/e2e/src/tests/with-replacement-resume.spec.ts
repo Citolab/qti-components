@@ -11,11 +11,11 @@ import type { QtiTest, QtiTestState } from '@qti-components/test';
  * A session with a `with-replacement` clone resumes with each instance's own answer (roadmap 1, T4):
  * the clone is stored under its instance id, `ITM-choice#2` (`plans/host-api-decisions.md` → Decided).
  *
- * Host: CitoTestUit, the host that stores state: it assigns the stored `state` before the test is in
- * the page and passes the same seed in `qtiContext`. The test selects 3 of its 2 items with
+ * The host assigns the stored `state` before the test is in the page and passes the same seed in
+ * `qtiContext` (origin: CitoTestUit, the host that stores state). The test selects 3 of its 2 items with
  * replacement; the seed `with-replacement` brings the choice item twice.
  */
-describe('a session with a with-replacement clone resumes (CitoTestUit)', () => {
+describe('a session with a with-replacement clone resumes', () => {
   let host: HTMLDivElement;
   afterEach(() => host?.remove());
 

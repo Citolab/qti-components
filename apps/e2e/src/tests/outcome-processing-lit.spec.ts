@@ -352,12 +352,12 @@ const assessmentTest = html` <qti-test navigate="item">
 </qti-test>`;
 
 /**
- * A Questify Builder exam (VMBO BB biologie 2022) scored as Examenkompas does it: the host sets an
- * item's SCORE by hand (`setOutcomes` with the item-ref, plans/host-migration/examenkompas.md), runs
+ * A Questify Builder exam (VMBO BB biologie 2022) scored by hand (origin: Examenkompas): the host sets an
+ * item's SCORE (`setOutcomes` with the item-ref, plans/host-migration/examenkompas.md), runs
  * the test's outcome processing and reads the per-domain totals, each a `qti-sum` of
  * `qti-test-variables` over the items in one category, weighted by `WEIGHT`. Public API only.
  */
-describe('outcome-processing lit', () => {
+describe('per-domain totals from hand-set scores', () => {
   let qtiTest: QtiTest;
 
   beforeEach(async () => {

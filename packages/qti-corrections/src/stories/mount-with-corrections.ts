@@ -2,7 +2,7 @@ import correctionsCss from '@qti-components/corrections/corrections-css';
 
 // The layout classes of the demos: Storybook chrome, not a package dependency.
 import utilitiesCss from '../../../../.storybook/utilities.css?inline';
-import { correctionRegistry } from './kennisnet/with-correction';
+import { correctionRegistry } from './vrt/with-correction';
 
 const utilitiesSheet = new CSSStyleSheet();
 utilitiesSheet.replaceSync(utilitiesCss);

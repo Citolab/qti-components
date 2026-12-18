@@ -71,7 +71,8 @@ A play function is also a spec that an assessment expert (a _toetsdeskundige_, w
 code) follows in Storybook's Interactions panel. Write it so they can check the behaviour against
 the item without opening the source.
 
-- **The story name says the behaviour** in plain words; Storybook shows `SelectsUpToMaxChoices` as
+- **The story name says the behaviour** in plain words, never a host (a host or brand may be the
+  origin, in a comment; `host-neutral-names.spec.ts`); Storybook shows `SelectsUpToMaxChoices` as
   "Selects up to max choices". No `Test1`, `Default2`, `Event`.
 - **Split the play function into `step()`s** whenever it does more than one thing. Each label is
   what the candidate does and what they then see or what the response becomes, in item terms:
@@ -92,7 +93,7 @@ the item without opening the source.
 | ----------- | --------------------------------------------------------------------------------- |
 | `autodocs`  | the main story only                                                               |
 | `!dev`      | hidden from the sidebar (the stories behind a docs page)                          |
-| `vrt`       | in the VRT set (kennisnet only)                                                   |
+| `vrt`       | in the VRT set (the corrections VRT suite only)                                   |
 | `todo`      | a placeholder vitest skips; needs `// todo: #n` or `phase N` above it             |
 | `xfail`     | never for conformance; elsewhere only with `// xfail: #n` above it                |
 | `no-tests`  | a story without a play function that must not run                                 |

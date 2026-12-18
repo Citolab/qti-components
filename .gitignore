@@ -35,11 +35,11 @@ public/assets/api/test
 .env
 *__screenshots__/
 # VRT baselines are the regression contract — they MUST be committed (override above).
-# The glob must be `**/`: the kennisnet stories moved into their own folder, so the baselines now
-# live at stories/kennisnet/__screenshots__/, one level deeper than the old un-nested path. A literal
+# The glob must be `**/`: the VRT stories live in their own folder, so the baselines
+# live at stories/vrt/__screenshots__/, one level deeper than the old un-nested path. A literal
 # `!apps/e2e/src/stories/__screenshots__/` silently stopped matching them and nothing was tracked.
 !apps/e2e/src/stories/**/__screenshots__/
-# The Kennisnet corrections VRT lives in the corrections package (roadmap 5 phase 3).
+# The corrections VRT suite lives in the corrections package (roadmap 5 phase 3).
 !packages/qti-corrections/src/stories/**/__screenshots__/
 # …except the legacy Chrome 120 captures, which `pnpm run test:legacy` regenerates on every run.
 apps/e2e/src/stories/**/__screenshots__/**/*-legacy-*.png
