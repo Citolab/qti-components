@@ -118,8 +118,8 @@ export interface PublicEventMap {
    * you set `src`.
    */
   'qc-test-transform': CustomEvent<TestTransformDetail>;
-  /** The same for each item, every time it loads, with the item-ref it is loaded for. */
-  'qc-item-transform': CustomEvent<ItemTransformDetail>;
+  /** The same for each item, every time it loads, with the item-ref it is loaded for (always there in a test). */
+  'qc-item-transform': CustomEvent<ItemTransformDetail & { itemRef: NonNullable<ItemTransformDetail['itemRef']> }>;
   'qc-test-state-changed': CustomEvent<QtiTestState>;
   /** A value assigned to `state` could not be read and was ignored: the test goes on without it. */
   'qc-test-state-refused': CustomEvent<StateRefusal>;

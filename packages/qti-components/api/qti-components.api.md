@@ -717,7 +717,9 @@ export interface PublicEventMap {
         href: string;
         category: string;
     }>;
-    'qc-item-transform': CustomEvent<ItemTransformDetail>;
+    'qc-item-transform': CustomEvent<ItemTransformDetail & {
+        itemRef: NonNullable<ItemTransformDetail['itemRef']>;
+    }>;
     'qc-test-end-attempt': CustomEvent<{
         itemId?: string;
     }>;

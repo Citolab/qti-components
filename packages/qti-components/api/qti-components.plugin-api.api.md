@@ -184,7 +184,9 @@ export interface PublicEventMap {
         category: string;
     }>;
     // Warning: (ae-forgotten-export) The symbol "ItemTransformDetail" needs to be exported by the entry point test-plugin-api.d.ts
-    'qc-item-transform': CustomEvent<ItemTransformDetail>;
+    'qc-item-transform': CustomEvent<ItemTransformDetail & {
+        itemRef: NonNullable<ItemTransformDetail['itemRef']>;
+    }>;
     'qc-test-end-attempt': CustomEvent<{
         itemId?: string;
     }>;
@@ -352,7 +354,7 @@ export type View = 'author' | 'candidate' | 'proctor' | 'scorer' | 'testConstruc
 
 // Warnings were encountered during analysis:
 //
-// dist/qti-test-state-FoGUmm-H.d.ts:71:9 - (ae-forgotten-export) The symbol "QtiItemState" needs to be exported by the entry point test-plugin-api.d.ts
+// dist/qti-test-state-CjXjM8hI.d.ts:71:9 - (ae-forgotten-export) The symbol "QtiItemState" needs to be exported by the entry point test-plugin-api.d.ts
 
 // (No @packageDocumentation comment for this package)
 
