@@ -45,8 +45,6 @@ export type DragDropSlotted = DragDropCore &
     saveResponse(value?: string | string[], state?: string | null): void;
     shouldTreatBlockedMaxAsInvalid(): boolean;
     shouldReturnToInventoryOnInventoryDrop(): boolean;
-    /** The attributes holding the custom message for a violated `min` or `max` bound, first wins. */
-    validityMessageAttributes(kind: 'min' | 'max'): string[];
 
     /** Placement, published on `dragDropContext`. An interaction that renders its own drop targets
      *  reads `nodesByTarget` straight out of it. */
@@ -443,28 +441,10 @@ export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
       return false;
     }
 
-    /**
-     * The attributes that hold the custom message for a violated bound, first wins. Associations and
-     * selections both by default; an interaction whose QTI bounds are choices (order) narrows it.
-     */
-    public validityMessageAttributes(kind: 'min' | 'max'): string[] {
-      return [`data-${kind}-associations-message`, `data-${kind}-selections-message`];
-    }
-
-    private getFirstMessageAttribute(attributeNames: string[]): string | null {
-      for (const name of attributeNames) {
-        const direct = this.getAttribute(name);
-        if (direct && direct.trim().length > 0) return direct;
-      }
-
-      const normalized = attributeNames.map(name => name.toLowerCase());
-      for (const attr of Array.from(this.attributes)) {
-        if (normalized.includes(attr.name.toLowerCase()) && attr.value.trim().length > 0) {
-          return attr.value;
-        }
-      }
-
-      return null;
+    /** QTI's custom message for a violated bound (`data-min-selections-message`, `data-max-selections-message`), if set. */
+    private customMessage(kind: 'min' | 'max'): string | null {
+      const message = this.getAttribute(`data-${kind}-selections-message`);
+      return message && message.trim().length > 0 ? message : null;
     }
 
     public override allowDrop(_draggable: HTMLElement, droppable: HTMLElement): boolean {
@@ -953,19 +933,19 @@ export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
         kind = 'max';
         // QTI conformance: default platform message format
         validityMessage =
-          this.getFirstMessageAttribute(this.validityMessageAttributes('max')) ||
+          this.customMessage('max') ||
           `You've selected too many associations. Maximum allowed is ${this.maxAssociations}.`;
         isValid = false;
       } else if (atMaxCapacity && this._dropBlockedDueToMax && this.shouldTreatBlockedMaxAsInvalid()) {
         kind = 'max';
         validityMessage =
-          this.getFirstMessageAttribute(this.validityMessageAttributes('max')) ||
+          this.customMessage('max') ||
           `You've selected too many associations. Maximum allowed is ${this.maxAssociations}.`;
         isValid = false;
       } else if (belowMin) {
         kind = 'min';
         validityMessage =
-          this.getFirstMessageAttribute(this.validityMessageAttributes('min')) ||
+          this.customMessage('min') ||
           `Please select at least ${this.minAssociations} ${this.minAssociations === 1 ? 'association' : 'associations'}.`;
         isValid = false;
         // Clear the blocked flag since we're now in a different error state

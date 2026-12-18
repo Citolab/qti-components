@@ -2241,7 +2241,6 @@ export class QtiOrderInteraction extends QtiOrderInteraction_base {
     // (undocumented)
     static styles: lit.CSSResult[];
     validate(): boolean;
-    validityMessageAttributes(kind: 'min' | 'max'): string[];
     protected willUpdate(changed: PropertyValueMap<this>): void;
 }
 
