@@ -4,6 +4,8 @@
 
 ```ts
 
+import { AssessmentResult } from '@qti-components/delivery';
+import { assessmentResultXml } from '@qti-components/delivery';
 import type { Clock } from '@qti-components/delivery';
 import type { ComputedContext } from '@qti-components/base';
 import type { ComputedItem } from '@qti-components/base';
@@ -15,15 +17,23 @@ import { DeliveryOptionsInterface } from '@qti-components/base';
 import type { DeliveryState } from '@qti-components/delivery';
 import type { ItemContext } from '@qti-components/base';
 import type { ItemFacts } from '@qti-components/delivery';
+import { ItemResult } from '@qti-components/delivery';
 import type { ItemTransformDetail } from '@qti-components/elements/public-events';
 import { LitElement } from 'lit';
 import { OutcomeVariable } from '@qti-components/base';
+import { OutcomeVariableResult } from '@qti-components/delivery';
 import type { PropertyValues } from 'lit';
 import type { QtiAssessmentItem } from '@qti-components/elements';
 import type { QtiContext } from '@qti-components/base';
 import { QtiExpression } from '@qti-components/base';
 import type { QtiItemState } from '@qti-components/base';
 import { QtiModalFeedback } from '@qti-components/elements/elements';
+import { ResponseVariableResult } from '@qti-components/delivery';
+import { ResultBaseType } from '@qti-components/delivery';
+import { ResultCardinality } from '@qti-components/delivery';
+import { ResultContext } from '@qti-components/delivery';
+import { ResultSessionStatus } from '@qti-components/delivery';
+import { ResultValue } from '@qti-components/delivery';
 import { SESSION_CONTEXT } from '@qti-components/base/internal';
 import { SessionContext } from '@qti-components/base';
 import type { SubmittedTestContext } from '@qti-components/base';
@@ -31,6 +41,7 @@ import type { TemplateFunction } from '@heximal/templates';
 import { TemplateResult } from 'lit';
 import { TEST_CONTEXT } from '@qti-components/base/internal';
 import type { TestContext } from '@qti-components/base';
+import { TestResult } from '@qti-components/delivery';
 import type { TimeUp } from '@qti-components/delivery';
 import type { transformTestApi } from '@qti-components/transformers';
 import { VariableDeclaration } from '@qti-components/base';
@@ -45,6 +56,19 @@ export const activeSection: (context: ComputedContext | undefined) => ComputedSe
 
 // @public
 export const activeTestPart: (context: ComputedContext | undefined) => ComputedTestPart | undefined;
+
+export { AssessmentResult }
+
+// @public
+export interface AssessmentResultOptions {
+    sessionIdentifiers?: {
+        sourceID: string;
+        identifier: string;
+    }[];
+    sourcedId?: string;
+}
+
+export { assessmentResultXml }
 
 // @public
 export interface Condition extends Element {
@@ -63,6 +87,8 @@ export interface IMyQtiTest {
 // @public (undocumented)
 export interface IQtiTest extends LitElement, ITestNavigationMixin, ITestProcessingMixin, ITestStateMixin, IMyQtiTest {
 }
+
+export { ItemResult }
 
 // @public
 export const itemsInOrder: (testPart: ComputedTestPart) => ComputedItem[];
@@ -107,6 +133,7 @@ export interface ITestProcessingMixin {
 
 // @public (undocumented)
 export interface ITestStateMixin {
+    assessmentResult(options?: AssessmentResultOptions): AssessmentResult;
     clock: Clock;
     // @internal (undocumented)
     saveTiming(): void;
@@ -139,6 +166,8 @@ export interface NavigationTarget {
     // (undocumented)
     type: 'item' | 'section';
 }
+
+export { OutcomeVariableResult }
 
 // @internal
 export const pluginState: <K extends keyof QtiTestPluginState & string>(context: Pick<ComputedContext, "plugins"> | undefined, plugin: K) => QtiTestPluginState[K] | undefined;
@@ -481,6 +510,18 @@ export class QtiTestVariables extends QtiExpression<number> {
     _testContext?: SubmittedTestContext;
 }
 
+export { ResponseVariableResult }
+
+export { ResultBaseType }
+
+export { ResultCardinality }
+
+export { ResultContext }
+
+export { ResultSessionStatus }
+
+export { ResultValue }
+
 // @public
 export const sectionsInOrder: (testPart: ComputedTestPart) => ComputedSection[];
 
@@ -656,6 +697,8 @@ export class TestPrev extends LitElement {
     // (undocumented)
     willUpdate(_changedProperties: Map<string | number | symbol, unknown>): void;
 }
+
+export { TestResult }
 
 // @public
 export class TestSubmit extends LitElement {
