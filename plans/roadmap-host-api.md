@@ -89,7 +89,7 @@ Critical path: 26, 25 and then 11 are left before 10.0 (5, 6, 10, 17, 18, 20 and
 | 23  | Design tokens update                                       | 12                     | done    |
 | 24  | Refused submit shows why; validity hook (10.x)             | none                   | todo    |
 | 25  | Docs site: versions, API reference, LLMs                   | none                   | todo    |
-| 26  | 10.0 without the 9.x names; host-neutral tests and stories | none                   | todo    |
+| 26  | 10.0 without the 9.x names; host-neutral tests and stories | none                   | done    |
 
 "none" means nothing beyond roadmap 1's T0 and T1. Phase 11 (10.0) also needs roadmap 1's T8 and the
 part of G5 that phase 17 needs; phases 4, 8, 9 and 16 and roadmap 1's T7 ship in 10.x (narrowed
@@ -488,30 +488,33 @@ into 10.0, keep none.
 
 **Part B: host-neutral tests and stories.** Found 2026-12-18 (8 files written around a host).
 
-- [ ] B0 Before anything leaves: a CI job that runs qti-player's `pnpm test:browser` against the
+- [x] B0 Before anything leaves: a CI job that runs qti-player's `pnpm test:browser` against the
       `next` build of a PR (pkg.pr.new), so a host flow still fails a qti-components change.
-      Without it, coverage is lost until a release. Where it lives (here or in qti-player) is
-      decided in this step.
-- [ ] B1 To qti-player: `apps/e2e/src/tests/hosts/` (`kennisnet.spec.ts`, `host-harness.ts`,
-      `hosts.fixtures.ts`, the player-state fixture) and the cookbook stories
-      (`apps/e2e/src/stories/cookbook/`: CitoTestUit "Review a finished attempt", PeilingLezen "A
-      text beside its questions" (qti-player's `peilinglezen` already covers it), `backend-scoring`,
-      `state-host.ts`). What `kennisnet.spec.ts` pins down that is library behaviour gets a
-      host-neutral test or `.api` story first, named after the member in host-api.md.
-- [ ] B2 Renamed after the behaviour, kept: `stored-states.spec.ts` and its fixtures (a stored
-      state restores), `submitted-values.spec.ts`, `with-replacement-resume.spec.ts`,
-      `outcome-processing-lit.spec.ts`; the origin stays as one comment line. The "9.x stored
-      states" tests stay as long as `stateFromContexts` is public (it is a function, not an alias).
-- [ ] B3 The VRT suite `qti-corrections/src/stories/kennisnet` becomes the corrections VRT suite
-      (title, id, folder); Kennisnet stays as one theme preset. Its 17 baselines move with the id.
-      `kennisnet.legacy.spec.ts` is an old-browser test (roadmap B5), not a 9.x one: it moves with
-      the folder.
-- [ ] B4 The host comments in `.api`, `.config` and `.regression` stories and specs (6 files) stay
-      as history where they say why a behaviour exists; titles and `describe` names carry no host.
-- [ ] B5 A spec that fails on a host name (Kennisnet, CitoTestUit, Examenkompas, PeilingLezen,
-      Wikiwijs, ClassroomReady) in a story title or a `describe`, so it stays that way; the
-      stories and tests rules (`.claude/rules/stories.md`, `tests.md`) say the library is tested
-      through the public API only, host flows live in qti-player.
+      Without it, coverage is lost until a release. Done 2026-12-18: here, the `host-flows` job in
+      `pr-preview.yml`, after the preview publishes; it tests qti-player's branch of the same name
+      when there is one (a deliberate break), else `main`. Informational first (user); make it
+      required once it has run reliably, knowing it only runs when the preview's path filter
+      matches.
+- [x] B1 The host-shaped suite and the cookbook stories stay here, host-free (decided 2026-12-18,
+      user: they drive only public API and qti-player has no page for most of it; moving them would
+      leave that behaviour tested only through `host-flows`). `apps/e2e/src/tests/hosts/` is
+      `apps/e2e/src/tests/delivery/` (`delivery.spec.ts`, `describe('qti-test in a delivery
+    player')`, names after behaviour, the Kennisnet source cites kept in comments, "Origin:" in
+      the header); the cookbook titles lose the host (`Implementation/Cookbook/Scoring on a
+    backend`, …).
+- [x] B2 `stored-states`, `submitted-values`, `with-replacement-resume` and
+      `outcome-processing-lit` keep their file names (already the behaviour); their `describe`s
+      lose the host, the host is an "origin" line in the header. The 9.x stored states stay while
+      `stateFromContexts` is public.
+- [x] B3 `qti-corrections/src/stories/kennisnet` is `stories/vrt` (`vrt.stories.ts`,
+      `vrt.legacy.spec.ts`, id `corrections-vrt-suite`); the 17 baselines are renamed with the id,
+      byte for byte; Kennisnet stays the theme preset the suite pins.
+- [x] B4 Host comments stay as history where they say why; no title, story name or `describe`
+      carries a host (also `ModalKennisnet` → `ModalShowAndHide`, `ItemWithKennisnetOverlay` →
+      `ItemWithBrandOverlay`).
+- [x] B5 `tools/testing/host-neutral-names.spec.ts` fails on a host name (Kennisnet, Wikiwijs,
+      CitoTestUit, Checkmate, Examenkompas, Peiling…, ClassroomReady) in a story title, story name or
+      export, `describe`, `it` or `test`; `.claude/rules/tests.md` and `stories.md` say so.
 
 **Not in this phase:** `plans/host-migration/*.md` stay here (what a host must change is ours to
 say); the old-browser code and `LEGACY=1` (roadmap B5, 10.x); `public/assets/api/kennisnet` stays

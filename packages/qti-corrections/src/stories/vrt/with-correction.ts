@@ -14,7 +14,7 @@ import type { Decorator } from '@storybook/web-components-vite';
 
 /*
  * Built on first use, not at import: `new CustomElementRegistry()` throws in browsers without
- * scoped registries (Chrome 120), and kennisnet.legacy.spec.ts imports these stories there
+ * scoped registries (Chrome 120), and vrt.legacy.spec.ts imports these stories there
  * without ever applying this decorator.
  */
 let correctionRegistryInstance: CustomElementRegistry | undefined;

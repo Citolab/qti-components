@@ -80,12 +80,12 @@ export const ItemWithTemplate: Story = {
 };
 
 /**
- * Proof that the Kennisnet brand can be a CLASSLESS overlay adopted INTO the item shadow (rather
+ * Proof that a brand (Kennisnet's, here) can be a CLASSLESS overlay adopted INTO the item shadow (rather
  * than a `.qti-theme-kennisnet` class on <html>, which can't cross the shadow boundary). The
  * `<template>` content is rendered inside item-container's shadow, right next to the chips, so
  * plain `:state(chip)` / `::part(chip)` selectors reach them — no class, no --qti-chip-* tokens.
  */
-export const ItemWithKennisnetOverlay: Story = {
+export const ItemWithBrandOverlay: Story = {
   render: () => html`
     <qti-item src="assets/qti-test-package/items/gap_match.xml">
       <item-container>

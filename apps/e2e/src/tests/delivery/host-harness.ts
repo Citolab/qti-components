@@ -3,11 +3,11 @@ import { expect } from 'vitest';
 import type { QtiAssessmentItem, QtiTest } from '@citolab/qti-components';
 
 /**
- * What a host-shaped test needs to put `<qti-test>` in a page and watch it, through the public API
+ * What a delivery test needs to put `<qti-test>` in a page and watch it, through the public API
  * in `plans/host-api.md` only: properties, methods, `qc-*` events and the item handle those events
  * give. No shadow-root queries, no internal imports, no `sessionContext` polling.
  *
- * Shared by the host suites in this folder (Kennisnet today). Each suite models one host; this
+ * Shared by the suites in this folder. A suite may model a host; this
  * file models none.
  */
 
@@ -87,7 +87,7 @@ export class EventLog {
 
 /**
  * The item a `qc-item-rendered` event carries. Today `detail` is the item itself; host-api.md
- * makes it `{ item, refIdentifier }` (roadmap 5 phase 9). This reads both, so the host suites
+ * makes it `{ item, refIdentifier }` (roadmap 5 phase 9). This reads both, so the suites
  * change in one place when the shape does.
  */
 export const renderedItem = (event: CustomEvent): QtiAssessmentItem =>

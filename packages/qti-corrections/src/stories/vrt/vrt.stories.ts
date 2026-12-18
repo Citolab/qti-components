@@ -1,6 +1,6 @@
 import { html } from 'lit';
 
-import { KENNISNET_STORY_WIDTH } from './story-width';
+import { VRT_STORY_WIDTH } from './story-width';
 import { withCorrection } from './with-correction';
 
 import type { Decorator, Meta, StoryObj } from '@storybook/web-components-vite';
@@ -10,12 +10,12 @@ import type { Decorator, Meta, StoryObj } from '@storybook/web-components-vite';
  * Kennisnet preset paints the page in its lavender, which is the page's colour, not the item's.
  */
 const withFixedWidth: Decorator = story =>
-  html`<div style="width: ${KENNISNET_STORY_WIDTH}; background-color: white">${story()}</div>`;
+  html`<div style="width: ${VRT_STORY_WIDTH}; background-color: white">${story()}</div>`;
 
 const meta: Meta = {
   title: 'Corrections/Visual regression suite',
-  // The VRT baselines are named after the story id; keep the id it had under its old title.
-  id: 'corrections-kennisnet-suite',
+  // The VRT baselines are named after the story id: renaming it moves all 17 PNGs.
+  id: 'corrections-vrt-suite',
   // Kennisnet's look comes from its theme preset (.storybook/themes.css): tier-1 tokens, plus our
   // internal placed-order-chip names.
   globals: { theme: 'Kennisnet' },

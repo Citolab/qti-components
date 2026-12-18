@@ -46,7 +46,7 @@ Hosts style with tokens only (decided 2026-12-10, `plans/host-api-decisions.md` 
 - Every `--qc-*` set or read anywhere is in `packages/qti-theme/src/tokens/qc.tokens.json`, the one
   source of the tier-1 inputs (CONTRACT §8): `tools/build/tokens.spec.ts`. Add or change an input
   there and run `pnpm run tokens`; `pnpm run lint` fails while a generated part is stale.
-- VRT is the kennisnet set. The CONTRACT §6 guard for the §4 green, red and blue outcomes is
+- VRT is the corrections VRT suite, on the Kennisnet preset. The CONTRACT §6 guard for the §4 green, red and blue outcomes is
   missing today; G5 restores it. Contrast is axe `color-contrast` once the accessibility gate is on
   (G4). Forced colours are deferred.
 - Brand presets and full flows are tested in qti-player, not here.

@@ -18,12 +18,12 @@ type TestTransform = (event: CustomEvent<TestTransformDetail>) => void;
  * item with an attempt counted (`numAttempts` above 0) gets its stored values as submitted (T8
  * decision 6); an item without one has none.
  *
- * Host: CitoTestUit, the host that stores state: it assigns the stored `state` before the test is
- * in the page and passes the same seed in `qtiContext`. The test is the with-replacement lookups
+ * The host assigns the stored `state` before the test is in the page and passes the same seed in
+ * `qtiContext` (origin: CitoTestUit, the host that stores state). The test is the with-replacement lookups
  * test: `ITM-choice` and its clone `ITM-choice#2` in an individual part, with outcome processing
  * that copies each instance's `RESPONSE`.
  */
-describe('a resumed test reads the submitted answers (CitoTestUit)', () => {
+describe('a resumed test reads the submitted answers', () => {
   let host: HTMLDivElement;
   afterEach(() => host?.remove());
 

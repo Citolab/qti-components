@@ -10,7 +10,10 @@ export default defineConfig({
       description: 'Web components for rendering and running 1EdTech QTI 3.0 assessment items.',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/Citolab/qti-components' }],
       // Fails the build on a broken internal link or anchor in a page.
-      plugins: [starlightLinksValidator()],
+      // The API reference pages (/api/…) are added by a content loader as the site builds
+      // (src/api-loader.ts), which the validator does not see, so a link to one would count as
+      // broken. The generator checks those pages itself (tools/host-api/host-api-reference.spec.ts).
+      plugins: [starlightLinksValidator({ exclude: ['/api/', '/api/**'] })],
       customCss: ['./src/styles/api.css'],
       sidebar: [
         {
@@ -76,7 +79,13 @@ export default defineConfig({
           items: [
             { label: 'The host API', slug: 'api/overview' },
             { label: '<qti-test>', slug: 'api/qti-test' },
-            { label: '<qti-item>', slug: 'api/qti-item' }
+            { label: '<qti-item>', slug: 'api/qti-item' },
+            { label: 'Placement and item templates', slug: 'api/placement' },
+            { label: '<test-stamp>', slug: 'api/test-stamp' },
+            { label: 'Test plugins', slug: 'api/plugins' },
+            { label: 'Styling', slug: 'api/styling' },
+            { label: 'Types and helpers', slug: 'api/types' },
+            { label: 'Removed in 10.0', slug: 'api/removed' }
           ]
         },
         { label: 'Deprecations', slug: 'deprecations' },

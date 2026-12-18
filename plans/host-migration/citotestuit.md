@@ -1040,7 +1040,7 @@ Members: `testContext` / `TestContext` / `ItemContext` / `SessionContext` / `ses
 `test-url`, the `--test-button-*` slots, `:state(correct-response)`, `reportValidityAfterScoring`,
 `qti-stamp-context-updated`, `postLoadTransformCallback`, `postLoadTestTransformCallback`,
 `initContext` and `qtiContext` on `test-navigation`, `disableAfterIfMaxChoicesReached`,
-`auto-score-items`, `item.responses`, the `cito-*` events
+`auto-score-items`, `item.responses`
 Do: The rows of `plans/host-api.md` → Removed in 10.0 are the whole map. Nothing below warns any more:
 an old name is not sent, not handled, not read; a removed property is simply not there.
 
@@ -1076,6 +1076,7 @@ an old name is not sent, not handled, not read; a removed property is simply not
   holds rendering for async work.
 - `qti-stamp-context-updated` → `qc-stamp-context-updated`.
 - `item.responses = [...]` on review screens → `item.variables`, or `qtiItem.state`.
-- The `cito-*` events (`cito-navigate`, 5 places) → their `qc-*` name.
+- No `cito-*` event of ours: `data-cito-navigate` (`packages/data/src/lib/qti.ts:477-481`) is
+  CitoTestUit's own attribute in its XML, which we do not read, so nothing changes for it.
 
 Evidence: counted by searching `frontend/` (2026-12-18), not run
