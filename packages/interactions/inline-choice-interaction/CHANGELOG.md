@@ -1,5 +1,16 @@
 # @qti-components/inline-choice-interaction
 
+## 3.0.0-next.12
+
+### Major Changes
+
+- [#615](https://github.com/Citolab/qti-components/pull/615) [`193dade`](https://github.com/Citolab/qti-components/commit/193dade0b9cc6022107ca70fb417b5d39135d76c) Thanks [@herrKlein](https://github.com/herrKlein)! - **Breaking:** the `inline-choice-prompt` delivery option (`inlineChoicePrompt`, also as a `configContext` key) is removed from `qti-test` and `qti-item`. An inline choice's prompt is the item's `data-prompt`, else `select`. A host that wants its own prompt sets `data-prompt` in a `qc-item-transform` listener, where the item has none ([#611](https://github.com/Citolab/qti-components/issues/611)). Host-migration entries: `plans/host-migration/{kennisnet,citotestuit}.md` → "No `inline-choice-prompt`", and `plans/host-migration/upgrades.md` → Unreleased.
+
+### Patch Changes
+
+- Updated dependencies [[`193dade`](https://github.com/Citolab/qti-components/commit/193dade0b9cc6022107ca70fb417b5d39135d76c)]:
+  - @qti-components/base@3.0.0-next.38
+
 ## 3.0.0-next.11
 
 ### Major Changes
