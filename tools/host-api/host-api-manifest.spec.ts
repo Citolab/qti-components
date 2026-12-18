@@ -17,16 +17,7 @@ import { membersOf, repoRoot } from './host-api-members';
  * a property that gets built must leave it, so the check then covers it.
  */
 
-const PHASE_8 = 'not built: roadmap 5 phase 8 (`<qti-item>` has the shape of `<qti-test>`)';
-
-const GAPS: Record<string, string> = {
-  'qti-item src': PHASE_8,
-  'qti-item xml': PHASE_8,
-  'qti-item state': PHASE_8,
-  'qti-item disabled': 'not built on `<qti-item>`: the property exists on the inner item only',
-  'qti-item readonly': 'not built on `<qti-item>`: the property exists on the inner item only',
-  'qti-item postLoadTransformCallback': PHASE_8
-};
+const GAPS: Record<string, string> = {};
 
 /** The manifest, by tag: every declaration that carries each tag. */
 const manifest = JSON.parse(readFileSync(resolve(repoRoot, 'custom-elements.json'), 'utf8')) as {

@@ -1165,3 +1165,36 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   question as soon as the candidate chose another answer); keeping it closed until its condition has
   turned false (a second attempt with the same mistake would get no feedback).
 - **Recorded also in:** `packages/qti-elements/src/components/qti-feedback/qti-feedback-events.spec.ts`
+
+### Q-69: A standalone item keeps its shuffled order when it is resumed
+
+- **Kind:** silent
+- **Decided:** 2026-12-18, user (roadmap 5 phase 8)
+- **QTI:** info §5.30 (`ChoiceInteraction`, `shuffle`): "the delivery engine must randomize the order in
+  which the choices are initially presented, subject to `fixed`". A session that is suspended and
+  resumed is the same item session (§2.2.1).
+- **Open in QTI:** where the order lives between a suspend and a resume, and whether an item loaded on
+  its own, outside a test, is shuffled the same way.
+- **We do:** a `<qti-item>` shuffles with the seed of the host's `qtiContext`, else one taken from its
+  URL, also for XML set through `xml` (until 10.0 an item set as XML was not shuffled). The seed it used
+  goes into its `state` (`seed`); a state given back before the item loads wins over the host's seed,
+  so the resumed candidate sees the same order. A test keeps its seed in `session.seed` and its items
+  leave `seed` out.
+- **Rejected:** a new order on every load (a resumed candidate finds the choices moved); storing the
+  order itself instead of the seed (the seed already decides it, and it is what a test stores).
+- **Recorded also in:** `packages/qti-item/src/components/qti-item/stories/qti-item.state.api.stories.ts`
+
+### Q-70: A standalone item has no solution state
+
+- **Kind:** silent
+- **Decided:** 2026-12-18, user (roadmap 5 phase 8)
+- **QTI:** info §7.19 (`ItemSessionControl`): `showSolution`, default `false`, allows the candidate to
+  enter the solution state of an item session; `qti-item-session-control` is allowed only on
+  `qti-test-part`, `qti-assessment-section` and `qti-assessment-item-ref` (XSD), not on an item.
+- **Open in QTI:** what an item delivered on its own, outside any test, does about the solution state.
+- **We do:** nothing: `<qti-item>` has no `showSolution`. With no session control, QTI's default
+  applies and the solution state is not allowed. The answer key stays available as a correction
+  (`showCorrectResponse`, `@qti-components/corrections`), which is not QTI's solution state.
+- **Rejected:** `showSolution(show)` on `<qti-item>` as on `qti-test` (planned 2026-12-10): it would
+  allow what the QTI default forbids, with nothing in the item to gate it.
+- **Recorded also in:** `plans/host-api.md` → `<qti-item>` methods

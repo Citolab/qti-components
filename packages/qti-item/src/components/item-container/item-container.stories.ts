@@ -27,9 +27,10 @@ const meta: Meta<typeof ItemContainer & { 'item-url': string }> = {
 };
 export default meta;
 
+/** The `qti-item` around it says what to load (`src`); the container shows it. */
 export const ItemURL: Story = {
   render: args => {
-    return html`<qti-item>${template(args)}</qti-item>`;
+    return html`<qti-item src=${args['item-url']}>${template(args)}</qti-item>`;
   },
   play: async ({ canvasElement }) => {
     const assessmentItem = await getAssessmentItemFromItemContainer(canvasElement);
@@ -37,31 +38,12 @@ export const ItemURL: Story = {
   }
 };
 
-export const ItemDoc: Story = {
-  render: (_, { loaded: { itemDoc } }) => {
-    return html`
-      <qti-item>
-        <item-container .itemDoc=${itemDoc}></item-container>
-      </qti-item>
-    `;
-  },
-  loaders: [
-    async ({ args }) => {
-      const itemDoc = qtiTransformItem()
-        .load(args['item-url'])
-        .then(api => api.htmlDoc());
-      return { itemDoc };
-    }
-  ],
-  play: ItemURL.play,
-  tags: ['!autodocs']
-};
-
+/** XML in hand instead of a URL: `xml` on the `qti-item`. */
 export const ItemXML: Story = {
   render: (_, { loaded: { itemXML } }) => {
     return html`
-      <qti-item>
-        <item-container .itemXML=${itemXML}></item-container>
+      <qti-item .xml=${itemXML}>
+        <item-container></item-container>
       </qti-item>
     `;
   },
@@ -80,8 +62,8 @@ export const ItemXML: Story = {
 export const ItemWithTemplate: Story = {
   render: args => {
     return html`
-      <qti-item>
-        <item-container item-url=${args['item-url']}>
+      <qti-item src=${args['item-url']}>
+        <item-container>
           <template>
             <style>
               qti-simple-choice {
@@ -105,8 +87,8 @@ export const ItemWithTemplate: Story = {
  */
 export const ItemWithKennisnetOverlay: Story = {
   render: () => html`
-    <qti-item>
-      <item-container item-url="assets/qti-test-package/items/gap_match.xml">
+    <qti-item src="assets/qti-test-package/items/gap_match.xml">
+      <item-container>
         <template>
           <style>
             /* Re-declare the layer order so 'brand' sits above 'base': this style and the adopted
@@ -146,8 +128,8 @@ export const ItemWithKennisnetOverlay: Story = {
 export const ItemWithTemplateScale: Story = {
   render: args => {
     return html`
-      <qti-item>
-        <item-container item-url=${args['item-url']}>
+      <qti-item src=${args['item-url']}>
+        <item-container>
           <template>
             <style>
               qti-assessment-item {

@@ -100,8 +100,8 @@ export default meta;
  */
 export const ShowCorrectResponse: Story = {
   render: () => html`
-    <qti-item>
-      <item-container .itemXML=${itemXML}></item-container>
+    <qti-item .xml=${itemXML}>
+      <item-container></item-container>
     </qti-item>
   `,
   play: async ({ canvasElement, step }) => {

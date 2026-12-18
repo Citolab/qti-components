@@ -3,6 +3,7 @@
 // the concrete correction classes.
 export { Correctness } from './mixins/correct-response.mixin';
 export type { CorrectionConfig, CorrectResponseMode } from './context/correction-config';
+export type { PublicCorrectionEventMap, PublicCorrectionEventName, ShowCorrectResponseRequest } from './public-events';
 
 export * from './elements/index';
 export * from './components/qti-assessment-item-correction';

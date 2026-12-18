@@ -1,5 +1,7 @@
 import { property } from 'lit/decorators.js';
 
+import { listenQtiItemEvent } from '../public-events';
+
 import type { LitElement, PropertyValues } from 'lit';
 import type { View } from '@qti-components/base';
 import type { QtiAssessmentItem } from '@qti-components/elements';
@@ -58,8 +60,8 @@ export const ItemViewMixin = <T extends Constructor<LitElement>>(superClass: T) 
         this.#updateElementView();
       });
 
-      this.addEventListener('item-switch-view', (e: CustomEvent<View>) => {
-        this.view = e.detail;
+      listenQtiItemEvent(this, 'qc-item-switch-view', e => {
+        this.view = e.detail.view;
       });
     }
 

@@ -391,3 +391,23 @@ callbacks (`examples/wikiwijs-formative/index.html:141,156`, `wikiwijs-summative
 `test.addEventListener('qc-test-transform', ({ detail }) => detail.transformer.fn(xml => …))`. The
 item-ref is `detail.itemRef`. Change the rows in each page's "Over dit voorbeeld" dialog too.
 Evidence: read from `examples/*/index.html`, not run
+
+### `<qti-item>` has the shape of `<qti-test>`; `item-container` loads nothing of its own (roadmap 5, phase 8)
+
+Status: none; nothing to do
+Members: `qti-item` `src`, `xml`, `state`, `disabled`, `readonly`, `endAttempt()`, `reset()`,
+`getOutcome()`, `item`, `qc-item-state-changed`, `qc-item-loaded`, `qc-item-load-failed`,
+`qc-item-transform`; removed: `item-url` / `itemURL` / `itemXML` on `item-container`, the internal
+requests `item-switch-view`, `item-show-correct-response`, `item-show-candidate-correction`,
+`item-switch-correct-response-mode`
+Do: nothing: the examples use `<qti-test>` only, no `item-container`.
+Evidence: searched `examples/` for `item-container`, `item-url` and `itemXML`: none, not run
+
+### `QtiTestStateItem` is `QtiItemState`, from `@qti-components/base` (roadmap 5, phase 8)
+
+Status: breaking (type only)
+Members: `QtiTestStateItem` (removed), `QtiItemState`
+Do: where the host names the type of an item in `state.test.items`, import `QtiItemState` from
+`@citolab/qti-components` (or `@qti-components/base`) instead. The shape is the same, plus an optional
+`seed` that only a standalone `<qti-item>` fills; a stored state needs no change. No alias.
+Evidence: read from the `QtiTestStateItem.pendingOutcomes` entry above; the pages are plain JavaScript, not run

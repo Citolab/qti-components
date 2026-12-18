@@ -4,9 +4,9 @@
 10.0 (phase 11).
 
 The fifth sub-roadmap (see [ROADMAP.md](ROADMAP.md)): the order in which [host-api.md](host-api.md)
-is built. It runs now, next to roadmap 1, and ships 10.0 (phase 11). Phases 4, 8, 9 and 16 follow
+is built. It runs now, next to roadmap 1, and ships 10.0 (phase 11). Phases 4, 9 and 16 follow
 in 10.x minors (ROADMAP.md → Releases; decided 2026-11-18, widened 2026-11-30, narrowed
-2026-12-04). It no longer waits for
+2026-12-04; 8 moved back into 10.0 on 2026-12-18). It no longer waits for
 roadmap 4: later roadmaps only add members and fields to the surface built here. `host-api.md`
 says what the API is and holds every decision; this file says what is built when. The rules in
 [ROADMAP.md](ROADMAP.md) → "In every phase" apply.
@@ -57,9 +57,10 @@ graph LR
 ```
 
 Critical path: 26, 25 and then 11 are left before 10.0 (5, 6, 10, 17, 18, 20 and 23 are done,
-2026-12-14). 26 was added 2026-12-18; 25's generated reference reads host-api.md, so it waits for
+2026-12-14; 8 on 2026-12-18). 26 was added 2026-12-18; 25's generated reference reads host-api.md, so it waits for
 26's shorter one.
-4, 8, 9 and 16 are 10.x (narrowed 2026-12-04), 21 and 24 too (2026-12-14); 14 was dropped (2026-12-07).
+4, 9 and 16 are 10.x (narrowed 2026-12-04), 21 and 24 too (2026-12-14); 14 was dropped (2026-12-07);
+8 came back into 10.0 and is done (2026-12-18).
 
 ## Status
 
@@ -70,7 +71,7 @@ Critical path: 26, 25 and then 11 are left before 10.0 (5, 6, 10, 17, 18, 20 and
 | 4   | Core stories in the plain markup (10.x)                    | 2, 3                   | todo    |
 | 5   | Options against QTI: research and docs page                | none                   | done    |
 | 6   | Options as attributes, `configContext` as a view           | 5                      | done    |
-| 8   | `<qti-item>` has the shape of `<qti-test>` (10.x)          | 2, 6                   | todo    |
+| 8   | `<qti-item>` has the shape of `<qti-test>`                 | 2, 6                   | done    |
 | 9   | Hooks, `:state(loading)`, `reset` (10.x)                   | 2, 3                   | todo    |
 | 10  | Enforcement                                                | 6, 20                  | done    |
 | 11  | Ship the major                                             | 10, 12, 17, 18, 25, 26 | todo    |
@@ -146,22 +147,30 @@ deprecated names warn once. The steps, findings and decisions:
 
 ### 8. `<qti-item>` has the shape of `<qti-test>`
 
-10.x (moved out of 10.0 on 2026-12-04: only additive; removing `item-container` members waits for 11). Plan: [host-api.md](host-api.md) → `<qti-item>`, Decided "`<qti-item>` has the shape of `<qti-test>`" (#236).
-Scope: `packages/qti-item`.
+Done 2026-12-18, in 10.0 (moved out on 2026-12-04, back in on 2026-12-18 with the user: one PR
+instead of an additive half now and the removals later). Plan: [host-api.md](host-api.md) →
+`<qti-item>`, Decided "`<qti-item>` has the shape of `<qti-test>`" (#236) and "`<qti-item>` in
+10.0, in one PR" (2026-12-18). Scope: `packages/qti-item`, `packages/qti-corrections`.
 
-- [ ] `src`, `xml`, `state`, `view`, `configContext`, `qtiContext`, `disabled`, `readonly`, `qc-item-transform`
-      on `qti-item` (not the deprecated callback); `item-container` keeps only the registry and the `<template><style>`.
-- [ ] `QtiItemState` round-trips between a test and a standalone item; `qc-item-state-changed`.
-- [ ] `<qti-item>` handles its requests itself, `qc-item-set-outcomes` first: a plugin beside the
-      item sends it to `<qti-item>`, not to the inner item (found in phase 10).
-- [ ] `<qti-item>`'s own `disabled` and `readonly` get their own `.api` story: the contract-stories
-      spec cannot tell them from the inner item's, which `qti-item.api.stories.ts` already names
-      (`NAMED_FOR_ANOTHER_ELEMENT`).
-- [ ] `<qti-item>` gets `showSolution(show)`, as on `qti-test`, once it has an item session: a
-      standalone item has no item session control and no lifecycle to gate it (moved from phase 18,
-      decided 2026-12-10 with the user).
+- [x] `src`, `xml` (wins over `src`), `state`, `view`, `configContext`, `qtiContext`, `disabled`,
+      `readonly`, `qc-item-transform` on `qti-item`, no callback; `item-container` keeps only the
+      registry and the `<template><style>`. `item-url`, `itemURL` and `itemXML` are gone.
+- [x] `QtiItemState` (in `@qti-components/base`, replacing `QtiTestStateItem`, with an optional
+      `seed`) round-trips between a test and a standalone item; `qc-item-state-changed` and
+      `qc-item-loaded`, sent by the item itself, so in a test too. `qc-item-load-failed`.
+- [x] `<qti-item>` handles its requests itself: `qc-item-set-outcomes` from a plugin beside the item
+      (found in phase 10), `qc-item-end-attempt`, `qc-item-switch-view`; the corrections' `<qti-item>`
+      handles `qc-item-show-correct-response` (`{ show, mode? }`) and
+      `qc-item-show-candidate-correction`. The internal `item-*` names are gone, with no alias.
+- [x] `<qti-item>`'s own `disabled`, `readonly`, `getOutcome()`, `endAttempt()`, `reset()` and `item`
+      have their own `.api` stories (`qti-item.state.api.stories.ts`, `qti-item.load.api.stories.ts`).
+- [x] No `showSolution` on `<qti-item>` (decided 2026-12-18 with the user): QTI's solution state
+      follows `show-solution` on a `qti-item-session-control`, which a standalone item does not
+      have (default false, info model §7.19). Replaces the step "`showSolution(show)` once it has an
+      item session" (2026-12-10).
 
-Done when: an item state saved in a test restores into a `qti-item` and back.
+Done when: an item state saved in a test restores into a `qti-item` and back
+(`apps/e2e/src/tests/item-state-test-and-item.spec.ts`).
 
 ### 9. Hooks, `:state(loading)`, `reset`
 
@@ -177,8 +186,8 @@ Done when: an item state saved in a test restores into a `qti-item` and back.
         `0` means no limit.
   - [ ] A failed navigation (timeout, an item that does not load, an unknown id) keeps the item
         on screen.
-- [ ] `reset(itemId?)` on `qti-test`, `reset()` on `qti-item`; and a reset control usable inside
-      `<template item-ref>`, which resets that item (issue #244).
+- [ ] `reset(itemId?)` on `qti-test`, `reset()` on `qti-item` (built with phase 8, 2026-12-18); and a
+      reset control usable inside `<template item-ref>`, which resets that item (issue #244).
 - [ ] `qc-test-load-failed` on `qti-test`, as `qc-item-load-failed` on the item: a test whose XML
       does not load or parse sends it, instead of only logging (`test-container`'s `#load`) and
       leaving a blank page (issue #19).
@@ -435,11 +444,12 @@ alias stories and its tests, and moves its row from host-api.md → Deprecated n
 "Removed in 10.0" (old → new, no "honoured until"), which is the map hosts migrate with.
 
 - [ ] A0 Decide the four whose replacement is not built yet (below, "To decide"); until then
-      they are out of A1–A6. `item(id)` on `qti-test` built (2026-12-18, `feat/qti-test-item-handle`).
+      they are out of A1–A6. `item(id)` on `qti-test` built (2026-12-18, `feat/qti-test-item-handle`);
+      `qti-item` `src` / `xml` / `qc-item-transform` built with phase 8 (2026-12-18, `feat/qti-item-shape`).
 - [ ] A1 Events: the `cito-*` aliases, `qti-stamp-context-updated`, `qc-feedback-show`,
-      `qc-feedback-hide`, `qc-item-rubric-placement`, `qc-test-update-outcome`, the internal
-      `item-switch-view`, `item-show-correct-response`, `item-show-candidate-correction`,
-      `item-switch-correct-response-mode`; `deprecated` support in the event helper goes if nothing
+      `qc-feedback-hide`, `qc-item-rubric-placement`, `qc-test-update-outcome` (the internal
+      `item-switch-view`, `item-show-correct-response`, `item-show-candidate-correction` and
+      `item-switch-correct-response-mode` went with phase 8); `deprecated` support in the event helper goes if nothing
       uses it.
 - [ ] A2 Theme: the `--cito-*` and `--test-button-*` fallbacks in `qti-theme` (variables, mixins,
       `qc.tokens.json`), the old part and state names set next to the CONTRACT §3 ones
@@ -465,13 +475,13 @@ alias stories and its tests, and moves its row from host-api.md → Deprecated n
 **To decide (A0).** These have no replacement in 10.0 today. Recommended: build the small ones
 into 10.0, keep none.
 
-| Deprecated                                                   | Its replacement                          | Built?                                           | Recommended                                                                                                                       |
-| ------------------------------------------------------------ | ---------------------------------------- | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `testContext`, `TestContext`, `ItemContext`                  | `state`, `item(id)`                      | `state` yes; `item(id)` yes (2026-12-18)         | built: `item(id)` on `qti-test`, the rendered item or `undefined`                                                                 |
-| `sessionContext`, `SessionContext`                           | `state`, `view`                          | yes                                              | remove                                                                                                                            |
-| `item-url`, `itemURL`, `itemXML` on `item-container`         | `qti-item` `src`, `xml`                  | yes                                              | remove; `item-container` itself stays until 5·8                                                                                   |
-| `postLoadTransformCallback`, `postLoadTestTransformCallback` | `qc-test-transform`; `qc-item-transform` | on `qti-test` yes; on `qti-item` with 5·8 (10.x) | remove from `qti-test`; on `qti-item`, pull `qc-item-transform` into 10.0 or keep the callback there as plain API, not deprecated |
-| `computedContext` on `qti-item`                              | none: internal                           | —                                                | `@internal`, off the public surface                                                                                               |
+| Deprecated                                                   | Its replacement                          | Built?                                   | Recommended                                                       |
+| ------------------------------------------------------------ | ---------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------- |
+| `testContext`, `TestContext`, `ItemContext`                  | `state`, `item(id)`                      | `state` yes; `item(id)` yes (2026-12-18) | built: `item(id)` on `qti-test`, the rendered item or `undefined` |
+| `sessionContext`, `SessionContext`                           | `state`, `view`                          | yes                                      | remove                                                            |
+| `item-url`, `itemURL`, `itemXML` on `item-container`         | `qti-item` `src`, `xml`                  | yes                                      | removed with 5·8 (2026-12-18)                                     |
+| `postLoadTransformCallback`, `postLoadTestTransformCallback` | `qc-test-transform`; `qc-item-transform` | yes (`qti-item`: 5·8, 2026-12-18)        | remove from `qti-test`; `qti-item` never had the callback         |
+| `computedContext` on `qti-item`                              | none: internal                           | —                                        | `@internal`, off the public surface                               |
 
 `updateItemVariables` stays (host-api.md: not deprecated, decided with the next item-tier change).
 

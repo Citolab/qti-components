@@ -5,6 +5,12 @@ Moved out of ROADMAP.md ("Found") on 2026-12-14 without changes. Things a phase 
 A phase that finds something that changes a decision adds a line here; the decision itself goes into
 `host-api-decisions.md` → Decided (ROADMAP.md → How phases work).
 
+- 2026-12-18: roadmap 5 phase 8 moved back into 10.0 and built in one PR (user): the `qti-item`
+  upgrade was fragmenting over small PRs. Building it found that the answer-key requests cannot be
+  the core's (`core-boundary.spec.ts`), so the corrections package declares them; that an item set
+  as XML was never shuffled (Q-69); and that a PCI conformance story attached its console listener
+  too late once the item rendered sooner. `showSolution` on `qti-item` was dropped (Q-70).
+
 - 2026-12-18: roadmap 5 phase 26 added with the user, who asked whether the host tests should move
   to qti-player and then chose to do 11's removals in 10.0. A search found 8 tests and stories in
   qti-components written around a named host (Kennisnet, CitoTestUit, Examenkompas,

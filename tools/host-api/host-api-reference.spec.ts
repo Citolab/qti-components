@@ -26,7 +26,7 @@ describe('the API reference built from host-api.md', () => {
     const startAt = reference.members.find(member => member.id === 'qti-test startAt');
     expect(startAt).toMatchObject({ names: ['startAt', 'start-at'], planned: false });
     expect(reference.members.find(member => member.id === 'qti-test navigateTo')?.label).toBe('navigateTo(type, id?)');
-    expect(reference.members.find(member => member.id === 'qti-item src')?.planned).toBe(true);
+    expect(reference.members.find(member => member.id === 'qti-item qc-item-answer-key-shown')?.planned).toBe(true);
   });
 
   it('groups the hooks, and marks the ones that are not built', () => {

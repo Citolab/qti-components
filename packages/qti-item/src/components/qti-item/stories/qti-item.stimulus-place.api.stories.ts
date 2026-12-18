@@ -23,8 +23,8 @@ export default meta;
 const placeItem = (canvasElement: HTMLElement, cancel: boolean) => {
   const container = document.createElement('div');
   render(
-    html`<qti-item>
-      <item-container item-url=${ITEM_WITH_STIMULUS_SLOT}></item-container>
+    html`<qti-item src=${ITEM_WITH_STIMULUS_SLOT}>
+      <item-container></item-container>
     </qti-item>`,
     container
   );

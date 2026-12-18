@@ -3,6 +3,8 @@ import './register';
 export { dispatchPublic, listenPublic } from './public-events';
 export type {
   FeedbackEventDetail,
+  ItemLoadedDetail,
+  ItemTransformDetail,
   PublicEventDeclaration,
   PublicItemEventMap,
   PublicItemEventName,

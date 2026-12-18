@@ -16,6 +16,7 @@ import type { OutcomeVariable } from '@qti-components/base';
 import type { PropertyValueMap } from 'lit';
 import type { PropertyValues } from 'lit';
 import { QtiFeedback } from '@qti-components/base';
+import type { QtiItemState } from '@qti-components/base';
 import type { QtiRuleBase } from '@qti-components/base';
 import { QtiVariableDeclaration } from '@qti-components/base';
 import type { RegisteredInteraction } from '@qti-components/base';
@@ -23,6 +24,7 @@ import type { ResponseInteraction } from '@qti-components/base';
 import type { ResponseVariable } from '@qti-components/base';
 import { TemplateResult } from 'lit';
 import type { TemplateVariable } from '@qti-components/base';
+import type { transformItemApi } from '@qti-components/transformers';
 import type { VariableDeclaration } from '@qti-components/base';
 import type { VariableValue } from '@qti-components/base';
 
@@ -43,6 +45,22 @@ export interface FeedbackEventDetail {
 export type InteractionChangedDetails = ResponseInteraction & {
     item: string;
 };
+
+// @public
+export interface ItemLoadedDetail {
+    identifier: string;
+}
+
+// @public
+export interface ItemTransformDetail {
+    itemRef?: HTMLElement & {
+        identifier?: string;
+        href?: string;
+        category?: string;
+    };
+    transformer: transformItemApi;
+    waitUntil: (work: PromiseLike<unknown>) => void;
+}
 
 // @internal (undocumented)
 export function listenPublic<K extends PublicItemEventName>(target: EventTarget, name: K, handler: (e: PublicItemEventMap[K]) => void): void;
@@ -88,6 +106,7 @@ export interface PublicItemEventMap {
     'qc-item-attempt-ended': CustomEvent<ItemAttemptEndedDetail>;
     'qc-item-feedback-hidden': CustomEvent<FeedbackEventDetail>;
     'qc-item-feedback-show': CustomEvent<FeedbackEventDetail>;
+    'qc-item-loaded': CustomEvent<ItemLoadedDetail>;
     'qc-item-outcome-changed': CustomEvent<OutcomeChangedDetails>;
     'qc-item-outcomes-changed': CustomEvent<OutcomesChangedDetails>;
     'qc-item-rendered': CustomEvent<HTMLElementTagNameMap['qti-assessment-item']>;
@@ -95,6 +114,7 @@ export interface PublicItemEventMap {
     'qc-item-response-changed': CustomEvent<InteractionChangedDetails>;
     'qc-item-rubric-place': CustomEvent<RubricPlacement>;
     'qc-item-set-outcomes': CustomEvent<SetOutcomesDetails>;
+    'qc-item-state-changed': CustomEvent<QtiItemState>;
     'qc-item-stimulus-place': CustomEvent<StimulusPlaceDetail>;
 }
 
@@ -125,6 +145,8 @@ export class QtiAssessmentItem extends LitElement {
     identifier: string;
     protected interactionElements: RegisteredInteraction[];
     get itemContext(): Readonly<ItemContext>;
+    // @internal
+    get persistableState(): QtiItemState;
     processResponse(countNumAttempts?: boolean, reportValidityAfterScoring?: boolean): boolean;
     readonly: boolean;
     // (undocumented)

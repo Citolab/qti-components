@@ -636,3 +636,12 @@ Do: in `player/src/main.ts:132`, the callback does `transformer.parse(transforme
 `qc-item-transform` listener, call `detail.transformer.fn(…)` without the `parse()`: the XML is already
 parsed, and `parse()` forgets the item's folder. Add the listener once, before the test loads.
 Evidence: read from `player/src/main.ts`, not run
+
+### `QtiTestStateItem` is `QtiItemState`, from `@qti-components/base` (roadmap 5, phase 8)
+
+Status: breaking (type only)
+Members: `QtiTestStateItem` (removed), `QtiItemState`
+Do: where the host names the type of an item in `state.test.items`, import `QtiItemState` from
+`@citolab/qti-components` (or `@qti-components/base`) instead. The shape is the same, plus an optional
+`seed` that only a standalone `<qti-item>` fills; a stored state needs no change. No alias.
+Evidence: read from the `QtiTestStateItem` entries above, not run

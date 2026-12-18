@@ -57,15 +57,12 @@ const fivePagerItemXml = `<qti-assessment-item xmlns="http://www.imsglobal.org/x
 export const FivePagerThroughTheTransformer: Story = {
   // Loaded in `render`, not `play`, so the docs page shows the item too.
   render: () => {
-    const container = document.createElement('item-container') as ItemContainer;
-    // `itemXML` is only watched after the first update, so wait for the container to connect.
-    void Promise.all([
-      Promise.resolve(qtiTransformItem().parse(fivePagerItemXml).extendElementsWithClass('type')),
-      container.updateComplete
-    ]).then(([transformed]) => {
-      container.itemXML = transformed.xml();
-    });
-    return container;
+    const qtiItem = document.createElement('qti-item');
+    qtiItem.append(document.createElement('item-container'));
+    void Promise.resolve(qtiTransformItem().parse(fivePagerItemXml).extendElementsWithClass('type')).then(
+      transformed => (qtiItem.xml = transformed.xml())
+    );
+    return qtiItem;
   },
   play: async ({ canvasElement }) => {
     const container = canvasElement.querySelector<ItemContainer>('item-container')!;

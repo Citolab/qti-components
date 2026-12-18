@@ -27,8 +27,8 @@ const INSTRUCTIONS = 'Choose one answer.';
 const place = async (canvasElement: HTMLElement, cancel: (event: Event) => void = () => {}) => {
   const container = document.createElement('div');
   render(
-    html`<qti-item>
-      <item-container item-url=${ITEM_WITH_FEEDBACK_AND_RUBRIC}></item-container>
+    html`<qti-item src=${ITEM_WITH_FEEDBACK_AND_RUBRIC}>
+      <item-container></item-container>
     </qti-item>`,
     container
   );

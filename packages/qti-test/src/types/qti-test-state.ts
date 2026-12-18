@@ -1,3 +1,5 @@
+import type { QtiItemState } from '@qti-components/base';
+
 /**
  * Everything a host needs to persist to resume a candidate's test session, and nothing else.
  *
@@ -20,36 +22,12 @@ export interface QtiTestState {
   /** Bumped on any incompatible change to this shape. A state with another version is ignored. */
   version: 1;
   test: {
-    items: QtiTestStateItem[];
+    /** Each item's values, as a `<qti-item>` keeps them: one restores into the other unchanged. */
+    items: QtiItemState[];
     /** Test-level outcome values. Only outcomes the test declares are restored. */
     outcomes: QtiTestStateValue[];
   };
   session: QtiTestStateSession;
-}
-
-/** @public */
-export interface QtiTestStateItem {
-  /**
-   * The `qti-assessment-item-ref` identifier; for the clone of an item-ref that `qti-selection
-   * with-replacement="true"` selected again, its instance id: `item-3#2` (roadmap 1 T4).
-   */
-  identifier: string;
-  variables: (QtiTestStateValue & { type?: 'response' | 'outcome' | 'template' | 'context' })[];
-  /** Opaque per-interaction state keyed by response identifier, e.g. a PCI's `getState()`. */
-  state?: Record<string, string | null>;
-  /**
-   * The candidate's comment on the item, set with `qc-test-update-comment` when the item's
-   * `allow-comment` allows it (QTI 3 `qti-item-session-control`). Not assessed (roadmap 1 T3c).
-   */
-  comment?: string;
-  /**
-   * In a part with simultaneous submission: the outcomes the item's response processing gave its
-   * responses so far, held until the part is submitted, when they become the item's outcomes (QTI 3
-   * info model §2.8.2: response processing waits for the part). Until then the item's own outcomes
-   * keep their values. Keep it with the state, or a resumed part submits the items not opened again
-   * without their scores.
-   */
-  pendingOutcomes?: QtiTestStateValue[];
 }
 
 /** @public */

@@ -184,7 +184,9 @@ export interface PublicEventMap {
         category: string;
     }>;
     // Warning: (ae-forgotten-export) The symbol "ItemTransformDetail" needs to be exported by the entry point test-plugin-api.d.ts
-    'qc-item-transform': CustomEvent<ItemTransformDetail>;
+    'qc-item-transform': CustomEvent<ItemTransformDetail & {
+        itemRef: NonNullable<ItemTransformDetail['itemRef']>;
+    }>;
     'qc-test-end-attempt': CustomEvent<{
         itemId?: string;
     }>;
@@ -251,6 +253,23 @@ export interface PublicEventMap {
 // @public (undocumented)
 export type PublicEventName = keyof PublicEventMap;
 
+// @public
+export interface QtiItemState {
+    comment?: string;
+    identifier: string;
+    pendingOutcomes?: {
+        identifier: string;
+        value: string | string[] | null;
+    }[];
+    seed?: string;
+    state?: Record<string, string | null>;
+    variables: {
+        identifier: string;
+        value: string | string[] | null;
+        type?: 'response' | 'outcome' | 'template' | 'context';
+    }[];
+}
+
 // @public (undocumented)
 export interface QtiTestPluginState {
 }
@@ -261,22 +280,10 @@ export interface QtiTestState {
     session: QtiTestStateSession;
     // (undocumented)
     test: {
-        items: QtiTestStateItem[];
+        items: QtiItemState[];
         outcomes: QtiTestStateValue[];
     };
     version: 1;
-}
-
-// @public (undocumented)
-export interface QtiTestStateItem {
-    comment?: string;
-    identifier: string;
-    pendingOutcomes?: QtiTestStateValue[];
-    state?: Record<string, string | null>;
-    // (undocumented)
-    variables: (QtiTestStateValue & {
-        type?: 'response' | 'outcome' | 'template' | 'context';
-    })[];
 }
 
 // @public

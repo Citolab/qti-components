@@ -22,7 +22,7 @@ const DOPPLER = '/assets/api/kennisnet/ITEM006.xml';
 type Host = HTMLElement & { configContext: unknown; showCorrectResponse(show: boolean): void };
 
 const mount = (config: object) => {
-  const mounted = mountWithCorrections(`<qti-item><item-container item-url="${DOPPLER}"></item-container></qti-item>`);
+  const mounted = mountWithCorrections(`<qti-item src="${DOPPLER}"><item-container></item-container></qti-item>`);
   const host = mounted.shadowRoot!.querySelector('qti-item') as unknown as Host;
   host.configContext = config;
   return mounted;
