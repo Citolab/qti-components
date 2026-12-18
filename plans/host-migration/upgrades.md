@@ -10,7 +10,11 @@ when the changesets version commit lands, `Unreleased` becomes that version.
 
 ## Unreleased
 
-Nothing yet.
+No `inline-choice-prompt` (#611).
+
+| Replace                                                                                           | With                                                                                                     | Why                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `inline-choice-prompt` / `inlineChoicePrompt` on `qti-test` and `qti-item`, or in `configContext` | `data-prompt` on each `qti-inline-choice-interaction` without one, set in a `qc-item-transform` listener | The prompt is the item's text (QTI's `data-prompt`), like the validation messages. As a `configContext` key it now passes through and does nothing: the prompt is `select`. |
 
 ## 10.0.0-next.94
 

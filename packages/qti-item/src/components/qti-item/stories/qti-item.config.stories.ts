@@ -21,29 +21,29 @@ const INLINE_CHOICE_ITEM = '/assets/qti-item/example-inline-choice.xml';
 // query-exception: qti-item is the host element under test; it has no accessible role or name.
 const itemOf = (canvasElement: HTMLElement) => canvasElement.querySelector<QtiItem>('qti-item')!;
 
-/** The text the inline choice shows while nothing is chosen. */
-const inlineChoicePrompt = (item: HTMLElement | null) =>
-  item
-    // query-exception: the empty option's label is the rendered value part; it has no accessible name of its own.
-    ?.querySelector('qti-inline-choice-interaction')
-    ?.shadowRoot?.querySelector('[part~="value"]')
-    ?.textContent?.trim();
+/** The delivery options the inline choice in the item receives. */
+const inlineChoiceOptions = (item: HTMLElement | null) =>
+  // query-exception: the options are what the interaction receives; they have no accessible form.
+  item?.querySelector<HTMLElement & { configContext?: Record<string, unknown> }>('qti-inline-choice-interaction')
+    ?.configContext;
 
 /** An option written on the item reaches its interactions. */
 export const OptionInTheMarkupReachesTheInteraction: StoryObj = {
   render: () => html`
-    <qti-item inline-choice-prompt="Kies" src=${INLINE_CHOICE_ITEM}>
+    <qti-item inline-choice-autosize="false" src=${INLINE_CHOICE_ITEM}>
       <item-container></item-container>
     </qti-item>
   `,
   play: async ({ canvasElement, step }) => {
-    await step('The inline choice shows the prompt from the item markup', async () => {
+    await step('The inline choice receives the option from the item markup', async () => {
       await waitFor(async () =>
-        expect(inlineChoicePrompt(await getAssessmentItemFromItemContainer(canvasElement))).toBe('Kies')
+        expect(inlineChoiceOptions(await getAssessmentItemFromItemContainer(canvasElement))).toMatchObject({
+          inlineChoiceAutosize: false
+        })
       );
     });
     await step('configContext reads the same option back', async () => {
-      expect(itemOf(canvasElement).configContext).toEqual({ inlineChoicePrompt: 'Kies' });
+      expect(itemOf(canvasElement).configContext).toEqual({ inlineChoiceAutosize: false });
     });
   }
 };
@@ -87,24 +87,27 @@ export const OptionPropertiesReflect: StoryObj = {
 /** Assigning `configContext` sets the attributes for its keys and keeps the rest. */
 export const AssigningConfigContextMerges: StoryObj = {
   render: () => html`
-    <qti-item inline-choice-prompt="Kies" src=${INLINE_CHOICE_ITEM}>
+    <qti-item inline-choice-autosize="false" src=${INLINE_CHOICE_ITEM}>
       <item-container></item-container>
     </qti-item>
   `,
   play: async ({ canvasElement, step }) => {
     const item = itemOf(canvasElement);
 
-    await step('Assigning another option keeps the prompt', async () => {
+    await step('Assigning other options keeps inline-choice-autosize', async () => {
       item.configContext = { validationDisplayMode: 'none', allowReorder: false };
       await item.updateComplete;
       expect(item.getAttribute('validation-display-mode')).toBe('none');
       expect(item.getAttribute('allow-reorder')).toBe('false');
-      expect(item.getAttribute('inline-choice-prompt')).toBe('Kies');
+      expect(item.getAttribute('inline-choice-autosize')).toBe('false');
     });
-    await step('Assigning the prompt changes what the inline choice shows', async () => {
-      item.configContext = { inlineChoicePrompt: 'Maak een keuze' };
+    await step('Assigning an option changes what the inline choice receives', async () => {
+      item.configContext = { inlineChoiceAutosize: true };
       await waitFor(async () =>
-        expect(inlineChoicePrompt(await getAssessmentItemFromItemContainer(canvasElement))).toBe('Maak een keuze')
+        expect(inlineChoiceOptions(await getAssessmentItemFromItemContainer(canvasElement))).toMatchObject({
+          inlineChoiceAutosize: true,
+          validationDisplayMode: 'none'
+        })
       );
     });
   }
@@ -116,15 +119,15 @@ export const ConfigContextAssignedBeforeUpgradeIsKept: StoryObj = {
   play: async ({ canvasElement, step }) => {
     await step('A not yet upgraded qti-item takes the options once it upgrades', async () => {
       const early = document.createElement('qti-item-early-options') as HTMLElement & { configContext: object };
-      early.configContext = { inlineChoicePrompt: 'Kies' };
+      early.configContext = { validationDisplayMode: 'none' };
       canvasElement.append(early);
       const QtiItemClass = customElements.get('qti-item') as CustomElementConstructor;
       if (!customElements.get('qti-item-early-options')) {
         customElements.define('qti-item-early-options', class extends QtiItemClass {});
       }
       await (early as unknown as QtiItem).updateComplete;
-      expect(early.getAttribute('inline-choice-prompt')).toBe('Kies');
-      expect(early.configContext).toEqual({ inlineChoicePrompt: 'Kies' });
+      expect(early.getAttribute('validation-display-mode')).toBe('none');
+      expect(early.configContext).toEqual({ validationDisplayMode: 'none' });
     });
   }
 };

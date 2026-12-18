@@ -7,8 +7,8 @@ import type { QtiItem } from '../qti-item';
 
 /**
  * How `<qti-item>` loads its item (`plans/host-api.md` → `<qti-item>`): `src` or `xml`, the
- * `qc-item-transform` event to change the item before it renders, and what it sends when it is
- * loaded or could not be.
+ * `qc-item-transform` event to change the item before it renders (an inline choice's prompt
+ * included), and what it sends when it is loaded or could not be.
  */
 const meta: Meta = {
   title: 'API Reference/Item host API/Loading',
@@ -145,6 +145,61 @@ export const LoadedAndLoadFailedReachTheHost: StoryObj = {
       await waitFor(() => expect(failed).toHaveLength(1), { timeout: 10000 });
       expect(failed[0].src).toBe(MISSING_ITEM);
       expect(failed[0].message).not.toBe('');
+    });
+  }
+};
+
+/** An item with two inline choices; the second has a `data-prompt` of its own. */
+const inlineChoiceXml = `<qti-assessment-item
+  xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="INLINE" title="INLINE"
+  adaptive="false" time-dependent="false">
+  <qti-response-declaration identifier="R1" cardinality="single" base-type="identifier"/>
+  <qti-response-declaration identifier="R2" cardinality="single" base-type="identifier"/>
+  <qti-item-body>
+    <p>Rome is in
+      <qti-inline-choice-interaction response-identifier="R1">
+        <qti-inline-choice identifier="IT">Italy</qti-inline-choice>
+        <qti-inline-choice identifier="FR">France</qti-inline-choice>
+      </qti-inline-choice-interaction>,
+      Paris in
+      <qti-inline-choice-interaction response-identifier="R2" data-prompt="the author's prompt">
+        <qti-inline-choice identifier="IT">Italy</qti-inline-choice>
+        <qti-inline-choice identifier="FR">France</qti-inline-choice>
+      </qti-inline-choice-interaction>.
+    </p>
+  </qti-item-body>
+</qti-assessment-item>`;
+
+/**
+ * An inline choice's prompt is the item's `data-prompt` (QTI), else `select`. A host that wants a
+ * prompt of its own for every inline choice sets `data-prompt` in `qc-item-transform`, where the
+ * item has none; there is no delivery option for it.
+ */
+export const TransformSetsTheInlineChoicePrompt: StoryObj = {
+  render: () => html`<div data-testid="host"></div>`,
+  play: async ({ canvasElement, step }) => {
+    mount(canvasElement, i => {
+      i.addEventListener('qc-item-transform', ({ detail }) =>
+        detail.transformer.fn(xml => {
+          for (const el of xml.querySelectorAll('qti-inline-choice-interaction:not([data-prompt])')) {
+            el.setAttribute('data-prompt', 'kies…');
+          }
+        })
+      );
+      i.xml = inlineChoiceXml;
+    });
+
+    await step('The inline choice without a prompt of its own shows the host prompt', async () => {
+      // the prompt shows on the closed field and as the first row of its menu
+      expect(await withinShadow(canvasElement).findAllByShadowText('kies…', {}, { timeout: 10000 })).not.toHaveLength(
+        0
+      );
+    });
+    await step("The inline choice with the author's prompt keeps it", async () => {
+      // the prompt shows on the closed field and as the first row of its menu
+      expect(
+        await withinShadow(canvasElement).findAllByShadowText("the author's prompt", {}, { timeout: 10000 })
+      ).not.toHaveLength(0);
     });
   }
 };

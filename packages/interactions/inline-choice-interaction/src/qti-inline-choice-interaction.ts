@@ -33,8 +33,8 @@ let inlineChoiceMenuCounter = 0;
  * @customElement qti-inline-choice-interaction
  *
  * @attr {string} response-identifier - Required. Identifier of the bound response variable.
- * @attr {string} data-prompt - Placeholder shown before a choice is picked. Falls back to
- *   the item configuration's `inlineChoicePrompt`, then to `select`. An empty value
+ * @attr {string} data-prompt - Placeholder shown before a choice is picked; without it, `select`.
+ *   A host that wants another default sets `data-prompt` in `qc-item-transform`. An empty value
  *   (`data-prompt=""`) is kept: the placeholder is then empty, and the menu leaves the empty
  *   prompt row out until a choice is made; from then on that row is a clear button (an x glyph).
  * @attr {string} [data-clear-label=Clear] - Accessible name of the clear row shown, in place of an
@@ -100,7 +100,7 @@ export class QtiInlineChoiceInteraction extends MenuAutoSizeMixin(Interaction) {
    * manifest, the generated types and the Storybook controls — and so that changing it
    * re-renders, which reading `dataset` at render time never did.
    *
-   * Falls back to the item configuration's `inlineChoicePrompt`, then to `select`. An empty
+   * Falls back to `select`; a host sets its own default in `qc-item-transform`. An empty
    * string is a value, not a missing one: `data-prompt=""` shows an empty placeholder.
    */
   @property({ type: String, attribute: 'data-prompt' }) dataPrompt: string;
@@ -304,8 +304,8 @@ export class QtiInlineChoiceInteraction extends MenuAutoSizeMixin(Interaction) {
 
   #updateOptions() {
     const choices = Array.from(this.querySelectorAll('qti-inline-choice'));
-    // `??`, not `||`: an empty data-prompt (or inlineChoicePrompt) asks for an empty placeholder and is kept
-    const prompt = this.dataPrompt ?? this.configContext?.inlineChoicePrompt ?? 'select';
+    // `??`, not `||`: an empty data-prompt asks for an empty placeholder and is kept
+    const prompt = this.dataPrompt ?? 'select';
 
     // Pending value from `response="…"` attribute set before slotted options existed
     // takes precedence over any current selection.

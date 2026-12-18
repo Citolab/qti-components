@@ -23,9 +23,9 @@ current options, and assigning it sets the ones you name and keeps the rest.
 
 ```js
 const test = document.querySelector('qti-test');
-test.inlineChoicePrompt = 'Choose…';
+test.inlineChoiceAutosize = false;
 test.configContext = { allowReorder: false }; // validation-display-mode stays "none"
-test.configContext = { inlineChoicePrompt: undefined }; // removes the attribute
+test.configContext = { inlineChoiceAutosize: undefined }; // removes the attribute
 ```
 
 `<test-navigation>` has a deprecated `configContext` that passes what you set to `qti-test`. Set the
@@ -38,7 +38,6 @@ options on `qti-test` itself.
 | `validation-display-mode` | `validationDisplayMode`        | `inline` | Where a validity message shows: `inline` under the interaction, `native` as the browser's bubble, `both`, or `none`.                                                         |
 | `disable-at-max-choices`  | `disableAtMaxChoices`          | off      | Disables the remaining choices and targets once `max-choices` (or the interaction's maximum) is reached.                                                                     |
 | `allow-reorder`           | `allowReorder`                 | on       | `true` or `false`. Lets a placed chip be dragged to another slot in an order, match or gap match interaction.                                                                |
-| `inline-choice-prompt`    | `inlineChoicePrompt`           | `select` | The label of an inline choice's empty option when the item sets no `data-prompt`.                                                                                            |
 | `inline-choice-autosize`  | `inlineChoiceAutosize`         | on       | `true` or `false`. Sizes an inline choice to its widest option, so picking one never changes the field's width.                                                              |
 | `info-item-category`      | `infoItemCategory`             | none     | Item-refs with this `category` are not numbered as questions. `qti-test` only.                                                                                               |
 | `pci-sandbox`             | `pciSandbox`                   | none     | The `sandbox` attribute of the iframe each portable custom interaction runs in.                                                                                              |
@@ -64,9 +63,9 @@ Some hosts prefer that the extra choices cannot be picked at all; this option do
 **`allow-reorder`.** QTI says nothing about how a placed chip moves. Reordering is on by default;
 turn it off when chips should only be placed and taken back.
 
-**`inline-choice-prompt`.** The item's `data-prompt` sets the prompt. Without it, QTI says the
-delivery system should show "platform defaults" (shared vocabulary §1.2.7.2): this option is that
-default. `data-prompt` always wins, and `data-prompt=""` gives an empty prompt.
+**No option for the inline choice's prompt.** The item's `data-prompt` sets it (shared vocabulary
+§1.2.7.2), else it is `select`. A host that wants its own prompt sets `data-prompt` in
+`qc-item-transform`, like any other text the item shows ([Inline choice](/interactions/inline-choice/)).
 
 **`inline-choice-autosize`.** The item's `qti-input-width-*` class sets an inline choice's width
 (shared vocabulary §1.2.7.1) and always wins. Without one, the field takes the width of its widest

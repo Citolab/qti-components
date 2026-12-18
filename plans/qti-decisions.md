@@ -484,11 +484,15 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 ### Q-28: Inline choice default prompt text when an item has no `data-prompt`
 
 - **Kind:** silent
-- **Decided:** 2026-12-01 (options table, roadmap 5 phase 5).
+- **Decided:** 2026-12-01 (options table, roadmap 5 phase 5); changed 2026-12-18 (user, #611): the option is removed in 10.0.
 - **QTI:** vocab §1.2.7.2 decides precedence: `data-prompt` first, else platform defaults.
 - **Open in QTI:** the platform default text.
-- **We do:** when an item has no `data-prompt`, the option's default text is used. Precedence is QTI's.
-- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided (options table).
+- **We do:** when an item has no `data-prompt`, the prompt is `select`. A host that wants another
+  default sets `data-prompt` in `qc-item-transform`, where the item has none. Precedence is QTI's.
+- **Rejected:** a host-wide option for the default (`inline-choice-prompt`, 2026-12-01 to
+  2026-12-18): it was the one text with such an option, and an item attribute set as the item loads
+  does the same through QTI's own route.
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided (2026-12-18, and the options table); `qti-item.load.api.stories.ts` (TransformSetsTheInlineChoicePrompt), `qti-inline-choice-interaction.configcontext.stories.ts` (PromptIsNoDeliveryOption).
 
 ### Q-29: Accessibility: a choice is activated on one named key phase
 

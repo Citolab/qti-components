@@ -590,6 +590,7 @@ Do: nothing yet. Then:
   every message.
 - `inlineChoicePrompt: '&nbsp'` (`:101`) is set as text, not HTML (the trigger renders the prompt
   string through a Lit text binding), so it shows the literal characters `&nbsp`. For an empty prompt, use `''` (an empty placeholder is kept), or `'\u00a0'`.
+  The option itself is gone in 10.0: see "No `inline-choice-prompt`" below.
 - `infoItemCategory` and `validationDisplayMode` stay (10.0: attributes on `qti-test`). The T2d
   entry above says this host does not set `infoItemCategory`; it does now (`:109`,
   `infoItemCategory.ts`).
@@ -791,7 +792,8 @@ so the spread in the connect effect (`AssessmentPlayerView.tsx:1472-1475`) is no
 passing `configContext={PLAYER_CONFIG_CONTEXT}` on every render (`:2176`) sets the same values again.
 `disableAfterIfMaxChoicesReached` (`:99`) still works and warns once; rename it to
 `disableAtMaxChoices`, or drop `PLAYER_CONFIG_CONTEXT` for attributes on the element:
-`<qti-test disable-at-max-choices validation-display-mode="none" inline-choice-prompt="&nbsp" info-item-category={INFO_ITEM_CATEGORY}>`.
+`<qti-test disable-at-max-choices validation-display-mode="none" info-item-category={INFO_ITEM_CATEGORY}>`
+(the prompt: see "No `inline-choice-prompt`" below).
 `reportValidityAfterScoring` (`:100`) stays as given and warns once (phase 5 entry above).
 Evidence: read from `frontend/packages/ui/src/assessment-player/AssessmentPlayerView.tsx:80-110, 1465-1480, 2170-2177`, not run
 
@@ -1080,3 +1082,16 @@ an old name is not sent, not handled, not read; a removed property is simply not
   CitoTestUit's own attribute in its XML, which we do not read, so nothing changes for it.
 
 Evidence: counted by searching `frontend/` (2026-12-18), not run
+
+### No `inline-choice-prompt` (#611)
+
+Status: breaking
+Members: `inline-choice-prompt` / `inlineChoicePrompt` (removed, also as a `configContext` key), `qc-item-transform`
+Do: `inlineChoicePrompt: '&nbsp'` in `PLAYER_CONFIG_CONTEXT` (`AssessmentPlayerView.tsx:101`) does
+nothing in 10.0: the key passes through `configContext` and no inline choice reads it, so every
+inline choice without its own `data-prompt` shows `select`. Set the prompt on the item as it loads,
+where the player adds its other listeners:
+`qtiTest.addEventListener('qc-item-transform', ({ detail }) => detail.transformer.fn(xml => xml.querySelectorAll('qti-inline-choice-interaction:not([data-prompt])').forEach(el => el.setAttribute('data-prompt', ''))))`.
+`data-prompt=""` is an empty prompt, which is what `'&nbsp'` was meant to give (it showed the
+literal characters); an item's own `data-prompt` is kept.
+Evidence: read from `frontend/packages/ui/src/assessment-player/AssessmentPlayerView.tsx:101` (the survey above), not run

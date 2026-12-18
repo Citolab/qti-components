@@ -1136,3 +1136,16 @@ an old name is not sent, not handled, not read; a removed property is simply not
 - `::part(drags)` → `::part(bank)`; parts are ours now, so prefer a token where one exists.
 
 Evidence: counted by searching the player source (2026-12-18), not run
+
+### No `inline-choice-prompt` (#611)
+
+Status: breaking
+Members: `inline-choice-prompt` / `inlineChoicePrompt` (removed, also as a `configContext` key), `qc-item-transform`
+Do: `inlineChoicePrompt` in the `configContext` the player assigns (`projects/shared/src/lib/qti/qti-test.ts:68-80`)
+does nothing in 10.0: the key passes through and no inline choice reads it, so an inline choice
+without its own `data-prompt` shows `select`. Set the prompt on the item as it loads, in the
+`qc-item-transform` listener the player already has (`player/store/events.ts:139`, "The transform
+callbacks are events" above):
+`detail.transformer.extendElementName('qti-modal-feedback', 'custom').fn(xml => xml.querySelectorAll('qti-inline-choice-interaction:not([data-prompt])').forEach(el => el.setAttribute('data-prompt', '<the player's prompt>')))`.
+An item's own `data-prompt` is kept. `apps/e2e/src/tests/delivery/delivery.spec.ts` runs this setup.
+Evidence: read from the "Delivery options are attributes" entry above (`qti-test.ts:68-80`), not run

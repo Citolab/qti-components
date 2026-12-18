@@ -42,7 +42,6 @@ import type { ComputedItemContext } from '@qti-components/base';
  * @attr validation-display-mode - Delivery option: where a validity message shows, `inline` (default), `native`, `both` or `none`.
  * @attr disable-at-max-choices - Delivery option: disable the remaining choices once `max-choices` is reached.
  * @attr allow-reorder - Delivery option: `true` or `false`, let a placed chip be moved to another position (unset: per interaction).
- * @attr inline-choice-prompt - Delivery option: the empty option's label in an inline choice (default `select`).
  * @attr inline-choice-autosize - Delivery option: `true` (default) or `false`, size an inline choice to its widest option.
  * @attr pci-sandbox - Delivery option: the `sandbox` attribute of every portable custom interaction's iframe.
  * @attr pci-allow - Delivery option: the `allow` attribute (permissions policy) of every portable custom interaction's iframe.

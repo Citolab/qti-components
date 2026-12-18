@@ -28,7 +28,6 @@ export const SHARED_DELIVERY_OPTIONS = [
   'validationDisplayMode',
   'disableAtMaxChoices',
   'allowReorder',
-  'inlineChoicePrompt',
   'inlineChoiceAutosize',
   'pciSandbox',
   'pciAllow'
@@ -49,7 +48,6 @@ export interface DeliveryOptionsInterface {
   validationDisplayMode: ValidationDisplayMode | undefined;
   disableAtMaxChoices: boolean;
   allowReorder: boolean | undefined;
-  inlineChoicePrompt: string | undefined;
   inlineChoiceAutosize: boolean | undefined;
   pciSandbox: string | undefined;
   pciAllow: string | undefined;
@@ -80,10 +78,6 @@ export const DeliveryOptionsMixin = <T extends Constructor<LitElement>>(superCla
     /** Let a placed chip be moved to another position (`true`/`false`; unset: per interaction). */
     @property({ attribute: 'allow-reorder', reflect: true, converter: trueFalseAttribute })
     allowReorder: boolean | undefined;
-
-    /** The empty option's label in an inline choice (default `select`). */
-    @property({ attribute: 'inline-choice-prompt', reflect: true })
-    inlineChoicePrompt: string | undefined;
 
     /** Size an inline choice to its widest option (`true`/`false`; default `true`). */
     @property({ attribute: 'inline-choice-autosize', reflect: true, converter: trueFalseAttribute })

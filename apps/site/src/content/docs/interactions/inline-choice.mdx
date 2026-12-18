@@ -37,7 +37,17 @@ Also see the attributes shared by every interaction on the [overview page](/inte
 
 ## `qti-inline-choice-interaction`
 
-The first entry in the dropdown is always a "select" prompt, its text taken from `data-prompt` (dataset), falling back to the `inline-choice-prompt` delivery option on `qti-test` or `qti-item`, then `'select'`.
+The first entry in the dropdown is always a prompt, its text taken from the item's `data-prompt`, else `select`. `data-prompt=""` gives an empty prompt. To give every inline choice a prompt of your own, set `data-prompt` as the item loads, where the item has none:
+
+```js
+test.addEventListener('qc-item-transform', ({ detail }) =>
+  detail.transformer.fn(xml => {
+    for (const el of xml.querySelectorAll('qti-inline-choice-interaction:not([data-prompt])')) {
+      el.setAttribute('data-prompt', 'kies…');
+    }
+  })
+);
+```
 
 `show-correct-response` renders a `[part="correct-option"]` span inline next to the correct choice's content, rather than annotating a specific option row.
 

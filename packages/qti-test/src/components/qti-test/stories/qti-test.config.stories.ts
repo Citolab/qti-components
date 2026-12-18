@@ -34,13 +34,11 @@ const loadedItem = (canvasElement: HTMLElement, title: string) =>
     { timeout: 15000 }
   );
 
-/** The text the inline choice shows while nothing is chosen. */
-const inlineChoicePrompt = (item: HTMLElement) =>
-  item
-    // query-exception: the empty option's label is the rendered value part; it has no accessible name of its own.
-    .querySelector('qti-inline-choice-interaction')
-    ?.shadowRoot?.querySelector('[part~="value"]')
-    ?.textContent?.trim();
+/** The delivery options the inline choice in an item receives. */
+const inlineChoiceOptions = (item: HTMLElement) =>
+  // query-exception: the options are what the interaction receives; they have no accessible form.
+  item.querySelector<HTMLElement & { configContext?: Record<string, unknown> }>('qti-inline-choice-interaction')
+    ?.configContext;
 
 const warningsAbout = (warn: ReturnType<typeof spyOn>, name: string) =>
   warn.mock.calls.filter(call => String(call[0]).includes(name));
@@ -49,17 +47,17 @@ const warningsAbout = (warn: ReturnType<typeof spyOn>, name: string) =>
 export const OptionInTheMarkupReachesTheItems: StoryObj = {
   parameters: { testTimeout: 60000 },
   render: () => html`
-    <qti-test src=${STIMULUS_TEST} start-at="ITM-inline_choice" inline-choice-prompt="Pick a house">
+    <qti-test src=${STIMULUS_TEST} start-at="ITM-inline_choice" inline-choice-autosize="false">
       <test-container></test-container>
     </qti-test>
   `,
   play: async ({ canvasElement, step }) => {
-    await step('The inline choice shows the prompt from the test markup', async () => {
+    await step('The inline choice receives the option from the test markup', async () => {
       const item = await loadedItem(canvasElement, INLINE_CHOICE_ITEM);
-      await waitFor(() => expect(inlineChoicePrompt(item)).toBe('Pick a house'));
+      await waitFor(() => expect(inlineChoiceOptions(item)).toMatchObject({ inlineChoiceAutosize: false }));
     });
     await step('configContext reads the same option back', async () => {
-      expect(testOf(canvasElement).configContext).toEqual({ inlineChoicePrompt: 'Pick a house' });
+      expect(testOf(canvasElement).configContext).toEqual({ inlineChoiceAutosize: false });
     });
   }
 };
@@ -135,9 +133,9 @@ export const ChangedOptionReachesTheItems: StoryObj = {
   play: async ({ canvasElement, step }) => {
     const item = await loadedItem(canvasElement, INLINE_CHOICE_ITEM);
 
-    await step('The host sets the prompt attribute: the inline choice shows it', async () => {
-      testOf(canvasElement).setAttribute('inline-choice-prompt', 'Kies');
-      await waitFor(() => expect(inlineChoicePrompt(item)).toBe('Kies'));
+    await step('The host sets inline-choice-autosize="false": the inline choice receives it', async () => {
+      testOf(canvasElement).setAttribute('inline-choice-autosize', 'false');
+      await waitFor(() => expect(inlineChoiceOptions(item)).toMatchObject({ inlineChoiceAutosize: false }));
     });
   }
 };
