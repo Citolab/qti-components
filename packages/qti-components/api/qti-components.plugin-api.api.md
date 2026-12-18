@@ -253,6 +253,23 @@ export interface PublicEventMap {
 // @public (undocumented)
 export type PublicEventName = keyof PublicEventMap;
 
+// @public
+export interface QtiItemState {
+    comment?: string;
+    identifier: string;
+    pendingOutcomes?: {
+        identifier: string;
+        value: string | string[] | null;
+    }[];
+    seed?: string;
+    state?: Record<string, string | null>;
+    variables: {
+        identifier: string;
+        value: string | string[] | null;
+        type?: 'response' | 'outcome' | 'template' | 'context';
+    }[];
+}
+
 // @public (undocumented)
 export interface QtiTestPluginState {
 }
@@ -351,10 +368,6 @@ export interface VariableValue<T> {
 
 // @public (undocumented)
 export type View = 'author' | 'candidate' | 'proctor' | 'scorer' | 'testConstructor' | 'tutor' | '';
-
-// Warnings were encountered during analysis:
-//
-// dist/qti-test-state-CjXjM8hI.d.ts:71:9 - (ae-forgotten-export) The symbol "QtiItemState" needs to be exported by the entry point test-plugin-api.d.ts
 
 // (No @packageDocumentation comment for this package)
 

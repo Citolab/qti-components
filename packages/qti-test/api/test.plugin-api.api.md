@@ -17,7 +17,7 @@ import { ItemLifecycleState } from '@qti-components/base';
 import { ItemRules } from '@qti-components/base';
 import type { ItemTransformDetail } from '@qti-components/elements/public-events';
 import { PublicEventDeclaration } from '@qti-components/elements/public-events';
-import type { QtiItemState } from '@qti-components/base';
+import { QtiItemState } from '@qti-components/base';
 import { SessionControl } from '@qti-components/base';
 import { TemplateResult } from 'lit';
 import type { TimeUp } from '@qti-components/delivery';
@@ -170,6 +170,8 @@ export interface PublicEventMap {
 
 // @public (undocumented)
 export type PublicEventName = keyof PublicEventMap;
+
+export { QtiItemState }
 
 // @public (undocumented)
 export interface QtiTestPluginState {

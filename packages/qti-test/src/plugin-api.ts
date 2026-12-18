@@ -35,6 +35,7 @@ export type {
   ComputedTimeLimit,
   ItemLifecycleState,
   ItemRules,
+  QtiItemState,
   SessionControl,
   VariableDeclaration,
   VariableValue,
