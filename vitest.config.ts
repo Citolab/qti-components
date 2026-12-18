@@ -222,6 +222,7 @@ export default defineConfig({
             'tools/build/**',
             'tools/cem/**',
             'tools/host-api/**',
+            'tools/site-docs/**',
             'tools/qti-support/**'
           ],
           globals: true,
@@ -251,6 +252,7 @@ export default defineConfig({
             'tools/build/**/*.spec.ts',
             'tools/cem/**/*.spec.ts',
             'tools/host-api/**/*.spec.ts',
+            'tools/site-docs/**/*.spec.ts',
             'tools/qti-support/**/*.spec.ts',
             '.storybook/**/*.spec.ts'
           ],

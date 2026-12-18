@@ -248,9 +248,9 @@ The critical path is 5·26, 5·25, then 5·11. Nothing else holds up the release
       warning removed (part A); a CI job runs qti-player's tests on every package PR, and the
       host-shaped tests and cookbook stories stay here, named after their behaviour (part B). Steps in [roadmap-host-api.md](roadmap-host-api.md).
 
-- [ ] **5·25 the docs site, D3–D4** ([docs-site.md](docs-site.md), added 2026-12-14): the API
+- [x] **5·25 the docs site, D3–D4** ([docs-site.md](docs-site.md), added 2026-12-14): the API
       reference generated from `host-api.md` and the CEM, `llms.txt`, and CI checks that keep the
-      site in sync with the code. D1 (Astro 7, Starlight 0.43, link check) is done; D2, versions
+      site in sync with the code. Done 2026-12-18. D1 (Astro 7, Starlight 0.43, link check) is done; D2, versions
       per major, is parked (2026-12-15), so the hosts testing the prerelease still have no docs
       online and 5·11 still loses the 9.x docs; the design (D5) comes last.
 - [ ] **5·11 ship the major** (its steps in [roadmap-host-api.md](roadmap-host-api.md)): every

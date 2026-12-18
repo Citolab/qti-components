@@ -86,7 +86,7 @@ this.dispatchEvent(
   new CustomEvent('qc-test-navigate', {
     bubbles: true,
     composed: true,
-    detail: { type: 'item' | 'section', id: identifier }
+    detail: { type: 'item', id: identifier } // or 'section', with a section's identifier
   })
 );
 ```
