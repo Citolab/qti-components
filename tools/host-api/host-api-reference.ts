@@ -71,6 +71,60 @@ export const PAGES: PageSpec[] = [
       { from: '`<qti-item>` events you listen to', heading: 'Events you listen to', owner: 'qti-item' },
       { from: '`<qti-item>` events you send', heading: 'Events plugins send', owner: 'qti-item' }
     ]
+  },
+  {
+    slug: 'placement',
+    title: 'Placement elements and item templates',
+    description: 'Where the item renders, and markup repeated in every item of a test.',
+    sections: [
+      { from: 'Placement elements', heading: 'Placement elements' },
+      { from: '`<template item-ref>` in `<qti-test>`', heading: '`<template item-ref>` in `<qti-test>`' }
+    ]
+  },
+  {
+    slug: 'test-stamp',
+    title: '<test-stamp>',
+    description: 'Markup that renders from the state of the test, without code.',
+    sections: [{ from: '`<test-stamp>` (`@qti-components/extended`)' }]
+  },
+  {
+    slug: 'plugins',
+    title: 'Test plugins',
+    description: 'The ready-made controls a host places in a test: what each one is, and where it comes from.',
+    sections: [
+      { from: 'Test plugins' },
+      { from: '`<test-lock>` (`@qti-components/extended`)', heading: '`<test-lock>`' }
+    ]
+  },
+  {
+    slug: 'styling',
+    title: 'Styling',
+    description: 'What a host may style, how, and the --qc-* variables.',
+    sections: [
+      { from: 'Styling' },
+      { from: 'What we promise', heading: 'What we promise' },
+      { from: '`--qc-*` variables', heading: 'The --qc-* variables' }
+    ]
+  },
+  {
+    slug: 'types',
+    title: 'Types and helpers',
+    description: 'The types and helper functions a host imports, and what to extend.',
+    sections: [
+      { from: 'Types and helpers' },
+      { from: 'Helpers', heading: 'Helpers' },
+      { from: 'Types', heading: 'Types' },
+      { from: 'Types that public signatures use', heading: 'Types that public signatures use' },
+      { from: 'The theme', heading: 'The theme' },
+      { from: 'Extending', heading: 'Extending' },
+      { from: 'Experimental packages', heading: 'Experimental packages' }
+    ]
+  },
+  {
+    slug: 'removed',
+    title: 'Removed in 10.0',
+    description: 'Every name 10.0 removed, and what to use instead.',
+    sections: [{ from: 'Removed in 10.0' }]
   }
 ];
 

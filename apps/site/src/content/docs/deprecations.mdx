@@ -4,36 +4,8 @@ description: What 10.0 removed from 9.x, what replaces it, and what is planned.
 ---
 
 10.0 has no deprecated names. Every name that 9.x or the 10.0 prereleases marked deprecated is
-gone: it is not sent, not handled and not read, and nothing warns. Each row below names what to use
-instead. The host migration notes say, per host, where it used the old name.
-
-## Removed in 10.0
-
-| Removed                                                                                                             | Use instead                                                                                                 |
-| ------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `test-url` / `testURL` on `test-container`                                                                          | `src` on `qti-test`                                                                                         |
-| `test-navigation.qtiContext`                                                                                        | `qtiTest.qtiContext`: the same value, same behaviour                                                        |
-| `test-navigation.configContext`                                                                                     | the options on `qti-test`: attributes, or its `configContext`                                               |
-| `test-navigation.initContext`                                                                                       | `itemData` on `qti-test`: the same array                                                                    |
-| `auto-score-items` on `test-navigation`                                                                             | scoring that follows the test part's `submission-mode`; see [Delivery options](/qti-test/delivery-options/) |
-| `navigate = null` on `qti-test` (do not start)                                                                      | assign `state` (a promise is fine) and let the test start                                                   |
-| `disableAfterMaxReached`, `disableAfterIfMaxChoicesReached` in `configContext`                                      | `disable-at-max-choices` / `disableAtMaxChoices`                                                            |
-| `reportValidityAfterScoring` in `configContext`                                                                     | nothing: validity reports when an attempt ends; `validation-display-mode="none"` hides it                   |
-| `require-answer` on `test-end-attempt`                                                                              | `allow-skipping` and `validate-responses` on `qti-item-session-control`                                     |
-| `updateOutcomeVariable` on `qti-test` and on the item, `setOutcomeVariable` on the item                             | `setOutcomes([{ identifier, value }])`                                                                      |
-| `postLoadTestTransformCallback`, `postLoadTransformCallback` on `qti-test`                                          | the `qc-test-transform` and `qc-item-transform` events                                                      |
-| `qtiTest.testContext`, `qtiTest.sessionContext`                                                                     | `qtiTest.state` to persist, `item(id)` for one item, `view` on `qti-test`. Reading them gives `undefined`   |
-| `qti-test-context-updated` event                                                                                    | `qc-test-state-changed`, and `qtiTest.state` to restore                                                     |
-| `SessionContext.navItemLoading` and `navTestLoading`                                                                | nothing: the library never set them                                                                         |
-| `processResponse()`, `resetResponses()` on the item                                                                 | `endAttempt()` and `reset()` on `qti-item`, or on `qti-test` with the item's id                             |
-| `item.responses` (assigning it)                                                                                     | `item.variables`, or `state` on `qti-item`                                                                  |
-| `IInteraction`, `filterArgsForSpread`                                                                               | `RegisteredInteraction`, the `spreadArgs` directive                                                         |
-| every `cito-*` event; `qc-test-update-outcome`                                                                      | the `qc-*` name; `qc-test-set-outcomes` with `{ outcomes, itemId }`                                         |
-| `qc-feedback-show`, `qc-feedback-hide` (10.0 prereleases)                                                           | `qc-item-feedback-show`, `qc-item-feedback-hidden`                                                          |
-| `qc-item-rubric-placement` (10.0 prereleases)                                                                       | `qc-item-rubric-place`                                                                                      |
-| `qti-stamp-context-updated` from `<test-stamp>`                                                                     | `qc-stamp-context-updated`                                                                                  |
-| the `--cito-*` tokens, the `--test-button-*` slots                                                                  | the `--qc-*` tokens, the `--button-*` slots; see [Styling](/guides/styling/)                                |
-| the 9.x part and state names (`::part(drags)`, `:state(drag)`, `:state(correct-response)`, …) and `aria-ordervalue` | the names in the theme's `CONTRACT.md` §3. Parts and states are not host API: style with tokens             |
+gone: it is not sent, not handled and not read, and nothing warns. [Removed in 10.0](/api/removed/)
+lists each one and what to use instead.
 
 The types `TestContext`, `ItemContext` and `SessionContext` are still exported, because public
 declarations name them, but they are the engine's own shapes: what you store is `QtiTestState`, what

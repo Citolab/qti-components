@@ -17,9 +17,9 @@ Roadmap 5 phase 25 builds it; phase 16 (prose out of Storybook) follows in 10.x.
   and `starlight-links-validator` fails the build on a broken internal link or anchor in a page.
 - **The home page is Starlight's own splash page** (hero, cards, one live demo), in the default
   look, until D5. No `llms.txt` yet (issue #252).
-- **D3 has its first pages**: `/api/overview/`, `/api/qti-test/` and `/api/qti-item/`, and
-  `/host-api.json`, generated as the site builds (D3 → How the reference is built). The other
-  reference sections of `host-api.md` follow.
+- **D3 has every page** (2026-12-18): every reference section of `host-api.md` under `/api/`, and
+  `/host-api.json`, generated as the site builds (D3 → How the reference is built). Left in D3: the
+  two sync checks.
 - **"Extending interactions" is internal** (decided 2026-12-15): it lives only in Storybook
   (`packages/qti-interactions/src/guides/`), not on the site.
 - `host-api.md` was 1985 lines: the reference sections (the surface), then the Decided log and
@@ -98,9 +98,14 @@ in CI on a PR that touches the site, `host-api.md`, a package's public source or
   from a fresh run).
   - [x] The generator, the site loader and `/host-api.json`; pages for the rule, `<qti-test>`
         (with the item handle, events and delivery options) and `<qti-item>` (2026-12-15).
-  - [ ] Pages for the rest: hooks, placement elements, `<template item-ref>`, `<test-stamp>`,
-        `<test-lock>`, the test plugins, styling and the `--qc-*` tokens, types and helpers,
-        deprecated names (with Upgrading).
+  - [x] Pages for the rest (2026-12-18): placement elements and `<template item-ref>`,
+        `<test-stamp>`, the test plugins with `<test-lock>`, styling with the `--qc-*` tokens,
+        types and helpers (with Extending and the experimental packages), and Removed in 10.0
+        (the hooks were already on `<qti-test>`). Their tables stay host-api.md's text; only the
+        `<qti-test>` and `<qti-item>` members take their JSDoc. The plan notes in those sections
+        are HTML comments now. `/deprecations/` points at `/api/removed/` instead of keeping its own
+        copy of the table, and the link checker skips `/api/` (it cannot see pages a loader adds;
+        the generator checks them).
   - [ ] The other sync checks: code blocks against the CEM, the guides' snippets type-checked.
 - **D4 For LLMs.** `llms.txt`, `llms-full.txt`, `.md` per page, per version (issue #252). Done
   when: an agent given only `/next/llms.txt` finds every public member of 10.
