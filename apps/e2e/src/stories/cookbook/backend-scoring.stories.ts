@@ -5,13 +5,13 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import type { QtiTest, QtiTestState } from '@qti-components/test';
 
 const meta: Meta = {
-  title: 'Implementation/Cookbook/Kennisnet/Scoring on a backend',
+  title: 'Implementation/Cookbook/Scoring on a backend',
   tags: ['autodocs'],
   parameters: {
     controls: { disable: true },
     docs: {
       description: {
-        component: `Kennisnet scores on a server, not in the browser. The host needs three things from the test:
+        component: `A host that scores on a server, not in the browser, needs three things from the test:
 which item is on screen, where it lives, what the candidate answered, and a way to hand the score back.
 
 \`\`\`js

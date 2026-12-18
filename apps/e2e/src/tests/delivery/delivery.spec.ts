@@ -4,8 +4,8 @@ import correctionsCss from '@citolab/qti-components/corrections-css';
 import { afterEach, describe, expect, it } from 'vitest';
 import { stateFromContexts } from '@citolab/qti-components';
 
-import storedPlayerState from './fixtures/kennisnet-player-state.json';
-import { KENNISNET_TEST } from './hosts.fixtures';
+import { DEMONSTRATION_TEST } from './delivery.fixtures';
+import storedPlayerState from './fixtures/stored-player-state.json';
 import {
   choose,
   itemOpened,
@@ -24,9 +24,14 @@ import type { ConfigContext } from '@citolab/qti-components';
 import type { CorrectionConfig, QtiTestCorrection } from '@citolab/qti-components/corrections';
 
 /**
- * Host: Kennisnet (Wikiwijs Toetsen player, Angular). These tests use `<qti-test>` the way that
- * player does, in the 10.0 shape `plans/host-migration/kennisnet.md` tells it to move to. A failing
- * test here means that file, or the library, is wrong for Kennisnet.
+ * `<qti-test>` in a delivery player, through the public API only: start-up, resume from a stored
+ * state, navigation, a host's sheet, decoration on render, a formative check with a score from a
+ * backend, a summative submit and review, the answer key and the test rubric. A failing test means
+ * the library breaks what a host built on `plans/host-api.md`.
+ *
+ * Origin: modelled on the Kennisnet player (Wikiwijs Toetsen, Angular) in the 10.0 shape
+ * `plans/host-migration/kennisnet.md` gives it; the comments name the host code each test follows.
+ * Host flows as pages live in qti-player and run against every package PR (`host-flows`).
  *
  * Read from the host's source (read only, not run): `projects/shared/src/lib/qti/{qti-test,
  * test-container,events}.ts`, `projects/shared/src/lib/player/store/{events,navigation}.ts`,
@@ -36,7 +41,7 @@ import type { CorrectionConfig, QtiTestCorrection } from '@citolab/qti-component
  * written up in `kennisnet.md` and roadmap 5 phase 10 → Found.
  */
 
-type KennisnetTest = PlacedTest & { test: QtiTestCorrection };
+type DeliveredTest = PlacedTest & { test: QtiTestCorrection };
 
 /**
  * What the player keeps next to the test's state (`model/state.ts`, `PlayerState`), as its backend
@@ -65,9 +70,9 @@ const SELECT_POINT_INFO = 'Klik op de plek van de afbeelding waar je een pin wil
  * attribute yet), the modal-feedback subclass through `postLoadTransformCallback`
  * (`store/events.ts:139-141`), and the player's CSS.
  */
-const placeKennisnet = (options: Partial<PlaceOptions> = {}): KennisnetTest =>
+const placeDeliveredTest = (options: Partial<PlaceOptions> = {}): DeliveredTest =>
   placeTest({
-    src: KENNISNET_TEST,
+    src: DEMONSTRATION_TEST,
     css: PLAYER_CSS,
     ...options,
     attributes: {
@@ -88,7 +93,7 @@ const placeKennisnet = (options: Partial<PlaceOptions> = {}): KennisnetTest =>
       );
       options.before?.(test);
     }
-  }) as KennisnetTest;
+  }) as DeliveredTest;
 
 /** The player's `getState` request: the stored record after a delay, as a promise (`actions/load.ts`). */
 const getState = (record: StoredPlayerState | null, delay = 300) =>
@@ -101,23 +106,23 @@ const toState = (record: StoredPlayerState | null): QtiTestState | null =>
 /** The navigations that ended, by item-ref, in order. */
 const navigatedIds = ({ log }: PlacedTest) => log.named<{ id: string }>('qc-test-navigated').map(e => e.detail.id);
 
-describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
+describe('qti-test in a delivery player', { timeout: 60000 }, () => {
   afterEach(removeTests);
 
   describe('start-up', () => {
-    it('opens the first item, with one navigation, when getState finds no stored session', async () => {
-      const kennisnet = placeKennisnet({ before: test => (test.state = getState(null).then(toState)) });
+    it('opens the first item, with one navigation, when the state promise finds no stored session', async () => {
+      const player = placeDeliveredTest({ before: test => (test.state = getState(null).then(toState)) });
 
-      await itemOpened(kennisnet, 'ITEM001');
+      await itemOpened(player, 'ITEM001');
       await settle();
 
-      expect(navigatedIds(kennisnet)).toEqual(['ITEM001']);
+      expect(navigatedIds(player)).toEqual(['ITEM001']);
     });
 
     it('takes its delivery options as attributes, keeping the corrections options in configContext', async () => {
-      const kennisnet = placeKennisnet();
-      await itemOpened(kennisnet, 'ITEM001');
-      const { test } = kennisnet;
+      const player = placeDeliveredTest();
+      await itemOpened(player, 'ITEM001');
+      const { test } = player;
 
       expect(test.disableAtMaxChoices).toBe(true);
       expect(test.inlineChoicePrompt).toBe('selecteer');
@@ -128,35 +133,35 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
       });
     });
 
-    it('reads the test title from qc-test-loaded (store.setTitle, store/events.ts:132)', async () => {
-      const kennisnet = placeKennisnet();
-      await itemOpened(kennisnet, 'ITEM001');
+    it('reads the test title from qc-test-loaded', async () => {
+      const player = placeDeliveredTest();
+      await itemOpened(player, 'ITEM001');
 
-      const loaded = kennisnet.log.last<QtiAssessmentTest>('qc-test-loaded');
+      const loaded = player.log.last<QtiAssessmentTest>('qc-test-loaded');
       expect(loaded?.detail.title).toBe('Kennisnet Demonstratietoets');
     });
 
-    it('opens the deep-linked item with start-at, not with navigateTo (qti-test.ts:43-47)', async () => {
-      const kennisnet = placeKennisnet({ attributes: { 'start-at': 'ITEM006' } });
+    it('opens a deep-linked item with start-at, not with navigateTo', async () => {
+      const player = placeDeliveredTest({ attributes: { 'start-at': 'ITEM006' } });
 
-      await itemOpened(kennisnet, 'ITEM006');
+      await itemOpened(player, 'ITEM006');
       await settle();
 
-      expect(navigatedIds(kennisnet)).toEqual(['ITEM006']);
+      expect(navigatedIds(player)).toEqual(['ITEM006']);
     });
   });
 
   describe('resume', () => {
     it('restores a stored 9.x session through stateFromContexts in the state promise, on the saved item', async () => {
-      const kennisnet = placeKennisnet({ before: test => (test.state = getState(storedPlayerState).then(toState)) });
+      const player = placeDeliveredTest({ before: test => (test.state = getState(storedPlayerState).then(toState)) });
 
-      const item3 = await itemOpened(kennisnet, 'ITEM003');
+      const item3 = await itemOpened(player, 'ITEM003');
       await settle();
-      expect(navigatedIds(kennisnet), 'one navigation, straight to the saved item').toEqual(['ITEM003']);
+      expect(navigatedIds(player), 'one navigation, straight to the saved item').toEqual(['ITEM003']);
       expect(valueOf(item3, 'RESPONSE')).toBe('refractie');
 
-      kennisnet.test.navigateTo('item', 'ITEM001');
-      const item1 = await itemOpened(kennisnet, 'ITEM001');
+      player.test.navigateTo('item', 'ITEM001');
+      const item1 = await itemOpened(player, 'ITEM001');
       expect(valueOf(item1, 'RESPONSE')).toBe('choice3');
       expect(valueOf(item1, 'SCORE')).toBe('1');
       expect(valueOf(item1, 'numAttempts')).toBe('1');
@@ -168,10 +173,10 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
     it('a resumed closed item takes no answer: a click on another choice leaves its response', async () => {
       // Its attempt is used before the item first renders, so the interaction is disabled from the
       // start and has to pass that on to its choices then, not only on a later change.
-      const kennisnet = placeKennisnet({ before: test => (test.state = getState(storedPlayerState).then(toState)) });
-      await itemOpened(kennisnet, 'ITEM003');
-      kennisnet.test.navigateTo('item', 'ITEM001');
-      const item1 = await itemOpened(kennisnet, 'ITEM001');
+      const player = placeDeliveredTest({ before: test => (test.state = getState(storedPlayerState).then(toState)) });
+      await itemOpened(player, 'ITEM003');
+      player.test.navigateTo('item', 'ITEM001');
+      const item1 = await itemOpened(player, 'ITEM001');
       await expect.poll(() => item1.disabled).toBe(true);
       await settle();
       // Disabled the way the theme and the Tab order see it, not only to a click.
@@ -185,11 +190,11 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
       expect(valueOf(item1, 'RESPONSE')).toBe('choice3');
     });
 
-    it('resumes from the state it saved from qc-test-state-changed, with the player fields beside it', async () => {
+    it('resumes from the state it saved from qc-test-state-changed, with the host fields beside it', async () => {
       // `persist.ts`: the player saves its own fields (`currentItemId`, `maxIndex`, `submitted`,
       // `manualScores`) next to the test's state, on every change.
       const saved: { state: QtiTestState; currentItemId: string; maxIndex: number }[] = [];
-      const first = placeKennisnet();
+      const first = placeDeliveredTest();
       first.test.addEventListener('qc-test-state-changed', e =>
         saved.push({ state: e.detail, currentItemId: e.detail.session.navItemRefId ?? '', maxIndex: 1 })
       );
@@ -207,7 +212,7 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
 
       // What the backend gives back is JSON.
       const record = JSON.parse(JSON.stringify(saved.at(-1)));
-      const second = placeKennisnet({ before: test => (test.state = Promise.resolve(record.state)) });
+      const second = placeDeliveredTest({ before: test => (test.state = Promise.resolve(record.state)) });
 
       const resumed = await itemOpened(second, record.currentItemId);
       expect(resumed.identifier).toBe('ITEM002');
@@ -216,40 +221,40 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
   });
 
   describe('navigation', () => {
-    it("moves by the player's menu and its next and previous buttons, each through navigateTo", async () => {
+    it('moves by a menu and next and previous buttons, each through navigateTo', async () => {
       // `navigation.ts` keeps the cursor; the directive calls `navigateTo('item', id)` for it.
-      const kennisnet = placeKennisnet();
-      await itemOpened(kennisnet, 'ITEM001');
+      const player = placeDeliveredTest();
+      await itemOpened(player, 'ITEM001');
 
       for (const id of ['ITEM002', 'ITEM010', 'ITEM009', 'ITEM016']) {
-        kennisnet.test.navigateTo('item', id);
-        const item = await itemOpened(kennisnet, id);
+        player.test.navigateTo('item', id);
+        const item = await itemOpened(player, id);
         expect(item.identifier).toBe(id);
       }
-      expect(navigatedIds(kennisnet)).toEqual(['ITEM001', 'ITEM002', 'ITEM010', 'ITEM009', 'ITEM016']);
+      expect(navigatedIds(player)).toEqual(['ITEM001', 'ITEM002', 'ITEM010', 'ITEM009', 'ITEM016']);
     });
 
-    it('keeps the test while the player hides it behind its intro and result pages', async () => {
+    it('keeps the test while the host hides it behind intro and result pages', async () => {
       // `qti-test.ts:49`: `display: none` instead of removing the element, so nothing reloads.
-      const kennisnet = placeKennisnet();
-      const item1 = await itemOpened(kennisnet, 'ITEM001');
+      const player = placeDeliveredTest();
+      const item1 = await itemOpened(player, 'ITEM001');
       choose(item1, 'choice2');
 
-      kennisnet.test.style.display = 'none';
-      kennisnet.test.navigateTo('item', 'ITEM002');
-      await itemOpened(kennisnet, 'ITEM002');
-      kennisnet.test.style.display = 'block';
+      player.test.style.display = 'none';
+      player.test.navigateTo('item', 'ITEM002');
+      await itemOpened(player, 'ITEM002');
+      player.test.style.display = 'block';
 
-      kennisnet.test.navigateTo('item', 'ITEM001');
-      const again = await itemOpened(kennisnet, 'ITEM001');
+      player.test.navigateTo('item', 'ITEM001');
+      const again = await itemOpened(player, 'ITEM001');
       expect(valueOf(again, 'RESPONSE')).toBe('choice2');
     });
 
-    it('loads the item on screen again when it navigates to it (the reload after submit, submit.ts:155-165)', async () => {
+    it('loads the item on screen again when it navigates to it (a reload after submit)', async () => {
       // After submit the backend serves the item with its answer model; the player loads the item
       // on screen again for it. Today it sends `qti-request-navigation` from `<test-navigation>`.
-      const kennisnet = placeKennisnet();
-      const before = await itemOpened(kennisnet, 'ITEM001');
+      const player = placeDeliveredTest();
+      const before = await itemOpened(player, 'ITEM001');
       const fetched: string[] = [];
       const fetch = window.fetch;
       window.fetch = (input, init) => {
@@ -257,9 +262,9 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
         return fetch(input, init);
       };
       try {
-        kennisnet.log.clear();
-        kennisnet.test.navigateTo('item', 'ITEM001');
-        const after = await itemOpened(kennisnet, 'ITEM001');
+        player.log.clear();
+        player.test.navigateTo('item', 'ITEM001');
+        const after = await itemOpened(player, 'ITEM001');
         expect(after).not.toBe(before);
         expect(fetched.filter(url => url.endsWith('ITEM001.xml'))).toHaveLength(1);
       } finally {
@@ -269,9 +274,9 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
   });
 
   describe('styling', () => {
-    it("puts the player's sheet in test-container's <template><style>, where it reaches the items", async () => {
-      const kennisnet = placeKennisnet();
-      const item1 = await itemOpened(kennisnet, 'ITEM001');
+    it("puts the host's sheet in test-container's <template><style>, where it reaches the items", async () => {
+      const player = placeDeliveredTest();
+      const item1 = await itemOpened(player, 'ITEM001');
 
       const prompt = item1.querySelector('qti-prompt')!;
       await expect.poll(() => getComputedStyle(prompt).color).toBe('rgb(1, 2, 3)');
@@ -293,24 +298,24 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
     };
 
     it('puts the usage text after each select-point interaction, once per render', async () => {
-      const kennisnet = placeKennisnet({
+      const player = placeDeliveredTest({
         before: test => test.addEventListener('qc-item-rendered', addSelectPointInfo)
       });
-      await itemOpened(kennisnet, 'ITEM001');
+      await itemOpened(player, 'ITEM001');
 
       const infoOf = (item: QtiAssessmentItem) => item.querySelectorAll('.select-point-info');
 
-      kennisnet.test.navigateTo('item', 'ITEM016');
-      const item16 = await itemOpened(kennisnet, 'ITEM016');
+      player.test.navigateTo('item', 'ITEM016');
+      const item16 = await itemOpened(player, 'ITEM016');
       expect(infoOf(item16)).toHaveLength(1);
       expect(item16.querySelector('qti-select-point-interaction')?.nextElementSibling?.textContent).toBe(
         SELECT_POINT_INFO
       );
 
-      kennisnet.test.navigateTo('item', 'ITEM015');
-      await itemOpened(kennisnet, 'ITEM015');
-      kennisnet.test.navigateTo('item', 'ITEM016');
-      const again = await itemOpened(kennisnet, 'ITEM016');
+      player.test.navigateTo('item', 'ITEM015');
+      await itemOpened(player, 'ITEM015');
+      player.test.navigateTo('item', 'ITEM016');
+      const again = await itemOpened(player, 'ITEM016');
       expect(infoOf(again)).toHaveLength(1);
     });
 
@@ -321,7 +326,7 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
     );
   });
 
-  describe('check (Nakijken, formative)', () => {
+  describe('check (formative)', () => {
     /** The scoring backend's answer for one item (`response-processing.ts`, `postItemResponses`). */
     const backend = (href: string, responses: Record<string, unknown>) => {
       expect(href).toMatch(/ITEM001\.xml$/);
@@ -329,7 +334,7 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
     };
 
     /** `actions/check-item.ts`: post the answers, apply the outcomes, show the verdicts. */
-    const check = async ({ test, log }: KennisnetTest, refId: string) => {
+    const check = async ({ test, log }: DeliveredTest, refId: string) => {
       // The responses come from the saved state; `href` from the test's item-ref (kennisnet.md →
       // "`href` is not in `state`"): the test element `qc-test-loaded` gives holds them.
       const state = test.state as QtiTestState;
@@ -357,17 +362,17 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
     };
 
     it('applies the backend score, saves it, and marks the answer wrong', async () => {
-      const kennisnet = placeKennisnet();
-      const item1 = await itemOpened(kennisnet, 'ITEM001');
+      const player = placeDeliveredTest();
+      const item1 = await itemOpened(player, 'ITEM001');
       choose(item1, 'choice1');
 
-      await check(kennisnet, 'ITEM001');
+      await check(player, 'ITEM001');
 
-      const state = kennisnet.test.state as QtiTestState;
+      const state = player.test.state as QtiTestState;
       expect(savedValue(state, 'ITEM001', 'SCORE')).toBe('0');
       expect(savedValue(state, 'ITEM001', 'numAttempts')).toBe('1');
       expect(savedValue(state, 'ITEM001', 'completionStatus')).toBe('completed');
-      expect(kennisnet.log.last<{ outcomes: unknown[] }>('qc-item-outcomes-changed')?.detail.outcomes).toContainEqual({
+      expect(player.log.last<{ outcomes: unknown[] }>('qc-item-outcomes-changed')?.detail.outcomes).toContainEqual({
         identifier: 'SCORE',
         value: '0'
       });
@@ -379,16 +384,16 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
       // The test has no `qti-item-session-control`, so `max-attempts` is 1, and the player's own
       // `numAttempts` write counts: after one Nakijken the item takes no other answer
       // (kennisnet.md → "An item is locked once its attempts are used").
-      const kennisnet = placeKennisnet();
-      const item1 = await itemOpened(kennisnet, 'ITEM001');
+      const player = placeDeliveredTest();
+      const item1 = await itemOpened(player, 'ITEM001');
       choose(item1, 'choice1');
-      await check(kennisnet, 'ITEM001');
+      await check(player, 'ITEM001');
       await expect.poll(() => item1.disabled).toBe(true);
 
-      const responseChanges = kennisnet.log.named('qc-item-response-changed').length;
+      const responseChanges = player.log.named('qc-item-response-changed').length;
       choose(item1, 'choice3');
       await settle();
-      expect(kennisnet.log.named('qc-item-response-changed'), 'a closed item takes no answer').toHaveLength(
+      expect(player.log.named('qc-item-response-changed'), 'a closed item takes no answer').toHaveLength(
         responseChanges
       );
     });
@@ -397,7 +402,7 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
       // `player.ts:322-339`: a changed answer after Nakijken hides the verdicts and allows a new
       // check. That needs unlimited attempts in the package (kennisnet.md); our copy of the test has
       // none, so it is added here the way the package would carry it, on the test part.
-      const kennisnet = placeKennisnet({
+      const player = placeDeliveredTest({
         before: test => {
           test.addEventListener('qc-test-transform', ({ detail }) =>
             detail.transformer.fn(xml => {
@@ -412,23 +417,23 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
           );
         }
       });
-      const item1 = await itemOpened(kennisnet, 'ITEM001');
+      const item1 = await itemOpened(player, 'ITEM001');
       choose(item1, 'choice1');
-      await check(kennisnet, 'ITEM001');
+      await check(player, 'ITEM001');
       const wrong = item1.querySelector('qti-simple-choice[identifier="choice1"]')!;
       await expect.poll(() => getComputedStyle(wrong).outlineColor).toBe('rgb(4, 5, 6)');
 
       choose(item1, 'choice3');
       await expect
-        .poll(() => kennisnet.log.last<{ response: unknown }>('qc-item-response-changed')?.detail.response)
+        .poll(() => player.log.last<{ response: unknown }>('qc-item-response-changed')?.detail.response)
         .toBe('choice3');
       await expect.poll(() => getComputedStyle(wrong).outlineColor).not.toBe('rgb(4, 5, 6)');
 
-      await check(kennisnet, 'ITEM001');
+      await check(player, 'ITEM001');
       const right = item1.querySelector('qti-simple-choice[identifier="choice3"]')!;
       await expect.poll(() => getComputedStyle(right).outlineColor).toBe('rgb(7, 8, 9)');
-      expect(savedValue(kennisnet.test.state as QtiTestState, 'ITEM001', 'SCORE')).toBe('1');
-      expect(savedValue(kennisnet.test.state as QtiTestState, 'ITEM001', 'numAttempts')).toBe('2');
+      expect(savedValue(player.test.state as QtiTestState, 'ITEM001', 'SCORE')).toBe('1');
+      expect(savedValue(player.test.state as QtiTestState, 'ITEM001', 'numAttempts')).toBe('2');
       expect(item1.disabled).toBeFalsy();
     });
 
@@ -437,34 +442,34 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
       // 9.x it set `candidate-correction` on the interaction; now it puts the score in the item with
       // `setOutcomes` and the verdict follows `SCORE` against `MAXSCORE` (qti-decisions.md Q-54).
       // ITEM005's MAXSCORE is 1.
-      const kennisnet = placeKennisnet();
-      await itemOpened(kennisnet, 'ITEM001');
-      kennisnet.test.navigateTo('item', 'ITEM005');
-      const item5 = await itemOpened(kennisnet, 'ITEM005');
+      const player = placeDeliveredTest();
+      await itemOpened(player, 'ITEM001');
+      player.test.navigateTo('item', 'ITEM005');
+      const item5 = await itemOpened(player, 'ITEM005');
       const essay = item5.querySelector('qti-extended-text-interaction')!;
       const verdict = () =>
         ['candidate-correct', 'candidate-partial', 'candidate-incorrect'].filter(name =>
           essay.matches(`:state(${name})`)
         );
 
-      kennisnet.test.setOutcomes([{ identifier: 'SCORE', value: '1' }], 'ITEM005');
-      kennisnet.test.showCandidateCorrection(true);
+      player.test.setOutcomes([{ identifier: 'SCORE', value: '1' }], 'ITEM005');
+      player.test.showCandidateCorrection(true);
       await expect.poll(verdict).toEqual(['candidate-correct']);
 
       // A score set again while the verdicts show updates them.
-      kennisnet.test.setOutcomes([{ identifier: 'SCORE', value: '0.5' }], 'ITEM005');
+      player.test.setOutcomes([{ identifier: 'SCORE', value: '0.5' }], 'ITEM005');
       await expect.poll(verdict).toEqual(['candidate-partial']);
 
-      kennisnet.test.setOutcomes([{ identifier: 'SCORE', value: '0' }], 'ITEM005');
+      player.test.setOutcomes([{ identifier: 'SCORE', value: '0' }], 'ITEM005');
       await expect.poll(verdict).toEqual(['candidate-incorrect']);
-      expect(savedValue(kennisnet.test.state as QtiTestState, 'ITEM005', 'SCORE')).toBe('0');
+      expect(savedValue(player.test.state as QtiTestState, 'ITEM005', 'SCORE')).toBe('0');
     });
 
-    it('enables Nakijken and the nav markers on "answered", read in a <test-stamp> template', async () => {
+    it('enables the check button and the nav markers on "answered", read in a <test-stamp> template', async () => {
       // `navigation.ts`: the menu marks each answered item and Nakijken is enabled once the item on
       // screen is answered. The player reads it per item in a `<test-stamp>` template inside
       // `<test-navigation>` (host-api-decisions.md → Decided): `valid` and `isDefaultResponse` of each item.
-      const kennisnet = placeKennisnet({
+      const player = placeDeliveredTest({
         children: `<test-stamp><template><template type="repeat" repeat="{{ activeTestpart.items }}"><span data-item="{{ item.identifier }}" data-valid="{{ item.valid }}" data-default="{{ item.isDefaultResponse }}"></span></template></template></test-stamp>`
       });
       const marker = (refId: string) => document.querySelector<HTMLElement>(`test-stamp [data-item="${refId}"]`);
@@ -473,7 +478,7 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
         return data?.valid === 'true' && data?.default === 'false';
       };
 
-      const item1 = await itemOpened(kennisnet, 'ITEM001');
+      const item1 = await itemOpened(player, 'ITEM001');
       await expect.poll(() => marker('ITEM001')).not.toBeNull();
       expect(answered('ITEM001'), 'nothing chosen yet').toBe(false);
 
@@ -497,7 +502,7 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
         ITEM003: [{ identifier: 'SCORE', value: '1' }]
       };
       let submitted = false;
-      const kennisnet = placeKennisnet({
+      const player = placeDeliveredTest({
         before: test =>
           test.addEventListener('qc-item-rendered', event => {
             if (!submitted) return;
@@ -505,37 +510,37 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
             (test as QtiTestCorrection).showCandidateCorrection(true);
           })
       });
-      const item1 = await itemOpened(kennisnet, 'ITEM001');
+      const item1 = await itemOpened(player, 'ITEM001');
       choose(item1, 'choice3');
       // The scorer's rubric in the item is hidden from the candidate.
       expect(getComputedStyle(item1.querySelector('qti-rubric-block')!).display).toBe('none');
-      kennisnet.test.navigateTo('item', 'ITEM002');
-      const item2 = await itemOpened(kennisnet, 'ITEM002');
+      player.test.navigateTo('item', 'ITEM002');
+      const item2 = await itemOpened(player, 'ITEM002');
       choose(item2, 'choice1');
       choose(item2, 'choice2');
       await settle();
 
       // Submit.
-      for (const [refId, outcomes] of Object.entries(backendOutcomes)) kennisnet.test.setOutcomes(outcomes, refId);
+      for (const [refId, outcomes] of Object.entries(backendOutcomes)) player.test.setOutcomes(outcomes, refId);
       submitted = true;
-      kennisnet.test.view = 'scorer';
+      player.test.view = 'scorer';
       item2.disabled = true;
-      kennisnet.test.showCandidateCorrection(true);
+      player.test.showCandidateCorrection(true);
       await settle();
 
-      const state = kennisnet.test.state as QtiTestState;
+      const state = player.test.state as QtiTestState;
       expect(savedValue(state, 'ITEM002', 'SCORE')).toBe('2');
       expect(savedValue(state, 'ITEM003', 'SCORE'), 'an item not opened keeps its backend score').toBe('1');
 
-      const responseChanges = kennisnet.log.named('qc-item-response-changed').length;
+      const responseChanges = player.log.named('qc-item-response-changed').length;
       choose(item2, 'choice4');
       await settle();
-      expect(kennisnet.log.named('qc-item-response-changed'), 'a locked item takes no answer').toHaveLength(
+      expect(player.log.named('qc-item-response-changed'), 'a locked item takes no answer').toHaveLength(
         responseChanges
       );
 
-      kennisnet.test.navigateTo('item', 'ITEM001');
-      const review = await itemOpened(kennisnet, 'ITEM001');
+      player.test.navigateTo('item', 'ITEM001');
+      const review = await itemOpened(player, 'ITEM001');
       await expect.poll(() => review.disabled).toBe(true);
       expect(valueOf(review, 'RESPONSE')).toBe('choice3');
       expect(valueOf(review, 'SCORE')).toBe('1');
@@ -543,8 +548,8 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
       const rubric = review.querySelector('qti-rubric-block')!;
       await expect.poll(() => getComputedStyle(rubric).display).not.toBe('none');
 
-      kennisnet.test.navigateTo('item', 'ITEM003');
-      const unopened = await itemOpened(kennisnet, 'ITEM003');
+      player.test.navigateTo('item', 'ITEM003');
+      const unopened = await itemOpened(player, 'ITEM003');
       expect(valueOf(unopened, 'SCORE')).toBe('1');
     });
 
@@ -558,23 +563,23 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
     const choiceInteractions = (item: QtiAssessmentItem) => item.querySelectorAll('qti-choice-interaction').length;
 
     it('shows the full answer key next to a wrong answer (configContext correctResponseMode "full")', async () => {
-      const kennisnet = placeKennisnet();
-      const item1 = await itemOpened(kennisnet, 'ITEM001');
+      const player = placeDeliveredTest();
+      const item1 = await itemOpened(player, 'ITEM001');
       choose(item1, 'choice1');
       await settle();
 
-      kennisnet.test.showCorrectResponse(true);
+      player.test.showCorrectResponse(true);
 
       await expect.poll(() => choiceInteractions(item1)).toBe(2);
     });
 
     it('shows no key next to a right answer', async () => {
-      const kennisnet = placeKennisnet();
-      const item1 = await itemOpened(kennisnet, 'ITEM001');
+      const player = placeDeliveredTest();
+      const item1 = await itemOpened(player, 'ITEM001');
       choose(item1, 'choice3');
       await settle();
 
-      kennisnet.test.showCorrectResponse(true);
+      player.test.showCorrectResponse(true);
       await settle(500);
 
       expect(choiceInteractions(item1)).toBe(1);
@@ -582,11 +587,11 @@ describe('Kennisnet player (host-shaped)', { timeout: 60000 }, () => {
   });
 
   describe('the test rubric on the intro page', () => {
-    it('gets the discretionary rubric block of the test in its placement event (store/events.ts:56-61)', async () => {
-      const kennisnet = placeKennisnet();
-      await itemOpened(kennisnet, 'ITEM001');
+    it('gets the discretionary rubric block of the test in its placement event', async () => {
+      const player = placeDeliveredTest();
+      await itemOpened(player, 'ITEM001');
 
-      const placement = kennisnet.log.last<{ className: string; element: Element }>('qc-item-rubric-place');
+      const placement = player.log.last<{ className: string; element: Element }>('qc-item-rubric-place');
       expect(placement?.detail.className).toBe('qti-rubric-discretionary-placement');
       expect(placement?.detail.element.textContent).toContain('Welkom bij de Kennisnet Demonstratietoets');
     });

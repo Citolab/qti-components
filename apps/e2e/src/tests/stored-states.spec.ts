@@ -16,11 +16,11 @@ import type { QtiTest } from '@qti-components/test';
  * Stored 9.x states keep restoring (roadmap 1, T1e; `plans/delivery-state.md` → Old states). Every
  * later phase keeps this passing.
  *
- * Host: CitoTestUit (Checkmate). It stores `{ id, navItemId, items }` (its `ExtendedTestContext`).
- * In 9.x it restored by assigning `testContext` once the test had loaded, then `navigateTo` the
- * stored item. From 10.0 that assignment is ignored with a warning (roadmap 1 T8d2): it resumes with
- * `state = stateFromContexts(…)`, assigned once the test has loaded (as it did) or before.
- * The states are real exports of its demo delivery; see the fixture folder's README.
+ * A host that stored `{ id, navItemId, items }` (a 9.x test context) resumes with
+ * `state = stateFromContexts(…)`, assigned once the test has loaded or before; assigning
+ * `testContext` restores nothing since 10.0.
+ * Origin: CitoTestUit (Checkmate); the states are real exports of its demo delivery, see the
+ * fixture folder's README.
  */
 
 type StoredVariable = { identifier: string; value: string | number | string[] | null };
@@ -42,7 +42,7 @@ const asRead = (value: StoredVariable['value']) => (typeof value === 'number' ? 
 const valueOf = (variables: readonly { identifier: string; value: unknown }[] | undefined, identifier: string) =>
   variables?.find(v => v.identifier === identifier)?.value;
 
-describe('stored 9.x states restore (CitoTestUit)', () => {
+describe('stored 9.x states restore', () => {
   let host: HTMLDivElement;
   afterEach(() => host?.remove());
 
@@ -60,7 +60,7 @@ describe('stored 9.x states restore (CitoTestUit)', () => {
     const qtiTest = host.querySelector('qti-test') as QtiTest;
     before?.(qtiTest);
     document.body.append(host);
-    // CitoTestUit's guard: assign only once the test has put its item-refs in the context.
+    // A host's guard (CitoTestUit's): assign only once the test has put its item-refs in the context.
     await expect.poll(() => qtiTest.state.test.items.length, { timeout: 5000 }).toBe(16);
     return qtiTest;
   };

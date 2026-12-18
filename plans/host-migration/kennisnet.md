@@ -33,11 +33,11 @@ formative flow was run, in qti-player's wikiwijs example; the host itself was no
     phase 21) would replace the post; it is not needed to upgrade;
   - the backend strips `qti-correct-response` and the scorer rubric until the session is
     submitted, so the player fetches each item again after hand-in: `navigateTo` to the item on
-    screen fetches it again (run in `kennisnet.spec.ts`);
+    screen fetches it again (run in `delivery.spec.ts`);
   - grading the open questions after hand-in, then the result: `external-scored="human"` and
     `setOutcomes`, with the verdict from the score (Q-54; "A hand-scored open question …" below).
 - **Fixed for both (2026-12-13):** a resumed item whose attempts are used took a click on its
-  choices (roadmap 5 phase 10 → Found); it no longer does, run in `kennisnet.spec.ts`. Use the
+  choices (roadmap 5 phase 10 → Found); it no longer does, run in `delivery.spec.ts`. Use the
   release that carries the fix.
 - **Not in 10.0, the player keeps patching:** the "Juiste antwoord" heading and the verdict icons
   wait for `qc-item-answer-key-shown` and `qc-item-correction-shown` (roadmap 5 phase 9, 10.x);
@@ -102,7 +102,7 @@ Do: read `href` from the `qti-assessment-item-ref` where `check-item.ts:48` call
 backend. The test element `qc-test-loaded` gives holds the item-refs:
 `event.detail.querySelector('qti-assessment-item-ref[identifier="…"]').getAttribute('href')`. The
 value is the URL the item loads from (`/assets/…/ITEM001.xml`), not the `href` as authored.
-Evidence: read; the route through `qc-test-loaded` run in `apps/e2e/src/tests/hosts/kennisnet.spec.ts`
+Evidence: read; the route through `qc-test-loaded` run in `apps/e2e/src/tests/delivery/delivery.spec.ts`
 (2026-12-08)
 
 ### Restored template values are kept (PR #226)
@@ -276,7 +276,7 @@ comes from `@qti-components/extended` (see "The test plugins moved"), for exampl
 ```
 
 An item is answered when `data-valid` is `true` and `data-default` is `false`, so an item not
-yet opened is not answered. Run in `apps/e2e/src/tests/hosts/kennisnet.spec.ts` (roadmap 5 phase 10).
+yet opened is not answered. Run in `apps/e2e/src/tests/delivery/delivery.spec.ts` (roadmap 5 phase 10).
 
 - `projects/shared/src/lib/player/store/items.ts:74`: the Nakijken button is enabled on `completed`;
   use `valid && !isDefaultResponse`, else it stays disabled until after checking.
@@ -310,7 +310,7 @@ allow one attempt need nothing.
   candidate changes the answer and checks again, as the player needs. So the package change above is
   required for every practice test.
   Evidence: from the Formative test docs page; both cases run in
-  `apps/e2e/src/tests/hosts/kennisnet.spec.ts` (with `<test-navigation>`, as the player places it)
+  `apps/e2e/src/tests/delivery/delivery.spec.ts` (with `<test-navigation>`, as the player places it)
 
 ### One vocabulary for parts and states (feat/parts-states-vocabulary)
 
@@ -848,7 +848,7 @@ Members: `src`, `state` (a promise), `start-at`, `navigateTo`, `setOutcomes`, `u
 Do: keep `<test-navigation>` around `test-container`, as the player has it (`player.ts:37-41`).
 It ends attempts, closes used items and provides `computedContext`; without it Nakijken would never
 close an item and `<test-end-attempt>` does nothing (run). host-api.md listed it as deprecated;
-since 2026-12-09 it is not (host-api-decisions.md → Decided). Otherwise nothing beyond the entries above. `apps/e2e/src/tests/hosts/kennisnet.spec.ts`
+since 2026-12-09 it is not (host-api-decisions.md → Decided). Otherwise nothing beyond the entries above. `apps/e2e/src/tests/delivery/delivery.spec.ts`
 runs the player's flow in the shape this file describes: start-up with a promised state, resume from a stored 9.x
 session through `stateFromContexts`, the menu and Next/Previous through `navigateTo`, the hidden test
 behind the intro page, the reload of the item on screen after submit (`navigateTo` to the same item
@@ -927,7 +927,7 @@ right. No verdict when the item declares no `SCORE` or `MAXSCORE`, or `MAXSCORE`
 set while the verdicts show updates them. Two changes from 9.x: a changed answer now takes the
 verdict away, as it does for every other interaction; and an item whose `SCORE` defaults to `0`
 shows "wrong" if the verdicts are shown before the score is set, so set the score first.
-Evidence: run in `apps/e2e/src/tests/hosts/kennisnet.spec.ts` against our copy of the
+Evidence: run in `apps/e2e/src/tests/delivery/delivery.spec.ts` against our copy of the
 demonstration test (ITEM005); the host itself not run
 
 ### Fields inherit the text size (roadmap 5 phase 10, tokens only)
@@ -958,7 +958,7 @@ survey, 2026-12-10), not run
 
 ### The formative flow on 10.0, shown in the qti-player wikiwijs example (roadmap 5, phase 20)
 
-Status: recommended; the current flow keeps working (`apps/e2e/src/tests/hosts/kennisnet.spec.ts`
+Status: recommended; the current flow keeps working (`apps/e2e/src/tests/delivery/delivery.spec.ts`
 guards it until the player moves)
 Members: `<test-end-attempt>`, `<test-navigation>`, `qti-item-session-control` `max-attempts`,
 `computedContext` (`numAttempts`, `score`, `maxScore`, `externalScored`, `data`), `itemData`,
@@ -973,7 +973,7 @@ does, and is the reference to copy from:
 - **Unlimited checks.** Give the practice test `max-attempts="0"` (see "An item is locked once its
   attempts are used" above); where the packages lack it, insert
   `<qti-item-session-control max-attempts="0"/>` on the test part with
-  `postLoadTestTransformCallback`, as `kennisnet.spec.ts` does.
+  `postLoadTestTransformCallback`, as `delivery.spec.ts` does.
 - **Nakijken ends the attempt.** `<test-end-attempt>` (or `qc-test-end-attempt`) inside
   `<test-navigation>` runs the item's response processing and counts the attempt: drop the
   `numAttempts` and `completionStatus` writes through `updateItemVariables`
@@ -1088,7 +1088,7 @@ Do: listen to `qc-item-rubric-place` instead of `qti-rubric:discretionary-placem
 (`{ className, element }`) and so is `preventDefault()`. To show feedback in your own place, cancel
 `qc-item-feedback-show` and use `detail.element`; `qc-item-feedback-hidden` tells when feedback the item
 showed itself is gone.
-Evidence: run for the test's rubric block in `apps/e2e/src/tests/hosts/kennisnet.spec.ts`; the host
+Evidence: run for the test's rubric block in `apps/e2e/src/tests/delivery/delivery.spec.ts`; the host
 read, not run
 
 ### The transform callbacks are events (#601)

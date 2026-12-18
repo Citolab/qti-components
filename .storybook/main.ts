@@ -41,10 +41,10 @@ const config: StorybookConfig = {
   stories:
     process.env.VRT === '1'
       ? [
-          // The single Kennisnet suite registers the correction element variants and applies the
-          // brand itself (see kennisnet/kennisnet.stories.ts), so this one file is the whole VRT set.
+          // The corrections VRT suite registers the correction element variants and pins the
+          // Kennisnet preset itself (see vrt/vrt.stories.ts), so this one file is the whole VRT set.
           // It lives in the corrections package: every story in it shows corrections.
-          { directory: '../packages/qti-corrections/src', files: '**/kennisnet.stories.ts' }
+          { directory: '../packages/qti-corrections/src', files: '**/vrt/vrt.stories.ts' }
         ]
       : [
           {
@@ -140,7 +140,7 @@ const config: StorybookConfig = {
     '../public',
     // Serve committed VRT baseline screenshots so the in-canvas overlay decorator
     // (see preview.ts) can lay them over the live story for onion-skin review.
-    { from: '../packages/qti-corrections/src/stories/kennisnet/__screenshots__', to: '/baselines' },
+    { from: '../packages/qti-corrections/src/stories/vrt/__screenshots__', to: '/baselines' },
     ...colocatedFixtures
   ],
   async viteFinal(config: any) {
