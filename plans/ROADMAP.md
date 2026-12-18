@@ -1,7 +1,7 @@
 # The main roadmap
 
 What we build, in which order, and what is still to decide. The TL;DR is all most readers need;
-the sub-roadmaps hold the phases, and "Reference" below holds the detail. Updated 2026-12-14.
+the sub-roadmaps hold the phases, and "Reference" below holds the detail. Updated 2026-12-18.
 
 ## TL;DR
 
@@ -9,9 +9,12 @@ Now, next, later, each in order. No dates: there are none.
 
 **Before 10.0 (now)**
 
-1. **The docs site**: versions per major, the API reference generated from `host-api.md`, `llms.txt`
+1. **10.0 without the 9.x names** (today, 2026-12-18): every deprecated alias removed, so 10.0 is
+   what 11 would have been; the tests and stories written around a host move to qti-player or are
+   renamed after their behaviour ([5·26](roadmap-host-api.md)).
+2. **The docs site**: versions per major, the API reference generated from `host-api.md`, `llms.txt`
    ([5·25](roadmap-host-api.md), [docs-site.md](docs-site.md)).
-2. **Ship 10.0**: the host-migration files complete, the day-one hosts on the prerelease, the
+3. **Ship 10.0**: the host-migration files complete, the day-one hosts on the prerelease, the
    READMEs, cut 9.x, release ([5·11](roadmap-host-api.md)).
 
 Alongside, without holding up the release: the import checker may start ([I1–I3](qti-import.md)).
@@ -44,9 +47,7 @@ An experiment next to 10.x, on a branch: the basic profile and feature modules
 
 **11 (later)**
 
-1. **Remove the deprecated names**: `cito-` tokens and events, `test-url`, `testContext`,
-   `sessionContext`, `stampContext`, `auto-score-items`, the item-container members. Nothing else
-   is planned.
+Nothing planned: its removals moved into 10.0 (5·26, 2026-12-18).
 
 ```mermaid
 flowchart LR
@@ -57,7 +58,7 @@ flowchart LR
 
   subgraph NOW["Before 10.0 — now"]
     direction TB
-    A1["1 docs site<br/>5·25"]:::now --> A2{{"2 ship 10.0<br/>5·11"}}:::now
+    A0["1 no 9.x names, host-neutral tests<br/>5·26"]:::now --> A1["2 docs site<br/>5·25"]:::now --> A2{{"3 ship 10.0<br/>5·11"}}:::now
     AI["import checker I1–I3<br/>may start"]:::side
   end
 
@@ -71,7 +72,7 @@ flowchart LR
   end
 
   subgraph LATER["11 — later"]
-    C1["remove the deprecated names"]:::later
+    C1["nothing planned"]:::later
   end
 
   A2 --> B1
@@ -199,12 +200,12 @@ The detail behind the TL;DR: each release, the backlog, and how we work.
 
 ### The releases at a glance
 
-| Release              | Lane                                   | What it is                                                                                                     | Status               |
-| -------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------- |
-| **9.x**              | `main`                                 | fixes and non-breaking features for today's hosts, until 10.0 ships                                            | released as it goes  |
-| **10.0** (the major) | `next`, as `10.0.0-next.x` prereleases | the host API final, every break, what the day-one hosts need, and what we support working as QTI says          | building; see "10.0" |
-| **10.x** (minors)    | `main`, once 10.0 ships                | additive only: the rest of test navigation, the server work, pure processing, CAT, behaviour and accessibility | planned; see "10.x"  |
-| **11**               | `next`, once 10.0 ships                | removes the names 10.0 deprecated                                                                              | planned; see "11"    |
+| Release              | Lane                                   | What it is                                                                                                     | Status                |
+| -------------------- | -------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------- |
+| **9.x**              | `main`                                 | fixes and non-breaking features for today's hosts, until 10.0 ships                                            | released as it goes   |
+| **10.0** (the major) | `next`, as `10.0.0-next.x` prereleases | the host API final, every break, what the day-one hosts need, and what we support working as QTI says          | building; see "10.0"  |
+| **10.x** (minors)    | `main`, once 10.0 ships                | additive only: the rest of test navigation, the server work, pure processing, CAT, behaviour and accessibility | planned; see "10.x"   |
+| **11**               | `next`, once 10.0 ships                | nothing planned: 10.0 ships without the deprecated names (5·26)                                                | not planned; see "11" |
 
 How the lanes move:
 
@@ -229,9 +230,11 @@ flowchart LR
   classDef todo fill:#eceff1,stroke:#607d8b,color:#263238
 
   D["Done: roadmap 1 T0–T6, T8;<br/>5·2, 3, 5, 6, 10, 12, 13, 15, 17, 18, 20, 23;<br/>G1, part of G5"]:::done
+  P26["5·26 no 9.x names,<br/>host-neutral tests"]:::todo
   P25["5·25 docs site: versions,<br/>API reference, LLMs"]:::todo
   P11{{"5·11 ship 10.0"}}:::todo
   D --> P11
+  P26 --> P25
   P25 --> P11
 ```
 
@@ -239,7 +242,13 @@ The phases' own dependencies are in [roadmap-host-api.md](roadmap-host-api.md) �
 
 #### Left before 10.0
 
-The critical path is 5·25, then 5·11. Nothing else holds up the release.
+The critical path is 5·26, 5·25, then 5·11. Nothing else holds up the release.
+
+- [ ] **5·26 10.0 without the 9.x names; host-neutral tests and stories** (added 2026-12-18,
+      today): every deprecated alias, fallback and warning removed (part A, after A0 decides the
+      four whose replacement is not built yet); the host-named tests and cookbook stories move to
+      qti-player behind a CI job that runs qti-player's tests on every `next` PR, the rest renamed
+      after their behaviour (part B). Steps in [roadmap-host-api.md](roadmap-host-api.md).
 
 - [ ] **5·25 the docs site, D3–D4** ([docs-site.md](docs-site.md), added 2026-12-14): the API
       reference generated from `host-api.md` and the CEM, `llms.txt`, and CI checks that keep the
@@ -275,19 +284,19 @@ The critical path is 5·25, then 5·11. Nothing else holds up the release.
 
 #### Decided for 10.0
 
-| Decision                                                                                            | Decided    |
-| --------------------------------------------------------------------------------------------------- | ---------- |
-| Every break ships in 10.0, used by a host or not, because 10.x only adds                            | Releases   |
-| A renamed member keeps its old name as a deprecated alias for one major                             | Releases   |
-| F-10: order reads only `min-choices` and `max-choices`, no alias                                    | 2026-12-04 |
-| F-11: gaps in an order are the interaction's state; the response is QTI's, with no gaps             | 2026-12-04 |
-| The `--button-*` slots hosts set are host API                                                       | 2026-12-08 |
-| `<test-navigation>` is not deprecated                                                               | 2026-12-09 |
-| A host reads "answered" in a `<test-stamp>` template                                                | 2026-12-09 |
-| A hand-scored interaction takes its verdict from the score (qti-decisions.md Q-54)                  | 2026-12-09 |
-| The corrections types are public                                                                    | 2026-12-09 |
-| An adaptive item in a simultaneous part runs as one attempt without its loop (qti-decisions.md Q-4) | 2026-12-01 |
-| Box slots and feedback inputs as tokens, so hosts need no `::part()` for them (5·23)                | 2026-12-14 |
+| Decision                                                                                               | Decided    |
+| ------------------------------------------------------------------------------------------------------ | ---------- |
+| Every break ships in 10.0, used by a host or not, because 10.x only adds                               | Releases   |
+| No deprecated aliases: a renamed member ships under its new name only (replaces "alias for one major") | 2026-12-18 |
+| F-10: order reads only `min-choices` and `max-choices`, no alias                                       | 2026-12-04 |
+| F-11: gaps in an order are the interaction's state; the response is QTI's, with no gaps                | 2026-12-04 |
+| The `--button-*` slots hosts set are host API                                                          | 2026-12-08 |
+| `<test-navigation>` is not deprecated                                                                  | 2026-12-09 |
+| A host reads "answered" in a `<test-stamp>` template                                                   | 2026-12-09 |
+| A hand-scored interaction takes its verdict from the score (qti-decisions.md Q-54)                     | 2026-12-09 |
+| The corrections types are public                                                                       | 2026-12-09 |
+| An adaptive item in a simultaneous part runs as one attempt without its loop (qti-decisions.md Q-4)    | 2026-12-01 |
+| Box slots and feedback inputs as tokens, so hosts need no `::part()` for them (5·23)                   | 2026-12-14 |
 
 ### 10.x: minors, no breaks
 
@@ -428,21 +437,11 @@ parked). A basic that ships before 11 is an extra entry point.
 
 ### 11: the removals
 
-Once 10.0 ships, `next` holds 11. 11 only removes what 10.0 kept as a deprecated alias for one
-major, so it can be far away.
-
-```mermaid
-flowchart LR
-  classDef gone fill:#fdecea,stroke:#c62828,color:#7f1d1d
-  V10{{"10.0 deprecates"}} --> V11{{"11 removes"}}
-  V11 --> A["cito- tokens and events<br/>(qc- since 10.0)"]:::gone
-  V11 --> C["test-url<br/>(src, phase 2)"]:::gone
-  V11 --> D["testContext, sessionContext,<br/>stampContext"]:::gone
-  V11 --> E["auto-score-items<br/>(Q-25)"]:::gone
-  V11 --> F["item-container members<br/>(phase 8)"]:::gone
-```
-
-The full list of deprecated names is in [host-api.md](host-api.md) → Deprecated names.
+Once 10.0 ships, `next` holds 11. Nothing is planned for it: 11 was to remove what 10.0 kept as a
+deprecated alias for one major (`cito-` tokens and events, `test-url`, `testContext`,
+`sessionContext`, `auto-score-items`, the item-container members, …), and on 2026-12-18 the user
+moved those removals into 10.0 (5·26). What a host changes is in host-api.md → "Removed in 10.0"
+once 5·26 lands (until then → Deprecated names).
 
 ### Not yet in a sub-roadmap
 
@@ -502,7 +501,9 @@ The rules that decide where a change goes. Decided with the user on 2026-11-18, 
   `validate-responses` taking effect, no return to an earlier test part, branch rules in QTI's
   order. We never promised the non-QTI behaviour, so it is a minor in 10.x, with a host-migration
   entry for every host it touches. C2 (the PCI frame keeps its native role) is such a fix.
-- **11 removes the deprecated aliases**, nothing else planned.
+- **No deprecated aliases** (2026-12-18, replaces "11 removes the deprecated aliases"): a renamed
+  or removed member is gone in the major that renames it, listed old → new in host-api.md. 11 has
+  nothing planned.
 
 #### How phases work
 
