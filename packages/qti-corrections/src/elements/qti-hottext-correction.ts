@@ -5,6 +5,17 @@ import { QtiHottext } from '@qti-components/interactions-core/elements/qti-hotte
 import { ActiveElementCorrectionMixin } from '../mixins/active-element-correction.mixin';
 import { correctionPart } from '../styles/correction.styles';
 
+/**
+ * `qti-hottext` with a verdict badge after its label; the verdict states come from `ActiveElementCorrectionMixin`.
+ *
+ * @cssstate candidate-correct - The candidate's answer on this element is correct.
+ * @cssstate candidate-incorrect - The candidate's answer on this element is incorrect.
+ * @cssstate candidate-partial - The candidate's answer on this element is partially correct.
+ * @cssstate answer-key - This element is part of the correct response.
+ * @csspart correction - The verdict badge; its second token is the verdict state (`candidate-correct`, `candidate-incorrect`, `candidate-partial`).
+ *
+ * @public
+ */
 export class QtiHottextCorrection extends ActiveElementCorrectionMixin(QtiHottext) {
   static override styles = [QtiHottext.styles, correctionPart];
 

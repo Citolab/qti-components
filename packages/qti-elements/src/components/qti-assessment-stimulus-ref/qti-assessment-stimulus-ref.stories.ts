@@ -10,6 +10,7 @@ import type { QtiAssessmentStimulusRef } from './qti-assessment-stimulus-ref';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
 const meta = {
+  title: 'Elements/qti-assessment-stimulus-ref',
   component: 'qti-assessment-stimulus-ref'
 } satisfies Meta<QtiAssessmentStimulusRef>;
 
@@ -238,9 +239,9 @@ export const ItemAndStimulusSlowLoadedTestByWithoutPlacement: Story = {
 
 export const QbStimulusref: Story = {
   render: _args =>
-    html`<qti-test navigate="item">
+    html`<qti-test src="assets/qti-assessment-stimulus-ref/qb-stimulusref-test.xml" navigate="item">
       <test-navigation>
-        <test-container test-url="assets/qti-assessment-stimulus-ref/qb-stimulusref-test.xml"> </test-container>
+        <test-container> </test-container>
       </test-navigation>
     </qti-test>`,
   play: async ({ canvasElement, step }) => {
@@ -260,8 +261,8 @@ export const QbStimulusref: Story = {
 
 export const QbStimulusrefInItem: Story = {
   render: _args =>
-    html`<qti-item>
-      <item-container item-url="assets/qti-assessment-stimulus-ref/qb-stimulusref.xml"></item-container>
+    html`<qti-item src="assets/qti-assessment-stimulus-ref/qb-stimulusref.xml">
+      <item-container></item-container>
     </qti-item>`,
   play: async ({ canvasElement, step }) => {
     await step('Check if the qb stimulus is loaded inside item-container', async () => {

@@ -1,4 +1,4 @@
-import { convertNumberToUniversalFormat } from '@qti-components/base';
+import { convertNumberToUniversalFormat } from '@qti-components/base/internal';
 
 import { QtiRule } from '../qti-rule/qti-rule';
 
@@ -6,6 +6,10 @@ import type { QtiExpression, QtiExpressionBase, QtiRuleBase, ResponseVariable } 
 
 /**
  * Web component that processes `setTemplateValue` in QTI.
+ *
+ * @attr {string} identifier - Required. The template variable it sets.
+ *
+ * @public
  */
 export class QtiSetTemplateValue extends QtiRule {
   /**
@@ -69,6 +73,8 @@ export class QtiSetTemplateValue extends QtiRule {
 
 /**
  * Encapsulates the logic for processing QTI setTemplateValue expressions.
+ *
+ * @internal
  */
 export class QtiSetTemplateValueRule<T> implements QtiRuleBase {
   constructor(private expression: QtiExpressionBase<T>) {}

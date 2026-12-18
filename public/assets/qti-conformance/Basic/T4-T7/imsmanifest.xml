@@ -6,7 +6,7 @@
   identifier="qti3-l1-T1-test-entry">
   <metadata>
     <schema>QTI Package</schema>
-    <schemaversion>3.0.0</schemaversion>
+    <schemaversion>3.0.1</schemaversion>
   </metadata>
   <organizations/>
   <resources>

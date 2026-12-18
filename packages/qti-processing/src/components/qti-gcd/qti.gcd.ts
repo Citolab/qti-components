@@ -9,6 +9,8 @@ import type { ResponseVariable } from '@qti-components/base';
  * Takes 1 or more sub-expressions with base-type integer and any cardinality.
  * Returns a single integer equal to the greatest common divisor of all argument values.
  * Special cases: gcd(0,0)=0, gcd(0,n)=n if n≠0, returns NULL if any argument is NULL or non-numerical.
+ *
+ * @public
  */
 export class QtiGcd extends QtiExpression<number | null> {
   public override getResult(): number | null {

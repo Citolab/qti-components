@@ -9,6 +9,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * Takes 1 sub-expression with base-type integer and single cardinality.
  * Returns a value of base-type float with the same numeric value.
  * Special cases: Returns NULL if sub-expression is NULL.
+ *
+ * @public
  */
 export class QtiIntegerToFloat extends QtiExpression<number | null> {
   public override get resultBaseType(): BaseType {

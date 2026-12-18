@@ -1,6 +1,6 @@
 import { css } from 'lit';
 
-import { boxSizing, dropRegion } from '@qti-components/base';
+import { boxSizing, dropRegion } from '@qti-components/base/internal';
 
 export default [
   boxSizing,

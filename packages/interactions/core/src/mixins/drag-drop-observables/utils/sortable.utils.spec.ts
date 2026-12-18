@@ -81,7 +81,8 @@ describe('sortable.utils', () => {
       transitionDuration: 300
     });
 
-    expect(placeholder.getAttribute('data-drop-placeholder')).toBe('true');
+    expect(placeholder.getAttribute('data-drop-preview')).toBe('true');
+    expect(placeholder.hasAttribute('data-drop-placeholder'), 'the 9.x name is gone').toBe(false);
     expect(placeholder.style.width).toBe('120px');
     expect(placeholder.style.height).toBe('40px');
     expect(placeholder.style.border).toContain('dotted');

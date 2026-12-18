@@ -11,6 +11,8 @@ import type { ResponseVariable } from '@qti-components/base';
  * Takes 1 string sub-expression; 'pattern' attribute contains the regex.
  * Returns true if the string matches the pattern, false otherwise.
  * Special cases: Returns NULL if sub-expression is NULL.
+ *
+ * @public
  */
 export class QtiPatternMatch extends QtiExpression<boolean | null> {
   @property({ type: String }) pattern = '';

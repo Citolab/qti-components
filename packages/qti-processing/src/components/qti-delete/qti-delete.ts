@@ -9,6 +9,8 @@ import type { ResponseVariable } from '@qti-components/base';
  * Takes a single value (1st) and a container (2nd) of the same base-type.
  * Returns a new container derived from the 2nd with all instances of 1st removed.
  * Special cases: Returns NULL if either argument is NULL.
+ *
+ * @public
  */
 export class QtiDelete extends QtiExpression<string[] | null> {
   override getResult(): string[] | null {

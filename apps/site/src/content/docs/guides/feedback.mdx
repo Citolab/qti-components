@@ -2,6 +2,7 @@
 title: Showing feedback
 description: How qti-feedback-block, qti-feedback-inline, and qti-modal-feedback decide when to show.
 ---
+
 import FeedbackDemo from '../../../components/FeedbackDemo.astro';
 
 Feedback elements don't know anything about scoring — they just watch one outcome variable and show or hide themselves depending on its value. [Response processing](/guides/response-processing/) is what sets that variable; feedback is a pure display layer on top of it.
@@ -10,11 +11,11 @@ Feedback elements don't know anything about scoring — they just watch one outc
 
 Every feedback element shares the same three attributes (from the `QtiFeedback` base class in `@qti-components/base`):
 
-| Attribute | Meaning |
-|---|---|
-| `outcome-identifier` | Which outcome variable to watch. |
-| `identifier` | The value that variable needs to have for this element to match. |
-| `show-hide` | `show` (default) — visible when matched. `hide` — visible when **not** matched. |
+| Attribute            | Meaning                                                                         |
+| -------------------- | ------------------------------------------------------------------------------- |
+| `outcome-identifier` | Which outcome variable to watch.                                                |
+| `identifier`         | The value that variable needs to have for this element to match.                |
+| `show-hide`          | `show` (default) — visible when matched. `hide` — visible when **not** matched. |
 
 So a typical setup declares a dedicated outcome variable just for feedback — separate from `SCORE` — with `base-type="identifier"`:
 
@@ -59,8 +60,12 @@ Visibility isn't just set once either: `<qti-assessment-item>` tracks every feed
 <qti-item-body>
   <p>
     What is the capital of France?
-    <qti-feedback-inline outcome-identifier="FEEDBACK" identifier="correct" show-hide="show"> — Correct!</qti-feedback-inline>
-    <qti-feedback-inline outcome-identifier="FEEDBACK" identifier="incorrect" show-hide="show"> — Not quite.</qti-feedback-inline>
+    <qti-feedback-inline outcome-identifier="FEEDBACK" identifier="correct" show-hide="show">
+      — Correct!</qti-feedback-inline
+    >
+    <qti-feedback-inline outcome-identifier="FEEDBACK" identifier="incorrect" show-hide="show">
+      — Not quite.</qti-feedback-inline
+    >
   </p>
   <qti-choice-interaction response-identifier="RESPONSE" shuffle="false" max-choices="1">
     <qti-simple-choice identifier="ChoiceA">Berlin</qti-simple-choice>

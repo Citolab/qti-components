@@ -11,6 +11,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * Takes one sub-expression with single cardinality and numerical base-type.
  * Returns a single float rounded by the specified method to the specified precision.
  * Supports rounding to decimal places or significant figures.
+ *
+ * @public
  */
 export class QtiRoundTo extends QtiExpression<number | null> {
   @property({ type: String, attribute: 'rounding-mode' })

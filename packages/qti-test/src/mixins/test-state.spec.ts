@@ -3,6 +3,8 @@ import '@citolab/qti-components';
 import { html, render } from 'lit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SESSION_CONTEXT, TEST_CONTEXT } from '@qti-components/base/internal';
+
 import type { QtiAssessmentItem } from '@qti-components/elements';
 import type { Interaction } from '@qti-components/base';
 import type { QtiTest } from '../components/qti-test/qti-test';
@@ -10,7 +12,7 @@ import type { QtiAssessmentItemRef } from '../components/qti-assessment-item-ref
 import type { QtiTestState } from '../types/qti-test-state';
 
 /**
- * `qtiTest.state` and `qti-state-changed` are the whole persistence contract for a host: listen,
+ * `qtiTest.state` and `qc-test-state-changed` are the whole persistence contract for a host: listen,
  * store, and assign the stored value back to resume. These specs hold that contract to what a
  * host would actually do — assign before anything has loaded, or after — and to what it must
  * never see: an empty state emitted mid-load, or the answer key in what it stores.
@@ -75,7 +77,7 @@ const settle = async () => {
 };
 
 const variable = (qtiTest: QtiTest, item: string, identifier: string) =>
-  qtiTest.testContext.items.find(i => i.identifier === item)?.variables?.find(v => v.identifier === identifier);
+  qtiTest[TEST_CONTEXT].items.find(i => i.identifier === item)?.variables?.find(v => v.identifier === identifier);
 
 describe('qti-test state', () => {
   let host: HTMLDivElement;
@@ -88,7 +90,7 @@ describe('qti-test state', () => {
     render(assessmentTest, host);
     qtiTest = host.querySelector('qti-test') as QtiTest;
     emitted = [];
-    qtiTest.addEventListener('qti-state-changed', e => emitted.push(e.detail));
+    qtiTest.addEventListener('qc-test-state-changed', e => emitted.push(e.detail));
   });
 
   afterEach(() => host.remove());
@@ -115,7 +117,7 @@ describe('qti-test state', () => {
       expect(variable(qtiTest, 'ITEM-1', 'RESPONSE')?.value).toBe('B');
       expect(variable(qtiTest, 'ITEM-1', 'completionStatus')?.value).toBe('completed');
       expect(qtiTest.getOutcome('TEST_SCORE')?.value).toBe('0.5');
-      expect(qtiTest.sessionContext.navItemRefId).toBe('ITEM-1');
+      expect(qtiTest[SESSION_CONTEXT].navItemRefId).toBe('ITEM-1');
     });
 
     it('leaves items the state does not mention as they were', () => {
@@ -149,7 +151,7 @@ describe('qti-test state', () => {
       const requested: unknown[] = [];
       // Captured and stopped at the target: the real handler would fetch the item's href.
       qtiTest.addEventListener(
-        'qti-request-navigation',
+        'qc-test-navigate',
         (e: CustomEvent) => {
           requested.push(e.detail);
           e.stopImmediatePropagation();
@@ -157,10 +159,11 @@ describe('qti-test state', () => {
         { capture: true }
       );
 
-      qtiTest.state = savedState();
+      // The test started by itself on ITEM-1; the state says the candidate was on ITEM-2.
+      qtiTest.state = savedState({ navItemRefId: 'ITEM-2' });
 
       expect(variable(qtiTest, 'ITEM-1', 'RESPONSE')?.value).toBe('B');
-      expect(requested).toEqual([{ type: 'item', id: 'ITEM-1' }]);
+      expect(requested).toEqual([{ type: 'item', id: 'ITEM-2' }]);
     });
 
     it('pushes the state into an item that is already on screen', async () => {
@@ -175,23 +178,73 @@ describe('qti-test state', () => {
     it('drops a stored position the test no longer has', () => {
       qtiTest.state = savedState({ navItemRefId: 'REMOVED-ITEM', navSectionId: 'REMOVED-SECTION' });
 
-      expect(qtiTest.sessionContext.navItemRefId).toBeUndefined();
-      expect(qtiTest.sessionContext.navSectionId).toBeUndefined();
+      // The candidate stays where the test started them.
+      expect(qtiTest[SESSION_CONTEXT].navItemRefId).toBe('ITEM-1');
+      expect(qtiTest[SESSION_CONTEXT].navSectionId).not.toBe('REMOVED-SECTION');
     });
 
-    it('ignores a state of another version', () => {
+    it('drops, with a warning, the answers for an item the test does not present', () => {
+      // A 9.x state was saved when qti-selection was ignored: it can hold answers for an item the
+      // seeded selection now leaves out (roadmap 1 T4, plans/host-api-decisions.md → Decided).
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-      const before = qtiTest.state;
+      const stored = savedState();
+      stored.test.items.push({ identifier: 'NOT-SELECTED', variables: [{ identifier: 'RESPONSE', value: 'C' }] });
 
-      qtiTest.state = { ...savedState(), version: 2 } as unknown as QtiTestState;
+      qtiTest.state = stored;
+
+      expect(qtiTest.state.test.items.map(i => i.identifier)).not.toContain('NOT-SELECTED');
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining('NOT-SELECTED'));
+      warn.mockRestore();
+    });
+
+    it('ignores a state of another version, and reports it with qc-test-state-refused', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const refused: unknown[] = [];
+      host.addEventListener('qc-test-state-refused', e => refused.push(e.detail));
+      const before = qtiTest.state;
+      const unreadable = { ...savedState(), version: 2 };
+
+      qtiTest.state = unreadable as unknown as QtiTestState;
 
       expect(qtiTest.state).toEqual(before);
       expect(warn).toHaveBeenCalled();
+      expect(refused).toEqual([{ message: expect.stringContaining('version 1'), state: unreadable }]);
       warn.mockRestore();
     });
   });
 
-  describe('qti-state-changed', () => {
+  describe('a state that cannot be read, assigned before the test loads', () => {
+    let refused: unknown[];
+    let warn: ReturnType<typeof vi.spyOn>;
+    beforeEach(() => {
+      warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      refused = [];
+      host.addEventListener('qc-test-state-refused', e => refused.push((e as CustomEvent).detail));
+    });
+    afterEach(() => warn.mockRestore());
+
+    it('is reported once the test has loaded, where a host listening on the page hears it', async () => {
+      qtiTest.state = { not: 'a state' } as unknown as QtiTestState;
+      expect(refused).toEqual([]);
+
+      await connect();
+
+      expect(refused).toEqual([{ message: expect.any(String), state: { not: 'a state' } }]);
+      expect(variable(qtiTest, 'ITEM-1', 'completionStatus')?.value).toBe('not_attempted');
+    });
+
+    it('leaves a state assigned earlier that could be read in effect', async () => {
+      qtiTest.state = savedState();
+      qtiTest.state = null as unknown as QtiTestState;
+
+      await connect();
+
+      expect(refused).toHaveLength(1);
+      expect(variable(qtiTest, 'ITEM-1', 'RESPONSE')?.value).toBe('B');
+    });
+  });
+
+  describe('qc-test-state-changed', () => {
     beforeEach(connect);
 
     it('emits when the candidate answers, without declaration metadata or the answer key', async () => {
@@ -218,7 +271,7 @@ describe('qti-test state', () => {
       emitted.length = 0;
 
       // The view lives in the session context but is not part of the stored state.
-      qtiTest.sessionContext = { ...qtiTest.sessionContext, view: 'scorer' };
+      qtiTest[SESSION_CONTEXT] = { ...qtiTest[SESSION_CONTEXT], view: 'scorer' };
       await settle();
 
       expect(emitted).toEqual([]);

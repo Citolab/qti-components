@@ -9,6 +9,7 @@ import type { BaseType } from '@qti-components/base';
  * @documentation https://www.imsglobal.org/spec/qti/v3p0/impl#h.template-declaration
  */
 
+/** @public */
 export class QtiTemplateDeclaration extends LitElement {
   @property({ type: String }) identifier: string = '';
   @property({ type: String }) cardinality: 'single' | 'multiple' | 'ordered' | 'record' = 'single';

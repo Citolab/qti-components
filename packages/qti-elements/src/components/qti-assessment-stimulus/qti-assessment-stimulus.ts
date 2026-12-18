@@ -20,6 +20,15 @@ import type { CSSResultGroup } from 'lit';
  * screen readers.
  *
  * @slot - stimulus content: `qti-stylesheet`, `qti-stimulus-body` and `qti-catalog-info` (hidden).
+ *
+ * @attr {string} identifier - Required. The stimulus's identifier. Not read: a reference loads the
+ *   stimulus from its `href`.
+ * @attr {string} title - Removed as the stimulus connects, so it shows no tooltip; QTI meant it for
+ *   finding the stimulus in a repository.
+ * @attr {string} tool-name - Not read: the authoring tool that wrote the stimulus, as metadata.
+ * @attr {string} tool-version - Not read: the version of that tool, as metadata.
+ *
+ * @public
  */
 export class QtiAssessmentStimulus extends LitElement {
   static override styles: CSSResultGroup = styles;

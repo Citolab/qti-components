@@ -8,6 +8,12 @@ import { dispatchPublic } from '../../public-events';
 
 import type { TestContext } from '@qti-components/base';
 
+/**
+ * @attr {string} tool-name - Not read: the authoring tool that wrote the test, as metadata.
+ * @attr {string} tool-version - Not read: the version of that tool, as metadata.
+ *
+ * @public
+ */
 export class QtiAssessmentTest extends LitElement {
   @property({ type: String }) identifier: string;
   @property({ type: String })
@@ -27,7 +33,7 @@ export class QtiAssessmentTest extends LitElement {
   override async connectedCallback(): Promise<void> {
     super.connectedCallback();
     await this.updateComplete;
-    dispatchPublic(this, 'cito-test-loaded', this);
+    dispatchPublic(this, 'qc-test-loaded', this);
   }
 
   override render() {
@@ -38,11 +44,5 @@ export class QtiAssessmentTest extends LitElement {
 declare global {
   interface HTMLElementTagNameMap {
     'qti-assessment-test': QtiAssessmentTest;
-  }
-}
-
-declare module '../../public-events' {
-  interface PublicEventMap {
-    'cito-test-loaded': CustomEvent<QtiAssessmentTest>;
   }
 }

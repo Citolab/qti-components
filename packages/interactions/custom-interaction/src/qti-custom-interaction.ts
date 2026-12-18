@@ -1,7 +1,8 @@
 import { html } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 
-import { Interaction, removeDoubleSlashes } from '@qti-components/base';
+import { Interaction } from '@qti-components/base';
+import { removeDoubleSlashes } from '@qti-components/base/internal';
 
 import styles from './qti-custom-interaction.styles';
 
@@ -153,10 +154,16 @@ const ciBootstrap = `
 `;
 
 /**
- * QTI Custom Interaction component for legacy CES-based interactions.
+ * Renders a custom interaction that is not part of the QTI specification: legacy CES-based
+ * interactions.
  *
  * This component implements support for custom interactions originally built for the CES
  * (Custom Element Standard) player - the predecessor to FACET and the Trifork QTI Player.
+ *
+ * Part of Facet's custom interaction implementation, documented in the
+ * [Custom Script Interaction API Reference](https://qti-components.citolab.nl/documentation/Custom%20Script%20Interaction%20API%20Reference%201.0.pdf).
+ *
+ * QTI: [3.2.22 Custom Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.ml3l73qfo5e3)
  *
  * @remarks
  * The interaction workflow:
@@ -176,8 +183,17 @@ const ciBootstrap = `
  *
  * Messages are sent to all parent windows to support embedding scenarios like Storybook
  * where window.top might not be the actual host application.
+ *
+ * No parts: the interaction renders inside an iframe it owns, and the iframe is not themed.
+ *
+ * @cssstate disabled - The interaction is switched off.
+ * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @attr {string} width - The iframe's width. Copied from the child `<object>` when that has one.
+ * @attr {string} height - The iframe's height. Copied from the child `<object>` when that has one.
+ *
+ * @public
  */
-
 export class QtiCustomInteraction extends Interaction {
   #rawResponse: string | string[] = '';
   #manifestUrl: string = null;

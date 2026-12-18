@@ -9,6 +9,8 @@ type Constructor<T> = new (...args: any[]) => T;
  * Takes exactly 2 sub-expressions with numerical base-types and single cardinality.
  * Returns (first - second) as a float, or integer if both inputs are integers.
  * Special cases: Returns NULL if either sub-expression is NULL.
+ *
+ * @public
  */
 export class QtiSubtract extends qtiSubtractMixin(QtiExpression<any> as unknown as Constructor<QtiExpression<number>>) {
   public override getResult() {
@@ -21,6 +23,7 @@ export class QtiSubtract extends qtiSubtractMixin(QtiExpression<any> as unknown 
 type MockQtiExpression<T> = { calculate: () => T };
 type MockConstructor = new (...args: any[]) => {};
 
+/** @internal */
 export function qtiSubtractMixin<TBase extends MockConstructor>(Base: TBase) {
   return class MockQtiSubtract extends Base {
     public calculateChildren(children: Array<MockQtiExpression<any>>) {

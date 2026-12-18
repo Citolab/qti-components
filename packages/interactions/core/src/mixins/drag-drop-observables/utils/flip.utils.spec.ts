@@ -61,6 +61,21 @@ describe('flip.utils', () => {
     expect(animation).toBeNull();
   });
 
+  // #610: an element that is not laid out (0×0) gave scale(NaN, NaN), or Infinity from a 0-wide "last";
+  // Firefox logs every such keyframe. Nothing to fly from or to: no animation.
+  it.each([
+    ['first and last 0×0', { left: 0, top: 0, width: 0, height: 0 }, { left: 0, top: 0, width: 0, height: 0 }],
+    ['last 0×0', { left: 10, top: 10, width: 20, height: 20 }, { left: 0, top: 0, width: 0, height: 0 }],
+    ['first 0×0', { left: 0, top: 0, width: 0, height: 0 }, { left: 10, top: 10, width: 20, height: 20 }],
+    ['last 0 wide', { left: 0, top: 0, width: 20, height: 20 }, { left: 0, top: 0, width: 0, height: 20 }]
+  ])('does not animate an element with no size (%s)', (_, first, last) => {
+    const el = document.createElement('div');
+    mockRect(el, last);
+    el.animate = vi.fn();
+    expect(animateFlip(el, first)).toBeNull();
+    expect(el.animate).not.toHaveBeenCalled();
+  });
+
   it('animates when position or size changes and uses default options', () => {
     const el = document.createElement('div');
     mockRect(el, { left: 0, top: 0, width: 10, height: 10 });

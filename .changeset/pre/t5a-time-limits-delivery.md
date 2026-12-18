@@ -1,0 +1,6 @@
+---
+'@qti-components/delivery': minor
+'@citolab/qti-components': minor
+---
+
+The delivery package reads and measures time limits (roadmap 1, T5a). The test model reads `qti-time-limits` where the test, a test part, a section or an item-ref declares it (`timeLimits`, with `minTime` and `maxTime` in seconds or null, and `allowLateSubmission`), never inherited. A `DeliveryState` holds `timing` (a stopwatch for the test and for each part and section entered) and each item's `duration` (the time its session was `interacting`), in milliseconds from the injected clock: `spent` plus the start of the running stretch, so time is measured, never counted by a timer. `createDeliveryState` starts them stopped; `parseDeliveryState` refuses a state without them (0.x: the version stays 1, since nothing stores a `DeliveryState` yet). New pure functions: `followTiming` runs each stopwatch exactly when it should, `checkpointTiming` folds the running stretches in for storing, `resumeTiming` stops them where a stored state left off (the time a test was closed never counts), and `timeLimitRules` answers per level the time spent and left, whether it expired, whether time is up (without `allow-late-submission`) or the response is late (with it), and whether `min-time` is met, which is reported only. `qti-test` does not use them yet (T5b). The timing vectors cover all of it.

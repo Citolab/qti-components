@@ -10,7 +10,7 @@ Adding a changeset is **optional but appreciated**. If your PR changes published
 pnpm run changeset
 ```
 
-This will prompt you to select the affected packages, the semver bump type (patch/minor/major), and a short summary. Commit the generated markdown file under `.changeset/`.
+This will prompt you to select the affected packages, the semver bump type (patch/minor/major), and a short summary. Commit the generated markdown file under `.changeset/` (the root, never `.changeset/pre/`, which the release writes; CI fails a PR that adds a file there).
 
 Don't worry if you're unsure — a maintainer will add or adjust the changeset before merging.
 

@@ -1,10 +1,16 @@
 import { property } from 'lit/decorators.js';
 
-import { ScoringHelper } from '@qti-components/base';
+import { ScoringHelper } from '@qti-components/base/internal';
 import { QtiExpression } from '@qti-components/base';
 
 import type { ResponseVariable } from '@qti-components/base';
 
+/**
+ * @attr {boolean} [substring=false] - Not implemented. QTI, deprecated: match a substring;
+ *   `qti-substring` does that.
+ *
+ * @public
+ */
 export class QtiStringMatch extends QtiExpression<boolean> {
   @property({ type: String, attribute: 'case-sensitive' }) caseSensitive = 'true';
 

@@ -2,9 +2,10 @@ import { consume } from '@lit/context';
 import { LitElement, html } from 'lit';
 import { state } from 'lit/decorators.js';
 
-import { getCustomOperator, itemContext } from '@qti-components/base';
+import { getCustomOperator, itemContext } from '@qti-components/base/internal';
 
-import type { CustomOperatorValue, ResponseVariable } from '@qti-components/base';
+import type { ResponseVariable } from '@qti-components/base';
+import type { CustomOperatorValue } from '@qti-components/base';
 import type { Calculate } from '@qti-components/base';
 import type { ItemContext } from '@qti-components/base';
 
@@ -37,8 +38,14 @@ import type { ItemContext } from '@qti-components/base';
  * ```
  *
  * `definition` is checked first; the two do not interact.
+ *
+ * @attr {string} definition - The operator to run: one the host registered with
+ *   `registerCustomOperator`, or a built-in (`depcp:Trim`, …).
+ * @attr {string} class - `js.org` runs the inline JavaScript of the first `qti-base-value` child.
+ *   Read only when `definition` is absent.
+ *
+ * @public
  */
-
 export class QtiCustomOperator extends LitElement implements Calculate {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
   #operatorFunction: Function;
@@ -87,18 +94,6 @@ export class QtiCustomOperator extends LitElement implements Calculate {
             detail: {
               outcomeIdentifier,
               value
-            }
-          })
-        );
-      },
-      updateResponseVariable: (responseIdentifier: string, response: string | string[]) => {
-        this.dispatchEvent(
-          new CustomEvent<{ responseIdentifier: string; response: string | string[] }>('qti-interaction-response', {
-            bubbles: true,
-            composed: true,
-            detail: {
-              responseIdentifier,
-              response
             }
           })
         );

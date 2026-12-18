@@ -9,6 +9,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * Takes 1 numerical sub-expression of single cardinality.
  * Returns integer formed by truncating value toward zero.
  * Special cases: Returns NULL if input is NULL or NaN.
+ *
+ * @public
  */
 export class QtiTruncate extends QtiExpression<number | null> {
   public override get resultBaseType(): BaseType {

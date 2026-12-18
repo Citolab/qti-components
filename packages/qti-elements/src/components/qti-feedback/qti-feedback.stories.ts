@@ -1,6 +1,6 @@
 import { html } from 'lit';
 
-export default {};
+export default { title: 'Elements/qti-feedback' };
 
 export const Inline = () => {
   return html`<qti-assessment-item>
@@ -119,7 +119,8 @@ export const Modal = () => {
   </qti-assessment-item>`;
 };
 
-export const ModalKennisnet = () => {
+/** One modal feedback shows on the right choice (`show-hide="show"`), the other on any other (`"hide"`). */
+export const ModalShowAndHide = () => {
   return html`
     <qti-assessment-item title="Plantenanatomie" identifier="QUE_2_1">
       <qti-response-declaration identifier="RESPONSE" base-type="identifier" cardinality="single">

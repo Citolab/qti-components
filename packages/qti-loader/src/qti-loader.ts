@@ -1,8 +1,9 @@
 import { qtiTransformItem, qtiTransformTest } from '@qti-components/transformers';
-import { qtiTransformManifest } from '@qti-components/transformers';
+import { qtiTransformManifest } from '@qti-components/transformers/internal';
 
 import type { QtiAssessmentItem } from '@qti-components/elements';
 
+/** @public */
 export type ManifestInfo = {
   testIdentifier: string;
   testHTMLDoc: DocumentFragment;
@@ -19,6 +20,7 @@ export type ManifestInfo = {
 // const normalizeUri = (uri: string) => (uri.endsWith('/') ? uri : `${uri}/`);
 
 // Fetches assessment data from the manifest
+/** @public */
 export const getManifestInfo = async (manifestURL: string): Promise<ManifestInfo> => {
   const baseURI = manifestURL.substring(0, manifestURL.lastIndexOf('/'));
 
@@ -46,7 +48,12 @@ export const getManifestInfo = async (manifestURL: string): Promise<ManifestInfo
   };
 };
 
-// Fetches a single item by URI
+/**
+ * Fetches an item's XML, runs it through the item transformer and returns the
+ * `qti-assessment-item` element, not yet connected.
+ *
+ * @internal
+ */
 export const getItemByUri = async (itemUri: string): Promise<QtiAssessmentItem> => {
   return qtiTransformItem()
     .load(itemUri)

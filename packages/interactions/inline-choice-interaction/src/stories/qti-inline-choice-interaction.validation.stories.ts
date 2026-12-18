@@ -17,7 +17,7 @@ type Story = StoryObj<QtiInlineChoiceInteraction>;
  */
 const meta: Meta<QtiInlineChoiceInteraction> = {
   component: 'qti-inline-choice-interaction',
-  title: '08 Inline Choice/Validation',
+  title: 'Interactions/Inline Choice/Validation',
   tags: ['validation', 'iol']
 };
 export default meta;
@@ -193,8 +193,9 @@ export const MinSelectionsMessage: Story = {
   }
 };
 
-export const MinChoicesMessageStillRead: Story = {
-  name: 'message: the older data-min-choices-message is still read',
+/** `data-min-choices-message` is not QTI (its name is `data-min-selections-message`) and is not read. */
+export const MinChoicesMessageIsNotRead: Story = {
+  name: 'message: data-min-choices-message is not QTI and not read; the default shows',
   render: () => html`
     <qti-inline-choice-interaction
       response-identifier="RESPONSE"
@@ -212,6 +213,6 @@ export const MinChoicesMessageStillRead: Story = {
     interaction.validate();
     interaction.reportValidity();
 
-    expect(validationMessageOf(interaction)).toBe('Pick a city first.');
+    expect(validationMessageOf(interaction)).toBe('Please select an option.');
   }
 };

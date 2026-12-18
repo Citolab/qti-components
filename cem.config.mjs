@@ -4,7 +4,10 @@ import { getTsProgram, typeParserPlugin } from '@wc-toolkit/type-parser';
 import { cemSorterPlugin } from '@wc-toolkit/cem-sorter';
 import { cemInheritancePlugin } from '@wc-toolkit/cem-inheritance';
 import { cemValidatorPlugin } from '@wc-toolkit/cem-validator';
+import { interfaceDocsPlugin } from './tools/cem/interface-docs-plugin.mjs';
+import { publicMembersPlugin } from './tools/cem/public-members-plugin.mjs';
 import { stableSymbolNamesPlugin } from './tools/cem/stable-symbol-names-plugin.mjs';
+import { patchJsxReactRef } from './tools/build/patch-jsx-react-ref.mjs';
 
 console.log('Building the custom element manifest...');
 
@@ -24,15 +27,14 @@ console.warn = (...args) => {
 };
 
 /**
- * One analyzer run writes both outputs, and it always runs from the repo root:
- *
- * - `custom-elements.json` at the root. Generated, never committed (see .gitignore): Storybook,
- *   the story/VRT tests, the qti- vocabulary lint and editor tooling read it from here, and each
- *   of those generates it first.
- * - the JSX types in the umbrella package's `dist/`, which its build bundles and publishes.
+ * One analyzer run writes one manifest, `custom-elements.json` at the root. Generated, never
+ * committed (see .gitignore). Storybook, the specs, the qti- vocabulary lint and editor tooling read
+ * it here; the umbrella's build copies it into its `dist/` and publishes it (`customElements`), and
+ * the JSX types the umbrella publishes are written from it.
  */
 const outdir = './';
 const jsxTypesOutdir = 'packages/qti-components/dist';
+const jsxTypesFileName = 'qti-components-jsx.d.ts';
 
 /**
  * Keep CEM output deterministic.
@@ -129,6 +131,19 @@ function elementManifestDefinitionsPlugin() {
 }
 
 /**
+ * Widens `ref` in the JSX types the plugins before it wrote, so React refs type-check (see
+ * tools/build/patch-jsx-react-ref.mjs). It runs in the same `cem` run that writes them (issue #549).
+ */
+function jsxReactRefPlugin(files) {
+  return {
+    name: 'local-jsx-react-ref',
+    packageLinkPhase() {
+      for (const file of files) patchJsxReactRef(file);
+    }
+  };
+}
+
+/**
  * Where the generated JSX types should import each component class from.
  *
  * The generator defaults to the CEM `modulePath`, which is a monorepo source path such as
@@ -147,6 +162,7 @@ function componentTypePath(_name, _tag, modulePath = '') {
     ['packages/qti-elements/', './elements.js'],
     ['packages/qti-processing/', './processing.js'],
     ['packages/qti-corrections/', './corrections.js'],
+    ['packages/qti-extended/', './extended.js'],
     ['packages/qti-base/', './base.js']
   ];
 
@@ -160,17 +176,24 @@ export default {
     'packages/qti-base/src/**/*.ts',
     'packages/qti-item/src/components/**/*.ts',
     'packages/qti-test/src/components/**/*.ts',
+    // The mixins `<qti-test>` and `<qti-item>` are built from: their members and attributes (state,
+    // view, startAt, clock, …) reach the element through the inheritance plugin (issue #551).
+    'packages/qti-test/src/mixins/**/*.ts',
+    'packages/qti-item/src/mixins/**/*.ts',
     'packages/qti-elements/src/components/**/*.ts',
     'packages/interactions/*/src/**/*.ts',
     'packages/interactions/core/src/elements/**/*.ts',
     'packages/interactions/core/src/mixins/**/*.ts',
     'packages/qti-processing/src/components/**/*.ts',
     'packages/qti-corrections/src/components/**/*.ts',
+    'packages/qti-extended/src/**/*.ts',
     'packages/qti-item/src/elements.ts',
     'packages/qti-test/src/elements.ts',
+    'packages/qti-test/src/plugins/elements.ts',
     'packages/qti-elements/src/elements.ts',
     'packages/qti-processing/src/elements.ts',
-    'packages/qti-corrections/src/elements.ts'
+    'packages/qti-corrections/src/elements.ts',
+    'packages/qti-extended/src/elements.ts'
   ],
   /** Globs to exclude */
   exclude: ['packages/**/*.stories.ts', 'packages/**/*.spec.ts', 'packages/**/*.styles.ts'],
@@ -195,17 +218,23 @@ export default {
   /** Custom elements manifest plugins */
   plugins: [
     typeParserPlugin(),
+    // Before inheritance: a mixin's members take their text from its interface.
+    interfaceDocsPlugin(),
     cemInheritancePlugin({}),
     elementManifestDefinitionsPlugin(),
+    // After inheritance and the tag names, before the JSX types: what it removes is not published.
+    publicMembersPlugin(),
     // customElementVsCodePlugin({
     //   outdir: outdir + 'dist'
     // }),
     jsxTypesPlugin({
       outdir: jsxTypesOutdir,
       exclude: [],
-      fileName: `qti-components-jsx.d.ts`,
+      fileName: jsxTypesFileName,
       componentTypePath
     }),
+    // The file is written by now (the plugin writes synchronously in this phase).
+    jsxReactRefPlugin([`${jsxTypesOutdir}/${jsxTypesFileName}`]),
     cemSorterPlugin({
       deprecatedLast: true
     }),

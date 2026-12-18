@@ -18,7 +18,7 @@ type Story = StoryObj<QtiTextEntryInteraction>;
  */
 const meta: Meta<QtiTextEntryInteraction> = {
   component: 'qti-text-entry-interaction',
-  title: '03 Text Entry Interaction/API',
+  title: 'Interactions/Text Entry/API',
   tags: ['api', 'iol']
 };
 export default meta;
@@ -163,7 +163,11 @@ export const PropertyPatternMask: Story = {
     const input = interaction.shadowRoot?.querySelector('input') as HTMLInputElement;
 
     expect(interaction.patternMask).toBe('[A-Za-z]{3}');
-    expect(input.pattern).toBe('[A-Za-z]{3}');
+    // The mask is checked in code, not through the input's `pattern` attribute (see the component).
+    fireEvent.keyUp(input, { target: { value: 'abc' } });
+    expect(interaction.validate()).toBe(true);
+    fireEvent.keyUp(input, { target: { value: 'abcd' } });
+    expect(interaction.validate()).toBe(false);
   }
 };
 
@@ -291,7 +295,6 @@ export const EventChange: Story = {
 
 export const MethodValidate: Story = {
   name: 'Method: validate()',
-  tags: ['xfail'],
   render: () => html`
     <qti-text-entry-interaction
       pattern-mask="[A-Za-z]{3}"

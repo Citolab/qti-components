@@ -1,0 +1,5 @@
+/* The answer key's lines (`line answer-key`, drawn by the correction class) keep the answer-key
+   colour, with the outline every line has. */
+qti-graphic-associate-interaction::part(line answer-key) {
+  stroke: var(--qti-answer-fg);
+}

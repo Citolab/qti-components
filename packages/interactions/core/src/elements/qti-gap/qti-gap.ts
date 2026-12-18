@@ -18,7 +18,7 @@ import type { CSSResultGroup } from 'lit';
  * out — which is why placement and the response could ever disagree at all.
  *
  * The chips land in this shadow root rather than in the light DOM, so a theme reaches them as
- * `::part(drag)` — a bare `::part()` matches in any shadow root — instead of by tag. The gap's own
+ * `::part(chip)` — a bare `::part()` matches in any shadow root — instead of by tag. The gap's own
  * `:state(filled)` says whether it holds anything.
  *
  * @customElement qti-gap
@@ -33,8 +33,12 @@ import type { CSSResultGroup } from 'lit';
  *   controlling this gap's visibility.
  * @attr {'show'|'hide'} [show-hide=show] - Not implemented. How `template-identifier` controls
  *   visibility.
+ * @attr {string} match-group - Not implemented. QTI: the identifiers of the choices that may fill
+ *   this gap; any choice fits here.
  *
  * @csspart drop - The region a chip lands in. Reserves the widest chip's box; see qti-gap.styles.
+ *
+ * @public
  */
 export class QtiGap extends LitElement {
   static override styles: CSSResultGroup = styles;

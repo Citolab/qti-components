@@ -16,6 +16,8 @@ import { css } from 'lit';
  * template; the other five relied on the theme.
  *
  * The theme still paints the message — colour, border, padding, radius — via `::part(message)`.
+ *
+ * @internal
  */
 export const validationMessage = css`
   [part~='message'] {

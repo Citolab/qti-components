@@ -9,6 +9,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * Takes exactly 2 sub-expressions with numerical base-types and single cardinality.
  * Returns a single float representing (first / second).
  * Special cases: Returns NULL if either sub-expression is NULL or if divisor is 0.
+ *
+ * @public
  */
 export class QtiDivide extends QtiExpression<number | null> {
   /** Always a float, even dividing two integers exactly. */

@@ -9,6 +9,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * Takes 1 sub-expression with multiple or ordered cardinality.
  * Returns a single integer representing the number of items.
  * Special cases: Returns 0 if the sub-expression is NULL.
+ *
+ * @public
  */
 export class QtiContainerSize extends QtiExpression<number> {
   public override get resultBaseType(): BaseType {

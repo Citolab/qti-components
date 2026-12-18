@@ -2,13 +2,17 @@ import { html } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { Interaction } from '@qti-components/base';
-import { ChoicesMixin } from '@qti-components/interactions-core/mixins/choices/choices.mixin';
+import { ChoicesMixin } from '@qti-components/interactions-core/internal';
 
 import styles from './qti-hottext-interaction.styles';
 
+import type { ChoicesInterface } from '@qti-components/interactions-core';
 import type { CSSResultGroup, PropertyValues } from 'lit';
 /**
- * Hottext interaction: candidates select highlighted words within a text block.
+ * Presents a set of choices to the candidate as selectable runs of text embedded within a
+ * surrounding context, such as a passage of text.
+ *
+ * QTI: [3.2.7 Hot Text Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.sbnpx830yzqu)
  *
  * @customElement qti-hottext-interaction
  *
@@ -22,8 +26,12 @@ import type { CSSResultGroup, PropertyValues } from 'lit';
  * @slot - Default slot for the mixed content and `qti-hottext` choices.
  *
  * @csspart message - Live validation message region (role="alert").
+ * @cssstate disabled - The interaction is switched off.
+ * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @public
  */
-export class QtiHottextInteraction extends ChoicesMixin(Interaction, 'qti-hottext') {
+export class QtiHottextInteraction extends ChoicesMixin(Interaction, 'qti-hottext') implements ChoicesInterface {
   static override styles: CSSResultGroup = styles;
 
   override render = () =>

@@ -2,8 +2,6 @@ import { property } from 'lit/decorators.js';
 
 import type { LitElement } from 'lit';
 
-type Constructor<T = {}> = abstract new (...args: any[]) => T;
-
 /**
  * Measure the chips and publish the result as `--qti-dropzone-min-height` / `--qti-dropzone-min-width`.
  *
@@ -164,7 +162,11 @@ export function applyDropzoneAutoSizing(
   });
 }
 
-/** The elements a measurement pass looks at. */
+/**
+ * The elements a measurement pass looks at.
+ *
+ * @public
+ */
 export interface DropzoneAutoSizeTargets {
   /** Measured. The largest of these decides the reservation. */
   draggables: HTMLElement[];
@@ -174,6 +176,7 @@ export interface DropzoneAutoSizeTargets {
   dragContainers: HTMLElement[];
 }
 
+/** @public */
 export type DropzoneAutoSize = LitElement & {
   autoSizeDropzones: boolean;
   /**
@@ -214,8 +217,7 @@ export type DropzoneAutoSize = LitElement & {
  *
  * A `ResizeObserver` over the chips is the trigger, because it catches all three causes (text
  * reflow, image load, font swap) in one mechanism. A `MutationObserver` would need
- * `characterData: true` and would still miss the image. The dead legacy mixin at
- * `mixins/drag-drop/drag-drop-interaction-mixin.ts` used both and still caught neither reliably.
+ * `characterData: true` and would still miss the image.
  *
  * ── Where the properties land ────────────────────────────────────────────────────────────────
  *
@@ -224,12 +226,14 @@ export type DropzoneAutoSize = LitElement & {
  * writing `style` on a ProseMirror-managed host is reverted by its mutation observer, and the revert
  * re-triggers the observer that wrote it. There it returns a node inside the shadow root instead,
  * which a mutation observer on the document cannot see.
+ *
+ * @public
  */
-export const DropzoneAutoSizeMixin = <T extends Constructor<LitElement>>(
+export const DropzoneAutoSizeMixin = <T extends abstract new (...args: any[]) => LitElement>(
   superClass: T,
   draggablesSelector: string,
   droppablesSelector: string,
-  dragContainersSelector = 'slot[part="drags"]'
+  dragContainersSelector = 'slot[part~="bank"]'
 ) => {
   abstract class DropzoneAutoSizeElement extends superClass {
     @property({ type: Boolean, attribute: 'auto-size-dropzones' })
@@ -387,5 +391,5 @@ export const DropzoneAutoSizeMixin = <T extends Constructor<LitElement>>(
     }
   }
 
-  return DropzoneAutoSizeElement as Constructor<DropzoneAutoSize> & T;
+  return DropzoneAutoSizeElement as (abstract new (...args: any[]) => DropzoneAutoSize) & T;
 };

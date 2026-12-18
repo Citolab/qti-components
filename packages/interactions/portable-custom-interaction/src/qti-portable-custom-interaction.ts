@@ -2,15 +2,14 @@ import { css, html } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { consume } from '@lit/context';
 
+import { Interaction, qtiContext } from '@qti-components/base';
 import {
-  Interaction,
   isRecordValue,
   itemContext,
-  qtiContext,
   readRecordFieldValues,
   removeDoubleSlashes,
   responseAttributeConverter
-} from '@qti-components/base';
+} from '@qti-components/base/internal';
 import nativeCss from '@qti-components/theme/native-css';
 
 import styles from './qti-portable-custom-interaction.styles';
@@ -24,13 +23,22 @@ import {
 import requireJsSource from './vendor/require-js';
 
 import type { CSSResultGroup } from 'lit';
-import type { BaseType, Cardinality, ItemContext, QtiContext, RecordValue } from '@qti-components/base';
+import type { BaseType, Cardinality, ItemContext, QtiContext } from '@qti-components/base';
+import type { RecordValue } from '@qti-components/base';
 import type { PciInteractionStatus, PciResponseDeclaration, QtiVariableJSON, ResponseVariableType } from './interface';
 
-/** Text for an inline `<script>`: a `</script` inside it would end the element early. */
+/**
+ * Text for an inline `<script>`: a `</script` inside it would end the element early.
+ *
+ * @internal
+ */
 export const inlineScriptText = (text: string) => text.replace(/<\/(script)/gi, '<\\/$1');
 
-/** Text for an inline `<style>`: a `</style` inside it would end the element early. */
+/**
+ * Text for an inline `<style>`: a `</style` inside it would end the element early.
+ *
+ * @internal
+ */
 export const inlineStyleText = (text: string) => text.replace(/<\/(style)/gi, '<\\/$1');
 
 /** Statuses in which the item is showing the correct response, so a PCI may legitimately see it. */
@@ -52,6 +60,37 @@ function hasCorrectResponseValue(value: PciResponseValue | null | undefined): bo
   return value !== '';
 }
 
+/**
+ * Places a Portable Custom Interaction (PCI) in the item: an interaction with its own user
+ * interface and behaviour, built as a JavaScript (AMD) module.
+ *
+ * The PCI runs in an iframe. Its response and its state are part of the item session, like those of
+ * any other interaction. Every `data-*` attribute reaches the PCI in its `properties`.
+ *
+ * A PCI from a content package is prepared before it renders, by the `configurePci` transform, which
+ * the host calls in `postLoadTransformCallback`. It sets `data-base-url`, copies the module paths from
+ * the package's module resolution files into `qti-interaction-modules`, and gives two PCIs of the
+ * same type in one item different type identifiers. It does not add a missing `module`.
+ *
+ * QTI: [3.2.23 Portable Custom Interaction (PCI)](https://www.imsglobal.org/spec/qti/v3p0/impl#h.98xaka8g51za)
+ *
+ * @attr {string} response-identifier - Required. Identifier of the bound response variable.
+ * @attr {string} custom-interaction-type-identifier - Required. Identifies the type of PCI; QTI
+ *   recommends a URN, such as `urn:fdc:example.com:2023:pci:graphing`.
+ * @attr {string} module - Required, also with `qti-interaction-modules`, where QTI makes it
+ *   optional. Id of the AMD module to load.
+ * @attr {string} data-base-url - Not QTI. The folder the module's paths, and every relative URL
+ *   inside the PCI, resolve against. The `configurePci` transform sets it; without it, the site's root.
+ * @attr {string} data-require-paths - Not QTI. JSON object of extra RequireJS `paths`: module id to URL.
+ * @attr {string} data-require-shim - Not QTI. JSON object of RequireJS `shim`, for scripts that are
+ *   not AMD modules.
+ * @attr {boolean} data-use-default-paths - Not QTI. Has no effect.
+ *
+ * @cssstate disabled - The interaction is switched off.
+ * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @public
+ */
 export class QtiPortableCustomInteraction extends Interaction {
   #value: PciResponseValue;
 
@@ -85,7 +124,7 @@ export class QtiPortableCustomInteraction extends Interaction {
   @property({ type: String, attribute: 'data-require-shim' })
   requireShimJson: string = '';
 
-  /** A RequireJS to load in the iframe instead of the inlined copy (src/vendor/require-js.ts). */
+  /** Not QTI. A RequireJS to load in the iframe instead of the built-in copy. */
   @property({ type: String, attribute: 'data-require-js-url' })
   requireJsUrl: string = '';
 
@@ -96,8 +135,8 @@ export class QtiPortableCustomInteraction extends Interaction {
   useDefaultPaths = false;
 
   /**
-   * Item lifecycle status handed to the PCI in its `getInstance` configuration.
-   * A delivery engine sets `solution` to let a PCI render the correct response.
+   * Not QTI. The item status the PCI gets when it starts. It gets the correct response only with
+   * `solution` or `review`.
    */
   @property({ type: String, attribute: 'data-status' })
   status: PciInteractionStatus = 'interacting';
@@ -450,7 +489,7 @@ export class QtiPortableCustomInteraction extends Interaction {
    * Converts response variables to QtiVariableJSON
    */
   protected responseVariablesToQtiVariableJSON(
-    input: PciResponseValue,
+    input: string | string[] | RecordValue,
     cardinality: Cardinality,
     baseType: BaseType,
     fieldBaseTypes?: Record<string, BaseType>
@@ -732,10 +771,9 @@ export class QtiPortableCustomInteraction extends Interaction {
     this._interactionReady = false;
     this.iframe = document.createElement('iframe');
     this.iframe.id = `pci-iframe-${this.responseIdentifier}`;
-    this.iframe.setAttribute('title', 'QTI PCI Iframe');
-    this.iframe.setAttribute('aria-label', 'QTI PCI Iframe');
-    this.iframe.setAttribute('aria-hidden', 'false');
-    this.iframe.setAttribute('role', 'application');
+    // Named by `title` only, and no `role="application"`: the frame keeps its native role, so
+    // browse-mode navigation by headings and landmarks still works (roadmap 6, C1 and C2).
+    this.iframe.setAttribute('title', this.#frameName());
     this.iframe.style.width = '100%';
     this.iframe.style.border = 'none';
     this.iframe.style.display = 'block';
@@ -752,9 +790,11 @@ export class QtiPortableCustomInteraction extends Interaction {
     const iframeName = `qti-pci-${this.responseIdentifier}-${Date.now()}`;
     this.iframe.name = iframeName;
 
-    // What the delivery environment decides for every PCI frame (ConfigContext.pciIframe), before the frame loads:
-    // a sandbox applies only to a document loaded after it is set.
-    const { sandbox, allow } = this.configContext?.pciIframe ?? {};
+    // What the delivery environment decides for every PCI frame (`pci-sandbox` and `pci-allow`, also
+    // `configContext.pciIframe`), before the frame loads: a sandbox applies only to a document loaded after it is set.
+    const config = this.configContext;
+    const sandbox = config?.pciSandbox ?? config?.pciIframe?.sandbox;
+    const allow = config?.pciAllow ?? config?.pciIframe?.allow;
     if (sandbox !== undefined) this.iframe.setAttribute('sandbox', sandbox);
     if (allow) this.iframe.setAttribute('allow', allow);
 
@@ -773,6 +813,27 @@ export class QtiPortableCustomInteraction extends Interaction {
 
     // Append iframe to component
     this.appendChild(this.iframe);
+  }
+
+  /**
+   * The frame's accessible name (roadmap 6, R4 and C1): authored ARIA on the interaction
+   * (`aria-labelledby`, then `aria-label`), else its `qti-prompt`, else "Interactive question N",
+   * N counting the PCIs in the item. QTI's `label` attribute is never a name.
+   */
+  #frameName(): string {
+    const textOf = (element: Element | null | undefined) => element?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+    const root = this.getRootNode() as Document | ShadowRoot;
+    const labelledBy = (this.getAttribute('aria-labelledby') ?? '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .map(id => textOf(root.getElementById(id)))
+      .filter(Boolean)
+      .join(' ');
+    const label = this.getAttribute('aria-label')?.trim() ?? '';
+    const prompt = textOf(this.querySelector(':scope > qti-prompt'));
+    const scope = this.closest('qti-assessment-item') ?? root;
+    const position = Array.from(scope.querySelectorAll(this.localName)).indexOf(this) + 1;
+    return labelledBy || label || prompt || `Interactive question ${position}`;
   }
 
   /**
@@ -931,7 +992,7 @@ export class QtiPortableCustomInteraction extends Interaction {
       <html lang="${iframeLang}">
         <head>
           <meta charset="utf-8" />
-          <title>QTI PCI Container</title>
+          ${Object.assign(document.createElement('title'), { textContent: this.#frameName() }).outerHTML}
           <base href="${iframeBaseHref}" />
           ${componentsCdnUrl ? `<script type="module">import '${componentsCdnUrl}';</script>` : ''}
           <style>${inlineStyleText(nativeCss)}</style>

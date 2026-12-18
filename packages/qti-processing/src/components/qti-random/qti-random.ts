@@ -1,5 +1,6 @@
 import { QtiExpression } from '@qti-components/base';
 
+/** @public */
 export class QtiRandom extends QtiExpression<string> {
   public override getResult() {
     const values = this.getVariables();

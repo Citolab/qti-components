@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+  xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd http://www.w3.org/1998/Math/MathML https://purl.imsglobal.org/spec/mathml/v3p0/schema/xsd/mathml3.xsd" 
+  adaptive="false"  time-dependent="false" 
+  identifier="q5-extendedtext-sv-4" title="Extended Text - (SV 4) - patternmask">
+  <qti-response-declaration base-type="string" cardinality="single" identifier="RESPONSE" />
+  <qti-outcome-declaration base-type="float" cardinality="single" identifier="SCORE"/>
+  <qti-item-body>
+    <p>Read this postcard from your English pen-friend, Sam.</p>
+    <div>
+      <object aria-label="Postcard from Sam."  aria-describedby="postcard-description" data="images/postcard.png" type="image/png" />
+      <blockquote id="postcard-description" class="qti-visually-hidden">
+        <p>
+          Here is a postcard of my town. Please send me<br/> a postcard from your town.
+          What size is your<br/> town? What is the nicest part of your town?<br/>
+          Where do you go in the evenings?<br/> Sam.
+        </p>
+        End of Postcard.
+      </blockquote>
+    </div>
+
+    <p>
+      qti-height-lines-3<br />format="plain"<br />placeholder-text="Enter a decimal number..."<br />pattern-mask="([0-9.]{0,6})"<br />data-patternmask-message="Maximum of 6 digits or decimal points permitted"<br/>
+    </p>
+
+    <qti-extended-text-interaction class="qti-height-lines-3" placeholder-text="Enter a decimal number..." pattern-mask="([0-9.]{0,6})" data-patternmask-message="Maximum of 6 digits or decimal points permitted" format="plain" expected-length="6" response-identifier="RESPONSE">
+      <qti-prompt>
+        <p>
+          <math xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mn>14</mn><mo class="sign">×</mo><mrow><mi>tan</mi><mo>⁡</mo><mfenced><mrow><mn>67</mn></mrow></mfenced></mrow></mrow></math> =
+        </p>
+      </qti-prompt>
+    </qti-extended-text-interaction>
+  </qti-item-body>
+</qti-assessment-item>

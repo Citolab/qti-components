@@ -13,6 +13,7 @@ type Constructor<T> = new (...args: any[]) => T;
  * Special cases: Returns NULL if any sub-expression is NULL and all others are true.
  */
 
+/** @public */
 export class QtiAnd extends qtiAndMixin(QtiConditionExpression as unknown as Constructor<QtiConditionExpression>) {
   public override calculate() {
     return this.calculateChildren(Array.from(this.children as unknown as QtiExpression<any>[]));
@@ -21,6 +22,7 @@ export class QtiAnd extends qtiAndMixin(QtiConditionExpression as unknown as Con
 
 type MockQtiExpression<T> = { calculate: () => T };
 type MockConstructor = new (...args: any[]) => {};
+/** @internal */
 export function qtiAndMixin<TBase extends MockConstructor>(Base: TBase) {
   return class MockQtiAnd extends Base {
     public calculateChildren(children: Array<MockQtiExpression<any>>) {

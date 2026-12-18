@@ -9,6 +9,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * Takes 1 numerical sub-expression of single cardinality.
  * Returns integer n for input in range [n-0.5, n+0.5).
  * Special cases: Returns NULL if input is NULL or NaN.
+ *
+ * @public
  */
 export class QtiRound extends QtiExpression<number | null> {
   public override get resultBaseType(): BaseType {

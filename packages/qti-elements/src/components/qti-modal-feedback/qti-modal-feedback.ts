@@ -2,6 +2,20 @@ import { css, html } from 'lit';
 
 import { QtiFeedback } from '@qti-components/base';
 
+import { dispatchFeedback } from '../../internal/feedback-events';
+
+/**
+ * Modal feedback: a dialog opened by the outcome it is bound to.
+ *
+ * @slot - The feedback content.
+ *
+ * @csspart feedback - The feedback box (the dialog).
+ *
+ * @attr {string} title - Not shown: QTI lets a delivery system show it, for example as the dialog's
+ *   title, but does not require it.
+ *
+ * @public
+ */
 export class QtiModalFeedback extends QtiFeedback {
   static override styles = css`
     .cito-dialog {
@@ -65,8 +79,19 @@ export class QtiModalFeedback extends QtiFeedback {
     const dialog = this.shadowRoot?.querySelector('dialog') as HTMLDialogElement | null;
     if (dialog && dialog.open) {
       dialog.close();
+      const wasShowing = this.showStatus === 'on';
       this.showStatus = 'off';
+      if (wasShowing) this.feedbackHidden();
     }
+  }
+
+  /** `qc-item-feedback-show`: a listener that calls `preventDefault()` keeps this hidden and shows it itself. */
+  protected override feedbackShowing(): boolean {
+    return dispatchFeedback(this, 'qc-item-feedback-show', 'modal', this.identifier);
+  }
+
+  protected override feedbackHidden(): void {
+    dispatchFeedback(this, 'qc-item-feedback-hidden', 'modal', this.identifier);
   }
 
   public override connectedCallback(): void {

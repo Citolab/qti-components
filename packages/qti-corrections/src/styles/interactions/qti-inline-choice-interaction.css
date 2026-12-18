@@ -1,0 +1,28 @@
+/* The answer key, moved here from the shared qti-corrections.css: it names this interaction, so
+   this file owns it. Keyed on `answer-key` on the cloned host (CorrectResponseMixin), where the
+   `.full-correct-response` wrapper class used to be read. */
+qti-inline-choice-interaction:state(answer-key) {
+  @mixin answer;
+
+  &::part(value) {
+    color: var(--qti-answer-fg);
+  }
+}
+
+qti-inline-choice-interaction {
+  &:state(candidate-correct) {
+    @mixin candidate field, var(--qti-correct), var(--qti-correct-light);
+
+    &::part(trigger) {
+      background: transparent;
+    }
+  }
+
+  &:state(candidate-incorrect) {
+    @mixin candidate field, var(--qti-incorrect), var(--qti-incorrect-light);
+
+    &::part(trigger) {
+      background: transparent;
+    }
+  }
+}

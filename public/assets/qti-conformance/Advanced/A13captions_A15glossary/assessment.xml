@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" identifier="L2-A13-A15-captions-glossary-Test" title="L2 / A13-A15 / Captions Glossary Test" xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd">
+    <qti-test-part identifier="testPart-1" navigation-mode="linear" submission-mode="individual">
+        <qti-assessment-section identifier="assessmentSection-1" required="true" title="Section 1" visible="true" keep-together="true">
+            <qti-assessment-item-ref identifier="a13-a15-captions-glossary" href="qti-glossary-captions.xml" />
+        </qti-assessment-section>
+    </qti-test-part>
+</qti-assessment-test>

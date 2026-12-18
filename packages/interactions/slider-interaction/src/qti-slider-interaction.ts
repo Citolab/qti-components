@@ -7,7 +7,17 @@ import styles from './qti-slider-interaction.styles';
 
 import type { CSSResultGroup, PropertyValues } from 'lit';
 /**
- * Slider interaction: candidates pick a numeric value along a rail.
+ * Presents the candidate with a control for selecting a numerical value between a lower and upper
+ * bound.
+ *
+ * QTI: [3.2.18 Slider Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.s61xcrj4qcyj)
+ *
+ * @attr {'horizontal'|'vertical'} orientation - Not implemented. QTI: a hint that the value has a
+ *   vertical or horizontal sense, such as a height.
+ * @attr {boolean} reverse - Not implemented. QTI: a hint that the bounds run the other way, such as a
+ *   depth below sea level.
+ * @attr {boolean} [step-label=false] - Not implemented. QTI: a request to label every step, not only
+ *   the ends.
  *
  * @slot prompt - The prompt shown above the slider.
  *
@@ -15,9 +25,13 @@ import type { CSSResultGroup, PropertyValues } from 'lit';
  * @csspart bounds - The min/max bounds label wrapper.
  * @csspart ticks - The tick marks along the rail.
  * @csspart rail - The rail element the knob slides along.
- * @csspart knob - The draggable knob.
- * @csspart value - The current value display (used twice in the layout).
- * @csspart knob-correct - Ghost knob shown at the correct response position.
+ * @csspart knob - The draggable knob. Tokens: `answer-key` on the ghost knob a subclass draws at
+ *   the correct response (was the part `knob-correct`).
+ * @csspart value - The current value display.
+ * @cssstate disabled - The interaction is switched off.
+ * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @public
  */
 export class QtiSliderInteraction extends Interaction {
   static override styles: CSSResultGroup = styles;

@@ -21,6 +21,10 @@ import type { CSSResultGroup } from 'lit';
  *   controlling this token's visibility.
  * @attr {'show'|'hide'} [show-hide=show] - Not implemented. How `template-identifier` controls
  *   visibility.
+ * @attr {string} match-group - Not implemented. QTI: the identifiers of the gaps this text may fill;
+ *   any gap is allowed here.
+ *
+ * @public
  */
 export class QtiGapText extends ActiveElementMixin(LitElement, 'qti-gap-text') {
   static override styles: CSSResultGroup = styles;

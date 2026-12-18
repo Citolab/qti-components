@@ -1,7 +1,7 @@
 import { property } from 'lit/decorators.js';
 
 import { QtiExpression } from '@qti-components/base';
-import { ScoringHelper } from '@qti-components/base';
+import { ScoringHelper } from '@qti-components/base/internal';
 
 import type { ResponseVariable } from '@qti-components/base';
 
@@ -12,6 +12,8 @@ import type { ResponseVariable } from '@qti-components/base';
  * Transforms the bound response variable using the declaration's qti-mapping.
  * Returns a single float representing the mapped score (or sum of mapped values).
  * Special cases: Returns 0.0 if response is NULL; counts identical values in containers once.
+ *
+ * @public
  */
 export class QtiMapResponse extends QtiExpression<number> {
   @property({ type: String }) identifier: string;

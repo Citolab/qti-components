@@ -34,7 +34,7 @@ submit, the candidate correction and the answer key show as before. Without this
 `@kennisnet/qti-components`, build the config as `const config: ConfigContext & CorrectionConfig = { … }`
 and assign `el.configContext = config`. `correctResponseMode` and `fullCorrectResponseOnlyWhenIncorrect`
 belong to the corrections package (`CorrectionConfig`) since 8.0; the library still reads them from
-`configContext`. Rename `disableAfterIfMaxChoicesReached` to `disableAfterMaxReached`. Verify: `tsc` passes.
+`configContext`. Rename `disableAfterIfMaxChoicesReached` to `disableAtMaxChoices` (10.0; on 9.x `disableAfterMaxReached`). Verify: `tsc` passes.
 
 ### 1.4 Drop `cache-transform`
 
@@ -153,7 +153,8 @@ The built-in dialog is `qti-modal-feedback::part(feedback)`.
 
 ### 2.9 State and scoring (`store/events.ts`, `store/mutators.ts:128-161`, `actions/check-item.ts`)
 
-- Recommended: save from `qti-state-changed` (or `qtiTest.state`) instead of
+- Recommended: save from `qti-state-changed` (9.x only; 10.0 sends `qc-test-state-changed` and no
+  longer the old name), or read `qtiTest.state`, instead of
   `qti-test-context-updated`; restore with `qtiTest.state = saved`, before or after load. Then the
   hand-rebuild in `mutators.ts:128-161` can go.
 - `updateItemVariables` now fires reliably; remove the workaround (`check-item.ts:34-38`).

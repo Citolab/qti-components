@@ -2,6 +2,7 @@ import { QtiExpression } from '@qti-components/base';
 
 import type { ResponseVariable } from '@qti-components/base';
 
+/** @public */
 export class QtiDurationGte extends QtiExpression<boolean | null> {
   public override getResult(): boolean | null {
     const values = this.#getDurationValues();

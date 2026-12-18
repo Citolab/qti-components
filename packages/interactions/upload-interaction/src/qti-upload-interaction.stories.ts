@@ -10,15 +10,9 @@ const { events, args, argTypes, template } = getStorybookHelpers('qti-upload-int
 
 type Story = StoryObj<QtiUploadInteraction & typeof args>;
 
-/**
- *
- * ### [3.2.19 Upload](https://www.imsglobal.org/spec/qti/v3p0/impl#h.5bw8rpbotrcs)
- * allows the candidate to upload a pre-prepared file representing their response.
- *
- */
 const meta: Meta<QtiUploadInteraction> = {
   component: 'qti-upload-interaction',
-  title: '19 Upload',
+  title: 'Interactions/Upload/Overview',
   args,
   argTypes,
   parameters: {

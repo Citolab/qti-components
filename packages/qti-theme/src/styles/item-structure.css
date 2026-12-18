@@ -21,7 +21,8 @@ qti-response-declaration {
   display: none;
 }
 
-[view]:not(qti-item).show {
+/* A declaration is data, not content: its `view` never shows it (qti-outcome-declaration, #541). */
+[view]:not(qti-item, qti-outcome-declaration, qti-response-declaration).show {
   display: block;
 }
 
@@ -33,12 +34,4 @@ qti-test-part:not(:has(qti-assessment-item)),
 qti-assessment-section:not(:has(qti-assessment-item)),
 qti-assessment-item-ref:not(:has(qti-assessment-item)) {
   display: none;
-}
-
-div.full-correct-response-block {
-  display: block;
-}
-
-div.full-correct-response-inline {
-  display: inline-block;
 }
