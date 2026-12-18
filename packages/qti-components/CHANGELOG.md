@@ -1,5 +1,11 @@
 # @citolab/qti-components
 
+## 10.0.0-next.92
+
+### Minor Changes
+
+- [#606](https://github.com/Citolab/qti-components/pull/606) [`e0fb3ce`](https://github.com/Citolab/qti-components/commit/e0fb3ce312c9c9ca1daddec2e0b61a56188f18f6) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-test.item(identifier)` returns the rendered item of an item-ref, or `undefined` when it is not on screen. It replaces reading one item's values from the deprecated `testContext`. Host-migration entries: `plans/host-migration/{kennisnet,citotestuit,examenkompas,peilinglezen}.md` → "`item(id)` on `qti-test` reads one item".
+
 ## 10.0.0-next.91
 
 ### Major Changes
