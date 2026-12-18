@@ -80,13 +80,11 @@ export class QtiGraphicAssociateInteraction extends Interaction {
     if (exceedsMax) {
       kind = 'max';
       message =
-        this.dataset.maxAssociationsMessage ||
         this.dataset.maxSelectionsMessage ||
         `You've selected too many associations. Maximum allowed is ${this.maxAssociations}.`;
     } else if (belowMin) {
       kind = 'min';
       message =
-        this.dataset.minAssociationsMessage ||
         this.dataset.minSelectionsMessage ||
         `Please select at least ${this.minAssociations} ${this.minAssociations === 1 ? 'association' : 'associations'}.`;
     }

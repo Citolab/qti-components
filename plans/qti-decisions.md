@@ -1202,3 +1202,22 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Rejected:** `showSolution(show)` on `<qti-item>` as on `qti-test` (planned 2026-12-10): it would
   allow what the QTI default forbids, with nothing in the item to gate it.
 - **Recorded also in:** `plans/host-api.md` → `<qti-item>` methods
+
+### Q-71: (withdrawn: QTI decides, vocab §1.2.8.3) Custom validation messages under names of our own
+
+- **Kind:** deviation, withdrawn
+- **Decided:** 2026-12-18, user (#611)
+- **QTI:** shared vocabulary §1.2.8.3 and the info model (`MatchInteraction`, `AssociateInteraction`,
+  `GapMatchInteraction`, `InlineChoiceInteraction`): the custom messages are
+  `data-min-selections-message` and `data-max-selections-message`, also where the bound is
+  `min-associations` / `max-associations`.
+- **Open in QTI:** nothing.
+- **We do:** read only those two names. Before, the drag-drop interactions and
+  `qti-graphic-associate-interaction` read `data-min-associations-message` /
+  `data-max-associations-message` first, and inline choice `data-min-choices-message` after its QTI
+  name; an item using one of them now gets the default message.
+- **Rejected:** keeping them as aliases (a non-QTI name that another QTI player ignores; 10.0 keeps
+  no aliases).
+- **Recorded also in:** `qti-associate-interaction.forms.stories.ts` (MinSelectionsMessageIsQtis,
+  AssociationsMessageIsNotRead), `qti-inline-choice-interaction.validation.stories.ts`
+  (MinChoicesMessageIsNotRead), `plans/host-migration/upgrades.md` → Unreleased

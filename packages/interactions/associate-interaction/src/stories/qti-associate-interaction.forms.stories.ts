@@ -1,4 +1,5 @@
 import { html } from 'lit';
+import { spread } from '@open-wc/lit-helpers';
 import { expect, fn } from 'storybook/test';
 import { within } from 'shadow-dom-testing-library';
 
@@ -28,7 +29,11 @@ export default meta;
 // HELPERS
 // ═══════════════════════════════════════════════════════════════════════════════
 
-const formTemplate = (attributes: { minAssociations: number; maxAssociations: number }) => html`
+const formTemplate = (attributes: {
+  minAssociations: number;
+  maxAssociations: number;
+  messages?: Record<string, string>;
+}) => html`
   <form role="form" @submit=${(e: Event) => e.preventDefault()}>
     <qti-associate-interaction
       name="RESPONSE"
@@ -36,6 +41,7 @@ const formTemplate = (attributes: { minAssociations: number; maxAssociations: nu
       min-associations=${attributes.minAssociations}
       max-associations=${attributes.maxAssociations}
       data-testid="interaction"
+      ${spread(attributes.messages ?? {})}
     >
       <qti-simple-associable-choice identifier="A" match-max="1">Antonio</qti-simple-associable-choice>
       <qti-simple-associable-choice identifier="B" match-max="1">Brutus</qti-simple-associable-choice>
@@ -80,7 +86,8 @@ const getElements = async (canvasElement: HTMLElement) => {
   // Counts the submits that get past the browser's validation.
   const onSubmit = fn();
   form.addEventListener('submit', onSubmit);
-  return { form, interaction, associate, messageShown, onSubmit };
+  const messageText = () => message().textContent;
+  return { form, interaction, associate, messageShown, messageText, onSubmit };
 };
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -138,6 +145,49 @@ export const TooFewWaitsForSubmit: Story = {
       // Into a row that held a pair before the reset: the reset frees it.
       await associate(0, 'Antonio', 'Brutus');
       expect(messageShown()).toBe(false);
+    });
+  }
+};
+
+/**
+ * QTI's custom message for too few or too many associations is `data-min-selections-message` /
+ * `data-max-selections-message` (shared vocabulary §1.2.8.3). `data-min-associations-message` is not
+ * QTI and is not read.
+ */
+export const MinSelectionsMessageIsQtis: Story = {
+  name: 'Validation - too few shows data-min-selections-message, never data-min-associations-message',
+  render: () =>
+    formTemplate({
+      minAssociations: 2,
+      maxAssociations: 3,
+      messages: {
+        'data-min-associations-message': 'Not QTI',
+        'data-min-selections-message': 'Make at least two pairs.'
+      }
+    }),
+  play: async ({ canvasElement, step }) => {
+    const { form, associate, messageText } = await getElements(canvasElement);
+
+    await step('Candidate makes one pair and submits: the QTI message shows', async () => {
+      await associate(0, 'Antonio', 'Brutus');
+      form.requestSubmit();
+      expect(messageText()).toBe('Make at least two pairs.');
+    });
+  }
+};
+
+export const AssociationsMessageIsNotRead: Story = {
+  name: 'Validation - data-min-associations-message alone: the default message shows',
+  render: () =>
+    formTemplate({ minAssociations: 2, maxAssociations: 3, messages: { 'data-min-associations-message': 'Not QTI' } }),
+  play: async ({ canvasElement, step }) => {
+    const { form, associate, messageText } = await getElements(canvasElement);
+
+    await step('Candidate makes one pair and submits: the default message, not the non-QTI one', async () => {
+      await associate(0, 'Antonio', 'Brutus');
+      form.requestSubmit();
+      expect(messageText()).not.toBe('Not QTI');
+      expect(messageText()).toContain('at least 2');
     });
   }
 };

@@ -231,11 +231,6 @@ export class QtiOrderInteraction extends DragDropSlottedSortableMixin(
     return false;
   }
 
-  /** Order's messages are QTI's selection messages only. */
-  public override validityMessageAttributes(kind: 'min' | 'max'): string[] {
-    return [`data-${kind}-selections-message`];
-  }
-
   /** The bounds as QTI states them, from the choices there are when the response is checked. */
   #syncBounds(): void {
     const choiceCount = this.querySelectorAll('qti-simple-choice').length;
