@@ -310,7 +310,7 @@ export const EndAttemptInteraction: StoryObj = {
   }
 };
 
-/** A host restores both through `variables`, sets them with `setOutcomeVariable`, and `resetResponses` clears them. */
+/** A host restores both through `variables`, sets them with `setOutcomes`, and `resetResponses` clears them. */
 export const RestoreSetAndReset: StoryObj = {
   render: () => item(),
   play: async ({ canvasElement, step }) => {
@@ -330,9 +330,9 @@ export const RestoreSetAndReset: StoryObj = {
       expect(now().numAttempts).toBe('4');
     });
 
-    await step('setOutcomeVariable sets both directly', () => {
-      item.setOutcomeVariable('numAttempts', '7');
-      item.setOutcomeVariable('completionStatus', 'incomplete');
+    await step('setOutcomes sets both directly', () => {
+      item.setOutcomes([{ identifier: 'numAttempts', value: '7' }]);
+      item.setOutcomes([{ identifier: 'completionStatus', value: 'incomplete' }]);
       expect(now()).toEqual({ numAttempts: '7', completionStatus: 'incomplete', SCORE: '1' });
     });
 

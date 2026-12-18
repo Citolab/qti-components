@@ -18,7 +18,7 @@ const settle = () => new Promise<void>(r => requestAnimationFrame(() => requestA
 const chip = (identifier: string) => document.querySelector(`[identifier="${identifier}"]`) as Chip;
 
 describe('drag chip states', () => {
-  test('a chip whose copy is placed takes :state(placeholder) — and no inline opacity', async () => {
+  test('a chip whose copy is placed takes :state(used) — and no inline opacity', async () => {
     document.body.innerHTML = `
       <qti-order-interaction response-identifier="R" response="B,A">
         <qti-simple-choice identifier="A">A</qti-simple-choice>
@@ -28,9 +28,9 @@ describe('drag chip states', () => {
 
     const a = chip('A');
     expect(a.internals.states.has('used'), 'placed chip is used').toBe(true);
-    // The role survives being spent. `drag` says what this element IS — the same noun `part="drags"`
-    // uses for the bank — so a placed one is still a drag. The theme draws its box from :state(drag)
-    // and only repaints it from :state(placeholder), so dropping the role here would collapse the
+    // The role survives being spent. `chip` says what this element IS, so a placed one is still a
+    // chip. The theme draws its box from :state(chip) and only repaints it from :state(used), so
+    // dropping the role here would collapse the
     // hole the placeholder is meant to hold open. Pickability is the separate question, asserted on
     // the two attributes below.
     expect(a.internals.states.has('chip'), 'a used chip is still a chip').toBe(true);

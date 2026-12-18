@@ -184,46 +184,6 @@ export const WaitUntilHoldsTheRendering: StoryObj = {
   }
 };
 
-/** The callbacks the events replace keep working until 11: they run last, and warn once. */
-export const TheDeprecatedCallbacksRunAfterTheListeners: StoryObj = {
-  render,
-  play: async ({ canvasElement, step }) => {
-    const warn = spyOn(console, 'warn').mockImplementation(() => {});
-    const test = place(canvasElement, FEEDBACK_AND_RUBRIC_TEST, test => {
-      const order = (title: string | null, next: string) => [title, next].filter(Boolean).join(', ');
-      test.postLoadTestTransformCallback = transformer =>
-        transformer.fn(({ documentElement: root }) =>
-          root.setAttribute('title', order(root.getAttribute('title'), 'callback'))
-        );
-      test.postLoadTransformCallback = transformer => transformer.fn(xml => promptOf(xml).append(', callback'));
-      test.addEventListener('qc-test-transform', ({ detail }) =>
-        detail.transformer.fn(({ documentElement: root }) => root.setAttribute('title', 'listener'))
-      );
-      test.addEventListener('qc-item-transform', ({ detail }) =>
-        detail.transformer.fn(xml => (promptOf(xml).textContent = 'listener'))
-      );
-    });
-    let loadedTitle: string | null = null;
-    test.addEventListener('qc-test-loaded', event => (loadedTitle = event.detail.title));
-
-    await step('Each callback finds what the listener changed', async () => {
-      await findText(canvasElement, 'listener, callback');
-      expect(loadedTitle).toBe('listener, callback');
-    });
-
-    await step('Each callback warned once and names its event', async () => {
-      test.navigateTo('item', 'capital');
-      await findText(canvasElement, 'listener, callback');
-      const warnings = warn.mock.calls.map(([message]) => String(message)).filter(text => text.includes('postLoad'));
-      expect(warnings).toEqual([
-        expect.stringMatching(/`postLoadTestTransformCallback`.*`qc-test-transform`/),
-        expect.stringMatching(/`postLoadTransformCallback`.*`qc-item-transform`/)
-      ]);
-      warn.mockRestore();
-    });
-  }
-};
-
 /**
  * Work that fails stops the loading, as a file that is not there does: the question does not show
  * without the change the host meant to make.

@@ -3,23 +3,7 @@ import { createContext } from '@lit/context';
 import type { ComputedContext, ConfigContext, QtiContext } from '@qti-components/base';
 import type { Clock } from '@qti-components/delivery';
 import type { QtiTestTiming } from '../types/qti-test-state';
-import type { transformTestApi } from '@qti-components/transformers';
-import type { QtiAssessmentTest } from '../components/qti-assessment-test/qti-assessment-test';
 import type { QtiTestFeedback } from '../components/qti-test-feedback/qti-test-feedback';
-
-/**
- * Changes the test after it is loaded and before it runs (`postLoadTestTransformCallback`).
- *
- * Defined here, and re-exported by the navigation mixin under the same name, so this file imports
- * nothing from the mixin: the mixin imports the components that consume this context, and a type
- * import counts as a dependency for madge.
- *
- * @public
- */
-export type PostLoadTestTransformCallback = (
-  transformer: transformTestApi,
-  testElement: QtiAssessmentTest
-) => transformTestApi | Promise<transformTestApi>;
 
 /**
  * What the components inside a test need from the `qti-test` that contains them: the things a host
@@ -43,7 +27,6 @@ export interface TestHost extends HTMLElement {
     outcomes: readonly { identifier: string; value: string | string[] | null | undefined }[],
     itemId?: string
   ): void;
-  postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
   /**
    * Waits for a promised `state` and answers the seed of the state the test will start from, or
    * null; `test-container` selects and shuffles with it, before the host's `qtiContext` seed.

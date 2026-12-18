@@ -43,9 +43,9 @@ const meta: Meta = {
 export default meta;
 
 const testAt = (url: string) => () => html`
-  <qti-test navigate="item">
+  <qti-test src=${url} navigate="item">
     <test-navigation>
-      <test-container test-url=${url}></test-container>
+      <test-container></test-container>
       <test-end-attempt>End Attempt</test-end-attempt>
       <test-next>Next</test-next>
       <test-item-link item-id="ITM-text_entry">On to the next part</test-item-link>
@@ -85,7 +85,7 @@ const answerAndGoOn = async (canvasElement: HTMLElement, answer: string, moveOn 
 const neverPresented = (canvasElement: HTMLElement, itemRef: string) => {
   // query-exception: the host element whose public `testContext` holds each item's completion status.
   const test = canvasElement.querySelector<QtiTest>('qti-test')!;
-  const status = test.testContext.items
+  const status = test.state.test.items
     .find(item => item.identifier === itemRef)
     ?.variables.find(variable => variable.identifier === 'completionStatus')?.value;
   expect(status).toBe('not_attempted');

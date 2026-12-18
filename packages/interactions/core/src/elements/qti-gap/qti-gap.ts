@@ -18,7 +18,7 @@ import type { CSSResultGroup } from 'lit';
  * out — which is why placement and the response could ever disagree at all.
  *
  * The chips land in this shadow root rather than in the light DOM, so a theme reaches them as
- * `::part(drag)` — a bare `::part()` matches in any shadow root — instead of by tag. The gap's own
+ * `::part(chip)` — a bare `::part()` matches in any shadow root — instead of by tag. The gap's own
  * `:state(filled)` says whether it holds anything.
  *
  * @customElement qti-gap

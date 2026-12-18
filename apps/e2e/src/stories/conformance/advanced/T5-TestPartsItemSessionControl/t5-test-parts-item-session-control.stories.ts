@@ -17,9 +17,9 @@ const meta: Meta = {
   title: 'Testing/Conformance/advanced/T5 - Test Parts - Item Session Control',
   parameters: { controls: { disable: true }, a11y: { test: 'off' } },
   render: () => html`
-    <qti-test navigate="item">
+    <qti-test src="/assets/qti-conformance/Advanced/T5/assessment.xml" navigate="item">
       <test-navigation>
-        <test-container test-url="/assets/qti-conformance/Advanced/T5/assessment.xml"></test-container>
+        <test-container></test-container>
         <test-end-attempt>End attempt</test-end-attempt>
         <test-next>Next</test-next>
       </test-navigation>
@@ -45,7 +45,7 @@ export const T5_L2_D1: Story = {
     const attempts = (itemRef: string) =>
       candidate
         .test()
-        .testContext.items.find(item => item.identifier === itemRef)
+        .state.test.items.find(item => item.identifier === itemRef)
         ?.variables.find(variable => variable.identifier === 'numAttempts')?.value;
 
     // The suite's headings, as they are: item 1's lacks the dash after "Test Parts".

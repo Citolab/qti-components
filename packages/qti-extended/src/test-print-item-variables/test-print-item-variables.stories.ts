@@ -28,9 +28,9 @@ export default meta;
 
 export const Default: Story = {
   render: args =>
-    html` <qti-test navigate="item">
+    html` <qti-test src=${SHOWCASE_TEST} navigate="item">
       <test-navigation>
-        <test-container test-url=${SHOWCASE_TEST}></test-container>
+        <test-container></test-container>
         ${template(args)}
         <test-next>Next</test-next>
       </test-navigation>

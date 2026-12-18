@@ -4,6 +4,8 @@ import '../register';
 import { html, render } from 'lit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { SESSION_CONTEXT } from '@qti-components/base/internal';
+
 import { bookmarkedItems, TestBookmark } from './test-bookmark';
 
 import type { QtiTest } from '@qti-components/test';
@@ -44,7 +46,7 @@ describe('test-bookmark', () => {
   let bookmark: TestBookmark;
 
   const show = async (itemRefId: string | null) => {
-    qtiTest.sessionContext = { ...qtiTest.sessionContext, navItemRefId: itemRefId };
+    qtiTest[SESSION_CONTEXT] = { ...qtiTest[SESSION_CONTEXT], navItemRefId: itemRefId };
     await settle();
   };
 
@@ -129,7 +131,7 @@ describe('test-bookmark', () => {
     await show('ITEM-2');
 
     expect(bookmark.hasAttribute('bookmarked')).toBe(true);
-    expect(bookmarkedItems({ plugins: qtiTest.sessionContext.plugins })).toEqual(['ITEM-2']);
+    expect(bookmarkedItems({ plugins: qtiTest[SESSION_CONTEXT].plugins })).toEqual(['ITEM-2']);
     expect(bookmarkedItems(undefined)).toEqual([]);
   });
 

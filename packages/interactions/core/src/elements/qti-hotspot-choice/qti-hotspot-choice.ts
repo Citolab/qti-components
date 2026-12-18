@@ -15,8 +15,7 @@ import type { CSSResultGroup } from 'lit';
  * @cssstate disabled - Switched off by the interaction.
  * @cssstate readonly - Frozen by the interaction.
  * @attr {number} data-order - Graphic order: the 1-based position the candidate gave this choice.
- *   A theme prints it with `attr(data-order)`. Reflected from the `order` property; the old
- *   `aria-ordervalue` spelling (not an ARIA attribute) is written too for one major.
+ *   A theme prints it with `attr(data-order)`. Reflected from the `order` property.
  * @attr {'circle'|'rect'|'ellipse'|'poly'|'default'} shape - Required. The hotspot's outline; the
  *   interaction reads it with `coords`. `default` is the whole image.
  * @attr {string} coords - Required. The outline's comma-separated numbers, in the graphic's pixels.
@@ -30,7 +29,7 @@ import type { CSSResultGroup } from 'lit';
  */
 export class QtiHotspotChoice extends ActiveElementMixin(LitElement, 'qti-hotspot-choice') {
   static override styles: CSSResultGroup = styles;
-  @property({ attribute: 'aria-ordervalue', type: Number, reflect: true }) order: number;
+  @property({ attribute: false, type: Number }) order: number;
 
   protected override updated(changed: PropertyValues<this>): void {
     super.updated(changed);

@@ -163,8 +163,6 @@ export abstract class Interaction extends LitElement implements ValidatableInter
   @consume({ context: configContext, subscribe: true })
   public configContext: ConfigContext;
 
-  #didLogDisableAfterIfMaxChoicesReachedDeprecation = false;
-
   /*
    * Published to the choice elements inside this interaction — their role, and how to tell
    * whether they are draggable. Provided here on the base rather than in a mixin so that
@@ -308,19 +306,6 @@ export abstract class Interaction extends LitElement implements ValidatableInter
 
     if (config.disableAtMaxChoices !== undefined) {
       return config.disableAtMaxChoices;
-    }
-
-    // The old names, bound straight onto an interaction (a story, a spec): a provider has already
-    // turned them into `disableAtMaxChoices`, and warned.
-    for (const name of ['disableAfterMaxReached', 'disableAfterIfMaxChoicesReached'] as const) {
-      if (config[name] === undefined) continue;
-      if (!this.#didLogDisableAfterIfMaxChoicesReachedDeprecation) {
-        this.#didLogDisableAfterIfMaxChoicesReachedDeprecation = true;
-        console.warn(
-          `[qti-components] \`${name}\` in \`configContext\` is deprecated and will be removed in 11. Use \`disableAtMaxChoices\` (the \`disable-at-max-choices\` attribute) instead.`
-        );
-      }
-      return config[name];
     }
 
     return defaultWhenUnset;

@@ -41,9 +41,10 @@ const identifierOf = async (canvasElement: HTMLElement, title: string) => {
 const placeTest = (canvasElement: HTMLElement, url: string) => {
   const test = document.createElement('qti-test') as QtiTest;
   test.setAttribute('navigate', 'item');
+  test.src = url;
   test.innerHTML = `
     <test-navigation>
-      <test-container test-url="${url}"></test-container>
+      <test-container></test-container>
       <test-next>Next</test-next>
     </test-navigation>`;
   canvasElement.append(test);

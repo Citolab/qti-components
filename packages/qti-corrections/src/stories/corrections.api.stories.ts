@@ -41,9 +41,9 @@ const answerKey = (choice: Element) => choice.matches(':state(answer-key)');
 export const TestShowsTheAnswerKeyUntilAskedOtherwise: Story = {
   parameters: { testTimeout: 30000 },
   render: () =>
-    mountWithCorrections(`<qti-test navigate="item">
+    mountWithCorrections(`<qti-test src="${GETTING_STARTED_TEST}" navigate="item">
   <test-navigation>
-    <test-container test-url="${GETTING_STARTED_TEST}"></test-container>
+    <test-container></test-container>
     <test-prev>Previous</test-prev>
     <test-next>Next</test-next>
   </test-navigation>

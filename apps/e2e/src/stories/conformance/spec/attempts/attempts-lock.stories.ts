@@ -25,9 +25,9 @@ const meta: Meta = {
 export default meta;
 
 const sessionControlTest = () => html`
-  <qti-test navigate="item">
+  <qti-test src=${ITEM_SESSION_CONTROL_TEST} navigate="item">
     <test-navigation>
-      <test-container test-url=${ITEM_SESSION_CONTROL_TEST}></test-container>
+      <test-container></test-container>
       <test-end-attempt>End Attempt</test-end-attempt>
       <test-item-link item-id="ITM-choice-default">One try</test-item-link>
       <test-item-link item-id="ITM-choice-max2">Two tries</test-item-link>
@@ -194,9 +194,9 @@ export const UnlimitedTriesNeverLocked: StoryObj = {
 export const AdaptiveItemIgnoresMaxAttempts: StoryObj = {
   name: 'An adaptive item lets me answer again after a hint, even with one try',
   render: () => html`
-    <qti-test navigate="item">
+    <qti-test src=${LINEAR_ADAPTIVE_TEST} navigate="item">
       <test-navigation>
-        <test-container test-url=${LINEAR_ADAPTIVE_TEST}></test-container>
+        <test-container></test-container>
         <test-end-attempt>End Attempt</test-end-attempt>
       </test-navigation>
     </qti-test>

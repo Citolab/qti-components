@@ -35,10 +35,10 @@ const record = (event: Event) => (received[event.type] ??= []).push((event as Cu
 export const TemplateAndEventShowWhereTheCandidateIs: Story = {
   render: () => {
     for (const name of Object.keys(received)) delete received[name];
-    return html`<div @qc-stamp-context-updated=${record} @qti-stamp-context-updated=${record}>
-      <qti-test navigate="item">
+    return html`<div @qc-stamp-context-updated=${record}>
+      <qti-test src=${GETTING_STARTED_TEST} navigate="item">
         <test-navigation>
-          <test-container test-url=${GETTING_STARTED_TEST}></test-container>
+          <test-container></test-container>
           <test-stamp>
             <template>
               <p>{{ test.title }}: item {{ activeItem.index }} of {{ activeTestpart.items.length }} ({{ view }})</p>
@@ -67,23 +67,19 @@ export const TemplateAndEventShowWhereTheCandidateIs: Story = {
       ).toBeInTheDocument();
     });
 
-    await step(
-      'Each update is sent as qc-stamp-context-updated, and under its old qti- name with the same view',
-      async () => {
-        await waitFor(() => expect(received['qc-stamp-context-updated']?.at(-1)?.activeItem.index).toBe(3));
-        const last = received['qc-stamp-context-updated'].at(-1)!;
-        expect(last.test.title).toBe('Getting started');
-        expect(last.activeTestpart.items.map(item => item.identifier)).toEqual([
-          'GS-photosynthesis',
-          'GS-leaf',
-          'GS-steps'
-        ]);
-        expect(last.activeTestpart.sections.map(section => [section.identifier, section.title])).toEqual([
-          ['section-1', 'Photosynthesis']
-        ]);
-        expect(received['qti-stamp-context-updated']?.at(-1)).toBe(last);
-      }
-    );
+    await step('Each update is sent as qc-stamp-context-updated, with the view', async () => {
+      await waitFor(() => expect(received['qc-stamp-context-updated']?.at(-1)?.activeItem.index).toBe(3));
+      const last = received['qc-stamp-context-updated'].at(-1)!;
+      expect(last.test.title).toBe('Getting started');
+      expect(last.activeTestpart.items.map(item => item.identifier)).toEqual([
+        'GS-photosynthesis',
+        'GS-leaf',
+        'GS-steps'
+      ]);
+      expect(last.activeTestpart.sections.map(section => [section.identifier, section.title])).toEqual([
+        ['section-1', 'Photosynthesis']
+      ]);
+    });
   }
 };
 

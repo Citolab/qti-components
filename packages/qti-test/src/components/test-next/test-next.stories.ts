@@ -29,9 +29,9 @@ export default meta;
 
 export const Default: Story = {
   render: args => html`
-    <qti-test navigate="item">
+    <qti-test src=${SHOWCASE_TEST} navigate="item">
       <test-navigation>
-        <test-container test-url=${SHOWCASE_TEST}> </test-container>
+        <test-container> </test-container>
         <test-prev>previous</test-prev>
         ${template(args, html`next`)}
       </test-navigation>
@@ -41,9 +41,9 @@ export const Default: Story = {
 
 export const Test: Story = {
   render: () => html`
-    <qti-test navigate="item">
+    <qti-test src=${SHOWCASE_TEST} navigate="item">
       <test-navigation>
-        <test-container test-url=${SHOWCASE_TEST}> </test-container>
+        <test-container> </test-container>
         <test-prev>previous</test-prev>
         <test-next>next</test-next>
       </test-navigation>
@@ -73,9 +73,9 @@ export const Test: Story = {
 /** On the last item of the test there is no next. */
 export const LastItem: Story = {
   render: () => html`
-    <qti-test navigate="item">
+    <qti-test src=${SHOWCASE_TEST} navigate="item">
       <test-navigation>
-        <test-container test-url=${SHOWCASE_TEST}> </test-container>
+        <test-container> </test-container>
         <test-prev>previous</test-prev>
         <test-next>next</test-next>
         <test-item-link item-id="ITEM027">last</test-item-link>
@@ -104,9 +104,9 @@ export const LastItem: Story = {
 export const ConnectsIntoRunningTest: Story = {
   name: 'Connects into a running test',
   render: () => html`
-    <qti-test navigate="item">
+    <qti-test src="/assets/test-entry/assessment.xml" navigate="item">
       <test-navigation>
-        <test-container test-url="/assets/test-entry/assessment.xml"> </test-container>
+        <test-container> </test-container>
         <test-next>volgende</test-next>
       </test-navigation>
     </qti-test>

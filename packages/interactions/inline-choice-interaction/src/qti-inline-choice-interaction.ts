@@ -177,10 +177,7 @@ export class QtiInlineChoiceInteraction extends MenuAutoSizeMixin(Interaction) {
         data-readonly="${this.readonly ? 'true' : 'false'}"
       >
         <span part="value">${selected?.content}</span>
-        <span
-          part="${this._dropdownOpen ? 'icon open dropdown-icon dropdown-icon-open' : 'icon dropdown-icon'}"
-          aria-hidden="true"
-        ></span>
+        <span part="${this._dropdownOpen ? 'icon open' : 'icon'}" aria-hidden="true"></span>
       </button>
     `;
   }
@@ -198,16 +195,7 @@ export class QtiInlineChoiceInteraction extends MenuAutoSizeMixin(Interaction) {
     const nothingChosen = prompt?.selected ?? true;
     const hidden = promptEmpty && nothingChosen;
     const clear = promptEmpty && !nothingChosen;
-    // Contract tokens first; the `option-*` spellings stay as aliases for one major (CONTRACT.md §3).
-    const parts = [
-      'option',
-      'prompt',
-      prompt?.selected ? 'selected' : '',
-      clear ? 'clear' : '',
-      'option-prompt',
-      prompt?.selected ? 'option-selected' : '',
-      clear ? 'option-clear' : ''
-    ]
+    const parts = ['option', 'prompt', prompt?.selected ? 'selected' : '', clear ? 'clear' : '']
       .filter(Boolean)
       .join(' ');
 
@@ -307,7 +295,7 @@ export class QtiInlineChoiceInteraction extends MenuAutoSizeMixin(Interaction) {
   public override menuAutoSizeRows(): HTMLElement[] {
     const rows = super.menuAutoSizeRows();
     if (!this.#promptIsEmpty()) return rows;
-    return rows.filter(row => !row.matches('button[part~="option-prompt"]'));
+    return rows.filter(row => !row.matches('button[part~="prompt"]'));
   }
 
   #selectedOption(): OptionType | undefined {

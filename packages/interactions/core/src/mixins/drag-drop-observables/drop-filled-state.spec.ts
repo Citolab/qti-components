@@ -76,7 +76,7 @@ describe('an occupied drop target says so', () => {
     expect((drop.getAttribute('part') ?? '').split(/\s+/), 'and `drop` survives').toContain('drop');
   });
 
-  test('every light-DOM drop target is hookable as :state(droppable)', async () => {
+  test('every light-DOM drop target is hookable as :state(drop)', async () => {
     document.body.innerHTML = `
       <qti-gap-match-interaction response-identifier="R">
         <qti-gap-text identifier="winter" match-max="1">winter</qti-gap-text>

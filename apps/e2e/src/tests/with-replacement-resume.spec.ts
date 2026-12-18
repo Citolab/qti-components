@@ -22,9 +22,13 @@ describe('a session with a with-replacement clone resumes (CitoTestUit)', () => 
   const mount = async (before?: (qtiTest: QtiTest) => void): Promise<QtiTest> => {
     host = document.createElement('div');
     render(
-      html`<qti-test navigate="item" .qtiContext=${{ QTI_CONTEXT: { seed: 'with-replacement' } }}>
+      html`<qti-test
+        src=${WITH_REPLACEMENT_TEST}
+        navigate="item"
+        .qtiContext=${{ QTI_CONTEXT: { seed: 'with-replacement' } }}
+      >
         <test-navigation>
-          <test-container test-url=${WITH_REPLACEMENT_TEST}></test-container>
+          <test-container></test-container>
         </test-navigation>
       </qti-test>`,
       host
@@ -32,7 +36,7 @@ describe('a session with a with-replacement clone resumes (CitoTestUit)', () => 
     const qtiTest = host.querySelector('qti-test') as QtiTest;
     before?.(qtiTest);
     document.body.append(host);
-    await expect.poll(() => qtiTest.testContext.items.length, { timeout: 5000 }).toBe(3);
+    await expect.poll(() => qtiTest.state.test.items.length, { timeout: 5000 }).toBe(3);
     return qtiTest;
   };
 
@@ -54,7 +58,7 @@ describe('a session with a with-replacement clone resumes (CitoTestUit)', () => 
 
   it('presents the same three instances for the same seed', async () => {
     const qtiTest = await mount();
-    expect(qtiTest.testContext.items.map(item => item.identifier)).toEqual(['ITM-choice', 'ITM-choice#2', 'ITM-text']);
+    expect(qtiTest.state.test.items.map(item => item.identifier)).toEqual(['ITM-choice', 'ITM-choice#2', 'ITM-text']);
   });
 
   it('gives each instance its own answer back, with the clone on screen', async () => {
@@ -62,7 +66,7 @@ describe('a session with a with-replacement clone resumes (CitoTestUit)', () => 
       test.state = stored;
     });
 
-    await expect.poll(() => qtiTest.sessionContext.navItemRefId, { timeout: 5000 }).toBe('ITM-choice#2');
+    await expect.poll(() => qtiTest.state.session.navItemRefId, { timeout: 5000 }).toBe('ITM-choice#2');
     expect(response(qtiTest.state, 'ITM-choice')).toBe('ChoiceA');
     expect(response(qtiTest.state, 'ITM-choice#2')).toBe('ChoiceB');
     expect(qtiTest.state.session.navItemRefId).toBe('ITM-choice#2');

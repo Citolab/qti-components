@@ -35,9 +35,9 @@ const placeTest = (
   const host = within(canvasElement).getByTestId('host');
   const container = document.createElement('div');
   render(
-    html`<qti-test navigate=${navigate}>
+    html`<qti-test src=${STIMULUS_PLACE_TEST} navigate=${navigate}>
       <test-navigation>
-        <test-container test-url=${STIMULUS_PLACE_TEST}></test-container>
+        <test-container></test-container>
       </test-navigation>
     </qti-test>`,
     container

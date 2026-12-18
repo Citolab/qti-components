@@ -125,10 +125,6 @@ export type ComputedTimeLimit = {
 // @public
 export interface ConfigContext {
     allowReorder?: boolean;
-    // @deprecated (undocumented)
-    disableAfterIfMaxChoicesReached?: boolean;
-    // @deprecated (undocumented)
-    disableAfterMaxReached?: boolean;
     disableAtMaxChoices?: boolean;
     infoItemCategory?: string;
     inlineChoiceAutosize?: boolean;
@@ -140,8 +136,6 @@ export interface ConfigContext {
         allow?: string;
     };
     pciSandbox?: string;
-    // @deprecated
-    reportValidityAfterScoring?: boolean;
     timingSaveInterval?: number;
     validationDisplayMode?: ValidationDisplayMode;
 }
@@ -276,7 +270,7 @@ export interface InterpolationTableEntry {
     targetValue: number;
 }
 
-// @public @deprecated
+// @public
 export interface ItemContext {
     comment?: string;
     disabled?: boolean;
@@ -523,18 +517,14 @@ export type Seed = string & {
     readonly __seedBrand: 'Seed';
 };
 
-// @public @deprecated
+// @public
 export interface SessionContext {
-    // @deprecated (undocumented)
-    navItemLoading?: boolean;
     // (undocumented)
     navItemRefId?: string | null;
     // (undocumented)
     navPartId?: string | null;
     // (undocumented)
     navSectionId?: string | null;
-    // @deprecated (undocumented)
-    navTestLoading?: boolean;
     plugins?: Readonly<Record<string, unknown>>;
     seed?: string | null;
     // (undocumented)
@@ -573,7 +563,7 @@ export interface TemplateVariable extends VariableDeclaration<string | string[] 
     type: 'template';
 }
 
-// @public @deprecated
+// @public
 export interface TestContext {
     // (undocumented)
     items: (ItemContext & {

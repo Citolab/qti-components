@@ -21,7 +21,7 @@ export class QtiItemBody extends LitElement {
   static override styles: CSSResultGroup = styles;
 
   override render() {
-    return html`<slot part="rubrics qti-rubric-blocks" name="qti-rubric-block"></slot><slot></slot>`;
+    return html`<slot part="rubrics" name="qti-rubric-block"></slot><slot></slot>`;
   }
 }
 

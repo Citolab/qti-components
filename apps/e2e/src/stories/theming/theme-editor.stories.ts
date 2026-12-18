@@ -198,10 +198,10 @@ const content = [
 /** Switches every feedback on, the way a host replays an outcome, once the page is in the document. */
 const showFeedback = (root: ShadowRoot) => {
   if (!root.host.isConnected) return void requestAnimationFrame(() => showFeedback(root));
-  for (const item of root.querySelectorAll<HTMLElement & { setOutcomeVariable(id: string, value: string): void }>(
-    'qti-assessment-item'
-  )) {
-    item.setOutcomeVariable('FEEDBACK', 'shown');
+  for (const item of root.querySelectorAll<
+    HTMLElement & { setOutcomes(outcomes: { identifier: string; value: string }[]): void }
+  >('qti-assessment-item')) {
+    item.setOutcomes([{ identifier: 'FEEDBACK', value: 'shown' }]);
   }
 };
 

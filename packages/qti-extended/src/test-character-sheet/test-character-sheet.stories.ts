@@ -40,14 +40,14 @@ export default meta;
 export const Default: Story = {
   tags: ['no-tests'],
   render: args =>
-    html` <qti-test navigate="item">
+    html` <qti-test src=${SHOWCASE_TEST} navigate="item">
       <test-navigation>
         <nav class="flex items-center gap-1 mb-2">
           ${template(args)}
           <test-prev class="ml-auto">Vorige</test-prev>
           <test-next>Volgende</test-next>
         </nav>
-        <test-container test-url=${SHOWCASE_TEST} class="block h-[32rem] overflow-auto border rounded"></test-container>
+        <test-container class="block h-[32rem] overflow-auto border rounded"></test-container>
       </test-navigation>
     </qti-test>`
 };

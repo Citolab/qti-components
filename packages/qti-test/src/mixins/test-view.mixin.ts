@@ -1,5 +1,7 @@
 import { property } from 'lit/decorators.js';
 
+import { SESSION_CONTEXT } from '@qti-components/base/internal';
+
 import { listenPublic } from '../public-events';
 
 import type { PropertyValues } from 'lit';
@@ -24,14 +26,13 @@ export const TestViewMixin = <T extends Constructor<TestBaseInterface>>(superCla
      * it. Not reflected: `[view]` in the test stylesheet marks content, and a `view` attribute
      * written onto the host would read as one.
      *
-     * `sessionContext.view` follows it for the readers of that deprecated context (until 11) and
-     * is never read back.
+     * The internal `sessionContext.view` follows it and is never read back.
      */
     @property({ type: String }) view: View = 'candidate';
 
     constructor(...args: any[]) {
       super(...args);
-      this.sessionContext = { ...this.sessionContext, view: this.view };
+      this[SESSION_CONTEXT] = { ...this[SESSION_CONTEXT], view: this.view };
 
       listenPublic(this, 'qc-test-switch-view', e => {
         this.view = e.detail;
@@ -47,11 +48,11 @@ export const TestViewMixin = <T extends Constructor<TestBaseInterface>>(superCla
 
     willUpdate(changedProperties: PropertyValues) {
       // Before the base, so everything this update derives from the session context sees the view.
-      if (this.sessionContext.view !== this.view) {
-        this.sessionContext = { ...this.sessionContext, view: this.view };
+      if (this[SESSION_CONTEXT].view !== this.view) {
+        this[SESSION_CONTEXT] = { ...this[SESSION_CONTEXT], view: this.view };
       }
       super.willUpdate(changedProperties);
-      if (changedProperties.has('sessionContext') || changedProperties.has('view')) {
+      if (changedProperties.has(SESSION_CONTEXT) || changedProperties.has('view')) {
         this._updateElementView();
       }
     }
@@ -69,7 +70,7 @@ export const TestViewMixin = <T extends Constructor<TestBaseInterface>>(superCla
         });
 
         const assessmentItemRef = this._testElement.querySelector<QtiAssessmentItemRef>(
-          `qti-assessment-item-ref[identifier="${this.sessionContext.navItemRefId}"]`
+          `qti-assessment-item-ref[identifier="${this[SESSION_CONTEXT].navItemRefId}"]`
         );
         const assessmentItem = assessmentItemRef?.assessmentItem;
 

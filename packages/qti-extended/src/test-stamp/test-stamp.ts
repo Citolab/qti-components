@@ -92,7 +92,5 @@ declare global {
   }
   interface HTMLElementEventMap {
     'qc-stamp-context-updated': CustomEvent<StampContext>;
-    /** @deprecated Use `qc-stamp-context-updated`; removed in the next major. */
-    'qti-stamp-context-updated': CustomEvent<StampContext>;
   }
 }

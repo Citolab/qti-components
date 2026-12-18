@@ -160,69 +160,6 @@ export const SetOutcomesRequestFromAPlugin: StoryObj = {
   }
 };
 
-/**
- * The old names still work until 11 and warn once each: `updateOutcomeVariable` on the test and the
- * item, `setOutcomeVariable` on the item, the `qc-test-update-outcome` request.
- */
-export const DeprecatedOutcomeSettersStillWork: StoryObj = {
-  parameters: { testTimeout: 60000 },
-  render: () => html`
-    <qti-test src=${STIMULUS_TEST} start-at="ITM-choice">
-      <test-navigation>
-        <test-container></test-container>
-        <div data-testid="plugin"></div>
-      </test-navigation>
-    </qti-test>
-  `,
-  play: async ({ canvasElement, step }) => {
-    const test = testOf(canvasElement);
-    const item = (await loadedItem(canvasElement, CHOICE_ITEM)) as Awaited<ReturnType<typeof loadedItem>> & {
-      setOutcomeVariable(id: string, value: string): void;
-      updateOutcomeVariable(id: string, value: string): void;
-    };
-    // query-exception: the plugin is a plain element standing in for one; it has no role.
-    const plugin = canvasElement.querySelector('[data-testid="plugin"]')!;
-    const warn = spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      await step('setOutcomeVariable on the item sets the score, and warns once', async () => {
-        item.setOutcomeVariable('SCORE', '1');
-        item.setOutcomeVariable('SCORE', '1');
-        expect(item.getOutcome('SCORE')?.value).toBe('1');
-        expect(warningsAbout(warn, 'setOutcomeVariable')).toHaveLength(1);
-      });
-      await step('updateOutcomeVariable on the item sets the score, and warns once', async () => {
-        item.updateOutcomeVariable('SCORE', '0');
-        item.updateOutcomeVariable('SCORE', '0');
-        expect(item.getOutcome('SCORE')?.value).toBe('0');
-        expect(warningsAbout(warn, 'updateOutcomeVariable')).toHaveLength(1);
-      });
-      await step('qc-test-update-outcome from a plugin sets the score, and warns once', async () => {
-        // 9.x plugins sent the score as a number.
-        for (const value of [1, '1']) {
-          plugin.dispatchEvent(
-            new CustomEvent('qc-test-update-outcome', {
-              bubbles: true,
-              composed: true,
-              detail: { assessmentItemRefId: 'ITM-choice', outcomeVariableId: 'SCORE', value }
-            })
-          );
-        }
-        expect(item.getOutcome('SCORE')?.value).toBe('1');
-        expect(warningsAbout(warn, 'qc-test-update-outcome')).toHaveLength(1);
-      });
-      await step('updateOutcomeVariable on the test warns once and names setOutcomes', async () => {
-        (test as unknown as { updateOutcomeVariable(id: string, v: string): void }).updateOutcomeVariable('X', '1');
-        (test as unknown as { updateOutcomeVariable(id: string, v: string): void }).updateOutcomeVariable('X', '1');
-        const about = warn.mock.calls.filter(call => String(call[0]).includes('`qti-test.updateOutcomeVariable`'));
-        expect(about).toHaveLength(1);
-        expect(String(about[0][0])).toContain('setOutcomes');
-      });
-    } finally {
-      warn.mockRestore();
-    }
-  }
-};
-
 /** The computed items, read the way a plugin reads them. */
 const computedItems = (canvasElement: HTMLElement) => {
   // query-exception: the container is where a plugin would read the context from; it has no role.
@@ -256,38 +193,5 @@ export const ItemDataReachesTheItems: StoryObj = {
         expect(computedItems(canvasElement).find(i => i.identifier === 'ITM-choice')?.data).toEqual({ name: 'Vraag B' })
       );
     });
-  }
-};
-
-/** `initContext` on `test-navigation` is the deprecated name: an alias of `itemData` that warns once. */
-export const DeprecatedInitContextIsAnAlias: StoryObj = {
-  parameters: { testTimeout: 60000 },
-  render: () => html`
-    <qti-test src=${STIMULUS_TEST} start-at="ITM-choice">
-      <test-navigation><test-container></test-container></test-navigation>
-    </qti-test>
-  `,
-  play: async ({ canvasElement, step }) => {
-    const test = testOf(canvasElement);
-    await loadedItem(canvasElement, CHOICE_ITEM);
-    // query-exception: test-navigation has no accessible role or name; the alias lives on it.
-    const navigation = canvasElement.querySelector('test-navigation') as HTMLElement & { initContext: unknown[] };
-    const warn = spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      await step('Fields set as initContext reach the item and are the test itemData', async () => {
-        navigation.initContext = [{ identifier: 'ITM-choice', name: 'Vraag A' }];
-        navigation.initContext = [{ identifier: 'ITM-choice', name: 'Vraag A' }];
-        expect(test.itemData).toEqual([{ identifier: 'ITM-choice', name: 'Vraag A' }]);
-        expect(navigation.initContext).toEqual(test.itemData);
-        await waitFor(() =>
-          expect(computedItems(canvasElement).find(i => i.identifier === 'ITM-choice')?.data).toEqual({
-            name: 'Vraag A'
-          })
-        );
-        expect(warningsAbout(warn, 'initContext')).toHaveLength(1);
-      });
-    } finally {
-      warn.mockRestore();
-    }
   }
 };

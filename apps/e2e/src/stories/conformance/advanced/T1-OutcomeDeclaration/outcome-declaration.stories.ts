@@ -25,9 +25,9 @@ const ITEM = (n: number) => `T1 - Outcome Declaration - Item ${n}`;
 type TestElement = HTMLElement & { getOutcome(id: string): { value: unknown; baseType?: string } | undefined };
 
 const render = () => html`
-  <qti-test navigate="item">
+  <qti-test src=${TEST_URL} navigate="item">
     <test-navigation>
-      <test-container test-url=${TEST_URL}></test-container>
+      <test-container></test-container>
       <test-end-attempt>End Attempt</test-end-attempt>
       <test-next>Next</test-next>
       <test-submit>Submit</test-submit>

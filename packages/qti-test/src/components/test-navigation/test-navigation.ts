@@ -79,87 +79,24 @@ const DEFAULT_SAVE_INTERVAL = 10;
 export class TestNavigation extends LitElement {
   @property({ type: String }) identifier: string | undefined = undefined;
 
-  /**
-   * @deprecated Set `itemData` on `qti-test`. This is an alias for it: reading returns the test's,
-   * assigning replaces it and warns once. Removed in 11.
-   *
-   * Written before the navigation is inside a test, it waits and is handed over on connect.
-   */
-  public get initContext(): { identifier: string; [key: string]: any }[] {
-    return this.#owner()?.itemData ?? this.#pendingItemData ?? [];
+  /** The enclosing test's `qtiContext`, or a fresh one before the test is known. */
+  get #qtiContext(): QtiContext {
+    return this.#owner()?.qtiContext ?? newQtiContext();
   }
 
-  public set initContext(value: { identifier: string; [key: string]: any }[]) {
-    if (!this.#warnedInitContext) {
-      this.#warnedInitContext = true;
-      console.warn(
-        '[qti-components] `test-navigation.initContext` is deprecated and will be removed in 11. ' +
-          'Set `itemData` on `<qti-test>` instead; it is the same array.'
-      );
-    }
-    const owner = this.#owner();
-    if (owner) owner.itemData = value;
-    else {
-      this.#pendingItemData = value;
-      this.requestUpdate();
-    }
-  }
-
-  #pendingItemData?: { identifier: string; [key: string]: any }[];
-  #warnedInitContext = false;
-
-  /**
-   * @deprecated Set `qtiContext` on `qti-test`, which provides it. This is an alias for the
-   * enclosing test's: reading returns it, writing replaces it, so a host that has always set the
-   * shuffle seed here keeps working. Removed in the next major.
-   *
-   * Written before the navigation is inside a test, it waits and is handed over on connect.
-   */
-  public get qtiContext(): QtiContext {
-    return this.#owner()?.qtiContext ?? (this.#pendingQtiContext ??= newQtiContext());
-  }
-
-  public set qtiContext(value: QtiContext) {
-    if (!this.#warnedQtiContext) {
-      this.#warnedQtiContext = true;
-      console.warn(
-        '[qti-components] `test-navigation.qtiContext` is deprecated and will be removed in the next major ' +
-          'release. Set `qtiContext` on `<qti-test>` instead; it is the same value.'
-      );
-    }
-    this.#writeQtiContext(value);
-  }
-
-  #pendingQtiContext?: QtiContext;
-  #warnedQtiContext = false;
-
-  /** The write the library itself makes. Not the deprecated setter, so it never warns about itself. */
+  /** Writes the enclosing test's `qtiContext`. */
   #writeQtiContext(value: QtiContext): void {
     const owner = this.#owner();
     if (owner) owner.qtiContext = value;
-    else this.#pendingQtiContext = value;
   }
 
   /**
    * The `qti-test` this navigation is in, found through context so it works across shadow roots.
-   * A write made before it is known waits in `#pendingQtiContext` and is handed over on arrival.
    */
   #testHost = new ContextConsumer(this, {
     context: testHostContext,
     subscribe: true,
     callback: host => {
-      if (host && this.#pendingQtiContext) {
-        host.qtiContext = this.#pendingQtiContext;
-        this.#pendingQtiContext = undefined;
-      }
-      if (host && this.#pendingItemData) {
-        host.itemData = this.#pendingItemData;
-        this.#pendingItemData = undefined;
-      }
-      if (host && this.#pendingConfig) {
-        host.configContext = this.#pendingConfig;
-        this.#pendingConfig = undefined;
-      }
       if (host) this.#registerLinearNext(host);
     }
   });
@@ -369,7 +306,7 @@ export class TestNavigation extends LitElement {
       return { reason: rules.maySkip ? 'validate-responses' : 'allow-skipping', itemId: itemRefId };
     }
     if (session.numAttempts === 0 || this.#changed.has(itemRefId)) {
-      this.#assessmentItemFor(itemRefId)?.processResponse(true, this.#reportsValidityOnAttemptEnd);
+      this.#assessmentItemFor(itemRefId)?.processResponse(true, true);
     }
     return null;
   };
@@ -396,43 +333,6 @@ export class TestNavigation extends LitElement {
     return this.#config.value ?? {};
   }
 
-  /**
-   * Whether an attempt the candidate ends (End Attempt, Next in a linear individual part) reports
-   * validity: yes, so a too-few message shows then (`plans/qti-decisions.md` Q-26). The deprecated
-   * `reportValidityAfterScoring: false` is honoured until 11. A response change scored in the
-   * background and a time-up report only with `reportValidityAfterScoring: true`, as before.
-   */
-  get #reportsValidityOnAttemptEnd(): boolean {
-    return this.#options.reportValidityAfterScoring !== false;
-  }
-
-  /**
-   * @deprecated Set the options on `qti-test` (attributes, or its `configContext`). This is an
-   * alias for the enclosing test's: reading returns it, assigning merges into it, so options set
-   * here now reach the interactions, which they never did before. Removed in 11.
-   *
-   * Written before the navigation is inside a test, it waits and is handed over on connect.
-   */
-  public get configContext(): Readonly<ConfigContext> {
-    return this.#owner()?.configContext ?? { ...this.#pendingConfig };
-  }
-
-  public set configContext(value: Readonly<ConfigContext> | null | undefined) {
-    if (!this.#warnedConfigContext) {
-      this.#warnedConfigContext = true;
-      console.warn(
-        '[qti-components] `test-navigation.configContext` is deprecated and will be removed in 11. ' +
-          'Set the delivery options on `<qti-test>` instead: as attributes, or through its `configContext`.'
-      );
-    }
-    const owner = this.#owner();
-    if (owner) owner.configContext = value;
-    else this.#pendingConfig = { ...this.#pendingConfig, ...value };
-  }
-
-  #pendingConfig?: ConfigContext;
-  #warnedConfigContext = false;
-
   @state()
   @consume({ context: testContext, subscribe: true })
   protected _testContext?: TestContext;
@@ -449,14 +349,6 @@ export class TestNavigation extends LitElement {
   @state()
   @provide({ context: computedContext })
   protected computedContext: ComputedContext;
-
-  /**
-   * @deprecated Scoring follows `submission-mode` (roadmap 1, T6). Honoured until 11; in a part
-   * with simultaneous submission it adds nothing. Warns once when switched on.
-   */
-  @property({ type: Boolean, attribute: 'auto-score-items' }) autoScoreItems = false;
-
-  #warnedAutoScoreItems = false;
 
   #testElement: QtiAssessmentTest;
 
@@ -485,7 +377,6 @@ export class TestNavigation extends LitElement {
     this.addEventListener('qti-item-context-updated', this.#handleItemContextUpdated.bind(this));
 
     listenPublic(this, 'qc-test-end-attempt', this.#handleTestEndAttempt.bind(this));
-    listenPublic(this, 'qc-test-update-outcome', this.#handleTestUpdateOutcomeVariable.bind(this));
     listenPublic(this, 'qc-test-update-comment', this.#handleUpdateComment.bind(this));
   }
 
@@ -533,25 +424,13 @@ export class TestNavigation extends LitElement {
     );
   }
 
-  /**
-   * Moves the item's session on for its ended attempt. With `auto-score-items` every change is
-   * scored as an attempt, so the count is not the candidate's: it is taken, and the state stays.
-   */
+  /** Moves the item's session on for its ended attempt. */
   #endAttempt(itemContext: ItemContext): void {
     const facts = this.#sessionFacts().get(itemContext.identifier);
     if (!facts) return;
     const ended: ItemSessionFacts = { ...facts, ...attemptsOf(itemContext) };
     const previous = this.#sessions.get(itemContext.identifier);
-    this.#sessions.set(
-      itemContext.identifier,
-      this.autoScoreItems
-        ? {
-            state: previous?.state ?? followItemSession(undefined, ended).state,
-            numAttempts: ended.numAttempts,
-            adaptive: ended.adaptive
-          }
-        : endItemAttempt(previous, ended)
-    );
+    this.#sessions.set(itemContext.identifier, endItemAttempt(previous, ended));
   }
 
   /**
@@ -668,58 +547,20 @@ export class TestNavigation extends LitElement {
       );
       return;
     }
-    qtiAssessmentItemEl.processResponse(true, this.#reportsValidityOnAttemptEnd);
+    qtiAssessmentItemEl.processResponse(true, true);
   }
-
-  /** The deprecated `qc-test-update-outcome`: `qc-test-set-outcomes` with one outcome. Warns once. */
-  #handleTestUpdateOutcomeVariable(event: CustomEvent) {
-    if (!this.#warnedUpdateOutcome) {
-      this.#warnedUpdateOutcome = true;
-      console.warn(
-        '[qti-components] The `qc-test-update-outcome` request is deprecated and will be removed in 11. ' +
-          'Send `qc-test-set-outcomes` with `{ outcomes: [{ identifier, value }], itemId }` instead.'
-      );
-    }
-    const { assessmentItemRefId, outcomeVariableId, value } = event.detail ?? {};
-    if (!assessmentItemRefId || !outcomeVariableId) return;
-    // 9.x sent numbers (the scoring buttons did); an outcome value is a string.
-    const outcome = { identifier: outcomeVariableId, value: typeof value === 'number' ? String(value) : value };
-    this.#owner()?.setOutcomes([outcome], assessmentItemRefId);
-  }
-
-  #warnedUpdateOutcome = false;
 
   #handleInteractionChanged(_event: CustomEvent) {
     const itemRefId = this.#itemRefIdOf(_event.composedPath()[0]);
     if (itemRefId) this.#changed.add(itemRefId);
     // A part with simultaneous submission is a paper exam (decided 2026-12-01): every change is
     // scored in the background, without ending the attempt, and the results are held in the state
-    // until the part is submitted (Q-3), so a saved state always has them. `auto-score-items` adds
-    // nothing there. An item whose `SCORE` is `external-scored` is left alone, as
-    // `auto-score-items` left it: a run would reset the score a scorer gave.
+    // until the part is submitted (Q-3), so a saved state always has them. An item whose `SCORE` is
+    // `external-scored` is left alone: a run would reset the score a scorer gave.
     if (this.#submissionModeOf(itemRefId) === 'simultaneous') {
       const computedItem = this.computedItemFor(itemRefId!);
       if (computedItem?.rules?.done || computedItem?.externalScored) return;
       this.#holdScore(itemRefId!, this.#assessmentItemFor(itemRefId));
-      return;
-    }
-    // Its time is up: a change is not scored (QTI 3 info model §7.40).
-    if (this.autoScoreItems && !(itemRefId && this.#timedUp.has(itemRefId))) {
-      const assessmentItem = (_event.composedPath()[0] as HTMLElement).closest<QtiAssessmentItem>(
-        'qti-assessment-item'
-      );
-      // Autoscoring resolves the item from the event's own path, so a change
-      // raised outside an assessment item has nothing to score.
-      if (!assessmentItem) return;
-      const scoreOutcomeIdentifier = assessmentItem.variables.find(v => v.identifier === 'SCORE') as OutcomeVariable;
-      if (
-        scoreOutcomeIdentifier &&
-        scoreOutcomeIdentifier.externalScored === null &&
-        assessmentItem.adaptive === 'false'
-      ) {
-        const reportValidityAfterScoring = this.#options.reportValidityAfterScoring === true ? true : false;
-        assessmentItem.processResponse(true, reportValidityAfterScoring);
-      }
     }
   }
 
@@ -738,8 +579,8 @@ export class TestNavigation extends LitElement {
     this.#timeUpsSent.clear();
     this.#pendingTimeUp = null;
     // Set the testIdentifier in qtiContext if not already set
-    if (!this.qtiContext.QTI_CONTEXT?.testIdentifier) {
-      const currentContext = this.qtiContext.QTI_CONTEXT || {
+    if (!this.#qtiContext.QTI_CONTEXT?.testIdentifier) {
+      const currentContext = this.#qtiContext.QTI_CONTEXT || {
         testIdentifier: '',
         candidateIdentifier: 'not set',
         environmentIdentifier: 'default'
@@ -763,7 +604,7 @@ export class TestNavigation extends LitElement {
         this.#writeQtiContext({
           QTI_CONTEXT: {
             ...defaultValues, // Default values first
-            ...this.qtiContext.QTI_CONTEXT // Runtime values override defaults
+            ...this.#qtiContext.QTI_CONTEXT // Runtime values override defaults
           }
         });
       }
@@ -798,7 +639,7 @@ export class TestNavigation extends LitElement {
       testContext: this._testContext,
       sessionContext: this._sessionContext,
       infoItemCategory: this.#options.infoItemCategory,
-      itemData: this.initContext,
+      itemData: this.#owner()?.itemData ?? [],
       partSubmitted: testPartIdentifier => this.#testHost.value?.partSubmitted(testPartIdentifier) ?? false,
       optimality: this.#optimality,
       lifecycle: new Map([...this.#sessions].map(([identifier, session]) => [identifier, session.state])),
@@ -869,8 +710,7 @@ export class TestNavigation extends LitElement {
     const toScore = pending.closed.filter(id => this.#scoresAtTimeUp(id));
     this.#submitTimedUpSimultaneous(pending.closed, pending.timeUps);
     for (const id of pending.closed) this.#timedUp.add(id);
-    const reportValidityAfterScoring = this.#options.reportValidityAfterScoring === true;
-    for (const id of toScore) this.#assessmentItemFor(id)?.processResponse(true, reportValidityAfterScoring);
+    for (const id of toScore) this.#assessmentItemFor(id)?.processResponse(true, false);
     for (const up of pending.timeUps) {
       this.#timeUpsSent.add(`${up.scope}:${up.identifier}`);
       dispatchPublic(this, 'qc-test-time-up', up);
@@ -983,13 +823,6 @@ export class TestNavigation extends LitElement {
 
   /* On every change of the candidate's state, the context is derived again. */
   protected override willUpdate(_changedProperties: PropertyValues): void {
-    if (_changedProperties.has('autoScoreItems') && this.autoScoreItems && !this.#warnedAutoScoreItems) {
-      this.#warnedAutoScoreItems = true;
-      console.warn(
-        '[qti-components] `auto-score-items` on `<test-navigation>` is deprecated and will be removed in 11. ' +
-          "Scoring follows each test part's `submission-mode`; in a part with simultaneous submission it adds nothing."
-      );
-    }
     if (!this.#model) return;
     this.computedContext = this.#derive();
     this.dispatchEvent(
@@ -1067,13 +900,9 @@ export class TestNavigation extends LitElement {
       // A simultaneous part ends attempts only when it is submitted, so its end-attempt
       // interactions are off (decided 2026-12-01).
       if (entry?.simultaneous) this.#disableEndAttemptInteractions(element);
-      // The session is over (closed, or in review or solution). With `auto-score-items` every change
-      // is scored as an attempt, so the count is not the candidate's and locks nothing; in a
-      // simultaneous part it is built in and never counts, so the session decides. A session whose
-      // time is up is over in any part, also a simultaneous one (QTI 3 info model §7.40).
-      const used =
-        this.#timedUp.has(itemRef.identifier) ||
-        ((entry?.simultaneous || !this.autoScoreItems) && entry?.item.rules?.done === true);
+      // The session is over (closed, or in review or solution). A session whose time is up is over in
+      // any part, also a simultaneous one (QTI 3 info model §7.40).
+      const used = this.#timedUp.has(itemRef.identifier) || entry?.item.rules?.done === true;
       if (used && !element.disabled) {
         element.disabled = true;
         this.#lockedItems.add(element);

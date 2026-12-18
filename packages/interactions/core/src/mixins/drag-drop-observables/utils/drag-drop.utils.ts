@@ -43,8 +43,7 @@ export function isDraggableDisabled(target: HTMLElement | null | undefined): boo
  * - `return-target` — where a re-dragged placed chip goes back to on an invalid drop.
  *
  * `lifted` and `used` are distinct: a theme may want a dashed outline while lifted and a solid inset
- * box once used. Each is set with its old name too (`dragging`, `placeholder`, `return-anchor`) for
- * one major; see `STATE_ALIASES` in qti-base.
+ * box once used.
  */
 export type DragChipState = 'lifted' | 'used' | 'return-target';
 
@@ -99,18 +98,10 @@ export function isDragChipHidden(el: HTMLElement | null | undefined): boolean {
  * `drag-active` — a drag is in progress and this target could receive it
  * `drag-over`   — the dragged chip is currently over this target
  *
- * Each is written with its old spelling too, for one major: `drag-active` was `active` + `enabled`
- * (always set together, never painted apart), `drag-over` was `hover`. `full` is new; it replaces
- * the `disabled` attribute, which `setDropFull` still writes because the drag code reads it.
+ * `full` replaces the `disabled` attribute, which `setDropFull` still writes because the drag code
+ * reads it.
  */
 export type DropFlag = 'filled' | 'full' | 'drag-active' | 'drag-over';
-
-const DROP_FLAG_ALIASES: Readonly<Record<DropFlag, readonly string[]>> = {
-  filled: [],
-  full: [],
-  'drag-active': ['active', 'enabled'],
-  'drag-over': ['hover']
-};
 
 /**
  * Set a flag on a drop target, in the only spelling that element can carry.
@@ -132,15 +123,12 @@ const DROP_FLAG_ALIASES: Readonly<Record<DropFlag, readonly string[]>> = {
 export function setDropFlag(el: HTMLElement | null | undefined, flag: DropFlag, on: boolean): void {
   if (!el) return;
 
-  const names = [flag, ...DROP_FLAG_ALIASES[flag]];
-  for (const name of names) {
-    if (on) el.setAttribute(name, '');
-    else el.removeAttribute(name);
-  }
+  if (on) el.setAttribute(flag, '');
+  else el.removeAttribute(flag);
 
   const states = internalsOf(el)?.states;
   if (states) {
-    setState(states, flag, on, DROP_FLAG_ALIASES[flag]);
+    setState(states, flag, on);
     return;
   }
 
@@ -148,10 +136,8 @@ export function setDropFlag(el: HTMLElement | null | undefined, flag: DropFlag, 
   // A drop target or the bank (`<slot part="bank">`) takes the token; every selector that reads
   // either part is a `~=` match, so a second token changes nothing else.
   if (!tokens.has('drop') && !tokens.has('bank')) return;
-  for (const name of names) {
-    if (on) tokens.add(name);
-    else tokens.delete(name);
-  }
+  if (on) tokens.add(flag);
+  else tokens.delete(flag);
   el.setAttribute('part', [...tokens].join(' '));
 }
 
@@ -217,58 +203,4 @@ export function getMatchMaxValue(draggables: HTMLElement[], identifier: string):
 
   const matchMax = element.getAttribute('match-max');
   return matchMax ? parseInt(matchMax, 10) || 0 : 1;
-}
-
-/**
- * @deprecated No longer used in production. DragDropSlottedMixin now derives placement once,
- * in `syncDragDropState()`, and publishes it on `dragDropContext`. Kept only because its spec
- * documents the exact counting semantics that method reproduces:
- * response uses the structural selector, capacity uses max(selector, [data-draggable]).
- * Delete once drop targets render from the context.
- */
-export function isDroppableAtCapacity(droppable: HTMLElement, draggablesSelector: string): boolean {
-  const parsedMatchMax = parseInt(droppable.getAttribute('match-max') || '1', 10);
-  const matchMax = Number.isNaN(parsedMatchMax) ? 1 : parsedMatchMax;
-  if (matchMax === 0) return false;
-
-  const selectorMatches = droppable.querySelectorAll(draggablesSelector);
-  const attributeMatches = droppable.querySelectorAll('[data-draggable="true"]');
-  const current = Math.max(selectorMatches.length, attributeMatches.length);
-
-  return current >= matchMax;
-}
-
-/**
- * @deprecated No longer used in production. DragDropSlottedMixin now derives placement once,
- * in `syncDragDropState()`, and publishes it on `dragDropContext`. Kept only because its spec
- * documents the exact counting semantics that method reproduces:
- * response uses the structural selector, capacity uses max(selector, [data-draggable]).
- * Delete once drop targets render from the context.
- */
-export function countTotalAssociations(droppables: HTMLElement[], draggablesSelector: string): number {
-  return droppables.reduce((total, droppable) => {
-    const selectorMatches = droppable.querySelectorAll(draggablesSelector).length;
-    const attributeMatches = droppable.querySelectorAll('[data-draggable="true"]').length;
-    return total + Math.max(selectorMatches, attributeMatches);
-  }, 0);
-}
-
-/**
- * @deprecated No longer used in production. DragDropSlottedMixin now derives placement once,
- * in `syncDragDropState()`, and publishes it on `dragDropContext`. Kept only because its spec
- * documents the exact counting semantics that method reproduces:
- * response uses the structural selector, capacity uses max(selector, [data-draggable]).
- * Delete once drop targets render from the context.
- */
-export function collectResponseData(droppables: HTMLElement[], draggablesSelector: string): string[] {
-  return droppables
-    .map(droppable => {
-      const draggablesInDroppable = Array.from(droppable.querySelectorAll<HTMLElement>(draggablesSelector));
-      const identifiers = draggablesInDroppable
-        .map(element => element.getAttribute('identifier'))
-        .filter((identifier): identifier is string => Boolean(identifier));
-      const droppableIdentifier = droppable.getAttribute('identifier');
-      return identifiers.map(id => `${id} ${droppableIdentifier}`);
-    })
-    .flat();
 }

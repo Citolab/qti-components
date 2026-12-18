@@ -15,7 +15,7 @@ the entries below say which.
 
 ### Config option renamed (8.0)
 
-Status: deprecated; the old name still works
+Status: deprecated; the old name still works — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `configContext.disableAfterIfMaxChoicesReached`
 Do: rename to `disableAtMaxChoices` (`assessment.tsx:468-471`; from 10.0, see the phase 6 entry). `reportValidityAfterScoring` stays.
 Evidence: read, not run
@@ -157,7 +157,7 @@ Evidence: read from `assessment.tsx:1063-1071`, not run
 
 ### Public events renamed `qc-*` (feat/parts-states-vocabulary)
 
-Status: breaking for the 7.x names; `cito-*` deprecated, still sent for one major
+Status: breaking for the 7.x names; `cito-*` deprecated, still sent for one major — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `qti-interaction-changed`, `qti-outcome-changed`
 Do: listen to and dispatch the `qc-*` names (`cito-test-navigate` → `qc-test-navigate`, `cito-test-rendered` →
 `qc-test-rendered`, `cito-item-response-changed` → `qc-item-response-changed`, …; same `detail`). The `cito-*`
@@ -414,7 +414,7 @@ Evidence: read from qti-components source and `apps/examenkompas/src/lib/ui/comp
 
 ### `src` on `qti-test`; `test-url` on `test-container` deprecated (roadmap 5 phase 2)
 
-Status: recommended (deprecated alias until 11)
+Status: recommended (deprecated alias until 11) — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `test-container` `test-url`
 Do: move `test-url={testUrl}` from `<test-container>` (`assessment.tsx:975`) to
 `<qti-test src={testUrl}>` (`assessment.tsx:448`). `test-url` keeps loading the test until 11, with
@@ -471,7 +471,7 @@ Evidence: read from qti-components source; the host's tests were not checked for
 
 ### Options against QTI: `auto-score-items` and `reportValidityAfterScoring` deprecated (roadmap 5, phase 5)
 
-Status: deprecated in 10.0 (both still work and warn once), removed in 11
+Status: deprecated in 10.0 (both still work and warn once), removed in 11 — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `auto-score-items` and `configContext` on `test-navigation` (`reportValidityAfterScoring`,
 `disableAfterIfMaxChoicesReached`)
 Do: nothing yet. Then:
@@ -559,7 +559,7 @@ Evidence: read from `assessment.tsx:1063-1071` (own CSS on the verdict badges), 
 
 ### `setOutcomes` replaces `updateOutcomeVariable` and `setOutcomeVariable` (roadmap 5, phase 6)
 
-Status: recommended; nothing breaks (the old names stay as deprecated aliases for one major, and
+Status: recommended; nothing breaks (the old names stay as deprecated aliases for one major, and — removed in 10.0, see “10.0 without the 9.x names” below
 `updateItemVariables` is not deprecated)
 Members: `updateItemVariables`, `setOutcomes` (new, on `qti-test` and `qti-item`)
 Do: nothing. The host uses neither `updateOutcomeVariable` nor `setOutcomeVariable` (searched). It
@@ -574,7 +574,7 @@ for `updateOutcomeVariable`, `setOutcomeVariable` and `updateItemVariables`, not
 
 ### Delivery options are attributes; `test-navigation.configContext` reaches the items (roadmap 5, phase 6)
 
-Status: behaviour change; deprecated
+Status: behaviour change; deprecated — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `configContext` on `test-navigation` (`disableAfterIfMaxChoicesReached`, `reportValidityAfterScoring`)
 Do: move the options to `qti-test`, as attributes or its `configContext`, and rename
 `disableAfterIfMaxChoicesReached` to `disableAtMaxChoices`: `<qti-test disable-at-max-choices>`.
@@ -586,7 +586,7 @@ Evidence: read from `apps/examenkompas/src/lib/ui/components/examen/assessment.t
 
 ### `itemData` on `qti-test` replaces `initContext`; `setOutcomes` ships (roadmap 5, phase 6)
 
-Status: deprecated; recommended
+Status: deprecated; recommended — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `initContext` (on `test-navigation`), `itemData` (new, on `qti-test`), `setOutcomes`
 Do: move the `initContext={navItems.map(…)}` prop (`assessment.tsx:453`) from `<test-navigation>`
 to `<qti-test>` as `itemData={…}`, the same array; `initContext` is now an alias of it and warns
@@ -596,7 +596,7 @@ Evidence: read from `apps/examenkompas/src/lib/ui/components/examen/assessment.t
 
 ### What you import is public; element classes as types (roadmap 5, phase 10)
 
-Status: recommended; `TestContext` and `ItemContext` deprecated
+Status: recommended; `TestContext` and `ItemContext` deprecated — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `QtiContentBody`, `QtiRubricBlock`, `TestContext`, `ItemContext` (root); `IQtiTest` (`/qti-test`); `CustomElements` (`/react`); `qtiTransformItem`, `transformItemApi`, `transformTestApi`
 Do: nothing for 10.0. host-api.md now lists all of these, so they are not stripped from the
 `.d.ts`. The element classes are public as types only. `TestContext` and `ItemContext` go with
@@ -608,7 +608,7 @@ Evidence: read from `apps/examenkompas/src/app/global.tsx:5`, `src/lib/data/inte
 
 ### `testContext` and `sessionContext` deprecated; `view` on `qti-test` (roadmap 5, phase 10)
 
-Status: deprecated; `view` recommended
+Status: deprecated; `view` recommended — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `qtiTest.testContext` (read), `on-test-switch-view` / `cito-test-switch-view` (dispatched)
 Do: nothing for 10.0. Before 11, read each item's variables for the navigation
 (`assessment.tsx:325-345`) from `computedContext` or `qtiTest.state` instead of `testContext`, and
@@ -754,3 +754,24 @@ Do: where the host names the type of an item in `state.test.items`, import `QtiI
 `@citolab/qti-components` (or `@qti-components/base`) instead. The shape is the same, plus an optional
 `seed` that only a standalone `<qti-item>` fills; a stored state needs no change. No alias.
 Evidence: read from the `QtiTestStateItem` entries above, not run
+
+### 10.0 without the 9.x names (roadmap 5, phase 26 part A)
+
+Status: breaking
+Members: `testContext` / `TestContext` / `ItemContext`, `:state(correct-response)`, `test-url`,
+`reportValidityAfterScoring`, `postLoadTransformCallback`, `postLoadTestTransformCallback`,
+`initContext`, `disableAfterIfMaxChoicesReached`, `auto-score-items`, `::part(drags)`, `cito-*`
+Do: The rows of `plans/host-api.md` → Removed in 10.0 are the whole map. Nothing below warns any more:
+an old name is not sent, not handled, not read; a removed property is simply not there.
+
+- `testContext` and `sessionContext` are gone from `qti-test`: reading gives `undefined`, and
+  assigning sets a plain property that the test ignores. Persist and resume with `state`, read one item with
+  `qtiTest.item(id)`. The types stay exported.
+- `:state(correct-response)` (6) → `:state(answer-key)`; `::part(drags)` → `::part(bank)`.
+- `test-url` → `src` on `qti-test`; `initContext` → `itemData` on `qti-test`.
+- `reportValidityAfterScoring` is ignored; `disableAfterIfMaxChoicesReached` → `disableAtMaxChoices`;
+  `auto-score-items` → nothing (scoring follows `submission-mode`).
+- Both transform callbacks → `qc-item-transform` / `qc-test-transform` listeners.
+- The three `cito-` names → their `qc-*` name.
+
+Evidence: counted by searching the source (2026-12-18), not run

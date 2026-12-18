@@ -16,75 +16,48 @@
 :root,
 :host,
 [data-qti-theme] {
-  /* Inputs, read once. `--qc-*` (and `--cito-*`, its old name, for one major) are the theme's public inputs
+  /* Inputs, read once. `--qc-*` are the theme's public inputs
       (CONTRACT.md §8): never declared here, so a value set anywhere above inherits into every shadow root.
       Each is read once into the `--qti-*` name every rule uses, with the default theme as the fallback. */
   /* tokens:start — generated from packages/qti-theme/src/tokens/qc.tokens.json by `pnpm run tokens`. Edit that file, not these lines. */
-  --qti-color-base-100: var(
-    --qc-color-base-100,
-    var(--cito-color-base-100, light-dark(oklch(100% 0 none), oklch(20% 0 none)))
-  );
-  --qti-color-base-content: var(
-    --qc-color-base-content,
-    var(--cito-color-base-content, light-dark(oklch(21% 0 none), oklch(96% 0 none)))
-  );
-  --qti-color-primary: var(
-    --qc-color-primary,
-    var(--cito-color-primary, light-dark(oklch(21% 0 none), oklch(96% 0 none)))
-  );
-  --qti-color-primary-content: var(
-    --qc-color-primary-content,
-    var(--cito-color-primary-content, light-dark(oklch(100% 0 none), oklch(21% 0 none)))
-  );
-  --qti-color-neutral: var(
-    --qc-color-neutral,
-    var(--cito-color-neutral, light-dark(oklch(17.76% 0 none), oklch(92% 0 none)))
-  );
-  --qti-color-neutral-content: var(
-    --qc-color-neutral-content,
-    var(--cito-color-neutral-content, light-dark(oklch(100% 0 none), oklch(17.76% 0 none)))
-  );
-  --qti-color-chip: var(--qc-color-chip, var(--cito-color-chip, var(--qti-color-base-100)));
+  --qti-color-base-100: var(--qc-color-base-100, light-dark(oklch(100% 0 none), oklch(20% 0 none)));
+  --qti-color-base-content: var(--qc-color-base-content, light-dark(oklch(21% 0 none), oklch(96% 0 none)));
+  --qti-color-primary: var(--qc-color-primary, light-dark(oklch(21% 0 none), oklch(96% 0 none)));
+  --qti-color-primary-content: var(--qc-color-primary-content, light-dark(oklch(100% 0 none), oklch(21% 0 none)));
+  --qti-color-neutral: var(--qc-color-neutral, light-dark(oklch(17.76% 0 none), oklch(92% 0 none)));
+  --qti-color-neutral-content: var(--qc-color-neutral-content, light-dark(oklch(100% 0 none), oklch(17.76% 0 none)));
+  --qti-color-chip: var(--qc-color-chip, var(--qti-color-base-100));
   --qti-grip-width: var(--qc-size-drag-icon, 0.25em);
   --qti-grip-mask: var(
     --qc-icon-drag,
-    var(
-      --cito-icon-drag,
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 16'%3E%3Ccircle cx='2' cy='3' r='1.4'/%3E%3Ccircle cx='2' cy='8' r='1.4'/%3E%3Ccircle cx='2' cy='13' r='1.4'/%3E%3C/svg%3E")
-    )
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 16'%3E%3Ccircle cx='2' cy='3' r='1.4'/%3E%3Ccircle cx='2' cy='8' r='1.4'/%3E%3Ccircle cx='2' cy='13' r='1.4'/%3E%3C/svg%3E")
   );
   --qti-drag-lift: var(
     --qc-shadow-chip,
-    var(
-      --cito-shadow-chip,
-      0 calc(2 * var(--qti-border-width)) 0
-        color-mix(in oklab, var(--qti-color-base-content) calc(var(--qti-depth) * 20%), transparent)
-    )
+    0 calc(2 * var(--qti-border-width)) 0
+      color-mix(in oklab, var(--qti-color-base-content) calc(var(--qti-depth) * 20%), transparent)
   );
   --qti-border-color: var(
     --qc-color-border,
-    var(--cito-color-border, color-mix(in oklab, var(--qti-color-base-content) 45%, var(--qti-color-base-100)))
+    color-mix(in oklab, var(--qti-color-base-content) 45%, var(--qti-color-base-100))
   );
   --qti-color-focus: var(
     --qc-color-focus,
-    var(
-      --cito-color-focus,
-      var(--qc-color-primary, var(--cito-color-primary, light-dark(oklch(60% 0.15 250), oklch(72% 0.13 250))))
-    )
+    var(--qc-color-primary, light-dark(oklch(60% 0.15 250), oklch(72% 0.13 250)))
   );
-  --qti-color-info: var(--qc-color-info, var(--cito-color-info, oklch(56.14% 0.1437 245.8)));
-  --qti-color-success: var(--qc-color-success, var(--cito-color-success, oklch(53.64% 0.166 139.96)));
-  --qti-color-warning: var(--qc-color-warning, var(--cito-color-warning, oklch(79.62% 0.1708 71.71)));
-  --qti-color-error: var(--qc-color-error, var(--cito-color-error, oklch(56.75% 0.2329 29.23)));
-  --qti-radius-field: var(--qc-radius-field, var(--cito-radius-field, 0.2rem));
-  --qti-radius-selector: var(--qc-radius-selector, var(--cito-radius-selector, var(--qti-border-radius)));
-  --qti-radius-box: var(--qc-radius-box, var(--cito-radius-box, var(--qti-border-radius)));
-  --qti-border-width: var(--qc-border-width, var(--cito-border-width, 1px));
+  --qti-color-info: var(--qc-color-info, oklch(56.14% 0.1437 245.8));
+  --qti-color-success: var(--qc-color-success, oklch(53.64% 0.166 139.96));
+  --qti-color-warning: var(--qc-color-warning, oklch(79.62% 0.1708 71.71));
+  --qti-color-error: var(--qc-color-error, oklch(56.75% 0.2329 29.23));
+  --qti-radius-field: var(--qc-radius-field, 0.2rem);
+  --qti-radius-selector: var(--qc-radius-selector, var(--qti-border-radius));
+  --qti-radius-box: var(--qc-radius-box, var(--qti-border-radius));
+  --qti-border-width: var(--qc-border-width, 1px);
   --qti-spacing: var(--qc-spacing, 0.5rem);
-  --qti-size-selector: var(--qc-size-selector, var(--cito-size-selector, 0.25em));
-  --qti-size-field: var(--qc-size-field, var(--cito-size-field, 0.125rem));
+  --qti-size-selector: var(--qc-size-selector, 0.25em);
+  --qti-size-field: var(--qc-size-field, 0.125rem);
   --qti-field-line-height: var(--qc-line-height, 1.5);
-  --qti-depth: var(--qc-depth, var(--cito-depth, 0));
+  --qti-depth: var(--qc-depth, 0);
   --qti-motion: var(--qc-motion, 1);
   --qti-border-style: var(--qc-border-style, solid);
   /* tokens:end */

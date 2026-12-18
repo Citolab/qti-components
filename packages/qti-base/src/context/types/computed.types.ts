@@ -156,7 +156,7 @@ export type ComputedItem = Readonly<
     /** The item-ref's `qti-time-limits` against this instance's `duration`; absent when it declares none. */
     time?: ComputedTimeLimit;
     /**
-     * The host's own fields for this item (`initContext` on `test-navigation`), as given, without the
+     * The host's own fields for this item (`itemData` on `qti-test`), as given, without the
      * `identifier` that matched them; `{}` when the host gives none. Only here: a host field never
      * replaces a field the test, the item or the candidate's state gives, whatever its name.
      */
@@ -216,7 +216,7 @@ export type ComputedTestPart = {
  * The test as plugins and hosts read it: the tree of the `qti-assessment-test` (test parts, sections
  * nested as the test nests them, item-refs in document order) with the resolved rules, facts about
  * each item and the candidate's state. Provided by `test-navigation`, which derives it anew on every
- * update from the test, the item facts, the candidate's state and `initContext`; never edited, so
+ * update from the test, the item facts, the candidate's state and `itemData`; never edited, so
  * read it and do not write to it (a write is gone at the next update). For flat reading,
  * `@qti-components/test` exports `itemsInOrder`, `sectionsInOrder`, `activeTestPart`,
  * `activeSection` and `activeItem`.

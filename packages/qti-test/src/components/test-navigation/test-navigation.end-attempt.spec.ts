@@ -65,7 +65,7 @@ describe('TestNavigation event handlers without a loaded test', () => {
     (nav as unknown as { _sessionContext: unknown })._sessionContext = { navItemRefId: 'item1' };
   };
 
-  const candidateEvents = ['qc-test-end-attempt', 'qc-test-update-outcome'];
+  const candidateEvents = ['qc-test-end-attempt'];
 
   it.each(candidateEvents)('handles %s without a connected test', async eventName => {
     const nav = await mountNavigation();
@@ -99,24 +99,6 @@ describe('TestNavigation event handlers without a loaded test', () => {
     nav.dispatchEvent(
       new CustomEvent(eventName, { detail: { assessmentItemRefId: 'item1', outcomeVariableId: 'SCORE', value: '1' } })
     );
-    await nav.updateComplete;
-
-    expect(onError).not.toHaveBeenCalled();
-  });
-
-  /**
-   * Autoscoring resolves the item from the event's own path rather than the
-   * session context, so it has its own way of finding nothing: an interaction
-   * change that did not come from inside an assessment item.
-   */
-  it('handles qc-item-response-changed raised outside an assessment item while autoscoring', async () => {
-    const nav = await mountNavigation();
-    nav.autoScoreItems = true;
-    setSessionContext(nav);
-    connectTest(nav, { processResponse: vi.fn() });
-    await nav.updateComplete;
-
-    nav.dispatchEvent(new CustomEvent('qc-item-response-changed', { detail: {} }));
     await nav.updateComplete;
 
     expect(onError).not.toHaveBeenCalled();

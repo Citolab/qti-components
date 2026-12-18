@@ -93,7 +93,6 @@ export interface OutcomesChangedDetails {
 
 // @public
 export interface PublicEventDeclaration {
-    deprecated?: string | readonly string[];
     // (undocumented)
     kind: 'request' | 'notification';
     // (undocumented)
@@ -147,6 +146,7 @@ export class QtiAssessmentItem extends LitElement {
     get itemContext(): Readonly<ItemContext>;
     // @internal
     get persistableState(): QtiItemState;
+    // @internal
     processResponse(countNumAttempts?: boolean, reportValidityAfterScoring?: boolean): boolean;
     readonly: boolean;
     // (undocumented)
@@ -155,17 +155,11 @@ export class QtiAssessmentItem extends LitElement {
     reportAttemptEnded(): void;
     // (undocumented)
     reportValidity(): void;
-    // (undocumented)
+    // @internal
     resetResponses(): void;
-    // Warning: (ae-missing-getter) The property "responses" has a setter but no getter.
-    //
-    // @deprecated (undocumented)
-    set responses(myResponses: ResponseInteraction[]);
     // @internal
     scoreResponse(): OutcomeEntry[] | null;
     setOutcomes(outcomes: readonly OutcomeEntry[]): void;
-    // @deprecated (undocumented)
-    setOutcomeVariable(identifier: string, value: string | string[] | undefined): void;
     // (undocumented)
     get state(): ItemContext['state'];
     set state(value: ItemContext['state']);
@@ -177,8 +171,6 @@ export class QtiAssessmentItem extends LitElement {
     get title(): string;
     set title(value: string);
     updateCorrectResponse(identifier: string, value: string | string[] | undefined): void;
-    // @deprecated (undocumented)
-    updateOutcomeVariable(identifier: string, value: string | string[] | undefined): void;
     updateResponseVariable(identifier: string, value: string | string[] | undefined): void;
     updateTemplateVariable(identifier: string, value: string | string[] | undefined): void;
     // (undocumented)

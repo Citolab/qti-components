@@ -26,7 +26,7 @@ Hosts style with tokens only (`plans/host-api-decisions.md` → Decided, 2026-12
 `--button-*` slots and the component tokens are host API; parts, states and the layers (brand
 included) are ours.
 
-- Rename or removal of a token → major (`next`), old name aliased for one major, host-migration
+- Rename or removal of a token → major (`next`), no alias, host-migration
   entries. A part, state or layer change is no break for hosts.
 - New token → minor. Changed default look → minor, under "Look" in the changeset.
 

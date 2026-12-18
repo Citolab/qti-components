@@ -3,6 +3,8 @@ import '@citolab/qti-components';
 import { html, nothing, render } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { SESSION_CONTEXT } from '@qti-components/base/internal';
+
 import type { TemplateResult } from 'lit';
 import type { QtiAssessmentItem } from '@qti-components/elements';
 import type { QtiTest } from '../qti-test/qti-test';
@@ -20,10 +22,10 @@ import type { QtiTestState } from '../../types/qti-test-state';
 
 const testMarkup = (
   refs: TemplateResult,
-  { autoScore = false, submissionMode = 'individual', sectionSubmissionMode = undefined as string | undefined } = {}
+  { submissionMode = 'individual', sectionSubmissionMode = undefined as string | undefined } = {}
 ) => html`
   <qti-test>
-    <test-navigation ?auto-score-items=${autoScore}>
+    <test-navigation>
       <test-end-attempt id="end-1" item="ITEM-1">Nakijken</test-end-attempt>
       <test-end-attempt id="end-2" item="ITEM-2">Nakijken</test-end-attempt>
       <test-container>
@@ -121,7 +123,12 @@ describe('test-navigation disables an item whose attempts are used', () => {
     // Both items on screen, as with navigate="section"; ITEM-1 is the active one.
     itemRef('ITEM-1').xmlDoc = itemDoc('ITEM-1', adaptive);
     itemRef('ITEM-2').xmlDoc = itemDoc('ITEM-2', adaptive);
-    qtiTest.sessionContext = { ...qtiTest.sessionContext, navPartId: 'P1', navSectionId: 'S1', navItemRefId: 'ITEM-1' };
+    qtiTest[SESSION_CONTEXT] = {
+      ...qtiTest[SESSION_CONTEXT],
+      navPartId: 'P1',
+      navSectionId: 'S1',
+      navItemRefId: 'ITEM-1'
+    };
     await settle();
   };
 
@@ -211,15 +218,6 @@ describe('test-navigation disables an item whose attempts are used', () => {
     expect(item('ITEM-2').disabled).toBe(true);
     expect(interaction('ITEM-2').disabled).toBe(true);
     // ITEM-1 is the active item, and has not ended an attempt.
-    expect(item('ITEM-1').disabled).toBeFalsy();
-    expect(interaction('ITEM-1').disabled).toBe(false);
-  });
-
-  it('locks nothing with auto-score-items, where every change is scored as an attempt', async () => {
-    await mount(testMarkup(refs(), { autoScore: true }));
-
-    await endAttempt('ITEM-1');
-
     expect(item('ITEM-1').disabled).toBeFalsy();
     expect(interaction('ITEM-1').disabled).toBe(false);
   });

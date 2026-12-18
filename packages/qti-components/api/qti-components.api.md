@@ -193,10 +193,6 @@ export interface Condition extends Element {
 // @public
 export interface ConfigContext {
     allowReorder?: boolean;
-    // @deprecated (undocumented)
-    disableAfterIfMaxChoicesReached?: boolean;
-    // @deprecated (undocumented)
-    disableAfterMaxReached?: boolean;
     disableAtMaxChoices?: boolean;
     infoItemCategory?: string;
     inlineChoiceAutosize?: boolean;
@@ -208,8 +204,6 @@ export interface ConfigContext {
         allow?: string;
     };
     pciSandbox?: string;
-    // @deprecated
-    reportValidityAfterScoring?: boolean;
     timingSaveInterval?: number;
     validationDisplayMode?: ValidationDisplayMode;
 }
@@ -296,10 +290,6 @@ export const getManifestInfo: (manifestURL: string) => Promise<ManifestInfo>;
 export interface IMyQtiTest {
     // (undocumented)
     configContext: ConfigContext;
-    // @deprecated (undocumented)
-    sessionContext: Readonly<SessionContext>;
-    // @deprecated (undocumented)
-    testContext: Readonly<TestContext>;
     // Warning: (ae-forgotten-export) The symbol "ItemVariableValue_2" needs to be exported by the entry point index.d.ts
     updateItemVariables(itemRefID: string, variables: readonly ItemVariableValue_2[], state?: ItemContext['state']): void;
     view: View;
@@ -421,7 +411,7 @@ export class ItemContainer extends LitElement {
     protected updated(changed: PropertyValues): void;
 }
 
-// @public @deprecated
+// @public
 export interface ItemContext {
     comment?: string;
     disabled?: boolean;
@@ -574,15 +564,9 @@ export interface ITestNavigationMixin {
         isComplete: boolean;
     };
     // (undocumented)
-    navigate: 'item' | 'section' | null;
+    navigate: 'item' | 'section';
     // (undocumented)
     navigateTo(type: 'item' | 'section', id?: string): void;
-    // @deprecated
-    postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
-    // Warning: (ae-forgotten-export) The symbol "PostLoadTransformCallback_2" needs to be exported by the entry point index.d.ts
-    //
-    // @deprecated
-    postLoadTransformCallback: PostLoadTransformCallback_2 | null;
     // (undocumented)
     requestTimeout: number;
     // (undocumented)
@@ -598,7 +582,10 @@ export interface ITestProcessingMixin {
     // (undocumented)
     outcomeProcessing(): boolean;
     // (undocumented)
-    updateOutcomeVariable(identifier: string, value: string | string[] | undefined): void;
+    setOutcomes(outcomes: readonly {
+        identifier: string;
+        value: string | string[] | null | undefined;
+    }[], itemId?: string): void;
 }
 
 // @public (undocumented)
@@ -737,12 +724,6 @@ export interface OutcomeVariableResult {
 export const pluginState: <K extends keyof QtiTestPluginState_2 & string>(context: Pick<ComputedContext, "plugins"> | undefined, plugin: K) => QtiTestPluginState_2[K] | undefined;
 
 // @public
-export type PostLoadTestTransformCallback = (transformer: transformTestApi, testElement: QtiAssessmentTest) => transformTestApi | Promise<transformTestApi>;
-
-// @public
-export type PostLoadTransformCallback = (transformer: transformItemApi, itemRef: QtiAssessmentItemRef) => transformItemApi | Promise<transformItemApi>;
-
-// @public
 export interface PublicCorrectionEventMap {
     'qc-item-show-candidate-correction': CustomEvent<{
         show: boolean;
@@ -755,7 +736,6 @@ export type PublicCorrectionEventName = keyof PublicCorrectionEventMap;
 
 // @public
 export interface PublicEventDeclaration {
-    deprecated?: string | readonly string[];
     // (undocumented)
     kind: 'request' | 'notification';
     // (undocumented)
@@ -820,12 +800,6 @@ export interface PublicEventMap {
     'qc-test-update-comment': CustomEvent<{
         itemId: string;
         comment: string | null;
-    }>;
-    // @deprecated (undocumented)
-    'qc-test-update-outcome': CustomEvent<{
-        assessmentItemRefId: string;
-        outcomeVariableId: string;
-        value: number | string;
     }>;
     'qc-test-update-plugin-state': CustomEvent<{
         plugin: string;
@@ -930,6 +904,7 @@ export class QtiAssessmentItem extends LitElement {
     get itemContext(): Readonly<ItemContext>;
     // @internal
     get persistableState(): QtiItemState;
+    // @internal
     processResponse(countNumAttempts?: boolean, reportValidityAfterScoring?: boolean): boolean;
     readonly: boolean;
     // (undocumented)
@@ -938,17 +913,11 @@ export class QtiAssessmentItem extends LitElement {
     reportAttemptEnded(): void;
     // (undocumented)
     reportValidity(): void;
-    // (undocumented)
+    // @internal
     resetResponses(): void;
-    // Warning: (ae-missing-getter) The property "responses" has a setter but no getter.
-    //
-    // @deprecated (undocumented)
-    set responses(myResponses: ResponseInteraction[]);
     // @internal
     scoreResponse(): OutcomeEntry[] | null;
     setOutcomes(outcomes: readonly OutcomeEntry[]): void;
-    // @deprecated (undocumented)
-    setOutcomeVariable(identifier: string, value: string | string[] | undefined): void;
     // (undocumented)
     get state(): ItemContext['state'];
     set state(value: ItemContext['state']);
@@ -960,8 +929,6 @@ export class QtiAssessmentItem extends LitElement {
     get title(): string;
     set title(value: string);
     updateCorrectResponse(identifier: string, value: string | string[] | undefined): void;
-    // @deprecated (undocumented)
-    updateOutcomeVariable(identifier: string, value: string | string[] | undefined): void;
     updateResponseVariable(identifier: string, value: string | string[] | undefined): void;
     updateTemplateVariable(identifier: string, value: string | string[] | undefined): void;
     // (undocumented)
@@ -3319,18 +3286,14 @@ export type Seed = string & {
     readonly __seedBrand: 'Seed';
 };
 
-// @public @deprecated
+// @public
 export interface SessionContext {
-    // @deprecated (undocumented)
-    navItemLoading?: boolean;
     // (undocumented)
     navItemRefId?: string | null;
     // (undocumented)
     navPartId?: string | null;
     // (undocumented)
     navSectionId?: string | null;
-    // @deprecated (undocumented)
-    navTestLoading?: boolean;
     plugins?: Readonly<Record<string, unknown>>;
     seed?: string | null;
     // (undocumented)
@@ -3458,15 +3421,13 @@ export class TestContainer extends LitElement {
     // @internal
     testDoc: DocumentFragment | null;
     protected testHost?: TestHost;
-    // @deprecated (undocumented)
-    testURL: string | null;
     // @internal
     testXML: string | null;
     // (undocumented)
     protected updated(changed: PropertyValues): void;
 }
 
-// @public @deprecated
+// @public
 export interface TestContext {
     // (undocumented)
     items: (ItemContext & {
@@ -3494,8 +3455,6 @@ export class TestEndAttempt extends LitElement {
     item?: string;
     // (undocumented)
     render(): lit.TemplateResult<1>;
-    // @deprecated
-    requireAnswer: boolean;
     // (undocumented)
     static styles: lit.CSSResult;
     // (undocumented)
@@ -3523,34 +3482,17 @@ export class TestNavigation extends LitElement {
     constructor();
     protected get activeAssessmentItem(): QtiAssessmentItem | undefined;
     protected afterAttemptEnded(_assessmentItem: QtiAssessmentItem | undefined, _computedItem: ComputedItem | undefined, _done: boolean): void;
-    // @deprecated (undocumented)
-    autoScoreItems: boolean;
     // (undocumented)
     protected computedContext: ComputedContext;
     protected computedItemFor(identifier: string): ComputedItem | undefined;
-    // @deprecated (undocumented)
-    get configContext(): Readonly<ConfigContext>;
-    set configContext(value: Readonly<ConfigContext> | null | undefined);
     // (undocumented)
     connectedCallback(): void;
     // (undocumented)
     disconnectedCallback(): void;
     // (undocumented)
     identifier: string | undefined;
-    // @deprecated (undocumented)
-    get initContext(): {
-        identifier: string;
-        [key: string]: any;
-    }[];
-    set initContext(value: {
-        identifier: string;
-        [key: string]: any;
-    }[]);
     // Warning: (ae-forgotten-export) The symbol "ItemFactsByRef" needs to be exported by the entry point index.d.ts
     protected _itemFacts?: ItemFactsByRef;
-    // @deprecated (undocumented)
-    get qtiContext(): QtiContext;
-    set qtiContext(value: QtiContext);
     // (undocumented)
     render(): lit.TemplateResult<1>;
     // (undocumented)

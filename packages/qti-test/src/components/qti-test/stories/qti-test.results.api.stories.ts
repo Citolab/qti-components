@@ -48,9 +48,9 @@ const reported = (test: QtiTest, sequenceIndex: number) => {
 
 export const AssessmentResultReportsEachItemSession: StoryObj = {
   render: () => html`
-    <qti-test navigate="item" .qtiContext=${CANDIDATE}>
+    <qti-test src="/assets/qti-conformance/Basic/T4-T7/assessment.xml" navigate="item" .qtiContext=${CANDIDATE}>
       <test-navigation>
-        <test-container test-url="/assets/qti-conformance/Basic/T4-T7/assessment.xml"></test-container>
+        <test-container></test-container>
         <test-end-attempt>End attempt</test-end-attempt>
       </test-navigation>
     </qti-test>

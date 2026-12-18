@@ -97,11 +97,11 @@ export class TestLock extends LitElement {
         box-sizing: border-box;
         max-width: min(28rem, calc(100vw - 2rem));
         padding: 1.5rem;
-        border: var(--qti-border-width, var(--qc-border-width, var(--cito-border-width, 1px))) solid
+        border: var(--qti-border-width, var(--qc-border-width, 1px)) solid
           var(--qti-border-color, color-mix(in oklab, CanvasText 45%, Canvas));
-        border-radius: var(--qti-radius-box, var(--qc-radius-box, var(--cito-radius-box, 0.5rem)));
-        background: var(--qti-color-base-100, var(--qc-color-base-100, var(--cito-color-base-100, Canvas)));
-        color: var(--qti-color-base-content, var(--qc-color-base-content, var(--cito-color-base-content, CanvasText)));
+        border-radius: var(--qti-radius-box, var(--qc-radius-box, 0.5rem));
+        background: var(--qti-color-base-100, var(--qc-color-base-100, Canvas));
+        color: var(--qti-color-base-content, var(--qc-color-base-content, CanvasText));
         font: inherit;
       }
       dialog::backdrop {

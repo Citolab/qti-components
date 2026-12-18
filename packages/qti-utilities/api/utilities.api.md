@@ -9,9 +9,6 @@ import { DirectiveResult } from 'lit/directive.js';
 import type { LitElement } from 'lit';
 import type { Part } from 'lit';
 
-// @internal @deprecated
-export function filterArgsForSpread(args: Record<string, unknown>): Record<string, unknown>;
-
 // @internal (undocumented)
 export function liveQuery(querySelector: string, options?: LiveQueryOptions): <ElemClass extends LitElement>(proto: ElemClass, decoratedFnName: LiveQueryHandlerKeys<ElemClass>) => void;
 

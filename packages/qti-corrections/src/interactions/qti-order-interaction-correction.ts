@@ -13,7 +13,7 @@ export class QtiOrderInteractionCorrection extends DragDropCorrectionMixin(QtiOr
   static override styles = [
     ...QtiOrderInteraction.styles,
     css`
-      :host([answer-key]) [part~='drags'] {
+      :host([answer-key]) [part~='bank'] {
         display: none;
       }
     `

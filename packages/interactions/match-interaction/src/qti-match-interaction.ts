@@ -116,7 +116,7 @@ export class QtiMatchInteraction extends DragDropSlottedSortableMixin(
   }
 
   // Tabular mode is a pure radio/checkbox grid — drag-drop has no role there, so the choices
-  // must not advertise themselves as draggable either. Suppresses `:state(drag)` on them.
+  // must not advertise themselves as draggable either. Suppresses `:state(chip)` on them.
   public override isDragDropEnabled(): boolean {
     return !this.classList.contains('qti-match-tabular');
   }
@@ -272,11 +272,11 @@ export class QtiMatchInteraction extends DragDropSlottedSortableMixin(
               style="--qti-match-rows: ${this.sourceChoices.length}; --qti-match-cols: ${this.targetChoices.length};"
             >
               <div part="corner">${this.dataFirstColumnHeader ?? nothing}</div>
-              <div part="columns cols-wrap" role="row">
-                <slot name="match-cols" part="column-header c-header"></slot>
+              <div part="columns" role="row">
+                <slot name="match-cols" part="column-header"></slot>
               </div>
-              <div part="rows rows-wrap"><slot name="match-rows" part="row-header r-header"></slot></div>
-              <div part="cells checkbox-grid">
+              <div part="rows"><slot name="match-rows" part="row-header"></slot></div>
+              <div part="cells">
                 ${this.sourceChoices.map(
                   (row, r) => html`
                     <div role="row" style="display: contents;">
@@ -308,7 +308,7 @@ export class QtiMatchInteraction extends DragDropSlottedSortableMixin(
                             : row.matchMax !== 0 && selectedInRowCount >= row.matchMax && !checked;
                         return html`
                           <label
-                            part="cell input-cell"
+                            part="cell"
                             role="gridcell"
                             style="grid-row: ${r + 1}; grid-column: ${c +
                             1}; display: flex; align-items: center; justify-content: center; cursor: pointer;"

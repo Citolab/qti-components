@@ -69,7 +69,7 @@ export class QtiSimpleAssociableChoice extends ActiveElementMixin(LitElement, 'q
     this.setAttribute('slot', 'qti-simple-associable-choice');
     // `part="qti-simple-associable-choice"` used to be stamped here — a part named after the tag,
     // and one that clobbered the `part="drag"` the mixin puts on a clone the moment the clone
-    // connected. The theme reaches a placed chip as `::part(drag)` now.
+    // connected. The theme reaches a placed chip as `::part(chip)` now.
   }
 
   /** Opt-in marker read by `DragDropSlottedMixin`; see qti-gap. */

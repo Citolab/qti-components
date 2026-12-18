@@ -13,14 +13,13 @@ export default [
 
     /*
      * Graphic-order paints an order pin anchored to this hotspot, and the pin sits outside the
-     * hotspot's own box. Both of these were in the theme, keyed on the same ARIA attributes the
-     * interaction already writes to the host.
+     * hotspot's own box. Both are keyed on the attributes the interaction writes to the host.
      */
-    :host([aria-ordervalue]) {
+    :host([data-order]) {
       overflow: visible;
     }
 
-    :host([aria-ordercorrectvalue]) {
+    :host([data-order-correct]) {
       display: grid;
       place-content: center;
     }

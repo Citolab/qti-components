@@ -92,11 +92,11 @@ export class TestTimer extends LitElement {
       font-variant-numeric: tabular-nums;
     }
     :host(:state(warning)) [part='time'] {
-      color: var(--qti-color-warning, var(--qc-color-warning, var(--cito-color-warning, currentColor)));
+      color: var(--qti-color-warning, var(--qc-color-warning, currentColor));
       font-weight: bold;
     }
     :host(:state(expired)) [part='time'] {
-      color: var(--qti-color-error, var(--qc-color-error, var(--cito-color-error, currentColor)));
+      color: var(--qti-color-error, var(--qc-color-error, currentColor));
     }
   `;
 

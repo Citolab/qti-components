@@ -25,8 +25,8 @@ Hosts style with tokens only (decided 2026-12-10, `plans/host-api-decisions.md` 
   knob a host needs is never a public `--qti-*` or part: it inherits, reuses an input, derives in
   tier 2, or becomes a sheet or component token (`@cssprop`) before it becomes a new `--qc-*` input
   (CONTRACT §8, "What a host's look needs beyond tier 1").
-- Renaming or removing a `--qc-*` input, a `--button-*` slot or a component token is a major (old
-  name aliased for that major); a new one is a minor; a changed default look is a minor, named
+- Renaming or removing a `--qc-*` input, a `--button-*` slot or a component token is a major (no
+  alias: a host-migration entry names the new one); a new one is a minor; a changed default look is a minor, named
   under "Look" in its changeset.
 
 ## Always true

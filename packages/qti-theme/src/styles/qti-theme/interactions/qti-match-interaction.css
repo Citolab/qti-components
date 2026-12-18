@@ -108,7 +108,7 @@
         }
         /* A chip nested in a drop target renders no drop region of its own. That is the component's
            own rule — qti-simple-associable-choice.styles.ts hides [part~='drop'] for both
-           :host(:state(chip)) and :host([part~='drag']), which covers the placed clone this
+           :host(:state(chip)) and :host([part~='chip']), which covers the placed clone this
            selector could not reach. */
         & > qti-simple-associable-choice {
           @mixin drag;

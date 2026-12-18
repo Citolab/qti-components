@@ -19,12 +19,12 @@ export default [
      * Tab focus, the arrow keys move within a row's radio group and Space toggles a checkbox, all
      * natively. It was the hidden attribute, which took it out of the tab order, so the grid could not be
      * answered from a keyboard at all. The span beside it draws the control; the theme rings the
-     * cell (::part(input-cell):focus-within).
+     * cell (::part(cell):focus-within).
      */
-    :host(.qti-match-tabular) [part~='input-cell'] {
+    :host(.qti-match-tabular) [part~='cell'] {
       position: relative;
     }
-    :host(.qti-match-tabular) [part~='input-cell'] > input {
+    :host(.qti-match-tabular) [part~='cell'] > input {
       position: absolute;
       inset: 0;
       width: 100%;

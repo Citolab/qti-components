@@ -39,9 +39,9 @@ export default meta;
 export const Default: Story = {
   tags: ['no-tests'],
   render: args =>
-    html` <qti-test navigate="item">
+    html` <qti-test src="/assets/test-entry/assessment.xml" navigate="item">
       <test-navigation>
-        <test-container test-url="/assets/test-entry/assessment.xml"></test-container>
+        <test-container></test-container>
         ${template(args)}
       </test-navigation>
     </qti-test>`
@@ -53,9 +53,9 @@ export const Default: Story = {
  */
 export const Test: Story = {
   render: args => html`
-    <qti-test navigate="item">
+    <qti-test src="/assets/test-entry/assessment.xml" navigate="item">
       <test-navigation>
-        <test-container test-url="/assets/test-entry/assessment.xml"> </test-container>
+        <test-container> </test-container>
         <test-view-toggle ${spread(args)} role="switch">
           <template> {{ view === 'scorer' ? 'Scorer' : 'Candidate'}} </template>
         </test-view-toggle>

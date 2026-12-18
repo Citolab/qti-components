@@ -22,9 +22,7 @@ type ChoicesCorrectionBase = Interaction & {
  * Adds per-choice candidate marking to interactions built on `ChoicesMixin`.
  *
  * Each choice gets its own states (CONTRACT.md §3): the verdict through its `candidateCorrection`
- * (`ActiveElementCorrectionMixin`), and `answer-key` when it is part of the correct response (alias
- * `correct-response`, one major). A choice outside the key gets nothing; the old `incorrect-response`
- * was never styled and is gone.
+ * (`ActiveElementCorrectionMixin`), and `answer-key` when it is part of the correct response. A choice outside the key gets nothing.
  *
  * @internal
  */
@@ -44,7 +42,7 @@ export const ChoiceCorrectionMixin = <T extends AbstractConstructor<ChoicesCorre
 
       for (const choice of this._choiceElements) {
         const inKey = show && correctResponses.includes(choice.identifier);
-        setState(choice.internals.states, 'answer-key', inKey, ['correct-response']);
+        setState(choice.internals.states, 'answer-key', inKey);
       }
     }
 

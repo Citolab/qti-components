@@ -152,13 +152,13 @@ export class QtiAssociateInteraction extends DragDropSlottedSortableMixin(
 
   override render() {
     return html` <slot name="prompt"></slot>
-      <slot part="bank drags" name="qti-simple-associable-choice"></slot>
+      <slot part="bank" name="qti-simple-associable-choice"></slot>
       <div part="drops">
         ${this._childrenMap.length > 0 &&
         Array.from(
           { length: this.#rowCount },
           (_, index) =>
-            html`<div part="row drop-row">
+            html`<div part="row">
               ${this.#renderDrop(`droplist${index}_left`, `left${index}`)}
               ${this.#renderDrop(`droplist${index}_right`, `right${index}`)}
             </div>`

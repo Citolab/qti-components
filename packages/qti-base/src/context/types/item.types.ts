@@ -1,9 +1,9 @@
 import type { VariableDeclaration } from '../../lib/variables';
 
 /**
- * One item in `qti-test.testContext`.
+ * One item as the engine keeps it. Not host API (a host reads `state.items`, or `item(id)` for a
+ * rendered item); exported because public declarations name it.
  *
- * @deprecated With `testContext`: read `state.items`, or `item(id)` for a rendered item. Removed in 11.
  * @public
  */
 export interface ItemContext {

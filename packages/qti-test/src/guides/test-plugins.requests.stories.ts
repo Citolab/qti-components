@@ -48,10 +48,10 @@ if (!customElements.get('request-probe')) customElements.define('request-probe',
 
 const testMarkup = () => html`
   <div data-testid="host">
-    <qti-test navigate="item">
+    <qti-test src="/assets/test-entry/assessment.xml" navigate="item">
       <test-navigation>
         <request-probe></request-probe>
-        <test-container test-url="/assets/test-entry/assessment.xml"></test-container>
+        <test-container></test-container>
       </test-navigation>
     </qti-test>
   </div>
@@ -109,18 +109,17 @@ export const EndAttempt: Story = {
   }
 };
 
-/** `{ assessmentItemRefId, outcomeVariableId, value }` writes an outcome of that item into the session. */
-export const UpdateOutcome: Story = {
+/** `{ outcomes: [{ identifier, value }], itemId }` writes an outcome of that item into the session. */
+export const SetOutcomes: Story = {
   render: testMarkup,
   play: async ({ canvasElement }) => {
     const saved = fn();
     testOf(canvasElement).addEventListener('qc-test-state-changed', e => saved(e.detail));
     await loadedItem(canvasElement, ITEM_1);
 
-    request(pluginOf(canvasElement), 'qc-test-update-outcome', {
-      assessmentItemRefId: ITEM_1_ID,
-      outcomeVariableId: 'SCORE',
-      value: 7
+    request(pluginOf(canvasElement), 'qc-test-set-outcomes', {
+      outcomes: [{ identifier: 'SCORE', value: '7' }],
+      itemId: ITEM_1_ID
     });
 
     await waitFor(() => expect(Number(variable(saved, ITEM_1_ID, 'SCORE'))).toBe(7));

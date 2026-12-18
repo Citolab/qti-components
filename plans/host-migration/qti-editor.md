@@ -35,7 +35,7 @@ Do: in `src/preview-entry.ts`, the preview renders nothing on 10.0 until it chan
 - The simulated end of an attempt (`:136-146`) can be `qtiItem.endAttempt()`, which calls the
   item's `processResponse()`; keep the check for `qti-response-processing` before it. Read the
   score after it with `qtiItem.getOutcome('SCORE')` (and `MAXSCORE`, `completionStatus`).
-  `processResponse(true, true)` on the item keeps working.
+  `processResponse()` is internal from 10.0 (see the entry at the end).
 - `showCorrectResponse(show)` (`:150`) can be called on the `<qti-item>` itself, with the
   corrections build as now.
 - To post the score as the candidate answers, or to know when a new XML has rendered, listen for
@@ -53,3 +53,19 @@ Evidence: read from `qti-editor-full-assessment/src/preview-entry.ts`,
 `qti-editor/apps/e2e/stories/runtime-harness.ts`; searched both repositories for `item-container`,
 `itemXML`, `item-url`, `QtiTestStateItem`, `ItemTransformDetail` and the `item-*` request names;
 not run
+
+### 10.0 without the 9.x names (roadmap 5, phase 26 part A)
+
+Status: breaking
+Members: `processResponse()` on the item, `:state(drag)`, `:state(placeholder)`
+Do: The rows of `plans/host-api.md` → Removed in 10.0 are the whole map. Nothing below warns any more:
+an old name is not sent, not handled, not read; a removed property is simply not there.
+
+- `processResponse(true, true)` on the item (the full-assessment preview, and 4 places in
+  `qti-editor/apps`) is internal now: call `qtiItem.endAttempt()`, which runs it with the same
+  arguments. This replaces the line above that says it keeps working.
+- The editor CSS on our chips: `:state(drag)` (6) → `:state(chip)`, `:state(placeholder)` (1) →
+  `:state(used)`. Parts and states are ours, not host API; the editor keeps the risk, as for its
+  other selectors on our elements.
+
+Evidence: counted by searching both repositories (2026-12-18), not run
