@@ -414,6 +414,23 @@ export abstract class QtiFeedback extends LitElement {
     protected willUpdate(changed: PropertyValues): void;
 }
 
+// @public
+export interface QtiItemState {
+    comment?: string;
+    identifier: string;
+    pendingOutcomes?: {
+        identifier: string;
+        value: string | string[] | null;
+    }[];
+    seed?: string;
+    state?: Record<string, string | null>;
+    variables: {
+        identifier: string;
+        value: string | string[] | null;
+        type?: 'response' | 'outcome' | 'template' | 'context';
+    }[];
+}
+
 // @public (undocumented)
 export type QtiMapEntry = {
     mapKey: string;

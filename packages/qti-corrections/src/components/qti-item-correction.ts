@@ -1,8 +1,10 @@
 import { QtiItem } from '@qti-components/item/elements';
 
+import { listenCorrectionEvent } from '../public-events';
+
 import type { QtiAssessmentItem } from '@qti-components/elements';
 import type { View } from '@qti-components/base';
-import type { CorrectResponseMode } from '../context/correction-config';
+import type { ShowCorrectResponseRequest } from '../public-events';
 
 type CorrectionAssessmentItem = {
   showCorrectResponse(show: boolean): void;
@@ -22,20 +24,16 @@ export class QtiItemCorrection extends QtiItem {
   #correctResponseShown = false;
   #candidateCorrectionShown = false;
 
-  readonly #onShowCorrectResponse = (event: Event) => {
-    this.showCorrectResponse((event as CustomEvent<boolean>).detail);
+  readonly #onShowCorrectResponse = ({ detail: { show, mode } }: CustomEvent<ShowCorrectResponseRequest>) => {
+    if (mode) {
+      this.showCorrectResponse(false);
+      this.configContext = { ...this.configContext, correctResponseMode: mode } as typeof this.configContext;
+    }
+    this.showCorrectResponse(show);
   };
 
-  readonly #onShowCandidateCorrection = (event: Event) => {
-    this.showCandidateCorrection((event as CustomEvent<boolean>).detail);
-  };
-
-  readonly #onSwitchCorrectResponseMode = (event: Event) => {
-    this.showCorrectResponse(false);
-    this.configContext = {
-      ...this.configContext,
-      correctResponseMode: (event as CustomEvent<CorrectResponseMode>).detail
-    } as typeof this.configContext;
+  readonly #onShowCandidateCorrection = ({ detail: { show } }: CustomEvent<{ show: boolean }>) => {
+    this.showCandidateCorrection(show);
   };
 
   /**
@@ -86,19 +84,11 @@ export class QtiItemCorrection extends QtiItem {
 
   constructor() {
     super();
-    this.addEventListener('item-show-correct-response', this.#onShowCorrectResponse);
-    this.addEventListener('item-show-candidate-correction', this.#onShowCandidateCorrection);
-    this.addEventListener('item-switch-correct-response-mode', this.#onSwitchCorrectResponseMode);
+    listenCorrectionEvent(this, 'qc-item-show-correct-response', this.#onShowCorrectResponse);
+    listenCorrectionEvent(this, 'qc-item-show-candidate-correction', this.#onShowCandidateCorrection);
   }
 
   private updateControlState(selector: string, shown: boolean): void {
     this.querySelectorAll<HTMLElement & { shown: boolean }>(selector).forEach(control => (control.shown = shown));
-  }
-
-  override disconnectedCallback(): void {
-    this.removeEventListener('item-show-correct-response', this.#onShowCorrectResponse);
-    this.removeEventListener('item-show-candidate-correction', this.#onShowCandidateCorrection);
-    this.removeEventListener('item-switch-correct-response-mode', this.#onSwitchCorrectResponseMode);
-    super.disconnectedCallback();
   }
 }

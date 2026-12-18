@@ -21,8 +21,8 @@ type Story = StoryObj;
 export const ScorerViewHidesOutcomeDeclarationWithView: Story = {
   parameters: { testTimeout: 30000 },
   render: () =>
-    html`<qti-item view="scorer">
-      <item-container item-url="/assets/api/biologie/items/32eukv.xml"></item-container>
+    html`<qti-item view="scorer" src="/assets/api/biologie/items/32eukv.xml">
+      <item-container></item-container>
     </qti-item>`,
   play: async ({ canvasElement, step }) => {
     const assessmentItem = await getAssessmentItemFromItemContainer(canvasElement);

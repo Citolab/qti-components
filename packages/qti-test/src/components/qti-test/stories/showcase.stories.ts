@@ -6,7 +6,7 @@ import { SHOWCASE_TEST } from '../showcase.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import type { ModuleResolutionConfig } from '@qti-components/transformers';
-import type { ItemTransformDetail } from '../../../public-events';
+import type { ItemTransformDetail } from '@qti-components/elements';
 import type { QtiTest } from '../qti-test';
 
 /**

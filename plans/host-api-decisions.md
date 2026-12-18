@@ -8,6 +8,22 @@ that makes it (`.claude/rules/host-api.md`).
 
 ## Decided
 
+- **`<qti-item>` in 10.0, in one PR** (2026-12-18, user; roadmap 5 phase 8). The draft below is
+  built in 10.0 rather than additively in 10.x with the removals in 11: the user found the small
+  PRs fragmented the upgrade of `qti-item`. With it: `xml` wins over `src` when both are set (one
+  item renders; the XML in hand is the more specific); `QtiItemState` moves to
+  `@qti-components/base` and replaces `QtiTestStateItem`, with an optional `seed` that only a
+  `qti-item` fills (qti-decisions.md Q-69); a state saved in a test keeps its item-ref identifier on a
+  `qti-item`, so it goes back into the test unchanged; `qc-item-loaded` and `qc-item-state-changed` are sent by
+  the item itself, so they reach `qti-item` and `qti-test` alike; `<qti-item>` handles
+  `qc-item-set-outcomes` from a plugin beside the item, `qc-item-end-attempt` and
+  `qc-item-switch-view` (`{ view }`); the corrections package declares and handles
+  `qc-item-show-correct-response` (`{ show, mode? }`, `mode` replacing
+  `item-switch-correct-response-mode`) and `qc-item-show-candidate-correction`, since the core does
+  not know corrections; `item-url`, `itemURL`, `itemXML` and the internal `item-*` names are
+  removed with no alias; no transform callback on `qti-item`, only `qc-item-transform`; no
+  `showSolution` on `qti-item` (qti-decisions.md Q-70; replaces the 2026-12-10 plan to add it).
+  Rejected: building the transform event alone now and the rest in 10.x.
 - **10.0 ships without deprecated aliases** (2026-12-18, user; roadmap 5 phase 26). Every name
   10.0 kept "for one major" (host-api.md → Deprecated names: the `cito-*` events and tokens,
   `--test-button-*`, the old part and state names, `test-url`, the `test-navigation` properties,
@@ -900,7 +916,7 @@ show-solution="true"/>` with `postLoadTestTransformCallback`, so its packages do
   holds the item. `start-at` also stays in the test part the candidate is in or starts in: test
   parts are taken in order (implementation guide §4.1), so one in another part warns and is
   ignored.
-- **`<qti-item>` has the shape of `<qti-test>`** (2026-10-27, draft): `src`, `xml`, `state`, `view`,
+- **`<qti-item>` has the shape of `<qti-test>`** (2026-10-27, draft; built 2026-12-18, see above): `src`, `xml`, `state`, `view`,
   `configContext`, `qtiContext`, `disabled`, `readonly` and the transform callback move onto `qti-item`;
   `item-container` keeps only `customElementRegistry` and the `<template><style>`, like
   `test-container`. `QtiItemState` is the per-item entry of `QtiTestState`.

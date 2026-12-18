@@ -36,8 +36,8 @@ const loadedItem = async (canvasElement: HTMLElement) =>
 
 export const AttemptEndedIsAnnouncedOnlyForACountedAttempt: StoryObj = {
   render: () => html`
-    <qti-item>
-      <item-container item-url=${CHOICE_ITEM}></item-container>
+    <qti-item src=${CHOICE_ITEM}>
+      <item-container></item-container>
     </qti-item>
   `,
   play: async ({ canvasElement, step }) => {

@@ -28,8 +28,7 @@ Alongside, without holding up the release: the import checker may start ([I1–I
    `atEnd` feedback after a restore, why feedback shows, the disabled look, the bookmark token).
 3. **The rest of test navigation**: test-part boundaries (T7), the built-in `duration` (T9)
    ([roadmap 1](roadmap-qti-navigation.md)).
-4. **The rest of the host API**: `qti-item` shaped like `qti-test` (5·8), hooks, loading and reset
-   (5·9), core stories in plain markup (5·4), docs prose on the site (5·16),
+4. **The rest of the host API**: hooks, loading and reset (5·9), core stories in plain markup (5·4), docs prose on the site (5·16),
    the solution state on screen ([show-solution.md](show-solution.md)), form-associated interactions
    ([form-associated-interactions.md](form-associated-interactions.md)).
 5. **Guardrails**: rule checks, fixtures against the XSD, the CI and accessibility gates, the
@@ -65,7 +64,7 @@ flowchart LR
   subgraph NEXT["10.x — next, in order"]
     direction TB
     B1["1 disabled input fix"]:::next --> B2["2 what hosts asked for<br/>5·21, 5·24, cookbook gaps"]:::next
-    B2 --> B3["3 rest of test navigation<br/>T7, T9"]:::next --> B4["4 rest of the host API<br/>5·4, 8, 9, 16"]:::next
+    B2 --> B3["3 rest of test navigation<br/>T7, T9"]:::next --> B4["4 rest of the host API<br/>5·4, 9, 16"]:::next
     B4 --> B5["5 guardrails<br/>G2–G5"]:::next --> B6["6 behaviour and accessibility<br/>S0–S4"]:::next
     B6 --> B7["7 browsers<br/>B1–B8"]:::next --> B8["8 server and processing<br/>roadmaps 3, 7, 2, 4"]:::next
     BX["experiment: basic profile<br/>roadmap 8"]:::side
@@ -229,7 +228,7 @@ flowchart LR
   classDef done fill:#d4edda,stroke:#2e7d32,color:#1b4d20
   classDef todo fill:#eceff1,stroke:#607d8b,color:#263238
 
-  D["Done: roadmap 1 T0–T6, T8;<br/>5·2, 3, 5, 6, 10, 12, 13, 15, 17, 18, 20, 23;<br/>G1, part of G5"]:::done
+  D["Done: roadmap 1 T0–T6, T8;<br/>5·2, 3, 5, 6, 8, 10, 12, 13, 15, 17, 18, 20, 23;<br/>G1, part of G5"]:::done
   P26["5·26 no 9.x names,<br/>host-neutral tests"]:::todo
   P25["5·25 docs site: versions,<br/>API reference, LLMs"]:::todo
   P11{{"5·11 ship 10.0"}}:::todo
@@ -264,7 +263,7 @@ The critical path is 5·26, 5·25, then 5·11. Nothing else holds up the release
 
 - **Roadmap 1:** T0–T6 and T8, test navigation complete for one test part.
 - **Roadmap 5:** phases 2 (`src` and start-up), 3 (corrections out of the core), 5 and 6 (options
-  against QTI, as attributes), 10 (enforcement), 12 and 23 (design tokens; box slots and feedback
+  against QTI, as attributes), 8 (`<qti-item>` has the shape of `<qti-test>`, 2026-12-18), 10 (enforcement), 12 and 23 (design tokens; box slots and feedback
   inputs), 13 (side-effect-free registration), 15 (QTI 3 only), 17 (the support matrix), 18 (every
   deviation fixed, F-10 and F-11) and 20 (Kennisnet's formative flow in qti-player). 14 was dropped.
 - **Guardrails:** G1, and the part of G5 phase 17 needs (every registered element in the CEM).
@@ -288,6 +287,7 @@ The critical path is 5·26, 5·25, then 5·11. Nothing else holds up the release
 | ------------------------------------------------------------------------------------------------------ | ---------- |
 | Every break ships in 10.0, used by a host or not, because 10.x only adds                               | Releases   |
 | No deprecated aliases: a renamed member ships under its new name only (replaces "alias for one major") | 2026-12-18 |
+| `<qti-item>` has the shape of `<qti-test>` in 10.0, in one PR (5·8); no `showSolution` on it           | 2026-12-18 |
 | F-10: order reads only `min-choices` and `max-choices`, no alias                                       | 2026-12-04 |
 | F-11: gaps in an order are the interaction's state; the response is QTI's, with no gaps                | 2026-12-04 |
 | The `--button-*` slots hosts set are host API                                                          | 2026-12-08 |
@@ -318,7 +318,6 @@ flowchart LR
 
   subgraph API["Roadmap 5: host API"]
     P4["4 core stories in plain markup"]:::todo
-    P8["8 qti-item shaped like qti-test"]:::todo
     P9["9 hooks, :state(loading), reset"]:::todo
     P16["16 docs prose on the Astro site"]:::todo
     P21["21 backend scoring hook"]:::todo

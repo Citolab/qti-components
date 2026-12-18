@@ -4,6 +4,7 @@ import { consume } from '@lit/context';
 
 import { computedItemContext } from '@qti-components/base/internal';
 
+import { dispatchCorrectionEvent } from '../../public-events';
 import * as styles from '../styles';
 
 import type { ComputedItemContext } from '@qti-components/base';
@@ -57,12 +58,7 @@ export class ItemShowCandidateCorrection extends LitElement {
   #toggleState() {
     if (this.disabled) return; // Prevent toggle if disabled
 
-    this.dispatchEvent(
-      new CustomEvent('item-show-candidate-correction', {
-        detail: !this.shown,
-        bubbles: true
-      })
-    );
+    dispatchCorrectionEvent(this, 'qc-item-show-candidate-correction', { show: !this.shown });
   }
 
   #getDisplayedText(): string {

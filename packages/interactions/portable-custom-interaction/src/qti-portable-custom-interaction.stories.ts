@@ -5,7 +5,7 @@ import { expect, waitFor } from 'storybook/test';
 import { removeDoubleSlashes } from '@qti-components/base/internal';
 import { qtiTransformItem } from '@qti-components/transformers';
 
-import type { ItemContainer, QtiItem } from '@qti-components/item';
+import type { QtiItem } from '@qti-components/item';
 import type { ModuleResolutionConfig } from '@qti-components/transformers';
 import type { QtiPortableCustomInteraction } from './qti-portable-custom-interaction';
 import type { QtiPortableCustomInteractionTest } from './qti-portable-custom-test-interaction';
@@ -388,8 +388,8 @@ export const VerhoudingenRestoreResponse = {
       assessmentItem.updateResponseVariable('RESPONSE', JSON.stringify(storedResponse));
     };
     return html`
-      <qti-item>
-        <item-container @qti-assessment-item-connected="${onItemFirstUpdated}" .itemXML=${qti}></item-container>
+      <qti-item .xml=${qti}>
+        <item-container @qti-assessment-item-connected="${onItemFirstUpdated}"></item-container>
       </qti-item>
     `;
   },
@@ -430,9 +430,7 @@ export const VerhoudingenRestoreResponse = {
 
 // Base story function that accepts itemName as parameter
 const createPciConformanceStory = (itemName: string): Story => ({
-  args: {
-    // Remove the item-url since we'll fetch the data ourselves
-  },
+  args: {},
   render: () =>
     html`<qti-item>
       <div>
@@ -486,10 +484,10 @@ const createPciConformanceStory = (itemName: string): Story => ({
           .configurePci(baseUrl, getModuleResolution, 'qti-portable-custom-interaction-test');
 
         // Find the item-container element
-        const itemContainer = canvasElement.querySelector('#item-container') as ItemContainer;
+        const qtiItem = canvasElement.querySelector('qti-item');
 
-        if (itemContainer) {
-          itemContainer.itemXML = transform.xml();
+        if (qtiItem) {
+          qtiItem.xml = transform.xml();
         }
       } catch (error) {
         console.error('Failed to fetch QTI XML:', error);

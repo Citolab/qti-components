@@ -32,8 +32,8 @@ const inlineChoicePrompt = (item: HTMLElement | null) =>
 /** An option written on the item reaches its interactions. */
 export const OptionInTheMarkupReachesTheInteraction: StoryObj = {
   render: () => html`
-    <qti-item inline-choice-prompt="Kies">
-      <item-container item-url=${INLINE_CHOICE_ITEM}></item-container>
+    <qti-item inline-choice-prompt="Kies" src=${INLINE_CHOICE_ITEM}>
+      <item-container></item-container>
     </qti-item>
   `,
   play: async ({ canvasElement, step }) => {
@@ -87,8 +87,8 @@ export const OptionPropertiesReflect: StoryObj = {
 /** Assigning `configContext` sets the attributes for its keys and keeps the rest. */
 export const AssigningConfigContextMerges: StoryObj = {
   render: () => html`
-    <qti-item inline-choice-prompt="Kies">
-      <item-container item-url=${INLINE_CHOICE_ITEM}></item-container>
+    <qti-item inline-choice-prompt="Kies" src=${INLINE_CHOICE_ITEM}>
+      <item-container></item-container>
     </qti-item>
   `,
   play: async ({ canvasElement, step }) => {

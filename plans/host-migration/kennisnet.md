@@ -1101,3 +1101,12 @@ Add it once, where the player adds its other listeners: an event listener set ag
 `qc-test-loaded` adds up, where the property was overwritten. With `qc-test-transform` the host can set
 `max-attempts="0"` and `navigation-mode="nonlinear"` on a test it delivers formatively.
 Evidence: the events run in `qti-test.transform.api.stories.ts`; the host read, not run
+
+### `QtiTestStateItem` is `QtiItemState`, from `@qti-components/base` (roadmap 5, phase 8)
+
+Status: breaking (type only)
+Members: `QtiTestStateItem` (removed), `QtiItemState`
+Do: where the host names the type of an item in `state.test.items`, import `QtiItemState` from
+`@citolab/qti-components` (or `@qti-components/base`) instead. The shape is the same, plus an optional
+`seed` that only a standalone `<qti-item>` fills; a stored state needs no change. No alias.
+Evidence: read from the `QtiTestStateItem` entries above, not run

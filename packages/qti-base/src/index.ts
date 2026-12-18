@@ -18,6 +18,7 @@ export { configContext } from './context/config.context';
 export type { ConfigContext, ValidationDisplayMode } from './context/config.context';
 export type { ChoiceRole, InteractionContext } from './context/interaction.context';
 export type { ItemContext } from './context/types/item.types';
+export type { QtiItemState } from './context/types/qti-item-state.types';
 export { asSeed, qtiContext } from './context/qti.context';
 export type { QtiContext, QtiContextType, Seed } from './context/qti.context';
 export { sessionContext } from './context/session.context';

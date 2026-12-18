@@ -5,7 +5,7 @@ import { within } from 'shadow-dom-testing-library';
 import { SCORING_TEST } from '../test-scoring-buttons.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
-import type { ItemTransformDetail } from '@qti-components/test';
+import type { ItemTransformDetail } from '@qti-components/elements';
 
 /**
  * What a host can rely on from `<test-scoring-buttons>` (`plans/host-api.md`): for a scorer, a row of

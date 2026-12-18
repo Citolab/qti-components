@@ -745,3 +745,12 @@ after it, not in the builder (a path set twice breaks the images): `const { tran
 transformer.parse(transformQtiItem(transformer.xml(), '', false).xml()).path(processPath(itemRef.href || ''))`.
 For the test: `transformer.fn(xml => …)` with the title removal of `transformQtAssessmentTest`.
 Evidence: read from `assessment.tsx` and `lib/data/qti.ts:10-90`; replacing a document runs in `qti-test.transform.api.stories.ts`; the host not run
+
+### `QtiTestStateItem` is `QtiItemState`, from `@qti-components/base` (roadmap 5, phase 8)
+
+Status: breaking (type only)
+Members: `QtiTestStateItem` (removed), `QtiItemState`
+Do: where the host names the type of an item in `state.test.items`, import `QtiItemState` from
+`@citolab/qti-components` (or `@qti-components/base`) instead. The shape is the same, plus an optional
+`seed` that only a standalone `<qti-item>` fills; a stored state needs no change. No alias.
+Evidence: read from the `QtiTestStateItem` entries above, not run

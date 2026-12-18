@@ -261,8 +261,8 @@ export const QbStimulusref: Story = {
 
 export const QbStimulusrefInItem: Story = {
   render: _args =>
-    html`<qti-item>
-      <item-container item-url="assets/qti-assessment-stimulus-ref/qb-stimulusref.xml"></item-container>
+    html`<qti-item src="assets/qti-assessment-stimulus-ref/qb-stimulusref.xml">
+      <item-container></item-container>
     </qti-item>`,
   play: async ({ canvasElement, step }) => {
     await step('Check if the qb stimulus is loaded inside item-container', async () => {

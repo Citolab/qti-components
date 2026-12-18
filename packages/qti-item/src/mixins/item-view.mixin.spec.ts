@@ -100,7 +100,7 @@ describe('ItemViewMixin', () => {
 
   it('accepts a view switch dispatched by a child control', async () => {
     mountItem();
-    host.dispatchEvent(new CustomEvent('item-switch-view', { detail: 'scorer', bubbles: true }));
+    host.dispatchEvent(new CustomEvent('qc-item-switch-view', { detail: { view: 'scorer' }, bubbles: true }));
     await host.updateComplete;
 
     expect(host.view).toBe('scorer');

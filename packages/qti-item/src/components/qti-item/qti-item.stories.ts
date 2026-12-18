@@ -29,8 +29,8 @@ export default meta;
 export const Default: Story = {
   render: args => {
     return html`${template(
-      args,
-      html`<item-container item-url="/assets/qti-item/example-choice-item.xml"></item-container>`
+      { ...args, src: '/assets/qti-item/example-choice-item.xml' },
+      html`<item-container></item-container>`
     )}`;
   }
 };
@@ -47,8 +47,8 @@ export const Default: Story = {
 export const ScorerView: Story = {
   render: args => {
     return html`${template(
-      { ...args, view: 'scorer' },
-      html`<item-container item-url="/assets/api/kennisnet/ITEM002.xml"></item-container>`
+      { ...args, view: 'scorer', src: '/assets/api/kennisnet/ITEM002.xml' },
+      html`<item-container></item-container>`
     )}`;
   },
   play: async ({ canvasElement }) => {
@@ -68,8 +68,8 @@ export const ScorerView: Story = {
 export const CandidateView: Story = {
   render: args => {
     return html`${template(
-      { ...args, view: 'candidate' },
-      html`<item-container item-url="/assets/api/kennisnet/ITEM002.xml"></item-container>`
+      { ...args, view: 'candidate', src: '/assets/api/kennisnet/ITEM002.xml' },
+      html`<item-container></item-container>`
     )}`;
   },
   play: async ({ canvasElement }) => {

@@ -18,6 +18,7 @@ import type { DeliveryState } from '@qti-components/delivery';
 import type { ItemContext } from '@qti-components/base';
 import type { ItemFacts } from '@qti-components/delivery';
 import { ItemResult } from '@qti-components/delivery';
+import type { ItemTransformDetail } from '@qti-components/elements/public-events';
 import { LitElement } from 'lit';
 import { OutcomeVariable } from '@qti-components/base';
 import { OutcomeVariableResult } from '@qti-components/delivery';
@@ -25,6 +26,7 @@ import type { PropertyValues } from 'lit';
 import type { QtiAssessmentItem } from '@qti-components/elements';
 import type { QtiContext } from '@qti-components/base';
 import { QtiExpression } from '@qti-components/base';
+import type { QtiItemState } from '@qti-components/base';
 import { QtiModalFeedback } from '@qti-components/elements/elements';
 import { ResponseVariableResult } from '@qti-components/delivery';
 import { ResultBaseType } from '@qti-components/delivery';
@@ -93,13 +95,6 @@ export { ItemResult }
 
 // @public
 export const itemsInOrder: (testPart: ComputedTestPart) => ComputedItem[];
-
-// @public
-export interface ItemTransformDetail {
-    itemRef: HTMLElementTagNameMap['qti-assessment-item-ref'];
-    transformer: transformItemApi;
-    waitUntil: (work: PromiseLike<unknown>) => void;
-}
 
 // @public
 export type ItemVariableValue = Pick<VariableValue<string | string[] | null>, 'identifier' | 'value'> & Partial<Pick<VariableValue<string | string[] | null>, 'type'>>;
@@ -195,7 +190,9 @@ export interface PublicEventMap {
         href: string;
         category: string;
     }>;
-    'qc-item-transform': CustomEvent<ItemTransformDetail>;
+    'qc-item-transform': CustomEvent<ItemTransformDetail & {
+        itemRef: NonNullable<ItemTransformDetail['itemRef']>;
+    }>;
     'qc-test-end-attempt': CustomEvent<{
         itemId?: string;
     }>;
@@ -473,22 +470,10 @@ export interface QtiTestState {
     session: QtiTestStateSession;
     // (undocumented)
     test: {
-        items: QtiTestStateItem[];
+        items: QtiItemState[];
         outcomes: QtiTestStateValue[];
     };
     version: 1;
-}
-
-// @public (undocumented)
-export interface QtiTestStateItem {
-    comment?: string;
-    identifier: string;
-    pendingOutcomes?: QtiTestStateValue[];
-    state?: Record<string, string | null>;
-    // (undocumented)
-    variables: (QtiTestStateValue & {
-        type?: 'response' | 'outcome' | 'template' | 'context';
-    })[];
 }
 
 // @public

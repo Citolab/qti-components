@@ -9,6 +9,7 @@ each file below says which members its host uses.
 - [peilinglezen.md](peilinglezen.md): pinned 7.14, surveyed by imports only
 - [examenkompas.md](examenkompas.md): React, `@citolab/qti-components` 7.27.4
 - [qti-player.md](qti-player.md): plain HTML examples on `@next` builds
+- [qti-editor.md](qti-editor.md): the item preview of the editor application; the packages only transform
 
 ## Rule
 
@@ -58,11 +59,12 @@ reads from its own version downward.
 
 ## Changes that hit one host
 
-| Change                                                                                                             | Host         | Since                        | Status                             |
-| ------------------------------------------------------------------------------------------------------------------ | ------------ | ---------------------------- | ---------------------------------- |
-| `disabled` follows the item context                                                                                | Kennisnet    | PR #229                      | behaviour change                   |
-| `qtiContext` on `qti-test`; `test-navigation.qtiContext` is a deprecated alias                                     | CitoTestUit  | PR #230                      | deprecated alias, recommended move |
-| Item validity published by the item (`ComputedItem.valid` stays right after a restore)                             | PeilingLezen | PR #231                      | behaviour change                   |
-| Components find their `qti-test` through context (callback and `<template item-ref>` now work across shadow roots) | CitoTestUit  | PR #232                      | behaviour change                   |
-| Position object records a `point` response; graphic associate `max-associations` defaults to 1                     | CitoTestUit  | feat/parts-states-vocabulary | breaking                           |
-| Text-to-speech and bookmark moved to `@qti-components/extended`, not in the umbrella                               | CitoTestUit  | feat/extended                | breaking                           |
+| Change                                                                                                                                     | Host         | Since                        | Status                             |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | ------------ | ---------------------------- | ---------------------------------- |
+| `disabled` follows the item context                                                                                                        | Kennisnet    | PR #229                      | behaviour change                   |
+| `qtiContext` on `qti-test`; `test-navigation.qtiContext` is a deprecated alias                                                             | CitoTestUit  | PR #230                      | deprecated alias, recommended move |
+| Item validity published by the item (`ComputedItem.valid` stays right after a restore)                                                     | PeilingLezen | PR #231                      | behaviour change                   |
+| Components find their `qti-test` through context (callback and `<template item-ref>` now work across shadow roots)                         | CitoTestUit  | PR #232                      | behaviour change                   |
+| Position object records a `point` response; graphic associate `max-associations` defaults to 1                                             | CitoTestUit  | feat/parts-states-vocabulary | breaking                           |
+| Text-to-speech and bookmark moved to `@qti-components/extended`, not in the umbrella                                                       | CitoTestUit  | feat/extended                | breaking                           |
+| `qti-item` `src` / `xml` / `state`; `item-url`, `itemXML` and the internal `item-*` requests removed; `QtiTestStateItem` is `QtiItemState` | all          | feat/qti-item-shape          | breaking                           |

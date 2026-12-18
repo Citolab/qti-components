@@ -15,11 +15,12 @@ import { ComputedTimeLimit } from '@qti-components/base';
 import { CSSResult } from 'lit';
 import { ItemLifecycleState } from '@qti-components/base';
 import { ItemRules } from '@qti-components/base';
+import type { ItemTransformDetail } from '@qti-components/elements/public-events';
 import { PublicEventDeclaration } from '@qti-components/elements/public-events';
+import { QtiItemState } from '@qti-components/base';
 import { SessionControl } from '@qti-components/base';
 import { TemplateResult } from 'lit';
 import type { TimeUp } from '@qti-components/delivery';
-import type { transformItemApi } from '@qti-components/transformers';
 import type { transformTestApi } from '@qti-components/transformers';
 import { VariableDeclaration } from '@qti-components/base';
 import { VariableValue } from '@qti-components/base';
@@ -104,8 +105,9 @@ export interface PublicEventMap {
         href: string;
         category: string;
     }>;
-    // Warning: (ae-forgotten-export) The symbol "ItemTransformDetail" needs to be exported by the entry point plugin-api.d.ts
-    'qc-item-transform': CustomEvent<ItemTransformDetail>;
+    'qc-item-transform': CustomEvent<ItemTransformDetail & {
+        itemRef: NonNullable<ItemTransformDetail['itemRef']>;
+    }>;
     'qc-test-end-attempt': CustomEvent<{
         itemId?: string;
     }>;
@@ -169,6 +171,8 @@ export interface PublicEventMap {
 // @public (undocumented)
 export type PublicEventName = keyof PublicEventMap;
 
+export { QtiItemState }
+
 // @public (undocumented)
 export interface QtiTestPluginState {
 }
@@ -179,22 +183,10 @@ export interface QtiTestState {
     session: QtiTestStateSession;
     // (undocumented)
     test: {
-        items: QtiTestStateItem[];
+        items: QtiItemState[];
         outcomes: QtiTestStateValue[];
     };
     version: 1;
-}
-
-// @public (undocumented)
-export interface QtiTestStateItem {
-    comment?: string;
-    identifier: string;
-    pendingOutcomes?: QtiTestStateValue[];
-    state?: Record<string, string | null>;
-    // (undocumented)
-    variables: (QtiTestStateValue & {
-        type?: 'response' | 'outcome' | 'template' | 'context';
-    })[];
 }
 
 // @public

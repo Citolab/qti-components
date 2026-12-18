@@ -1,6 +1,7 @@
 import { QTI_TEST_STATE_VERSION } from './types/qti-test-state.js';
 
-import type { QtiTestState, QtiTestStateItem, QtiTestStateValue } from './types/qti-test-state.js';
+import type { QtiItemState } from '@qti-components/base';
+import type { QtiTestState, QtiTestStateValue } from './types/qti-test-state.js';
 
 /**
  * A value as a 9.x host may have stored it: QTI values are strings, but JSON kept numbers as numbers.
@@ -58,7 +59,7 @@ const valueOf = (value: StoredValue): QtiTestStateValue['value'] => {
   return String(value);
 };
 
-const variable = ({ identifier, type, value }: StoredVariable): QtiTestStateItem['variables'][number] => ({
+const variable = ({ identifier, type, value }: StoredVariable): QtiItemState['variables'][number] => ({
   identifier,
   ...(VARIABLE_TYPES.includes(type as (typeof VARIABLE_TYPES)[number])
     ? { type: type as (typeof VARIABLE_TYPES)[number] }

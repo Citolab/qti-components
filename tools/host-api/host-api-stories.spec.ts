@@ -17,16 +17,10 @@ import { filesNaming, GAPS, membersOf, repoRoot, testFiles } from './host-api-me
 
 /**
  * Gaps a story names for another element's member of the same name, which the name check cannot
- * tell apart: the item-handle stories in `qti-item.api.stories.ts` set the inner item's `disabled`
- * and `readonly` and call its `getOutcome()` and `showSolution()`, not `<qti-item>`'s. They stay
- * gaps until their own story exists.
+ * tell apart. They stay gaps until their own story exists. None today: `<qti-item>`'s `disabled`,
+ * `readonly` and `getOutcome()` have their own stories (`qti-item.state.api.stories.ts`).
  */
-const NAMED_FOR_ANOTHER_ELEMENT = new Set([
-  'qti-item disabled',
-  'qti-item readonly',
-  'qti-item getOutcome',
-  'qti-item showSolution'
-]);
+const NAMED_FOR_ANOTHER_ELEMENT = new Set<string>([]);
 
 const members = membersOf(readFileSync(resolve(repoRoot, 'plans/host-api.md'), 'utf8'));
 const files = testFiles();
