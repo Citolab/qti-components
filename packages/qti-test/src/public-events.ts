@@ -17,10 +17,8 @@ import type { transformTestApi } from '@qti-components/transformers';
  * Requests are verbs (a host or plugin dispatches them at the test), notifications are past tense
  * (the test dispatches them). All bubble and are composed.
  *
- * `deprecated` is the `cito-` name this event had in 9.x; an event new in 10.0 has none. One helper
- * (`dispatchPublic`, `listenPublic`) sends or handles both names until the next major, then the field
- * goes. The 7.x names (`qti-request-navigation`, `test-end-attempt`, `on-test-switch-view`, …) are no
- * longer sent or handled.
+ * The 9.x names (`cito-*`) and the 7.x names (`qti-request-navigation`, `test-end-attempt`, …) are
+ * not sent or handled.
  *
  * @public
  */
@@ -82,12 +80,6 @@ export interface PublicEventMap {
     outcomes: { identifier: string; value: string | string[] | null | undefined }[];
     itemId?: string;
   }>;
-  /** @deprecated Send `qc-test-set-outcomes`. Honoured until 11; warns once. */
-  'qc-test-update-outcome': CustomEvent<{
-    assessmentItemRefId: string;
-    outcomeVariableId: string;
-    value: number | string;
-  }>;
   'qc-test-switch-view': CustomEvent<View>;
   /** `value` is JSON; `null` or `undefined` removes the plugin's entry. */
   'qc-test-update-plugin-state': CustomEvent<{ plugin: string; value: unknown }>;
@@ -142,34 +134,28 @@ export type PublicEventName = keyof PublicEventMap;
 
 /** @internal */
 export const PUBLIC_EVENTS: Record<PublicEventName, PublicEventDeclaration> = {
-  'qc-test-navigate': { kind: 'request', scope: 'test', deprecated: 'cito-test-navigate' },
-  'qc-test-end-attempt': { kind: 'request', scope: 'test', deprecated: 'cito-test-end-attempt' },
-  'qc-test-submit': { kind: 'request', scope: 'test', deprecated: 'cito-test-submit' },
-  // New in 10.0, so it has no cito- name.
+  'qc-test-navigate': { kind: 'request', scope: 'test' },
+  'qc-test-end-attempt': { kind: 'request', scope: 'test' },
+  'qc-test-submit': { kind: 'request', scope: 'test' },
   'qc-test-set-outcomes': { kind: 'request', scope: 'test' },
-  'qc-test-update-outcome': { kind: 'request', scope: 'test', deprecated: 'cito-test-update-outcome' },
-  'qc-test-update-plugin-state': { kind: 'request', scope: 'test', deprecated: 'cito-test-update-plugin-state' },
+  'qc-test-update-plugin-state': { kind: 'request', scope: 'test' },
   'qc-test-update-comment': { kind: 'request', scope: 'test' },
-  'qc-test-switch-view': { kind: 'request', scope: 'test', deprecated: 'cito-test-switch-view' },
-  'qc-test-submitted': { kind: 'notification', scope: 'test', deprecated: 'cito-test-submitted' },
-  'qc-test-navigated': { kind: 'notification', scope: 'test', deprecated: 'cito-test-navigated' },
-  'qc-test-navigation-started': { kind: 'notification', scope: 'test', deprecated: 'cito-test-navigation-started' },
-  'qc-test-navigation-failed': { kind: 'notification', scope: 'test', deprecated: 'cito-test-navigation-failed' },
-  'qc-test-rendered': { kind: 'notification', scope: 'test', deprecated: 'cito-test-rendered' },
-  'qc-test-loaded': { kind: 'notification', scope: 'test', deprecated: 'cito-test-loaded' },
-  'qc-test-state-changed': { kind: 'notification', scope: 'test', deprecated: 'cito-test-state-changed' },
-  // New in 10.0, so it has no cito- name.
+  'qc-test-switch-view': { kind: 'request', scope: 'test' },
+  'qc-test-submitted': { kind: 'notification', scope: 'test' },
+  'qc-test-navigated': { kind: 'notification', scope: 'test' },
+  'qc-test-navigation-started': { kind: 'notification', scope: 'test' },
+  'qc-test-navigation-failed': { kind: 'notification', scope: 'test' },
+  'qc-test-rendered': { kind: 'notification', scope: 'test' },
+  'qc-test-loaded': { kind: 'notification', scope: 'test' },
+  'qc-test-state-changed': { kind: 'notification', scope: 'test' },
   'qc-test-state-refused': { kind: 'notification', scope: 'test' },
-  // New in 10.0, so it has no cito- name.
   'qc-test-time-up': { kind: 'notification', scope: 'test' },
-  // New in 10.0, so it has no cito- name.
   'qc-test-part-submitted': { kind: 'notification', scope: 'test' },
-  'qc-test-items-skipped': { kind: 'notification', scope: 'test', deprecated: 'cito-test-items-skipped' },
-  'qc-test-end-reached': { kind: 'notification', scope: 'test', deprecated: 'cito-test-end-reached' },
-  // New in 10.0, so they have no cito- name: they replace the two `postLoad…TransformCallback`s.
+  'qc-test-items-skipped': { kind: 'notification', scope: 'test' },
+  'qc-test-end-reached': { kind: 'notification', scope: 'test' },
   'qc-test-transform': { kind: 'notification', scope: 'test' },
   'qc-item-transform': { kind: 'notification', scope: 'item' },
-  'qc-item-ref-connected': { kind: 'notification', scope: 'item', deprecated: 'cito-item-ref-connected' }
+  'qc-item-ref-connected': { kind: 'notification', scope: 'item' }
 };
 
 declare global {
@@ -177,8 +163,7 @@ declare global {
 }
 
 /**
- * Dispatch a public event, and its deprecated name with the same `detail` object. The detail is
- * always an object so `listenPublic` can tell the two apart from one dispatch.
+ * Dispatch a public event. The detail is always an object.
  *
  * @internal
  */
@@ -191,8 +176,7 @@ export function dispatchPublic<K extends PublicEventName>(
 }
 
 /**
- * Listen for a public event and its deprecated name; the handler runs once for a sender that
- * dispatched both. See `listenDeclared`.
+ * Listen for a public event.
  *
  * @internal
  */

@@ -67,7 +67,7 @@ export class QtiGraphicGapMatchInteraction extends DragDropSlottedSortableMixin(
     const scale = `--qti-graphic-scale: ${this._graphicScale}`;
     return html` <slot name="prompt"></slot>
       <slot part="image" style=${scale}></slot>
-      <slot part="bank drags" name="drags" class="hover-border" style=${scale}></slot>
+      <slot part="bank" name="drags" class="hover-border" style=${scale}></slot>
       <div role="alert" part="message" id="validation-message"></div>`;
   }
 

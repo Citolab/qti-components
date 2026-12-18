@@ -17,9 +17,8 @@ const { events, args, argTypes, template } = getStorybookHelpers('test-end-attem
 type Story = StoryObj<TestEndAttempt & typeof args>;
 
 /**
- * The args as attributes for `spread`, without the ones that are off. A boolean attribute is on as
- * soon as it is there, so spreading every arg would set `require-answer=""` and make the button wait
- * for an answer.
+ * The args as attributes for `spread`, without the ones that are off: a boolean attribute is on as
+ * soon as it is there.
  */
 const attributes = (storyArgs: Record<string, unknown>) =>
   Object.fromEntries(Object.entries(storyArgs).filter(([, value]) => value !== false && value !== '' && value != null));
@@ -39,10 +38,10 @@ export default meta;
 
 export const Default: Story = {
   render: args =>
-    html` <qti-test navigate="item">
+    html` <qti-test src="/assets/qti-test-package/assessment.xml" navigate="item">
       <test-navigation>
         <!-- <test-print-item-variables></test-print-item-variables> -->
-        <test-container test-url="/assets/qti-test-package/assessment.xml"></test-container>
+        <test-container></test-container>
         ${template(args, html`End Attempt`)}
         <test-next>Volgende</test-next>
       </test-navigation>
@@ -52,10 +51,10 @@ export const Default: Story = {
 /** End Attempt scores the item on screen: a wrong answer shows Incorrect, a right one Correct. */
 export const Test: Story = {
   render: args => html`
-    <qti-test navigate="item">
+    <qti-test src="/assets/qti-test-package/assessment.xml" navigate="item">
       <test-navigation>
         <!-- <test-print-item-variables>  </test-print-item-variables> -->
-        <test-container test-url="/assets/qti-test-package/assessment.xml"> </test-container>
+        <test-container> </test-container>
         <test-end-attempt ${spread(attributes(args))}>End Attempt</test-end-attempt>
         <test-next>Volgende</test-next>
         <test-item-link item-id="ITM-text_entry">link</test-item-link>
@@ -93,9 +92,9 @@ export const Test: Story = {
 };
 
 const itemSessionControlTemplate = (args: any) => html`
-  <qti-test navigate="item">
+  <qti-test src="/assets/qti-test-package/assessment-item-session-control.xml" navigate="item">
     <test-navigation>
-      <test-container test-url="/assets/qti-test-package/assessment-item-session-control.xml"> </test-container>
+      <test-container> </test-container>
       <test-end-attempt ${spread(attributes(args))}>End Attempt</test-end-attempt>
       <test-next>Volgende</test-next>
       <test-item-link item-id="ITM-choice-default">Default</test-item-link>

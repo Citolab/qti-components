@@ -29,9 +29,9 @@ export const LinearNavigation: StoryObj = {
     testTimeout: 60000
   },
   render: () => html`
-    <qti-test navigate="item">
+    <qti-test src="/assets/qti-test-package/assessment-linear.xml" navigate="item">
       <test-navigation>
-        <test-container test-url="/assets/qti-test-package/assessment-linear.xml"></test-container>
+        <test-container></test-container>
         <div class="d-flex align-items-center justify-content-between mt-4">
           <test-prev id="prev-btn" class="btn btn-secondary">Previous</test-prev>
           <test-end-attempt id="end-attempt-btn" class="btn btn-warning">End Attempt</test-end-attempt>
@@ -56,9 +56,9 @@ export const LinearNavigation: StoryObj = {
     async function waitForActiveItem() {
       await waitFor(() => {
         const test = canvasElement.querySelector('qti-test') as unknown as {
-          sessionContext?: { navItemRefId?: string };
+          state?: { session?: { navItemRefId?: string | null } };
         };
-        const navItemRefId = test?.sessionContext?.navItemRefId;
+        const navItemRefId = test?.state?.session?.navItemRefId;
         const itemRef = canvasElement
           .querySelector('test-container')
           ?.shadowRoot?.querySelector<
@@ -191,9 +191,9 @@ export const LinearNextEndsTheAttempt: StoryObj = {
     testTimeout: 60000
   },
   render: () => html`
-    <qti-test navigate="item">
+    <qti-test src="/assets/qti-test-package/assessment-linear-noprocessing.xml" navigate="item">
       <test-navigation>
-        <test-container test-url="/assets/qti-test-package/assessment-linear-noprocessing.xml"></test-container>
+        <test-container></test-container>
         <test-next>Next</test-next>
       </test-navigation>
     </qti-test>
@@ -204,11 +204,13 @@ export const LinearNextEndsTheAttempt: StoryObj = {
     await getAssessmentItemsFromTestContainer(canvasElement);
     // query-exception: the test's state is not on screen; the story reads where the candidate is and the attempts
     const qtiTest = canvasElement.querySelector('qti-test') as unknown as {
-      sessionContext?: { navItemRefId?: string };
-      testContext?: { items?: { identifier: string; variables?: { identifier: string; value?: unknown }[] }[] };
+      state?: {
+        session?: { navItemRefId?: string | null };
+        test?: { items?: { identifier: string; variables?: { identifier: string; value?: unknown }[] }[] };
+      };
     };
     const attemptsOf = (identifier: string) =>
-      qtiTest.testContext?.items
+      qtiTest.state?.test?.items
         ?.find(item => item.identifier === identifier)
         ?.variables?.find(variable => variable.identifier === 'numAttempts')?.value;
 
@@ -232,7 +234,7 @@ export const LinearNextEndsTheAttempt: StoryObj = {
 
     await step('Press Next: the attempt of the first question ends and the next question appears', async () => {
       nextBtn.click();
-      await waitFor(() => expect(qtiTest.sessionContext?.navItemRefId).toBe('ITM-choice_norp'));
+      await waitFor(() => expect(qtiTest.state?.session?.navItemRefId).toBe('ITM-choice_norp'));
       expect(attemptsOf('ITM-choice')).toBe('1');
     });
   }

@@ -5,17 +5,17 @@ import '@citolab/qti-components';
 
 import type { QtiTest } from '@qti-components/test';
 
-const navigationTest = html` <qti-test navigate="item">
+const navigationTest = html` <qti-test src="/assets/qti-test-package/assessment.xml" navigate="item">
   <test-navigation>
-    <test-container test-url="/assets/qti-test-package/assessment.xml"></test-container>
+    <test-container></test-container>
     <test-prev id="prev-btn">Prev</test-prev>
     <test-next id="next-btn">Next</test-next>
   </test-navigation>
 </qti-test>`;
 
-const linearNavigationTest = html` <qti-test navigate="item">
+const linearNavigationTest = html` <qti-test src="/assets/qti-test-package/assessment-linear.xml" navigate="item">
   <test-navigation>
-    <test-container test-url="/assets/qti-test-package/assessment-linear.xml"></test-container>
+    <test-container></test-container>
     <test-prev id="prev-btn">Prev</test-prev>
     <test-end-attempt id="end-attempt-btn">End Attempt</test-end-attempt>
     <test-next id="next-btn">Next</test-next>
@@ -25,7 +25,7 @@ const linearNavigationTest = html` <qti-test navigate="item">
 async function expectNavTo(qtiTest: QtiTest, navItemRefId: string) {
   // Fetching and transforming the test doc can outrun poll's 1s default when
   // the whole suite is running, so allow the same 5s the button polls use.
-  await expect.poll(() => qtiTest.sessionContext.navItemRefId, { timeout: 5000 }).toBe(navItemRefId);
+  await expect.poll(() => qtiTest.state.session.navItemRefId, { timeout: 5000 }).toBe(navItemRefId);
 
   // wait for the item to be loaded
   await new Promise(resolve => setTimeout(resolve, 100));
@@ -42,7 +42,7 @@ async function endAttempt(qtiTest: QtiTest, endAttemptBtn: HTMLElement) {
     .poll(() =>
       Boolean(
         testContainer?.shadowRoot?.querySelector<{ assessmentItem?: unknown } & Element>(
-          `qti-assessment-item-ref[identifier="${qtiTest.sessionContext.navItemRefId}"]`
+          `qti-assessment-item-ref[identifier="${qtiTest.state.session.navItemRefId}"]`
         )?.assessmentItem
       )
     )
@@ -216,7 +216,7 @@ describe('navigation-mode', () => {
 
       // Ensure it DOES NOT change from ITM-info_start
       await new Promise(resolve => setTimeout(resolve, 100));
-      expect(qtiTest.sessionContext.navItemRefId).toBe('ITM-info_start');
+      expect(qtiTest.state.session.navItemRefId).toBe('ITM-info_start');
       expect(errorReceived).toBe(true);
     });
   });

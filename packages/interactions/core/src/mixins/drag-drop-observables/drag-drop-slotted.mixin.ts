@@ -123,9 +123,8 @@ export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
     /**
      * The one place that reads placement out of the DOM.
      *
-     * Replaces nine scattered `querySelectorAll` readbacks (`collectResponseData`,
-     * `countTotalAssociations`, `isDroppableAtCapacity`). The DOM is still authoritative here;
-     * centralising it is what makes inverting that possible without touching nine call sites.
+     * The DOM is still authoritative here; centralising it is what makes inverting that possible
+     * without touching every call site.
      */
     /**
      * What each declarative drop target holds. The DOM is derived from this, not the other way.
@@ -700,21 +699,16 @@ export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
       // FLIP: Last - add the new element (this may cause siblings to shift)
       if (this.isDeclarativeTarget(droppable)) {
         // A chip inside the target's shadow root is unreachable by tag, attribute or `:state()`
-        // from the document — `::part()` is the only way in, and a bare `::part(drag)` matches in
+        // from the document — `::part()` is the only way in, and a bare `::part(chip)` matches in
         // any shadow root. Without this the chip renders unstyled, which the invariance spec
         // catches as "a chip is not the same size wherever it lives".
         // A text chip also carries `text`, so a theme can give a word a label box where it leaves
-        // an image tile plain (graphic-gap-match takes both). The old tokens `drag` and `drag-text`
-        // ride along for one major (CONTRACT.md §3).
-        cleanClone.setAttribute(
-          'part',
-          cleanClone.localName === 'qti-gap-text' ? 'chip text drag drag-text' : 'chip drag'
-        );
+        // an image tile plain (graphic-gap-match takes both).
+        cleanClone.setAttribute('part', cleanClone.localName === 'qti-gap-text' ? 'chip text' : 'chip');
         // Parts do not chain: `::part(chip)::part(control)` is inert. The chip forwards its own
         // inner parts up one level as `chip-control` / `chip-label` (CONTRACT.md §3 rule 9): under
         // their bare names they would collide with the target's own `control` and `label` in the
-        // same shadow root, and a `::part(label)` meant for the card would pad the chip too. The old
-        // names `drag-control` / `drag-label` are forwarded as well for one major. Drawing the grip
+        // same shadow root, and a `::part(label)` meant for the card would pad the chip too. Drawing the grip
         // on the chip host instead would have worked, but it moves the glyph for every *other*
         // interaction's chips as well.
         // `correction` and its verdict tokens are forwarded under their own names: the theme reaches
@@ -722,9 +716,8 @@ export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
         cleanClone.setAttribute(
           'exportparts',
           [
-            'control: chip-control, control: drag-control, label: chip-label, label: drag-label',
-            'correction, candidate-correct, candidate-incorrect, candidate-partial',
-            'correction-correct, correction-incorrect, correction-partially-correct'
+            'control: chip-control, label: chip-label',
+            'correction, candidate-correct, candidate-incorrect, candidate-partial'
           ].join(', ')
         );
         // Cloned once, here — never inside `render()`, which would mint a new node per update and

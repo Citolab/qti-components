@@ -59,6 +59,7 @@ const placeTest = (
   withoutItems = false
 ) => {
   const test = document.createElement('qti-test') as QtiTest;
+  test.src = url;
   test.setAttribute('navigate', 'item');
   if (limits || withoutItems) {
     test.addEventListener('qc-test-transform', ({ detail }) =>
@@ -76,7 +77,7 @@ const placeTest = (
   }
   test.innerHTML = `
     <test-navigation>
-      <test-container test-url="${url}"></test-container>
+      <test-container></test-container>
       <test-end-attempt>End attempt</test-end-attempt>
       <test-next>Next</test-next>
     </test-navigation>`;

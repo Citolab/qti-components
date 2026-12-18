@@ -30,9 +30,9 @@ const CORRECT = 'You must stay with your luggage at all times.';
 const WRONG = 'Do not let someone else look after your luggage.';
 
 const render = () => html`
-  <qti-test navigate="item">
+  <qti-test src="/assets/qti-test-package/assessment-linear-adaptive.xml" navigate="item">
     <test-navigation>
-      <test-container test-url="/assets/qti-test-package/assessment-linear-adaptive.xml"></test-container>
+      <test-container></test-container>
       <test-end-attempt>End Attempt</test-end-attempt>
       <test-next>Next</test-next>
     </test-navigation>
@@ -52,14 +52,14 @@ async function choose(canvasElement: HTMLElement, answer: string) {
   await waitFor(() => expect(simpleChoice.internals.states.has('checked')).toBe(true));
 }
 
-/** The number of attempts the test context records for the adaptive item. */
+/** The number of attempts the test's state records for the adaptive item. */
 const numAttempts = (canvasElement: HTMLElement) =>
   Number(
     (
       canvasElement.querySelector('qti-test') as unknown as {
-        testContext?: { items: { identifier: string; variables: { identifier: string; value: unknown }[] }[] };
+        state?: { test: { items: { identifier: string; variables: { identifier: string; value: unknown }[] }[] } };
       }
-    ).testContext?.items
+    ).state?.test.items
       .find(i => i.identifier === 'ITM-adaptive')
       ?.variables.find(v => v.identifier === 'numAttempts')?.value
   ) || 0;

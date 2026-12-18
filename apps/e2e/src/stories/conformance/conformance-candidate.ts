@@ -17,7 +17,7 @@ export const candidateIn = (canvasElement: HTMLElement) => {
   const current = () =>
     // query-exception: which item-ref and section the item on screen belongs to has no accessible name
     container().shadowRoot?.querySelector<HTMLElement>(
-      `qti-assessment-item-ref[identifier="${qtiTest().sessionContext?.navItemRefId}"]`
+      `qti-assessment-item-ref[identifier="${qtiTest()?.state?.session?.navItemRefId}"]`
     );
 
   return {
@@ -32,7 +32,7 @@ export const candidateIn = (canvasElement: HTMLElement) => {
           timeout: 15000,
           onTimeout: () =>
             new Error(
-              `"${title}" is not on screen; the item-ref on screen is ${qtiTest().sessionContext?.navItemRefId}`
+              `"${title}" is not on screen; the item-ref on screen is ${qtiTest()?.state?.session?.navItemRefId}`
             )
         }
       );
@@ -40,7 +40,7 @@ export const candidateIn = (canvasElement: HTMLElement) => {
     /** The identifier of the section the item on screen sits in. */
     section: () => current()?.closest('qti-assessment-section')?.getAttribute('identifier') ?? null,
     /** The identifier of the item-ref on screen. */
-    itemRef: () => qtiTest().sessionContext?.navItemRefId ?? null,
+    itemRef: () => qtiTest()?.state?.session?.navItemRefId ?? null,
     /** Clicks the visible text, e.g. a choice of the item on screen. */
     choose: async (text: string) => {
       const choices = await screen.findAllByShadowText(text);

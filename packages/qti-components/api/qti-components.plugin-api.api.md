@@ -168,7 +168,6 @@ export const PUBLIC_EVENTS: Record<PublicEventName, PublicEventDeclaration>;
 
 // @public
 export interface PublicEventDeclaration {
-    deprecated?: string | readonly string[];
     // (undocumented)
     kind: 'request' | 'notification';
     // (undocumented)
@@ -237,12 +236,6 @@ export interface PublicEventMap {
     'qc-test-update-comment': CustomEvent<{
         itemId: string;
         comment: string | null;
-    }>;
-    // @deprecated (undocumented)
-    'qc-test-update-outcome': CustomEvent<{
-        assessmentItemRefId: string;
-        outcomeVariableId: string;
-        value: number | string;
     }>;
     'qc-test-update-plugin-state': CustomEvent<{
         plugin: string;

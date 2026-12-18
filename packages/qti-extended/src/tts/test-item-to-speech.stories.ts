@@ -99,7 +99,7 @@ const EXAMPLES = [
  */
 export const LanguageResolution: Story = {
   render: args => html`
-    <qti-test navigate="item">
+    <qti-test src=${TEST_URL} navigate="item">
       <test-navigation class="flex flex-col gap-3">
         <div class="border rounded-lg p-3 bg-white flex flex-col gap-3 text-sm">
           ${EXAMPLES.map(
@@ -131,7 +131,7 @@ export const LanguageResolution: Story = {
           </button>
           <span class="text-sm opacity-70">Player fallback language: <code>${args.language}</code></span>
         </div>
-        <test-container test-url=${TEST_URL}></test-container>
+        <test-container></test-container>
       </test-navigation>
     </qti-test>
   `,
@@ -224,7 +224,7 @@ export const LanguageResolution: Story = {
  */
 export const OnEveryItem: Story = {
   render: () =>
-    html` <qti-test navigate="item">
+    html` <qti-test src="/assets/qti-test-package-stimulus/assessment.xml" navigate="item">
       <template item-ref>
         <div style="display: flex; gap: 0.5rem; align-items: center; margin-block-end: 0.75rem">
           <template type="if" if="{{ item.index }}">
@@ -248,7 +248,7 @@ export const OnEveryItem: Story = {
             </template>
           </template>
         </test-stamp>
-        <test-container test-url="/assets/qti-test-package-stimulus/assessment.xml"></test-container>
+        <test-container></test-container>
       </test-navigation>
     </qti-test>`,
   play: async ({ canvasElement }) => {
@@ -322,7 +322,7 @@ const stimulusBodyOf = (canvasElement: HTMLElement) =>
  */
 export const SharedStimulus: Story = {
   render: () =>
-    html` <qti-test navigate="item">
+    html` <qti-test src=${STIMULUS_TEST_URL} navigate="item">
       <template item-ref>
         <div style="margin-block-end: 0.75rem">
           <test-item-to-speech>
@@ -351,7 +351,7 @@ export const SharedStimulus: Story = {
             </test-item-to-speech>
             <div data-stimulus-idref="Stimulus1"></div>
           </aside>
-          <test-container style="flex: 1; min-width: 0" test-url=${STIMULUS_TEST_URL}></test-container>
+          <test-container style="flex: 1; min-width: 0"></test-container>
         </div>
       </test-navigation>
     </qti-test>`,
@@ -521,7 +521,7 @@ export const HtmlContent: Story = {
 
 /** Shared by `SkipsHiddenContent` and its manual twin. */
 const skipsHiddenContentRender = () => html`
-  <qti-test navigate="item">
+  <qti-test src=${TEST_URL} navigate="item">
     <template item-ref>
       <test-item-to-speech>
         <test-tts-play></test-tts-play>
@@ -538,7 +538,7 @@ const skipsHiddenContentRender = () => html`
         </test-view-toggle>
         <test-end-attempt>Check answer</test-end-attempt>
       </div>
-      <test-container test-url=${TEST_URL}></test-container>
+      <test-container></test-container>
     </test-navigation>
   </qti-test>
 `;
@@ -658,7 +658,7 @@ const ownIcon = (slot: string | undefined, d: string) =>
  */
 export const WithOwnIcons: Story = {
   render: () => staticHtml`
-    <qti-test navigate="item">
+    <qti-test src=${TEST_URL} navigate="item">
       <template item-ref>
         <test-item-to-speech>
           <test-tts-prev label="Vorige zin">${ownIcon(undefined, 'M18 6v12L9 12zM6 6v12')}</test-tts-prev>
@@ -677,7 +677,7 @@ export const WithOwnIcons: Story = {
         {{ xmlDoc }}
       </template>
       <test-navigation class="flex flex-col gap-3">
-        <test-container test-url=${TEST_URL}></test-container>
+        <test-container></test-container>
       </test-navigation>
     </qti-test>
   `,

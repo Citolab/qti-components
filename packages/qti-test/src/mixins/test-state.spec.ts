@@ -3,6 +3,8 @@ import '@citolab/qti-components';
 import { html, render } from 'lit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SESSION_CONTEXT, TEST_CONTEXT } from '@qti-components/base/internal';
+
 import type { QtiAssessmentItem } from '@qti-components/elements';
 import type { Interaction } from '@qti-components/base';
 import type { QtiTest } from '../components/qti-test/qti-test';
@@ -75,7 +77,7 @@ const settle = async () => {
 };
 
 const variable = (qtiTest: QtiTest, item: string, identifier: string) =>
-  qtiTest.testContext.items.find(i => i.identifier === item)?.variables?.find(v => v.identifier === identifier);
+  qtiTest[TEST_CONTEXT].items.find(i => i.identifier === item)?.variables?.find(v => v.identifier === identifier);
 
 describe('qti-test state', () => {
   let host: HTMLDivElement;
@@ -115,7 +117,7 @@ describe('qti-test state', () => {
       expect(variable(qtiTest, 'ITEM-1', 'RESPONSE')?.value).toBe('B');
       expect(variable(qtiTest, 'ITEM-1', 'completionStatus')?.value).toBe('completed');
       expect(qtiTest.getOutcome('TEST_SCORE')?.value).toBe('0.5');
-      expect(qtiTest.sessionContext.navItemRefId).toBe('ITEM-1');
+      expect(qtiTest[SESSION_CONTEXT].navItemRefId).toBe('ITEM-1');
     });
 
     it('leaves items the state does not mention as they were', () => {
@@ -177,8 +179,8 @@ describe('qti-test state', () => {
       qtiTest.state = savedState({ navItemRefId: 'REMOVED-ITEM', navSectionId: 'REMOVED-SECTION' });
 
       // The candidate stays where the test started them.
-      expect(qtiTest.sessionContext.navItemRefId).toBe('ITEM-1');
-      expect(qtiTest.sessionContext.navSectionId).not.toBe('REMOVED-SECTION');
+      expect(qtiTest[SESSION_CONTEXT].navItemRefId).toBe('ITEM-1');
+      expect(qtiTest[SESSION_CONTEXT].navSectionId).not.toBe('REMOVED-SECTION');
     });
 
     it('drops, with a warning, the answers for an item the test does not present', () => {
@@ -269,7 +271,7 @@ describe('qti-test state', () => {
       emitted.length = 0;
 
       // The view lives in the session context but is not part of the stored state.
-      qtiTest.sessionContext = { ...qtiTest.sessionContext, view: 'scorer' };
+      qtiTest[SESSION_CONTEXT] = { ...qtiTest[SESSION_CONTEXT], view: 'scorer' };
       await settle();
 
       expect(emitted).toEqual([]);

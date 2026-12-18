@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import { filterPublicMembers, isQtiElement, OWN_QTI_TAGS } from './public-members-plugin.mjs';
 
-type Member = { kind: string; name: string; privacy?: string; static?: boolean; attribute?: string };
+type Member = { kind: string; name?: string; privacy?: string; static?: boolean; attribute?: string };
 type Declaration = { kind: string; name: string; tagName?: string; members?: Member[] };
 type Manifest = { modules: { path: string; declarations?: Declaration[] }[] };
 
@@ -33,6 +33,23 @@ describe('filterPublicMembers', () => {
     filterPublicMembers(manifest);
 
     expect(manifest.modules[0].declarations![0].members!.map(m => m.name)).toEqual(['shown', 'open']);
+  });
+
+  it('drops a symbol-keyed member, which reaches the manifest with no name or as `[KEY]`', () => {
+    const manifest = manifestOf({
+      kind: 'class',
+      name: 'Test',
+      members: [
+        { kind: 'field', name: 'view' },
+        { kind: 'field' },
+        { kind: 'field', name: '' },
+        { kind: 'field', name: '[SESSION_CONTEXT]' }
+      ]
+    });
+
+    filterPublicMembers(manifest);
+
+    expect(manifest.modules[0].declarations![0].members!.map(m => m.name)).toEqual(['view']);
   });
 
   it('keeps only the attribute-backed members of a QTI element', () => {

@@ -2,6 +2,7 @@ import { ContextProvider, provide } from '@lit/context';
 import { html, LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
+import { SESSION_CONTEXT } from '@qti-components/base/internal';
 import { qtiContext } from '@qti-components/base';
 import { DeliveryOptionsMixin, SHARED_DELIVERY_OPTIONS } from '@qti-components/base/internal';
 
@@ -67,7 +68,7 @@ import type { QtiAssessmentItemRef } from '../qti-assessment-item-ref/qti-assess
  * The test starts by itself once it has loaded and its `state` has settled: on `start-at`, else on
  * the saved position, else on the first item the candidate can reach. Do not navigate on load.
  *
- * @attr navigate - The unit the test pages by: `item` (default) or `section`. `null` (do not start) is deprecated.
+ * @attr navigate - The unit the test pages by: `item` (default) or `section`.
  * @attr start-at - The item-ref to start on, a deep link; wins over the saved position, except in a linear test part.
  * @attr validation-display-mode - Delivery option: where a validity message shows, `inline` (default), `native`, `both` or `none`.
  * @attr disable-at-max-choices - Delivery option: disable the remaining choices once `max-choices` is reached.
@@ -100,7 +101,6 @@ import type { QtiAssessmentItemRef } from '../qti-assessment-item-ref/qti-assess
  * @event qc-test-state-changed - The candidate's persistable state changed. `detail` is a `QtiTestState`; assign it back to `state` to resume.
  * @event qc-test-part-submitted - A test part with simultaneous submission was submitted by `submit()`: each item the candidate opened has its one attempt and a closed session. `detail` is `{ testPart, items }` (the item-refs whose attempt ended; `[]` when none was opened). Sent once per part, also when no item was opened, and the state then lists the part in `submittedParts`. Sent before the test's outcome processing.
  * @event qc-test-state-refused - A value assigned to `state` is not a version 1 `QtiTestState`, or a promised state rejected, and was ignored; the test goes on without it. `detail` is `{ message, state }`. Sent once the test has loaded.
- * @event qti-test-context-updated - Deprecated: listen to `qc-test-state-changed` to persist a session. `detail` is the full test context, including declaration metadata and the answer key. Removed in the next major.
  */
 
 /** @public */
@@ -122,9 +122,6 @@ export class QtiTest extends TestNavigationMixin(
   /**
    * URL of the `assessmentTest` XML. Changing it loads another test into the `test-container`
    * inside. Relative URLs resolve against the page, and the items' `href`s against the test.
-   *
-   * `test-url` on `test-container` is the deprecated name for this, kept until 11; when both are
-   * set, `src` wins.
    */
   @property({ type: String })
   public src: string | null = null;
@@ -135,8 +132,6 @@ export class QtiTest extends TestNavigationMixin(
    * every view of it a plugin derives. They never replace a field the test, the item or the
    * candidate's state gives, whatever its name; a stamped template reads
    * `activeItem.data.<field>`. Replace the array to change it: an in-place change is not seen.
-   *
-   * `test-navigation.initContext` is the deprecated name for this, kept until 11.
    */
   @property({ attribute: false })
   public itemData: { identifier: string; [field: string]: unknown }[] = [];
@@ -156,7 +151,7 @@ export class QtiTest extends TestNavigationMixin(
    * test without `<test-navigation>`, is refused with a warning and changes nothing.
    */
   public showSolution(show: boolean, itemId?: string): void {
-    const itemRefId = itemId ?? this.sessionContext?.navItemRefId;
+    const itemRefId = itemId ?? this[SESSION_CONTEXT]?.navItemRefId;
     const refusal = !itemRefId
       ? 'no item is on screen and no itemId was given.'
       : this.setSolutionState

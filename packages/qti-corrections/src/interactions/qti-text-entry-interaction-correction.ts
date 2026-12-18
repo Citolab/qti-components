@@ -42,7 +42,7 @@ export class QtiTextEntryInteractionCorrection extends CandidateCorrectionMixin(
   ];
 
   protected override renderAnswer(): unknown {
-    return html`<div part="answer-key answer" aria-hidden="true"></div>`;
+    return html`<div part="answer-key" aria-hidden="true"></div>`;
   }
 
   public override get correctness(): Readonly<Correctness | null> {

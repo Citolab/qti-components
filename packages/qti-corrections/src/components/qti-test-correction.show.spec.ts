@@ -1,5 +1,7 @@
 import { expect, describe, it, beforeEach, afterEach } from 'vitest';
 
+import { SESSION_CONTEXT } from '@qti-components/base/internal';
+
 import { QtiTestCorrection } from './test-correction-elements';
 
 import type { QtiAssessmentTest } from '@qti-components/test/elements';
@@ -53,7 +55,7 @@ describe('QtiTestCorrection show methods', () => {
     host._testElement = testElement as unknown as QtiAssessmentTest;
     addItem('A');
     addItem('B');
-    host.sessionContext = { ...host.sessionContext, navItemRefId: 'A' };
+    host[SESSION_CONTEXT] = { ...host[SESSION_CONTEXT], navItemRefId: 'A' };
     await host.updateComplete;
     for (const c of Object.values(calls)) {
       c.key.length = 0;
@@ -82,7 +84,7 @@ describe('QtiTestCorrection show methods', () => {
   it('keeps the answer key through the next session change', async () => {
     host.showCorrectResponse(true);
 
-    host.sessionContext = { ...host.sessionContext, navItemRefId: 'B' };
+    host[SESSION_CONTEXT] = { ...host[SESSION_CONTEXT], navItemRefId: 'B' };
     await host.updateComplete;
 
     expect(calls.B.key.at(-1)).toBe(true);
@@ -94,7 +96,7 @@ describe('QtiTestCorrection show methods', () => {
 
     // What the view mixin does when an item connects (`qti-assessment-item-connected`).
     const item = addItem('C') as QtiAssessmentItem;
-    host.updateAssessmentItemView(item, host.sessionContext.view);
+    host.updateAssessmentItemView(item, host[SESSION_CONTEXT].view);
 
     expect(calls.C.key.at(-1)).toBe(true);
     expect(calls.C.verdict.at(-1)).toBe(true);
@@ -103,7 +105,7 @@ describe('QtiTestCorrection show methods', () => {
   it('withdraws the key from every rendered item with showCorrectResponse(false)', async () => {
     host.showCorrectResponse(true);
     host.showCorrectResponse(false);
-    host.sessionContext = { ...host.sessionContext, navItemRefId: 'B' };
+    host[SESSION_CONTEXT] = { ...host[SESSION_CONTEXT], navItemRefId: 'B' };
     await host.updateComplete;
 
     expect(calls.A.key).toEqual([true, false]);

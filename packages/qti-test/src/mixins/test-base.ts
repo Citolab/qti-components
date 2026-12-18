@@ -1,11 +1,10 @@
-import { ContextProvider, provide } from '@lit/context';
+import { ContextProvider } from '@lit/context';
 import { LitElement } from 'lit';
-import { property } from 'lit/decorators.js';
 
 import { testContext } from '@qti-components/base';
 import { INITIAL_TEST_CONTEXT, submittedTestContext } from '@qti-components/base/internal';
 import { type SessionContext, sessionContext } from '@qti-components/base';
-import { INITIAL_SESSION_CONTEXT } from '@qti-components/base/internal';
+import { INITIAL_SESSION_CONTEXT, SESSION_CONTEXT, TEST_CONTEXT } from '@qti-components/base/internal';
 
 import { LiveValues } from '../internal/live-values';
 import { listenPublic } from '../public-events';
@@ -23,11 +22,10 @@ import type { ItemWrite } from '../internal/live-values';
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
 
 export interface TestBaseInterface extends LitElement {
-  /** @deprecated Read `state` to persist, `computedContext` in a plugin, `item(id)` for one item's variables. Removed in 11. */
-  get testContext(): Readonly<TestContext>;
-  set testContext(value: Readonly<TestContext>);
-  /** @deprecated Read `state` to persist, `computedContext` in a plugin; set `view` on `qti-test`. Removed in 11. */
-  sessionContext: Readonly<SessionContext>;
+  /** @internal The test context: every item-ref's variables and the test outcomes. Not host API. */
+  get [TEST_CONTEXT](): Readonly<TestContext>;
+  /** @internal Where the candidate is, the plugin state, the seed and the view. Not host API. */
+  [SESSION_CONTEXT]: Readonly<SessionContext>;
   configContext?: Readonly<ConfigContext>;
   /** Provided by `qti-test`. */
   qtiContext?: Readonly<QtiContext>;
@@ -70,7 +68,6 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
     /** The candidate's values, live; `testContext` is derived from them after every write. */
     #values = new LiveValues();
     #testContext: Readonly<TestContext> = INITIAL_TEST_CONTEXT;
-    #warnedAssign = false;
     #provider = new ContextProvider(this, { context: testContext, initialValue: INITIAL_TEST_CONTEXT });
     /** What expressions read: the test context with the submitted responses (roadmap 1 T8d3). */
     #submittedProvider = new ContextProvider(this, {
@@ -79,27 +76,13 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
     });
 
     /**
-     * The test as its items and expressions see it: every item-ref with its variables (declaration
-     * and value), interaction state and comment, and the test outcomes. Read only: derived from the
-     * test's state after every change, so it is never stale and never written from outside.
-     *
-     * Assigning it is ignored, with one console warning per element (10.0). To resume, assign `state`; a test
-     * context stored by 9.x is turned into one with `stateFromContexts`. To set values, use
-     * `updateItemVariables`.
-     *
-     * @deprecated Read `state` to persist, `computedContext` in a plugin, `item(id)` for one item's variables. Removed in 11.
+     * @internal The test as its items and expressions see it: every item-ref with its variables
+     * (declaration and value), interaction state and comment, and the test outcomes. Read only:
+     * derived from the test's state after every change. Symbol-keyed, so not on the element for a
+     * host: a host reads `state`, a plugin `computedContext`, and `item(id)` gives one rendered item.
      */
-    get testContext(): Readonly<TestContext> {
+    get [TEST_CONTEXT](): Readonly<TestContext> {
       return this.#testContext;
-    }
-
-    set testContext(_value: Readonly<TestContext>) {
-      // Once per element: hosts assign it in effects that run often.
-      if (this.#warnedAssign) return;
-      this.#warnedAssign = true;
-      console.warn(
-        '[qti-test] Assigning testContext is ignored: it is derived from the test state. To resume, assign `state` (a stored 9.x testContext: `state = stateFromContexts(testContext, sessionContext)`); to set values, call `updateItemVariables`.'
-      );
     }
 
     /** @internal */
@@ -140,7 +123,7 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
       this.#testContext = this.#values.view();
       this.#provider.setValue(this.#testContext);
       this.#submittedProvider.setValue(this.#values.submittedView());
-      this.requestUpdate('testContext', previous);
+      this.requestUpdate(TEST_CONTEXT, previous);
     }
 
     #writeItem(id: string, write: ItemWrite): void {
@@ -186,15 +169,25 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
       return held.map(({ identifier, value }) => ({ identifier, value: Array.isArray(value) ? [...value] : value }));
     }
 
+    #session: Readonly<SessionContext> = INITIAL_SESSION_CONTEXT;
+    #sessionProvider = new ContextProvider(this, { context: sessionContext, initialValue: INITIAL_SESSION_CONTEXT });
+
     /**
-     * Where the candidate is (`navItemRefId`, `navSectionId`, `navPartId`), the plugin state and the
-     * seed; `view` follows the `view` property.
-     *
-     * @deprecated Read `state` to persist, `computedContext` in a plugin; set `view` on `qti-test`. Removed in 11.
+     * @internal Where the candidate is (`navItemRefId`, `navSectionId`, `navPartId`), the plugin state
+     * and the seed; `view` follows the `view` property. Symbol-keyed, so not on the element for a
+     * host: a host reads `state`.
      */
-    @property({ attribute: false, type: Object })
-    @provide({ context: sessionContext })
-    public sessionContext: Readonly<SessionContext> = INITIAL_SESSION_CONTEXT;
+    get [SESSION_CONTEXT](): Readonly<SessionContext> {
+      return this.#session;
+    }
+
+    set [SESSION_CONTEXT](value: Readonly<SessionContext>) {
+      const previous = this.#session;
+      if (value === previous) return;
+      this.#session = value;
+      this.#sessionProvider.setValue(value);
+      this.requestUpdate(SESSION_CONTEXT, previous);
+    }
 
     /** @internal The test element the items render in; host-api.md → Call and set: not for hosts. */
     public _testElement: QtiAssessmentTest;
@@ -217,7 +210,7 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
      * @param state Opaque per-interaction state keyed by response identifier, e.g. a PCI's `getState()`.
      */
     updateItemVariables(itemRefID: string, values: readonly ItemVariableValue[], state?: ItemContext['state']): void {
-      const item = this.testContext.items.find(i => i.identifier === itemRefID);
+      const item = this[TEST_CONTEXT].items.find(i => i.identifier === itemRefID);
       if (item) {
         const variables = [...(item.variables ?? [])];
         for (const { identifier, type, value } of values) {
@@ -238,7 +231,7 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
         `qti-assessment-item-ref[identifier="${CSS.escape(itemRefID)}"]`
       )?.assessmentItem;
       if (!assessmentItem) return;
-      assessmentItem.variables = [...(this.testContext.items.find(i => i.identifier === itemRefID)?.variables ?? [])];
+      assessmentItem.variables = [...(this[TEST_CONTEXT].items.find(i => i.identifier === itemRefID)?.variables ?? [])];
       if (state) assessmentItem.state = state;
     }
 
@@ -266,7 +259,7 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
         const seed = (e as CustomEvent<{ seed?: string | null } | null>).detail?.seed ?? null;
         this.#values = new LiveValues(seed);
         this.#commit();
-        this.sessionContext = seed === null ? INITIAL_SESSION_CONTEXT : { ...INITIAL_SESSION_CONTEXT, seed };
+        this[SESSION_CONTEXT] = seed === null ? INITIAL_SESSION_CONTEXT : { ...INITIAL_SESSION_CONTEXT, seed };
       });
 
       /**
@@ -314,7 +307,7 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
       valid?: boolean
     ): void {
       // The item's variables, in its own order, each merged over what the test had for it.
-      const itemContext = this.testContext.items.find(i => i.identifier === identifier);
+      const itemContext = this[TEST_CONTEXT].items.find(i => i.identifier === identifier);
       if (itemContext) {
         this.#writeItem(identifier, {
           variables: variables.map(variable => {
@@ -325,10 +318,6 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
           ...(valid !== undefined ? { valid } : {})
         });
       }
-      // Deprecated for hosts, see `@event` on `qti-test`; kept until the next major.
-      this.dispatchEvent(
-        new CustomEvent('qti-test-context-updated', { detail: this.testContext, bubbles: false, composed: false })
-      );
     }
 
     /**
@@ -346,7 +335,7 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
       const fullVariables = context.variables;
 
       // Find the corresponding item in the test context by identifier
-      const itemContext = this.testContext.items.find(i => i?.identifier === identifier);
+      const itemContext = this[TEST_CONTEXT].items.find(i => i?.identifier === identifier);
 
       if (!itemContext) {
         console.warn(`Item IDs between assessment.xml and item.xml should match: ${identifier} is not found!`);
@@ -384,7 +373,7 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
     /** Write the presented item's own status over a `not_attempted` the test context still holds for it. */
     #leaveNotAttempted(identifier: string, status: Readonly<string | string[] | null> | undefined): void {
       if (typeof status !== 'string' || status === 'not_attempted') return;
-      const item = this.testContext.items.find(i => i.identifier === identifier);
+      const item = this[TEST_CONTEXT].items.find(i => i.identifier === identifier);
       const current = item?.variables.find(v => v.identifier === 'completionStatus');
       if (current?.value !== 'not_attempted') return;
       this.#writeItem(identifier, {

@@ -50,17 +50,14 @@ const thirtySeconds = ({ detail }: CustomEvent<TestTransformDetail>) =>
 
 export const Default: Story = {
   render: () =>
-    html`<qti-test navigate="item" @qc-test-transform=${thirtySeconds}>
+    html`<qti-test src=${GETTING_STARTED_TEST} navigate="item" @qc-test-transform=${thirtySeconds}>
       <test-navigation>
         <test-time-up>De tijd is om. Je antwoorden zijn bewaard.</test-time-up>
         <nav class="flex items-center gap-1 mb-2">
           <test-prev>Vorige</test-prev>
           <test-next>Volgende</test-next>
         </nav>
-        <test-container
-          test-url=${GETTING_STARTED_TEST}
-          class="block h-[32rem] overflow-auto border rounded"
-        ></test-container>
+        <test-container class="block h-[32rem] overflow-auto border rounded"></test-container>
       </test-navigation>
     </qti-test>`,
   play: async ({ canvasElement, step }) => {

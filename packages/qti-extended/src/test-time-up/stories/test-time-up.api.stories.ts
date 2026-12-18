@@ -37,10 +37,10 @@ export const SubmitsTheTestOnceWhenTimeIsUp: Story = {
   render: () => {
     for (const name of Object.keys(heard)) delete heard[name];
     return html`<div @qc-test-submit=${count} @qc-test-time-up=${count} @time-up=${count}>
-      <qti-test navigate="item" @qc-test-transform=${thirtySeconds}>
+      <qti-test src=${GETTING_STARTED_TEST} navigate="item" @qc-test-transform=${thirtySeconds}>
         <test-navigation>
           <test-time-up submit>De tijd is om.</test-time-up>
-          <test-container test-url=${GETTING_STARTED_TEST}></test-container>
+          <test-container></test-container>
         </test-navigation>
       </qti-test>
     </div>`;

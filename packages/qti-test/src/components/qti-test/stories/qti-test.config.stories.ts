@@ -166,99 +166,31 @@ export const PciIframeIsTheTwoAttributes: StoryObj = {
   }
 };
 
-/** Both old names of the disable option still work, set `disable-at-max-choices`, and warn once. */
-export const DeprecatedDisableNamesStillWork: StoryObj = {
+/** The 9.x names of the disable option are gone: they set nothing. */
+export const OldDisableNamesSetNothing: StoryObj = {
   render: () => html`<qti-test></qti-test>`,
   play: async ({ canvasElement, step }) => {
-    const warn = spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      const test = testOf(canvasElement);
-
-      await step('disableAfterIfMaxChoicesReached sets disable-at-max-choices', async () => {
-        test.configContext = { disableAfterIfMaxChoicesReached: true };
-        await test.updateComplete;
-        expect(test.hasAttribute('disable-at-max-choices')).toBe(true);
-        expect(test.configContext).toEqual({ disableAtMaxChoices: true });
-      });
-      await step('disableAfterMaxReached does the same; each name warns once', async () => {
-        test.configContext = { disableAfterMaxReached: false };
-        test.configContext = { disableAfterMaxReached: true };
-        test.configContext = { disableAfterIfMaxChoicesReached: true };
-        await test.updateComplete;
-        expect(test.hasAttribute('disable-at-max-choices')).toBe(true);
-        expect(warningsAbout(warn, 'disableAfterIfMaxChoicesReached')).toHaveLength(1);
-        expect(warningsAbout(warn, 'disableAfterMaxReached')).toHaveLength(1);
-        expect(String(warningsAbout(warn, 'disableAfterMaxReached')[0][0])).toContain('disable-at-max-choices');
-      });
-    } finally {
-      warn.mockRestore();
-    }
+    const test = testOf(canvasElement);
+    await step('disableAfterIfMaxChoicesReached does not set disable-at-max-choices', async () => {
+      test.configContext = { disableAfterIfMaxChoicesReached: true } as never;
+      await test.updateComplete;
+      expect(test.hasAttribute('disable-at-max-choices')).toBe(false);
+    });
   }
 };
 
-/**
- * Keys that are no attribute are kept as given: `reportValidityAfterScoring` (deprecated, honoured
- * until 11, warns once) and the options another package (such as corrections) reads.
- */
+/** Keys that are no attribute are kept as given: the options another package (such as corrections) reads. */
 export const OtherKeysAreKept: StoryObj = {
   render: () => html`<qti-test></qti-test>`,
   play: async ({ canvasElement, step }) => {
-    const warn = spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      const test = testOf(canvasElement);
-      await step('They read back as assigned', async () => {
-        test.configContext = { reportValidityAfterScoring: false, packageOwnOption: 'full' } as never;
-        test.configContext = { reportValidityAfterScoring: false };
-        expect(test.configContext).toEqual({ reportValidityAfterScoring: false, packageOwnOption: 'full' });
-        expect(warningsAbout(warn, 'reportValidityAfterScoring')).toHaveLength(1);
-      });
-      await step('Assigned undefined, they are gone', async () => {
-        test.configContext = { packageOwnOption: undefined } as never;
-        expect(test.configContext).toEqual({ reportValidityAfterScoring: false });
-      });
-    } finally {
-      warn.mockRestore();
-    }
-  }
-};
-
-/**
- * `test-navigation.configContext` is a deprecated alias of the test's: a host that set its options
- * there (Examenkompas, Peiling Lezen) now reaches the interactions, which it never did before.
- */
-export const TestNavigationConfigContextIsAnAlias: StoryObj = {
-  parameters: { testTimeout: 60000 },
-  render: () => html`<div data-testid="host"></div>`,
-  play: async ({ canvasElement, step }) => {
-    const warn = spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      const host = within(canvasElement).getByTestId('host');
-      const fragment = document.createElement('div');
-      render(
-        html`<qti-test src=${STIMULUS_TEST} start-at="ITM-inline_choice">
-          <test-navigation><test-container></test-container></test-navigation>
-        </qti-test>`,
-        fragment
-      );
-      // query-exception: test-navigation has no accessible role or name; the alias lives on it.
-      const navigation = fragment.querySelector('test-navigation') as HTMLElement & { configContext: object };
-      navigation.configContext = { inlineChoicePrompt: 'Pick a house' };
-      host.append(fragment);
-
-      await step('The option set on the navigation before it connects reaches the item', async () => {
-        const item = await loadedItem(canvasElement, INLINE_CHOICE_ITEM);
-        await waitFor(() => expect(inlineChoicePrompt(item)).toBe('Pick a house'));
-      });
-      await step('It is the test option, and the alias warns once', async () => {
-        expect(testOf(canvasElement).getAttribute('inline-choice-prompt')).toBe('Pick a house');
-        navigation.configContext = { validationDisplayMode: 'none' };
-        await testOf(canvasElement).updateComplete;
-        expect(testOf(canvasElement).getAttribute('validation-display-mode')).toBe('none');
-        expect(navigation.configContext).toEqual({ inlineChoicePrompt: 'Pick a house', validationDisplayMode: 'none' });
-        expect(warningsAbout(warn, 'test-navigation.configContext')).toHaveLength(1);
-      });
-    } finally {
-      warn.mockRestore();
-    }
+    const test = testOf(canvasElement);
+    await step('They read back as assigned', async () => {
+      test.configContext = { packageOwnOption: 'full', otherOption: 1 } as never;
+      expect(test.configContext).toEqual({ packageOwnOption: 'full', otherOption: 1 });
+    });
+    await step('Assigned undefined, they are gone', async () => {
+      test.configContext = { packageOwnOption: undefined } as never;
+      expect(test.configContext).toEqual({ otherOption: 1 });
+    });
   }
 };

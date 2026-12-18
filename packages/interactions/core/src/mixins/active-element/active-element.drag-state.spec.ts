@@ -24,7 +24,7 @@ const settle = async () => {
 const hasDrag = (el: Element | null) => !!el && (el as Stateful).internals.states.has('chip');
 const hasDrop = (el: Element | null) => !!el && (el as Stateful).internals.states.has('drop');
 
-describe(':state(drag) from draggablesSelector', () => {
+describe(':state(chip) from draggablesSelector', () => {
   test('order-interaction: every qti-simple-choice is a drag, and takes no ARIA role', async () => {
     document.body.innerHTML = `
       <qti-order-interaction response-identifier="R">

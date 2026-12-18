@@ -239,9 +239,9 @@ export const ItemAndStimulusSlowLoadedTestByWithoutPlacement: Story = {
 
 export const QbStimulusref: Story = {
   render: _args =>
-    html`<qti-test navigate="item">
+    html`<qti-test src="assets/qti-assessment-stimulus-ref/qb-stimulusref-test.xml" navigate="item">
       <test-navigation>
-        <test-container test-url="assets/qti-assessment-stimulus-ref/qb-stimulusref-test.xml"> </test-container>
+        <test-container> </test-container>
       </test-navigation>
     </qti-test>`,
   play: async ({ canvasElement, step }) => {

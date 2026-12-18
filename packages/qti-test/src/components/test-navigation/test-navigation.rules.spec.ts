@@ -3,6 +3,8 @@ import '@citolab/qti-components';
 import { html, nothing, render } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { SESSION_CONTEXT, TEST_CONTEXT } from '@qti-components/base/internal';
+
 import { stateFromContexts } from '../../state-from-contexts';
 
 import type { TemplateResult } from 'lit';
@@ -82,7 +84,7 @@ describe('test-navigation reads the item session rules', () => {
   const variable = (identifier: string, name: string) =>
     item(identifier).variables.find(v => v.identifier === name)?.value;
   const storedAttempts = (identifier: string) =>
-    qtiTest.testContext.items
+    qtiTest[TEST_CONTEXT].items
       .find(i => i.identifier === identifier)
       ?.variables.find(v => v.identifier === 'numAttempts')?.value;
   const feedback = () => item('ITEM-1').querySelector('qti-feedback-block') as HTMLElement & { showStatus: string };
@@ -95,7 +97,12 @@ describe('test-navigation reads the item session rules', () => {
     document.body.append(host);
     await settle();
     itemRef('ITEM-1').xmlDoc = itemDoc('ITEM-1');
-    qtiTest.sessionContext = { ...qtiTest.sessionContext, navPartId: 'P1', navSectionId: 'S1', navItemRefId: 'ITEM-1' };
+    qtiTest[SESSION_CONTEXT] = {
+      ...qtiTest[SESSION_CONTEXT],
+      navPartId: 'P1',
+      navSectionId: 'S1',
+      navItemRefId: 'ITEM-1'
+    };
     await settle();
   };
 
@@ -133,7 +140,7 @@ describe('test-navigation reads the item session rules', () => {
 
     expect(failures).toHaveLength(1);
     expect(failures[0].detail.details).toMatchObject({ reason: 'allow-skipping', itemId: 'ITEM-1' });
-    expect(qtiTest.sessionContext.navItemRefId).toBe('ITEM-1');
+    expect(qtiTest[SESSION_CONTEXT].navItemRefId).toBe('ITEM-1');
     expect(variable('ITEM-1', 'numAttempts')).toBe('0');
   });
 
@@ -252,7 +259,12 @@ describe('test-navigation reads the item session rules', () => {
       .createContextualFragment(
         itemDoc('ITEM-1').firstElementChild!.outerHTML.replace('adaptive="false"', 'adaptive="true"')
       );
-    qtiTest.sessionContext = { ...qtiTest.sessionContext, navPartId: 'P1', navSectionId: 'S1', navItemRefId: 'ITEM-1' };
+    qtiTest[SESSION_CONTEXT] = {
+      ...qtiTest[SESSION_CONTEXT],
+      navPartId: 'P1',
+      navSectionId: 'S1',
+      navItemRefId: 'ITEM-1'
+    };
     await settle();
 
     expect(item('ITEM-1').disabled).toBe(true);

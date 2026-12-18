@@ -7,6 +7,7 @@ import { itemsInOrder, sectionsInOrder } from '../../computed-tree';
 
 import type { ComputedContext } from '@qti-components/base';
 import type { TestNavigation } from './test-navigation';
+import type { QtiTest } from '../qti-test/qti-test';
 
 /**
  * `test-navigation` builds the structure and the session-control cascade of `computedContext` from
@@ -133,12 +134,12 @@ describe('test-navigation computedContext from the test model', () => {
     const navigation = host.querySelector('test-navigation') as TestNavigation & { computedContext: ComputedContext };
     const i1 = () => itemsInOrder(navigation.computedContext.testParts[0])[0] as Record<string, unknown>;
 
-    navigation.initContext = [{ identifier: 'I1', note: 'first' }];
+    host.querySelector<QtiTest>('qti-test')!.itemData = [{ identifier: 'I1', note: 'first' }];
     await settle();
     expect(i1().data).toEqual({ note: 'first' });
 
     // The host takes its field away again: the context no longer carries it.
-    navigation.initContext = [];
+    host.querySelector<QtiTest>('qti-test')!.itemData = [];
     await settle();
     expect(i1().data).toEqual({});
   });

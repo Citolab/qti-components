@@ -14,10 +14,10 @@ const { events, args, argTypes, template } = getStorybookHelpers('test-container
 
 type Story = StoryObj<TestContainer & typeof args>;
 
-const meta: Meta<TestContainer & { 'test-url': string }> = {
+const meta: Meta<TestContainer & { src: string }> = {
   title: 'QTI Test/Building blocks/test-container',
   component: 'test-container',
-  args: { ...args, 'test-url': SHOWCASE_TEST },
+  args: { ...args, src: SHOWCASE_TEST },
   argTypes,
   parameters: {
     actions: {
@@ -27,9 +27,10 @@ const meta: Meta<TestContainer & { 'test-url': string }> = {
 };
 export default meta;
 
-export const TestURL: Story = {
-  render: args => {
-    return html`<qti-test navigate="item">${template(args)}</qti-test>`;
+/** The container renders the test that `qti-test` loads from its `src`. */
+export const TestFromSrc: Story = {
+  render: ({ src, ...rest }) => {
+    return html`<qti-test src=${src} navigate="item">${template(rest)}</qti-test>`;
   },
   play: async ({ canvasElement }) => {
     //getAssessmentItemFromTestContainerByDataTitle
@@ -52,12 +53,12 @@ export const TestDoc: Story = {
   loaders: [
     async ({ args }) => {
       const testDoc = qtiTransformTest()
-        .load(args['test-url'])
+        .load(args.src)
         .then(api => api.htmlDoc());
       return { testDoc };
     }
   ],
-  play: TestURL.play,
+  play: TestFromSrc.play,
   tags: ['!autodocs']
 };
 
@@ -72,21 +73,21 @@ export const TestXML: Story = {
   loaders: [
     async ({ args }) => {
       const testXML = await qtiTransformTest()
-        .load(args['test-url'])
+        .load(args.src)
         .then(api => api.xml());
       return { testXML };
     }
   ],
-  play: TestURL.play,
+  play: TestFromSrc.play,
   tags: ['!autodocs']
 };
 
 export const TestWithTemplate: Story = {
   render: args => {
     return html`
-      <qti-test navigate="item">
+      <qti-test src=${args.src} navigate="item">
         <test-navigation>
-          <test-container test-url=${args['test-url']}>
+          <test-container>
             <template>
               <style>
                 qti-assessment-test {
@@ -100,6 +101,6 @@ export const TestWithTemplate: Story = {
       </qti-test>
     `;
   },
-  play: TestURL.play,
+  play: TestFromSrc.play,
   tags: ['!autodocs']
 };

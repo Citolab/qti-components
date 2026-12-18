@@ -686,24 +686,4 @@ describe('TestEndAttempt', () => {
       expect(el).toBeEnabled();
     });
   });
-
-  it('still honours require-answer, and warns once that session control replaces it', async () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    try {
-      const el = document.createElement('test-end-attempt') as TestEndAttempt;
-      el.setAttribute('require-answer', '');
-      container.appendChild(el);
-      await el.updateComplete;
-      el.requireAnswer = false;
-      await el.updateComplete;
-      el.requireAnswer = true;
-      await el.updateComplete;
-
-      const about = warn.mock.calls.filter(call => String(call[0]).includes('require-answer'));
-      expect(about).toHaveLength(1);
-      expect(String(about[0][0])).toContain('allow-skipping');
-    } finally {
-      warn.mockRestore();
-    }
-  });
 });

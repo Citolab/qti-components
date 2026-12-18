@@ -59,9 +59,8 @@ the contract.** A member on that page keeps working within a major and changes o
 note. Anything not on it is internal and may change in any release, even when it works today.
 
 - **Events:** listen to the `qc-*` events only (`qc-test-state-changed`, `qc-test-navigated`,
-  `qc-item-rendered`, `qc-item-response-changed`, …). The older `cito-*` and `qti-*` names are
-  still sent for one major and log a deprecation warning; a warning in the console means "rename
-  this".
+  `qc-item-rendered`, `qc-item-response-changed`, …). The 9.x `cito-*` and `qti-*` names are not
+  sent in 10.0; `plans/host-api.md` → Removed in 10.0 maps each to its new name.
 - **Styling:** the design tokens only: the `--qc-*` inputs, the `--button-*` slots on the controls,
   and the component tokens an element documents. They are listed in
   [`packages/qti-theme/CONTRACT.md` §8](https://github.com/Citolab/qti-components/blob/next/packages/qti-theme/CONTRACT.md#8-token-tiers)

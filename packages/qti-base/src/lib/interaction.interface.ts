@@ -71,10 +71,3 @@ export interface RegisteredInteraction
     ValidatableInteraction,
     ReadonlyInteraction,
     ResettableInteraction {}
-
-/**
- * @deprecated Prefer `RegisteredInteraction` for new code.
- *
- * @internal
- */
-export type IInteraction = RegisteredInteraction;

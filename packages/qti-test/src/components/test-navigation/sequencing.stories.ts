@@ -38,9 +38,9 @@ const CORRECT = 'You must stay with your luggage at all times.';
 const WRONG = 'Do not let someone else look after your luggage.';
 
 const render = (url: string) => html`
-  <qti-test navigate="item">
+  <qti-test src=${url} navigate="item">
     <test-navigation>
-      <test-container test-url=${url}></test-container>
+      <test-container></test-container>
       <test-end-attempt>End Attempt</test-end-attempt>
       <test-next>Next</test-next>
     </test-navigation>
@@ -70,8 +70,8 @@ async function answerFirstItem(canvasElement: HTMLElement, answer: string) {
 
 /** The identifier of the item ref the test is showing. */
 const activeItemRef = (canvasElement: HTMLElement) =>
-  (canvasElement.querySelector('qti-test') as unknown as { sessionContext?: { navItemRefId?: string } }).sessionContext
-    ?.navItemRefId;
+  (canvasElement.querySelector('qti-test') as unknown as { state?: { session?: { navItemRefId?: string | null } } })
+    .state?.session?.navItemRefId ?? undefined;
 
 /** Records the ids announced by `qc-test-items-skipped`. */
 function collectSkipped(canvasElement: HTMLElement): string[] {

@@ -28,9 +28,9 @@ export default meta;
 
 export const Default: Story = {
   render: args =>
-    html` <qti-test navigate="item">
+    html` <qti-test src=${SHOWCASE_TEST} navigate="item">
       <test-navigation>
-        <test-container test-url=${SHOWCASE_TEST}></test-container>
+        <test-container></test-container>
         ${template(args, html`Link to section`)}
       </test-navigation>
     </qti-test>`
@@ -39,9 +39,9 @@ export const Default: Story = {
 /** In item mode a section link makes the section's first item the active one, so Next and Prev work from there. */
 export const ItemModeActivatesFirstItem: Story = {
   render: () =>
-    html` <qti-test navigate="item">
+    html` <qti-test src=${SHOWCASE_TEST} navigate="item">
       <test-navigation>
-        <test-container test-url=${SHOWCASE_TEST}></test-container>
+        <test-container></test-container>
         <test-section-link section-id="dragging-and-ordering">Dragging</test-section-link>
         <test-prev>previous</test-prev>
         <test-next>next</test-next>

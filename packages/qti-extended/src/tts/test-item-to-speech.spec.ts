@@ -47,11 +47,6 @@ describe('test-item-to-speech in the toolbar', () => {
     expect(cancel).toHaveBeenCalled();
   });
 
-  it('stops on the old name too', () => {
-    notify(host.querySelector('#own')!, 'cito-test-navigation-started');
-    expect(cancel).toHaveBeenCalled();
-  });
-
   it('leaves another test on the page alone', () => {
     notify(host.querySelector('#other')!);
     expect(cancel).not.toHaveBeenCalled();

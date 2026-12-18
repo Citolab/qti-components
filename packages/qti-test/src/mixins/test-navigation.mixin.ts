@@ -1,6 +1,7 @@
 import { provide } from '@lit/context';
 import { property, state } from 'lit/decorators.js';
 
+import { SESSION_CONTEXT, TEST_CONTEXT } from '@qti-components/base/internal';
 import { readItemFacts } from '@qti-components/delivery';
 import { qtiTransformItem } from '@qti-components/transformers';
 
@@ -10,29 +11,15 @@ import { dispatchPublic, dispatchTransform, listenPublic } from '../public-event
 
 import type { QtiAssessmentStimulusRefConnectedEvent } from '@qti-components/elements/internal';
 import type { QtiAssessmentItem } from '@qti-components/elements';
-import type { transformItemApi, transformTestApi } from '@qti-components/transformers';
 import type { QtiAssessmentItemRef } from '../components/qti-assessment-item-ref/qti-assessment-item-ref';
 import type { QtiAssessmentSection } from '../components/qti-assessment-section/qti-assessment-section';
 import type { QtiAssessmentTest } from '../components/qti-assessment-test/qti-assessment-test';
 import type { TestContainer } from '../components/test-container/test-container';
-import type { LinearNextRefusal, PostLoadTestTransformCallback } from '../internal/test-host.context';
+import type { LinearNextRefusal } from '../internal/test-host.context';
 import type { ItemFactsByRef } from '../internal/item-facts.context';
-import type { PropertyValues } from 'lit';
 import type { TestBaseInterface } from './test-base';
 
 type Constructor<T = {}> = abstract new (...args: any[]) => T;
-
-/**
- * Changes an item after it is loaded and before it is shown (`postLoadTransformCallback`).
- *
- * @public
- */
-export type PostLoadTransformCallback = (
-  transformer: transformItemApi,
-  itemRef: QtiAssessmentItemRef
-) => transformItemApi | Promise<transformItemApi>;
-
-export type { PostLoadTestTransformCallback };
 
 export interface NavigationError {
   message: string;
@@ -49,7 +36,7 @@ export interface NavigationError {
  * This was `declare class TestNavigationInterface {}` — EMPTY — so the returned
  * `Constructor<TestNavigationInterface> & T` added nothing and every member the mixin
  * contributes was erased from the public type. `QtiTest` looked as though it had no
- * `navigate` or `postLoadTransformCallback`, and consumers had to intersect the class with
+ * `navigate` or `startAt`, and consumers had to intersect the class with
  * `IQtiTest` by hand to describe one element.
  *
  * `showLoadingIndicators` and `retryNavigation` used to be listed on the `IQtiTest` side with
@@ -59,22 +46,9 @@ export interface NavigationError {
  * @public
  */
 export interface ITestNavigationMixin {
-  navigate: 'item' | 'section' | null;
+  navigate: 'item' | 'section';
   startAt: string | null;
   requestTimeout: number;
-  /**
-   * Changes each item's XML after it loads, before it renders: called with the item's transformer
-   * and its item-ref, it returns the transformer (or a promise of it). A property, not an attribute.
-   *
-   * @deprecated Listen to `qc-item-transform`. Removed in 11.
-   */
-  postLoadTransformCallback: PostLoadTransformCallback | null;
-  /**
-   * The same for the test XML: called with the test's transformer, it returns it (or a promise of it).
-   *
-   * @deprecated Listen to `qc-test-transform`. Removed in 11.
-   */
-  postLoadTestTransformCallback: PostLoadTestTransformCallback | null;
   navigateTo(type: 'item' | 'section', id?: string): void;
   getLoadingProgress(): {
     expectedItems: number;
@@ -100,11 +74,8 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
      * The unit the test pages by: one `item` at a time (the default) or a whole `section`. The test
      * starts by itself once it has loaded and its `state` has settled, on `start-at`, else on the
      * saved position, else on the first item the candidate can reach.
-     *
-     * `null` is deprecated and removed in 11: it keeps the test from starting, for hosts that still
-     * navigate on load themselves. Assign `state` (a promise is fine) instead.
      */
-    @property({ type: String }) navigate: 'item' | 'section' | null = 'item';
+    @property({ type: String }) navigate: 'item' | 'section' = 'item';
 
     /**
      * The item-ref to start on, a deep link: it wins over the position in `state`. With
@@ -114,25 +85,7 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
      */
     @property({ type: String, attribute: 'start-at' }) startAt: string | null = null;
 
-    #warnedNavigateNull = false;
     @property({ type: Number, attribute: 'request-timeout' }) requestTimeout: number = 30000;
-
-    /**
-     * Changes each item's XML after it loads, before it renders; it runs after the listeners of
-     * `qc-item-transform`.
-     *
-     * @deprecated Listen to `qc-item-transform`. Warns once per element. Removed in 11.
-     */
-    @property({ attribute: false }) postLoadTransformCallback: PostLoadTransformCallback | null = null;
-
-    /**
-     * The same for the test XML; it runs after the listeners of `qc-test-transform`.
-     *
-     * @deprecated Listen to `qc-test-transform`. Warns once per element. Removed in 11.
-     */
-    @property({ attribute: false }) postLoadTestTransformCallback: PostLoadTestTransformCallback | null = null;
-
-    #warnedCallbacks = new Set<string>();
 
     /** @internal The test element the items render in; host-api.md → Call and set: not for hosts. */
     public _testElement: QtiAssessmentTest;
@@ -169,21 +122,6 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     // Track loaded/loading stimulus hrefs to prevent duplicates
     private _loadedStimulusHrefs = new Set<string>();
     private _loadingStimulusHrefs = new Set<string>();
-
-    protected override willUpdate(changed: PropertyValues): void {
-      super.willUpdate(changed);
-      for (const [callback, event] of [
-        ['postLoadTestTransformCallback', 'qc-test-transform'],
-        ['postLoadTransformCallback', 'qc-item-transform']
-      ] as const) {
-        if (!changed.has(callback) || !this[callback] || this.#warnedCallbacks.has(callback)) continue;
-        this.#warnedCallbacks.add(callback);
-        console.warn(
-          `[qti-components] \`${callback}\` on \`<qti-test>\` is deprecated and will be removed in 11. ` +
-            `Listen to \`${event}\` instead.`
-        );
-      }
-    }
 
     constructor(...args: any[]) {
       super(...args);
@@ -307,12 +245,12 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     private _getDefaultNavigationId(type: 'item' | 'section'): string | undefined {
       if (type === 'section') {
         return (
-          this.sessionContext?.navSectionId ??
+          this[SESSION_CONTEXT]?.navSectionId ??
           this._testElement?.querySelector<QtiAssessmentSection>('qti-assessment-section')?.identifier
         );
       }
       return (
-        this.sessionContext?.navItemRefId ??
+        this[SESSION_CONTEXT]?.navItemRefId ??
         this._testElement?.querySelector<QtiAssessmentItemRef>('qti-assessment-item-ref')?.identifier
       );
     }
@@ -323,19 +261,8 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
      * is known here and the test navigates once.
      */
     private _initializeNavigation(): void {
-      if (!this.navigate) {
-        if (this.navigate === null && !this.#warnedNavigateNull) {
-          this.#warnedNavigateNull = true;
-          console.warn(
-            '[qti-test] `navigate = null` (do not start) is deprecated and will be removed in 11. ' +
-              'Assign `state` (a promise is fine) and let the test start.'
-          );
-        }
-        return;
-      }
-
       let id = this._getDefaultNavigationId(this.navigate);
-      if (this.navigate === 'item' && this._testElement && !this.sessionContext?.navItemRefId) {
+      if (this.navigate === 'item' && this._testElement && !this[SESSION_CONTEXT]?.navItemRefId) {
         // A fresh start: the first test part's pre-conditions always count, and in a linear part
         // those of its first sections and item too (impl. guide §4.5.3).
         const first = resolveFirstItem(this._testElement);
@@ -372,7 +299,7 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
         return undefined;
       }
       const mayBeOn =
-        type === 'item' ? fallback : (this.sessionContext?.navItemRefId ?? this._getDefaultNavigationId('item'));
+        type === 'item' ? fallback : (this[SESSION_CONTEXT]?.navItemRefId ?? this._getDefaultNavigationId('item'));
       const part = ref.closest('qti-test-part');
       const currentPart = mayBeOn
         ? this._testElement
@@ -401,14 +328,14 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
     private _linearNextLeaves(type: 'item' | 'section', id: string): string | undefined {
       if (type !== 'item' || !this._testElement) return undefined;
       const refs = [...this._testElement.querySelectorAll('qti-assessment-item-ref')];
-      const current = refs.findIndex(ref => idOf(ref) === this.sessionContext?.navItemRefId);
+      const current = refs.findIndex(ref => idOf(ref) === this[SESSION_CONTEXT]?.navItemRefId);
       if (current < 0 || !refs[current + 1] || idOf(refs[current + 1]) !== id) return undefined;
       if (refs[current].closest('qti-test-part')?.getAttribute('navigation-mode') !== 'linear') return undefined;
       return idOf(refs[current]);
     }
 
     private _isLinearNavigationRestricted(type: 'item' | 'section', targetId: string): boolean {
-      const currentItemId = this.sessionContext?.navItemRefId;
+      const currentItemId = this[SESSION_CONTEXT]?.navItemRefId;
       if (!currentItemId) return false;
 
       // Never restrict navigating to the same item
@@ -450,7 +377,7 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
       if (type !== 'item' || !this._testElement) return undefined;
 
       const refs = [...this._testElement.querySelectorAll('qti-assessment-item-ref')];
-      let from = refs.findIndex(ref => idOf(ref) === this.sessionContext?.navItemRefId);
+      let from = refs.findIndex(ref => idOf(ref) === this[SESSION_CONTEXT]?.navItemRefId);
       if (from < 0) return undefined;
       const part = refs[from].closest('qti-test-part');
       if (part?.getAttribute('navigation-mode') !== 'linear') {
@@ -581,8 +508,8 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
       const navPartId = sectionEl?.closest('qti-test-part')?.identifier;
       const itemIds = this._getSectionItemIds(sectionId);
 
-      this.sessionContext = {
-        ...this.sessionContext,
+      this[SESSION_CONTEXT] = {
+        ...this[SESSION_CONTEXT],
         navPartId,
         navSectionId: sectionId,
         // with navigate="item", the section's first item is the current position, so test-next/test-prev
@@ -771,7 +698,7 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
         const itemId = itemRef?.identifier;
         if (!itemRef || !itemId) return;
 
-        const savedState = this.testContext.items.find(i => i.identifier === itemId)?.state;
+        const savedState = this[TEST_CONTEXT].items.find(i => i.identifier === itemId)?.state;
         if (savedState === undefined) return;
 
         itemRef.updateComplete.then(() => {
@@ -788,14 +715,10 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
       try {
         // The seed `test-container` selected and shuffled the test with, kept in the state, so a
         // resume shuffles each item's choices the same way.
-        const seed = this.sessionContext?.seed ?? this.qtiContext?.QTI_CONTEXT?.seed;
-        let transformer = (await qtiTransformItem().load(itemRef.href, controller.signal)).shuffleInteractions(seed);
+        const seed = this[SESSION_CONTEXT]?.seed ?? this.qtiContext?.QTI_CONTEXT?.seed;
+        const transformer = (await qtiTransformItem().load(itemRef.href, controller.signal)).shuffleInteractions(seed);
 
         await dispatchTransform(this, 'qc-item-transform', { transformer, itemRef });
-        // The deprecated callback runs after the listeners, until 11.
-        if (this.postLoadTransformCallback) {
-          transformer = await this.postLoadTransformCallback(transformer, itemRef);
-        }
 
         if (this._isStaleNavigation(navigationId, controller)) {
           return null;
@@ -853,8 +776,8 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
       const navPartId = itemRef.closest('qti-test-part')?.identifier;
       const navSectionId = itemRef.closest('qti-assessment-section')?.identifier;
 
-      this.sessionContext = {
-        ...this.sessionContext,
+      this[SESSION_CONTEXT] = {
+        ...this[SESSION_CONTEXT],
         navPartId,
         navSectionId,
         navItemRefId: itemId

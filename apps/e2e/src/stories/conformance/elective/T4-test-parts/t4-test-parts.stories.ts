@@ -18,9 +18,9 @@ const meta: Meta = {
   title: 'Testing/Conformance/elective/T4 - Test Parts',
   parameters: { controls: { disable: true }, a11y: { test: 'off' } },
   render: () => html`
-    <qti-test navigate="item">
+    <qti-test src="/assets/qti-conformance/Elective/T4-test-parts/test-parts.xml" navigate="item">
       <test-navigation>
-        <test-container test-url="/assets/qti-conformance/Elective/T4-test-parts/test-parts.xml"></test-container>
+        <test-container></test-container>
         <test-prev>Previous</test-prev>
         <test-end-attempt>End attempt</test-end-attempt>
         <test-next>Next</test-next>

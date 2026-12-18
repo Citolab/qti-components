@@ -9,10 +9,9 @@ Navigation in `qti-test` is event-driven: any element can request navigation by 
 
 The context hub. It computes `computedContext` (see [Overview](/qti-test/overview/#how-data-flows)) from the loaded test structure.
 
-| Attribute          | Type                                | Notes                                                                                                                                                             |
-| ------------------ | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `identifier`       | `string`                            | Optional.                                                                                                                                                         |
-| `auto-score-items` | `boolean` (`auto-score-items` attr) | When set, listens for `qc-item-response-changed` and automatically calls `processResponse()` on non-adaptive items whose `SCORE` outcome isn't externally scored. |
+| Attribute    | Type     | Notes     |
+| ------------ | -------- | --------- |
+| `identifier` | `string` | Optional. |
 
 ### Each item's lifecycle and rules
 
@@ -37,17 +36,13 @@ the candidate did not end (none yet, or the answer changed since), and it waits 
 `<test-next>` or `navigateTo`, sends `qc-test-navigation-failed` with
 `details: { reason, itemId }`.
 
-It also listens for and re-dispatches several test-level events onto the currently active item's `<qti-assessment-item>`: `qc-test-end-attempt`, `test-show-correct-response`, `test-show-candidate-correction`, and the deprecated `qc-test-update-outcome`, which it hands to `qti-test.setOutcomes`; [`test-scoring-buttons`](/qti-test/scoring-and-state/#test-scoring-buttons) now sends `qc-test-set-outcomes`, which `qti-test` handles itself.
+It also listens for and re-dispatches several test-level events onto the currently active item's `<qti-assessment-item>`: `qc-test-end-attempt`, `test-show-correct-response` and `test-show-candidate-correction`. [`test-scoring-buttons`](/qti-test/scoring-and-state/#test-scoring-buttons) sends `qc-test-set-outcomes`, which `qti-test` handles itself.
 
 ## `<test-container>`
 
 Loads the test XML named by the `src` of its `<qti-test>` and hosts the parsed `<qti-assessment-test>` tree in its shadow DOM.
 
-| Attribute  | Type     | Notes                                                                                                    |
-| ---------- | -------- | -------------------------------------------------------------------------------------------------------- |
-| `test-url` | `string` | Deprecated: set `src` on `<qti-test>`. Used only while the test has no `src`; warns once. Removed in 11. |
-
-Applies a shuffle `seed` from `qtiContext.QTI_CONTEXT.seed` if one is set (`qtiContext` is the `QTI_CONTEXT` variable: test/candidate/environment identifiers plus the optional seed. It is provided by `<qti-test>`; `test-navigation.qtiContext` is a deprecated alias of it), so item selection and item/choice ordering are reproducible across reloads.
+Applies a shuffle `seed` from `qtiContext.QTI_CONTEXT.seed` if one is set (`qtiContext` is the `QTI_CONTEXT` variable: test/candidate/environment identifiers plus the optional seed. It is set on `<qti-test>`), so item selection and item/choice ordering are reproducible across reloads.
 
 ## Change the XML before it renders
 
@@ -80,8 +75,7 @@ test.src = '/my-test/assessment.xml';
   item's folder, so its images still load:
   `detail.transformer.parse(newXml).path('/my-test/items')`.
 
-They replace `postLoadTestTransformCallback` and `postLoadTransformCallback`, which run after the
-listeners, warn once, and are removed in 11.
+They replace the 9.x `postLoadTestTransformCallback` and `postLoadTransformCallback`, removed in 10.0.
 
 ## Requesting navigation
 

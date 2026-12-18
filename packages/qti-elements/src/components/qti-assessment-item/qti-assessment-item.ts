@@ -265,25 +265,6 @@ export class QtiAssessmentItem extends LitElement {
   /** Registered candidate-input interactions. Extension point: a subclass may read them to change how they present. */
   protected interactionElements: RegisteredInteraction[] = [];
 
-  /** @deprecated use variables property instead */
-  set responses(myResponses: ResponseInteraction[]) {
-    if (myResponses) {
-      for (const response of myResponses) {
-        const responseVariable = this.getResponse(response.responseIdentifier);
-        if (responseVariable) {
-          this.updateResponseVariable(response.responseIdentifier, response.response);
-        }
-
-        const interaction: RegisteredInteraction | undefined = this.interactionElements.find(
-          i => i.getAttribute('response-identifier') === response.responseIdentifier
-        );
-        if (interaction) {
-          interaction.response = response.response;
-        }
-      }
-    }
-  }
-
   override render() {
     return html`<slot></slot>`;
   }
@@ -457,6 +438,9 @@ export class QtiAssessmentItem extends LitElement {
   }
 
   /**
+   * @internal Not host API: a host ends an attempt with `endAttempt()` on `qti-item` or a
+   * `test-end-attempt` in a test.
+   *
    * Scores the attempt. The item does not score itself: its response processing does, like a
    * backend, and sends the outcomes back in `qc-item-set-outcomes`, which the item applies in one
    * update. The item keeps the attempt count (QTI info model §2.2.2: the delivery engine maintains
@@ -547,6 +531,7 @@ export class QtiAssessmentItem extends LitElement {
     };
   }
 
+  /** @internal Not host API: a host calls `reset()` on `qti-item`. */
   public resetResponses() {
     this._context = this.#initialContext;
     if (this.isConnected) this.#beginFirstAttempt();
@@ -716,32 +701,6 @@ export class QtiAssessmentItem extends LitElement {
         composed: true,
         detail: { itemContext: this._context }
       })
-    );
-  }
-
-  /** @deprecated Use `setOutcomes([{ identifier, value }])`. Warns once; removed in 11. */
-  public setOutcomeVariable(identifier: string, value: string | string[] | undefined) {
-    this.#warnDeprecated('setOutcomeVariable');
-    this.setOutcomes([{ identifier, value }]);
-  }
-
-  /**
-   * @deprecated Use `setOutcomes([{ identifier, value }])`. Warns once; removed in 11. Unlike
-   * `setOutcomes`, it does not send `qti-item-context-updated`.
-   */
-  public updateOutcomeVariable(identifier: string, value: string | string[] | undefined) {
-    this.#warnDeprecated('updateOutcomeVariable');
-    this.#applyOutcomes([{ identifier, value }]);
-  }
-
-  #warnedDeprecated = new Set<string>();
-
-  #warnDeprecated(name: string): void {
-    if (this.#warnedDeprecated.has(name)) return;
-    this.#warnedDeprecated.add(name);
-    console.warn(
-      `[qti-components] \`${name}\` on the item is deprecated and will be removed in 11. ` +
-        'Use `setOutcomes([{ identifier, value }])` instead.'
     );
   }
 

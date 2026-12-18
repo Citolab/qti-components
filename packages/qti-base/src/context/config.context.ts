@@ -28,7 +28,7 @@ export type ValidationDisplayMode = 'inline' | 'native' | 'both' | 'none';
  * @lit/context resolves to the nearest provider, so a `qti-item` inside a `qti-test` replaces the
  * test's options for its item; it does not merge with them.
  *
- * Keys that are no attribute (`reportValidityAfterScoring`, the corrections package's options)
+ * Keys that are no attribute (the corrections package's options)
  * pass through the view as given.
  *
  * Note what is NOT here. Options an item author chooses per question are attributes on the
@@ -47,15 +47,6 @@ export interface ConfigContext {
   infoItemCategory?: string;
 
   /**
-   * When interactions report their validity after scoring. Absent: when the candidate ends an
-   * attempt (End Attempt, Next in a linear individual part). `false`: never. `true`: also after a
-   * response change scored in the background and at a time-up.
-   * @deprecated Honoured until 11. Validity reports when an attempt ends;
-   * `validationDisplayMode: 'none'` hides it.
-   */
-  reportValidityAfterScoring?: boolean;
-
-  /**
    * Controls how validation feedback is displayed by interactions:
    * - 'inline': render message in #validation-message (default behavior)
    * - 'native': use browser-native reportValidity popup behavior
@@ -71,18 +62,12 @@ export interface ConfigContext {
    */
   disableAtMaxChoices?: boolean;
 
-  /** @deprecated Use `disableAtMaxChoices` (`disable-at-max-choices`); accepted until 11. */
-  disableAfterMaxReached?: boolean;
-
   /**
    * If false, chips already placed in a drop target cannot be reordered or moved between targets in
    * drag/drop sortable interactions (order, match, gap-match). Defaults to true. A per-interaction
    * `allowReorder` property overrides this.
    */
   allowReorder?: boolean;
-
-  /** @deprecated Use `disableAtMaxChoices` (`disable-at-max-choices`); accepted until 11. */
-  disableAfterIfMaxChoicesReached?: boolean;
 
   /**
    * Optional prompt text to display in inline choice interactions when no option is selected.

@@ -50,9 +50,9 @@ describe('test controls connect into a running test', () => {
     host = document.createElement('div');
     document.body.appendChild(host);
     render(
-      html`<qti-test navigate="item">
+      html`<qti-test src=${TEST_URL} navigate="item">
         <test-navigation>
-          <test-container test-url=${TEST_URL}></test-container>
+          <test-container></test-container>
           <test-next>next</test-next>
         </test-navigation>
       </qti-test>`,

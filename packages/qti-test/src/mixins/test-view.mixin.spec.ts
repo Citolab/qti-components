@@ -1,5 +1,7 @@
 import { expect, describe, it, beforeEach, afterEach } from 'vitest';
 
+import { SESSION_CONTEXT } from '@qti-components/base/internal';
+
 import { QtiTest } from '../components/qti-test/qti-test';
 
 import type { View } from '@qti-components/base';
@@ -51,7 +53,7 @@ describe('view on qti-test', () => {
 
   it('defaults to the candidate view', () => {
     expect(host.view).toBe('candidate');
-    expect(host.sessionContext.view).toBe('candidate');
+    expect(host[SESSION_CONTEXT].view).toBe('candidate');
   });
 
   it('shows only the content addressed to the view the host sets', async () => {
@@ -85,17 +87,17 @@ describe('view on qti-test', () => {
 
   it('is followed by sessionContext.view, which never sets it', async () => {
     await setView('scorer');
-    expect(host.sessionContext.view).toBe('scorer');
+    expect(host[SESSION_CONTEXT].view).toBe('scorer');
 
     // A restore replaces the session context; the view stays the host's.
-    host.sessionContext = { navItemRefId: null };
+    host[SESSION_CONTEXT] = { navItemRefId: null };
     await host.updateComplete;
     expect(host.view).toBe('scorer');
-    expect(host.sessionContext.view).toBe('scorer');
+    expect(host[SESSION_CONTEXT].view).toBe('scorer');
 
-    host.sessionContext = { ...host.sessionContext, view: 'tutor' };
+    host[SESSION_CONTEXT] = { ...host[SESSION_CONTEXT], view: 'tutor' };
     await host.updateComplete;
     expect(host.view).toBe('scorer');
-    expect(host.sessionContext.view).toBe('scorer');
+    expect(host[SESSION_CONTEXT].view).toBe('scorer');
   });
 });

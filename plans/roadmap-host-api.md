@@ -439,33 +439,34 @@ library is tested only through its public API and does not know its hosts. This 
 decision "a renamed member keeps its old name as a deprecated alias for one major"
 (host-api-decisions.md → Decided, 2026-12-18).
 
-**Part A: no 9.x names.** Each step removes the code, its warning, its `@deprecated` JSDoc, its
+**Part A: no 9.x names.** Done 2026-12-18, one PR (`feat/no-9x-names`). Each step removes the code, its warning, its `@deprecated` JSDoc, its
 alias stories and its tests, and moves its row from host-api.md → Deprecated names to a table
 "Removed in 10.0" (old → new, no "honoured until"), which is the map hosts migrate with.
 
-- [ ] A0 Decide the four whose replacement is not built yet (below, "To decide"); until then
+- [x] A0 Decide the four whose replacement is not built yet (below, "To decide"); until then
       they are out of A1–A6. `item(id)` on `qti-test` built (2026-12-18, `feat/qti-test-item-handle`);
       `qti-item` `src` / `xml` / `qc-item-transform` built with phase 8 (2026-12-18, `feat/qti-item-shape`).
-- [ ] A1 Events: the `cito-*` aliases, `qti-stamp-context-updated`, `qc-feedback-show`,
+- [x] A1 Events: the `cito-*` aliases, `qti-stamp-context-updated`, `qc-feedback-show`,
       `qc-feedback-hide`, `qc-item-rubric-placement`, `qc-test-update-outcome` (the internal
       `item-switch-view`, `item-show-correct-response`, `item-show-candidate-correction` and
       `item-switch-correct-response-mode` went with phase 8); `deprecated` support in the event helper goes if nothing
       uses it.
-- [ ] A2 Theme: the `--cito-*` and `--test-button-*` fallbacks in `qti-theme` (variables, mixins,
+- [x] A2 Theme: the `--cito-*` and `--test-button-*` fallbacks in `qti-theme` (variables, mixins,
       `qc.tokens.json`), the old part and state names set next to the CONTRACT §3 ones
       (`:state(drag)`, `::part(drags)`, `correction-correct`, `correct-response`, …); CONTRACT.md
       loses its alias notes. VRT baselines must not move; any that do are checked, not re-blessed.
-- [ ] A3 `qti-test` and the test controls: `test-url` / `testURL`, `test-navigation`'s
+- [x] A3 `qti-test` and the test controls: `test-url` / `testURL`, `test-navigation`'s
       `configContext`, `initContext`, `qtiContext` and `auto-score-items`, `test-end-attempt`'s
       `require-answer`, `reportValidityAfterScoring`, `navigate` unset or `null` as "do not start".
-- [ ] A4 Options and outcomes: `disableAfterIfMaxChoicesReached`, `disableAfterMaxReached`,
+- [x] A4 Options and outcomes: `disableAfterIfMaxChoicesReached`, `disableAfterMaxReached`,
       `updateOutcomeVariable`, `setOutcomeVariable`.
-- [ ] A5 The inner item: `processResponse()` and `resetResponses()` leave the public surface
-      (`@internal`; `qti-test` keeps using them).
-- [ ] A6 Every other `@deprecated` in `packages/*/src` (13 files on 2026-12-18) is removed or, if
+- [x] A5 The inner item: `processResponse()` and `resetResponses()` leave the public surface
+      (`@internal`; `qti-test` keeps using them). `testContext` and `sessionContext` are `@internal`
+      and read only; their types stay exported because public declarations name them.
+- [x] A6 Every other `@deprecated` in `packages/*/src` (13 files on 2026-12-18) is removed or, if
       it is not a 9.x name, gets a row and a reason in host-api.md. `warnDeprecated` goes if
       nothing calls it. The API reports (`pnpm run api:update`) and the CEM shrink accordingly.
-- [ ] A7 The documents follow: host-api.md (Deprecated names → "Removed in 10.0", the Size table,
+- [x] A7 The documents follow: host-api.md (Deprecated names → "Removed in 10.0", the Size table,
       "How this is enforced" without the deprecation line), every `plans/host-migration/*.md` entry
       that says "alias", "still sent", "fallback" or "honoured until 11" says "removed, use …"
       and is marked breaking, the "Changes that hit every host" table likewise, CLAUDE.md's

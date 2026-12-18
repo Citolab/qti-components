@@ -132,7 +132,7 @@ computed context (or `itemContext.valid` on the item).
 
 ### Public events renamed `qc-*`; the 7.x names are gone (feat/parts-states-vocabulary)
 
-Status: breaking: the 7.x names this host listens to are no longer sent; `cito-*` still sent for one major
+Status: breaking: the 7.x names this host listens to are no longer sent; `cito-*` still sent for one major — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `qti-test-loaded`, `qti-assessment-test-connected`, `qti-request-navigation`, `qti-interaction-changed`, `qti-outcome-changed`
 Do: move every listener to its `qc-*` name in the same upgrade (same `detail`). Without it the player
 silently stops working:
@@ -365,7 +365,7 @@ Evidence: read from qti-components source and `player/src/components/qti-navigat
 
 ### `src` on `qti-test`; `test-url` on `test-container` deprecated (roadmap 5 phase 2)
 
-Status: recommended (deprecated alias until 11)
+Status: recommended (deprecated alias until 11) — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `test-container` `test-url`
 Do: set the URL on the test instead of the container: `<qti-test src=${testURL}>` in place of
 `test-url=${testURL}` on `<test-container>` (`player/src/main.ts:326`). `test-url` keeps loading the
@@ -412,7 +412,7 @@ Evidence: read from qti-components source; the host's tests were not checked for
 
 ### Options against QTI: `auto-score-items` and `reportValidityAfterScoring` deprecated (roadmap 5, phase 5)
 
-Status: deprecated in 10.0 (both still work and warn once), removed in 11
+Status: deprecated in 10.0 (both still work and warn once), removed in 11 — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `auto-score-items` and `configContext` on `test-navigation` and `test-container`
 (`reportValidityAfterScoring`)
 Do: nothing yet. Then:
@@ -489,7 +489,7 @@ Evidence: no `qti-time-limits` in the host's source or packages (grep), not run
 
 ### `setOutcomes` replaces `updateOutcomeVariable` and `setOutcomeVariable` (roadmap 5, phase 6)
 
-Status: deprecated; nothing breaks (the old names stay as aliases for one major)
+Status: deprecated; nothing breaks (the old names stay as aliases for one major) — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `updateOutcomeVariable` on the item element, `setOutcomes` (new)
 Do: on upgrade, replace `assessmentItem.updateOutcomeVariable('STEP', subItemChoice.value)`
 (`player/src/utils/viewActions.ts:92`) with
@@ -500,7 +500,7 @@ Evidence: read from `player/src/utils/viewActions.ts:86-93`, not run (this host 
 
 ### Delivery options are attributes; `test-navigation.configContext` is an alias (roadmap 5, phase 6)
 
-Status: deprecated
+Status: deprecated — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `configContext` on `test-navigation` and `test-container` (`reportValidityAfterScoring`)
 Do: drop both on 10.0 (the phase 5 entry above). `test-navigation.configContext` (`main.ts:288`)
 is now a deprecated alias of `qti-test`'s and warns once; options belong on `qti-test`, as
@@ -509,7 +509,7 @@ Evidence: read from `player/src/main.ts:284-290, 324`, not run (this host is on 
 
 ### `setOutcomes` ships (roadmap 5, phase 6)
 
-Status: deprecated
+Status: deprecated — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `updateOutcomeVariable` on the item element, `setOutcomes`
 Do: the `setOutcomes` entry above applies now: `updateOutcomeVariable` (`viewActions.ts:92`) warns
 once in development. This host sets no `initContext` (searched).
@@ -531,7 +531,7 @@ Evidence: read from `player/src/components/qti-player.ts:4-10`, `player/src/comp
 
 ### `testContext` and `sessionContext` deprecated; `view` on `qti-test` (roadmap 5, phase 10)
 
-Status: deprecated
+Status: deprecated — removed in 10.0, see “10.0 without the 9.x names” below
 Members: `testContext` consumed in a component, `SessionContext`
 Do: nothing more than the entry above: consuming `testContext` is unsupported from 10.0, and the
 context goes in 11. The navigation bar's `computedContext` keeps its name.
@@ -645,3 +645,23 @@ Do: where the host names the type of an item in `state.test.items`, import `QtiI
 `@citolab/qti-components` (or `@qti-components/base`) instead. The shape is the same, plus an optional
 `seed` that only a standalone `<qti-item>` fills; a stored state needs no change. No alias.
 Evidence: read from the `QtiTestStateItem` entries above, not run
+
+### 10.0 without the 9.x names (roadmap 5, phase 26 part A)
+
+Status: breaking
+Members: `testContext` / `TestContext` / `ItemContext` / `sessionContext`, `computedContext` on
+`qti-item`, `testURL` / `test-url`, `reportValidityAfterScoring`, `postLoadTransformCallback`,
+`updateOutcomeVariable`, `auto-score-items`
+Do: The rows of `plans/host-api.md` → Removed in 10.0 are the whole map. Nothing below warns any more:
+an old name is not sent, not handled, not read; a removed property is simply not there.
+
+- `testContext` and `sessionContext` are gone from `qti-test`: reading gives `undefined`, and
+  assigning sets a plain property that the test ignores. Persist and resume with `state`, read one item with
+  `qtiTest.item(id)`. The types stay exported.
+- `computedContext` on `qti-item` (10) is internal; read `state` and the item events.
+- `testURL` / `test-url` → `src` on `qti-test`.
+- `updateOutcomeVariable(id, value)` → `setOutcomes([{ identifier: id, value }])`.
+- `postLoadTransformCallback` (2) → a `qc-item-transform` listener.
+- `reportValidityAfterScoring` is ignored; `auto-score-items` → nothing.
+
+Evidence: counted by searching the imports and source (2026-12-18), not run

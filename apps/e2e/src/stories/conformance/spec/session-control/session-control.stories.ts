@@ -36,9 +36,9 @@ const meta: Meta = {
 export default meta;
 
 const sessionControlTest = () => html`
-  <qti-test navigate="item">
+  <qti-test src=${SESSION_CONTROL_RULES_TEST} navigate="item">
     <test-navigation>
-      <test-container test-url=${SESSION_CONTROL_RULES_TEST}></test-container>
+      <test-container></test-container>
       <test-end-attempt>End Attempt</test-end-attempt>
       <test-item-link item-id="ITM-validate">Validate</test-item-link>
       <test-item-link item-id="ITM-noskip">No skipping</test-item-link>
@@ -197,9 +197,9 @@ export const ShowSolutionAfterTheLastAttempt: StoryObj = {
   name: 'With show-solution, the correct response shows once my attempts are used',
   render: () =>
     mountWithCorrections(`
-      <qti-test navigate="item">
+      <qti-test src="${SHOW_SOLUTION_TEST}" navigate="item">
         <test-navigation>
-          <test-container test-url="${SHOW_SOLUTION_TEST}"></test-container>
+          <test-container></test-container>
           <test-end-attempt>End Attempt</test-end-attempt>
           <item-show-correct-response></item-show-correct-response>
         </test-navigation>

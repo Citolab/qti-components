@@ -1,14 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import {
-  collectResponseData,
-  countTotalAssociations,
-  findDraggableTarget,
-  findInventoryItems,
-  getMatchMaxValue,
-  isDroppableAtCapacity,
-  detectCollision
-} from './drag-drop.utils';
+import { findDraggableTarget, findInventoryItems, getMatchMaxValue, detectCollision } from './drag-drop.utils';
 
 type Rect = { left: number; top: number; width: number; height: number };
 
@@ -81,31 +73,5 @@ describe('drag-drop.utils', () => {
     const result = getMatchMaxValue([el], 'x');
     expect(result).toBe(3);
     expect(getMatchMaxValue([], 'x')).toBe(1);
-  });
-
-  it('isDroppableAtCapacity respects match-max and counts by selector and attribute', () => {
-    const droppable = document.createElement('div');
-    droppable.setAttribute('match-max', '2');
-    droppable.innerHTML = `<div class="drag"></div><div data-draggable="true"></div><div data-draggable="true"></div>`;
-    expect(isDroppableAtCapacity(droppable, '.drag')).toBe(true);
-  });
-
-  it('countTotalAssociations counts max of selector and attribute matches per droppable', () => {
-    const d1 = document.createElement('div');
-    d1.innerHTML = `<div class="drag"></div>`;
-    const d2 = document.createElement('div');
-    d2.innerHTML = `<div data-draggable="true"></div><div data-draggable="true"></div>`;
-    expect(countTotalAssociations([d1, d2], '.drag')).toBe(3);
-  });
-
-  it('collectResponseData pairs draggable identifiers with droppable identifiers', () => {
-    const droppable = document.createElement('div');
-    droppable.setAttribute('identifier', 'drop1');
-    const drag = document.createElement('div');
-    drag.setAttribute('identifier', 'item1');
-    drag.classList.add('drag');
-    droppable.appendChild(drag);
-
-    expect(collectResponseData([droppable], '.drag')).toEqual(['item1 drop1']);
   });
 });

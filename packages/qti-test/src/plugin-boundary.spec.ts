@@ -232,6 +232,9 @@ describe.each(PLUGINS)('plugin boundary: $name', plugin => {
         ].map(match => ({ path, specifier: (match[1] ?? match[2]).replace(/\.js$/, '') }))
       )
       .filter(({ specifier }) => !allowed.some(pattern => pattern.test(specifier)))
+      // A spec sets the test up without a test-container: it may place the candidate through the
+      // test's own internal keys (`SESSION_CONTEXT`); the plugin itself may not.
+      .filter(({ path, specifier }) => !(/\.spec\.ts$/.test(path) && specifier === '@qti-components/base/internal'))
       .map(({ path, specifier }) => `${path} imports ${specifier}`);
 
     expect(imports).toEqual([]);

@@ -2,6 +2,7 @@
 title: Graphic associate interaction
 description: qti-graphic-associate-interaction — draw connecting lines between hotspots on an image.
 ---
+
 import InteractionDemo from '../../../components/InteractionDemo.astro';
 
 **[3.2.13 Graphic Associate Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.7cs7637r54vv)** — a graphic interaction with a set of choices defined as areas of an image. The candidate's task is to associate the areas (hotspots) with each other.
@@ -13,7 +14,12 @@ Also see the attributes shared by every interaction on the [overview page](/inte
 <InteractionDemo>
   <qti-graphic-associate-interaction response-identifier="RESPONSE">
     <qti-prompt>Mark the airline's new routes on the airport map.</qti-prompt>
-    <img src="/assets/qti-graphic-associate-interaction/uk.png" alt="Map of United Kingdom airports" width="206" height="280" />
+    <img
+      src="/assets/qti-graphic-associate-interaction/uk.png"
+      alt="Map of United Kingdom airports"
+      width="206"
+      height="280"
+    />
     <qti-associable-hotspot shape="circle" coords="78,102,8" identifier="A" match-max="3"></qti-associable-hotspot>
     <qti-associable-hotspot shape="circle" coords="117,171,8" identifier="B" match-max="3"></qti-associable-hotspot>
     <qti-associable-hotspot shape="circle" coords="166,227,8" identifier="C" match-max="3"></qti-associable-hotspot>
@@ -24,7 +30,12 @@ Also see the attributes shared by every interaction on the [overview page](/inte
 ```html
 <qti-graphic-associate-interaction response-identifier="RESPONSE">
   <qti-prompt>Mark the airline's new routes on the airport map.</qti-prompt>
-  <img src="/assets/qti-graphic-associate-interaction/uk.png" alt="Map of United Kingdom airports" width="206" height="280" />
+  <img
+    src="/assets/qti-graphic-associate-interaction/uk.png"
+    alt="Map of United Kingdom airports"
+    width="206"
+    height="280"
+  />
   <qti-associable-hotspot shape="circle" coords="78,102,8" identifier="A" match-max="3"></qti-associable-hotspot>
   <qti-associable-hotspot shape="circle" coords="117,171,8" identifier="B" match-max="3"></qti-associable-hotspot>
   <qti-associable-hotspot shape="circle" coords="166,227,8" identifier="C" match-max="3"></qti-associable-hotspot>
@@ -36,9 +47,9 @@ Hotspot positions are computed as percentages of the image's `width`/`height` at
 
 ## `qti-associable-hotspot`
 
-| Attribute | Notes |
-|---|---|
-| `identifier` | |
-| `shape` | `circle` \| `rect` \| `ellipse` \| `poly` — each with its own `coords` format (a circle is `cx,cy,r`). |
-| `coords` | |
-| `match-max` | Read by QTI conformance data; not enforced directly in this component's own click-handling logic. |
+| Attribute    | Notes                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------ |
+| `identifier` |                                                                                                        |
+| `shape`      | `circle` \| `rect` \| `ellipse` \| `poly` — each with its own `coords` format (a circle is `cx,cy,r`). |
+| `coords`     |                                                                                                        |
+| `match-max`  | Read by QTI conformance data; not enforced directly in this component's own click-handling logic.      |

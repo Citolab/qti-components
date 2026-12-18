@@ -13,18 +13,13 @@ import type {
  *
  * Requests are verbs, notifications are past tense. All bubble and are composed.
  *
- * `deprecated` is the `cito-` name the event had in 9.x, or a list when a 10.0 prerelease also sent
- * it under another `qc-` name. `dispatchPublic` sends and `listenPublic` handles them all until the
- * next major, then the field goes. The 7.x names (`qti-interaction-changed`,
- * `qti-outcome-changed`, `qti-rubric:discretionary-placement`) are no longer sent or handled.
+ * The 9.x names (`cito-*`) and the earlier 10.0 prerelease names are not sent or handled.
  *
  * @public
  */
 export interface PublicEventDeclaration {
   kind: 'request' | 'notification';
   scope: 'test' | 'item';
-  /** The previous name or names. Dispatched and handled alongside the new one. */
-  deprecated?: string | readonly string[];
 }
 
 /** @public */
@@ -194,31 +189,19 @@ export type PublicItemEventName = keyof PublicItemEventMap;
 /** @internal */
 export const PUBLIC_ITEM_EVENTS: Record<PublicItemEventName, PublicEventDeclaration> = {
   // The old name `qti-assessment-item-connected` stays as internal plumbing: it is sent separately.
-  'qc-item-rendered': { kind: 'notification', scope: 'item', deprecated: 'cito-item-rendered' },
-  'qc-item-response-changed': { kind: 'notification', scope: 'item', deprecated: 'cito-item-response-changed' },
-  'qc-item-set-outcomes': { kind: 'request', scope: 'item', deprecated: 'cito-item-set-outcomes' },
-  'qc-item-outcome-changed': { kind: 'notification', scope: 'item', deprecated: 'cito-item-outcome-changed' },
-  'qc-item-outcomes-changed': { kind: 'notification', scope: 'item', deprecated: 'cito-item-outcomes-changed' },
+  'qc-item-rendered': { kind: 'notification', scope: 'item' },
+  'qc-item-response-changed': { kind: 'notification', scope: 'item' },
+  'qc-item-set-outcomes': { kind: 'request', scope: 'item' },
+  'qc-item-outcome-changed': { kind: 'notification', scope: 'item' },
+  'qc-item-outcomes-changed': { kind: 'notification', scope: 'item' },
   // New in 10.0: no `cito-` alias.
   'qc-item-attempt-ended': { kind: 'notification', scope: 'item' },
-  'qc-item-rubric-place': {
-    kind: 'notification',
-    scope: 'item',
-    deprecated: ['qc-item-rubric-placement', 'cito-item-rubric-placement']
-  },
+  'qc-item-rubric-place': { kind: 'notification', scope: 'item' },
   // New in 10.0: no `cito-` alias. The internal `qti-assessment-stimulus-ref-connected` is still sent
   // after it, by the stimulus ref itself (it is an `Event` with `element` and `item`, not a detail).
   'qc-item-stimulus-place': { kind: 'notification', scope: 'item' },
-  'qc-item-feedback-show': {
-    kind: 'notification',
-    scope: 'item',
-    deprecated: ['qc-feedback-show', 'cito-feedback-show']
-  },
-  'qc-item-feedback-hidden': {
-    kind: 'notification',
-    scope: 'item',
-    deprecated: ['qc-feedback-hide', 'cito-feedback-hide']
-  },
+  'qc-item-feedback-show': { kind: 'notification', scope: 'item' },
+  'qc-item-feedback-hidden': { kind: 'notification', scope: 'item' },
   'qc-item-loaded': { kind: 'notification', scope: 'item' },
   'qc-item-state-changed': { kind: 'notification', scope: 'item' }
 };
@@ -227,63 +210,36 @@ declare global {
   interface HTMLElementEventMap extends PublicItemEventMap {}
 }
 
-/** The old names of a declared event: none, one or more. */
-const oldNames = ({ deprecated }: PublicEventDeclaration): readonly string[] =>
-  typeof deprecated === 'string' ? [deprecated] : (deprecated ?? []);
-
 /**
- * Dispatch `name` and its deprecated names with the same `detail` object, new name first. Returns
- * `false` when a listener of any of them cancelled the event. The detail is always an object.
- * Shared by the item and test tiers; use `dispatchPublic` (item) or the test's own wrapper.
+ * Dispatch a declared event; returns `false` when a listener cancelled it. The detail is always an
+ * object. Shared by the item and test tiers; use `dispatchPublic` (item) or the test's own wrapper.
  *
  * @internal
  */
 export function dispatchDeclared(
   target: EventTarget,
-  declarations: Record<string, PublicEventDeclaration>,
+  _declarations: Record<string, PublicEventDeclaration>,
   name: string,
   detail: unknown,
   cancelable = false
 ): boolean {
-  const init = { detail: detail ?? {}, bubbles: true, composed: true, cancelable };
-  let notCancelled = true;
-  for (const type of [name, ...oldNames(declarations[name])])
-    notCancelled = target.dispatchEvent(new CustomEvent(type, init)) && notCancelled;
-  return notCancelled;
+  return target.dispatchEvent(
+    new CustomEvent(name, { detail: detail ?? {}, bubbles: true, composed: true, cancelable })
+  );
 }
 
-const warned = new Set<string>();
-
 /**
- * Listen for `name` and its deprecated names. `dispatchDeclared` sends the old names straight after
- * the new one, synchronously, with the same `detail`: those are skipped, so the handler runs
- * once. A host that sends only an old name is handled too, and warned once per name in the
- * console: only a sender outside our own components gets here without the new name before it.
+ * Listen for a declared event.
  *
  * @internal
  */
 export function listenDeclared(
   target: EventTarget,
-  declarations: Record<string, PublicEventDeclaration>,
+  _declarations: Record<string, PublicEventDeclaration>,
   name: string,
   handler: (e: Event) => void
 ): void {
-  let justHandled: unknown;
-  target.addEventListener(name, e => {
-    justHandled = (e as CustomEvent).detail;
-    queueMicrotask(() => (justHandled = undefined));
-    handler(e);
-  });
-  for (const deprecated of oldNames(declarations[name])) {
-    target.addEventListener(deprecated, e => {
-      if (justHandled !== undefined && (e as CustomEvent).detail === justHandled) return;
-      if (!warned.has(deprecated)) {
-        warned.add(deprecated);
-        console.warn(`[qti-components] The event "${deprecated}" is deprecated; dispatch "${name}" instead.`);
-      }
-      handler(e);
-    });
-  }
+  target.addEventListener(name, handler);
 }
 
 /** @internal */

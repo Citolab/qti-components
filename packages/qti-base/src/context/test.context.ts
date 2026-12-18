@@ -4,9 +4,9 @@ import type { ItemContext } from './types/item.types';
 import type { VariableDeclaration } from '../lib/variables';
 
 /**
- * What `qti-test.testContext` holds.
+ * The test as its items and expressions see it: the shape the engine keeps. Not host API (a host
+ * reads `state`); exported because public declarations name it.
  *
- * @deprecated With `testContext`: read `state`, or `computedContext` in a plugin. Removed in 11.
  * @public
  */
 export interface TestContext {

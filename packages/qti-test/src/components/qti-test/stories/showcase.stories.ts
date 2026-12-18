@@ -53,7 +53,7 @@ const loadedItem = (canvasElement: HTMLElement, identifier: string) =>
 export const Showcase: StoryObj = {
   parameters: { testTimeout: 180000, chromatic: { disableSnapshot: true } },
   render: () => html`
-    <qti-test navigate="item" @qc-item-transform=${configurePci}>
+    <qti-test src=${SHOWCASE_TEST} navigate="item" @qc-item-transform=${configurePci}>
       <test-navigation class="flex flex-col gap-3" style="max-width: 60rem; margin-inline: auto">
         <!-- With navigate="item", a test-section-link leaves no item active (Next stays disabled), so each
              section button is a link to that section's first item. -->
@@ -75,7 +75,7 @@ export const Showcase: StoryObj = {
             </template>
           </template>
         </test-stamp>
-        <test-container class="block h-100 overflow-auto border rounded p-3" test-url=${SHOWCASE_TEST}></test-container>
+        <test-container class="block h-100 overflow-auto border rounded p-3"></test-container>
         <nav class="flex justify-between">
           <test-prev>Previous</test-prev>
           <test-next>Next</test-next>

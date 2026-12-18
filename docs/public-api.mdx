@@ -24,25 +24,25 @@ Everything you call on, listen to or configure around a `<qti-test>`.
 
 ### Persisting a session
 
-| Member                                     | Status         | Notes                                                                                                       |
-| ------------------------------------------ | -------------- | ----------------------------------------------------------------------------------------------------------- |
-| `qtiTest.state`                            | **Supported**  | Assign to resume, a promise too; the test opens the saved position. See Persist & restore on the docs site. |
-| `qc-test-state-changed`                    | **Supported**  | Fires on every change. `detail` is the state to save. Debounce your writes.                                 |
-| `cito-test-state-changed`                  | **Deprecated** | Use `qc-test-state-changed`. Same `detail`; still sent for one major.                                       |
-| `qtiTest.updateItemVariables(ref, values)` | **Supported**  | Write a value you computed elsewhere, such as a backend score. It reaches `state`.                          |
-| `qti-test-context-updated`                 | **Deprecated** | Use `qc-test-state-changed`. The payload includes the answer key.                                           |
-| Assigning `qtiTest.testContext`            | **Removed**    | Ignored with a warning from 10.0. Use `state`, with `stateFromContexts` for a stored 9.x context.           |
+| Member                                     | Status        | Notes                                                                                                          |
+| ------------------------------------------ | ------------- | -------------------------------------------------------------------------------------------------------------- |
+| `qtiTest.state`                            | **Supported** | Assign to resume, a promise too; the test opens the saved position. See Persist & restore on the docs site.    |
+| `qc-test-state-changed`                    | **Supported** | Fires on every change. `detail` is the state to save. Debounce your writes.                                    |
+| `cito-test-state-changed`                  | **Removed**   | Use `qc-test-state-changed`; not sent in 10.0.                                                                 |
+| `qtiTest.updateItemVariables(ref, values)` | **Supported** | Write a value you computed elsewhere, such as a backend score. It reaches `state`.                             |
+| `qti-test-context-updated`                 | **Removed**   | Use `qc-test-state-changed`.                                                                                   |
+| Assigning `qtiTest.testContext`            | **Removed**   | `testContext` is gone from `qti-test` in 10.0. Use `state`, with `stateFromContexts` for a stored 9.x context. |
 
 ### Navigating
 
-| Member                                   | Status         | Notes                                                                           |
-| ---------------------------------------- | -------------- | ------------------------------------------------------------------------------- |
-| `navigateTo('item' \| 'section', id?)`   | **Supported**  | Without an id it stays at the current position.                                 |
-| `navigate="item"` / `navigate="section"` | **Supported**  | What one screen shows: a single item (the default), or every item of a section. |
-| `start-at="item-ref id"`                 | **Supported**  | A deep link to start on; wins over the saved position, not in a linear part.    |
-| `navigate = null`                        | **Deprecated** | Kept the test from starting. Assign `state` and let the test start.             |
-| `qc-test-navigate` (dispatched by you)   | **Supported**  | The event `navigateTo` sends. Use it where you only have the DOM.               |
-| `cito-test-navigate`                     | **Deprecated** | Use `qc-test-navigate`. Same `detail`; still handled for one major.             |
+| Member                                   | Status        | Notes                                                                           |
+| ---------------------------------------- | ------------- | ------------------------------------------------------------------------------- |
+| `navigateTo('item' \| 'section', id?)`   | **Supported** | Without an id it stays at the current position.                                 |
+| `navigate="item"` / `navigate="section"` | **Supported** | What one screen shows: a single item (the default), or every item of a section. |
+| `start-at="item-ref id"`                 | **Supported** | A deep link to start on; wins over the saved position, not in a linear part.    |
+| `navigate = null`                        | **Removed**   | Assign `state` and let the test start.                                          |
+| `qc-test-navigate` (dispatched by you)   | **Supported** | The event `navigateTo` sends. Use it where you only have the DOM.               |
+| `cito-test-navigate`                     | **Removed**   | Use `qc-test-navigate`; not handled in 10.0.                                    |
 
 ### Scoring the test
 
@@ -52,14 +52,14 @@ Everything you call on, listen to or configure around a `<qti-test>`.
 
 ### Configuring delivery
 
-| Member                                    | Status         | Notes                                                                                                                                                                       |
-| ----------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `qtiTest.configContext`                   | **Supported**  | Reaches every interaction in the loaded items. Options in use today: `disableAfterMaxReached`, `inlineChoicePrompt`, `reportValidityAfterScoring`, `validationDisplayMode`. |
-| `qtiTest.qtiContext` (`QTI_CONTEXT.seed`) | **Supported**  | The shuffle seed. Pass the same one when you resume, or choices come back in another order. Build it with `asSeed`.                                                         |
-| `test-navigation.qtiContext`              | **Deprecated** | An alias of `qtiTest.qtiContext`: reads and writes the same value. Use `qtiTest.qtiContext`.                                                                                |
-| `qtiTest.src`                             | **Supported**  | URL of the `assessmentTest` XML. Changing it loads another test.                                                                                                            |
-| `test-container` `test-url`               | **Deprecated** | An alias of `qtiTest.src`, used while the test has no `src`; warns once per container. Removed in 11.                                                                       |
-| `test-navigation` `auto-score-items`      | **Supported**  | Score each item as the candidate leaves it.                                                                                                                                 |
+| Member                                    | Status        | Notes                                                                                                               |
+| ----------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `qtiTest.configContext`                   | **Supported** | Reaches every interaction in the loaded items. See Delivery options on the docs site.                               |
+| `qtiTest.qtiContext` (`QTI_CONTEXT.seed`) | **Supported** | The shuffle seed. Pass the same one when you resume, or choices come back in another order. Build it with `asSeed`. |
+| `test-navigation.qtiContext`              | **Removed**   | Use `qtiTest.qtiContext`.                                                                                           |
+| `qtiTest.src`                             | **Supported** | URL of the `assessmentTest` XML. Changing it loads another test.                                                    |
+| `test-container` `test-url`               | **Removed**   | Use `qtiTest.src`.                                                                                                  |
+| `test-navigation` `auto-score-items`      | **Removed**   | Scoring follows the part's `submission-mode`.                                                                       |
 
 ### Public events
 
@@ -93,15 +93,13 @@ handles it, so dispatch it on that element or from inside it.
 
 `qc-test-navigated` is sent only after a navigation succeeded and rendered. In linear mode a
 refused navigation fires `qc-test-navigate` but never `qc-test-navigated`. The 9.x `cito-*` names
-are deprecated aliases: until the next major the test sends both names with the same `detail`, and a
-request sent under a `cito-*` name logs a one-time `console.warn` naming the `qc-*` one. The 7.x
-names (the last column) are no longer sent or handled.
+and the 7.x names (the last two columns) are no longer sent or handled.
 `qti-navigation-loading-ended` has no replacement: it also fires on failure and cancellation, so use
 `qc-test-navigated` or `qc-test-navigation-failed`.
 
 ### Item events
 
-All bubble and are composed. Each has a deprecated `cito-item-*` alias for one major; the 7.x names
+All bubble and are composed. The 9.x `cito-item-*` names are gone in 10.0, and so are the 7.x names
 (`qti-interaction-changed`, `qti-outcome-changed`, `qti-rubric:discretionary-placement`) are gone.
 `qti-assessment-item-connected` is the one event without a `qc-` name.
 
@@ -126,21 +124,21 @@ Both bubble and are composed. `detail`: `{ kind: 'block' | 'inline' | 'modal', i
 | `qc-item-feedback-hidden` | Notification             | It was showing and is hidden again: its condition turned false, or the candidate closed the modal. Not sent for feedback you took over: dismiss your own toast or dialog.                                          |
 
 The 10.0 prereleases sent these as `qc-feedback-show`, `qc-feedback-hide` and `qc-item-rubric-placement`.
-Those names, and their `cito-*` ones, are sent too until 11.
+Those names, and their `cito-*` ones, are not sent in 10.0.
 
 ## Scoring and reviewing a single item
 
 Members of `<qti-assessment-item>`, for hosts that score outside the browser or show answers back.
 
-| Member                                    | Status         | Notes                                                                                                                                                                                                                                                                                       |
-| ----------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `item.setOutcomeVariable(id, value)`      | **Supported**  | Replays a stored outcome. Feedback that depends on it is shown by the time the call returns.                                                                                                                                                                                                |
-| `qc-item-set-outcomes` (send on the item) | **Supported**  | `detail`: `{ outcomes: [{ identifier, value }], responseProcessed? }`. Applies the outcomes a backend returned in one update, then one `qc-item-outcomes-changed`. `responseProcessed: true` ends the attempt: a non-adaptive item left `unknown` becomes `completed` and the test is told. |
-| `item.processResponse(countAttempts?)`    | **Supported**  | Scores the candidate's answer. The rules run on a copy of the context and send every outcome in one `qc-item-set-outcomes`; the item publishes once.                                                                                                                                        |
-| `item.variables`                          | **Supported**  | Read and assign. Assigning shows the values in the interactions, possibly on the next update.                                                                                                                                                                                               |
-| `item.responses`                          | **Deprecated** | Use `variables`.                                                                                                                                                                                                                                                                            |
-| `item.disabled`                           | **Supported**  | Locks a submitted item.                                                                                                                                                                                                                                                                     |
-| `item.assessmentItemRefId`                | **Supported**  | The item-ref's identifier, which differs from the item's own.                                                                                                                                                                                                                               |
+| Member                                    | Status        | Notes                                                                                                                                                                                                                                                                                       |
+| ----------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `item.setOutcomeVariable(id, value)`      | **Removed**   | Use `item.setOutcomes([{ identifier, value }])`.                                                                                                                                                                                                                                            |
+| `qc-item-set-outcomes` (send on the item) | **Supported** | `detail`: `{ outcomes: [{ identifier, value }], responseProcessed? }`. Applies the outcomes a backend returned in one update, then one `qc-item-outcomes-changed`. `responseProcessed: true` ends the attempt: a non-adaptive item left `unknown` becomes `completed` and the test is told. |
+| `item.processResponse(countAttempts?)`    | **Removed**   | Internal in 10.0. Use `endAttempt()` on `qti-item`, or on `qti-test` with the item's id.                                                                                                                                                                                                    |
+| `item.variables`                          | **Supported** | Read and assign. Assigning shows the values in the interactions, possibly on the next update.                                                                                                                                                                                               |
+| `item.responses`                          | **Removed**   | Use `variables`.                                                                                                                                                                                                                                                                            |
+| `item.disabled`                           | **Supported** | Locks a submitted item.                                                                                                                                                                                                                                                                     |
+| `item.assessmentItemRefId`                | **Supported** | The item-ref's identifier, which differs from the item's own.                                                                                                                                                                                                                               |
 
 `qti-assessment-item-correction` (package `@qti-components/corrections`) adds
 `showCorrectResponse(show)` and `showCandidateCorrection(show)`, and the same package's
@@ -153,8 +151,8 @@ Members of `<qti-assessment-item>`, for hosts that score outside the browser or 
 | -------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `qc-item-transform`                          | **Supported** | Change an item's XML before it renders, through `detail.transformer`.                                                                                                                 |
 | `qc-test-transform`                          | **Supported** | The same for the test XML.                                                                                                                                                            |
-| `postLoadTransformCallback`                  | Deprecated    | Listen to `qc-item-transform`. Runs after its listeners; gone in 11.                                                                                                                  |
-| `postLoadTestTransformCallback`              | Deprecated    | Listen to `qc-test-transform`. Runs after its listeners; gone in 11.                                                                                                                  |
+| `postLoadTransformCallback`                  | **Removed**   | Listen to `qc-item-transform`.                                                                                                                                                        |
+| `postLoadTestTransformCallback`              | **Removed**   | Listen to `qc-test-transform`.                                                                                                                                                        |
 | `transformer.extendElementName(tag, suffix)` | **Supported** | Register your own subclass under a suffixed tag name.                                                                                                                                 |
 | `<template item-ref>` on `qti-test`          | **Supported** | Wrap each item in your own markup.                                                                                                                                                    |
 | Subclassing `Interaction`                    | **Supported** | Write your own interaction. See [Creating an extended interaction](?path=/docs/extending-qti-creating-an-extended-interaction--docs).                                                 |
@@ -162,7 +160,7 @@ Members of `<qti-assessment-item>`, for hosts that score outside the browser or 
 | Subclassing `Qti*InteractionCorrection`      | **Supported** | A base class.                                                                                                                                                                         |
 | Test plugins reading `computedContext`       | **Supported** | Elements inside `test-navigation`; `computedContext.itemElement(instance)` gives the rendered item. See [Creating a plugin](?path=/docs/extending-qti-creating-a-plugin-guide--docs). |
 
-The base classes (`Interaction`, `QtiFeedback`) and the contexts (`testContext`, `computedContext`,
+The base classes (`Interaction`, `QtiFeedback`) and the contexts (`computedContext`,
 `configContext`) are exported from `@citolab/qti-components/qti-base`. The old deep `/exports/*`
 imports no longer exist.
 

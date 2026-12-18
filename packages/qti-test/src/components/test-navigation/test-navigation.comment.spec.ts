@@ -3,6 +3,8 @@ import '@citolab/qti-components';
 import { html, render } from 'lit';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { SESSION_CONTEXT } from '@qti-components/base/internal';
+
 import { stateFromContexts } from '../../state-from-contexts';
 import { itemsInOrder } from '../../computed-tree';
 
@@ -82,7 +84,12 @@ describe('test-navigation carries the candidate comment', () => {
     document.body.append(host);
     await settle();
     qtiTest.querySelector<QtiAssessmentItemRef>('qti-assessment-item-ref')!.xmlDoc = itemDoc();
-    qtiTest.sessionContext = { ...qtiTest.sessionContext, navPartId: 'P1', navSectionId: 'S1', navItemRefId: 'ITEM-1' };
+    qtiTest[SESSION_CONTEXT] = {
+      ...qtiTest[SESSION_CONTEXT],
+      navPartId: 'P1',
+      navSectionId: 'S1',
+      navItemRefId: 'ITEM-1'
+    };
     await settle();
   };
 

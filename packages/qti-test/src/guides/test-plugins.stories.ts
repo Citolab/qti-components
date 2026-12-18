@@ -51,14 +51,14 @@ type Story = StoryObj;
  */
 export const ReadingTime: Story = {
   render: () => html`
-    <qti-test navigate="item">
+    <qti-test src=${SHOWCASE_TEST} navigate="item">
       <test-navigation class="stack">
         <div class="row">
           <test-prev>Previous</test-prev>
           <test-next>Next</test-next>
           <example-reading-time></example-reading-time>
         </div>
-        <test-container test-url=${SHOWCASE_TEST}></test-container>
+        <test-container></test-container>
       </test-navigation>
     </qti-test>
   `,

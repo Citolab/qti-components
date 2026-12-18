@@ -21,9 +21,13 @@ const meta: Meta = {
   title: 'Testing/Conformance/advanced/S3 and S4',
   parameters: { controls: { disable: true }, a11y: { test: 'off' } },
   render: () => html`
-    <qti-test navigate="item" .qtiContext=${{ QTI_CONTEXT: { seed: 's3-s4' } }}>
+    <qti-test
+      src="/assets/qti-conformance/Advanced/S3-S4/s3selection_s4ordering.xml"
+      navigate="item"
+      .qtiContext=${{ QTI_CONTEXT: { seed: 's3-s4' } }}
+    >
       <test-navigation>
-        <test-container test-url="/assets/qti-conformance/Advanced/S3-S4/s3selection_s4ordering.xml"></test-container>
+        <test-container></test-container>
         <test-prev>Previous</test-prev>
         <test-next>Next</test-next>
       </test-navigation>
@@ -36,7 +40,7 @@ export default meta;
 const presented = (canvasElement: HTMLElement) =>
   candidateIn(canvasElement)
     .test()
-    .testContext.items.map(item => item.identifier.replace('s3s4-sections-', ''));
+    .state.test.items.map(item => item.identifier.replace('s3s4-sections-', ''));
 
 export const S3_L2_D1: Story = {
   name: 'S3-L2-D1',

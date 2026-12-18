@@ -4,6 +4,8 @@ import '../register';
 import { html, render } from 'lit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { SESSION_CONTEXT } from '@qti-components/base/internal';
+
 import type { TestTimer } from './test-timer';
 import type { QtiAssessmentItemRef, QtiTest } from '@qti-components/test';
 
@@ -60,7 +62,7 @@ describe('test-timer', () => {
     for (const itemRef of qtiTest.querySelectorAll<QtiAssessmentItemRef>('qti-assessment-item-ref')) {
       if (itemRef.identifier !== identifier && itemRef.assessmentItem) itemRef.xmlDoc = null;
     }
-    qtiTest.sessionContext = { ...qtiTest.sessionContext, navItemRefId: identifier };
+    qtiTest[SESSION_CONTEXT] = { ...qtiTest[SESSION_CONTEXT], navItemRefId: identifier };
     qtiTest.querySelector<QtiAssessmentItemRef>(`qti-assessment-item-ref[identifier="${identifier}"]`)!.xmlDoc =
       itemDoc(identifier);
     await settle();

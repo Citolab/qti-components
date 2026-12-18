@@ -4,6 +4,8 @@ import '../register';
 import { html, render } from 'lit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { SESSION_CONTEXT } from '@qti-components/base/internal';
+
 import { lockState } from './test-lock';
 
 import type { TestLock } from './test-lock';
@@ -70,7 +72,12 @@ describe('test-lock', () => {
     document.body.append(host);
     await settle();
     qtiTest.querySelector<QtiAssessmentItemRef>('qti-assessment-item-ref')!.xmlDoc = itemDoc();
-    qtiTest.sessionContext = { ...qtiTest.sessionContext, navPartId: 'P1', navSectionId: 'S1', navItemRefId: 'ITEM-1' };
+    qtiTest[SESSION_CONTEXT] = {
+      ...qtiTest[SESSION_CONTEXT],
+      navPartId: 'P1',
+      navSectionId: 'S1',
+      navItemRefId: 'ITEM-1'
+    };
     if (restore) qtiTest.state = restore;
     await settle();
   };

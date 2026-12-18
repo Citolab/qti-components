@@ -156,12 +156,6 @@ export interface PublicEventMap {
         itemId: string;
         comment: string | null;
     }>;
-    // @deprecated (undocumented)
-    'qc-test-update-outcome': CustomEvent<{
-        assessmentItemRefId: string;
-        outcomeVariableId: string;
-        value: number | string;
-    }>;
     'qc-test-update-plugin-state': CustomEvent<{
         plugin: string;
         value: unknown;

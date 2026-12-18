@@ -9,7 +9,7 @@
 import { QtiChoiceInteractionCorrection } from '@citolab/qti-components/corrections';
 import { QtiChoiceInteraction, QtiHotspotInteraction } from '@citolab/qti-components';
 import type { PublicEventMap, PublicItemEventMap } from '@citolab/qti-components';
-import type { QtiTest, TestContainer } from '@citolab/qti-components/qti-test';
+import type { QtiTest } from '@citolab/qti-components/qti-test';
 import type { LitElement } from 'lit';
 
 // Registering a correction subclass under the standard tag is the documented way to opt in.
@@ -23,11 +23,11 @@ SomeMixin(QtiHotspotInteraction);
 
 // A URL-bearing attribute has to accept `null` — React drops the attribute for it.
 declare const maybeUrl: string | null;
-const container: Partial<TestContainer> = { testURL: maybeUrl };
+const testSrc: Partial<QtiTest> = { src: maybeUrl };
 
 // The element type must carry what its mixins add.
 declare const test: QtiTest;
-const cb = test.postLoadTransformCallback;
+const seen = test.setOutcomes;
 
 // Every public event is in its map and typed on `addEventListener`, also the three whose detail is an
 // element (#600): those were added by the element's own module, a path the bundled types lose.
@@ -61,5 +61,5 @@ void titles;
 void updateStimulus;
 void typed;
 void plain;
-void container;
-void cb;
+void testSrc;
+void seen;

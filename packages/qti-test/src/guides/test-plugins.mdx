@@ -76,17 +76,16 @@ ids; `testContext` is the responses and outcomes model that hosts persist; `conf
 
 Dispatch with `bubbles: true, composed: true`. The element that handles it must be an ancestor.
 
-| Event                    | `detail`                                            | Handled by        | Sent by (for reference)       |
-| ------------------------ | --------------------------------------------------- | ----------------- | ----------------------------- |
-| `qc-test-navigate`       | `{ type: 'item' \| 'section', id }`                 | `qti-test`        | `test-next`, `test-item-link` |
-| `qc-test-end-attempt`    | —                                                   | `test-navigation` | `test-end-attempt`            |
-| `qc-test-submit`         | —                                                   | `qti-test`        | `test-submit`                 |
-| `qc-test-update-outcome` | `{ assessmentItemRefId, outcomeVariableId, value }` | `test-navigation` | `test-scoring-buttons`        |
-| `qc-test-switch-view`    | the `View`                                          | `qti-test`        | `test-view`                   |
+| Event                  | `detail`                                         | Handled by        | Sent by (for reference)       |
+| ---------------------- | ------------------------------------------------ | ----------------- | ----------------------------- |
+| `qc-test-navigate`     | `{ type: 'item' \| 'section', id }`              | `qti-test`        | `test-next`, `test-item-link` |
+| `qc-test-end-attempt`  | —                                                | `test-navigation` | `test-end-attempt`            |
+| `qc-test-submit`       | —                                                | `qti-test`        | `test-submit`                 |
+| `qc-test-set-outcomes` | `{ outcomes: [{ identifier, value }], itemId? }` | `qti-test`        | `test-scoring-buttons`        |
+| `qc-test-switch-view`  | the `View`                                       | `qti-test`        | `test-view`                   |
 
-`dispatchPublic` and `listenPublic` (`@citolab/qti-components/qti-test/plugin-api`) send and handle the 9.x
-names (`cito-test-navigate`, `cito-test-end-attempt`, …) alongside these until the next major. The 7.x
-names (`qti-request-navigation`, `test-end-attempt`, …) are gone.
+The 9.x names (`cito-test-navigate`, …) and the 7.x names (`qti-request-navigation`, …) are not
+handled.
 
 ### Keeping state
 

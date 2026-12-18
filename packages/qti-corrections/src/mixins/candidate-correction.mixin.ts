@@ -12,8 +12,8 @@ type AbstractConstructor<T = {}> = abstract new (...args: any[]) => T;
  *
  * @cssstate candidate-correct - The candidate's response is correct.
  * @cssstate candidate-incorrect - The candidate's response is incorrect.
- * @cssstate candidate-partial - The candidate's response is partially correct (alias `candidate-partially-correct`, one major).
- * @csspart correction - The verdict badge; its second token is the verdict state (`candidate-correct`, `candidate-incorrect`, `candidate-partial`), followed by the old `correction-<verdict>` token for one major.
+ * @cssstate candidate-partial - The candidate's response is partially correct.
+ * @csspart correction - The verdict badge; its second token is the verdict state (`candidate-correct`, `candidate-incorrect`, `candidate-partial`).
  *
  * @internal
  */

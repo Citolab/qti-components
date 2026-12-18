@@ -40,7 +40,7 @@ export interface ComputedContextInputs {
   /** `config.infoItemCategory`: items with it are not numbered. */
   readonly infoItemCategory?: string;
   /**
-   * The host's per-item fields (`initContext`), matched on the item instance: each item gets them
+   * The host's per-item fields (`itemData`), matched on the item instance: each item gets them
    * under `data`, never at its top level.
    */
   readonly itemData?: readonly { identifier: string; [key: string]: unknown }[];
@@ -220,7 +220,7 @@ function lifecycleOf(
   return { lifecycle, rules };
 }
 
-/** The host's fields for an item (`initContext`), without the identifier that matched them; `{}` when none. */
+/** The host's fields for an item (`itemData`), without the identifier that matched them; `{}` when none. */
 function hostData(itemData: ComputedContextInputs['itemData'], identifier: string): ComputedItem['data'] {
   const entry = itemData?.find(data => data.identifier === identifier);
   if (!entry) return {};

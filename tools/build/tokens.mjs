@@ -3,7 +3,7 @@
  * packages/qti-theme/src/tokens/qc.tokens.json. This writes everything else that lists them, between
  * `tokens:start` and `tokens:end` markers, so the prose around each list stays hand-written:
  *
- * - the inputs group of qti-variables.css (one `--qti-x: var(--qc-x, var(--cito-x, <default>))` line
+ * - the inputs group of qti-variables.css (one `--qti-x: var(--qc-x, <default>)` line
  *   per input the theme reads there);
  * - the table in CONTRACT.md §8;
  * - the table on the docs site's styling guide.
@@ -41,14 +41,9 @@ export function loadTokens(root = ROOT) {
   }));
 }
 
-/** `var(--qc-x, var(--cito-x, <default>))`: the input, then each old name, then the default. */
+/** `var(--qc-x, <default>)`: the input, then the default. */
 export function readChain(token) {
-  const names = [token.name, ...token.aliases];
-  const tail = token.default == null ? '' : `, ${token.default}`;
-  return names.reduceRight(
-    (inner, name, i) => (i === names.length - 1 ? `var(${name}${tail})` : `var(${name}, ${inner})`),
-    ''
-  );
+  return token.default == null ? `var(${token.name})` : `var(${token.name}, ${token.default})`;
 }
 
 function cssRegion(tokens) {
@@ -73,13 +68,7 @@ function markdownTable(tokens) {
     '| Input | Group | | Default | What it sets |',
     '| --- | --- | --- | --- | --- |',
     ...rows.map(t =>
-      [
-        code(t.name),
-        t.group,
-        t.optional ? 'optional' : 'core',
-        shownDefault(t),
-        t.description + (t.aliases.length ? '' : ' No `--cito-` name.')
-      ]
+      [code(t.name), t.group, t.optional ? 'optional' : 'core', shownDefault(t), t.description]
         .map(cell)
         .join(' | ')
         .replace(/^/, '| ')

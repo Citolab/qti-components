@@ -3,6 +3,8 @@ import '@citolab/qti-components';
 import { html, render } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { SESSION_CONTEXT } from '@qti-components/base/internal';
+
 import { itemsInOrder } from '../../computed-tree';
 
 import type { TemplateResult } from 'lit';
@@ -21,12 +23,9 @@ import type { QtiTestState } from '../../types/qti-test-state';
  * them yet: `done` and the lock keep their rules until T3b2b.
  */
 
-const testMarkup = (
-  maxAttempts: number,
-  { navigationMode = 'nonlinear', autoScore = false }: { navigationMode?: string; autoScore?: boolean } = {}
-) => html`
+const testMarkup = (maxAttempts: number, { navigationMode = 'nonlinear' }: { navigationMode?: string } = {}) => html`
   <qti-test>
-    <test-navigation ?auto-score-items=${autoScore}>
+    <test-navigation>
       <test-end-attempt id="end-1" item="ITEM-1">Nakijken</test-end-attempt>
       <test-container>
         <qti-assessment-test xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" identifier="T1" title="Lifecycle">
@@ -102,8 +101,8 @@ describe('test-navigation keeps each item session in the lifecycle', () => {
   /** Puts one item on screen as the current one, the way the navigation mixin does with `navigate="item"`. */
   const show = async (identifier: string) => {
     for (const other of ['ITEM-1', 'ITEM-2']) itemRef(other).xmlDoc = other === identifier ? itemDoc(other) : null;
-    qtiTest.sessionContext = {
-      ...qtiTest.sessionContext,
+    qtiTest[SESSION_CONTEXT] = {
+      ...qtiTest[SESSION_CONTEXT],
       navPartId: 'P1',
       navSectionId: 'S1',
       navItemRefId: identifier
@@ -186,23 +185,12 @@ describe('test-navigation keeps each item session in the lifecycle', () => {
     expect(computed('ITEM-1').lifecycle).toBe('interacting');
   });
 
-  it('does not end an attempt for a change auto-score-items scores', async () => {
-    await mount(testMarkup(1, { autoScore: true }));
-
-    const choice = itemRef('ITEM-1').assessmentItem!.querySelector<HTMLElement>('qti-simple-choice[identifier="A"]')!;
-    choice.click();
-    await settle();
-
-    expect(
-      (itemRef('ITEM-1').assessmentItem as QtiAssessmentItem).variables.find(v => v.identifier === 'numAttempts')?.value
-    ).toBe('1');
-    expect(computed('ITEM-1').lifecycle).toBe('interacting');
-  });
-
   it('never lets host data override the lifecycle or the rules', async () => {
     await mount(testMarkup(1));
 
-    navigation().initContext = [{ identifier: 'ITEM-1', lifecycle: 'solution', rules: { done: true } }];
+    host.querySelector<QtiTest>('qti-test')!.itemData = [
+      { identifier: 'ITEM-1', lifecycle: 'solution', rules: { done: true } }
+    ];
     await settle();
 
     expect(computed('ITEM-1').lifecycle).toBe('interacting');

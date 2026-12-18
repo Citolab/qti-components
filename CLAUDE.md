@@ -87,7 +87,8 @@ Read the matching rule before writing code in an area, even if it has not loaded
   elements (`test-*`, `item-*`, `qti-test`, `qti-item`), the older `qti-` events and `--qti-*`. An
   attribute we add to a 1EdTech element is `data-qc-*` (the XSD admits only `data-*` there);
   attributes on our own elements take no prefix (`validation-display-mode`, not `qc-` or `data-`).
-  `cito-*` names are one-major aliases.
+  The 9.x `cito-*` names are gone in 10.0, with no alias; a rename gets no alias either, only a
+  host-migration entry.
 - **Single instances.** `lit`, `lit-html`, `@lit/context`, `@heximal/templates` and `storybook` are
   pinned once in `pnpm-workspace.yaml`'s `catalog:` and referenced as `"catalog:"`; never a literal
   range. A split loads Lit twice and silently breaks `instanceof` and context. Pack and publish only

@@ -199,26 +199,17 @@ describe('qc-item-feedback-show / qc-item-feedback-hidden', () => {
     expect([ofModal(shown), ofModal(hidden)]).toEqual([2, 1]);
   });
 
-  it.each(['qc-feedback-show', 'cito-feedback-show'])('%s, the old name, still comes and still cancels', async old => {
-    let heard = 0;
-    host.addEventListener(old, e => {
-      heard++;
-      e.preventDefault();
-    });
-    const { answer, block } = await setup();
-    await answer('ChoiceB');
-    expect(heard).toBe(4);
-    expect(block.showStatus).toBe('off');
-  });
-
-  it.each(['qc-feedback-hide', 'cito-feedback-hide'])('%s, the old name, still comes', async old => {
-    let heard = 0;
-    host.addEventListener(old, () => heard++);
-    const { answer } = await setup();
-    await answer('ChoiceB');
-    await answer('ChoiceA');
-    expect(heard).toBe(4);
-  });
+  it.each(['qc-feedback-show', 'cito-feedback-show', 'qc-feedback-hide', 'cito-feedback-hide'])(
+    '%s, a removed name, is not sent',
+    async old => {
+      let heard = 0;
+      host.addEventListener(old, () => heard++);
+      const { answer } = await setup();
+      await answer('ChoiceB');
+      await answer('ChoiceA');
+      expect(heard).toBe(0);
+    }
+  );
 
   it('a feedback the host took over stays off and is asked again at every attempt, with no hide', async () => {
     host.addEventListener('qc-item-feedback-show', e => {

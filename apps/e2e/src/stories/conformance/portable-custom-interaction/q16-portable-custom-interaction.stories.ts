@@ -6,8 +6,8 @@ import { getManifestInfo } from '@qti-components/loader';
 import { qtiTransformItem } from '@qti-components/transformers';
 
 import type { ItemContainer } from '@qti-components/item';
-import type { QtiAssessmentItem } from '@qti-components/elements';
-import type { ModuleResolutionConfig, transformItemApi } from '@qti-components/transformers';
+import type { ItemTransformDetail, QtiAssessmentItem } from '@qti-components/elements';
+import type { ModuleResolutionConfig } from '@qti-components/transformers';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
 type Story = StoryObj;
@@ -150,33 +150,30 @@ const getModuleResolutionConfig = async (baseUrl: string, name: string) => {
   return JSON.parse(fileContent) as ModuleResolutionConfig;
 };
 
-const createPostLoadTransformCallback = () => {
-  return async (transformer: transformItemApi, itemRef: { href: string }) => {
-    const itemUrl = new URL(itemRef.href, window.location.origin);
-    const baseUrl = itemUrl.pathname.substring(0, itemUrl.pathname.lastIndexOf('/'));
-    const assetBaseUrl = `${window.location.origin}${baseUrl}`;
+/** Points each item's PCI modules and stylesheets at its own folder as it loads (`qc-item-transform`). */
+const configurePciItem = ({ detail }: CustomEvent<ItemTransformDetail>) => {
+  const { transformer, itemRef } = detail;
+  const itemUrl = new URL(itemRef!.href!, window.location.origin);
+  const baseUrl = itemUrl.pathname.substring(0, itemUrl.pathname.lastIndexOf('/'));
+  const assetBaseUrl = `${window.location.origin}${baseUrl}`;
 
-    transformer = transformer.extendElementName('qti-portable-custom-interaction', 'test');
-    transformer = transformer.fn((xmlDoc: XMLDocument) => {
-      xmlDoc.querySelectorAll('qti-portable-custom-interaction-test').forEach(el => {
-        el.setAttribute('data-forward-console', 'true');
-      });
-      xmlDoc.querySelectorAll('qti-stylesheet[href]').forEach(el => {
-        const href = el.getAttribute('href');
-        if (!href) return;
-        if (/^(data:|https?:|blob:)/.test(href)) return;
-        const normalized = href.startsWith('css/') ? href : href.replace(/^\.\//, '');
-        el.setAttribute('href', `${assetBaseUrl}/${normalized}`);
-      });
+  transformer.extendElementName('qti-portable-custom-interaction', 'test');
+  transformer.fn((xmlDoc: XMLDocument) => {
+    xmlDoc.querySelectorAll('qti-portable-custom-interaction-test').forEach(el => {
+      el.setAttribute('data-forward-console', 'true');
     });
+    xmlDoc.querySelectorAll('qti-stylesheet[href]').forEach(el => {
+      const href = el.getAttribute('href');
+      if (!href) return;
+      if (/^(data:|https?:|blob:)/.test(href)) return;
+      const normalized = href.startsWith('css/') ? href : href.replace(/^\.\//, '');
+      el.setAttribute('href', `${assetBaseUrl}/${normalized}`);
+    });
+  });
 
-    transformer = await transformer.configurePci(
-      baseUrl,
-      getModuleResolutionConfig,
-      'qti-portable-custom-interaction-test'
-    );
-    return transformer;
-  };
+  detail.waitUntil(
+    transformer.configurePci(baseUrl, getModuleResolutionConfig, 'qti-portable-custom-interaction-test')
+  );
 };
 
 const loadPciItem = async (canvasElement: HTMLElement, itemName: string) => {
@@ -488,13 +485,14 @@ const createRestoreStory = ({
   name,
   render: (_args, { loaded: { manifestInfo } }) => html`
     <qti-test
+      src="${manifestInfo.testURL}"
       navigate="item"
       class="flex h-full w-full flex-col"
-      .postLoadTransformCallback=${createPostLoadTransformCallback()}
+      @qc-item-transform=${configurePciItem}
     >
       <test-navigation>
         <div class="relative flex-1 overflow-auto">
-          <test-container test-url="${manifestInfo.testURL}" class="block"></test-container>
+          <test-container class="block"></test-container>
         </div>
         <div class="flex w-full items-center justify-between gap-2">
           <div class="flex items-center gap-2">
@@ -587,13 +585,14 @@ export const Q16_PCI_I01: Story = {
   name: 'Q16-PCI-I01',
   render: (_args, { loaded: { manifestInfo } }) => html`
     <qti-test
+      src="${manifestInfo.testURL}"
       navigate="item"
       class="flex h-full w-full flex-col"
-      .postLoadTransformCallback=${createPostLoadTransformCallback()}
+      @qc-item-transform=${configurePciItem}
     >
       <test-navigation>
         <div class="relative flex-1 overflow-auto">
-          <test-container test-url="${manifestInfo.testURL}" class="block"></test-container>
+          <test-container class="block"></test-container>
         </div>
         <div class="flex w-full items-center justify-between gap-2">
           <div class="flex items-center gap-2">

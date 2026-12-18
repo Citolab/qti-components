@@ -33,6 +33,7 @@ export const QtiTest: Story = {
     const [args, updateArgs] = useArgs();
     return html`
       <qti-test
+        src="${testURL}"
         navigate="item"
         class="h-full"
         @qti-test-connected=${(e: CustomEvent) => {
@@ -80,7 +81,6 @@ export const QtiTest: Story = {
         }}
       >
         <test-navigation
-          auto-score-items
           class="flex h-full overflow-hidden"
           @qc-test-navigate=${({ detail }) => {
             updateArgs({ itemIdentifier: detail.id });
@@ -109,7 +109,7 @@ export const QtiTest: Story = {
                 <test-tts-stop></test-tts-stop>
               </test-item-to-speech>
             </div>
-            <test-container class="flex-1 overflow-auto p-2" test-url="${testURL}"></test-container>
+            <test-container class="flex-1 overflow-auto p-2"></test-container>
             <nav class="flex justify-between p-2">
               <test-end-attempt>End attempt</test-end-attempt>
               <test-prev>Vorige</test-prev>

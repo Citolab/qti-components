@@ -4,6 +4,8 @@ import '../register';
 import { html, render } from 'lit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { SESSION_CONTEXT, TEST_CONTEXT } from '@qti-components/base/internal';
+
 import type { TestCharacterSheet } from './test-character-sheet';
 import type { QtiAssessmentItemRef, QtiTest } from '@qti-components/test';
 
@@ -57,7 +59,7 @@ describe('test-character-sheet', () => {
       .shadowRoot!.querySelector('input') as HTMLInputElement;
   const keys = () => [...sheet.shadowRoot!.querySelectorAll<HTMLButtonElement>('.key')];
   const response = () =>
-    qtiTest.testContext.items.find(i => i.identifier === 'ITEM-1')?.variables?.find(v => v.identifier === 'RESPONSE')
+    qtiTest[TEST_CONTEXT].items.find(i => i.identifier === 'ITEM-1')?.variables?.find(v => v.identifier === 'RESPONSE')
       ?.value;
 
   beforeEach(async () => {
@@ -68,7 +70,12 @@ describe('test-character-sheet', () => {
     document.body.append(host);
     await settle();
     itemRef('ITEM-1').xmlDoc = itemDoc('ITEM-1');
-    qtiTest.sessionContext = { ...qtiTest.sessionContext, navPartId: 'P1', navSectionId: 'S1', navItemRefId: 'ITEM-1' };
+    qtiTest[SESSION_CONTEXT] = {
+      ...qtiTest[SESSION_CONTEXT],
+      navPartId: 'P1',
+      navSectionId: 'S1',
+      navItemRefId: 'ITEM-1'
+    };
     await settle();
   });
 
@@ -149,7 +156,7 @@ describe('test-character-sheet', () => {
     await settle();
     expect(sheet.open).toBe(true);
 
-    qtiTest.sessionContext = { ...qtiTest.sessionContext, navItemRefId: null };
+    qtiTest[SESSION_CONTEXT] = { ...qtiTest[SESSION_CONTEXT], navItemRefId: null };
     await settle();
     expect(sheet.open).toBe(false);
   });

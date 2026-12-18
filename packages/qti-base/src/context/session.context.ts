@@ -4,19 +4,15 @@ import { createContext } from '@lit/context';
 export type View = 'author' | 'candidate' | 'proctor' | 'scorer' | 'testConstructor' | 'tutor' | '';
 
 /**
- * What `qti-test.sessionContext` holds.
+ * Where the candidate is in a test, the plugin state and the seed: the shape the engine keeps.
+ * Not host API (a host reads `state.session`); exported because public declarations name it.
  *
- * @deprecated With `sessionContext`: read `state.session`, or `computedContext` in a plugin. Removed in 11.
  * @public
  */
 export interface SessionContext {
   navPartId?: string | null;
   navSectionId?: string | null;
   navItemRefId?: string | null;
-  /** @deprecated Never set by the library. Removed in the next major. */
-  navItemLoading?: boolean;
-  /** @deprecated Never set by the library. Removed in the next major. */
-  navTestLoading?: boolean;
   view?: View;
   /**
    * What test plugins keep, by plugin name: JSON the test stores and restores without reading it.

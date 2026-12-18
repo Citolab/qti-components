@@ -4,6 +4,8 @@ import '../register';
 import { html, render } from 'lit';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { SESSION_CONTEXT } from '@qti-components/base/internal';
+
 import { zoomLevel } from './test-zoom';
 
 import type { TestZoomIn, TestZoomOut, TestZoomReset } from './test-zoom';
@@ -75,7 +77,12 @@ describe('test-zoom', () => {
     await settle();
     itemRef('ITEM-1').xmlDoc = itemDoc('ITEM-1');
     itemRef('ITEM-2').xmlDoc = itemDoc('ITEM-2');
-    qtiTest.sessionContext = { ...qtiTest.sessionContext, navPartId: 'P1', navSectionId: 'S1', navItemRefId: 'ITEM-1' };
+    qtiTest[SESSION_CONTEXT] = {
+      ...qtiTest[SESSION_CONTEXT],
+      navPartId: 'P1',
+      navSectionId: 'S1',
+      navItemRefId: 'ITEM-1'
+    };
     await settle();
   });
 

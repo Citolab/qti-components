@@ -3,6 +3,8 @@ import '@citolab/qti-components';
 import { html, render } from 'lit';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { SESSION_CONTEXT } from '@qti-components/base/internal';
+
 import { itemsInOrder } from '../computed-tree';
 
 import type { QtiTest } from '../components/qti-test/qti-test';
@@ -116,7 +118,7 @@ describe('qti-test time limits', () => {
     for (const itemRef of qtiTest.querySelectorAll<QtiAssessmentItemRef>('qti-assessment-item-ref')) {
       if (itemRef.identifier !== identifier && itemRef.assessmentItem) itemRef.xmlDoc = null;
     }
-    qtiTest.sessionContext = { ...qtiTest.sessionContext, navItemRefId: identifier };
+    qtiTest[SESSION_CONTEXT] = { ...qtiTest[SESSION_CONTEXT], navItemRefId: identifier };
     const itemRef = qtiTest.querySelector<QtiAssessmentItemRef>(`qti-assessment-item-ref[identifier="${identifier}"]`)!;
     itemRef.xmlDoc = itemDoc(identifier);
     await settle();

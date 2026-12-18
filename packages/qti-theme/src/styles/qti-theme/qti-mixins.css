@@ -63,11 +63,8 @@
   border-radius: var(--drag-border-radius, var(--qti-radius-selector));
   box-shadow: var(--drag-box-shadow, var(--qti-drag-lift));
   background-color: var(--drag-background-color, var(--qti-drag-fill));
-  border-color: var(
-    --drag-border-color,
-    var(--qc-color-chip-border, var(--cito-color-chip-border, var(--qti-component-border-color)))
-  );
-  color: var(--drag-color, var(--qc-color-chip-content, var(--cito-color-chip-content, inherit)));
+  border-color: var(--drag-border-color, var(--qc-color-chip-border, var(--qti-component-border-color)));
+  color: var(--drag-color, var(--qc-color-chip-content, inherit));
 }
 
 /* The chip's handle: a grip glyph before its label. Quiet by default — one column of dots, in a
@@ -82,7 +79,7 @@
   margin-right: var(--qti-grip-gap);
   background-color: var(
     --qti-grip-color,
-    var(--qc-color-drag-icon, var(--cito-color-drag-icon, color-mix(in oklab, currentColor 40%, transparent)))
+    var(--qc-color-drag-icon, color-mix(in oklab, currentColor 40%, transparent))
   );
   mask: var(--qti-grip-mask) no-repeat center / contain;
   -webkit-mask: var(--qti-grip-mask) no-repeat center / contain;
@@ -188,33 +185,27 @@
 /*
  * A button: the one look shared by the test controls (which paint themselves from the same slots,
  * qti-test/src/components/styles.ts) and the button-like interactions (end attempt, upload). The
- * `--button-*` slots are the public knobs; `--test-button-*` are their old names, read as fallbacks
- * for one major. The box slots added in 10.0 (`--button-padding-inline`, `--button-border-width`,
- * `--button-min-inline-size`) have no old name; where the content sits (`--button-justify-content`,
+ * `--button-*` slots are the public knobs; where the content sits (`--button-justify-content`,
  * `--button-gap`) is the test controls' only, which lay out their own content.
  */
 @define-mixin button {
-  min-block-size: var(--button-size, var(--test-button-size, 2.25rem));
+  min-block-size: var(--button-size, 2.25rem);
   min-inline-size: var(--button-min-inline-size, auto);
   padding: 0 var(--button-padding-inline, 0.875rem);
   font: inherit;
   line-height: 1.25;
   cursor: pointer;
-  border-radius: var(--button-border-radius, var(--test-button-border-radius, var(--qti-radius-field)));
-  background-color: var(--button-background-color, var(--test-button-background-color, var(--qti-color-base-100)));
-  color: var(--button-color, var(--test-button-color, var(--qti-color-base-content)));
-  border: var(--button-border-width, var(--qti-border-width)) solid
-    var(--button-border-color, var(--test-button-border-color, var(--qti-border-color)));
+  border-radius: var(--button-border-radius, var(--qti-radius-field));
+  background-color: var(--button-background-color, var(--qti-color-base-100));
+  color: var(--button-color, var(--qti-color-base-content));
+  border: var(--button-border-width, var(--qti-border-width)) solid var(--button-border-color, var(--qti-border-color));
 }
 
 @define-mixin button-hover {
   @media (hover: hover) and (pointer: fine) {
     background-color: var(
       --button-hover-background-color,
-      var(
-        --test-button-hover-background-color,
-        color-mix(in oklab, var(--qti-color-base-100), var(--qti-color-base-content) var(--qti-hover-mix))
-      )
+      color-mix(in oklab, var(--qti-color-base-100), var(--qti-color-base-content) var(--qti-hover-mix))
     );
   }
 }
@@ -222,10 +213,7 @@
 @define-mixin button-active {
   background-color: var(
     --button-active-background-color,
-    var(
-      --test-button-active-background-color,
-      color-mix(in oklab, var(--qti-color-base-100), var(--qti-color-base-content) var(--qti-active-mix))
-    )
+    color-mix(in oklab, var(--qti-color-base-100), var(--qti-color-base-content) var(--qti-active-mix))
   );
 }
 

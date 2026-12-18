@@ -7,7 +7,10 @@ import { NONLINEAR_TEST, SECTIONS_TEST } from './time-limits.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import type { ComputedContext } from '@qti-components/base';
-import type { QtiTest } from '@qti-components/test';
+import type { QtiTest, TestTransformDetail } from '@qti-components/test';
+
+/** Changes the test XML as it loads, before it renders. */
+type TestTransform = (event: CustomEvent<TestTransformDetail>) => void;
 
 /**
  * What a candidate experiences under `qti-time-limits` (QTI 3 info model §7.40, §2.8.5): `max-time`
@@ -49,8 +52,8 @@ type Limit = Level & { minTime?: number; maxTime?: number; late?: boolean };
 
 /** Adds `qti-time-limits` to one level of the test as it loads, where the XSD puts it. */
 const withLimit =
-  (limit: Limit): QtiTest['postLoadTestTransformCallback'] =>
-  async transformer =>
+  (limit: Limit): TestTransform =>
+  ({ detail: { transformer } }) =>
     transformer.fn(xml => {
       const tag = { testPart: 'qti-test-part', section: 'qti-assessment-section', itemRef: 'qti-assessment-item-ref' };
       const owner = [...xml.getElementsByTagName(tag[limit.at])].find(
@@ -71,9 +74,9 @@ const sectionsTest = (limit: Limit) => {
   now = 1_000_000;
   timeUps = [];
   return html`<div @qc-test-time-up=${heard}>
-    <qti-test navigate="item" .clock=${clock} .postLoadTestTransformCallback=${withLimit(limit)}>
+    <qti-test src=${SECTIONS_TEST} navigate="item" .clock=${clock} @qc-test-transform=${withLimit(limit)}>
       <test-navigation>
-        <test-container test-url=${SECTIONS_TEST}></test-container>
+        <test-container></test-container>
         <test-end-attempt>End attempt</test-end-attempt>
         <test-next>Next</test-next>
       </test-navigation>
@@ -235,16 +238,16 @@ export const DurationExcludesSuspendedTime: Story = {
     now = 1_000_000;
     timeUps = [];
     // Time is kept only in a test with a time limit: the test gets 10 minutes.
-    const tenMinutes: QtiTest['postLoadTestTransformCallback'] = async transformer =>
+    const tenMinutes: TestTransform = ({ detail: { transformer } }) =>
       transformer.fn(xml => {
         const test = xml.documentElement;
         const limits = xml.createElementNS(test.namespaceURI, 'qti-time-limits');
         limits.setAttribute('max-time', '600');
         test.insertBefore(limits, test.querySelector('qti-test-part'));
       });
-    return html`<qti-test navigate="item" .clock=${clock} .postLoadTestTransformCallback=${tenMinutes}>
+    return html`<qti-test src=${NONLINEAR_TEST} navigate="item" .clock=${clock} @qc-test-transform=${tenMinutes}>
       <test-navigation>
-        <test-container test-url=${NONLINEAR_TEST}></test-container>
+        <test-container></test-container>
         <test-prev>Previous</test-prev>
         <test-next>Next</test-next>
       </test-navigation>

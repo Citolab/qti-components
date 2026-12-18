@@ -16,11 +16,11 @@ three members of \`<qti-assessment-item>\` and nothing else:
 
 \`\`\`js
 item.variables = storedAttempt.variables;           // shows the answer in the interactions
-item.setOutcomeVariable('FEEDBACK', storedFeedback); // replays the outcome, so its feedback shows
+item.setOutcomes([{ identifier: 'FEEDBACK', value: storedFeedback }]); // replays the outcome, so its feedback shows
 item.disabled = true;                                // locks the item
 \`\`\`
 
-\`setOutcomeVariable\` shows the feedback by the time it returns. Assigning \`variables\` shows the values
+\`setOutcomes\` shows the feedback by the time it returns. Assigning \`variables\` shows the values
 in the interactions, possibly on the next update. Switch between the two stored attempts below.`
       }
     }
@@ -71,7 +71,7 @@ export const ReviewAnAttempt: StoryObj = {
     const show = async (attempt: { response: string; feedback: string }) => {
       await qtiItem.updateComplete;
       qtiItem.variables = [{ identifier: 'RESPONSE', type: 'response', value: attempt.response }];
-      qtiItem.setOutcomeVariable('FEEDBACK', attempt.feedback);
+      qtiItem.setOutcomes([{ identifier: 'FEEDBACK', value: attempt.feedback }]);
       qtiItem.disabled = true;
     };
 

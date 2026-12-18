@@ -128,19 +128,3 @@ export class SpreadArgsDirective extends AsyncDirective {
  * @internal
  */
 export const spreadArgs = directive(SpreadArgsDirective);
-
-/**
- * Helper function version that works with @open-wc/lit-helpers spread directive.
- * @deprecated Use the spreadArgs directive directly instead.
- *
- * @internal
- */
-export function filterArgsForSpread(args: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(args).filter(([, value]) => {
-      if (typeof value === 'function') return false;
-      if (value === '' || value === null || value === undefined) return false;
-      return true;
-    })
-  );
-}

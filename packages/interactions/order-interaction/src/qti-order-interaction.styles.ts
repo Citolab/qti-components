@@ -151,7 +151,7 @@ export default [
       gap: 0.5rem;
     }
 
-    slot[part~='drags'] {
+    slot[part~='bank'] {
       grid-area: drags;
     }
 

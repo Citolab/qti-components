@@ -76,7 +76,7 @@ describe('extended-text, corrected from outside', () => {
     );
 
     expect(el.internals.states.has('candidate-partial'), 'verdict reached internals').toBe(true);
-    expect(el.internals.states.has('candidate-partially-correct'), 'old name still set for one major').toBe(true);
+    expect(el.internals.states.has('candidate-partially-correct'), 'the 9.x name is gone').toBe(false);
     expect(el.internals.states.has('candidate-correct')).toBe(false);
     expect(el.internals.states.has('candidate-incorrect')).toBe(false);
   });
@@ -138,7 +138,7 @@ describe('extended-text, corrected from outside', () => {
 
     const AMBER = tokenColor('--qti-partially-correct');
     const badge = badgeOf(el)!;
-    expect(badge.getAttribute('part')).toBe('correction candidate-partial correction-partially-correct');
+    expect(badge.getAttribute('part')).toBe('correction candidate-partial');
 
     const badgeStyle = getComputedStyle(badge);
     expect(badgeStyle.display, 'the badge is shown').not.toBe('none');

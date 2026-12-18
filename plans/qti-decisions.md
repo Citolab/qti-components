@@ -330,7 +330,7 @@ vocab = shared vocabulary.
 - **We do:** `testContext`, `state` and navigation keep the current answers, so a resumed test keeps
   unsubmitted answers. Expressions in the test read each item's response variables as last
   submitted, NULL before the first submission. Submitted: an ended attempt in an individual part
-  (end attempt, Next in a linear part, `auto-score-items` on a change), the part's submission in a
+  (end attempt, Next in a linear part), the part's submission in a
   simultaneous one (`submit()`, a time-up). Responses only: outcome and template values, the test
   outcomes and the built-in `numAttempts` and `duration` are read as they are (a simultaneous
   part's background scores included). A version 1 state has none: an item with `numAttempts` above
@@ -441,20 +441,21 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   interactions.
 - **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided (options table, `info-item-category`).
 
-### Q-25: Auto-scoring is deprecated, not kept for simultaneous parts
+### Q-25: Auto-scoring is removed, not kept for simultaneous parts
 
-- **Kind:** deviation
-- **Decided:** 2026-12-01, user (roadmap 1 T6); deprecated in 10.0, removed in 11.
+- **Kind:** decision (a deviation until 10.0)
+- **Decided:** 2026-12-01, user (roadmap 1 T6); deprecated in the 10.0 prereleases, removed in 10.0
+  (2026-12-18, roadmap 5 phase 26).
 - **QTI:** impl §4.1 (individual part: process on submit; simultaneous part: processing "cannot take
   place until" the part is complete).
 - **Open in QTI:** nothing; QTI gives this rule.
-- **We do:** `auto-score-items` still works on `test-navigation` with a warning, and in a simultaneous
-  part it adds nothing: every response change is processed in the background (Q-3), and submitting
-  the part ends the one attempt. Deviation, documented.
-- **Rejected:** removing it in 10.0 (a break for hosts that use it, CTU, EK, PL).
+- **We do:** what QTI gives. `auto-score-items` is gone: an individual part processes on submit; in
+  a simultaneous part every response change is processed in the background (Q-3) and submitting the
+  part ends the one attempt. No deviation left.
+- **Rejected:** keeping it until 11 with a warning (decided 2026-12-01, reversed 2026-12-18: 10.0
+  ships without the 9.x names; CTU, EK and PL have migration entries).
 - **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided (options table, `auto-score-items`);
   roadmap 5 phase 6.
-- **Rows:** `qti-test-part@submission-mode`
 
 ### Q-26: Validity is reported when an attempt ends or a part is submitted
 
@@ -611,18 +612,17 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   roadmap 5 phase 6.
 - **Rows:** `qti-item-session-control@allow-review`
 
-### Q-39: `auto-score-items` lifts the `max-attempts` limit
+### Q-39: `auto-score-items` lifted the `max-attempts` limit (resolved)
 
-- **Kind:** deviation
+- **Kind:** decision (a deviation until 10.0)
 - **Decided:** undated in [host-api.md](host-api.md) (its attempts section). Recommended 2026-12-04
   (question from the user, **to confirm**): not needed once an individual part ends attempts inline,
   which it already does; see [navigation-submission-matrix.md](navigation-submission-matrix.md).
 - **QTI:** impl §4.4.2.1 (`max-attempts` limits the attempts).
 - **Open in QTI:** nothing; QTI gives the limit.
-- **We do:** with `auto-score-items`, the limit is lifted. Deviation, documented; removed with
-  `auto-score-items` in 11.
+- **We do:** what QTI gives: `max-attempts` limits the attempts. `auto-score-items`, which lifted
+  it, is removed in 10.0 (2026-12-18, roadmap 5 phase 26). No deviation left.
 - **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided (attempts, "A closed item is disabled").
-- **Rows:** `qti-item-session-control@max-attempts`
 
 ### Q-40: Keyboard sequences for place, order and pair
 

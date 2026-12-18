@@ -41,7 +41,7 @@ export default meta;
 
 export const Default: Story = {
   render: args =>
-    html` <qti-test navigate="item">
+    html` <qti-test src=${SHOWCASE_TEST} navigate="item">
       <test-navigation>
         <!-- <test-print-context></test-print-context> -->
         ${template(args, html`<template>{{ test.title }}</template>`)}
@@ -96,7 +96,7 @@ export const Default: Story = {
         )}
         ${template(args, html`<template>{{ item.identifier }}</template>`)}
 
-        <test-container test-url=${SHOWCASE_TEST}></test-container>
+        <test-container></test-container>
         <test-next>Next</test-next>
       </test-navigation>
     </qti-test>`,
