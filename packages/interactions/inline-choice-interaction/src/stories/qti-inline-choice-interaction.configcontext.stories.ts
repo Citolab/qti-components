@@ -15,7 +15,7 @@ type Story = StoryObj<QtiInlineChoiceInteraction & typeof args>;
 /**
  * ## Config Context Stories
  *
- * Options the host sets on the test or item: the prompt and automatic sizing. Each story is also a test.
+ * Options the host sets on the test or item: automatic sizing; the prompt is not one of them. Each story is also a test.
  */
 const meta: Meta<QtiInlineChoiceInteraction> = {
   component: 'qti-inline-choice-interaction',
@@ -24,7 +24,11 @@ const meta: Meta<QtiInlineChoiceInteraction> = {
 };
 export default meta;
 
-export const WithConfigContext: Story = {
+/**
+ * The prompt is no delivery option: it is the item's `data-prompt` (QTI), else `select`. A prompt
+ * key in the item's configuration changes nothing; a host sets `data-prompt` in `qc-item-transform`.
+ */
+export const PromptIsNoDeliveryOption: Story = {
   render: args => html`
     <qti-item>
       ${template(
@@ -38,66 +42,18 @@ export const WithConfigContext: Story = {
   `,
   args: {},
   play: async ({ canvasElement, step }) => {
+    // query-exception: qti-item only scaffolds the interaction under test; it has no role or name.
     const item = canvasElement.querySelector('qti-item')!;
-    item.configContext = {
-      inlineChoicePrompt: 'Select city'
-    };
+    item.configContext = { inlineChoicePrompt: 'Select city' } as typeof item.configContext;
 
+    // query-exception: the interaction is the element under test; a role query would need it to be named first.
     const interaction = item.querySelector('qti-inline-choice-interaction')!;
     await interaction.updateComplete;
 
-    await step('Prompt from configContext is displayed', async () => {
-      const root = interaction.shadowRoot!;
-      const select = root.querySelector<HTMLSelectElement>('select');
-      if (select) {
-        const firstOption = select.options[0];
-        expect(firstOption).toBeDefined();
-        expect(firstOption.textContent?.trim()).toBe('Select city');
-        return;
-      }
-
-      const trigger = root.querySelector<HTMLElement>('[part="trigger"]');
-      expect(trigger).toBeDefined();
-      expect(trigger?.textContent?.trim()).toContain('Select city');
-    });
-  }
-};
-
-export const WithConfigContextEmpty: Story = {
-  render: args => html`
-    <qti-item>
-      ${template(
-        args,
-        html`
-          <qti-inline-choice identifier="G">Gloucester</qti-inline-choice>
-          <qti-inline-choice identifier="L">Lancaster</qti-inline-choice>
-        `
-      )}
-    </qti-item>
-  `,
-  args: {},
-  play: async ({ canvasElement, step }) => {
-    const item = canvasElement.querySelector('qti-item')!;
-    item.configContext = {
-      inlineChoicePrompt: ' '
-    };
-
-    const interaction = item.querySelector('qti-inline-choice-interaction')!;
-    await interaction.updateComplete;
-
-    await step('Prompt from configContext is displayed', async () => {
-      const root = interaction.shadowRoot!;
-      const select = root.querySelector<HTMLSelectElement>('select');
-      if (select) {
-        const firstOption = select.options[0];
-        expect(firstOption).toBeDefined();
-        expect(firstOption.textContent?.trim()).toBe('');
-        return;
-      }
-
-      const trigger = root.querySelector<HTMLElement>('[part="trigger"]');
-      expect(trigger).toBeDefined();
-      expect(trigger?.textContent?.trim()).toContain('');
+    await step('The item configuration names a prompt: the inline choice still shows select', async () => {
+      // query-exception: the prompt is the rendered value part of the closed trigger; it has no accessible name of its own.
+      const prompt = interaction.shadowRoot?.querySelector('[part~="value"]')?.textContent?.trim();
+      expect(prompt).toBe('select');
     });
   }
 };

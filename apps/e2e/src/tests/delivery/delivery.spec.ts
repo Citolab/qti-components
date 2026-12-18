@@ -67,8 +67,9 @@ const SELECT_POINT_INFO = 'Klik op de plek van de afbeelding waar je een pin wil
 /**
  * `<qti-test>` as the player's directive sets it up (`qti/qti-test.ts`): navigating by item, its
  * delivery options as attributes, the corrections options through `configContext` (they have no
- * attribute yet), the modal-feedback subclass through `postLoadTransformCallback`
- * (`store/events.ts:139-141`), and the player's CSS.
+ * attribute yet), the modal-feedback subclass and the inline choice's prompt through
+ * `qc-item-transform` (was: `postLoadTransformCallback`, `store/events.ts:139-141`, and the
+ * `inlineChoicePrompt` option), and the player's CSS.
  */
 const placeDeliveredTest = (options: Partial<PlaceOptions> = {}): DeliveredTest =>
   placeTest({
@@ -78,7 +79,6 @@ const placeDeliveredTest = (options: Partial<PlaceOptions> = {}): DeliveredTest 
     attributes: {
       navigate: 'item',
       'disable-at-max-choices': true,
-      'inline-choice-prompt': 'selecteer',
       ...options.attributes
     },
     before: test => {
@@ -89,7 +89,11 @@ const placeDeliveredTest = (options: Partial<PlaceOptions> = {}): DeliveredTest 
       };
       test.configContext = config;
       test.addEventListener('qc-item-transform', ({ detail }) =>
-        detail.transformer.extendElementName('qti-modal-feedback', 'custom')
+        detail.transformer.extendElementName('qti-modal-feedback', 'custom').fn(xml => {
+          for (const el of xml.querySelectorAll('qti-inline-choice-interaction:not([data-prompt])')) {
+            el.setAttribute('data-prompt', 'selecteer');
+          }
+        })
       );
       options.before?.(test);
     }
@@ -125,10 +129,8 @@ describe('qti-test in a delivery player', { timeout: 60000 }, () => {
       const { test } = player;
 
       expect(test.disableAtMaxChoices).toBe(true);
-      expect(test.inlineChoicePrompt).toBe('selecteer');
       expect(test.configContext).toMatchObject({
         disableAtMaxChoices: true,
-        inlineChoicePrompt: 'selecteer',
         correctResponseMode: 'full'
       });
     });

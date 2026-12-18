@@ -13,7 +13,7 @@ type Story = StoryObj<QtiInlineChoiceInteraction>;
  * Tests for the public API: properties, attributes and rendered internals.
  *
  * `data-prompt` is a declared property rather than a `dataset` read, so these pin both halves
- * of that contract: the fallback chain (`data-prompt` → `configContext.inlineChoicePrompt` →
+ * of that contract: the fallback (`data-prompt`, else
  * `select`) and the fact that changing it re-renders.
  */
 const meta: Meta<QtiInlineChoiceInteraction> = {

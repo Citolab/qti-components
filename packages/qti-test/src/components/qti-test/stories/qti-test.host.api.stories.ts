@@ -231,12 +231,11 @@ export const UpdateItemVariables: StoryObj = {
   }
 };
 
-/** The text in the closed trigger of an inline choice: the prompt, until something is picked. */
-const inlineChoicePrompt = (item: HTMLElement) =>
-  item
-    .querySelector('qti-inline-choice-interaction')
-    ?.shadowRoot?.querySelector('[part~="value"]')
-    ?.textContent?.trim();
+/** The delivery options the inline choice in an item receives. */
+const inlineChoiceOptions = (item: HTMLElement) =>
+  // query-exception: the options are what the interaction receives; they have no accessible form.
+  item.querySelector<HTMLElement & { configContext?: Record<string, unknown> }>('qti-inline-choice-interaction')
+    ?.configContext;
 
 /**
  * Mounts the stimulus test with `setup` applied before it attaches, and resolves once it has
@@ -257,8 +256,8 @@ const mountStimulusTest = async (canvasElement: HTMLElement, setup: (parts: { te
 
 /**
  * `configContext` on `qti-test` reaches the interactions inside the items it loads, through the
- * `test-container`'s shadow root. Both hosts set options this way (`inlineChoicePrompt`,
- * `validationDisplayMode`, ...). What each option does is covered in the
+ * `test-container`'s shadow root. Both hosts set options this way (`validationDisplayMode`,
+ * `disableAtMaxChoices`, ...). What each option does is covered in the
  * interaction's own stories; this one pins that the test hands it down.
  */
 export const ConfigContext: StoryObj = {
@@ -266,12 +265,12 @@ export const ConfigContext: StoryObj = {
   render: () => html`<div data-testid="host"></div>`,
   play: async ({ canvasElement }) => {
     const test = await mountStimulusTest(canvasElement, ({ test }) => {
-      test.configContext = { inlineChoicePrompt: 'Pick a house' };
+      test.configContext = { inlineChoiceAutosize: false };
     });
     test.navigateTo('item', 'ITM-inline_choice');
 
     const item = await loadedItem(canvasElement, 'Richard III (Take 2)');
-    await waitFor(() => expect(inlineChoicePrompt(item)).toBe('Pick a house'));
+    await waitFor(() => expect(inlineChoiceOptions(item)).toMatchObject({ inlineChoiceAutosize: false }));
   }
 };
 

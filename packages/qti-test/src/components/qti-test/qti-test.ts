@@ -73,7 +73,6 @@ import type { QtiAssessmentItemRef } from '../qti-assessment-item-ref/qti-assess
  * @attr validation-display-mode - Delivery option: where a validity message shows, `inline` (default), `native`, `both` or `none`.
  * @attr disable-at-max-choices - Delivery option: disable the remaining choices once `max-choices` is reached.
  * @attr allow-reorder - Delivery option: `true` or `false`, let a placed chip be moved to another position (unset: per interaction).
- * @attr inline-choice-prompt - Delivery option: the empty option's label in an inline choice (default `select`).
  * @attr inline-choice-autosize - Delivery option: `true` (default) or `false`, size an inline choice to its widest option.
  * @attr info-item-category - Delivery option: items with this category are not numbered as questions.
  * @attr pci-sandbox - Delivery option: the `sandbox` attribute of every portable custom interaction's iframe.

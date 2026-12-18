@@ -128,7 +128,6 @@ export interface ConfigContext {
     disableAtMaxChoices?: boolean;
     infoItemCategory?: string;
     inlineChoiceAutosize?: boolean;
-    inlineChoicePrompt?: string;
     pauseWhenHidden?: boolean;
     pciAllow?: string;
     pciIframe?: {
@@ -161,8 +160,6 @@ export interface DeliveryOptionsInterface {
     disableAtMaxChoices: boolean;
     // (undocumented)
     inlineChoiceAutosize: boolean | undefined;
-    // (undocumented)
-    inlineChoicePrompt: string | undefined;
     // (undocumented)
     pciAllow: string | undefined;
     // (undocumented)

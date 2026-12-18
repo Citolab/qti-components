@@ -70,12 +70,6 @@ export interface ConfigContext {
   allowReorder?: boolean;
 
   /**
-   * Optional prompt text to display in inline choice interactions when no option is selected.
-   * Example: "Select an answer..."
-   */
-  inlineChoicePrompt?: string;
-
-  /**
    * The inline choice interaction measures the widest option and sizes the trigger to match, so
    * choosing an option never changes the field's width. Defaults to true; set false to size the
    * field to the option shown.
