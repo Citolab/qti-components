@@ -10,18 +10,24 @@ when the changesets version commit lands, `Unreleased` becomes that version.
 
 ## Unreleased
 
-No `inline-choice-prompt` (#611).
-
-| Replace                                                                                           | With                                                                                                     | Why                                                                                                                                                                         |
-| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `inline-choice-prompt` / `inlineChoicePrompt` on `qti-test` and `qti-item`, or in `configContext` | `data-prompt` on each `qti-inline-choice-interaction` without one, set in a `qc-item-transform` listener | The prompt is the item's text (QTI's `data-prompt`), like the validation messages. As a `configContext` key it now passes through and does nothing: the prompt is `select`. |
-
 Custom validation messages by QTI's names only (#611). Nothing for the host's code; check the items.
 
 | Replace                                                                                                           | With                                                         | Why                                                                                                                                  |
 | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `data-min-associations-message`, `data-max-associations-message` (match, associate, gap match, graphic associate) | `data-min-selections-message`, `data-max-selections-message` | QTI's names for these messages (shared vocabulary §1.2.8.3); another QTI player ignores ours. Unread now: the default message shows. |
 | `data-min-choices-message` (inline choice)                                                                        | `data-min-selections-message`                                | The same.                                                                                                                            |
+
+## 10.0.0-next.96
+
+No `inline-choice-prompt` (#611).
+
+| Replace                                                                                           | With                                                                                                     | Why                                                                                                                                                                         |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `inline-choice-prompt` / `inlineChoicePrompt` on `qti-test` and `qti-item`, or in `configContext` | `data-prompt` on each `qti-inline-choice-interaction` without one, set in a `qc-item-transform` listener | The prompt is the item's text (QTI's `data-prompt`), like the validation messages. As a `configContext` key it now passes through and does nothing: the prompt is `select`. |
+
+## 10.0.0-next.95
+
+Nothing for hosts: no FLIP animation for an element with no size (#613), a fix.
 
 ## 10.0.0-next.94
 

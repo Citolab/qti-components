@@ -436,13 +436,6 @@ change) or when its simultaneous part is submitted. A resumed `state` counts an 
 on an item selected twice in a simultaneous part now reads the last instance, not NULL.
 Evidence: read from qti-components source; the host's tests were not checked for response lookups, not run
 
-## Not in the library, still in the host
-
-- `cache-transform` no longer exists; Kennisnet still sets it, which does nothing. Remove it.
-- Shadow DOM patching (`player.ts:189-226`, `qti/item/*.ts`, `draggables.ts:65`) and internal class
-  names (`.full-correct-response`, `span.correct-option`, `part~="point"`) are internal and may
-  change in a minor. `plans/host-api.md`, "Hooks" ("Checked against Kennisnet"), maps each patch to its supported replacement.
-
 ### Public events renamed `qc-*` (feat/parts-states-vocabulary)
 
 Status: breaking for the 7.x names; `cito-*` deprecated, still sent for one major — removed in 10.0, see “10.0 without the 9.x names” below
@@ -1116,13 +1109,19 @@ Evidence: read from the `QtiTestStateItem` entries above, not run
 Status: breaking
 Members: `testContext` / `TestContext` / `ItemContext` / `sessionContext`, `item.processResponse`,
 `item.setOutcomeVariable`, `testURL`, `postLoadTransformCallback`,
-`disableAfterIfMaxChoicesReached`, `::part(drags)`, the `cito-*` events
+`disableAfterIfMaxChoicesReached`, `::part(drags)`, the `cito-*` events, `qti-test-context-updated`
 Do: The rows of `plans/host-api.md` → Removed in 10.0 are the whole map. Nothing below warns any more:
 an old name is not sent, not handled, not read; a removed property is simply not there.
 
 - `testContext` and `sessionContext` are gone from `qti-test`: reading gives `undefined`, and
   assigning sets a plain property that the test ignores. Persist and resume with `state`, read one item with
   `qtiTest.item(id)`. The types stay exported.
+- `qti-test-context-updated` is not sent any more. The player listens to it
+  (`projects/shared/src/lib/qti/events.ts:41`) and `handleQtiTestContextUpdated`
+  (`player/store/events.ts:85-100`) keeps the store's `testContext`, restores the navigation target
+  on the first one and processes the active item's variables. None of that runs in 10.0, with no
+  error. Save from `qc-test-state-changed` (`detail` is the state), restore with `state`, and read
+  the active item's values with `qtiTest.item(id)` or `qc-item-outcomes-changed`.
 - `item.setOutcomeVariable(id, value)` (4) → `item.setOutcomes([{ identifier: id, value }])`.
 - `item.processResponse(false)` (6, the background scoring in `actions/submit.ts`) is internal now.
   It is a run that does not count an attempt, and 10.0 has no public member for that:
@@ -1149,3 +1148,10 @@ callbacks are events" above):
 `detail.transformer.extendElementName('qti-modal-feedback', 'custom').fn(xml => xml.querySelectorAll('qti-inline-choice-interaction:not([data-prompt])').forEach(el => el.setAttribute('data-prompt', '<the player's prompt>')))`.
 An item's own `data-prompt` is kept. `apps/e2e/src/tests/delivery/delivery.spec.ts` runs this setup.
 Evidence: read from the "Delivery options are attributes" entry above (`qti-test.ts:68-80`), not run
+
+## Not in the library, still in the host
+
+- `cache-transform` no longer exists; Kennisnet still sets it, which does nothing. Remove it.
+- Shadow DOM patching (`player.ts:189-226`, `qti/item/*.ts`, `draggables.ts:65`) and internal class
+  names (`.full-correct-response`, `span.correct-option`, `part~="point"`) are internal and may
+  change in a minor. `plans/host-api.md`, "Hooks" ("Checked against Kennisnet"), maps each patch to its supported replacement.

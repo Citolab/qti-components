@@ -651,12 +651,6 @@ the submitted items are followed by the test's outcome processing (§2.9), so th
 the next `state` are current without `submit()`.
 Evidence: read from qti-components source; the host's tests were not checked for response lookups, not run
 
-## Not in the library, still in the host
-
-- `item.resetInteractions` no longer exists; the host already calls it with `?.`.
-- Deep shadow queries (39 `shadowRoot` uses) and `internals.states` reads in the admin stats are
-  internal and may change in a minor.
-
 ### `src` on `qti-test`; `test-url` on `test-container` deprecated (roadmap 5 phase 2)
 
 Status: recommended (deprecated alias until 11) — removed in 10.0, see “10.0 without the 9.x names” below
@@ -1042,7 +1036,7 @@ Members: `testContext` / `TestContext` / `ItemContext` / `SessionContext` / `ses
 `test-url`, the `--test-button-*` slots, `:state(correct-response)`, `reportValidityAfterScoring`,
 `qti-stamp-context-updated`, `postLoadTransformCallback`, `postLoadTestTransformCallback`,
 `initContext` and `qtiContext` on `test-navigation`, `disableAfterIfMaxChoicesReached`,
-`auto-score-items`, `item.responses`
+`auto-score-items`, `item.responses`, `qti-test-context-updated`
 Do: The rows of `plans/host-api.md` → Removed in 10.0 are the whole map. Nothing below warns any more:
 an old name is not sent, not handled, not read; a removed property is simply not there.
 
@@ -1060,6 +1054,10 @@ an old name is not sent, not handled, not read; a removed property is simply not
     (the entry on `testContext` being read only, above, has the steps). The `testContext={…}` JSX
     props in the apps (`AssessmentPlayer.tsx:384`, `AsssessmentResult.tsx:312, 328`, …) are props of
     CitoTestUit's own `AssessmentPlayerView`, not of `qti-test`, so they are not affected themselves.
+- `qti-test-context-updated` is not sent any more. The player saves on it
+  (`AssessmentPlayerView.tsx:957-960`, `testContextUpdatedListener` → `handleTestContextChanged`), so
+  saving stops with no error: save from `qc-test-state-changed` instead, whose `detail` is the state
+  to store (the 9.x entry "`state` replaces the `testContext` round trip" above has the steps).
 - `test-url` on `test-container` (7 places) → `src` on `qti-test`.
 - `--test-button-*` (7 places) → the same `--button-*` slot.
 - `:state(correct-response)` (3) → `:state(answer-key)`; parts and states are ours now, so prefer a
@@ -1095,3 +1093,9 @@ where the player adds its other listeners:
 `data-prompt=""` is an empty prompt, which is what `'&nbsp'` was meant to give (it showed the
 literal characters); an item's own `data-prompt` is kept.
 Evidence: read from `frontend/packages/ui/src/assessment-player/AssessmentPlayerView.tsx:101` (the survey above), not run
+
+## Not in the library, still in the host
+
+- `item.resetInteractions` no longer exists; the host already calls it with `?.`.
+- Deep shadow queries (39 `shadowRoot` uses) and `internals.states` reads in the admin stats are
+  internal and may change in a minor.

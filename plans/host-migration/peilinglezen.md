@@ -453,12 +453,6 @@ In a part with `submission-mode="simultaneous"` (QTI 3 info model §2.8.2, §5.1
 
 Evidence: from the library change; the host's test packages were not searched for simultaneous parts
 
-## Open
-
-- Deep `/exports/*` imports are internal. Documented entry points for `Interaction` and the
-  contexts are planned; until then every upgrade may break them.
-- Survey the 7.14 → 9.x gap in depth before upgrading.
-
 ### Time limits are measured; `state` holds the time spent (roadmap 1, T5b)
 
 Status: behaviour change; nothing required
@@ -665,3 +659,9 @@ an old name is not sent, not handled, not read; a removed property is simply not
 - `reportValidityAfterScoring` is ignored; `auto-score-items` → nothing.
 
 Evidence: counted by searching the imports and source (2026-12-18), not run
+
+## Open
+
+- Deep `/exports/*` imports are internal. Documented entry points for `Interaction` and the
+  contexts are planned; until then every upgrade may break them.
+- Survey the 7.14 → 9.x gap in depth before upgrading.

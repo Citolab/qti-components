@@ -205,15 +205,19 @@ shrinks what Kennisnet uses. The steps, findings and decisions:
 
 Plan: CLAUDE.md → Releasing.
 
-- [ ] Every host-migration file complete for the major. CitoTestUit's and Examenkompas's T8d
+- [x] Every host-migration file complete for the major (audited 2026-12-18 against "Removed in 10.0"
+      and each host's source: the 10.0 entries of CitoTestUit and Kennisnet now name
+      `qti-test-context-updated`, which both still listen to; `upgrades.md` has next.95 and next.96;
+      the entries after "Not in the library, still in the host" (CitoTestUit, Kennisnet) and "Open"
+      (Peilinglezen) moved under "Next major"). CitoTestUit's and Examenkompas's T8d
       entries ("state replaces `testContext`") become breaking (found 2026-12-04): T8d2 (#414) adds
       a breaking "`testContext` is read only" entry for CitoTestUit, Kennisnet, Examenkompas and
       Peilinglezen, and the 9.x entries point to it. In `citotestuit.md` and `kennisnet.md` the 10.0
       entries sit under "Not in the library, still in the host", not under "Next major".
 - [ ] CitoTestUit, QTI-Editor and Examenkompas run a `10.0.0-next.x` prerelease before the release,
       so they can run 10.0 on the day it is released (decided 2026-11-30). For CitoTestUit and
-      Examenkompas, check their host-migration entries against it. QTI-Editor has no
-      host-migration file.
+      Examenkompas, check their host-migration entries against it; QTI-Editor's is
+      `qti-editor.md`.
 - [ ] The package READMEs (`packages/qti-components`, `packages/qti-extended`) link to `main`
       instead of `next`, and drop their prerelease note (added 2026-12-11).
 - [ ] Leave pre mode, merge `next` into `main`, release 10.0; cut `9.x` first. `next` becomes 11.
