@@ -1152,6 +1152,20 @@ callbacks are events" above):
 An item's own `data-prompt` is kept. `apps/e2e/src/tests/delivery/delivery.spec.ts` runs this setup.
 Evidence: read from the "Delivery options are attributes" entry above (`qti-test.ts:68-80`), not run
 
+### Feedback you took over is hidden too
+
+Status: recommended (a workaround can go); a change in behaviour for a 10.0 prerelease
+Members: `qc-item-feedback-show`, `qc-item-feedback-hidden`, `qc-test-navigation-started`
+Do: where the player cancels `qc-item-feedback-show` to show modal feedback in its own component,
+listen to `qc-item-feedback-hidden` and remove that feedback (`detail.element`, or `detail.item` +
+`detail.identifier`). It now comes when the feedback no longer applies: the candidate checks again and
+the outcome changed (INCORRECT → PARTIAL hides INCORRECT), or the item is reset. Then the workaround
+that rebuilds the condition on `qc-test-state-changed` (`feedbackConditionHolds`, MR 7/8 on next.91,
+the ADR 0014 register) can go. Clear the component on `qc-test-navigation-started`: when the item
+leaves the page no `hidden` comes. Checking again with the same answer sends neither event: the
+feedback still applies.
+Evidence: from Kennisnet's question (2026-12-21), the host not read or run
+
 ## Not in the library, still in the host
 
 - `cache-transform` no longer exists; Kennisnet still sets it, which does nothing. Remove it.

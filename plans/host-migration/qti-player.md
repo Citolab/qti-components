@@ -426,3 +426,13 @@ an old name is not sent, not handled, not read; a removed property is simply not
   `detail.transformer` changes the XML in place.
 
 Evidence: counted by searching `examples/` (2026-12-18), not run
+
+### Feedback you took over is hidden too
+
+Status: recommended
+Members: `qc-item-feedback-show`, `qc-item-feedback-hidden`
+Do: `examples/formatief` takes the inline feedback over and clears its copies on `qc-test-end-attempt`;
+that still works. It can remove a copy on `qc-item-feedback-hidden` instead, which now also comes for
+feedback the page took over, once it no longer applies. `examples/vraagtypen` shows the block in a
+dialog the candidate closes: nothing to change.
+Evidence: read from `examples/formatief/index.html:92-96` and `vraagtypen/index.html:97`, not run

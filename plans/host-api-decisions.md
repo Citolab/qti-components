@@ -8,6 +8,22 @@ that makes it (`.claude/rules/host-api.md`).
 
 ## Decided
 
+- **`qc-item-feedback-hidden` also comes for feedback the host took over** (2026-12-21, user;
+  asked by Kennisnet). A host that cancels `qc-item-feedback-show` shows the content itself, and
+  heard when to show it but never when to take it away: when the condition turned false the
+  element went quiet, so a host showing INCORRECT and then PARTIAL had both on screen, and had to
+  rebuild the condition (identifier in the outcome, `show-hide`) itself. Now `hidden` comes when
+  taken-over feedback stops applying (its condition turns false, also after a reset), so show adds
+  and hidden removes. QTI is not involved: it defines feedback as a state (visible while the
+  identifier is in the outcome, `show-hide`), the events are ours. Not sent when the item leaves
+  the page: the element is out of the tree by then, so no listener on `<qti-test>` hears it; a host
+  clears its own place on `qc-test-navigation-started`. Unchanged: a repeat attempt with the same
+  outcome asks nothing, also for a taken-over modal the candidate closed in the host's own dialog
+  (our own modal shows again then, Q-68); open, ask a host that needs it. Rejected: asking the host
+  again at every attempt (it would have to clear everything per attempt, and feedback that still
+  applies would flicker). Host-migration: `kennisnet.md`, `qti-player.md` → "Feedback you took
+  over is hidden too".
+
 - **No `inline-choice-prompt`: an item's texts come from the item** (2026-12-18, user; #611).
   The inline choice's prompt is the item's `data-prompt`, else `select`; the delivery option
   `inline-choice-prompt` / `inlineChoicePrompt` is removed in 10.0, with no alias. It was the one

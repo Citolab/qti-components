@@ -211,20 +211,38 @@ describe('qc-item-feedback-show / qc-item-feedback-hidden', () => {
     }
   );
 
-  it('a feedback the host took over stays off and is asked again at every attempt, with no hide', async () => {
-    host.addEventListener('qc-item-feedback-show', e => {
-      if (e.detail.kind === 'modal') e.preventDefault();
+  describe('feedback the host took over (it cancelled qc-item-feedback-show)', () => {
+    beforeEach(() => host.addEventListener('qc-item-feedback-show', e => e.preventDefault()));
+    const of = (details: FeedbackEventDetail[], el: Element) => details.filter(d => d.element === el).length;
+
+    it('stays off; hidden comes when its condition turns false, show when it turns true again', async () => {
+      const { answer, block, inline, modal } = await setup();
+      await answer('ChoiceB');
+      for (const el of [block, inline, modal]) expect(el.showStatus, el.localName).toBe('off');
+      expect(dialogOf(modal).open).toBe(false);
+
+      await answer('ChoiceA');
+      for (const el of [block, inline, modal]) expect([of(shown, el), of(hidden, el)], el.localName).toEqual([1, 1]);
+
+      await answer('ChoiceB');
+      for (const el of [block, inline, modal]) expect([of(shown, el), of(hidden, el)], el.localName).toEqual([2, 1]);
+      expect(modal.showStatus).toBe('off');
     });
-    const { answer, modal } = await setup();
-    await answer('ChoiceB');
-    expect(dialogOf(modal).open).toBe(false);
-    expect(modal.showStatus).toBe('off');
 
-    await answer('ChoiceA');
-    expect(hidden.filter(d => d.element === modal)).toHaveLength(0);
+    it('a repeat attempt with the same outcome changes nothing: the host still has it', async () => {
+      const { answer, block } = await setup();
+      await answer('ChoiceB');
+      await answer('ChoiceB');
+      expect([of(shown, block), of(hidden, block)]).toEqual([1, 0]);
+    });
 
-    await answer('ChoiceB');
-    expect(shown.filter(d => d.element === modal)).toHaveLength(2);
-    expect(modal.showStatus).toBe('off');
+    it('hidden comes when the item is reset', async () => {
+      const { answer, block } = await setup();
+      await answer('ChoiceB');
+      const assessmentItem = root.querySelector('qti-assessment-item') as QtiAssessmentItem;
+      assessmentItem.resetResponses();
+      await block.updateComplete;
+      expect([of(shown, block), of(hidden, block)]).toEqual([1, 1]);
+    });
   });
 });
