@@ -166,8 +166,10 @@ export interface PublicItemEventMap {
    */
   'qc-item-feedback-show': CustomEvent<FeedbackEventDetail>;
   /**
-   * Feedback that was shown is hidden again: its condition turned false, or the candidate closed the
-   * modal. Not sent for feedback the host took over (it cancelled `qc-item-feedback-show`).
+   * Feedback that was shown is hidden again: its condition turned false (also after a reset), or the
+   * candidate closed the modal. Also sent for feedback the host took over (it cancelled
+   * `qc-item-feedback-show`), when its condition turns false: take the content away then. Not sent
+   * when the item leaves the page; clear on `qc-test-navigation-started`.
    */
   'qc-item-feedback-hidden': CustomEvent<FeedbackEventDetail>;
   /**

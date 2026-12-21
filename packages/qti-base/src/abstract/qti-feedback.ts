@@ -109,7 +109,8 @@ export abstract class QtiFeedback extends LitElement {
       this.#hostShows = !this.feedbackShowing();
       this.showStatus = this.#hostShows ? 'off' : 'on';
     } else {
-      const wasShowing = this.showStatus === 'on';
+      // Shown by us or by the host: either way the host hears that it no longer applies.
+      const wasShowing = this.showStatus === 'on' || this.#hostShows;
       this.#hostShows = false;
       this.showStatus = 'off';
       if (wasShowing) this.feedbackHidden();
@@ -128,7 +129,10 @@ export abstract class QtiFeedback extends LitElement {
     return true;
   }
 
-  /** Called when feedback that was shown is hidden again. The elements dispatch `qc-item-feedback-hidden` here. */
+  /**
+   * Called when feedback that was shown is hidden again, also feedback the host took over (its
+   * condition turned false). The elements dispatch `qc-item-feedback-hidden` here.
+   */
   protected feedbackHidden(): void {}
 
   /**

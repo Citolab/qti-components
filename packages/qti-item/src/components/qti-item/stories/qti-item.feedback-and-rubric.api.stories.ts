@@ -125,13 +125,20 @@ export const CancelledTheHostShowsTheFeedback: StoryObj = {
       expect(shown.mock.calls[0][0].detail.element).toHaveTextContent(FEEDBACK);
     });
 
-    await step('The right answer: no qc-item-feedback-hidden, the item never showed it', async () => {
+    await step('The right answer: qc-item-feedback-hidden tells the host to take its feedback away', async () => {
       await choose(canvasElement, 'Amsterdam');
       await check(canvasElement);
+      await waitFor(() => expect(hidden).toHaveBeenCalledTimes(1));
+      expect(hidden.mock.calls[0][0].detail).toEqual(shown.mock.calls[0][0].detail);
+      expect(feedback.checkVisibility()).toBe(false);
+    });
+
+    await step('The wrong answer again: qc-item-feedback-show asks the host again', async () => {
       await choose(canvasElement, 'The Hague');
       await check(canvasElement);
       await waitFor(() => expect(shown).toHaveBeenCalledTimes(2));
-      expect(hidden).not.toHaveBeenCalled();
+      expect(hidden).toHaveBeenCalledTimes(1);
+      expect(feedback.checkVisibility()).toBe(false);
     });
   }
 };
