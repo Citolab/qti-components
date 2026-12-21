@@ -1,0 +1,210 @@
+/* The order with a fixed slot per choice (`qti-order-interaction-slots`, picked with `extend:slots`).
+
+   This interaction's chip vocabulary — the bank chip, the placed chip, and the floating clone. One
+   such block per drag-drop interaction, opt-in; graphic-gap-match deliberately declares none. See
+   qti-states.css. Kept in the `global` layer, where these rules used to live, so cascade position is
+   unchanged.
+
+   The clone is matched by [data-drag-interaction] rather than by ancestry because it is a SIBLING of
+   the interaction, not a descendant: createDragClone appends it to the interaction's ROOT (the
+   item's shadow root), which is the same tree — so the theme can reach it — but not the same
+   subtree. The attribute is also what tells one interaction's chip in flight from another's, which
+   is how graphic-gap-match stays out without anyone writing an exclusion.
+
+   Its grip hangs off ::part(control)::before, the same place the resting chip's does, so a chip does
+   not move its handle when you pick it up. That the part is reachable at all is new: while the clone
+   sat on document.body it was in a different tree from the adopted stylesheet, and nothing — no
+   part, no attribute — could style it. */
+@layer qti-components.global {
+  qti-order-interaction-slots :state(chip),
+  [data-drag-clone][data-drag-interaction='qti-order-interaction-slots'] {
+    @mixin drag;
+  }
+
+  qti-order-interaction-slots :state(chip)::part(control)::before,
+  qti-order-interaction-slots::part(chip-control)::before,
+  qti-order-interaction-slots ::part(chip-control)::before,
+  [data-drag-clone][data-drag-interaction='qti-order-interaction-slots']::part(control)::before {
+    @mixin grip;
+  }
+}
+
+@layer qti-components.interactions.base {
+  qti-order-interaction-slots {
+    /* The bank, while a chip from a target is in flight, is never filled: the cue is a ring around it
+       when the chip crosses it (`drag-over`), nothing before. */
+    &::part(bank drag-over) {
+      outline: var(--qti-drop-highlight-border-width) solid var(--qti-drop-highlight-border-color);
+      outline-offset: var(--qti-focus-offset);
+    }
+    & qti-simple-choice {
+      @mixin drag;
+      &:hover {
+        @mixin drag-hover;
+      }
+      &:focus:not(:state(used), :active) {
+        @mixin foc;
+      }
+    }
+    /* A placed chip, and the editor's fake-drag projected into the drop-target shadow. Its hover,
+       and ring are in the states layer below. The three --drag-* slots take a preset's placed-chip
+       look (the internal --qti-order-placed-*, not host API since 2026-12-10); unset, they are
+       invalid and the chip keeps its own. */
+    &::part(chip) {
+      @mixin drag;
+      --drag-background-color: var(--qti-order-placed-fill);
+      --drag-color: var(--qti-order-placed-color);
+      --drag-border-color: var(--qti-order-placed-border-color);
+    }
+    /* The drag's box — flex, centred, clipped — is in qti-order-interaction-slots.styles.ts. */
+    &::part(chip) {
+      /*
+       * No `width: 100%`. It stretched a placed chip to its slot, which is why order was the one
+       * entry in CHIP_BOX_KNOWN_BAD ("the placed chip stretches to fill its drop slot") — a 55px
+       * chip in the bank became 666px once dropped. The slot is now sized from the chip instead of
+       * the other way round (qti-order-interaction-slots.styles.ts), so there is nothing left to fill.
+       *
+       * Every chip now takes --qti-dropzone-min-width instead (see `@mixin drag`), the same name the
+       * slot reserves with — so chip and slot are the same size by construction, in the bank as well
+       * as in the drop, and nothing changes size at the moment of landing.
+       */
+      text-overflow: ellipsis;
+    }
+    /*
+     * Moved out of qti-order-interaction-slots.styles.ts, which is layout-only now.
+     *
+     * The drop's flags are part tokens rather than attributes: an attribute selector cannot follow
+     * `::part()`, and a <div> cannot carry a custom state (attachInternals throws). See setDropFlag.
+     * `drag-active` is the one token for the old pair `active` + `enabled`, which painted alike.
+     */
+    &::part(drop drag-active) {
+      background-color: var(--qti-bg-active);
+    }
+
+    /* A filled drop hides its dashed outline and drop-here glyph. Hides — the border keeps its
+       width, or the column shifts 2px the instant a chip lands. */
+    &::part(filled) {
+      --qti-drop-border: var(--qti-border-thickness, 1px) solid transparent;
+      --qti-drop-bg-img: none;
+    }
+
+    &::part(drops) {
+      gap: var(--qti-gap);
+    }
+    /* Flat, not nested under `&::part(drop)`: that compiled to `:is(…::part(drop)):focus-visible`,
+       which never matched. Deleted: a nested `&[enabled] { @mixin dropping }`. An attribute
+       selector after ::part() never matches; `::part(drop drag-active)` is the hook. */
+    &::part(drop) {
+      @mixin drop;
+    }
+    &::part(drop):focus {
+      @mixin foc;
+    }
+    &::part(drop drag-active) {
+      @mixin dropping;
+    }
+  }
+
+  qti-order-interaction-slots {
+    &::part(drops) {
+      margin: 0;
+      border-radius: var(--qti-border-radius);
+    }
+
+    /* No `height: 100%` here. The drop is a grid item, so `align-self: stretch` already fills the
+       row — and because dropRegion makes it content-box, a percentage height made its border-box
+       overhang the row by the border (42px row, 44px drop), which the drop's padding then doubled.
+       It also defeated `:has(qti-simple-choice) [part~='drop'] { align-self: flex-start }` in
+       qti-order-interaction-slots.styles.ts. */
+    &::part(drop) {
+      border: var(--qti-drop-border, var(--qti-border-thickness) dashed var(--qti-border-color));
+      border-radius: var(--qti-border-radius);
+      background-color: transparent;
+      background-image: var(--qti-drop-bg-img, revert-layer);
+    }
+
+    &::part(drop drag-active) {
+      background-color: var(--qti-bg-active);
+    }
+
+    /* `align-self` on a populated drop, and the drops' and drag's `overflow: visible` that let a
+       chip's shadow escape its column, are laid out in qti-order-interaction-slots.styles.ts. */
+    /* The placed order chip's INVERTED look (white fill, dark text, a border) is a brand choice —
+       Kennisnet's — made through the internal --qti-order-placed-* names on ::part(chip) above. In the
+       base theme a placed chip is just the neutral chip (@mixin drag), and its corrections route
+       through --drag-* like every other chip. */
+    & qti-simple-choice {
+      @mixin drag;
+    }
+
+    &::part(container) {
+      gap: 2rem;
+    }
+
+    /*
+     * Orientation is laid out by qti-order-interaction-slots.styles.ts. What used to be here:
+     *
+     *   [orientation='horizontal']::part(drops)  restated the styles.ts base rule verbatim, which
+     *     cancelled that file's `grid-auto-flow: column`. It only matched the attribute, so
+     *     `orientation="horizontal"` wrapped while `class="qti-orientation-horizontal"` did not —
+     *     two spellings of one QTI concept rendering differently. Both now wrap; see styles.ts.
+     *
+     *   ::part(container) { flex-direction }     inert. The container is `display: grid` with
+     *     grid-template-areas, so flex-direction never applied. It was reaching for "horizontal puts
+     *     the bank above the drops" — that is what the qti-choices-top/bottom/left/right classes
+     *     already do, and wiring orientation to them is a behaviour change, not a move.
+     */
+    &[orientation='vertical'] {
+      & qti-simple-choice,
+      &::part(chip) {
+        width: auto;
+      }
+    }
+  }
+}
+
+@layer qti-components.interactions.states {
+  /*
+   * A placed chip's hover and focus ring. Written flat: nested under `&::part(chip)` they
+   * compiled to `:is(…::part(chip)):hover`, and a pseudo-element cannot sit inside `:is()`, so none
+   * of them ever matched. In this layer, after the chip rule, because `@mixin drag` sets
+   * `background-color` and must not out-rank the hover.
+   */
+  qti-order-interaction-slots::part(chip):hover {
+    @mixin drag-hover;
+  }
+  qti-order-interaction-slots::part(chip):focus:not(:active) {
+    @mixin foc;
+  }
+
+  qti-order-interaction-slots qti-simple-choice:state(used) {
+    @mixin drag-placeholder;
+    pointer-events: none;
+  }
+
+  qti-order-interaction-slots qti-simple-choice:state(lifted) {
+    @mixin drag-origin;
+  }
+
+  /* `:state(return-target)` (the bank chip a lifted placed chip goes back to) is set but not painted:
+     the cue is the bank as a whole, lit while the chip is in flight and ringed when the chip is over
+     it, not the one slot it came from. */
+
+  qti-order-interaction-slots::part(drop drag-active) {
+    @mixin dropping;
+  }
+
+  /* Full (`max-choices` reached, with the delivery stopping there): hatched, never the highlight. */
+  qti-order-interaction-slots::part(drop full) {
+    @mixin drop-full;
+  }
+  /* A slot that holds its chip is full too; the chip covers it, so no hatch. */
+  qti-order-interaction-slots::part(drop filled) {
+    background-image: none;
+  }
+
+  /* After `drag-active`, which every target carries during a drag: the one under the chip. */
+  qti-order-interaction-slots::part(drop drag-over) {
+    @mixin drop-over;
+  }
+}

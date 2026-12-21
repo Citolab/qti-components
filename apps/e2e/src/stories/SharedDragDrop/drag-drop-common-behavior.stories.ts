@@ -55,22 +55,23 @@ export const PressReleaseKeepsGapPlacement: Story = {
 };
 
 export const PressReleaseKeepsOrderPlacement: Story = {
-  name: 'Shared-DnD: order press/release keeps slot placement',
+  name: 'Shared-DnD: order press/release keeps the card in the list',
   render: (_, { loaded: { xml } }) => xml,
   play: async ({ canvasElement, step }) => {
     const assessmentItem = canvasElement.querySelector('qti-assessment-item') as QtiAssessmentItem;
     const orderInteraction = assessmentItem.querySelector('qti-order-interaction') as HTMLElement;
     const choiceA = orderInteraction.querySelector('qti-simple-choice[identifier="A"]') as HTMLElement;
-    const slot0 = orderInteraction.shadowRoot?.querySelector(`[part~='drop'][identifier="droplist0"]`) as HTMLElement;
+    const list = orderInteraction.shadowRoot?.querySelector(`[part~='drop']`) as HTMLElement;
 
-    await step('Place choice A in slot 0', async () => {
-      await drag(choiceA, { to: slot0, duration: 200 });
+    await step('Place choice A in the list', async () => {
+      const rect = list.getBoundingClientRect();
+      await drag(choiceA, { to: { x: rect.left + rect.width / 2, y: rect.bottom + 40 }, duration: 200 });
       await settle();
-      expect(slot0).toHaveTextContent('choice_a');
+      expect(list).toHaveTextContent('choice_a');
     });
 
-    await step('Press and release slotted A without moving', async () => {
-      const placedA = slot0.querySelector('[identifier="A"]') as HTMLElement;
+    await step('Press and release A in the list without moving', async () => {
+      const placedA = list.querySelector('[identifier="A"]') as HTMLElement;
       const rect = placedA.getBoundingClientRect();
       const down = { button: 0, buttons: 1, clientX: rect.left + 5, clientY: rect.top + 5 };
       fireEvent.mouseDown(placedA, down);
@@ -78,9 +79,9 @@ export const PressReleaseKeepsOrderPlacement: Story = {
       await settle();
     });
 
-    await step('A remains in slot 0', () => {
+    await step('A remains in the list', () => {
       assessmentItem.processResponse();
-      expect(slot0).toHaveTextContent('choice_a');
+      expect(list).toHaveTextContent('choice_a');
       expect(getResponse(assessmentItem)).toEqual(['A']);
     });
   },

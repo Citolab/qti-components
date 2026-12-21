@@ -82,7 +82,8 @@ export default async function drag(
     to,
     delta,
     steps = 20,
-    offset = { x: 0, y: 0 }
+    offset = { x: 0, y: 0 },
+    beforeRelease
   }: {
     to?: Element | Coords;
     delta?: { x: number; y: number };
@@ -90,6 +91,11 @@ export default async function drag(
     /** @deprecated Ignored — see the JSDoc above. */
     duration?: number;
     offset?: { x: number; y: number };
+    /**
+     * Runs with the pointer still held at the end of the path, before the release: for asserting what
+     * a drag shows while it is in progress. Returning `'cancel'` presses Escape before releasing.
+     */
+    beforeRelease?: () => void | 'cancel' | Promise<void | 'cancel'>;
   }
 ): Promise<void> {
   // Give Storybook canvas/layout a frame to settle before sampling coords.
@@ -169,6 +175,14 @@ export default async function drag(
     }
     fireEvent.pointerMove(document, { ...current, ...pointerMeta });
     fireEvent.mouseMove(document, current);
+  }
+
+  if (beforeRelease) {
+    // Two frames, so what the last move started (a re-render, a reflow) is on screen.
+    await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    if ((await beforeRelease()) === 'cancel') {
+      fireEvent.keyDown(document, { key: 'Escape', code: 'Escape' });
+    }
   }
 
   // Simulate drag end

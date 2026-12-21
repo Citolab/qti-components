@@ -41,8 +41,28 @@ export {
   cancelSortableDrag,
   reorderDOMByIdentifiers,
   collectIdentifiersInOrder,
-  isElementInContainer
+  isElementInContainer,
+  insertionIndex,
+  insertionIndexWrapped
 } from './utils/sortable.utils';
+export { withinReach, distanceToRect, DROP_SLACK, DROP_MAGNET } from './utils/collision.utils';
+export {
+  startAutoScroll,
+  autoScrollSpeed,
+  autoScrollDelta,
+  scrollChain,
+  AUTO_SCROLL_CONTAINER_EDGE,
+  AUTO_SCROLL_VIEWPORT_EDGE,
+  AUTO_SCROLL_MAX_SPEED
+} from './utils/auto-scroll';
+export type { AutoScroller } from './utils/auto-scroll';
+export {
+  setDragChipState,
+  hasDragChipState,
+  clearDragChipStates,
+  setDropFlag,
+  findDraggableTarget
+} from './utils/drag-drop.utils';
 export type {
   SortableDragContext,
   PlaceholderConfig,

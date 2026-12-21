@@ -69,3 +69,10 @@ an old name is not sent, not handled, not read; a removed property is simply not
   other selectors on our elements.
 
 Evidence: counted by searching both repositories (2026-12-18), not run
+
+### Order renders as a bank and one sortable list (feat/order-interaction-dnd-ux)
+
+Status: behaviour change
+Members: `qti-order-interaction` (its look and drag), `transformer.extendElementName`, the class `extend:slots` (which the host's item transform reads with `transformer.extendElementsWithClass()`), the component token `--qc-order-list-max-height`
+Do: check the item preview of order items: `qti-order-interaction` is now the list, and `qti-order-interaction-slots` the fixed slots the editor may have styled or measured (`DropzoneAutoSizeMixin`, the order stylesheet). An author who wants the slots in delivery adds the class `extend:slots`, which the editor should keep on the element.
+Evidence: not surveyed

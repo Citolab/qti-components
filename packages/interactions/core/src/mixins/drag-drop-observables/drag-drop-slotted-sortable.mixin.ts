@@ -277,7 +277,7 @@ export const DragDropSlottedSortableMixin = <T extends Constructor<DragDropSlott
       }
     }
 
-    protected handleDragMove(clientX: number, clientY: number): void {
+    public handleDragMove(clientX: number, clientY: number): void {
       const baseProto = Object.getPrototypeOf(DragDropSlottedSortableElement.prototype) as {
         handleDragMove?: (x: number, y: number) => void;
       };

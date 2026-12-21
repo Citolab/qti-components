@@ -175,14 +175,14 @@ const measure =
 // ── Known violators ─────────────────────────────────────────────────────────
 
 export const Order: Story = {
-  name: 'order — accepted deviation',
+  name: 'order slots — accepted deviation',
   render: () =>
     withReport(
       `
-      <qti-order-interaction response-identifier="R" style="width: 480px">
+      <qti-order-interaction-slots response-identifier="R" style="width: 480px">
         <qti-simple-choice identifier="A">Hypothese formuleren</qti-simple-choice>
         <qti-simple-choice identifier="B">Data verzamelen</qti-simple-choice>
-      </qti-order-interaction>`,
+      </qti-order-interaction-slots>`,
       `<strong>Order has an accepted visual deviation.</strong> The chip can use a different visual
        treatment when placed than when shown in the bank. This is intentional for order and does
        not block expected behavior in this interaction.
@@ -190,7 +190,7 @@ export const Order: Story = {
     ),
   play: measure(
     {
-      interaction: 'qti-order-interaction',
+      interaction: 'qti-order-interaction-slots',
       chipId: 'A',
       target: i => i.shadowRoot.querySelector(`[part~='drop']`)
     },
@@ -199,14 +199,14 @@ export const Order: Story = {
 };
 
 export const OrderRegressionTest: Story = {
-  name: 'order — regression test',
+  name: 'order slots — regression test',
   render: () =>
     withReport(
       `
-      <qti-order-interaction data-testid="order-regression" response-identifier="R" style="width: 480px">
+      <qti-order-interaction-slots data-testid="order-regression" response-identifier="R" style="width: 480px">
         <qti-simple-choice identifier="A">Hypothese formuleren</qti-simple-choice>
         <qti-simple-choice identifier="B">Data verzamelen</qti-simple-choice>
-      </qti-order-interaction>`,
+      </qti-order-interaction-slots>`,
       `Regression flow: place A in slot 1, place B in slot 2, return B to its placeholder,
        then drag A back into slot 1. There must be no duplicate A in dropzones and no dangling drag clone.`
     ),

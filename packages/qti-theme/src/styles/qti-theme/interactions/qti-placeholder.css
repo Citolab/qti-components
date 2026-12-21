@@ -1,7 +1,8 @@
 /*
- * The hole a lifted or spent chip leaves, in every drag-and-drop interaction: a tint of the primary
- * colour, no border, and an inset shadow, so it reads as a slot the chip came out of rather than as
- * a chip without its label. Both colours are tier 2, derived from the primary (qti-variables.css).
+ * The hole a spent chip leaves, in every drag-and-drop interaction: an empty slot with a dashed
+ * edge, so the bank never reflows and the slot reads as one a chip came out of rather than as a
+ * chip without its label. The chip in flight's own origin (`:state(lifted)`) is the same box with
+ * the active edge colour (`@mixin drag-origin`).
  *
  * A bare `:state(used)` on purpose, imported into `interactions.states`. The layer puts it
  * above a brand's resting chip (`interactions.brand`), so a filled chip still leaves a tinted hole;
@@ -11,7 +12,8 @@
  * Corrections, a layer higher, still win.
  */
 :state(used) {
-  --drag-background-color: var(--qti-placeholder-bg);
-  --drag-border-color: transparent;
-  --drag-box-shadow: inset var(--qti-placeholder-shadow);
+  --drag-background-color: transparent;
+  --drag-border-style: dashed;
+  --drag-border-color: var(--qti-border-color);
+  --drag-box-shadow: none;
 }

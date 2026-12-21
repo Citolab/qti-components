@@ -1152,6 +1152,13 @@ callbacks are events" above):
 An item's own `data-prompt` is kept. `apps/e2e/src/tests/delivery/delivery.spec.ts` runs this setup.
 Evidence: read from the "Delivery options are attributes" entry above (`qti-test.ts:68-80`), not run
 
+### Order renders as a bank and one sortable list (feat/order-interaction-dnd-ux)
+
+Status: behaviour change
+Members: `qti-order-interaction` (its look and drag), `transformer.extendElementName`, the class `extend:slots` (which the host's item transform reads with `transformer.extendElementsWithClass()`), the component token `--qc-order-list-max-height`
+Do: nothing in code. Items with an order now show the choices in a bank and one list the candidate orders (drag, tap or keyboard), instead of a numbered slot per choice. To keep the slots for an item, add the class `extend:slots` to its `qti-order-interaction`, or call `transformer.extendElementName('qti-order-interaction', 'slots')` in the host's item transform. The response is the same (the identifiers in order); a restored response with open slots (`['', '', 'A']`) comes back without them.
+Evidence: not surveyed; the host renders order items
+
 ## Not in the library, still in the host
 
 - `cache-transform` no longer exists; Kennisnet still sets it, which does nothing. Remove it.

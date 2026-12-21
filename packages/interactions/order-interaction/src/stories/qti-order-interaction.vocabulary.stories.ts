@@ -17,6 +17,12 @@ const meta: Meta<QtiOrderInteraction> = {
 };
 export default meta;
 
+/** Just below the last card, inside the list's reach: past every card however the list grows. */
+const endOf = (list: HTMLElement) => {
+  const rect = list.getBoundingClientRect();
+  return { x: rect.left + rect.width / 2, y: rect.bottom + 40 };
+};
+
 const settle = async (interaction: QtiOrderInteraction) => {
   await interaction.updateComplete;
   await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
@@ -195,9 +201,9 @@ export const MaxSelectionsMessageAttribute: Story = {
     const choiceB = canvas.getByText<QtiSimpleChoice>('Choice B');
     const drops = canvas.queryAllByShadowRole('region');
 
-    await drag(choiceA, { to: drops[0], duration: 300 });
+    await drag(choiceA, { to: endOf(drops[0]) });
     await settle(interaction);
-    await drag(choiceB, { to: drops[1], duration: 300 });
+    await drag(choiceB, { to: endOf(drops[0]) });
     await settle(interaction);
 
     expect(interaction.validate()).toBe(false);
@@ -241,7 +247,7 @@ export const MinSelectionsMessageAttribute: Story = {
     const choiceA = canvas.getByText<QtiSimpleChoice>('Choice A');
     const drops = canvas.queryAllByShadowRole('region');
 
-    await drag(choiceA, { to: drops[0], duration: 300 });
+    await drag(choiceA, { to: endOf(drops[0]) });
     await settle(interaction);
 
     expect(interaction.validate()).toBe(false);

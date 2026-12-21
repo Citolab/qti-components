@@ -131,7 +131,7 @@
   }
 
   qti-associate-interaction::part(drop drag-active) {
-    background-color: var(--qti-drop-highlight-enabled-bg);
+    @mixin dropping;
   }
 
   /* After `drag-active`, which every target carries during a drag: the one under the chip. */
@@ -146,11 +146,7 @@
   }
 
   qti-associate-interaction qti-simple-associable-choice:state(lifted) {
-    @mixin drag-placeholder;
-    border-color: var(--qti-drop-highlight-border-color);
-    box-shadow: inset 0 0 0 var(--qti-drop-highlight-border-width, 2px)
-      color-mix(in oklab, var(--qti-drop-highlight-border-color) 55%, transparent);
-    pointer-events: none;
+    @mixin drag-origin;
   }
 
   qti-associate-interaction qti-simple-associable-choice:state(used) > *,

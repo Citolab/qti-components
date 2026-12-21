@@ -4,6 +4,7 @@ function getShuffleQuerySelectorByTagName(tagName: string): string | string[] | 
   switch (tagName) {
     case 'qti-choice-interaction':
     case 'qti-order-interaction':
+    case 'qti-order-interaction-slots':
       return 'qti-simple-choice';
     case 'qti-inline-choice-interaction':
       return 'qti-inline-choice';

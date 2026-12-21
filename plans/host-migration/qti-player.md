@@ -426,3 +426,10 @@ an old name is not sent, not handled, not read; a removed property is simply not
   `detail.transformer` changes the XML in place.
 
 Evidence: counted by searching `examples/` (2026-12-18), not run
+
+### Order renders as a bank and one sortable list (feat/order-interaction-dnd-ux)
+
+Status: behaviour change
+Members: `qti-order-interaction` (its look and drag), `transformer.extendElementName`, the class `extend:slots` (which the host's item transform reads with `transformer.extendElementsWithClass()`), the component token `--qc-order-list-max-height`
+Do: check the order examples: they now show a bank and one sortable list. `extend:slots` on an order keeps the slots.
+Evidence: not run

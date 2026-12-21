@@ -1,6 +1,6 @@
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, userEvent } from 'storybook/test';
 import { within } from 'shadow-dom-testing-library';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
@@ -19,8 +19,8 @@ type Story = StoryObj<QtiOrderInteraction>;
  * every choice must be ordered and `max-choices` is ignored. The association attributes other
  * drag-drop interactions use are not read on order.
  *
- * Chips are placed the way the mixin ends a drag, `handleDrop` and then `saveResponse`: the pointer
- * handlers only accept trusted events, which a story cannot dispatch.
+ * The candidate puts a choice in the list with the keyboard: Enter on a choice adds it to the end
+ * of the list.
  */
 const meta: Meta<QtiOrderInteraction> = {
   component: 'qti-order-interaction',
@@ -78,14 +78,10 @@ const getElements = async (canvasElement: HTMLElement) => {
   // The inline message is hidden while empty, so it is only reachable as a hidden alert.
   const message = () => within(interaction).getByShadowRole('alert', { hidden: true });
   const messageShown = () => message().style.display === 'block' && message().textContent !== '';
-  const drops = within(interaction).getAllByShadowRole('region');
-  /** What the end of a drag does: drop, then publish the response. */
-  const drop = async (text: string, index: number) => {
-    const chip = canvas.getByText(text);
-    // The drag itself would refuse a target `allowDrop` turns down; this drop is one a candidate can make.
-    expect(interaction.allowDrop(chip, drops[index])).toBe(true);
-    interaction.handleDrop(chip, drops[index]);
-    interaction.saveResponse();
+  /** The candidate moves a choice into the list: Tab to it in the choices, then Enter. */
+  const drop = async (text: string) => {
+    canvas.getByText(text).focus();
+    await userEvent.keyboard('{Enter}');
     await settle(interaction);
   };
   // Counts the submits that get past the browser's validation.
@@ -105,8 +101,8 @@ export const FormDataAndReset: Story = {
   play: async ({ canvasElement }) => {
     const { form, interaction, drop } = await getElements(canvasElement);
 
-    await drop('Choice B', 0);
-    await drop('Choice A', 1);
+    await drop('Choice B');
+    await drop('Choice A');
     expect(new FormData(form).get('RESPONSE')).toBe('["B","A"]');
 
     form.reset();
@@ -126,7 +122,7 @@ export const TooFewWaitsForSubmit: Story = {
     const { form, interaction, drop, messageShown, onSubmit } = await getElements(canvasElement);
 
     await step('a change below the minimum shows no message', async () => {
-      await drop('Choice A', 0);
+      await drop('Choice A');
       expect(interaction.internals.validity.valid).toBe(false);
       expect(messageShown()).toBe(false);
     });
@@ -138,7 +134,7 @@ export const TooFewWaitsForSubmit: Story = {
     });
 
     await step('meeting the minimum clears it', async () => {
-      await drop('Choice B', 1);
+      await drop('Choice B');
       expect(messageShown()).toBe(false);
     });
 
@@ -148,8 +144,8 @@ export const TooFewWaitsForSubmit: Story = {
       expect(messageShown()).toBe(false);
       expect(new FormData(form).get('RESPONSE')).toBe('[]');
 
-      // Into a target that held a chip before the reset: the reset frees it.
-      await drop('Choice A', 1);
+      // The reset gave the choice back: it can be ordered again.
+      await drop('Choice A');
       expect(messageShown()).toBe(false);
     });
   }
@@ -161,10 +157,10 @@ export const TooManyShowsAtOnce: Story = {
   play: async ({ canvasElement }) => {
     const { interaction, drop, messageShown } = await getElements(canvasElement);
 
-    await drop('Choice A', 0);
+    await drop('Choice A');
     expect(messageShown()).toBe(false);
 
-    await drop('Choice B', 1);
+    await drop('Choice B');
     expect(interaction.internals.validity.valid).toBe(false);
     expect(messageShown()).toBe(true);
   }
@@ -181,13 +177,13 @@ export const AllChoicesWithoutMinChoices: Story = {
     });
 
     await step('Candidate orders two of the three choices: still not valid', async () => {
-      await drop('Choice B', 0);
-      await drop('Choice A', 1);
+      await drop('Choice B');
+      await drop('Choice A');
       expect(interaction.internals.validity.valid).toBe(false);
     });
 
     await step('Candidate orders the third choice: the response is valid', async () => {
-      await drop('Choice C', 2);
+      await drop('Choice C');
       expect(interaction.internals.validity.valid).toBe(true);
     });
 
@@ -205,14 +201,14 @@ export const MaxChoicesNeedsMinChoices: Story = {
     const { interaction, drop, messageShown } = await getElements(canvasElement);
 
     await step('Candidate orders two choices (max-choices=1, no min-choices): no "too many" message', async () => {
-      await drop('Choice A', 0);
-      await drop('Choice B', 1);
+      await drop('Choice A');
+      await drop('Choice B');
       expect(messageShown()).toBe(false);
       expect(interaction.internals.validity.valid).toBe(false);
     });
 
     await step('Candidate orders all three: the response is valid', async () => {
-      await drop('Choice C', 2);
+      await drop('Choice C');
       expect(interaction.internals.validity.valid).toBe(true);
     });
   }
@@ -225,12 +221,12 @@ export const AssociationAttributesAreNotRead: Story = {
     const { interaction, drop, messageShown } = await getElements(canvasElement);
 
     await step('Candidate orders one choice (min-associations=1): not valid, all three are needed', async () => {
-      await drop('Choice A', 0);
+      await drop('Choice A');
       expect(interaction.internals.validity.valid).toBe(false);
     });
 
     await step('Candidate orders a second (max-associations=1): no "too many" message', async () => {
-      await drop('Choice B', 1);
+      await drop('Choice B');
       expect(messageShown()).toBe(false);
     });
   }
@@ -247,7 +243,7 @@ export const MinSelectionsMessage: Story = {
   play: async ({ canvasElement }) => {
     const { form, drop, messageText } = await getElements(canvasElement);
 
-    await drop('Choice A', 0);
+    await drop('Choice A');
     form.requestSubmit();
     expect(messageText()).toBe('Order at least two drivers.');
   }

@@ -92,6 +92,19 @@
   --drag-opacity: 1;
 }
 
+/*
+ * Where the dragged chip came from (`:state(lifted)`), in every drag-and-drop interaction: the same
+ * box, empty, with a dashed edge in the active border colour. Paint only, so nothing moves.
+ */
+@define-mixin drag-origin {
+  @mixin drag-placeholder;
+  --drag-background-color: transparent;
+  --drag-box-shadow: none;
+  --drag-border-style: dashed;
+  --drag-border-color: var(--qti-border-active);
+  pointer-events: none;
+}
+
 /* A chip under a fine pointer. Paint only, so the box never moves. */
 @define-mixin drag-hover {
   @media (hover: hover) and (pointer: fine) {
@@ -108,7 +121,22 @@
 
 /* A target while a drag is in progress (`drag-active`): a faint wash. */
 @define-mixin dropping {
-  background-color: var(--qti-bg-active);
+  /* A target a chip can be dropped on, while a drag is in progress: a light wash plus a darker
+     dashed edge, so the cue is a line style as well as a colour. Drawn as an outline over the
+     target's own edge, never a border, so a target without one does not grow. */
+  background-color: var(--qti-drop-highlight-enabled-bg);
+  outline: var(--qti-border-thickness, 1px) dashed var(--qti-border-active);
+  outline-offset: calc(-1 * var(--qti-border-thickness, 1px));
+}
+
+/* A target that takes no more (`full`): hatched, and never the highlight colour. */
+@define-mixin drop-full {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in oklab, var(--qti-border-color) 22%, transparent) 0 2px,
+    transparent 2px 8px
+  );
+  cursor: not-allowed;
 }
 
 /* The target under the chip (`drag-over`): the wash plus a ring, both paint. */

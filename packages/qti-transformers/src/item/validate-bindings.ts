@@ -71,6 +71,8 @@ const BINDING_RULES: Record<
   'qti-media-interaction': { baseTypes: ['integer'], cardinalities: ['single'] },
   // §2.4.1.2; its own §5.97 states no rule
   'qti-order-interaction': { baseTypes: ['identifier'], cardinalities: ['ordered'] },
+  // ours: the fixed-slot rendering of qti-order-interaction, picked with `extend:slots`
+  'qti-order-interaction-slots': { baseTypes: ['identifier'], cardinalities: ['ordered'] },
   // §5.107
   'qti-position-object-interaction': {
     baseTypes: ['point'],
