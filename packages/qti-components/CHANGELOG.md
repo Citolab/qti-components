@@ -1,5 +1,13 @@
 # @citolab/qti-components
 
+## 10.0.0-next.99
+
+### Patch Changes
+
+- [#621](https://github.com/Citolab/qti-components/pull/621) [`1d04bcb`](https://github.com/Citolab/qti-components/commit/1d04bcbe6858bc3e6cb99cca8ca8b48fe2484a9d) Thanks [@herrKlein](https://github.com/herrKlein)! - `qc-item-feedback-hidden` now also comes for feedback the host took over (it cancelled `qc-item-feedback-show`), when that feedback no longer applies: its condition turned false, also after a reset. A host that shows feedback in its own place adds it on show and removes it on hidden, and no longer has to rebuild the condition itself. Not sent when the item leaves the page: clear on `qc-test-navigation-started`. A repeat attempt with the same outcome still sends neither.
+
+  Host notes: `plans/host-migration/kennisnet.md`, `plans/host-migration/qti-player.md` → "Feedback you took over is hidden too".
+
 ## 10.0.0-next.98
 
 ### Patch Changes
