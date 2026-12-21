@@ -30,6 +30,7 @@ import { QtiInlineChoiceInteraction } from '@qti-components/inline-choice-intera
 import { QtiItem } from '@qti-components/item/elements';
 import { QtiMatchInteraction } from '@qti-components/match-interaction/elements';
 import { QtiOrderInteraction } from '@qti-components/order-interaction/elements';
+import { QtiOrderInteractionSlots } from '@qti-components/order-interaction/elements';
 import { QtiPortableCustomInteraction } from '@qti-components/portable-custom-interaction/elements';
 import { QtiSelectPointInteraction } from '@qti-components/select-point-interaction/elements';
 import { QtiSimpleAssociableChoice } from '@qti-components/interactions-core/elements/qti-simple-associable-choice';
@@ -273,6 +274,16 @@ export class QtiMatchInteractionCorrection extends QtiMatchInteractionCorrection
 //
 // @public (undocumented)
 export class QtiOrderInteractionCorrection extends QtiOrderInteractionCorrection_base {
+    static styles: CSSResult[];
+    // (undocumented)
+    toggleCandidateCorrection(show: boolean): void;
+}
+
+// Warning: (ae-forgotten-export) The symbol "QtiOrderInteractionSlotsCorrection_base" needs to be exported by the entry point index.d.ts
+//
+// @public
+export class QtiOrderInteractionSlotsCorrection extends QtiOrderInteractionSlotsCorrection_base {
+    // (undocumented)
     static styles: CSSResult[];
     // (undocumented)
     toggleCandidateCorrection(show: boolean): void;

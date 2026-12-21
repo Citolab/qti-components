@@ -14,11 +14,10 @@ type Story = StoryObj<QtiOrderInteraction>;
 /**
  * ## API Stories
  *
- * The order's response is QTI's: the placed identifiers in slot order, with no gaps. Where the
- * candidate left a slot open, the positions are the order's interaction state, which the item keeps
- * under the response identifier (`item.state`, `interactionState` in a test's `DeliveryState`). A
- * restore reads the positions from that state; a 9.x state has none and keeps its gaps in the stored
- * response (`['', '', 'A']`), which still restores with them (plans/qti-decisions.md Q-1).
+ * The order's response is QTI's: the identifiers in the list, in order. The list has no open slots,
+ * so the order keeps no interaction state of its own and clears any an earlier layout left. A stored
+ * response with gaps (a 9.x state, `['', '', 'A']`) restores without them (plans/qti-decisions.md
+ * Q-1, amended 2026-12-21).
  */
 const meta: Meta<QtiOrderInteraction> = {
   component: 'qti-order-interaction',
@@ -54,134 +53,83 @@ const setup = async (canvasElement: HTMLElement) => {
   const assessmentItem = canvasElement.querySelector('qti-assessment-item') as unknown as QtiAssessmentItem;
   const interaction = canvas.getByTestId<QtiOrderInteraction>('order-interaction');
   await interaction.updateComplete;
-  const drops = canvas.queryAllByShadowRole('region');
-  const slots = () =>
-    drops.map(drop =>
-      // query-exception: which identifier sits in which slot; an open slot has no text or role.
-      Array.from(drop.querySelectorAll('[identifier]'))
-        .map(chip => chip.getAttribute('identifier'))
-        .join(' ')
-    );
+  const list = canvas.getByShadowRole('region');
   const events = fn((e: CustomEvent<ResponseDetail>) => e.detail);
   interaction.addEventListener('qti-interaction-response', events as unknown as EventListener);
   const lastEvent = () => events.mock.calls.at(-1)?.[0].detail;
-  return { canvas, assessmentItem, interaction, drops, slots, lastEvent };
+  return { canvas, assessmentItem, interaction, list, order: () => listOrder(list), lastEvent };
 };
+
+/** The identifiers in the list, top to bottom. */
+const listOrder = (list: Element) =>
+  // query-exception: which choice stands where in the list; the order is not in any accessible name.
+  Array.from(list.querySelectorAll('[identifier]')).map(card => card.getAttribute('identifier'));
 
 const settle = async (interaction: QtiOrderInteraction) => {
   await interaction.updateComplete;
   await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
 };
 
-const dragTo = async (interaction: QtiOrderInteraction, element: Element, to: Element) => {
-  await drag(element, { to, steps: 30, duration: 350 });
-  await settle(interaction);
+/** Just below the last card, inside the list's reach: a choice dropped there goes to the end. */
+const endOf = (list: Element) => {
+  const rect = list.getBoundingClientRect();
+  return { x: rect.left + rect.width / 2, y: rect.bottom + 40 };
 };
 
 const restoredResponse = (value: string[]) => [
   { identifier: 'RESPONSE', type: 'response' as const, cardinality: 'ordered' as const, baseType: 'identifier', value }
 ];
 
-/** A choice left in the last slot gives the response `['A']`; the positions go to the state. */
-export const GapIsInteractionState: Story = {
-  name: 'A gap is interaction state, not response',
+/** The response is the list, in order; the order keeps no interaction state of its own. */
+export const ResponseIsTheList: Story = {
+  name: 'The response is the list in order, with no interaction state',
   render: item,
   play: async ({ canvasElement, step }) => {
-    const { canvas, interaction, drops, slots, lastEvent } = await setup(canvasElement);
+    const { canvas, interaction, list, order, lastEvent } = await setup(canvasElement);
 
-    await step('Place A in the last slot', async () => {
-      await dragTo(interaction, canvas.getByText('Choice A'), drops[2]);
-      expect(slots()).toEqual(['', '', 'A']);
-    });
-
-    await step('The response has no gaps; the state holds the positions', async () => {
-      expect(lastEvent()?.response).toEqual(['A']);
-      expect(lastEvent()?.state).toBe('["","","A"]');
-      expect(interaction.response).toBe('A');
-    });
-  }
-};
-
-/** Closing the gap clears the positions; the choice stays where it was put. */
-export const ClosingAGapClearsTheState: Story = {
-  name: 'Closing a gap clears the state and keeps the placement',
-  render: item,
-  play: async ({ canvasElement, step }) => {
-    const { canvas, interaction, drops, slots, lastEvent } = await setup(canvasElement);
-
-    await step('Place A in the last slot', async () => {
-      await dragTo(interaction, canvas.getByText('Choice A'), drops[2]);
-      expect(slots()).toEqual(['', '', 'A']);
-    });
-
-    await step('Move A to the first slot', async () => {
-      const placedA = await within(drops[2]).findByShadowText('Choice A');
-      await dragTo(interaction, placedA, drops[0]);
+    await step('Candidate drags B, then A, into the list: the response is B, A', async () => {
+      await drag(canvas.getByText('Choice B'), { to: endOf(list), steps: 30 });
       await settle(interaction);
-      expect(slots()).toEqual(['A', '', '']);
-      expect(lastEvent()?.response).toEqual(['A']);
+      await drag(canvas.getByText('Choice A'), { to: endOf(list), steps: 30 });
+      await settle(interaction);
+      expect(order()).toEqual(['B', 'A']);
+      expect(lastEvent()?.response).toEqual(['B', 'A']);
+      expect(interaction.response).toBe('B,A');
+    });
+
+    await step('The order publishes no positions of its own: its state is cleared', async () => {
       expect(lastEvent()?.state).toBeNull();
     });
-
-    await step('Open the gap again', async () => {
-      const placedA = await within(drops[0]).findByShadowText('Choice A');
-      await dragTo(interaction, placedA, drops[1]);
-      await settle(interaction);
-      expect(slots()).toEqual(['', 'A', '']);
-      expect(lastEvent()?.state).toBe('["","A",""]');
-    });
   }
 };
 
-/** A restore gives the response, then the state, as `qti-test` does: the gap comes back. */
-export const RestoreFromState: Story = {
-  name: 'Restore: positions come from the state',
+/** A restored response is put back in the list, in its order. */
+export const RestoreResponse: Story = {
+  name: 'Restore: the list comes back in the stored order',
   render: item,
   play: async ({ canvasElement, step }) => {
-    const { assessmentItem, interaction, slots } = await setup(canvasElement);
+    const { assessmentItem, interaction, order } = await setup(canvasElement);
 
-    await step('Restore response and state', async () => {
+    await step('Restore the response B, A', async () => {
       assessmentItem.variables = restoredResponse(['B', 'A']);
-      assessmentItem.state = { RESPONSE: '["B","","A"]' };
-      await waitFor(() => expect(slots()).toEqual(['B', '', 'A']));
+      await waitFor(() => expect(order()).toEqual(['B', 'A']));
       expect(interaction.response).toBe('B,A');
     });
   }
 };
 
-/** A state whose choices are not the response's is not this response's: the response wins. */
-export const StaleStateIsIgnored: Story = {
-  name: 'Restore: a state that does not match the response is ignored',
+/** A stored response with open slots (9.x, or the fixed-slot layout before 10.0) loses the gaps. */
+export const RestoreResponseWithGaps: Story = {
+  name: 'Restore: a stored response with gaps comes back without them',
   render: item,
   play: async ({ canvasElement, step }) => {
-    const { assessmentItem, slots } = await setup(canvasElement);
+    const { assessmentItem, interaction, order } = await setup(canvasElement);
 
-    await step('Restore a response with a state for other choices', async () => {
-      assessmentItem.state = { RESPONSE: '["","","A"]' };
-      assessmentItem.variables = restoredResponse(['A', 'B']);
-      await waitFor(() => expect(slots()).toEqual(['A', 'B', '']));
-    });
-  }
-};
-
-/** A 9.x state has no interaction state: its stored response keeps the gaps, and they come back. */
-export const RestoreNineXResponse: Story = {
-  name: 'Restore: a 9.x response with gaps keeps them',
-  render: item,
-  play: async ({ canvasElement, step }) => {
-    const { canvas, assessmentItem, interaction, drops, slots, lastEvent } = await setup(canvasElement);
-
-    await step('Restore the 9.x response', async () => {
-      assessmentItem.variables = restoredResponse(['', '', 'A']);
-      await waitFor(() => expect(slots()).toEqual(['', '', 'A']));
-      expect(interaction.response).toBe('A');
-    });
-
-    await step('The next drag saves the response without gaps and the positions as state', async () => {
-      await dragTo(interaction, canvas.getByText('Choice B'), drops[0]);
-      expect(slots()).toEqual(['B', '', 'A']);
-      expect(lastEvent()?.response).toEqual(['B', 'A']);
-      expect(lastEvent()?.state).toBe('["B","","A"]');
+    await step("Restore the 9.x response ['', 'B', '', 'A'] with its old positions", async () => {
+      assessmentItem.state = { RESPONSE: '["","B","","A"]' };
+      assessmentItem.variables = restoredResponse(['', 'B', '', 'A']);
+      await waitFor(() => expect(order()).toEqual(['B', 'A']));
+      expect(interaction.response).toBe('B,A');
     });
   }
 };
@@ -203,37 +151,24 @@ const resumeOrder = async (canvasElement: HTMLElement, saved: QtiTestState) => {
   test.append(document.createElement('test-container'));
   test.state = saved;
   canvasElement.append(test);
-  const drops = await waitFor(
-    async () => {
-      const found = await within(canvasElement).findAllByShadowRole('region', {}, { timeout: 15000 });
-      expect(found).toHaveLength(3);
-      return found;
-    },
-    { timeout: 15000 }
-  );
-  return () =>
-    drops.map(drop =>
-      // query-exception: which identifier sits in which slot; an open slot has no text or role.
-      Array.from(drop.querySelectorAll('[identifier]'))
-        .map(chip => chip.getAttribute('identifier'))
-        .join(' ')
-    );
+  const list = await within(canvasElement).findByShadowRole('region', {}, { timeout: 15000 });
+  return () => listOrder(list);
 };
 
-/** A resumed `qti-test` shows the open slots again, from its saved state or a 9.x response. */
+/** A resumed `qti-test` puts the list back, from its saved response; old open slots are dropped. */
 export const ResumeThroughQtiTest: Story = {
-  name: 'Restore: a resumed test keeps the open slots',
+  name: 'Restore: a resumed test puts the list back',
   render: () => html``,
   parameters: { testTimeout: 60000 },
   play: async ({ canvasElement, step }) => {
-    await step("From the interaction state in the test's state", async () => {
-      const slots = await resumeOrder(canvasElement, savedOrder(['DriverA'], { RESPONSE: '["","","DriverA"]' }));
-      await waitFor(() => expect(slots()).toEqual(['', '', 'DriverA']));
+    await step('From a saved response with the old positions as state', async () => {
+      const order = await resumeOrder(canvasElement, savedOrder(['DriverA'], { RESPONSE: '["","","DriverA"]' }));
+      await waitFor(() => expect(order()).toEqual(['DriverA']), { timeout: 15000 });
     });
 
     await step('From a 9.x response with gaps', async () => {
-      const slots = await resumeOrder(canvasElement, savedOrder(['', 'DriverB', '']));
-      await waitFor(() => expect(slots()).toEqual(['', 'DriverB', '']));
+      const order = await resumeOrder(canvasElement, savedOrder(['', 'DriverB', '']));
+      await waitFor(() => expect(order()).toEqual(['DriverB']), { timeout: 15000 });
     });
   }
 };

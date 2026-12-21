@@ -15,6 +15,53 @@ import { TemplateResult } from 'lit';
 //
 // @public
 export class QtiOrderInteraction extends QtiOrderInteraction_base {
+    // Warning: (ae-setter-with-docs) The doc comment for the property "allowReorder" must appear on the getter, not the setter.
+    set allowReorder(value: boolean);
+    // (undocumented)
+    get allowReorder(): boolean;
+    detectDropTarget(clientX: number, clientY: number): HTMLElement | null;
+    // (undocumented)
+    disconnectedCallback(): void;
+    dragStartDistance: number;
+    protected getResponse(): string[];
+    getValue(val: string[]): string[];
+    // (undocumented)
+    handleDragEnd(): void;
+    // (undocumented)
+    handleDragMove(clientX: number, clientY: number): void;
+    // (undocumented)
+    handleDrop(draggable: HTMLElement, droppable: HTMLElement): void;
+    // (undocumented)
+    handleInvalidDrop(dragSource: HTMLElement | null): void;
+    handleKeyboardDrag(event: KeyboardEvent): boolean;
+    // (undocumented)
+    initiateDrag(dragElement: HTMLElement, startX: number, startY: number, inputType: 'mouse' | 'touch', eventSource?: 'pointer' | 'mouse' | 'touch', pointerId?: number, startedFromTrustedEvent?: boolean): void;
+    maxAssociations: number;
+    maxChoices: number | null;
+    minAssociations: number;
+    minChoices: number | null;
+    // (undocumented)
+    protected nrChoices: number;
+    orientation: 'horizontal' | 'vertical';
+    removeChipFromDroppable(droppable: HTMLElement | null, chip: HTMLElement): void;
+    // (undocumented)
+    render(): TemplateResult<1>;
+    resolveDropTarget(): HTMLElement | null;
+    saveResponse(): void;
+    // (undocumented)
+    saveResponse(value: string | string[], state?: string | null): void;
+    // (undocumented)
+    shouldTreatBlockedMaxAsInvalid(): boolean;
+    // (undocumented)
+    static styles: CSSResult[];
+    validate(): boolean;
+    protected willUpdate(changed: PropertyValueMap<this>): void;
+}
+
+// Warning: (ae-forgotten-export) The symbol "QtiOrderInteractionSlots_base" needs to be exported by the entry point index.d.ts
+//
+// @public
+export class QtiOrderInteractionSlots extends QtiOrderInteractionSlots_base {
     // (undocumented)
     protected childrenMap: Element[];
     // (undocumented)

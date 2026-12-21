@@ -402,3 +402,30 @@ export function detectCollision(
   const strategy = getCollisionDetectionStrategy(algorithm);
   return strategy(dropzones, clientX, clientY, dragElement, dragContainers);
 }
+
+/** Default reach of a target, in CSS pixels (the prototype's numbers). */
+export const DROP_SLACK = 6;
+export const DROP_MAGNET = 48;
+
+/**
+ * How far a point lies outside a rectangle (0 inside it), in CSS pixels.
+ */
+export function distanceToRect(rect: Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom'>, x: number, y: number): number {
+  const dx = Math.max(rect.left - x, 0, x - rect.right);
+  const dy = Math.max(rect.top - y, 0, y - rect.bottom);
+  return Math.hypot(dx, dy);
+}
+
+/**
+ * Is a point within reach of a target: inside it, or within `slack` + `magnet` of its edge? The
+ * slack forgives a release a hair outside; the magnet lets a small target win from a little way off.
+ */
+export function withinReach(
+  rect: Pick<DOMRect, 'left' | 'top' | 'right' | 'bottom'>,
+  x: number,
+  y: number,
+  slack = DROP_SLACK,
+  magnet = DROP_MAGNET
+): boolean {
+  return distanceToRect(rect, x, y) <= slack + magnet;
+}

@@ -27,15 +27,15 @@ const el = <T extends HTMLElement>(sel: string) => document.querySelector(sel) a
 const byId = (identifier: string) => el<Chip>(`[identifier="${identifier}"]`);
 
 describe('drag-drop characterization — response is currently derived from the DOM', () => {
-  test('order-interaction: drops build a comma-joined response in slot order, without open slots', async () => {
+  test('order-interaction-slots: drops build a comma-joined response in slot order, without open slots', async () => {
     document.body.innerHTML = `
-      <qti-order-interaction response-identifier="R">
+      <qti-order-interaction-slots response-identifier="R">
         <qti-simple-choice identifier="A">A</qti-simple-choice>
         <qti-simple-choice identifier="B">B</qti-simple-choice>
-      </qti-order-interaction>`;
+      </qti-order-interaction-slots>`;
     await settle();
 
-    const interaction = el<any>('qti-order-interaction');
+    const interaction = el<any>('qti-order-interaction-slots');
     const drops = Array.from(interaction.shadowRoot.querySelectorAll(`[part~='drop']`)) as HTMLElement[];
     expect(drops.map(d => d.getAttribute('identifier'))).toEqual(['droplist0', 'droplist1']);
 
@@ -54,6 +54,30 @@ describe('drag-drop characterization — response is currently derived from the 
 
     // the clone lands inside the shadow drop target
     expect(drops[0].querySelectorAll('qti-simple-choice')).toHaveLength(1);
+  });
+
+  test('order-interaction: drops into the one list build a comma-joined response in list order', async () => {
+    document.body.innerHTML = `
+      <qti-order-interaction response-identifier="R">
+        <qti-simple-choice identifier="A">A</qti-simple-choice>
+        <qti-simple-choice identifier="B">B</qti-simple-choice>
+      </qti-order-interaction>`;
+    await settle();
+
+    const interaction = el<any>('qti-order-interaction');
+    const drops = Array.from(interaction.shadowRoot.querySelectorAll(`[part~='drop']`)) as HTMLElement[];
+    expect(drops.map(d => d.getAttribute('identifier'))).toEqual(['list']);
+    expect(interaction.response, 'nothing in the list: no response').toBe('');
+
+    interaction.handleDrop(byId('B'), drops[0]);
+    interaction.handleDrop(byId('A'), drops[0]);
+    await settle();
+    expect(interaction.response).toBe('B,A');
+
+    // both sources are spent, and leave their slot in the bank
+    expect(byId('A').internals.states.has('used')).toBe(true);
+    expect(byId('B').internals.states.has('used')).toBe(true);
+    expect(drops[0].querySelectorAll('qti-simple-choice')).toHaveLength(2);
   });
 
   test('gap-match: response is "<dragId> <dropId>", and reset clears response and DOM', async () => {

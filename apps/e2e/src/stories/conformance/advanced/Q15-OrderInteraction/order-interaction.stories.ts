@@ -27,8 +27,19 @@ const getElements = (canvasElement: HTMLElement) => {
   return { assessmentItem, orderInteraction, choiceA, choiceB, choiceC };
 };
 
-const getDropZone = (orderInteraction: QtiOrderInteraction, index: number) =>
-  orderInteraction.shadowRoot?.querySelector(`[part~='drop'][identifier="droplist${index}"]`) as HTMLElement;
+/** The order's one list. */
+const getList = (orderInteraction: QtiOrderInteraction) =>
+  orderInteraction.shadowRoot?.querySelector(`[part~='drop']`) as HTMLElement;
+
+/** Just below the last card in the list, inside its reach: a choice dropped there goes to the end. */
+const endOfList = (orderInteraction: QtiOrderInteraction) => {
+  const rect = getList(orderInteraction).getBoundingClientRect();
+  return { x: rect.left + rect.width / 2, y: rect.bottom + 40 };
+};
+
+/** A choice's card in the list. */
+const cardInList = (orderInteraction: QtiOrderInteraction, identifier: string) =>
+  getList(orderInteraction).querySelector(`[identifier="${identifier}"]`) as HTMLElement;
 
 const getResponse = (assessmentItem: QtiAssessmentItem) =>
   assessmentItem.variables.find(v => v.identifier === 'RESPONSE')?.value;
@@ -61,9 +72,9 @@ export const Q15_L1_D2: Story = {
     const { assessmentItem, orderInteraction, choiceA, choiceB, choiceC } = getElements(canvasElement);
     await orderInteraction.updateComplete;
 
-    await drag(choiceA, { to: getDropZone(orderInteraction, 0), duration: 300 });
-    await drag(choiceB, { to: getDropZone(orderInteraction, 1), duration: 300 });
-    await drag(choiceC, { to: getDropZone(orderInteraction, 2), duration: 300 });
+    await drag(choiceA, { to: endOfList(orderInteraction), duration: 300 });
+    await drag(choiceB, { to: endOfList(orderInteraction), duration: 300 });
+    await drag(choiceC, { to: endOfList(orderInteraction), duration: 300 });
 
     assessmentItem.processResponse();
     expect(Array.isArray(getResponse(assessmentItem))).toBe(true);
@@ -80,9 +91,9 @@ export const Q15_L1_D3: Story = {
     const { assessmentItem, orderInteraction, choiceA, choiceB, choiceC } = getElements(canvasElement);
     await orderInteraction.updateComplete;
 
-    await drag(choiceC, { to: getDropZone(orderInteraction, 0), duration: 300 });
-    await drag(choiceB, { to: getDropZone(orderInteraction, 1), duration: 300 });
-    await drag(choiceA, { to: getDropZone(orderInteraction, 2), duration: 300 });
+    await drag(choiceC, { to: endOfList(orderInteraction), duration: 300 });
+    await drag(choiceB, { to: endOfList(orderInteraction), duration: 300 });
+    await drag(choiceA, { to: endOfList(orderInteraction), duration: 300 });
 
     assessmentItem.processResponse();
     expect(getResponse(assessmentItem)).toEqual(['C', 'B', 'A']);
@@ -98,9 +109,9 @@ export const Q15_L1_D4: Story = {
     const { assessmentItem, orderInteraction, choiceA, choiceB, choiceC } = getElements(canvasElement);
     await orderInteraction.updateComplete;
 
-    await drag(choiceB, { to: getDropZone(orderInteraction, 0), duration: 300 });
-    await drag(choiceA, { to: getDropZone(orderInteraction, 1), duration: 300 });
-    await drag(choiceC, { to: getDropZone(orderInteraction, 2), duration: 300 });
+    await drag(choiceB, { to: endOfList(orderInteraction), duration: 300 });
+    await drag(choiceA, { to: endOfList(orderInteraction), duration: 300 });
+    await drag(choiceC, { to: endOfList(orderInteraction), duration: 300 });
 
     assessmentItem.processResponse();
     expect(getResponse(assessmentItem)).toEqual(['B', 'A', 'C']);
@@ -116,9 +127,9 @@ export const Q15_L1_D5: Story = {
     const { assessmentItem, orderInteraction, choiceA, choiceB, choiceC } = getElements(canvasElement);
     await orderInteraction.updateComplete;
 
-    await drag(choiceA, { to: getDropZone(orderInteraction, 0), duration: 300 });
-    await drag(choiceC, { to: getDropZone(orderInteraction, 1), duration: 300 });
-    await drag(choiceB, { to: getDropZone(orderInteraction, 2), duration: 300 });
+    await drag(choiceA, { to: endOfList(orderInteraction), duration: 300 });
+    await drag(choiceC, { to: endOfList(orderInteraction), duration: 300 });
+    await drag(choiceB, { to: endOfList(orderInteraction), duration: 300 });
 
     assessmentItem.processResponse();
     expect(getResponse(assessmentItem)).toEqual(['A', 'C', 'B']);
@@ -126,8 +137,8 @@ export const Q15_L1_D5: Story = {
   loaders: [loader]
 };
 
-// Q15-L1-D6: A -> slot0, then return to source, then A -> slot2 => ['A']; the open slots are the
-// order's interaction state, not its response (plans/qti-decisions.md Q-1)
+// Q15-L1-D6: A into the list, back to the choices, into the list again => ['A']. The list has no
+// open slots, so the order keeps no interaction state (plans/qti-decisions.md Q-1, amended; Q-73).
 export const Q15_L1_D6: Story = {
   name: 'Q15-L1-D6',
   render: (_, { loaded: { xml } }) => xml,
@@ -135,24 +146,24 @@ export const Q15_L1_D6: Story = {
     const { assessmentItem, orderInteraction, choiceA } = getElements(canvasElement);
     await orderInteraction.updateComplete;
 
-    await drag(choiceA, { to: getDropZone(orderInteraction, 0), duration: 300, steps: 30 });
+    await drag(choiceA, { to: endOfList(orderInteraction), duration: 300, steps: 30 });
     await settle();
 
-    const placedA = getDropZone(orderInteraction, 0).querySelector('[identifier="A"]') as HTMLElement;
-    await drag(placedA, { to: choiceA, duration: 300, steps: 30 });
+    await drag(cardInList(orderInteraction, 'A'), { to: choiceA, duration: 300, steps: 30 });
     await settle();
+    expect(cardInList(orderInteraction, 'A')).toBeNull();
 
-    await drag(choiceA, { to: getDropZone(orderInteraction, 2), duration: 300, steps: 30 });
+    await drag(choiceA, { to: endOfList(orderInteraction), duration: 300, steps: 30 });
     await settle();
 
     assessmentItem.processResponse();
     expect(getResponse(assessmentItem)).toEqual(['A']);
-    expect(assessmentItem.state?.RESPONSE).toBe('["","","A"]');
+    expect(assessmentItem.state?.RESPONSE ?? null).toBeNull();
   },
   loaders: [loader]
 };
 
-// Q15-L1-D7: A->0, B->1, C->2, then move A from 0 to 2 (occupied) => ['C','B','A'] via sortable swap
+// Q15-L1-D7: A, B, C into the list, then A dragged below C => ['B', 'C', 'A']: the others move up
 export const Q15_L1_D7: Story = {
   name: 'Q15-L1-D7',
   render: (_, { loaded: { xml } }) => xml,
@@ -160,17 +171,16 @@ export const Q15_L1_D7: Story = {
     const { assessmentItem, orderInteraction, choiceA, choiceB, choiceC } = getElements(canvasElement);
     await orderInteraction.updateComplete;
 
-    await drag(choiceA, { to: getDropZone(orderInteraction, 0), duration: 300, steps: 30 });
-    await drag(choiceB, { to: getDropZone(orderInteraction, 1), duration: 300, steps: 30 });
-    await drag(choiceC, { to: getDropZone(orderInteraction, 2), duration: 300, steps: 30 });
+    await drag(choiceA, { to: endOfList(orderInteraction), duration: 300, steps: 30 });
+    await drag(choiceB, { to: endOfList(orderInteraction), duration: 300, steps: 30 });
+    await drag(choiceC, { to: endOfList(orderInteraction), duration: 300, steps: 30 });
     await settle();
 
-    const placedA = getDropZone(orderInteraction, 0).querySelector('[identifier="A"]') as HTMLElement;
-    await drag(placedA, { to: getDropZone(orderInteraction, 2), duration: 300, steps: 30 });
+    await drag(cardInList(orderInteraction, 'A'), { to: endOfList(orderInteraction), duration: 300, steps: 30 });
     await settle();
 
     assessmentItem.processResponse();
-    expect(getResponse(assessmentItem)).toEqual(['C', 'B', 'A']);
+    expect(getResponse(assessmentItem)).toEqual(['B', 'C', 'A']);
   },
   loaders: [loader]
 };

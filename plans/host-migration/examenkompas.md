@@ -775,3 +775,10 @@ an old name is not sent, not handled, not read; a removed property is simply not
 - The three `cito-` names → their `qc-*` name.
 
 Evidence: counted by searching the source (2026-12-18), not run
+
+### Order renders as a bank and one sortable list (feat/order-interaction-dnd-ux)
+
+Status: behaviour change
+Members: `qti-order-interaction` (its look and drag), `transformer.extendElementName`, the class `extend:slots` (which the host's item transform reads with `transformer.extendElementsWithClass()`), the component token `--qc-order-list-max-height`
+Do: nothing in code. Order items now show a bank and one sortable list instead of a slot per choice; `extend:slots` (class) or `transformer.extendElementName('qti-order-interaction', 'slots')` keeps the slots.
+Evidence: not surveyed

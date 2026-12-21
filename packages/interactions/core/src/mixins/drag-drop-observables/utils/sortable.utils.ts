@@ -295,3 +295,45 @@ export function isElementInContainer(element: HTMLElement, containers: HTMLEleme
   }
   return null;
 }
+
+/**
+ * Where a card dragged over a list goes: the index, among the list's other cards, of the first card
+ * whose middle lies past the pointer (`cards.length` when none does).
+ *
+ * Reads each card's *resting* layout box (`offsetTop`/`offsetLeft`), not `getBoundingClientRect`,
+ * on purpose: while siblings are still gliding to their new places a rect reports where the
+ * animation happens to be, and the index would flicker back and forth under a still pointer.
+ * `offset*` are relative to the list's offsetParent, so the list must be positioned (the order
+ * interaction makes it `position: relative`).
+ *
+ * @param pointer the pointer's coordinate on the axis, relative to the list's padding box and
+ *   including its scroll offset (`clientY - listRect.top + list.scrollTop`).
+ */
+export function insertionIndex(
+  cards: readonly HTMLElement[],
+  pointer: number,
+  axis: 'vertical' | 'horizontal' = 'vertical'
+): number {
+  for (let i = 0; i < cards.length; i++) {
+    const card = cards[i];
+    const middle =
+      axis === 'vertical' ? card.offsetTop + card.offsetHeight / 2 : card.offsetLeft + card.offsetWidth / 2;
+    if (pointer < middle) return i;
+  }
+  return cards.length;
+}
+
+/**
+ * Like `insertionIndex`, for a list that wraps (a horizontal order list on several rows): the
+ * pointer goes before the first card that is on a later row, or on the same row and past the
+ * pointer's x.
+ */
+export function insertionIndexWrapped(cards: readonly HTMLElement[], x: number, y: number): number {
+  for (let i = 0; i < cards.length; i++) {
+    const card = cards[i];
+    const rowBottom = card.offsetTop + card.offsetHeight;
+    if (y < card.offsetTop) return i;
+    if (y <= rowBottom && x < card.offsetLeft + card.offsetWidth / 2) return i;
+  }
+  return cards.length;
+}

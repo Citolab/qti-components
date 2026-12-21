@@ -9,6 +9,7 @@
 @import url('./interactions/qti-match-interaction.css');
 @import url('./interactions/qti-match-interaction-tabular.css');
 @import url('./interactions/qti-order-interaction.css');
+@import url('./interactions/qti-order-interaction-slots.css');
 @import url('./interactions/qti-associate-interaction.css');
 @import url('./interactions/qti-graphic-order-interaction.css');
 @import url('./interactions/qti-graphic-associate-interaction.css');

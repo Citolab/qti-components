@@ -197,7 +197,12 @@ describe('drag chip vocabulary', () => {
     // ...and NOT on the host as well, or the clone would sprout a second handle.
     expect(getComputedStyle(clone, '::before').content, 'no duplicate grip on the clone host').toBe('none');
 
-    // `position: fixed` must still resolve against the viewport after the move.
+    // `position: fixed` must still resolve against the viewport after the move. The lift (scale and
+    // tilt around the grab point) is paint on top of that box, so it is set aside to measure it, with
+    // the motion transition off so the measurement does not catch it on its way back.
+    clone.style.setProperty('transition', 'none');
+    clone.style.setProperty('scale', '1');
+    clone.style.setProperty('rotate', '0deg');
     clone.style.left = '100px';
     clone.style.top = '50px';
     const rect = clone.getBoundingClientRect();

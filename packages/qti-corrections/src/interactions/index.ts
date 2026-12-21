@@ -11,7 +11,7 @@ export { QtiHotspotInteractionCorrection } from './qti-hotspot-interaction-corre
 export { QtiHottextInteractionCorrection } from './qti-hottext-interaction-correction';
 export { QtiInlineChoiceInteractionCorrection } from './qti-inline-choice-interaction-correction';
 export { QtiMatchInteractionCorrection } from './qti-match-interaction-correction';
-export { QtiOrderInteractionCorrection } from './qti-order-interaction-correction';
+export { QtiOrderInteractionCorrection, QtiOrderInteractionSlotsCorrection } from './qti-order-interaction-correction';
 export { QtiPortableCustomInteractionCorrection } from './qti-portable-custom-interaction-correction';
 export { QtiSelectPointInteractionCorrection } from './qti-select-point-interaction-correction';
 export { QtiSliderInteractionCorrection } from './qti-slider-interaction-correction';

@@ -45,7 +45,7 @@ export function isDraggableDisabled(target: HTMLElement | null | undefined): boo
  * `lifted` and `used` are distinct: a theme may want a dashed outline while lifted and a solid inset
  * box once used.
  */
-export type DragChipState = 'lifted' | 'used' | 'return-target';
+export type DragChipState = 'lifted' | 'used' | 'return-target' | 'selected';
 
 const internalsOf = (el: HTMLElement | null | undefined): ElementInternals | undefined =>
   (el as { internals?: ElementInternals } | null | undefined)?.internals;
@@ -63,6 +63,7 @@ export function clearDragChipStates(el: HTMLElement | null | undefined): void {
   setDragChipState(el, 'lifted', false);
   setDragChipState(el, 'used', false);
   setDragChipState(el, 'return-target', false);
+  setDragChipState(el, 'selected', false);
 }
 
 /** A chip that currently leaves a hole: not draggable, and skipped by keyboard navigation. */

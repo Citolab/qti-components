@@ -9,6 +9,19 @@
  */
 [data-drag-clone] {
   --drag-box-shadow: var(--qti-drag-elevation);
+  /* Lifted: a little larger and tilted, turned around the point the chip was grabbed at, so it
+     lifts from under the pointer (the drag code sets --qti-grab-x and --qti-grab-y). */
+  transform-origin: var(--qti-grab-x, 50%) var(--qti-grab-y, 50%);
+  scale: 1.04;
+  rotate: -1.5deg;
+}
+
+/* A chip picked up by a tap (or lifted with the keyboard in order), waiting to be placed: the focus
+   ring and a light tint of the focus colour. */
+:state(chip):state(selected),
+::part(chip selected) {
+  @mixin foc;
+  --drag-background-color: color-mix(in oklab, var(--qti-focus-color) 10%, var(--qti-bg));
 }
 
 /*

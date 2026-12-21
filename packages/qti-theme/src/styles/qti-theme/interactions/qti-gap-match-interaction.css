@@ -106,11 +106,12 @@
       /* At capacity: `full`, the state setDropFull sets beside the `disabled` attribute the drag
          code still reads. */
       &:state(full) {
-        cursor: not-allowed;
+        @mixin drop-full;
         /* `:not(:empty)` tested light-DOM children; the gap renders its chips into its own shadow
            root now, so it is always "empty" to a selector. `:state(filled)` is the occupancy hook. */
         &:state(filled) {
           cursor: default !important;
+          background-image: none;
         }
       }
       /* A target during a drag: `drag-active`, once the pair `active` + `enabled`, which painted
@@ -185,11 +186,7 @@
   }
 
   qti-gap-match-interaction qti-gap-text:state(lifted) {
-    @mixin drag-placeholder;
-    border-color: var(--qti-drop-highlight-border-color);
-    box-shadow: inset 0 0 0 var(--qti-drop-highlight-border-width, 2px)
-      color-mix(in oklab, var(--qti-drop-highlight-border-color) 55%, transparent);
-    pointer-events: none;
+    @mixin drag-origin;
   }
 
   /* `:state(return-target)` (the bank chip a lifted placed chip goes back to) is set but not painted:
@@ -197,7 +194,7 @@
      it, not the one slot it came from. */
 
   qti-gap-match-interaction qti-gap:state(drag-active) {
-    background-color: var(--qti-drop-highlight-enabled-bg);
+    @mixin dropping;
   }
 
   /* After `drag-active`, which every target carries during a drag: the one under the chip. */

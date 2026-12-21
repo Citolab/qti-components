@@ -212,6 +212,27 @@ const INTERACTIONS: Array<{ name: string; html: string; chip: string; target: ()
     chip: 'A',
     target: () => el<any>('qti-order-interaction').shadowRoot!.querySelector(`[part~='drop']`) as HTMLElement
   },
+  // The same, for the fixed slot per choice (`extend:slots`).
+  {
+    name: 'order slots',
+    html: `
+      <qti-order-interaction-slots response-identifier="R" style="width: 480px">
+        <qti-simple-choice identifier="A">Hypothese formuleren</qti-simple-choice>
+        <qti-simple-choice identifier="B">Data verzamelen</qti-simple-choice>
+      </qti-order-interaction-slots>`,
+    chip: 'A',
+    target: () => el<any>('qti-order-interaction-slots').shadowRoot!.querySelector(`[part~='drop']`) as HTMLElement
+  },
+  {
+    name: 'order slots (narrow bank)',
+    html: `
+      <qti-order-interaction-slots response-identifier="R" style="width: 340px">
+        <qti-simple-choice identifier="A">Hypothese formuleren</qti-simple-choice>
+        <qti-simple-choice identifier="B">Data verzamelen</qti-simple-choice>
+      </qti-order-interaction-slots>`,
+    chip: 'A',
+    target: () => el<any>('qti-order-interaction-slots').shadowRoot!.querySelector(`[part~='drop']`) as HTMLElement
+  },
   {
     name: 'associate',
     html: `

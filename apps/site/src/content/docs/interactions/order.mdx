@@ -7,6 +7,14 @@ import InteractionDemo from '../../../components/InteractionDemo.astro';
 
 **[3.2.10 Order Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.4n8gips6tlv4)** — the candidate's task is to reorder the choices; the order they're displayed in initially is significant.
 
+The choices start in a bank. The candidate drags them into one list and puts them in order there;
+while a card is held over the list, the other cards make room, so the new order shows before the
+release. A card dragged back to the bank leaves the list, and one released anywhere else goes back
+where it came from. Without a pointer drag: tap a card, then tap where it goes. On the keyboard,
+Enter on a choice adds it to the list; on a card in the list Space lifts it, the arrow keys move it
+one place, Space drops it, Escape puts the list back and Delete takes the card out. Every step is
+announced to screen readers.
+
 Also see the attributes shared by every interaction on the [overview page](/interactions/overview/).
 
 ## Example
@@ -36,13 +44,13 @@ Also see the attributes shared by every interaction on the [overview page](/inte
 
 | Attribute                                                     | Type                                          | Notes                                                                                                                                                     |
 | ------------------------------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `orientation`                                                 | `'horizontal' \| 'vertical'`                  | Controls the drop-list layout direction.                                                                                                                  |
+| `orientation`                                                 | `'horizontal' \| 'vertical'`                  | The direction of the bank and the list: a column, or a row that wraps.                                                                                    |
 | `min-choices`                                                 | `number`                                      | Fewest choices the candidate must order for a valid response. Unset: every choice must be ordered, and `max-choices` is ignored (QTI 3 info model §5.97). |
 | `max-choices`                                                 | `number`                                      | Most choices the candidate may order, used with `min-choices`. Unset: all of them.                                                                        |
 | `data-min-selections-message` / `data-max-selections-message` | `string`                                      | The message shown when too few or too many choices are ordered.                                                                                           |
 | `disable-animations`                                          | `boolean`                                     | Disables the FLIP reorder animation.                                                                                                                      |
-| `auto-size-dropzones`                                         | `boolean`                                     | Auto-sizes drop zones to content.                                                                                                                         |
-| `allowReorder`                                                | `boolean` (JS property, no attribute mapping) | Default `true`. Set as a property (`el.allowReorder = false`) to disable in-place drag reordering.                                                        |
+| `auto-size-dropzones`                                         | `boolean`                                     | Gives every card the widest choice's size, so a card is the same size in the bank and in the list.                                                        |
+| `allowReorder`                                                | `boolean` (JS property, no attribute mapping) | Default `true`. Set as a property (`el.allowReorder = false`) and cards are only added to the end of the list or taken out.                               |
 | `class`                                                       | `string`                                      | `qti-choices-top` / `-bottom` / `-left` / `-right` layout variants.                                                                                       |
 
 The child element is the same [`qti-simple-choice`](/interactions/choice/#qti-simple-choice) used by [Choice](/interactions/choice/). `shuffle="true"` is honored, but not as a reactive property on this component — it's applied once at XML-transform time by `@qti-components/transformers`, not at runtime.
@@ -50,7 +58,28 @@ The child element is the same [`qti-simple-choice`](/interactions/choice/#qti-si
 `min-associations` and `max-associations`, which [match](/interactions/match/) and
 [associate](/interactions/associate/) use, are not read on order.
 
-The response is QTI's ordered response: the placed choices in slot order, without the slots left
-open. A candidate may leave a slot open before a placed choice; the response is then `['A']`, and
-the positions (`'["","","A"]'`) are the interaction's state, kept in the item's `state` under the
+The response is QTI's ordered response: the choices in the list, in order. Until a choice is in
+the list there is no response. A stored response with open slots from an earlier version
+(`['', '', 'A']`) restores without them.
+
+## Styling
+
+| Component token              | Default | What it does                                                                                                |
+| ---------------------------- | ------- | ----------------------------------------------------------------------------------------------------------- |
+| `--qc-order-list-max-height` | none    | The list's maximum height. Past it the list scrolls, and scrolls itself while a card is held near its edge. |
+
+## Fixed slots: `qti-order-interaction-slots`
+
+Before 10.0 an order showed a numbered slot per choice, and a candidate could leave a slot open.
+That layout is `qti-order-interaction-slots`, with the same attributes and response. Pick it per
+interaction with the class `extend:slots`, which the host's item transform turns into the element
+with `transformer.extendElementsWithClass()`:
+
+```html
+<qti-order-interaction class="extend:slots" response-identifier="RESPONSE">…</qti-order-interaction>
+```
+
+or for every order in an item, in the item transform:
+`transformer.extendElementName('qti-order-interaction', 'slots')`. With slots, the positions of the
+open slots are the interaction's state (`'["","","A"]'`), kept in the item's `state` under the
 response identifier and restored with it.

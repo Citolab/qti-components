@@ -20,13 +20,15 @@
    `[data-drag-clone]:state(candidate-*)` went with it and is deliberately NOT reproduced — a clone
    carries no custom states at all, because cloneNode does not copy ElementInternals (measured), so
    that selector never matched anything. */
-qti-order-interaction :state(chip):state(candidate-correct),
-qti-order-interaction::part(chip):state(candidate-correct) {
+:is(qti-order-interaction, qti-order-interaction-slots) :state(chip):state(candidate-correct),
+qti-order-interaction::part(chip):state(candidate-correct),
+qti-order-interaction-slots::part(chip):state(candidate-correct) {
   @mixin candidate drag, var(--qti-correct), var(--qti-correct-light);
 }
 
-qti-order-interaction :state(chip):state(candidate-incorrect),
-qti-order-interaction::part(chip):state(candidate-incorrect) {
+:is(qti-order-interaction, qti-order-interaction-slots) :state(chip):state(candidate-incorrect),
+qti-order-interaction::part(chip):state(candidate-incorrect),
+qti-order-interaction-slots::part(chip):state(candidate-incorrect) {
   @mixin candidate drag, var(--qti-incorrect), var(--qti-incorrect-light);
 }
 

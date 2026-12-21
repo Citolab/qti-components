@@ -74,6 +74,18 @@ export type DragDropCore = Interaction & {
   updateClonePosition(clientX: number, clientY: number): void;
   activateAllDroppables(fromDroppable?: boolean): void;
   setupMoveObservables(inputType: 'mouse' | 'touch', eventSource?: 'pointer' | 'mouse' | 'touch'): void;
+  /** @internal */
+  dragStartDistance: number;
+  /** @internal */
+  handleKeyboardDrag(event: KeyboardEvent): boolean;
+  /** @internal */
+  detectDropTarget(clientX: number, clientY: number): HTMLElement | null;
+  /** @internal */
+  resolveDropTarget(): HTMLElement | null;
+  /** @internal */
+  handleDragMove(clientX: number, clientY: number): void;
+  /** @internal */
+  handleDragEnd(): void;
 };
 
 interface DragState {
@@ -120,6 +132,56 @@ export const DragDropCoreMixin = <T extends Constructor<Interaction>>(
      * Can be overridden by subclasses or configured per interaction type
      */
     public collisionDetectionAlgorithm: CollisionDetectionAlgorithm = defaultCollisionAlgorithm;
+
+    /**
+     * How far, in CSS pixels, a pointer or mouse must move before a press becomes a drag. 0 (the
+     * default) keeps the time-based activation below. An interaction that sets it gets a real tap:
+     * a press released before it has moved this far starts no drag at all, so its `click` is the
+     * tap (roadmap 6 S3, the tap-or-drag rule; order opts in, the others follow in S3).
+     */
+    public dragStartDistance = 0;
+
+    /**
+     * An interaction's own keyboard model. Called first for every keydown in the shadow root;
+     * returning true means it handled the key, and the shared pick-up/cycle/place sequence (K7)
+     * does not run. The default handles nothing.
+     */
+    public handleKeyboardDrag(_event: KeyboardEvent): boolean {
+      return false;
+    }
+
+    /** The target under the pointer while dragging, for the `drag-over` highlight. */
+    public detectDropTarget(clientX: number, clientY: number): HTMLElement | null {
+      return detectCollision(
+        this.allDropzones,
+        clientX,
+        clientY,
+        this.dragState.dragClone,
+        this.collisionDetectionAlgorithm,
+        this.trackedDragContainers
+      );
+    }
+
+    /**
+     * Where a released chip lands: by default, where the clone came to rest (its centre), else the
+     * hovered target. See `handleDragEnd` for why the hover latch is not trusted on its own.
+     */
+    public resolveDropTarget(): HTMLElement | null {
+      const { dragClone, currentTarget } = this.dragState;
+      if (!dragClone) return currentTarget;
+      const rect = dragClone.getBoundingClientRect();
+      const resolved = detectCollision(
+        this.allDropzones,
+        rect.left + rect.width / 2,
+        rect.top + rect.height / 2,
+        dragClone,
+        this.collisionDetectionAlgorithm,
+        this.trackedDragContainers
+      );
+      // Null means the chip rests over nothing. Keep the hovered zone then, so releasing a hair
+      // outside a zone still drops into it.
+      return resolved ?? currentTarget;
+    }
 
     protected dragState: DragState = {
       dragging: false,
@@ -413,6 +475,11 @@ export const DragDropCoreMixin = <T extends Constructor<Interaction>>(
             downEvent.stopPropagation();
           }
 
+          if (this.dragStartDistance > 0 && downEvent.isTrusted) {
+            this.#armDistanceActivation(dragTarget, downEvent, 'pointer');
+            return;
+          }
+
           // Keep a small activation delay for real user input, but avoid delay/cancellation
           // machinery for synthetic events (storybook/play) to reduce flaky cross-input races.
           const delay = downEvent.isTrusted ? (downEvent.pointerType === 'touch' ? 100 : 10) : 0;
@@ -484,6 +551,11 @@ export const DragDropCoreMixin = <T extends Constructor<Interaction>>(
 
           downEvent.preventDefault();
 
+          if (this.dragStartDistance > 0) {
+            this.#armDistanceActivation(dragTarget, downEvent, 'mouse');
+            return;
+          }
+
           this.initiateDrag(
             dragTarget,
             downEvent.clientX,
@@ -536,6 +608,7 @@ export const DragDropCoreMixin = <T extends Constructor<Interaction>>(
       };
 
       const keyboardStream = (shadowRoot as any).when('keydown').subscribe((e: KeyboardEvent) => {
+        if (!keyboardState.dragging && this.handleKeyboardDrag(e)) return;
         // Skip chips that currently leave a hole in the bank — dragging, or already placed.
         const draggables = this.trackedDraggables.filter(d => !isDragChipHidden(d));
         const dropTargets = [...this.trackedDroppables, ...this.trackedDragContainers];
@@ -637,6 +710,59 @@ export const DragDropCoreMixin = <T extends Constructor<Interaction>>(
       this.subscriptions.push(pointerDragSub, mouseDragSub, touchDragSub, keyboardStream);
     }
 
+    /**
+     * Distance activation: the press only arms a drag. It starts once the pointer has moved
+     * `dragStartDistance` away, from the press point (so the grab offset is exact), and a release
+     * before that is a plain click.
+     */
+    #armDistanceActivation(
+      dragTarget: HTMLElement,
+      downEvent: PointerEvent | MouseEvent,
+      source: 'pointer' | 'mouse'
+    ): void {
+      const doc = this.ownerDocument;
+      const threshold = this.dragStartDistance;
+      const [moveName, upName] = source === 'pointer' ? ['pointermove', 'pointerup'] : ['mousemove', 'mouseup'];
+      const pointerId = source === 'pointer' ? (downEvent as PointerEvent).pointerId : undefined;
+      // The press is not prevented (a tap must still click), so the browser would start selecting
+      // text as the pointer moves: no selection from the press until the button is up again.
+      const noSelect = (event: Event) => event.preventDefault();
+      const endNoSelect = () => {
+        doc.removeEventListener('selectstart', noSelect, true);
+        doc.removeEventListener(upName, endNoSelect, true);
+        doc.removeEventListener('pointercancel', endNoSelect, true);
+      };
+      doc.addEventListener('selectstart', noSelect, true);
+      doc.addEventListener(upName, endNoSelect, true);
+      doc.addEventListener('pointercancel', endNoSelect, true);
+      const disarm = () => {
+        doc.removeEventListener(moveName, onMove as EventListener, true);
+        doc.removeEventListener(upName, disarm, true);
+        doc.removeEventListener('pointercancel', disarm, true);
+      };
+      const onMove = (move: PointerEvent | MouseEvent) => {
+        if (pointerId !== undefined && (move as PointerEvent).pointerId !== pointerId) return;
+        if (Math.hypot(move.clientX - downEvent.clientX, move.clientY - downEvent.clientY) < threshold) return;
+        disarm();
+        if (this.dragState.dragging) return;
+        doc.getSelection()?.removeAllRanges();
+        const pointerType = source === 'pointer' ? (downEvent as PointerEvent).pointerType : 'mouse';
+        this.initiateDrag(
+          dragTarget,
+          downEvent.clientX,
+          downEvent.clientY,
+          pointerType === 'touch' ? 'touch' : 'mouse',
+          source,
+          pointerId,
+          downEvent.isTrusted
+        );
+        this.handleDragMove(move.clientX, move.clientY);
+      };
+      doc.addEventListener(moveName, onMove as EventListener, true);
+      doc.addEventListener(upName, disarm, true);
+      doc.addEventListener('pointercancel', disarm, true);
+    }
+
     protected initiateDrag(
       dragElement: HTMLElement,
       startX: number,
@@ -687,6 +813,11 @@ export const DragDropCoreMixin = <T extends Constructor<Interaction>>(
         initialCoordinates: { x: startX, y: startY },
         returnAnchorItems: []
       };
+
+      // Where the chip was grabbed, inside it: the theme turns a lift (scale, tilt) around this
+      // point, so the chip does not slide away from under the pointer as it lifts.
+      this.dragState.dragClone?.style.setProperty('--qti-grab-x', `${this.dragState.startOffset.x}px`);
+      this.dragState.dragClone?.style.setProperty('--qti-grab-y', `${this.dragState.startOffset.y}px`);
 
       if (isCloneInDroppable) {
         this.dragState.dragClone?.setAttribute('data-drag-origin', 'droppable');
@@ -877,19 +1008,12 @@ export const DragDropCoreMixin = <T extends Constructor<Interaction>>(
       this.dragSubscriptions.push(...nextSubscriptions);
     }
 
-    protected handleDragMove(clientX: number, clientY: number): void {
+    public handleDragMove(clientX: number, clientY: number): void {
       if (!this.dragState.dragging || !this.dragState.dragClone) return;
 
       this.updateClonePosition(clientX, clientY);
 
-      const dropTarget = detectCollision(
-        this.allDropzones,
-        clientX,
-        clientY,
-        this.dragState.dragClone,
-        this.collisionDetectionAlgorithm,
-        this.trackedDragContainers
-      );
+      const dropTarget = this.detectDropTarget(clientX, clientY);
 
       // Hysteresis, so the `hover` outline does not flicker between adjacent zones. It governs
       // only what is highlighted; `handleDragEnd` resolves the drop from where the chip actually
@@ -911,7 +1035,7 @@ export const DragDropCoreMixin = <T extends Constructor<Interaction>>(
       }
     }
 
-    protected handleDragEnd(): void {
+    public handleDragEnd(): void {
       if (!this.dragState.dragging) return;
 
       const { dragSource, dragClone, currentTarget, sourceDroppable } = this.dragState;
@@ -926,21 +1050,7 @@ export const DragDropCoreMixin = <T extends Constructor<Interaction>>(
       // The fallback it replaces was worse in a quieter way — it probed from
       // `initialCoordinates`, which is where the drag *started*, so a drag that never produced a
       // move event resolved against the chip's original position in the bank.
-      let dropTarget = currentTarget;
-      if (dragClone) {
-        const rect = dragClone.getBoundingClientRect();
-        const resolved = detectCollision(
-          this.allDropzones,
-          rect.left + rect.width / 2,
-          rect.top + rect.height / 2,
-          dragClone,
-          this.collisionDetectionAlgorithm,
-          this.trackedDragContainers
-        );
-        // Null means the chip rests over nothing. Keep the hovered zone then, so releasing a hair
-        // outside a zone still drops into it.
-        dropTarget = resolved ?? currentTarget;
-      }
+      const dropTarget = this.resolveDropTarget();
 
       // `allowDrop` already decides `disabled` — including the cases that override it: returning to
       // the droppable a chip came from, and swapping into a full one. Re-testing the attribute here
@@ -1009,6 +1119,9 @@ export const DragDropCoreMixin = <T extends Constructor<Interaction>>(
       // The chip's resting shadow would be copied inline with the rest and outrank the theme, which
       // gives a chip in flight its own elevation (`[data-drag-clone]`, --qti-drag-elevation).
       clone.style.removeProperty('box-shadow');
+      // Likewise the lift (scale, tilt, and the grab point it turns around): the theme's, for a chip
+      // in flight (`[data-drag-clone]`), which an inline `none` copied from the resting chip would beat.
+      ['scale', 'rotate', 'transform-origin'].forEach(property => clone.style.removeProperty(property));
 
       // Where the clone can live: the interaction's root while the browser paints it, the
       // fullscreen element when it does not. See utils/drag-clone-host.ts for why each is needed —

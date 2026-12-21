@@ -17,6 +17,13 @@ const meta: Meta<QtiOrderInteraction> = {
 };
 export default meta;
 
+/** A point at the end of the list: a choice dropped there goes after the ones already in it. */
+const endOf = (list: HTMLElement) => {
+  const rect = list.getBoundingClientRect();
+  // Just below the last card, inside the list's reach: past every card however the list grows.
+  return { x: rect.left + rect.width / 2, y: rect.bottom + 40 };
+};
+
 const settle = async (interaction: QtiOrderInteraction) => {
   await interaction.updateComplete;
   await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
@@ -46,12 +53,16 @@ export const DisableAfterMaxReachedEnabledViaConfigProvider: Story = {
     const choiceB = canvas.getByText<QtiSimpleChoice>('Choice B');
     const drops = canvas.queryAllByShadowRole('region');
 
-    await drag(choiceA, { to: drops[0], duration: 300 });
+    await drag(choiceA, { to: endOf(drops[0]) });
     await settle(interaction);
-    await drag(choiceB, { to: drops[1], duration: 300 });
+    await drag(choiceB, { to: endOf(drops[0]) });
     await settle(interaction);
 
-    expect(drops[2].hasAttribute('disabled')).toBe(true);
+    // The list is full at max-choices: it refuses a third choice, which goes back to the choices.
+    expect(drops[0].hasAttribute('disabled')).toBe(true);
+    await drag(canvas.getByText<QtiSimpleChoice>('Choice C'), { to: endOf(drops[0]) });
+    await settle(interaction);
+    expect(interaction.response).toBe('A,B');
   }
 };
 
@@ -79,11 +90,15 @@ export const DisableAfterMaxReachedDisabledViaConfigProvider: Story = {
     const choiceB = canvas.getByText<QtiSimpleChoice>('Choice B');
     const drops = canvas.queryAllByShadowRole('region');
 
-    await drag(choiceA, { to: drops[0], duration: 300 });
+    await drag(choiceA, { to: endOf(drops[0]) });
     await settle(interaction);
-    await drag(choiceB, { to: drops[1], duration: 300 });
+    await drag(choiceB, { to: endOf(drops[0]) });
     await settle(interaction);
 
-    expect(drops[2].hasAttribute('disabled')).toBe(false);
+    // Not stopped at the maximum: a third choice goes in, and the response reports it.
+    expect(drops[0].hasAttribute('disabled')).toBe(false);
+    await drag(canvas.getByText<QtiSimpleChoice>('Choice C'), { to: endOf(drops[0]) });
+    await settle(interaction);
+    expect(interaction.response).toBe('A,B,C');
   }
 };

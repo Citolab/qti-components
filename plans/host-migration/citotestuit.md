@@ -1094,6 +1094,13 @@ where the player adds its other listeners:
 literal characters); an item's own `data-prompt` is kept.
 Evidence: read from `frontend/packages/ui/src/assessment-player/AssessmentPlayerView.tsx:101` (the survey above), not run
 
+### Order renders as a bank and one sortable list (feat/order-interaction-dnd-ux)
+
+Status: behaviour change
+Members: `qti-order-interaction` (its look and drag), `transformer.extendElementName`, the class `extend:slots` (which the host's item transform reads with `transformer.extendElementsWithClass()`), the component token `--qc-order-list-max-height`
+Do: nothing in code. Order items now show a bank and one sortable list instead of a slot per choice; `extend:slots` (class) or `transformer.extendElementName('qti-order-interaction', 'slots')` keeps the slots. A saved state with open slots restores without them.
+Evidence: not surveyed
+
 ## Not in the library, still in the host
 
 - `item.resetInteractions` no longer exists; the host already calls it with `?.`.

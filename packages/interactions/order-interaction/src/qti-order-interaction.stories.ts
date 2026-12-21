@@ -11,6 +11,12 @@ const { events, args, argTypes, template } = getStorybookHelpers('qti-order-inte
 
 type Story = StoryObj<QtiOrderInteraction & typeof args>;
 
+/**
+ * The candidate drags the choices from the bank into one list and puts them in order there; the
+ * cards make room while a card is dragged over them. A tap picks a card and a second tap places
+ * it. On the keyboard, Space lifts a card in the list, the arrow keys move it and Space drops it.
+ * The fixed slots of 9.x are `qti-order-interaction-slots` (class `extend:slots`).
+ */
 const meta: Meta<QtiOrderInteraction & { class: InputType }> = {
   component: 'qti-order-interaction',
   title: 'Interactions/Order/Overview',
@@ -56,6 +62,23 @@ export const Vertical: Story = {
       <qti-simple-choice identifier="A">Choose the ingredients</qti-simple-choice>
       <qti-simple-choice identifier="B">Mix them</qti-simple-choice>
       <qti-simple-choice identifier="C">Bake</qti-simple-choice>
+    </qti-order-interaction>
+  `
+};
+
+/** A long list in a list that scrolls (`--qc-order-list-max-height`): it scrolls itself while a card is held near its edge. */
+export const ScrollingList: Story = {
+  render: () => html`
+    <qti-order-interaction
+      response-identifier="RESPONSE"
+      orientation="vertical"
+      class="qti-choices-left"
+      style="--qc-order-list-max-height: 14rem"
+    >
+      <qti-prompt>Put the months in calendar order.</qti-prompt>
+      ${['March', 'January', 'June', 'April', 'February', 'May', 'August', 'July'].map(
+        (month, i) => html`<qti-simple-choice identifier="M${i}">${month}</qti-simple-choice>`
+      )}
     </qti-order-interaction>
   `
 };

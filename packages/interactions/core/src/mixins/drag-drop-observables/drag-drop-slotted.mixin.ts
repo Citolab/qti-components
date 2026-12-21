@@ -64,6 +64,24 @@ export type DragDropSlotted = DragDropCore &
      * chips per association and overrides this. Declared here so it can be.
      */
     totalAssociationsFromState(): number;
+
+    /** @internal What a declarative target holds, in order. */
+    placementOf(droppable: HTMLElement): HTMLElement[];
+    /** @internal Replace what a declarative target holds (order matters) and publish it. */
+    setPlacement(droppable: HTMLElement, chips: HTMLElement[]): void;
+    /** @internal A fresh chip for a declarative target, made from a bank chip. */
+    makePlacedChip(draggable: HTMLElement): HTMLElement;
+    /** @internal Fly a chip from where it was last seen to where it is now. */
+    animateReturn(element: HTMLElement | undefined, from: DOMRect | undefined): void;
+    /** @internal Put a lifted bank chip back as it was. */
+    restoreInventoryItem(dragSource: HTMLElement, from?: DOMRect): void;
+    /** @internal Show a bank chip again once its copy leaves the targets. */
+    restoreOriginalInInventory(identifier: string, from?: DOMRect): void;
+    /** @internal Mark a bank chip `used` when all its copies are placed. */
+    updateInventoryBasedOnMatchMax(identifier: string): void;
+    /** @internal Recompute every target's `full`. */
+    checkAllMaxAssociations(): void;
+    flipAnimationConfig: FlipAnimationOptions;
   };
 
 export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
@@ -183,6 +201,34 @@ export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
           d => this.chipsIn(d).includes(chip) || d.contains(chip) || !!d.shadowRoot?.contains(chip)
         ) ?? null
       );
+    }
+
+    public placementOf(droppable: HTMLElement): HTMLElement[] {
+      return [...(this.#placement.get(droppable) ?? [])];
+    }
+
+    public setPlacement(droppable: HTMLElement, chips: HTMLElement[]): void {
+      this.#placement.set(droppable, [...chips]);
+      setDropFilled(droppable, chips.length > 0);
+      this.syncDragDropState();
+    }
+
+    public makePlacedChip(draggable: HTMLElement): HTMLElement {
+      const chip = draggable.cloneNode(true) as HTMLElement;
+      chip.removeAttribute('style');
+      chip.removeAttribute('data-keyboard-dragging');
+      chip.setAttribute('data-draggable', 'true');
+      chip.setAttribute('tabindex', '0');
+      // See the declarative branch of dropDraggableInDroppable for why each of these is needed.
+      chip.setAttribute('part', chip.localName === 'qti-gap-text' ? 'chip text' : 'chip');
+      chip.setAttribute(
+        'exportparts',
+        [
+          'control: chip-control, label: chip-label',
+          'correction, candidate-correct, candidate-incorrect, candidate-partial'
+        ].join(', ')
+      );
+      return chip;
     }
 
     private placeChip(droppable: HTMLElement, chip: HTMLElement): void {
@@ -547,7 +593,7 @@ export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
      * evicted, whose origin is the dropzone it was sitting in. Reading the clone's rect for both
      * would launch the evicted chip out of the cursor, from a place it had never been.
      */
-    private animateReturn(element: HTMLElement | undefined, from: DOMRect | undefined): void {
+    public animateReturn(element: HTMLElement | undefined, from: DOMRect | undefined): void {
       if (!element || !from || !this.enableFlipAnimations) return;
       // A frame late, on purpose. A declarative target's chips are rendered by Lit on a microtask,
       // so measuring the chip's resting box straight after `placeChip` reads the box it had before
@@ -558,7 +604,7 @@ export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
       });
     }
 
-    private restoreInventoryItem(dragSource: HTMLElement, from?: DOMRect): void {
+    public restoreInventoryItem(dragSource: HTMLElement, from?: DOMRect): void {
       clearDragChipStates(dragSource);
       dragSource.style.display = '';
       dragSource.style.position = '';
@@ -775,7 +821,7 @@ export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
      * travels back from there instead of blinking into the bank. The bank's *other* chips still
      * FLIP from their own captured positions, since removing a placeholder can rewrap the row.
      */
-    private restoreOriginalInInventory(identifier: string, from?: DOMRect): void {
+    public restoreOriginalInInventory(identifier: string, from?: DOMRect): void {
       const inventoryItems = findInventoryItems(this.trackedDragContainers, identifier);
 
       // FLIP: First - capture positions of the items that merely *shift* when the hole closes.
@@ -811,7 +857,7 @@ export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
       inventoryItems.forEach(item => this.animateReturn(item, from));
     }
 
-    private updateInventoryBasedOnMatchMax(identifier: string): void {
+    public updateInventoryBasedOnMatchMax(identifier: string): void {
       const inventoryItems = findInventoryItems(this.trackedDragContainers, identifier);
       const matchMax = getMatchMaxValue(this.trackedDraggables, identifier);
 
@@ -829,7 +875,7 @@ export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
       });
     }
 
-    private checkAllMaxAssociations(): void {
+    public checkAllMaxAssociations(): void {
       const totalAssociations = this.totalAssociationsFromState();
       // Off unless the host asks: QTI renders a message "upon violation of the max-associations
       // constraint" (vocabulary §1.2.8.3), so the candidate must be able to go over it.

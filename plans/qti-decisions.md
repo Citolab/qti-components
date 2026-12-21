@@ -75,6 +75,10 @@ vocab = shared vocabulary.
   the response's choices are ignored.
 - **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Open decisions (F-11); [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md)
   F-11; roadmap 5 phase 18 (F-11 step); the corrections package is affected (to check).
+- **Amended:** 2026-12-21, user (Q-73). `qti-order-interaction` is one list with no open slots: it
+  keeps no interaction state and clears what an earlier layout left, and a stored response with gaps
+  (`['', '', 'A']`) restores without them. The gaps and their state stay as described above for
+  `qti-order-interaction-slots`.
 
 ### Q-2: Order reads only `min-choices` and `max-choices`
 
@@ -639,6 +643,11 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   hotspot, second hotspot, Delete removes a line); `match` keeps its grid (arrows, Space toggles).
 - **Rejected:** order's own arrows-move-one-position model (a second model to learn, specify and test).
 - **Recorded also in:** [roadmap-behaviour-spec.md](roadmap-behaviour-spec.md) D10, D11.
+- **Amended:** 2026-12-21, user (Q-73). The list order has no slots to cycle through, so it takes
+  order's own model after all: on a card in the list Space or Enter lifts it, the arrow keys move it
+  one place (announced as "Name, 3 of 8"), Space or Enter drops it, Escape restores the order from
+  before the lift, Tab cancels the same way; Enter on a choice in the bank adds it to the end of the
+  list and Delete takes a card out. `qti-order-interaction-slots` keeps the place sequence.
 
 ### Q-41: Focus follows the chip
 
@@ -1240,3 +1249,31 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   other areas (a cut-out says nothing about where the right place is).
 - **Recorded also in:** `packages/qti-corrections/src/stories/corrections.select-point.default-area.regression.stories.ts`,
   `plans/host-migration/kennisnet.md` → "Select point shows its right areas again in full mode"
+
+### Q-73: Order renders as a bank and one sortable list; the fixed slots are an extension
+
+- **Kind:** silent
+- **Decided:** 2026-12-21, user (feat/order-interaction-dnd-ux)
+- **QTI:** impl §3.2.10 (the candidate reorders the choices; the initial order is significant), info
+  §5.97 (`min-choices`, `max-choices`), vocabulary §1.2.9.2 and §1.2.9.3 (`orientation`, the
+  `qti-choices-*` classes place the choices container relative to the order-target container).
+- **Open in QTI:** how an order is drawn and dragged; whether the order target is one list or a slot
+  per choice; what the response is before the candidate has ordered anything.
+- **We do:** `qti-order-interaction` renders the choices container (the bank) and one order-target
+  container, a list the candidate drags choices into and reorders, with the other cards making room
+  live. Choices start in the bank, so an untouched order has no response (NULL), and with
+  `min-choices` a choice left in the bank is not part of the answer (Q-2 unchanged). The list has no
+  open slots, so the order keeps no interaction state (Q-1, amended). A tap picks a card and a second
+  tap places it; a drag starts after 4 px of movement for mouse, pen and touch alike, and cards take
+  `touch-action: none` (amends K8 for order: no press-and-hold). The list scrolls itself near its
+  edge (48 px inside a scroll container, 64 px at the viewport, up to 18 px a frame, growing with
+  the square of the depth; amends AS1 for order). The fixed slot per choice of 9.x is
+  `qti-order-interaction-slots`, picked per interaction with the class `extend:slots` (which the host's item transform reads with `transformer.extendElementsWithClass()`) or per item
+  with `transformer.extendElementName('qti-order-interaction', 'slots')`.
+- **Rejected:** one list with no bank (no way to leave a choice out with `min-choices`, and every
+  choice would be ordered before the candidate touched it); keeping the slots as the default (the
+  product prototype's list was chosen); the list as a `data-qc-*` switch on the order (a separate
+  element through the existing extension is no new option).
+- **Recorded also in:** `plans/host-migration/upgrades.md` → Unreleased, each host file → "Order
+  renders as a bank and one sortable list"; `qti-order-interaction.behavior.stories.ts`,
+  `qti-order-interaction.a11y.stories.ts`

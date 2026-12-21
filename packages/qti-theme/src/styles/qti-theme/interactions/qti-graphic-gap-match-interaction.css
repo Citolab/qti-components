@@ -76,8 +76,8 @@
       }
       /* At capacity: `full`, the state setDropFull sets beside the `disabled` attribute the drag
          code still reads. */
-      &:state(full) {
-        cursor: not-allowed;
+      &:state(full):not(:state(filled)) {
+        @mixin drop-full;
       }
       /*
        * Two rules were deleted here, both unreachable, both about padding:
@@ -146,11 +146,7 @@
 
   qti-graphic-gap-match-interaction qti-gap-img:state(lifted),
   qti-graphic-gap-match-interaction qti-gap-text:state(lifted) {
-    @mixin drag-placeholder;
-    border-color: var(--qti-drop-highlight-border-color);
-    box-shadow: inset 0 0 0 var(--qti-drop-highlight-border-width, 2px)
-      color-mix(in oklab, var(--qti-drop-highlight-border-color) 55%, transparent);
-    pointer-events: none;
+    @mixin drag-origin;
   }
 
   /* `:state(return-target)` (the bank chip a lifted placed chip goes back to) is set but not painted:
@@ -166,7 +162,7 @@
 
   /* A target during a drag: `drag-active`, once the pair `active` + `enabled`, which painted alike. */
   qti-graphic-gap-match-interaction qti-associable-hotspot:state(drag-active) {
-    background-color: var(--qti-drop-highlight-enabled-bg);
+    @mixin dropping;
   }
 
   /* After `drag-active`, which every target carries during a drag: the one under the chip. */

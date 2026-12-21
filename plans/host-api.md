@@ -604,7 +604,8 @@ What you style with, nothing else: the design tokens (qti-theme `CONTRACT.md` §
    `--button-border-width`, `--button-min-inline-size`, and on the `test-*` controls only, where their
    content sits, `--button-justify-content` and `--button-gap`.
 3. **Component tokens** an element documents with `@cssprop` (`--qc-color-bookmark` on
-   `<test-bookmark>`; decided, not built).
+   `<test-bookmark>`; decided, not built; `--qc-order-list-max-height` on `qti-order-interaction`,
+   the height past which its list scrolls).
 4. **Inherited CSS properties** on `qti-test` or `qti-item`: `font-size` (fields and buttons follow
    it), `font-family` through `--qc-font-family`, and `color-scheme` for light and dark.
 5. **QTI element names and the QTI shared vocabulary classes.** `qti-assessment-item-ref`,
@@ -755,14 +756,15 @@ Plus `color-scheme` (a CSS property, not a variable): every light / dark default
 
 ## Extending
 
-| You want to                           | Use                                                                                                                               |
-| ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| change item or test XML before render | `postLoadTransformCallback`, `postLoadTestTransformCallback`, `transformer.extendElementName`                                     |
-| write your own interaction            | subclass `Interaction` from `@citolab/qti-components/qti-base` (guide: Extending interactions)                                    |
-| replace feedback rendering            | subclass `QtiFeedback`, or cancel `qc-item-feedback-show`                                                                         |
-| add a review or stats view            | subclass a `Qti*Interaction` or `Qti*InteractionCorrection` class                                                                 |
-| build a navigation or overview        | `<test-stamp>` with a template; or read `qti-test.computedContext` (not built yet) with the functions from `@qti-components/test` |
-| render a per-item template            | `<template item-ref>` inside `qti-test`                                                                                           |
+| You want to                           | Use                                                                                                                                                                                                                                                          |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| change item or test XML before render | `postLoadTransformCallback`, `postLoadTestTransformCallback`, `transformer.extendElementName`                                                                                                                                                                |
+| keep an order's fixed slot per choice | the class `extend:slots` (which the host's item transform reads with `transformer.extendElementsWithClass()`) on the `qti-order-interaction`, or `transformer.extendElementName('qti-order-interaction', 'slots')`; it renders `qti-order-interaction-slots` |
+| write your own interaction            | subclass `Interaction` from `@citolab/qti-components/qti-base` (guide: Extending interactions)                                                                                                                                                               |
+| replace feedback rendering            | subclass `QtiFeedback`, or cancel `qc-item-feedback-show`                                                                                                                                                                                                    |
+| add a review or stats view            | subclass a `Qti*Interaction` or `Qti*InteractionCorrection` class                                                                                                                                                                                            |
+| build a navigation or overview        | `<test-stamp>` with a template; or read `qti-test.computedContext` (not built yet) with the functions from `@qti-components/test`                                                                                                                            |
+| render a per-item template            | `<template item-ref>` inside `qti-test`                                                                                                                                                                                                                      |
 
 Writing a plugin element of your own, one that consumes `computedContext` or `computedItemContext`
 as a Lit context and sends requests, is not supported<!-- decided 2026-12-10 -->: the plugins are ours,

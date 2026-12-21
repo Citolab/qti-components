@@ -144,8 +144,6 @@
   /* Selection, drag targets and the `.qti-well` card. */
   --qti-selected-bg: var(--qti-primary);
   --qti-selected-color: var(--qti-primary-fg);
-  --qti-placeholder-bg: color-mix(in oklab, var(--qti-primary) 20%, var(--qti-bg));
-  --qti-placeholder-shadow: 0 4px color-mix(in oklab, var(--qti-primary) 30%, var(--qti-bg));
   --qti-drop-highlight-bg: var(--qti-bg-active);
   --qti-drop-highlight-enabled-bg: color-mix(in oklab, var(--qti-drop-highlight-bg) 50%, transparent);
   --qti-drop-highlight-border-color: var(--qti-border-active);

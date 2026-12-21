@@ -112,9 +112,10 @@ export const ItemWithBrandOverlay: Story = {
             }
             @layer qti-components.interactions.states {
               :state(used) {
-                --drag-background-color: var(--qti-placeholder-bg);
+                --drag-background-color: color-mix(in oklab, var(--qti-primary) 20%, var(--qti-bg));
                 --drag-border-color: transparent;
-                --drag-box-shadow: inset var(--qti-placeholder-shadow);
+                --drag-border-style: solid;
+                --drag-box-shadow: inset 0 4px color-mix(in oklab, var(--qti-primary) 30%, var(--qti-bg));
               }
             }
           </style>
