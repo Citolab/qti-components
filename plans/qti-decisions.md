@@ -1221,3 +1221,22 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Recorded also in:** `qti-associate-interaction.forms.stories.ts` (MinSelectionsMessageIsQtis,
   AssociationsMessageIsNotRead), `qti-inline-choice-interaction.validation.stories.ts`
   (MinChoicesMessageIsNotRead), `plans/host-migration/upgrades.md` → Unreleased
+
+### Q-72: The default area is no right place when the correct response shows
+
+- **Kind:** silent
+- **Decided:** 2026-12-21, user (#618)
+- **QTI:** info model §7.4 (`AreaMapping`: each area is tested in turn, the first that holds the point
+  wins) and §7.9 (`Shape`: `default`, "no coordinates should be given"), the whole image as in HTML.
+  QTI scores a point outside the other areas with the default area's `mapped-value`.
+- **Open in QTI:** how a delivery system shows the correct response of a select point, and whether a
+  point that only the default area holds is right; QTI defines the score only.
+- **We do:** the correct response shows the areas that earn points except `default`, and only those
+  decide whether a point is marked right. A point that only the default area holds is marked wrong,
+  whatever it scores. When `default` is the only area that earns points, the circles round the
+  correct response show, as for an item without an area mapping. The score is unchanged (#215).
+- **Rejected:** drawing the default area over the whole image (#83 asked for it to be visible; it
+  covers the right areas, and a point anywhere counted as right); drawing it as the image minus the
+  other areas (a cut-out says nothing about where the right place is).
+- **Recorded also in:** `packages/qti-corrections/src/stories/corrections.select-point.default-area.regression.stories.ts`,
+  `plans/host-migration/kennisnet.md` → "Select point shows its right areas again in full mode"

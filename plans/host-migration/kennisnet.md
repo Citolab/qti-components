@@ -1037,9 +1037,12 @@ Do: nothing to show the areas: they appear on the candidate's own image, as in 7
 and a right answer, also for an item that declares only an area mapping (ITEM016). One difference
 from 7.x: an area mapped to 0 is not shown. No `.full-correct-response` copy follows a select point
 interaction any more: drop CSS or code that expects one.
-Evidence: the stories "Regression/corrections #598" on ITEM016; the host's live demonstration test on
-7.x (2026-12-16: formative, a right answer; summative, a right and a wrong one) shows the area each
-time; the host not run on 10.0
+A `shape="default"` area is not shown either (#618, qti-decisions.md Q-72), and a point only it holds
+is marked wrong: remove the `patchShadow` in `select-point-interaction.utils.ts` that hides
+`data-shape="default"` (MR 4/8), once on the release with #618.
+Evidence: the stories "Regression/corrections #598" on ITEM016 and "Regression/corrections #618" on
+the item of #83; the host's live demonstration test on 7.x (2026-12-16: formative, a right answer;
+summative, a right and a wrong one) shows the area each time; the host not run on 10.0
 
 ### No copy beside a right answer, without a setting (#599)
 
