@@ -101,10 +101,12 @@ export class QtiSelectPointInteractionCorrection extends CandidateCorrectionMixi
 
   /**
    * The areas of the area mapping that earn points (an area mapped to 0 or less is a wrong place), or a
-   * circle of 10 round each correct point when there are none.
+   * circle of 10 round each correct point when there are none. A `default` area is left out: it is
+   * "everywhere else", which scores a point outside the other areas but is no right place, and drawn
+   * it covers the whole image (#618, qti-decisions.md Q-72).
    */
   get #rightAreas(): Area[] {
-    const entries = this._effectiveAreaEntries.filter(entry => entry.mappedValue > 0);
+    const entries = this._effectiveAreaEntries.filter(entry => entry.shape !== 'default' && entry.mappedValue > 0);
     if (entries.length) return entries.map(({ shape, coords }) => ({ shape, coords }));
 
     const response = this.correctResponse;
