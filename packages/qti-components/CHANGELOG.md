@@ -1,5 +1,16 @@
 # @citolab/qti-components
 
+## 10.0.0-next.98
+
+### Patch Changes
+
+- [#619](https://github.com/Citolab/qti-components/pull/619) [`b883cb9`](https://github.com/Citolab/qti-components/commit/b883cb91e031dd9cdc2743d368ecf2bf671564fd) Thanks [@herrKlein](https://github.com/herrKlein)! - Fix: showing the correct response of a select point item no longer draws a `shape="default"` area over the whole image ([#618](https://github.com/Citolab/qti-components/issues/618)).
+
+  - The right areas show without it, and only they decide whether a point is marked right: a point that only the default area holds is marked wrong. Its score is unchanged.
+  - When the default area is the only one that earns points, the circles round the correct response show.
+
+  Host notes: `plans/host-migration/kennisnet.md`.
+
 ## 10.0.0-next.97
 
 ### Major Changes
