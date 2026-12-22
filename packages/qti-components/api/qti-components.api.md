@@ -100,6 +100,8 @@ export type ComputedItem = Readonly<Omit<ComputedItemContext, 'identifier'> & {
     numAttempts?: number;
     valid?: boolean;
     isDefaultResponse?: boolean;
+    changed?: boolean;
+    graded?: boolean;
     done?: boolean;
     optimal?: boolean;
     lifecycle?: ItemLifecycleState;
@@ -388,8 +390,10 @@ export class ItemContainer extends LitElement {
 
 // @public
 export interface ItemContext {
+    changed?: boolean;
     comment?: string;
     disabled?: boolean;
+    graded?: boolean;
     // (undocumented)
     href?: string;
     // (undocumented)
@@ -1933,7 +1937,9 @@ export class QtiItemSessionControl extends LitElement {
 
 // @public
 export interface QtiItemState {
+    changed?: boolean;
     comment?: string;
+    graded?: boolean;
     identifier: string;
     pendingOutcomes?: {
         identifier: string;

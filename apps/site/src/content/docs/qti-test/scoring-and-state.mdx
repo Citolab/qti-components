@@ -150,9 +150,32 @@ qtiTest.showSolution(false); // and leaves it
 
 The scoring helpers below are plugins from `@citolab/qti-components/extended` (`import '@citolab/qti-components/extended'`), which registers every plugin; the package root does not.
 
+## Checked, changed, graded
+
+`<test-stamp>` tells for each item what a formative or a hand-scored test needs, so you keep no list of your own:
+
+| Read                                      | To know                                                                                       |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `item.numAttempts == 0 \|\| item.changed` | The answer on screen was not checked: never, or changed since the last ended attempt.         |
+| `item.completionStatus`                   | `not_attempted`: the candidate has not opened the item.                                       |
+| `item.externalScored == 'human'`          | A person scores the item (`external-scored` on its `SCORE`). Unset until the item is fetched. |
+| `item.graded === false`                   | The item still has to be scored: `SCORE` is 0 before a grade too, so the score cannot say it. |
+
+`setOutcomes` with a `SCORE` makes `graded` true; a changed answer or another attempt makes it false again. `changed`
+stays true when the candidate puts the same answer back, until the next attempt ends. Both are saved in `state`.
+
+```html
+<test-stamp>
+  <template>
+    <template type="if" if="{{ activeItem.graded === false }}">Still to grade</template>
+    <template type="if" if="{{ activeItem.numAttempts == 0 || activeItem.changed }}">Not checked</template>
+  </template>
+</test-stamp>
+```
+
 ## `test-scoring-buttons`
 
-Renders a human-scoring UI for the active item, driven by a `<template>` child (via [Heximal templates](https://github.com/heximal/templates)) so the markup is fully up to you — the component only supplies the data: `{ scores, score, disabled }`, where `scores` is `[0..MAXSCORE]` and `disabled` is `true` unless the item declares `external-scored="human"` on its `SCORE` outcome (the item's `externalScored` in `computedContext`). Only the item decides this: a host that scores some items by hand sets the attribute in `postLoadTransformCallback`.
+Renders a human-scoring UI for the active item, driven by a `<template>` child (via [Heximal templates](https://github.com/heximal/templates)) so the markup is fully up to you — the component only supplies the data: `{ scores, score, disabled, graded }`, where `scores` is `[0..MAXSCORE]`, `graded` says whether the item was scored yet (check a button only then), and `disabled` is `true` unless the item declares `external-scored="human"` on its `SCORE` outcome (the item's `externalScored` in `computedContext`). Only the item decides this: a host that scores some items by hand sets the attribute in `postLoadTransformCallback`.
 
 Clicking an `<input>` inside the template dispatches `qc-test-set-outcomes` with `{ outcomes: [{ identifier: 'SCORE', value }], itemId }`, which `<qti-test>` applies to the active item as `setOutcomes` does. A host that scores outside the template calls `qtiTest.setOutcomes([{ identifier: 'SCORE', value }], itemId)` itself; for an item not on screen the score goes into the test state.
 
@@ -161,7 +184,7 @@ To read an item's values back, `qtiTest.item(itemId)` returns the rendered item 
 ```html
 <test-scoring-buttons>
   <template>
-    <!-- receives { scores, score, disabled } -->
+    <!-- receives { scores, score, disabled, graded } -->
   </template>
 </test-scoring-buttons>
 ```

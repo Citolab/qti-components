@@ -6,6 +6,8 @@ import { GETTING_STARTED_TEST } from '../../getting-started.fixtures';
 import { SHOWCASE_TEST } from '../../showcase.fixtures';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
+import type { ItemTransformDetail } from '@qti-components/elements';
+import type { QtiTest } from '@qti-components/test';
 
 /**
  * What a `<test-stamp>` template and a host can rely on: `view`, `test.title`,
@@ -191,7 +193,7 @@ export const SectionLinksGoToThatSection: Story = {
 /**
  * Every field a template reads of an item in `activeTestpart.items` (`index`, `active`, `instance`,
  * `data`, `numAttempts`, `maxAttempts` on the item's session control, `optimal`, `done`, `score`,
- * `maxScore`, `valid`, `isDefaultResponse`, `hasCorrectResponse`, `categories`, `title`): the template shows each one per item,
+ * `maxScore`, `valid`, `isDefaultResponse`, `changed`, `completionStatus`, `hasCorrectResponse`, `categories`, `title`): the template shows each one per item,
  * and the story follows them while the candidate answers and ends an attempt.
  */
 export const ItemFieldsFollowTheCandidate: Story = {
@@ -221,6 +223,8 @@ export const ItemFieldsFollowTheCandidate: Story = {
                 <span>maxScore {{ item.maxScore }}</span>
                 <span>valid {{ item.valid }}</span>
                 <span>isDefaultResponse {{ item.isDefaultResponse }}</span>
+                <span>changed {{ item.changed }}</span>
+                <span>completionStatus {{ item.completionStatus }}</span>
                 <span>hasCorrectResponse {{ item.hasCorrectResponse }}</span>
                 <span>categories {{ item.categories }}</span>
                 <span>title {{ item.title }}</span>
@@ -246,6 +250,10 @@ export const ItemFieldsFollowTheCandidate: Story = {
       expect(shown('GS-photosynthesis', 'numAttempts')).toBe('0');
       expect(shown('GS-photosynthesis', 'maxAttempts')).toBe('0');
       expect(shown('GS-photosynthesis', 'isDefaultResponse')).toBe('true');
+      expect(shown('GS-photosynthesis', 'changed')).toBe('false');
+      // Opened, so no longer `not_attempted`; the next item was not reached.
+      expect(shown('GS-photosynthesis', 'completionStatus')).toBe('unknown');
+      expect(shown('GS-leaf', 'completionStatus')).toBe('not_attempted');
       // The item declares a correct response for its choice, so it can be marked.
       expect(shown('GS-photosynthesis', 'hasCorrectResponse')).toBe('true');
       expect(shown('GS-leaf', 'active')).toBe('false');
@@ -257,6 +265,7 @@ export const ItemFieldsFollowTheCandidate: Story = {
       async () => {
         await userEvent.click(await canvas.findByShadowText('Light'));
         await waitFor(() => expect(shown('GS-photosynthesis', 'isDefaultResponse')).toBe('false'));
+        expect(shown('GS-photosynthesis', 'changed')).toBe('true');
         expect(shown('GS-photosynthesis', 'numAttempts')).toBe('0');
       }
     );
@@ -266,6 +275,8 @@ export const ItemFieldsFollowTheCandidate: Story = {
       async () => {
         await userEvent.click(canvas.getByText('End attempt'));
         await waitFor(() => expect(shown('GS-photosynthesis', 'numAttempts')).toBe('1'));
+        expect(shown('GS-photosynthesis', 'changed')).toBe('false');
+        expect(shown('GS-photosynthesis', 'completionStatus')).toBe('completed');
         // `done` is the session closed: this item has no maxAttempts, so the candidate may attempt again.
         expect(shown('GS-photosynthesis', 'done')).toBe('false');
         expect(shown('GS-photosynthesis', 'score')).toBe('1');
@@ -274,6 +285,57 @@ export const ItemFieldsFollowTheCandidate: Story = {
         expect(shown('GS-leaf', 'numAttempts')).toBe('0');
       }
     );
+  }
+};
+
+/** Marks the item as scored by hand, the QTI way: `external-scored` on its `SCORE` declaration. */
+const markScoredByHand = ({ detail }: CustomEvent<ItemTransformDetail>) =>
+  detail.transformer.fn(xml =>
+    [...xml.getElementsByTagName('qti-outcome-declaration')]
+      .find(declaration => declaration.getAttribute('identifier') === 'SCORE')
+      ?.setAttribute('external-scored', 'human')
+  );
+
+/**
+ * `externalScored` says who scores the item (`human`, from `external-scored` on its `SCORE`), and
+ * `graded` whether that happened. A score of 0 cannot tell "wrong" from "still to grade"; `graded`
+ * can. Changing the answer asks for a new grade.
+ */
+export const GradedSaysWhetherAPersonScoredTheItem: Story = {
+  render: () =>
+    html`<qti-test id="graded" navigate="item" src=${GETTING_STARTED_TEST} @qc-item-transform=${markScoredByHand}>
+      <test-navigation>
+        <test-container></test-container>
+        <test-stamp>
+          <template>
+            <p>Scored by {{ activeItem.externalScored }}</p>
+            <template type="if" if="{{ activeItem.graded === false }}"><p>Still to grade</p></template>
+            <template type="if" if="{{ activeItem.graded }}"><p>Graded: {{ activeItem.score }}</p></template>
+          </template>
+        </test-stamp>
+      </test-navigation>
+    </qti-test>`,
+  play: async ({ canvasElement, step }) => {
+    const canvas = within(canvasElement);
+    // query-exception: qti-test has no accessible role or name.
+    const test = canvasElement.querySelector<QtiTest>('#graded')!;
+
+    await step('A person scores this item: the stamp says it is still to grade', async () => {
+      expect(await canvas.findByText('Scored by human', {}, { timeout: 10000 })).toBeInTheDocument();
+      expect(await canvas.findByText('Still to grade')).toBeInTheDocument();
+    });
+
+    await step('The candidate answers and the scorer gives 0: graded, with a score of 0', async () => {
+      await userEvent.click(await canvas.findByShadowText('Light'));
+      test.setOutcomes([{ identifier: 'SCORE', value: '0' }], 'GS-photosynthesis');
+      expect(await canvas.findByText('Graded: 0')).toBeInTheDocument();
+      expect(canvas.queryByText('Still to grade')).not.toBeInTheDocument();
+    });
+
+    await step('The candidate changes the answer: that one is still to grade', async () => {
+      await userEvent.click(await canvas.findByShadowText('Sound'));
+      expect(await canvas.findByText('Still to grade')).toBeInTheDocument();
+    });
   }
 };
 

@@ -688,6 +688,9 @@ export const TestNavigationMixin = <T extends Constructor<TestBaseInterface>>(su
       validResults.forEach(({ itemRef, doc, facts }) => {
         if (itemRef && doc) itemRef.xmlDoc = doc;
         if (itemRef && facts) itemFacts.set(itemRef.identifier, facts);
+        // Saved as still to grade, so a restored test knows it before this item is fetched again.
+        if (itemRef && facts?.externalScored && this.deliveryState.items[itemRef.identifier]?.graded === undefined)
+          this.updateItemGraded(itemRef.identifier, false);
       });
       this.itemFacts = itemFacts;
 

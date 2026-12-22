@@ -1371,3 +1371,25 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   `disabled` status on the PCI API, as the existing `disable()` sends, for the closed item (a PCI cannot be told the QTI
   status through a name QTI does not define); `inert` on the host element (it hides the same content from assistive
   technology; the iframe is the smaller area, so it is the one chosen).
+
+### Q-78: A test keeps `changed` and `graded` for each item
+
+- **Kind:** silent
+- **Decided:** 2026-12-22, user
+- **QTI:** info model §2.2.2.3: a numeric outcome without a default starts at 0. `external-scored` on an
+  outcome declaration says who sets it (`human`, `externalMachine`). §7.47: the responses an expression reads are the
+  submitted ones, so QTI separates a submitted answer from a changed one, but names no variable for it.
+- **Open in QTI:** how a player tells an answer that was changed after the last attempt from one that was scored, and
+  a score of 0 given by a person from no score yet. Both are ours, not QTI variables, and no expression reads them.
+- **We do:** `qti-test` keeps both per item, in `state`, and shows them on the computed item (`<test-stamp>`).
+  `changed` goes on when a response changes and off when an attempt ends (also when a simultaneous part is
+  submitted); it stays on when the same answer is put back, and after `submit()` of an individual part, which ends no
+  attempt. `graded` is for an item whose `SCORE` is `external-scored`: `false` once the item is fetched, `true` when
+  `setOutcomes` sets `SCORE`, on screen or not, and `false` again when `SCORE` is set to NULL, the answer changes or
+  another attempt ends. Next in a linear part and a time limit score an answer that is `changed`, now also after a
+  restore.
+- **Rejected:** comparing with a stored copy of the last submitted answer, so that putting it back clears `changed`
+  (a second copy of each response in the state, and "check again" is harmless); reading `graded` from `SCORE` (0 is
+  ambiguous); giving `SCORE` a NULL start (against §2.2.2.3).
+- **Recorded also in:** `test-navigation.item-session-facts.spec.ts`; the `test-stamp` API stories;
+  `host-api-decisions.md` → Decided, 2026-12-22

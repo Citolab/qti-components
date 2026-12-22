@@ -60,7 +60,7 @@ export class TestScoringButtons extends LitElement {
     if (!maxScore || !scoreOutcome) return nothing;
     const scores = [...Array(Number(maxScore) + 1).keys()];
 
-    return html`${this.#template ? this.#template({ scores, score, disabled }) : nothing}`;
+    return html`${this.#template ? this.#template({ scores, score, disabled, graded: activeItem.graded }) : nothing}`;
   }
 
   constructor() {

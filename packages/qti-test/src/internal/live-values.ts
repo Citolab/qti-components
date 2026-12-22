@@ -28,6 +28,10 @@ export interface ItemWrite {
   comment?: string | null;
   /** The outcomes a background run gave, held until the part is submitted; null clears them. */
   pendingOutcomes?: readonly { identifier: string; value: unknown }[] | null;
+  /** An answer changed since the last ended attempt; null or false clears it. */
+  changed?: boolean | null;
+  /** Whether an externally scored item got its score; null: not known, or it scores itself. */
+  graded?: boolean | null;
 }
 
 const KINDS = ['response', 'outcome', 'template', 'context'] as const;
@@ -177,6 +181,14 @@ export class LiveValues {
           value: deliveryValue(value)
         }));
     }
+    if (write.changed !== undefined) {
+      if (write.changed) next.changed = true;
+      else delete next.changed;
+    }
+    if (write.graded !== undefined) {
+      if (write.graded === null) delete next.graded;
+      else next.graded = write.graded;
+    }
     if (write.valid !== undefined) facts.valid = write.valid;
     this.#delivery = { ...this.#delivery, items: { ...this.#delivery.items, [id]: next } };
     this.#views.delete(id);
@@ -323,7 +335,9 @@ export class LiveValues {
       }),
       ...(session?.interactionState ? { state: { ...session.interactionState } } : {}),
       ...(facts?.valid !== undefined ? { valid: facts.valid } : {}),
-      ...(session?.comment !== undefined ? { comment: session.comment } : {})
+      ...(session?.comment !== undefined ? { comment: session.comment } : {}),
+      ...(session?.changed ? { changed: true } : {}),
+      ...(session?.graded !== undefined ? { graded: session.graded } : {})
     };
     this.#views.set(ref.identifier, view);
     return view;

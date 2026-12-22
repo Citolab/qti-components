@@ -37,6 +37,17 @@ export interface QtiItemState {
    */
   pendingOutcomes?: { identifier: string; value: string | string[] | null }[];
   /**
+   * The candidate changed an answer since the last ended attempt (or before the first), so it is not
+   * scored yet. Absent when nothing changed. Only in a test.
+   */
+  changed?: boolean;
+  /**
+   * An externally scored item (`external-scored`): `true` once its `SCORE` was set with `setOutcomes`,
+   * `false` while it still has to be. Absent for an item that scores itself, or was never opened.
+   * Only in a test.
+   */
+  graded?: boolean;
+  /**
    * The seed a `<qti-item>` shuffled the choices with: the host's (`qtiContext`), else one taken
    * from the item's URL. Assigned back, it wins over the host's, so the candidate sees the same
    * order. A test keeps one seed for all its items, in `session.seed`, so its items have none.

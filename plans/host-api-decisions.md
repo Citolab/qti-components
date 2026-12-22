@@ -13,6 +13,16 @@ that makes it (`.claude/rules/host-api.md`).
   is sent and the part is listed in `submittedParts`. A host that calls `submit()` for an intermediate
   score and lets the candidate go on must stop doing that. Plan: `plans/show-solution.md` step 2.
 
+- **`changed`, `graded`, `externalScored` and `completionStatus` are `StampItem` fields** (2026-12-22,
+  user; found by qti-player's Wikiwijs pages, `api-extension-kennisnet-wikiwijs.md`). The pages kept four
+  lists of their own for them, partly in `sessionStorage`. `externalScored` and `completionStatus` were on the
+  computed item already and join the contract; `changed` and `graded` are new, kept by `qti-test` and saved in
+  `state` (Q-78). `externalScored` comes from the item's XML, so it is unset for an item not fetched since the
+  page loaded; `graded` is `false` from the state by then, so "still to grade" reads `graded === false`.
+  Names: `changed`, not the examples' `dirty`. Supersedes the 2026-12-14 entry below where it keeps
+  `externalScored` out. Host-migration: `kennisnet.md`, `qti-player.md` → "Four item fields replace the lists you
+  keep".
+
 - **`qc-item-feedback-hidden` also comes for feedback the host took over** (2026-12-21, user;
   asked by Kennisnet). A host that cancels `qc-item-feedback-show` shows the content itself, and
   heard when to show it but never when to take it away: when the condition turned false the

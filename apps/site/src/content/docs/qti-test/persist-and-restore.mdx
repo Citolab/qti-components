@@ -50,6 +50,8 @@ interface QtiTestState {
       }[];
       state?: Record<string, string | null>; // per-interaction state, e.g. a PCI's getState()
       comment?: string; // the candidate's comment, under allow-comment (see below)
+      changed?: boolean; // an answer changed since the last ended attempt
+      graded?: boolean; // an externally scored item: whether setOutcomes set its SCORE
       pendingOutcomes?: { identifier: string; value: string | string[] | null }[]; // scores held until a simultaneous part is handed in
     }[];
     outcomes: { identifier: string; value: string | string[] | null }[];

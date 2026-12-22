@@ -23,6 +23,9 @@ bookkeeping again.
 
 ## The four additions
 
+**Built 2026-12-22:** 1 as `changed`, 2 as `graded`, 3, and `completionStatus` for `item.data.seen` (Q-78).
+Still to do: 4, and removing the flags from the qti-player examples.
+
 1. **Changed since the last check** (`StampItem`): already a row (roadmap 5 phase 20); add that it
    is exposed on the stamp item, not only on the computed item.
 2. **A hand-scored outcome was set** (`StampItem`): already a row. QTI starts a numeric outcome at
@@ -50,9 +53,6 @@ needs a place to keep it. Decide once 1–4 are built and it is clear what is le
 
 ## Open
 
-- The public name of `dirty`: the examples' name, not decided.
-- `graded` (2026-12-22): kept by `qti-test` under that name and saved in `state`; see its row in
-  [ROADMAP.md](ROADMAP.md) → "Also in 10.x".
 - Outcome processing after a grade: `setOutcomes` on an item does not rerun the test's outcome
   processing; `submit()` does (from the declared defaults, so nothing counts twice). Document that
   a host calls `submit()` again, or rerun it on `setOutcomes`. Wikiwijs's second "Toets inleveren",

@@ -173,6 +173,13 @@ function deriveItem(
     // Published by the item. One that is not on screen has nothing to be invalid.
     valid: itemContext?.valid ?? true,
     isDefaultResponse: isDefaultResponse(itemContext),
+    changed: itemContext?.changed ?? false,
+    // Kept in the state, so known before the item is fetched again; an item just fetched that is
+    // scored from outside has no grade yet.
+    graded:
+      computedItem.externalScored === null
+        ? undefined
+        : (itemContext?.graded ?? (computedItem.externalScored ? false : undefined)),
     maxScore,
     // Information only, from the last *ended* attempt (the latch); it decides nothing.
     optimal: latched === 'optimal',

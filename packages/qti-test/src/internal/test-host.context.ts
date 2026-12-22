@@ -65,6 +65,8 @@ export interface TestHost extends HTMLElement {
   holdOutcomes(itemRefID: string, outcomes: readonly { identifier: string; value: unknown }[] | null): void;
   /** The outcomes held for an item, cleared as they are taken. */
   takeHeldOutcomes(itemRefID: string): { identifier: string; value: string | string[] | null }[];
+  /** An answer of the item changed (`true`), or an attempt ended (`false`): the computed item's `changed`. */
+  updateItemChanged(itemRefId: string, changed: boolean): void;
   /** A test part is handed in (or ended by a limit): listed in the state's `submittedParts`. */
   submitPart(testPart: string): void;
   /** Whether the test part was handed in. */
