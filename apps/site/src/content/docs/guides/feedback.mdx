@@ -48,7 +48,21 @@ Visibility isn't just set once either: `<qti-assessment-item>` tracks every feed
 
 - **`<qti-feedback-block>`** — a block-level region (`display: block` when shown), for a paragraph of explanation after the interaction.
 - **`<qti-feedback-inline>`** — inline (`display: inline-block` when shown), for a short indicator right next to the question text.
-- **`<qti-modal-feedback>`** — a native `<dialog>`, opened via `showModal()` automatically the moment its outcome value matches. Closing it just hides it — it reopens automatically next time the match becomes true again.
+- **`<qti-modal-feedback>`** — a `<dialog>` right after the candidate's attempt, and a box below the question when they come back to it later.
+
+### When modal feedback is a dialog
+
+QTI shows modal feedback "directly following response processing". So:
+
+| Moment                                                                                       | What the candidate sees                              |
+| -------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| Response processing just ran on the question on screen                                       | A dialog, which they close                           |
+| They come back to the question, or a saved state is restored, and the feedback still applies | The same feedback inline, with nothing to close      |
+| They make another attempt                                                                    | The dialog again, also when the feedback is the same |
+
+Whether feedback may show at all after the last attempt is up to `show-feedback` on `qti-item-session-control`. The `view` of the test (`candidate`, `scorer`, …) plays no part: in QTI it says who a rubric block is for, not how feedback looks.
+
+To show modal feedback your own way, for example always in a box of your own, cancel [`qc-item-feedback-show`](/api/qti-test/) and use `detail.element`. Take it away again on `qc-item-feedback-hidden`, and clear your box on `qc-test-navigation-started`.
 
 ## Live example
 

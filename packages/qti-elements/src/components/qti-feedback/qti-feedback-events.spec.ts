@@ -199,6 +199,91 @@ describe('qc-item-feedback-show / qc-item-feedback-hidden', () => {
     expect([ofModal(shown), ofModal(hidden)]).toEqual([2, 1]);
   });
 
+  describe('a modal opens its dialog right after response processing only, and shows inline otherwise (Q-74)', () => {
+    /** The item comes back on screen with the values of an earlier attempt, as a test or `<qti-item>` restores it. */
+    const restore = async () => {
+      const parts = await setup();
+      const assessmentItem = root.querySelector('qti-assessment-item') as QtiAssessmentItem;
+      assessmentItem.variables = [
+        { identifier: 'RESPONSE', type: 'response', value: 'ChoiceB' },
+        { identifier: 'numAttempts', type: 'response', value: '1' },
+        { identifier: 'FEEDBACK', type: 'outcome', value: 'incorrect' }
+      ];
+      await parts.modal.updateComplete;
+      return { ...parts, assessmentItem };
+    };
+    const shows = (el: Element) => el.shadowRoot!.querySelector('[part="feedback"]')!.checkVisibility();
+    const ofModal = (details: FeedbackEventDetail[]) => details.filter(d => d.kind === 'modal').length;
+
+    it('restored feedback shows inline, without a dialog or a close button', async () => {
+      const { modal } = await restore();
+      expect(modal.showStatus).toBe('on');
+      expect(modal.shadowRoot!.querySelector('dialog')).toBeNull();
+      expect(modal.shadowRoot!.querySelector('button')).toBeNull();
+      expect(shows(modal)).toBe(true);
+      expect(modal.shadowRoot!.querySelectorAll('[part="feedback"]')).toHaveLength(1);
+      expect(ofModal(shown)).toBe(1);
+    });
+
+    it('the host is asked for restored feedback too, and can take it over', async () => {
+      host.addEventListener('qc-item-feedback-show', e => e.preventDefault());
+      const { modal } = await restore();
+      expect(modal.showStatus).toBe('off');
+      expect(shows(modal)).toBe(false);
+      expect(ofModal(shown)).toBe(1);
+    });
+
+    it('the next attempt opens the dialog, also with the same outcome', async () => {
+      const { modal, answer } = await restore();
+      await answer('ChoiceB');
+      expect(dialogOf(modal).open).toBe(true);
+      expect([ofModal(shown), ofModal(hidden)]).toEqual([1, 0]);
+    });
+
+    it('response processing that does not count an attempt opens the dialog', async () => {
+      const { modal } = await setup();
+      const assessmentItem = root.querySelector('qti-assessment-item') as QtiAssessmentItem;
+      assessmentItem.updateResponseVariable('RESPONSE', 'ChoiceB');
+      assessmentItem.processResponse(false);
+      await modal.updateComplete;
+      expect(dialogOf(modal).open).toBe(true);
+    });
+
+    it('an attempt submitted with its test part opens the dialog', async () => {
+      const { modal } = await setup();
+      const assessmentItem = root.querySelector('qti-assessment-item') as QtiAssessmentItem;
+      // The part applies the scores it held, then reports the end of the attempt.
+      assessmentItem.variables = [
+        { identifier: 'numAttempts', type: 'response', value: '1' },
+        { identifier: 'FEEDBACK', type: 'outcome', value: 'incorrect' }
+      ];
+      assessmentItem.reportAttemptEnded();
+      await modal.updateComplete;
+      expect(dialogOf(modal).open).toBe(true);
+    });
+
+    it('inline feedback goes when its condition turns false', async () => {
+      const { modal, answer } = await restore();
+      await answer('ChoiceA');
+      expect(modal.showStatus).toBe('off');
+      expect(shows(modal)).toBe(false);
+      expect(ofModal(hidden)).toBe(1);
+    });
+
+    it('an item that leaves the page and comes back shows it inline', async () => {
+      const { modal, answer } = await setup();
+      const assessmentItem = root.querySelector('qti-assessment-item') as QtiAssessmentItem;
+      await answer('ChoiceB');
+      expect(dialogOf(modal).open).toBe(true);
+      const parent = assessmentItem.parentNode!;
+      assessmentItem.remove();
+      parent.appendChild(assessmentItem);
+      await modal.updateComplete;
+      expect(modal.shadowRoot!.querySelector('dialog')).toBeNull();
+      expect(shows(modal)).toBe(true);
+    });
+  });
+
   it.each(['qc-feedback-show', 'cito-feedback-show', 'qc-feedback-hide', 'cito-feedback-hide'])(
     '%s, a removed name, is not sent',
     async old => {

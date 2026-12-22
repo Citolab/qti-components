@@ -436,3 +436,11 @@ that still works. It can remove a copy on `qc-item-feedback-hidden` instead, whi
 feedback the page took over, once it no longer applies. `examples/vraagtypen` shows the block in a
 dialog the candidate closes: nothing to change.
 Evidence: read from `examples/formatief/index.html:92-96` and `vraagtypen/index.html:97`, not run
+
+### Modal feedback shows inline when the candidate comes back
+
+Status: a change in behaviour, towards QTI
+Members: `qc-item-feedback-show`, `qti-modal-feedback`
+Do: nothing. In the review of `examples/wikiwijs-formative` a question with modal feedback opened its dialog
+again on every visit; it now shows the feedback inline below the question.
+Evidence: seen in the page with a modal feedback question (2026-12-22)

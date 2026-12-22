@@ -2150,6 +2150,8 @@ export class QtiModalFeedback extends QtiFeedback {
     // (undocumented)
     connectedCallback(): void;
     // (undocumented)
+    disconnectedCallback(): void;
+    // (undocumented)
     protected feedbackHidden(): void;
     protected feedbackShowing(): boolean;
     // (undocumented)
