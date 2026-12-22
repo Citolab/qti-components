@@ -71,7 +71,7 @@ other; 3 needs 2 only for the formative test; 4 needs 3.
 
 ### 1. A closed interaction takes no input
 
-- [ ] The PCI, the slider and the custom interaction refuse input while `disabled`, also when the item
+- [x] The PCI, the slider and the custom interaction refuse input while `disabled`, also when the item
       arrives closed (a restored state). This is the first step of 10.x in ROADMAP.md, pulled forward:
       closing more items (step 2) would otherwise expose it more often.
 

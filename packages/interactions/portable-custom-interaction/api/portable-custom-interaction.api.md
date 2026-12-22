@@ -9,6 +9,7 @@ import type { Cardinality } from '@qti-components/base';
 import type { CSSResultGroup } from 'lit';
 import { Interaction } from '@qti-components/base';
 import type { ItemContext } from '@qti-components/base';
+import type { PropertyValues } from 'lit';
 import type { QtiContext } from '@qti-components/base';
 import type { RecordValue } from '@qti-components/base';
 import { TemplateResult } from 'lit';
@@ -72,6 +73,7 @@ export class QtiPortableCustomInteraction extends Interaction {
     status: PciInteractionStatus;
     // (undocumented)
     static styles: CSSResultGroup;
+    protected updated(changed: PropertyValues): void;
     // (undocumented)
     useDefaultPaths: boolean;
     // (undocumented)

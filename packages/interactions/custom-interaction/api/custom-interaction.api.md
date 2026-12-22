@@ -6,6 +6,7 @@
 
 import type { CSSResultGroup } from 'lit';
 import { Interaction } from '@qti-components/base';
+import type { PropertyValues } from 'lit';
 import { TemplateResult } from 'lit';
 
 // @public
@@ -39,6 +40,7 @@ export class QtiCustomInteraction extends Interaction {
     setupCES(): Promise<void>;
     // (undocumented)
     static styles: CSSResultGroup;
+    protected updated(changed: PropertyValues): void;
     validate(): boolean;
 }
 

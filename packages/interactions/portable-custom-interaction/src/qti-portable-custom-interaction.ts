@@ -22,7 +22,7 @@ import {
 } from './record-response';
 import requireJsSource from './vendor/require-js';
 
-import type { CSSResultGroup } from 'lit';
+import type { CSSResultGroup, PropertyValues } from 'lit';
 import type { BaseType, Cardinality, ItemContext, QtiContext } from '@qti-components/base';
 import type { RecordValue } from '@qti-components/base';
 import type { PciInteractionStatus, PciResponseDeclaration, QtiVariableJSON, ResponseVariableType } from './interface';
@@ -665,6 +665,16 @@ export class QtiPortableCustomInteraction extends Interaction {
   }
 
   /**
+   * A closed PCI keeps its answer: its iframe is inert (no pointer, no keyboard, no focus), and an
+   * answer it still reports while closed is not published. QTI sets no state for this; the item
+   * decides what is closed (info model §2.3), so the host side enforces it, whatever the PCI does.
+   */
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    if (this.iframe) this.iframe.inert = this.disabled;
+  }
+
+  /**
    * IFRAME MODE: Handle iframe messages
    */
   protected handleIframeMessage = (event: MessageEvent) => {
@@ -719,6 +729,8 @@ export class QtiPortableCustomInteraction extends Interaction {
         break;
 
       case 'interactionChanged': {
+        // Closed: the candidate's answer is kept as it was, whatever the PCI reports.
+        if (this.disabled) break;
         const raw = data?.params?.value;
         const converted = raw && typeof raw === 'object' ? this.#convertQtiVariableJSON(raw as QtiVariableJSON) : null;
         this.#takeValidity(data?.params);
@@ -782,6 +794,7 @@ export class QtiPortableCustomInteraction extends Interaction {
     this._interactionReady = false;
     this.#pciHeardFrom = false;
     this.iframe = document.createElement('iframe');
+    this.iframe.inert = this.disabled;
     this.iframe.id = `pci-iframe-${this.responseIdentifier}`;
     // Named by `title` only, and no `role="application"`: the frame keeps its native role, so
     // browse-mode navigation by headings and landmarks still works (roadmap 6, C1 and C2).

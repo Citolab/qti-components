@@ -6,7 +6,7 @@ import { removeDoubleSlashes } from '@qti-components/base/internal';
 
 import styles from './qti-custom-interaction.styles';
 
-import type { CSSResultGroup } from 'lit';
+import type { CSSResultGroup, PropertyValues } from 'lit';
 
 /**
  * CES (Custom Element Standard) Custom Interaction Support
@@ -527,10 +527,24 @@ export class QtiCustomInteraction extends Interaction {
     }
   }
 
+  /**
+   * A closed interaction's iframe is inert: no pointer, no keyboard, no focus. Its answers are dropped
+   * in `handlePostMessage` while disabled.
+   */
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    // The iframe is the candidate's surface: inert while disabled, so it takes neither pointer nor
+    // keyboard input, and it is not focusable.
+    const iframe = this.shadowRoot?.querySelector<HTMLIFrameElement>('#pciContainer');
+    if (iframe) iframe.inert = this.disabled;
+  }
+
   handlePostMessage(event: MessageEvent) {
     const { type, data } = event.data;
     switch (type) {
       case 'setResponse':
+        // A closed interaction takes no answer, also when its iframe still reports one.
+        if (this.disabled) break;
         if (data === null || !(Array.isArray(data) && data.length === 1 && data[0] === '')) {
           this.#rawResponse = data;
           this.saveResponse(data);

@@ -373,11 +373,9 @@ before 10.0 (its Q2). N4 needs the basic profile, an experiment after 10.0.
 
 From "Found" (see [roadmap-found.md](roadmap-found.md)):
 
-- moved into 10.0 with [show-solution.md](show-solution.md) step 1 (2026-12-22): the slider, the PCI and the custom interaction take
-  input while `disabled`. The slider's mouse and touch handlers never read it, the PCI locks only
-  on an explicit `disable()`, and the custom interaction reads it nowhere; so a resumed item whose
-  attempts are used still takes an answer there. Found writing the fix for its choices, where the
-  other interactions were read (not run) and do refuse input;
+- built 2026-12-22 as [show-solution.md](show-solution.md) step 1 (Q-77): the slider, the PCI and the custom interaction
+  refuse input while `disabled`, also when the item arrives closed; they took it before. Left open: keyboard on the
+  slider (it has none), `readonly`, and assistive technology reading a closed PCI's answer.
 - the lifecycle, time and position move onto the live `DeliveryState` (T8d2), and the
   characterization spec `qti-test-state-json.spec.ts` is rewritten once a public way to answer an
   item exists;
