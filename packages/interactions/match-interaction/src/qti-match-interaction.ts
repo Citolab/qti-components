@@ -112,7 +112,11 @@ export class QtiMatchInteraction extends DragDropSlottedSortableMixin(
   }
   set response(val: string[]) {
     if (!this.classList.contains('qti-match-tabular')) super.response = val;
-    else this._response = val;
+    else {
+      this._response = val;
+      // As in drag-and-drop: a restored or host-written response changes validity like an answer does.
+      if (this.hasUpdated) this.validate();
+    }
   }
 
   // Tabular mode is a pure radio/checkbox grid — drag-drop has no role there, so the choices
@@ -233,6 +237,8 @@ export class QtiMatchInteraction extends DragDropSlottedSortableMixin(
     }
 
     this.requestUpdate();
+    // As after a drop: too many shows at once, too few waits for a submit.
+    this.reportValidity({ trigger: 'change' });
     this.dispatchEvent(
       new CustomEvent<ResponseInteraction>('qti-interaction-response', {
         bubbles: true,
@@ -245,12 +251,12 @@ export class QtiMatchInteraction extends DragDropSlottedSortableMixin(
     );
   };
 
-  validate(): boolean {
-    if (this.class.split(' ').includes('qti-match-tabular')) {
-      return this.response?.length === this.sourceChoices.length;
-    } else {
-      return super.validate();
-    }
+  /** A tabular answer is a checked cell, not a placed chip: `qti-match-tabular` only changes the look. */
+  public override totalAssociationsFromState(): number {
+    if (!this.classList.contains('qti-match-tabular')) return super.totalAssociationsFromState();
+    // A single-cardinality response may be restored as a string.
+    const response = this._response;
+    return Array.isArray(response) ? response.length : response ? 1 : 0;
   }
 
   /** Extension hook for packages that add visual state tokens to tabular cells. */

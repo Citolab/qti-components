@@ -20,7 +20,7 @@ import type { CSSResultGroup } from 'lit';
  * @attr {string} response-identifier - Required. Identifier of the bound response variable.
  * @attr {number} [max-associations=1] - Maximum gaps that may be filled across the whole
  *   interaction; `0` means unlimited.
- * @attr {number} [min-associations=1] - Minimum filled gaps for a valid response.
+ * @attr {number} [min-associations=0] - Minimum filled gaps for a valid response; at 0 an empty one is valid.
  * @attr {boolean} [shuffle=false] - Requests shuffling of the `qti-gap-text` sources. Applied
  *   by the transform pipeline (`qti-transformers`), not by this element.
  * @attr {'qti-choices-top'|'qti-choices-bottom'|'qti-choices-left'|'qti-choices-right'} class -

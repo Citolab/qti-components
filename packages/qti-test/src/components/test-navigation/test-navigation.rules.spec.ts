@@ -25,8 +25,15 @@ const testMarkup = ({
   navigationMode = 'linear',
   maxAttempts = 1,
   showFeedback = false,
-  allowSkipping = true
-}: { navigationMode?: string; maxAttempts?: number; showFeedback?: boolean; allowSkipping?: boolean } = {}) => html`
+  allowSkipping = true,
+  validateResponses = false
+}: {
+  navigationMode?: string;
+  maxAttempts?: number;
+  showFeedback?: boolean;
+  allowSkipping?: boolean;
+  validateResponses?: boolean;
+} = {}) => html`
   <qti-test>
     <test-navigation>
       <test-end-attempt id="end-1" item="ITEM-1">Nakijken</test-end-attempt>
@@ -38,6 +45,7 @@ const testMarkup = ({
                 max-attempts=${maxAttempts}
                 show-feedback=${showFeedback ? 'true' : nothing}
                 allow-skipping=${allowSkipping ? nothing : 'false'}
+                validate-responses=${validateResponses ? 'true' : nothing}
               ></qti-item-session-control>
               <qti-assessment-item-ref identifier="ITEM-1" href="items/item-1.xml"></qti-assessment-item-ref>
               <qti-assessment-item-ref identifier="ITEM-2" href="items/item-2.xml"></qti-assessment-item-ref>
@@ -89,14 +97,14 @@ describe('test-navigation reads the item session rules', () => {
       ?.variables.find(v => v.identifier === 'numAttempts')?.value;
   const feedback = () => item('ITEM-1').querySelector('qti-feedback-block') as HTMLElement & { showStatus: string };
 
-  const mount = async (markup: TemplateResult, state?: QtiTestState) => {
+  const mount = async (markup: TemplateResult, state?: QtiTestState, doc = itemDoc('ITEM-1')) => {
     host = document.createElement('div');
     render(markup, host);
     qtiTest = host.querySelector('qti-test') as QtiTest;
     if (state) qtiTest.state = state;
     document.body.append(host);
     await settle();
-    itemRef('ITEM-1').xmlDoc = itemDoc('ITEM-1');
+    itemRef('ITEM-1').xmlDoc = doc;
     qtiTest[SESSION_CONTEXT] = {
       ...qtiTest[SESSION_CONTEXT],
       navPartId: 'P1',
@@ -142,6 +150,49 @@ describe('test-navigation reads the item session rules', () => {
     expect(failures[0].detail.details).toMatchObject({ reason: 'allow-skipping', itemId: 'ITEM-1' });
     expect(qtiTest[SESSION_CONTEXT].navItemRefId).toBe('ITEM-1');
     expect(variable('ITEM-1', 'numAttempts')).toBe('0');
+  });
+
+  // §7.19: `validate-responses` refuses a response the interaction's constraints refuse, and an empty
+  // one breaks none here; `allow-skipping` is the setting that refuses an empty item.
+  it.each([
+    ['text entry', '<p><qti-text-entry-interaction response-identifier="RESPONSE"></qti-text-entry-interaction></p>'],
+    [
+      'tabular match',
+      `<qti-match-interaction response-identifier="RESPONSE" class="qti-match-tabular" max-associations="2">
+        <qti-simple-match-set>
+          <qti-simple-associable-choice identifier="A" match-max="1">A</qti-simple-associable-choice>
+          <qti-simple-associable-choice identifier="B" match-max="1">B</qti-simple-associable-choice>
+        </qti-simple-match-set>
+        <qti-simple-match-set>
+          <qti-simple-associable-choice identifier="T" match-max="2">T</qti-simple-associable-choice>
+        </qti-simple-match-set>
+      </qti-match-interaction>`
+    ],
+    ['upload', '<qti-upload-interaction response-identifier="RESPONSE"></qti-upload-interaction>']
+  ])('lets an empty %s be checked with validate-responses, and not with allow-skipping="false"', async (_, body) => {
+    const doc = () =>
+      document.createRange().createContextualFragment(`
+        <qti-assessment-item identifier="Q" title="Q" adaptive="false" time-dependent="false">
+          <qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="string"></qti-response-declaration>
+          <qti-item-body>${body}</qti-item-body>
+        </qti-assessment-item>`);
+    const endAttempt = () => host.querySelector<TestEndAttempt>('#end-1')!;
+    const click = async () => {
+      endAttempt().click();
+      await settle();
+      return variable('ITEM-1', 'numAttempts');
+    };
+
+    await mount(testMarkup({ navigationMode: 'nonlinear', validateResponses: true }), undefined, doc());
+    expect(await click()).toBe('1');
+    host.remove();
+
+    await mount(
+      testMarkup({ navigationMode: 'nonlinear', validateResponses: true, allowSkipping: false }),
+      undefined,
+      doc()
+    );
+    expect(await click()).toBe('0');
   });
 
   it('ends no attempt when a state is restored in a linear part, through state', async () => {

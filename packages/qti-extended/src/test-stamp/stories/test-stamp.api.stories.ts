@@ -278,10 +278,11 @@ export const ItemFieldsFollowTheCandidate: Story = {
 };
 
 /**
- * `valid` says whether the item's answer is valid: every interaction answered. This item has a choice
- * and a text entry, so it is valid only when both are.
+ * `valid` says whether the responses meet the interactions' constraints, `isDefaultResponse` whether
+ * anything was answered. This item has a choice and a text entry and asks for neither, so it is valid
+ * from the start and answered once one of them is.
  */
-export const ValidIsTrueOnceEveryInteractionIsAnswered: Story = {
+export const ValidIsAboutConstraintsNotAboutAnswers: Story = {
   render: () =>
     html`<qti-test navigate="item" src=${GETTING_STARTED_TEST}>
       <test-navigation>
@@ -289,7 +290,7 @@ export const ValidIsTrueOnceEveryInteractionIsAnswered: Story = {
         <test-stamp>
           <template>
             <template type="repeat" repeat="{{ activeTestpart.items }}">
-              <p>{{ item.identifier }} valid {{ item.valid }}</p>
+              <p>{{ item.identifier }} valid {{ item.valid }}, answered {{ !item.isDefaultResponse }}</p>
             </template>
           </template>
         </test-stamp>
@@ -299,17 +300,16 @@ export const ValidIsTrueOnceEveryInteractionIsAnswered: Story = {
     const canvas = within(canvasElement);
     await canvas.findByShadowText('Which energy source does photosynthesis use?', {}, { timeout: 10000 });
 
-    /** What the stamp shows for the item's `valid`. */
-    const valid = () => canvas.getByText(/^GS-photosynthesis valid/).textContent;
+    /** What the stamp shows for the item. */
+    const shown = () => canvas.getByText(/^GS-photosynthesis valid/).textContent;
 
-    await step('The candidate chooses Light: the text entry is still empty, so the answer is not valid', async () => {
-      await userEvent.click(await canvas.findByShadowText('Light'));
-      await waitFor(() => expect(valid()).toMatch(/valid false/));
+    await step('Nothing answered yet: the item asks for no minimum, so it is valid', async () => {
+      await waitFor(() => expect(shown()).toMatch(/valid true, answered false/));
     });
 
-    await step('The candidate types oxygen: both interactions are answered, the answer is valid', async () => {
-      await userEvent.type(canvas.getByShadowRole('textbox'), 'oxygen');
-      await waitFor(() => expect(valid()).toMatch(/valid true/));
+    await step('The candidate chooses Light and leaves the text entry empty: answered, and still valid', async () => {
+      await userEvent.click(await canvas.findByShadowText('Light'));
+      await waitFor(() => expect(shown()).toMatch(/valid true, answered true/));
     });
   }
 };

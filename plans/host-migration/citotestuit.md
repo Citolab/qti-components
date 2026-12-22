@@ -1094,6 +1094,22 @@ where the player adds its other listeners:
 literal characters); an item's own `data-prompt` is kept.
 Evidence: read from `frontend/packages/ui/src/assessment-player/AssessmentPlayerView.tsx:101` (the survey above), not run
 
+### An empty answer is valid unless the item sets a minimum
+
+Status: a change in behaviour, towards QTI
+Members: `valid` in `<test-stamp>` and `computedContext`, `isDefaultResponse`, `validate-responses`;
+`qti-text-entry-interaction`, `qti-gap-match-interaction`, `qti-graphic-gap-match-interaction`,
+`qti-associate-interaction`, `qti-match-interaction` (`qti-match-tabular`), `qti-upload-interaction`,
+`qti-custom-interaction`, `qti-portable-custom-interaction`
+Do: nothing in code. The question header reads `isDefaultResponse`
+(`frontend/packages/ui/src/assessment-player/questionHeader.ts:15`): an answer that was given and emptied
+(a cleared gap match) now shows as not started. For the rest, an item with two questions of which one is answered now counts as answered with
+`valid && !isDefaultResponse`; before, an empty text entry, gap match, associate or PCI kept `valid` false.
+An answer that was given and emptied counts as not answered again. A tabular match follows
+`max-associations` (1 by default): an item with more rows sets it. To refuse an empty item use
+`allow-skipping="false"`.
+Evidence: read from the PrototypesQTI checkout, not run
+
 ## Not in the library, still in the host
 
 - `item.resetInteractions` no longer exists; the host already calls it with `?.`.

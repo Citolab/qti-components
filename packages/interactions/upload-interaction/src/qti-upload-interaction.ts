@@ -35,8 +35,9 @@ export class QtiUploadInteraction extends Interaction {
     this.saveResponse(null);
   }
 
+  /** QTI gives upload no constraint: whether it may stay empty is the session control's `allow-skipping`. */
   validate(): boolean {
-    return this.#base64 !== null; // Ensure the Base64 string is set
+    return true;
   }
 
   get response(): string | null {

@@ -10,6 +10,19 @@ when the changesets version commit lands, `Unreleased` becomes that version.
 
 ## Unreleased
 
+An empty answer is valid unless the item sets a minimum (`qti-decisions.md` Q-76).
+
+| Replace                                                                                                                                    | With                                                                                                            | Why                                                                                                       |
+| ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `validate-responses="true"` to refuse an unanswered text entry, gap match, graphic gap match, associate, upload, custom interaction or PCI | `allow-skipping="false"` on `qti-item-session-control` (a whole item), or `min-associations` on the interaction | `validate-responses` checks the interaction's constraints, and these set none (info model §7.19).         |
+| `valid` read as "answered"                                                                                                                 | `!isDefaultResponse`, or `valid && !isDefaultResponse`                                                          | An empty answer can be valid. An item with one of its two questions answered now counts as answered.      |
+| a `qti-match-tabular` with no `max-associations` and more than one row to answer                                                           | `max-associations="0"` or the real limit                                                                        | QTI's default is 1 (§5.89). A table ignored it; one answer too many is now invalid and shows its message. |
+| a `qti-match-tabular` that relied on an answer in every row                                                                                | `min-associations` with the number of rows                                                                      | The class is presentation; it no longer asks for complete rows.                                           |
+
+`isDefaultResponse` is true again once the candidate empties a multiple response (a chip taken out of the only
+gap); it stayed false. A PCI whose `checkValidity()` gives false makes the item invalid from the moment it has
+loaded, and one that gives undefined is valid.
+
 Custom validation messages by QTI's names only (#611). Nothing for the host's code; check the items.
 
 | Replace                                                                                                           | With                                                         | Why                                                                                                                                  |

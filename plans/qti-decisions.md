@@ -1310,3 +1310,33 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Rejected:** counting each map entry once. `{York, york}` would score once, but §7.22 counts values,
   not entries; for areas QTI does say it per area (§2.11.1.6), and not here.
 - **Recorded also in:** `packages/qti-processing/src/distinct-values.ts`, `qti-map-response.spec.ts`
+
+### Q-76: Without a minimum an empty response is valid
+
+- **Kind:** silent (gap match, graphic gap match); the rest is what QTI gives
+- **Decided:** 2026-12-22, user
+- **QTI:** info model §7.19: `validate-responses` refuses a response that "does not satisfy the constraints
+  imposed by the interaction", and `allow-skipping` is the separate setting for no response. §5.57 and
+  §5.60: "If min-associations is 0 then the candidate is not required to make any associations." The XSD
+  gives `min-associations` the default 0 on associate and match, and none on gap match, graphic gap match
+  and graphic associate. §5.162 gives text entry no minimum, only `pattern-mask`, which "the candidate's
+  response must match in order to be considered valid". §5.89: `max-associations` is 1 by default, and
+  `qti-match-tabular` is presentation (shared vocabulary §1.2.8.2). Implementation guide §3.7.19.3: a PCI's
+  `checkValidity()` is optional and gives undefined when it has no constraints or cannot tell yet.
+- **Open in QTI:** the minimum of a gap match or graphic gap match that does not write one, and whether an
+  empty text entry must match its `pattern-mask`.
+- **We do:** no attribute is no constraint, so gap match and graphic gap match read 0, as graphic associate
+  and position object already did for the same gap in the XSD. An empty text entry is NULL and has nothing
+  to match, as in extended text (Q-55). Text entry, upload and custom interactions are never invalid for
+  being empty. A tabular match counts its checked cells against `min-associations` and `max-associations`
+  like any match, with QTI's defaults 0 and 1. A PCI is invalid only while its own `checkValidity()` (or the
+  `valid` of its event) says false; that verdict is asked for once it has loaded too, and undefined takes an
+  earlier one back. Order keeps its own rule (Q-2: without `min-choices` every choice is required).
+- **Rejected:** keeping 1 for gap match (it refuses an empty answer the item never asked for, which is
+  `allow-skipping`'s to do); one answer per row in a tabular match (a class would change validity); a
+  tabular maximum only when the item writes one (a deviation from the default in §5.89, although
+  Kennisnet's `ITEM010` leaves it out with three rows).
+- **Before:** 10.0 prereleases and 9.x treated empty as invalid here. For text entry, PR #496 made NULL do
+  what the empty string did; it gave no QTI reason.
+- **Recorded also in:** the `.forms` stories of these interactions, `pci-validity.spec.ts`,
+  `test-navigation.rules.spec.ts`; `plans/host-migration/upgrades.md`

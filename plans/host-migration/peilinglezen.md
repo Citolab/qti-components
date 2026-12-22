@@ -660,6 +660,19 @@ an old name is not sent, not handled, not read; a removed property is simply not
 
 Evidence: counted by searching the imports and source (2026-12-18), not run
 
+### An empty answer is valid unless the item sets a minimum
+
+Status: a change in behaviour, towards QTI
+Members: `valid` in `<test-stamp>` and `computedContext`, `isDefaultResponse`, `validate-responses`;
+`qti-text-entry-interaction`, `qti-gap-match-interaction`, `qti-graphic-gap-match-interaction`,
+`qti-associate-interaction`, `qti-match-interaction` (`qti-match-tabular`), `qti-upload-interaction`,
+`qti-custom-interaction`, `qti-portable-custom-interaction`
+Do: nothing for the 16 custom interactions: they have their own `validate()`. Where the player
+counts answered questions, an item with two questions of which one is answered now counts as answered with
+`valid && !isDefaultResponse`; before, an empty text entry, gap match, associate or PCI kept `valid` false.
+An answer that was given and emptied counts as not answered again. To refuse an empty item use `allow-skipping="false"`.
+Evidence: read from the PrototypesQTI checkout, not run
+
 ## Open
 
 - Deep `/exports/*` imports are internal. Documented entry points for `Interaction` and the

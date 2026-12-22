@@ -103,7 +103,8 @@ export const DragDropSlottedMixin = <T extends Constructor<Interaction>>(
      * If any of the three is ever wanted for real, it should come back as an attribute (like
      * `auto-size-dropzones`) or through `configContext`, not as a private object nobody can reach.
      */
-    @property({ type: Number, reflect: true, attribute: 'min-associations' }) minAssociations = 1;
+    /** QTI's default is 0 where it gives one (associate, match); gap match reads the same (qti-decisions.md, Q-76). */
+    @property({ type: Number, reflect: true, attribute: 'min-associations' }) minAssociations = 0;
 
     @property({ type: Number, reflect: true, attribute: 'max-associations' }) maxAssociations = 0;
 

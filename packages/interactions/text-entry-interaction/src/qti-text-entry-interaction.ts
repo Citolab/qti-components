@@ -22,7 +22,7 @@ import type { ValidityTrigger } from '@qti-components/base';
  * @attr {string} response-identifier - Required. Identifier of the bound response variable.
  * @attr {number} expected-length - Hint at the expected answer length; drives the rendered
  *   field width and the input's `maxlength`.
- * @attr {string} pattern-mask - Regular expression the value must match to be valid.
+ * @attr {string} pattern-mask - Regular expression the value must match to be valid. An empty field is valid.
  * @attr {string} placeholder-text - Placeholder shown while the field is empty.
  * @attr {string} data-patternmask-message - Custom validation message shown when
  *   `pattern-mask` fails. Part of the QTI shared interaction vocabulary.
@@ -83,7 +83,8 @@ export class QtiTextEntryInteraction extends Interaction {
 
     // pattern-mask is checked here, not through the `pattern` attribute: the browser compiles that
     // with the v flag and rejects valid XML Schema regex (a hyphen at the end of a class). An empty
-    // value is left to the empty-response check below.
+    // value is NULL, which has nothing to match: QTI gives text entry no minimum (info model §5.162), and
+    // whether it may stay empty is the session control's `allow-skipping`.
     if (isValid && this.patternMask && this._input.value !== '') {
       if (!matchesPatternMask(this.patternMask, this._input.value)) {
         isValid = false;
@@ -92,18 +93,11 @@ export class QtiTextEntryInteraction extends Interaction {
       }
     }
 
-    let kind: 'min' | 'other' = 'other';
-    // An empty response is NULL (the value setter stores '' as null), so test for both.
-    if (isValid && !this.response) {
-      isValid = false;
-      kind = 'min';
-    }
-
     if (!isValid && !validityMessage) {
       validityMessage = this._input.validationMessage || 'Invalid value.';
     }
 
-    this.setInteractionValidity(isValid, validityMessage, this._input, { suppressInline: true, kind });
+    this.setInteractionValidity(isValid, validityMessage, this._input, { suppressInline: true });
     return isValid;
   }
 

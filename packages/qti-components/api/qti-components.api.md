@@ -1217,7 +1217,6 @@ export class QtiCustomInteraction extends Interaction {
     setupCES(): Promise<void>;
     // (undocumented)
     static styles: CSSResultGroup;
-    // (undocumented)
     validate(): boolean;
 }
 
@@ -2063,8 +2062,7 @@ export class QtiMatchInteraction extends QtiMatchInteraction_base {
     static styles: CSSResultGroup;
     // (undocumented)
     protected targetChoices: QtiSimpleAssociableChoice[];
-    // (undocumented)
-    validate(): boolean;
+    totalAssociationsFromState(): number;
     // (undocumented)
     protected willUpdate(changed: PropertyValues): void;
 }
@@ -3096,7 +3094,6 @@ export class QtiUploadInteraction extends Interaction {
     set response(base64: string | null);
     // (undocumented)
     static styles: CSSResultGroup;
-    // (undocumented)
     validate(): boolean;
 }
 

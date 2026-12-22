@@ -58,8 +58,7 @@ export class QtiMatchInteraction extends QtiMatchInteraction_base {
     static styles: CSSResultGroup;
     // (undocumented)
     protected targetChoices: QtiSimpleAssociableChoice[];
-    // (undocumented)
-    validate(): boolean;
+    totalAssociationsFromState(): number;
     // (undocumented)
     protected willUpdate(changed: PropertyValues): void;
 }

@@ -267,12 +267,15 @@ function isSkipped(itemContext: ItemContext | undefined): boolean {
   return Boolean(responses?.length) && isDefaultResponse(itemContext);
 }
 
-/** Every response still holds its default (or the base type's empty value): nothing answered. */
+/**
+ * Every response still holds its default (or the base type's empty value) or is NULL: nothing answered.
+ * An emptied container and an empty string are NULL (info model §2.11.3.34).
+ */
 function isDefaultResponse(itemContext: ItemContext | undefined): boolean {
   const responseVariables =
     itemContext?.variables?.filter(v => v.type === 'response' && v.identifier !== 'numAttempts') || [];
   return responseVariables.every(v => {
-    if (v.value === undefined || v.value === null) return true;
+    if (v.value === undefined || v.value === null || v.value.length === 0) return true;
     let fallbackValue: string;
     switch (v.baseType) {
       case 'integer':

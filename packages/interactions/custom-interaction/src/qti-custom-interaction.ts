@@ -572,21 +572,8 @@ export class QtiCustomInteraction extends Interaction {
     }
   }
 
+  /** The CES API has no validity call: whether it may stay empty is the session control's `allow-skipping`. */
   validate(): boolean {
-    if (!this.#rawResponse) {
-      return false;
-    }
-    if (Array.isArray(this.#rawResponse)) {
-      if (this.#rawResponse.length === 0) {
-        return false;
-      }
-      // check if one of the values has a value
-      for (const value of this.#rawResponse) {
-        if (value !== '' && value !== null) {
-          return true;
-        }
-      }
-    }
     return true;
   }
 

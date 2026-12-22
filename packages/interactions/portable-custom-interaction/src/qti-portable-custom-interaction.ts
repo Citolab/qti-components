@@ -511,16 +511,18 @@ export class QtiPortableCustomInteraction extends Interaction {
     }
   }
 
-  #hasNonEmptyResponse(): boolean {
-    if (this.response === null || this.response === undefined) return false;
-    if (isRecordValue(this.response)) {
-      return Object.values(this.response).some(v => v !== '' && v !== null && v !== undefined);
+  /**
+   * Takes over what the PCI says of its own validity. `checkValidity()` is optional and gives
+   * undefined when there is nothing to say (implementation guide §3.7.19.3), so a message without a
+   * boolean also clears an earlier verdict.
+   */
+  #takeValidity(params: { valid?: unknown; customValidity?: unknown } | undefined): void {
+    this.#pciValidity = typeof params?.valid === 'boolean' ? params.valid : null;
+    if (typeof params?.customValidity === 'string') {
+      this.#pciCustomValidityMessage = params.customValidity;
+    } else if (this.#pciValidity !== false) {
+      this.#pciCustomValidityMessage = '';
     }
-    if (Array.isArray(this.response)) {
-      if (this.response.length === 0) return false;
-      return this.response.some(v => v !== '' && v !== null && v !== undefined);
-    }
-    return this.response !== '';
   }
 
   #setInteractionValidity(isValid: boolean, customMessage?: string): void {
@@ -530,7 +532,8 @@ export class QtiPortableCustomInteraction extends Interaction {
   }
 
   validate(): boolean {
-    const isValid = typeof this.#pciValidity === 'boolean' ? this.#pciValidity : this.#hasNonEmptyResponse();
+    // Only the PCI constrains its response; an empty one is `allow-skipping`'s to refuse.
+    const isValid = this.#pciValidity ?? true;
     this.#setInteractionValidity(isValid, this.#pciCustomValidityMessage);
     return isValid;
   }
@@ -674,6 +677,9 @@ export class QtiPortableCustomInteraction extends Interaction {
     switch (data.method) {
       case 'iframeReady':
         this._interactionReady = true;
+        // The verdict before the candidate's first answer; the item reads it on the event below.
+        this.#takeValidity(data.params);
+        this.validate();
         this.#initializeInteraction();
         this.#processPendingMessages();
         this.dispatchEvent(
@@ -705,18 +711,7 @@ export class QtiPortableCustomInteraction extends Interaction {
       case 'interactionChanged': {
         const raw = data?.params?.value;
         const converted = raw && typeof raw === 'object' ? this.#convertQtiVariableJSON(raw as QtiVariableJSON) : null;
-        const pciValid = typeof data?.params?.valid === 'boolean' ? (data.params.valid as boolean) : null;
-        const pciCustomValidity =
-          typeof data?.params?.customValidity === 'string' ? (data.params.customValidity as string) : null;
-        if (pciValid !== null) {
-          this.#pciValidity = pciValid;
-          if (pciValid && pciCustomValidity === null) {
-            this.#pciCustomValidityMessage = '';
-          }
-        }
-        if (pciCustomValidity !== null) {
-          this.#pciCustomValidityMessage = pciCustomValidity;
-        }
+        this.#takeValidity(data?.params);
         // PCI state "should" be an opaque string, but a lot of existing PCIs (including the
         // IMS conformance examples) return a structured object from getState().
         //
@@ -1417,11 +1412,24 @@ export class QtiPortableCustomInteraction extends Interaction {
               },
 
               notifyReady: function () {
+                // The PCI may constrain its response before the candidate gives one.
+                let valid;
+                let customValidity;
+                try {
+                  valid = this.pciInstance?.checkValidity?.();
+                  customValidity = this.pciInstance?.getCustomValidity?.();
+                } catch (e) {
+                  // Keep undefined: a PCI that can not tell yet has no verdict.
+                }
                 window.parent.postMessage(
                   {
                     source: 'qti-pci-iframe',
                     responseIdentifier: this.responseIdentifier,
-                    method: 'iframeReady'
+                    method: 'iframeReady',
+                    params: {
+                      valid: typeof valid === 'boolean' ? valid : undefined,
+                      customValidity: typeof customValidity === 'string' ? customValidity : undefined
+                    }
                   },
                   '*'
                 );
