@@ -1217,7 +1217,6 @@ export class QtiCustomInteraction extends Interaction {
     setupCES(): Promise<void>;
     // (undocumented)
     static styles: CSSResultGroup;
-    // (undocumented)
     protected updated(changed: PropertyValues): void;
     validate(): boolean;
 }
