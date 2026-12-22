@@ -1,5 +1,23 @@
 # @citolab/qti-components
 
+## 10.0.0-next.101
+
+### Minor Changes
+
+- [#624](https://github.com/Citolab/qti-components/pull/624) [`6fcdfae`](https://github.com/Citolab/qti-components/commit/6fcdfaef0201bd91c7b7a4762c3c97dc5824670e) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-modal-feedback` opens its dialog only right after response processing. When the candidate comes back to the question, or a saved state is restored, feedback that still applies shows inline below the question, without a dialog to close; before, the dialog opened over the question on every visit. The next attempt opens the dialog again. `qc-item-feedback-show` and `qc-item-feedback-hidden` are unchanged.
+
+  Host notes: `plans/host-migration/kennisnet.md`, `plans/host-migration/qti-player.md` → "Modal feedback shows inline when the candidate comes back".
+
+### Patch Changes
+
+- [#625](https://github.com/Citolab/qti-components/pull/625) [`5284383`](https://github.com/Citolab/qti-components/commit/52843832fe96db8d758ec0abbbf2493a5bbee58e) Thanks [@herrKlein](https://github.com/herrKlein)! - Operators treat NULL as QTI does. `qti-match` gives NULL for an unanswered question, an emptied field or a missing correct response, where it gave false, logged an error or threw. `qti-not`, `qti-and` and `qti-or` give NULL when a NULL operand decides the result, so `qti-not` around the match of an unanswered question is no longer true. `qti-any-n` gives true or false when the other operands decide it. An empty container is NULL, like an empty string, also for `qti-is-null`; `qti-sum` no longer counts an empty string as 0, and `qti-string-match`, `qti-equal-rounded`, `qti-member` and `qti-delete` give NULL for a NULL operand.
+
+  Three bugs in the same operators: `qti-not` read the value `false` as true, `qti-match` took `{A,A,B}` and `{A,B,B}` for the same multiple response, and the result of a `qti-and` was lost in the operator around it.
+
+  `qti-map-response` and `qti-map-response-point` count a value that occurs more than once in a response once.
+
+  Scores, and the route through a test with pre-conditions or branch rules, can change for unanswered questions: see `plans/host-migration/upgrades.md`.
+
 ## 10.0.0-next.100
 
 ### Patch Changes

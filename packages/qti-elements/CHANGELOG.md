@@ -1,5 +1,13 @@
 # @qti-components/elements
 
+## 2.0.0-next.27
+
+### Minor Changes
+
+- [#624](https://github.com/Citolab/qti-components/pull/624) [`6fcdfae`](https://github.com/Citolab/qti-components/commit/6fcdfaef0201bd91c7b7a4762c3c97dc5824670e) Thanks [@herrKlein](https://github.com/herrKlein)! - `qti-modal-feedback` opens its dialog only right after response processing. When the candidate comes back to the question, or a saved state is restored, feedback that still applies shows inline below the question, without a dialog to close; before, the dialog opened over the question on every visit. The next attempt opens the dialog again. `qc-item-feedback-show` and `qc-item-feedback-hidden` are unchanged.
+
+  Host notes: `plans/host-migration/kennisnet.md`, `plans/host-migration/qti-player.md` → "Modal feedback shows inline when the candidate comes back".
+
 ## 2.0.0-next.26
 
 ### Patch Changes
