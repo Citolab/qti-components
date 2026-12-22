@@ -6,6 +6,7 @@ import { computedContext } from '@qti-components/base';
 import {
   buildTestModel,
   closedByTimeUp,
+  endIndividualPart,
   endItemAttempt,
   followItemSession,
   showItemSolution,
@@ -194,7 +195,7 @@ export class TestNavigation extends LitElement {
   }
 
   /**
-   * Submits every test part with simultaneous submission that is not submitted yet, as a paper exam
+   * Submits every test part that is not submitted yet: a simultaneous one as a paper exam
    * is handed in (QTI 3 info model §2.8.2; decided 2026-12-01, `plans/host-api.md`): each item the
    * candidate opened gets its one attempt (`numAttempts` 1), the outcomes held for it and, when it is
    * not adaptive, `completionStatus` `completed`; every session closes (`submitTestPart`). The
@@ -205,12 +206,58 @@ export class TestNavigation extends LitElement {
   #submitTestParts = (): void => {
     if (!this.#model) return;
     for (const testPart of this.#model.testParts) {
-      if (testPart.submissionMode !== 'simultaneous') continue;
       const items = itemRefsInOrder(testPart.sections).map(item => item.identifier);
-      this.#submitSimultaneous(testPart.identifier, items, true);
+      if (testPart.submissionMode === 'simultaneous') this.#submitSimultaneous(testPart.identifier, items, true);
+      else this.#endIndividualPart(testPart.identifier, items);
     }
     this.requestUpdate();
   };
+
+  /**
+   * Hands in a part with individual submission (QTI 3 info model §2.2.1, Q-60): every item session of
+   * it ends, also one never opened (`endIndividualPart`). No attempt ends, so a changed answer stays
+   * unscored. The part is listed in `submittedParts`, and `qc-test-part-submitted` lists the items
+   * that had an attempt. Nothing happens for a part already handed in.
+   */
+  #endIndividualPart(testPart: string, itemRefIds: readonly string[]): void {
+    const host = this.#testHost.value;
+    if (!host || host.partSubmitted(testPart)) return;
+    const facts = this.#sessionFacts();
+    const items = itemRefIds.flatMap(identifier => {
+      const itemFacts = facts.get(identifier);
+      return itemFacts
+        ? [{ item: identifier, previous: this.#sessions.get(identifier) ?? null, facts: itemFacts }]
+        : [];
+    });
+    const ended = endIndividualPart(items);
+    if (!ended) return;
+    const attempted: string[] = [];
+    for (const { item, session } of ended.sessions) {
+      this.#sessions.set(item, session);
+      if (session.numAttempts > 0) attempted.push(item);
+    }
+    host.submitPart(testPart);
+    dispatchPublic(host, 'qc-test-part-submitted', { testPart, items: attempted });
+  }
+
+  /**
+   * A part handed in (`submitted`, from a state too) stays closed: its item sessions that a
+   * restored state or a following step left open end again, as `endIndividualPart` does.
+   */
+  #closeHandedInParts(facts: Map<string, ItemSessionFacts>): void {
+    const host = this.#testHost.value;
+    if (!host || !this.#model) return;
+    for (const testPart of this.#model.testParts) {
+      if (testPart.submissionMode !== 'individual' || !host.partSubmitted(testPart.identifier)) continue;
+      const items = itemRefsInOrder(testPart.sections).flatMap(item => {
+        const itemFacts = facts.get(item.identifier);
+        return itemFacts
+          ? [{ item: item.identifier, previous: this.#sessions.get(item.identifier) ?? null, facts: itemFacts }]
+          : [];
+      });
+      for (const { item, session } of endIndividualPart(items)?.sessions ?? []) this.#sessions.set(item, session);
+    }
+  }
 
   /**
    * Submits `itemRefIds` of one simultaneous part (`submitTestPart`): the whole part when the
@@ -478,9 +525,11 @@ export class TestNavigation extends LitElement {
 
   /** Moves every item session on for where the candidate is now. */
   #followSessions(): void {
-    for (const [identifier, facts] of this.#sessionFacts()) {
-      this.#sessions.set(identifier, followItemSession(this.#sessions.get(identifier), facts));
+    const facts = this.#sessionFacts();
+    for (const [identifier, itemFacts] of facts) {
+      this.#sessions.set(identifier, followItemSession(this.#sessions.get(identifier), itemFacts));
     }
+    this.#closeHandedInParts(facts);
   }
 
   /**

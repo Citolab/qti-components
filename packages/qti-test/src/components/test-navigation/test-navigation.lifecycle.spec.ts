@@ -197,3 +197,68 @@ describe('test-navigation keeps each item session in the lifecycle', () => {
     expect(computed('ITEM-1').rules?.done).toBe(false);
   });
 });
+
+describe('submit() closes an individual part (Q-60)', () => {
+  let host: HTMLDivElement;
+  let qtiTest: QtiTest;
+
+  const navigation = () =>
+    host.querySelector('test-navigation') as TestNavigation & { computedContext: ComputedContext };
+  const lifecycle = (identifier: string) =>
+    navigation()
+      .computedContext.testParts.flatMap(itemsInOrder)
+      .find(item => item.identifier === identifier)!.lifecycle;
+  const itemRef = (identifier: string) =>
+    qtiTest.querySelector<QtiAssessmentItemRef>(`qti-assessment-item-ref[identifier="${identifier}"]`)!;
+  const show = async (identifier: string) => {
+    for (const other of ['ITEM-1', 'ITEM-2']) itemRef(other).xmlDoc = other === identifier ? itemDoc(other) : null;
+    qtiTest[SESSION_CONTEXT] = {
+      ...qtiTest[SESSION_CONTEXT],
+      navPartId: 'P1',
+      navSectionId: 'S1',
+      navItemRefId: identifier
+    };
+    await settle();
+  };
+  const mount = async (state?: QtiTestState) => {
+    host = document.createElement('div');
+    render(testMarkup(1), host);
+    qtiTest = host.querySelector('qti-test') as QtiTest;
+    if (state) qtiTest.state = state;
+    document.body.append(host);
+    await settle();
+    await show('ITEM-1');
+  };
+
+  afterEach(() => host?.remove());
+
+  it('closes the item on screen and the one never opened, counts no attempt, and says so', async () => {
+    await mount();
+    const handedIn: unknown[] = [];
+    qtiTest.addEventListener('qc-test-part-submitted', e => handedIn.push((e as CustomEvent).detail));
+
+    expect(lifecycle('ITEM-1')).toBe('interacting');
+    expect(lifecycle('ITEM-2')).toBe('initial');
+
+    qtiTest.submit();
+    await settle();
+
+    expect(lifecycle('ITEM-1')).toBe('closed');
+    expect(lifecycle('ITEM-2')).toBe('closed');
+    expect(qtiTest.state.test.items.find(i => i.identifier === 'ITEM-1')?.variables).toEqual(
+      expect.arrayContaining([expect.objectContaining({ identifier: 'numAttempts', value: '0' })])
+    );
+    expect(qtiTest.state.session.submittedParts).toEqual(['P1']);
+    expect(handedIn).toEqual([{ testPart: 'P1', items: [] }]);
+  });
+
+  it('closes a restored part that was handed in, though the stored sessions were open', async () => {
+    await mount({
+      ...stateWith(0),
+      session: { navItemRefId: 'ITEM-1', submittedParts: ['P1'] }
+    });
+
+    expect(lifecycle('ITEM-1')).toBe('closed');
+    expect(lifecycle('ITEM-2')).toBe('closed');
+  });
+});

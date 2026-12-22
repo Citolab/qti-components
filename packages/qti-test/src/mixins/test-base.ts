@@ -47,9 +47,9 @@ export interface TestBaseInterface extends LitElement {
   holdOutcomes(itemRefID: string, outcomes: readonly { identifier: string; value: unknown }[] | null): void;
   /** @internal The outcomes held for an item, cleared as they are taken. */
   takeHeldOutcomes(itemRefID: string): { identifier: string; value: string | string[] | null }[];
-  /** @internal The simultaneous test part is handed in (or ended by a limit): listed in `submittedParts`. */
+  /** @internal A test part is handed in (`submit()`, or a limit on a simultaneous part): listed in `submittedParts`. */
   submitPart(testPart: string): void;
-  /** @internal Whether the simultaneous test part was handed in. */
+  /** @internal Whether the test part was handed in. */
   partSubmitted(testPart: string): boolean;
   /** @internal A restored state's parts handed in; replaces the live list, none clears it. */
   restoreSubmittedParts(testParts: readonly string[]): void;

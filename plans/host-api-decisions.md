@@ -8,6 +8,11 @@ that makes it (`.claude/rules/host-api.md`).
 
 ## Decided
 
+- **`submit()` closes an individual part** (2026-12-22, user; Q-60). Its item sessions end, also of
+  items never opened; no attempt ends, so an unchecked change stays unscored; `qc-test-part-submitted`
+  is sent and the part is listed in `submittedParts`. A host that calls `submit()` for an intermediate
+  score and lets the candidate go on must stop doing that. Plan: `plans/show-solution.md` step 2.
+
 - **`qc-item-feedback-hidden` also comes for feedback the host took over** (2026-12-21, user;
   asked by Kennisnet). A host that cancels `qc-item-feedback-show` shows the content itself, and
   heard when to show it but never when to take it away: when the condition turned false the

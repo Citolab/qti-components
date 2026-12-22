@@ -69,9 +69,10 @@ export const T1_L2_D1: Story = {
  * strictly equal to the amount of correctly responded AssessmentItems amongst the AssessmentTest.
  *
  * The candidate answers the first two items correctly, ending the attempt and moving on after each (the
- * test is linear with individual submission, so Next only unlocks once the attempt has ended), then presses
- * Submit, which scores the test. Each submit starts from the declared default, so the total is the count of
- * correct items and does not accumulate over submits.
+ * test is linear with individual submission, so Next only unlocks once the attempt has ended). Outcome
+ * processing runs after each ended attempt (QTI 3 info model §2.9) and starts from the declared default, so
+ * the total is the count of correct items and does not accumulate. Submit ends the test: it scores once
+ * more, and the total stays the same.
  */
 export const T9_L2_D1: Story = {
   name: 'T9-L2-D1',
@@ -95,14 +96,19 @@ export const T9_L2_D1: Story = {
 
     await step('item 1 answered correctly: SCORE_TOTAL is 1', async () => {
       await answerCorrectlyAndMoveOn(1);
-      submit.click();
       await waitFor(() => expect(scoreTotal()).toBe(1), { timeout: 5000 });
     });
 
     await step('item 2 answered correctly: SCORE_TOTAL is 2', async () => {
       await answerCorrectlyAndMoveOn(2);
-      submit.click();
       await waitFor(() => expect(scoreTotal()).toBe(2), { timeout: 5000 });
+    });
+
+    await step('Submit ends the test: SCORE_TOTAL is still 2', async () => {
+      const submitted = new Promise(resolve => test.addEventListener('qc-test-submitted', resolve, { once: true }));
+      submit.click();
+      await submitted;
+      expect(scoreTotal()).toBe(2);
     });
   }
 };

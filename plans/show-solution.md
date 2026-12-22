@@ -77,18 +77,18 @@ other; 3 needs 2 only for the formative test; 4 needs 3.
 
 ### 2. `submit()` closes the item sessions of an individual part
 
-- [ ] `submit()` ends every item session of an individual part (`endItemSession` → `closed`), also of
+- [x] `submit()` ends every item session of an individual part (`endItemSession` → `closed`), also of
       items never opened. `test-navigation` then disables them, as it does after a simultaneous
       hand-in. It happens too when the test has no outcome processing, where `submit()` returns false.
-- [ ] It ends no attempt: an answer changed since the last Nakijken stays unscored and is not
+- [x] It ends no attempt: an answer changed since the last Nakijken stays unscored and is not
       counted. QTI asks the system to make unsubmitted responses clear to the candidate; signalling them
       stays in T7.
-- [ ] The part is listed in `session.submittedParts`, so a restored state is closed again, and
+- [x] The part is listed in `session.submittedParts`, so a restored state is closed again, and
       `activeTestpart.submitted` is true. Today both are for simultaneous parts only: check every
       reader (`derive-computed-context.ts`, `live-values.ts`, `delivery-state-conversion.ts`,
       `test-navigation.ts`). `submit()` sends `qc-test-part-submitted` for it, with the items that
       had an attempt.
-- [ ] Review needs no new call: a closed item with `allow-review` true shows the
+- [x] Review needs no new call: a closed item with `allow-review` true shows the
       candidate's own responses, disabled. That is QTI's review state in everything but the name.
 
 Not here, still [T7](roadmap-qti-navigation.md): leaving a part ends it, no way back into an

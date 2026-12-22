@@ -118,8 +118,7 @@ export function deriveComputedContext(inputs: ComputedContextInputs): ComputedCo
       identifier: testPart.identifier,
       navigationMode: testPart.navigationMode,
       submissionMode: testPart.submissionMode,
-      // Only a simultaneous part is handed in: an individual one is never submitted as a whole.
-      submitted: testPart.submissionMode === 'simultaneous' && (inputs.partSubmitted?.(testPart.identifier) ?? false),
+      submitted: inputs.partSubmitted?.(testPart.identifier) ?? false,
       sections: testPart.sections.map(section => deriveSection(testPart, section))
     }))
   };

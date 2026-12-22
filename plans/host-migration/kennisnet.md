@@ -18,7 +18,7 @@ formative flow was run, in qti-player's wikiwijs example; the host itself was no
   grades the open question; Resultaat, then the review with the answer key): "The formative flow on
   10.0" below is the recipe. The player still keeps three things itself: the questions changed since
   their last check (`itemData`), whether an open question was graded, and the lock of each item in
-  review (`disabled`, until `submit()` closes an individual part's items, Q-60, 10.x). Use the
+  review (`disabled`; `submit()` at Resultaat closes an individual part's items instead, see the 2026-12-22 entry at the end). Use the
   release after PR #562: on `10.0.0-next.79` an item shown again in review lost its marks.
 - **Summative (toets): yes, on QTI in qti-player (2026-12-14).** `examples/wikiwijs-summative` and its
   `tests/WikiwijsSummative.test.ts` run hand-in, grading the open question with `setOutcomes`, the
@@ -990,12 +990,12 @@ does, and is the reference to copy from:
   "A hand-scored open question takes its verdict from the score" above), instead of the player's
   own `manualScores`. The item's `SCORE` defaults to `0`, so "not graded yet" is the host's to keep
   (the example keeps it in `itemData`).
-- **Review after Resultaat.** `submit()` does not close the items of an individual part yet
-  (qti-decisions.md Q-60, 10.x), so `showSolution(true)` would refuse them. Lock each item shown in
-  review with `disabled` in `qc-item-rendered` (its `detail` is the item) and keep the answer key as
-  today: `showCorrectResponse(true)` with `correctResponseMode: 'full'`, the corrections sheet in `test-container`'s
-  `<template><style>`. The corrections overlay of the solution state
-  (`solution-display="overlay"`, 10.x, `plans/show-solution.md`) replaces it when it ships.
+- **Review after Resultaat.** Call `submit()` when the candidate ends the practice: it closes every
+  item of the individual part (also those never opened), so none takes input and each shows the
+  candidate's own responses, disabled. No `disabled` in `qc-item-rendered` is needed for that. Keep the
+  answer key as today: `showCorrectResponse(true)` with `correctResponseMode: 'full'`, the corrections
+  sheet in `test-container`'s `<template><style>`. The solution state
+  (`showSolution`, `plans/show-solution.md` step 3) is the later replacement for the key.
 
 Evidence: run in qti-player's `tests/Wikiwijs.test.ts` (wrong, wrong again, right; the Volgende
 lock; the candidate's grade; the review with the key) on `10.0.0-next.75` against the demonstration
@@ -1205,3 +1205,14 @@ Evidence: read from qti-components source and the package `ITEM010.xml` (qti-pla
 - Shadow DOM patching (`player.ts:189-226`, `qti/item/*.ts`, `draggables.ts:65`) and internal class
   names (`.full-correct-response`, `span.correct-option`, `part~="point"`) are internal and may
   change in a minor. `plans/host-api.md`, "Hooks" ("Checked against Kennisnet"), maps each patch to its supported replacement.
+
+### `submit()` closes an individual part (Q-60, 2026-12-22)
+
+Status: recommended (10.0); breaking for a host that calls `submit()` on an individual part and lets the candidate go on
+Members: `submit()`, `qc-test-part-submitted`, `activeTestpart.submitted`, the lock of an item in review
+Do: where the player locks each item in review with `disabled` (see "Review after Resultaat" above),
+call `submit()` at Resultaat instead; the items of an individual part close and show the candidate's
+own responses, disabled. Keep the answer key and the marks as they are. Do not call `submit()` in
+the middle of a practice run to take a score. Whether the Kennisnet player calls `submit()` today was not
+read: check it, a call in the middle of a run now closes every item.
+Evidence: read from the qti-components source and the qti-player example, not run in the Kennisnet player

@@ -992,7 +992,8 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   say so in words, and T7 reads the end of a part as final.
 - **We do:** the item-refs of all parts are one flat list. Navigation is not held inside the current
   part, leaving a part does not end it, a simultaneous part is submitted only by `submit()` or a
-  time-up, unsubmitted responses at the end of a nonlinear individual part are not signalled, and
+  time-up, an individual part is handed in by `submit()`, which closes its item sessions without
+  ending an attempt (2026-12-22, `plans/show-solution.md` step 2), unsubmitted responses at the end of a nonlinear individual part are not signalled, and
   `getTestFeedback()` knows the whole test only, not a part. A single-part test, the common case, is
   not affected.
 - **Rejected:** building the boundaries into 10.0 (moved to 10.x on 2026-12-04; a change towards

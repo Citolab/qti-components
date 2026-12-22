@@ -60,7 +60,7 @@ export interface QtiTestStateSession {
   /** The item on screen, as `items[].identifier` names it: a clone is `item-3#2`. */
   navItemRefId?: string | null;
   /**
-   * The simultaneous test parts handed in, by part identifier (a `submitted` flag per part, #558). A
+   * The test parts handed in, by part identifier (a `submitted` flag per part, #558). A
    * part handed in before any item was opened is listed too. Absent when none was handed in; read
    * back as none, so a state from before this field is still read as it was.
    */
