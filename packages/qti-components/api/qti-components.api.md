@@ -1217,6 +1217,8 @@ export class QtiCustomInteraction extends Interaction {
     setupCES(): Promise<void>;
     // (undocumented)
     static styles: CSSResultGroup;
+    // (undocumented)
+    protected updated(changed: PropertyValues): void;
     validate(): boolean;
 }
 
@@ -2368,6 +2370,7 @@ export class QtiPortableCustomInteraction extends Interaction {
     status: PciInteractionStatus;
     // (undocumented)
     static styles: CSSResultGroup;
+    protected updated(changed: PropertyValues): void;
     // (undocumented)
     useDefaultPaths: boolean;
     // (undocumented)

@@ -3,6 +3,7 @@ import { expect, waitFor } from 'storybook/test';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import type { QtiPortableCustomInteraction } from '../qti-portable-custom-interaction';
+import type { QtiAssessmentItem } from '@qti-components/elements';
 
 const meta: Meta<QtiPortableCustomInteraction> = {
   component: 'qti-portable-custom-interaction',
@@ -106,6 +107,41 @@ export const ReopenedTakesAnswers: StoryObj = {
     await step('The PCI reports an answer: it is published', async () => {
       await reportAnswer(canvasElement, 'A');
       expect(answers).toHaveLength(1);
+    });
+  }
+};
+
+/** The item arrives closed with a restored answer A: the PCI keeps A, and a report of B changes nothing. */
+export const ClosedWithRestoredResponseKeepsIt: StoryObj = {
+  render: () => html`
+    <qti-assessment-item identifier="pci-closed-restored" .disabled=${true}>
+      <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="string">
+        <qti-default-value><qti-value>A</qti-value></qti-default-value>
+      </qti-response-declaration>
+      <qti-item-body>
+        <qti-portable-custom-interaction
+          response-identifier="RESPONSE"
+          custom-interaction-type-identifier="closed-test"
+          module="closed-test"
+          .disabled=${true}
+        ></qti-portable-custom-interaction>
+      </qti-item-body>
+    </qti-assessment-item>
+  `,
+  play: async ({ canvasElement, step }) => {
+    const item = canvasElement.querySelector('qti-assessment-item') as QtiAssessmentItem;
+    const answers: CustomEvent[] = [];
+    pciOf(canvasElement).addEventListener('qti-interaction-response', e => answers.push(e as CustomEvent));
+
+    await step('The restored answer A is the response', async () => {
+      await settle();
+      expect(item.variables.find(v => v.identifier === 'RESPONSE')?.value).toBe('A');
+    });
+
+    await step('The PCI reports B while closed: the response stays A, nothing is published', async () => {
+      await reportAnswer(canvasElement, 'B');
+      expect(answers).toHaveLength(0);
+      expect(item.variables.find(v => v.identifier === 'RESPONSE')?.value).toBe('A');
     });
   }
 };

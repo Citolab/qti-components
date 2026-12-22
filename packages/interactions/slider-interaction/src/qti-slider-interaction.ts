@@ -173,6 +173,8 @@ export class QtiSliderInteraction extends Interaction {
   }
 
   #onDrag(pageX: number) {
+    // The item closed during the drag: the moves still in flight change nothing.
+    if (this.disabled) return;
     const railRect = this._rail.getBoundingClientRect();
     const diffX = pageX - railRect.left;
     const percentage = Math.min(1, Math.max(0, diffX / railRect.width));
@@ -181,6 +183,8 @@ export class QtiSliderInteraction extends Interaction {
   }
 
   #onDragEnd() {
+    // A drag that ends after the item closed publishes nothing new; the answer is the last one before.
+    if (this.disabled) return;
     this.dispatchEvent(new Event('change', { bubbles: true }));
   }
 }

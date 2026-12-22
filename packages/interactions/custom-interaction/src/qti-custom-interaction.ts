@@ -527,7 +527,11 @@ export class QtiCustomInteraction extends Interaction {
     }
   }
 
-  override updated(changed: PropertyValues): void {
+  /**
+   * A closed interaction's iframe is inert: no pointer, no keyboard, no focus. Its answers are dropped
+   * in `handlePostMessage` while disabled.
+   */
+  protected override updated(changed: PropertyValues): void {
     super.updated(changed);
     // The iframe is the candidate's surface: inert while disabled, so it takes neither pointer nor
     // keyboard input, and it is not focusable.

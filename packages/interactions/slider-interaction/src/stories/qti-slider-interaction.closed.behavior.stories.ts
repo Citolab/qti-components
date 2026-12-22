@@ -1,5 +1,5 @@
 import { html } from 'lit';
-import { expect, waitFor } from 'storybook/test';
+import { expect, fireEvent, waitFor } from 'storybook/test';
 import { within } from 'shadow-dom-testing-library';
 
 import drag from '../../../../../tools/testing/drag';
@@ -108,6 +108,48 @@ export const ReopenedTakesDrag: StoryObj = {
       const { knob, rail } = knobAndRail(slider);
       await drag(knob, { delta: { x: rail.getBoundingClientRect().width, y: 0 }, duration: 100 });
       await waitFor(() => expect(responseOf(canvasElement)).toBe('5'));
+    });
+  }
+};
+
+/**
+ * The item closes while the candidate holds the knob: the moves that follow change nothing, and the
+ * drag's end publishes no change either.
+ */
+export const ClosedMidDragStopsTheDrag: StoryObj = {
+  render: () => item(false),
+  play: async ({ canvasElement, step }) => {
+    const slider = within(canvasElement).getByShadowRole<QtiSliderInteraction>('slider');
+    const assessmentItem = canvasElement.querySelector('qti-assessment-item') as QtiAssessmentItem;
+    const { knob, rail } = knobAndRail(slider);
+    const changes: Event[] = [];
+    slider.addEventListener('change', e => changes.push(e));
+    const box = rail.getBoundingClientRect();
+    const at = (fraction: number) => box.left + box.width * fraction;
+
+    await step('Candidate presses on the rail and moves to 4: the response is 4', async () => {
+      fireEvent.mouseDown(knob, { clientX: at(0.25), clientY: box.top + box.height / 2 });
+      fireEvent.mouseMove(document, { clientX: at(0.75), clientY: box.top + box.height / 2 });
+      await waitFor(() => expect(responseOf(canvasElement)).toBe('4'));
+    });
+
+    await step('The item closes while the candidate still holds the knob', async () => {
+      assessmentItem.disabled = true;
+      await waitFor(() => expect(slider.disabled).toBe(true));
+    });
+
+    await step('Candidate moves on to the upper bound: the slider stays at 4', async () => {
+      fireEvent.mouseMove(document, { clientX: at(1), clientY: box.top + box.height / 2 });
+      await settle();
+      expect(slider.internals.ariaValueNow).toBe('4');
+      expect(responseOf(canvasElement)).toBe('4');
+    });
+
+    await step('Candidate lets go: no change is published', async () => {
+      const before = changes.length;
+      fireEvent.mouseUp(document, { clientX: at(1), clientY: box.top + box.height / 2 });
+      await settle();
+      expect(changes.length).toBe(before);
     });
   }
 };
