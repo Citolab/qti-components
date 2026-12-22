@@ -304,6 +304,8 @@ export class QtiAssessmentItem extends LitElement {
     this.addEventListener('qti-set-correct-response', this.#handleSetCorrectResponse);
     this.addEventListener('qti-interaction-response', this.#handleUpdateResponseVariable);
     this.addEventListener('qti-item-context-updated', this.#onContextUpdated);
+    // A PCI says whether its response is valid only once its module has loaded.
+    this.addEventListener('qti-portable-custom-interaction-loaded', this.#onInteractionLoaded);
   }
 
   #removeEventListeners() {
@@ -315,6 +317,7 @@ export class QtiAssessmentItem extends LitElement {
     this.removeEventListener('qti-set-correct-response', this.#handleSetCorrectResponse);
     this.removeEventListener('qti-interaction-response', this.#handleUpdateResponseVariable);
     this.removeEventListener('qti-item-context-updated', this.#onContextUpdated);
+    this.removeEventListener('qti-portable-custom-interaction-loaded', this.#onInteractionLoaded);
   }
 
   #handleRegisterVariable = (e: QtiRegisterVariable) => {
@@ -778,9 +781,11 @@ export class QtiAssessmentItem extends LitElement {
     }
   }
 
+  #onInteractionLoaded = () => this.#revalidate();
+
   /**
    * Checks again after something the interactions' validity depends on changed without them saying
-   * so (an answer handed in through `variables`), and tells the test if the verdict moved.
+   * so (an answer handed in through `variables`, a PCI that loaded), and tells the test if the verdict moved.
    */
   #revalidate(): void {
     const before = this._context.valid;

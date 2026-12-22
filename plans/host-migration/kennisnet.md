@@ -1180,6 +1180,25 @@ too, as Wikiwijs has it, stays the host's: cancel `qc-item-feedback-show` with `
 `detail.element`. QTI allows that display (implementation guide §3.7.3).
 Evidence: from Kennisnet's answer (2026-12-21); the host not read again or run
 
+### An empty answer is valid unless the item sets a minimum
+
+Status: a change in behaviour, towards QTI
+Members: `valid` in `<test-stamp>` and `computedContext`, `isDefaultResponse`, `validate-responses`;
+`qti-text-entry-interaction`, `qti-gap-match-interaction`, `qti-graphic-gap-match-interaction`,
+`qti-associate-interaction`, `qti-match-interaction` (`qti-match-tabular`), `qti-upload-interaction`,
+`qti-custom-interaction`, `qti-portable-custom-interaction`
+Do: nothing for Nakijken on an empty question: `validate-responses="true"` no longer refuses it.
+A test that must refuse it sets `allow-skipping="false"`, which is QTI's setting for that. Check the matrix
+questions (`qti-match-tabular`): they now follow `max-associations`, 1 by default, like the other match
+questions (see "A match interaction without `max-associations` allows one association"). `ITEM010` has three
+rows and no `max-associations`, so its full answer is one too many: a message shows, and with
+`validate-responses="true"` Nakijken stays disabled. Give such items `max-associations="0"` or the real
+limit. A matrix question that must be complete sets `min-associations` to its number of rows. In the menu,
+an item with two questions of which one is answered now counts as answered with
+`valid && !isDefaultResponse`; before, an empty text entry, gap match, associate or PCI kept `valid` false.
+An answer that was given and emptied counts as not answered again.
+Evidence: read from qti-components source and the package `ITEM010.xml` (qti-player's `public/wikiwijs`); the host not run
+
 ## Not in the library, still in the host
 
 - `cache-transform` no longer exists; Kennisnet still sets it, which does nothing. Remove it.

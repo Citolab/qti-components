@@ -447,3 +447,19 @@ Members: `qc-item-feedback-show`, `qti-modal-feedback`
 Do: nothing. In the review of `examples/wikiwijs-formative` a question with modal feedback opened its dialog
 again on every visit; it now shows the feedback inline below the question.
 Evidence: seen in the page with a modal feedback question (2026-12-22)
+
+### An empty answer is valid unless the item sets a minimum
+
+Status: a change in behaviour, towards QTI
+Members: `valid` in `<test-stamp>` and `computedContext`, `isDefaultResponse`, `validate-responses`;
+`qti-text-entry-interaction`, `qti-gap-match-interaction`, `qti-graphic-gap-match-interaction`,
+`qti-associate-interaction`, `qti-match-interaction` (`qti-match-tabular`), `qti-upload-interaction`,
+`qti-custom-interaction`, `qti-portable-custom-interaction`
+Do: `examples/minimal` with `public/sessie`: Nakijken is enabled on an empty answer now, except for
+order. `examples/wikiwijs-formative` sets `allow-skipping="false"` next to `validate-responses="true"`, so an
+empty question is still refused; an emptied one is too. Its `ITEM010` (a matrix question, three rows) has no
+`max-associations`, so its full answer is invalid and Nakijken stays disabled: add `max-associations="3"` in
+the package or as it loads, as `ITEM007` has. The overviews count with `valid && !isDefaultResponse`: an item with two questions of which one is answered now counts as answered with
+`valid && !isDefaultResponse`; before, an empty text entry, gap match, associate or PCI kept `valid` false.
+An answer that was given and emptied counts as not answered again.
+Evidence: read from the examples and packages, not run

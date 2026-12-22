@@ -1,4 +1,4 @@
-import { html } from 'lit';
+import { html, nothing } from 'lit';
 import { expect, fn } from 'storybook/test';
 import { within } from 'shadow-dom-testing-library';
 
@@ -29,12 +29,12 @@ export default meta;
 // HELPERS
 // ═══════════════════════════════════════════════════════════════════════════════
 
-const formTemplate = (attributes: { minAssociations: number; maxAssociations: number }) => html`
+const formTemplate = (attributes: { minAssociations?: number; maxAssociations: number }) => html`
   <form role="form" @submit=${(e: Event) => e.preventDefault()}>
     <qti-gap-match-interaction
       name="RESPONSE"
       response-identifier="RESPONSE"
-      min-associations=${attributes.minAssociations}
+      min-associations=${attributes.minAssociations ?? nothing}
       max-associations=${attributes.maxAssociations}
       data-testid="interaction"
     >
@@ -104,6 +104,30 @@ export const FormDataAndReset: Story = {
 // ═══════════════════════════════════════════════════════════════════════════════
 // VALIDATION
 // ═══════════════════════════════════════════════════════════════════════════════
+
+/** Without `min-associations` nothing asks for an answer (info model §5.57); `allow-skipping` does that. */
+export const EmptyIsValidWithoutAMinimum: Story = {
+  name: 'Validation - without min-associations an empty answer is valid',
+  render: () => formTemplate({ maxAssociations: 3 }),
+  play: async ({ canvasElement, step }) => {
+    const { form, interaction, drop, messageShown, onSubmit } = await getElements(canvasElement);
+
+    await step('nothing placed: the form submits and shows no message', async () => {
+      expect(interaction.internals.validity.valid).toBe(true);
+      form.requestSubmit();
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+      expect(messageShown()).toBe(false);
+    });
+
+    await step('an answer given and taken back: still valid', async () => {
+      await drop('winter', 'G1');
+      expect(interaction.internals.validity.valid).toBe(true);
+      form.reset();
+      await settle(interaction);
+      expect(interaction.internals.validity.valid).toBe(true);
+    });
+  }
+};
 
 export const TooFewWaitsForSubmit: Story = {
   name: 'Validation - too few shows only after a submit',

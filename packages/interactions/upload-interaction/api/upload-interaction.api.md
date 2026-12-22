@@ -24,7 +24,6 @@ export class QtiUploadInteraction extends Interaction {
     set response(base64: string | null);
     // (undocumented)
     static styles: CSSResultGroup;
-    // (undocumented)
     validate(): boolean;
 }
 

@@ -47,7 +47,9 @@ graphic gap match, associate, match, order, slider) are
 form-associated custom elements. Their validity is set through `ElementInternals` from the first
 render, on every change and when a response is restored: an interaction below its minimum (`min-choices`,
 `min-associations`, `min-strings`, `required`) or over its maximum is invalid, so a `<form>` holding
-it does not submit and `checkValidity()` is false.
+it does not submit and `checkValidity()` is false. Without a minimum an empty answer is valid; order is
+the exception, where every choice must be placed. To refuse an unanswered item in a test, set
+`allow-skipping="false"` on its `qti-item-session-control`.
 
 The message is timed like a native form:
 

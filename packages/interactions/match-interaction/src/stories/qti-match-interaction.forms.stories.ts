@@ -1,5 +1,5 @@
-import { html } from 'lit';
-import { expect, fn } from 'storybook/test';
+import { html, nothing } from 'lit';
+import { expect, fn, userEvent } from 'storybook/test';
 import { within } from 'shadow-dom-testing-library';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
@@ -29,13 +29,14 @@ export default meta;
 // HELPERS
 // ═══════════════════════════════════════════════════════════════════════════════
 
-const formTemplate = (attributes: { minAssociations: number; maxAssociations: number }) => html`
+const formTemplate = (attributes: { minAssociations?: number; maxAssociations?: number; class?: string }) => html`
   <form role="form" @submit=${(e: Event) => e.preventDefault()}>
     <qti-match-interaction
       name="RESPONSE"
       response-identifier="RESPONSE"
-      min-associations=${attributes.minAssociations}
-      max-associations=${attributes.maxAssociations}
+      min-associations=${attributes.minAssociations ?? nothing}
+      max-associations=${attributes.maxAssociations ?? nothing}
+      class=${attributes.class ?? nothing}
       data-testid="interaction"
     >
       <qti-simple-match-set>
@@ -108,6 +109,30 @@ export const FormDataAndReset: Story = {
 // VALIDATION
 // ═══════════════════════════════════════════════════════════════════════════════
 
+/** Without `min-associations` nothing asks for an answer (info model §5.89); `allow-skipping` does that. */
+export const EmptyIsValidWithoutAMinimum: Story = {
+  name: 'Validation - without min-associations an empty answer is valid',
+  render: () => formTemplate({ maxAssociations: 3 }),
+  play: async ({ canvasElement, step }) => {
+    const { form, interaction, drop, messageShown, onSubmit } = await getElements(canvasElement);
+
+    await step('nothing placed: the form submits and shows no message', async () => {
+      expect(interaction.internals.validity.valid).toBe(true);
+      form.requestSubmit();
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+      expect(messageShown()).toBe(false);
+    });
+
+    await step('an answer given and taken back: still valid', async () => {
+      await drop('Capulet', 'Romeo and Juliet');
+      expect(interaction.internals.validity.valid).toBe(true);
+      form.reset();
+      await settle(interaction);
+      expect(interaction.internals.validity.valid).toBe(true);
+    });
+  }
+};
+
 export const TooFewWaitsForSubmit: Story = {
   name: 'Validation - too few shows only after a submit',
   render: () => formTemplate({ minAssociations: 2, maxAssociations: 3 }),
@@ -155,5 +180,91 @@ export const TooManyShowsAtOnce: Story = {
     await drop('Prospero', 'The Tempest');
     expect(interaction.internals.validity.valid).toBe(false);
     expect(messageShown()).toBe(true);
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// VALIDATION, TABULAR
+// ═══════════════════════════════════════════════════════════════════════════════
+
+/** The cell of a row and a column: an input in the shadow root, named by its row and valued by the pair. */
+const cell = (interaction: QtiMatchInteraction, pair: string) =>
+  // query-exception: the cells carry no accessible name, so their value is the only handle.
+  interaction.shadowRoot!.querySelector<HTMLInputElement>(`input[value="${pair}"]`)!;
+
+const answer = async (interaction: QtiMatchInteraction, pair: string) => {
+  await userEvent.click(cell(interaction, pair));
+  await settle(interaction);
+};
+
+/** `qti-match-tabular` is presentation (shared vocabulary §1.2.8.2): it asks for no answer per row. */
+export const TabularEmptyIsValidWithoutAMinimum: Story = {
+  name: 'Validation - tabular: without min-associations an empty or partial answer is valid',
+  render: () => formTemplate({ maxAssociations: 3, class: 'qti-match-tabular' }),
+  play: async ({ canvasElement, step }) => {
+    const { form, interaction, onSubmit } = await getElements(canvasElement);
+
+    await step('no row answered: the form submits', async () => {
+      expect(interaction.validate()).toBe(true);
+      form.requestSubmit();
+      expect(onSubmit).toHaveBeenCalledTimes(1);
+    });
+
+    await step('one of three rows answered: valid', async () => {
+      await answer(interaction, 'C R');
+      expect(interaction.response).toEqual(['C R']);
+      expect(interaction.validate()).toBe(true);
+    });
+  }
+};
+
+export const TabularTooFew: Story = {
+  name: 'Validation - tabular: min-associations counts the answers',
+  render: () => formTemplate({ minAssociations: 2, maxAssociations: 3, class: 'qti-match-tabular' }),
+  play: async ({ canvasElement, step }) => {
+    const { form, interaction, messageShown, onSubmit } = await getElements(canvasElement);
+
+    await step('one answer of two: the submit is blocked and shows the message', async () => {
+      await answer(interaction, 'C R');
+      expect(interaction.internals.validity.valid).toBe(false);
+      expect(messageShown()).toBe(false);
+      form.requestSubmit();
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(messageShown()).toBe(true);
+    });
+
+    await step('the second answer clears it', async () => {
+      await answer(interaction, 'D M');
+      expect(interaction.internals.validity.valid).toBe(true);
+      expect(messageShown()).toBe(false);
+    });
+
+    await step('taking an answer back is too few again', async () => {
+      await answer(interaction, 'D M');
+      expect(interaction.response).toEqual(['C R']);
+      expect(interaction.internals.validity.valid).toBe(false);
+    });
+  }
+};
+
+/** `max-associations` is 1 unless the item says otherwise (info model §5.89), in a table too. */
+export const TabularTooMany: Story = {
+  name: 'Validation - tabular: more answers than max-associations (default 1) shows at once',
+  render: () => formTemplate({ class: 'qti-match-tabular' }),
+  play: async ({ canvasElement, step }) => {
+    const { interaction, messageShown } = await getElements(canvasElement);
+
+    await step('one answer: valid', async () => {
+      await answer(interaction, 'C R');
+      expect(interaction.internals.validity.valid).toBe(true);
+      expect(messageShown()).toBe(false);
+    });
+
+    await step('an answer in a second row is one too many', async () => {
+      await answer(interaction, 'D M');
+      expect(interaction.response).toEqual(['C R', 'D M']);
+      expect(interaction.internals.validity.valid).toBe(false);
+      expect(messageShown()).toBe(true);
+    });
   }
 };

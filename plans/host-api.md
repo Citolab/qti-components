@@ -515,8 +515,8 @@ The fields of an item (`StampItem`), in `activeTestpart.items`, a section's `ite
 | `categories`                 | The item-ref's `category` values.                                                                           |
 | `numAttempts`                | Attempts ended so far.                                                                                      |
 | `sessionControl.maxAttempts` | The attempts allowed, resolved from its `qti-item-session-control`; `0` is unlimited.                       |
-| `valid`                      | Its responses meet the interactions' constraints.                                                           |
-| `isDefaultResponse`          | Every response still has its default: the candidate has not answered.                                       |
+| `valid`                      | Its responses meet the interactions' constraints. An empty one does, unless the item sets a minimum.        |
+| `isDefaultResponse`          | Every response still has its default or is empty (again): the candidate has not answered.                   |
 | `hasCorrectResponse`         | A response declaration has a correct response or a mapping: something to mark against. Unset until fetched. |
 | `score`                      | `SCORE`; `null` before it is set.                                                                           |
 | `maxScore`                   | `MAXSCORE`; `null` when the item declares none.                                                             |

@@ -775,3 +775,17 @@ an old name is not sent, not handled, not read; a removed property is simply not
 - The three `cito-` names → their `qc-*` name.
 
 Evidence: counted by searching the source (2026-12-18), not run
+
+### An empty answer is valid unless the item sets a minimum
+
+Status: a change in behaviour, towards QTI
+Members: `valid` in `<test-stamp>` and `computedContext`, `isDefaultResponse`, `validate-responses`;
+`qti-text-entry-interaction`, `qti-gap-match-interaction`, `qti-graphic-gap-match-interaction`,
+`qti-associate-interaction`, `qti-match-interaction` (`qti-match-tabular`), `qti-upload-interaction`,
+`qti-custom-interaction`, `qti-portable-custom-interaction`
+Do: nothing in code. Where the player counts answered questions, an item with two questions of which one is answered now counts as answered with
+`valid && !isDefaultResponse`; before, an empty text entry, gap match, associate or PCI kept `valid` false.
+An answer that was given and emptied counts as not answered again. A tabular match
+follows `max-associations`; the four matrix questions in qti-player's copy of the package set both limits, so
+they keep asking for every row.
+Evidence: read from qti-components source and `public/examenkompas` in qti-player; the host not run

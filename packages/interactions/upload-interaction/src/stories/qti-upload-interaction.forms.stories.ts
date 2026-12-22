@@ -12,7 +12,7 @@ type Story = StoryObj<QtiUploadInteraction>;
  *
  * The upload interaction inside a plain `<form>`: the chosen file, as a base64 data URL, reaches
  * `FormData` under its `name`, and `form.reset()` empties it. Upload has no minimum or maximum, so
- * there is no validation flow to show.
+ * no answer is invalid, an empty one included.
  */
 const meta: Meta<QtiUploadInteraction> = {
   component: 'qti-upload-interaction',
@@ -72,5 +72,24 @@ export const FormDataAndReset: Story = {
     await interaction.updateComplete;
     expect(new FormData(form).get('RESPONSE')).toBe(null);
     expect(interaction.response).toBe(null);
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// VALIDATION
+// ═══════════════════════════════════════════════════════════════════════════════
+
+/** QTI gives upload no minimum (info model, UploadInteraction): `allow-skipping` asks for a file. */
+export const EmptyIsValid: Story = {
+  name: 'Validation - no file chosen is valid',
+  render: () => formTemplate(),
+  play: async ({ canvasElement }) => {
+    const { form, interaction, choose } = await getElements(canvasElement);
+
+    expect(interaction.validate()).toBe(true);
+    expect(form.checkValidity()).toBe(true);
+
+    await choose(new File(['hello'], 'answer.txt', { type: 'text/plain' }));
+    expect(interaction.validate()).toBe(true);
   }
 };

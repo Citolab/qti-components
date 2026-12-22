@@ -208,3 +208,44 @@ describe('the lifecycle fields of a computed item', () => {
     expectTypeOf<ComputedLifecycleState>().toEqualTypeOf<ItemLifecycleState>();
   });
 });
+
+describe('isDefaultResponse: nothing answered (info model §7.19)', () => {
+  const answered = (value: string | string[] | null, defaultValue?: string | string[]) => {
+    const testContext = {
+      items: [
+        {
+          identifier: 'I1',
+          variables: [
+            {
+              identifier: 'RESPONSE',
+              type: 'response',
+              cardinality: Array.isArray(value) ? 'multiple' : 'single',
+              baseType: 'identifier',
+              value,
+              ...(defaultValue === undefined ? {} : { defaultValue })
+            }
+          ]
+        }
+      ]
+    } as ComputedContextInputs['testContext'];
+    return !itemsInOrder(deriveComputedContext({ ...inputs(), testContext })!.testParts[0])[0].isDefaultResponse;
+  };
+
+  it.each([
+    ['NULL', null, undefined],
+    ['an emptied text', '', undefined],
+    ['an emptied container', [], undefined],
+    ['a container emptied of its default', [], ['A']],
+    ['the default', ['A'], ['A']]
+  ])('takes %s as not answered', (_, value, defaultValue) => {
+    expect(answered(value, defaultValue)).toBe(false);
+  });
+
+  it.each([
+    ['a value', 'A', undefined],
+    ['a container', ['A'], undefined],
+    ['another value than the default', ['B'], ['A']]
+  ])('takes %s as answered', (_, value, defaultValue) => {
+    expect(answered(value, defaultValue)).toBe(true);
+  });
+});

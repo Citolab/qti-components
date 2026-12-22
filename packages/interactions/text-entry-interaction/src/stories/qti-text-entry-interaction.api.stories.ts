@@ -307,8 +307,8 @@ export const MethodValidate: Story = {
     const interaction = canvas.getByTestId<QtiTextEntryInteraction>('interaction');
     const input = interaction.shadowRoot?.querySelector('input') as HTMLInputElement;
 
-    // Empty input - invalid
-    expect(interaction.validate()).toBe(false);
+    // Empty input - valid, nothing asks for an answer
+    expect(interaction.validate()).toBe(true);
 
     // Invalid pattern
     input.value = '123';
