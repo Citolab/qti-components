@@ -30,6 +30,19 @@ written before each phase starts.
   plain-language name. Seeded from the .NET engine's `Scoring.Tests/Resources` and the 1EdTech
   conformance fixtures in `apps/e2e`; a difference between engines is a bug in one of them, or a
   question for `.claude/rules/qti-spec.md`.
+- **One NULL table, checked exhaustively**: a language-neutral JSON file with, per operator, what it
+  gives when an operand is NULL, each row with its spec section (info model §2.11.3) or, where QTI is
+  silent, its entry in `qti-decisions.md` (Q-73 for the two mapping operators). One definition of NULL
+  for all of them: no value, an empty string, an empty container (§2.11.3.34). For the logic operators
+  the check runs every combination of true, false and NULL up to three operands, so for those sizes it
+  proves the rule instead of sampling it.
+- **Property tests** for the operators with too many inputs to enumerate (containers, mappings,
+  numbers): generated inputs against a rule from the spec, with a fixed seed in CI so a run repeats.
+  They add evidence, not proof. A failure they find is reduced to its smallest case and saved as a
+  scoring vector, so every engine gets it.
+- Neither says that we read QTI correctly, or that the elements are wired up: the spec references, the
+  conformance stories and the `test-navigation` specs stay. A formal model (Lean, Dafny) is not
+  planned.
 
 What has to move, read from source on 2026-10-30: 76 operators and about 4,600 lines; 46 files
 read variables through Lit context, `closest` or the item; 20 use `@property`; rules such as
@@ -57,6 +70,8 @@ the DOM; `qti-assessment-item` resets outcomes and keeps `numAttempts` and `comp
       scores them as the .NET engine does.
 - [ ] The scoring-vector format (see the design), with the `match_correct` cases as its first
       vectors; the JS evaluator runs them, and the qti-scoring-engine can run the same file.
+- [ ] The NULL table's format, with the rows of the slice's operators, and the exhaustive check over
+      true, false and NULL for its logic operators.
 
 Done when: a `match_correct` item scores the same in the browser, under Node and in .NET.
 
@@ -64,9 +79,16 @@ Done when: a `match_correct` item scores the same in the browser, under Node and
 
 - [ ] The remaining operators and rules, each checked against the .NET cases that cover it; the
       ones .NET does not cover keep their own specs. Every checked case becomes a scoring vector.
+- [ ] The NULL table has a row for every operator; a spec fails when an operator has none. The rows
+      run as specs, the logic operators exhaustively.
+- [ ] Property tests for the container, mapping and numeric operators, among them: the order of a
+      `multiple` container never changes `qti-match` or `qti-map-response`; a repeated value never
+      changes a mapped score; a mapped answer stays within `lower-bound` and `upper-bound`, and no
+      answer gives 0 (Q-73). The library (fast-check, for example) is chosen in the phase's plan.
 - [ ] No operator reads a property of an upgraded element or a Lit context.
 
-Done when: the evaluator scores every .NET case the browser scores, under Node.
+Done when: the evaluator scores every .NET case the browser scores, under Node, and the NULL table
+covers every operator.
 
 ### P3. Templates and the steps around processing
 
