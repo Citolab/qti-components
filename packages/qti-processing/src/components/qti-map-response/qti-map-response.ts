@@ -3,6 +3,8 @@ import { property } from 'lit/decorators.js';
 import { QtiExpression } from '@qti-components/base';
 import { ScoringHelper } from '@qti-components/base/internal';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { ResponseVariable } from '@qti-components/base';
 
 /**
@@ -11,7 +13,8 @@ import type { ResponseVariable } from '@qti-components/base';
  *
  * Transforms the bound response variable using the declaration's qti-mapping.
  * Returns a single float representing the mapped score (or sum of mapped values).
- * Special cases: Returns 0.0 if response is NULL; counts identical values in containers once.
+ * Special cases: Returns 0.0 if response is NULL (no answer, an empty string or an empty container),
+ * without the mapping's default value or bounds; counts identical values in containers once.
  *
  * @public
  */
@@ -25,7 +28,12 @@ export class QtiMapResponse extends QtiExpression<number> {
       return null;
     }
     const mapping = response.mapping;
-    const candidateResponses = !Array.isArray(response.value) ? [response.value] : response.value;
+    const candidateResponses = (Array.isArray(response.value) ? response.value : [response.value]).filter(
+      value => !isNullValue(value)
+    );
+    // NULL is not a value to map: 0.0, without the default value or the bounds (qti-decisions.md Q-73).
+    if (candidateResponses.length === 0) return 0;
+
     let result = 0;
     for (const candidateResponse of candidateResponses) {
       const mappedValues = mapping.mapEntries.filter(entry => {

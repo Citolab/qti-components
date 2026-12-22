@@ -3,6 +3,7 @@ import '@citolab/qti-components';
 import { describe, it, expect } from 'vitest';
 import { html, render } from 'lit';
 
+import type { TemplateResult } from 'lit';
 import type { QtiAssessmentItem } from '@qti-components/elements';
 import type { QtiMapResponse } from './qti-map-response';
 describe('qti-map-response', () => {
@@ -159,5 +160,81 @@ describe('qti-map-response', () => {
 
     const qtiMapResponse = document.body.querySelector('qti-map-response') as QtiMapResponse;
     expect(qtiMapResponse.getResult()).toEqual(0);
+  });
+});
+
+/**
+ * No answer scores 0.0, as in QTI's `map_response` template (`plans/qti-decisions.md` Q-73). The
+ * mappings have a default value or a lower bound other than 0, so a NULL that is mapped shows.
+ */
+describe('qti-map-response without an answer', () => {
+  const mount = (cardinality: string, baseType: string, mapping: TemplateResult) => {
+    const container = document.createElement('div');
+    document.body.replaceChildren(container);
+    render(
+      html`
+        <qti-assessment-item>
+          <qti-response-declaration identifier="RESPONSE" cardinality=${cardinality} base-type=${baseType}>
+            ${mapping}
+          </qti-response-declaration>
+          <qti-map-response identifier="RESPONSE"></qti-map-response>
+        </qti-assessment-item>
+      `,
+      container
+    );
+    const item = container.querySelector('qti-assessment-item') as QtiAssessmentItem;
+    const mapResponse = container.querySelector('qti-map-response') as QtiMapResponse;
+    return {
+      unanswered: () => mapResponse.getResult(),
+      score: (response: string | string[]) => {
+        item.updateResponseVariable('RESPONSE', response);
+        return mapResponse.getResult();
+      }
+    };
+  };
+
+  const letters = html`
+    <qti-mapping default-value="-1">
+      <qti-map-entry map-key="A" mapped-value="1"></qti-map-entry>
+    </qti-mapping>
+  `;
+  const pairs = html`
+    <qti-mapping default-value="-1">
+      <qti-map-entry map-key="A B" mapped-value="1"></qti-map-entry>
+    </qti-mapping>
+  `;
+  const bounded = html`
+    <qti-mapping default-value="-1" lower-bound="1" upper-bound="2">
+      <qti-map-entry map-key="A" mapped-value="3"></qti-map-entry>
+    </qti-mapping>
+  `;
+
+  it('scores 0 for a single string', () => {
+    expect(mount('single', 'string', letters).unanswered()).toBe(0);
+  });
+
+  it('scores 0 for a single identifier, not the default value', () => {
+    expect(mount('single', 'identifier', letters).unanswered()).toBe(0);
+  });
+
+  it('scores 0 for multiple directed pairs', () => {
+    expect(mount('multiple', 'directedPair', pairs).unanswered()).toBe(0);
+  });
+
+  it('scores 0 for an emptied text field: an empty string is NULL', () => {
+    expect(mount('single', 'string', letters).score('')).toBe(0);
+  });
+
+  it('scores 0 for an empty container, not the lower bound: an empty container is NULL', () => {
+    const { unanswered, score } = mount('multiple', 'identifier', bounded);
+    expect(unanswered()).toBe(0);
+    expect(score([])).toBe(0);
+  });
+
+  it('still gives an answer without a map entry the default value, and applies the bounds', () => {
+    expect(mount('single', 'string', letters).score('B')).toBe(-1);
+    const { score } = mount('multiple', 'identifier', bounded);
+    expect(score(['B']), 'lower bound').toBe(1);
+    expect(score(['A']), 'upper bound').toBe(2);
   });
 });

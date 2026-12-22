@@ -17,6 +17,11 @@ Custom validation messages by QTI's names only (#611). Nothing for the host's co
 | `data-min-associations-message`, `data-max-associations-message` (match, associate, gap match, graphic associate) | `data-min-selections-message`, `data-max-selections-message` | QTI's names for these messages (shared vocabulary §1.2.8.3); another QTI player ignores ours. Unread now: the default message shows. |
 | `data-min-choices-message` (inline choice)                                                                        | `data-min-selections-message`                                | The same.                                                                                                                            |
 
+Nothing for the host's code: an unanswered question that maps its response scores 0 (`qti-decisions.md`
+Q-73). It threw, or scored the mapping's default value or lower bound; a select point scored NULL.
+Only items that use `qti-map-response` without a `qti-is-null` check change, so check saved scores of
+such items with a `default-value` or `lower-bound` other than 0.
+
 ## 10.0.0-next.96
 
 No `inline-choice-prompt` (#611).
