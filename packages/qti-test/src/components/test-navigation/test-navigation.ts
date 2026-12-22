@@ -294,6 +294,7 @@ export class TestNavigation extends LitElement {
     }
     // Submitted together (§7.47): expressions read these responses from now on.
     if (submitted.length > 0) host.submitItems(submitted);
+    for (const item of submitted) host.updateItemChanged(item, false);
     // The attempts end with the outcomes just applied: each rendered item announces its own.
     for (const item of submitted) this.#assessmentItemFor(item)?.reportAttemptEnded();
     if (wholePart) {
@@ -343,14 +344,19 @@ export class TestNavigation extends LitElement {
     if (!rules.maySubmit) {
       return { reason: rules.maySkip ? 'validate-responses' : 'allow-skipping', itemId: itemRefId };
     }
-    if (session.numAttempts === 0 || this.#changed.has(itemRefId)) {
+    if (session.numAttempts === 0 || this.#answerChanged(itemRefId)) {
       this.#assessmentItemFor(itemRefId)?.processResponse(true, true);
     }
     return null;
   };
 
-  /** The item-refs whose responses changed since their last ended attempt. */
-  #changed = new Set<string>();
+  /**
+   * Whether an answer of the item changed since its last ended attempt. Read from the test context,
+   * which follows each write at once; `computedContext` follows on the next update.
+   */
+  #answerChanged(itemRefId: string): boolean {
+    return this._testContext?.items.find(item => item.identifier === itemRefId)?.changed ?? false;
+  }
 
   #itemRefIdOf(element: EventTarget | undefined): string | undefined {
     const item = (element as HTMLElement | undefined)?.closest?.('qti-assessment-item');
@@ -451,7 +457,7 @@ export class TestNavigation extends LitElement {
     const itemContext = event.detail.itemContext;
     if (!itemContext?.identifier) return;
     this.#optimality.set(itemContext.identifier, assessOptimality(itemContext));
-    this.#changed.delete(itemContext.identifier);
+    this.#testHost.value?.updateItemChanged(itemContext.identifier, false);
     this.#endAttempt(itemContext);
 
     const computedItem = this.computedItemFor(itemContext.identifier);
@@ -593,7 +599,7 @@ export class TestNavigation extends LitElement {
 
   #handleInteractionChanged(_event: CustomEvent) {
     const itemRefId = this.#itemRefIdOf(_event.composedPath()[0]);
-    if (itemRefId) this.#changed.add(itemRefId);
+    if (itemRefId) this.#testHost.value?.updateItemChanged(itemRefId, true);
     // A part with simultaneous submission is a paper exam (decided 2026-12-01): every change is
     // scored in the background, without ending the attempt, and the results are held in the state
     // until the part is submitted (Q-3), so a saved state always has them. An item whose `SCORE` is
@@ -615,7 +621,6 @@ export class TestNavigation extends LitElement {
     // A fresh test invalidates the per-test optimality latches and item sessions.
     this.#optimality.clear();
     this.#sessions.clear();
-    this.#changed.clear();
     this.#timedUp.clear();
     this.#timeUpsSent.clear();
     this.#pendingTimeUp = null;
@@ -801,7 +806,7 @@ export class TestNavigation extends LitElement {
       part?.submissionMode === 'individual' &&
       session?.state === 'interacting' &&
       Boolean(this.#assessmentItemFor(itemRefId)) &&
-      (session.numAttempts === 0 || this.#changed.has(itemRefId))
+      (session.numAttempts === 0 || this.#answerChanged(itemRefId))
     );
   }
 

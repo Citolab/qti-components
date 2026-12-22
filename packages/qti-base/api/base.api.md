@@ -60,6 +60,8 @@ export type ComputedItem = Readonly<Omit<ComputedItemContext, 'identifier'> & {
     numAttempts?: number;
     valid?: boolean;
     isDefaultResponse?: boolean;
+    changed?: boolean;
+    graded?: boolean;
     done?: boolean;
     optimal?: boolean;
     lifecycle?: ItemLifecycleState;
@@ -269,8 +271,10 @@ export interface InterpolationTableEntry {
 
 // @public
 export interface ItemContext {
+    changed?: boolean;
     comment?: string;
     disabled?: boolean;
+    graded?: boolean;
     // (undocumented)
     href?: string;
     // (undocumented)
@@ -407,7 +411,9 @@ export abstract class QtiFeedback extends LitElement {
 
 // @public
 export interface QtiItemState {
+    changed?: boolean;
     comment?: string;
+    graded?: boolean;
     identifier: string;
     pendingOutcomes?: {
         identifier: string;

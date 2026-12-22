@@ -47,6 +47,10 @@ export interface TestBaseInterface extends LitElement {
   holdOutcomes(itemRefID: string, outcomes: readonly { identifier: string; value: unknown }[] | null): void;
   /** @internal The outcomes held for an item, cleared as they are taken. */
   takeHeldOutcomes(itemRefID: string): { identifier: string; value: string | string[] | null }[];
+  /** @internal An answer of the item changed since its last ended attempt (`true`), or an attempt ended (`false`). */
+  updateItemChanged(itemRefID: string, changed: boolean): void;
+  /** @internal Whether an externally scored item got its `SCORE`; null when that is not known. */
+  updateItemGraded(itemRefID: string, graded: boolean | null): void;
   /** @internal A test part is handed in (`submit()`, or a limit on a simultaneous part): listed in `submittedParts`. */
   submitPart(testPart: string): void;
   /** @internal Whether the test part was handed in. */
@@ -62,6 +66,9 @@ export interface TestBaseInterface extends LitElement {
  */
 export type ItemVariableValue = Pick<VariableValue<string | string[] | null>, 'identifier' | 'value'> &
   Partial<Pick<VariableValue<string | string[] | null>, 'type'>>;
+
+/** What an item sends as `qti-item-context-updated`; `scoreSet` only when `setOutcomes` set (true) or cleared (false) its `SCORE`. */
+type ItemContextUpdate = { itemContext: ItemContext; scoreSet?: boolean };
 
 export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) => {
   abstract class TestBaseClass extends superClass implements TestBaseInterface {
@@ -167,6 +174,22 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
       if (!held) return [];
       this.#writeItem(itemRefID, { pendingOutcomes: null });
       return held.map(({ identifier, value }) => ({ identifier, value: Array.isArray(value) ? [...value] : value }));
+    }
+
+    /**
+     * The item's `changed`. Either way a grade it had is for an answer or an attempt that is past, so
+     * a graded item has to be graded again.
+     * @internal
+     */
+    updateItemChanged(itemRefID: string, changed: boolean): void {
+      const item = this.#values.delivery.items[itemRefID];
+      if (!item || (Boolean(item.changed) === changed && !item.graded)) return;
+      this.#writeItem(itemRefID, { changed, ...(item.graded ? { graded: false } : {}) });
+    }
+
+    /** @internal */
+    updateItemGraded(itemRefID: string, graded: boolean | null): void {
+      this.#writeItem(itemRefID, { graded });
     }
 
     #session: Readonly<SessionContext> = INITIAL_SESSION_CONTEXT;
@@ -289,7 +312,7 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
         this._updateItemInTestContext(e.detail);
       });
 
-      this.addEventListener('qti-item-context-updated', (e: CustomEvent<{ itemContext: ItemContext }>) => {
+      this.addEventListener('qti-item-context-updated', (e: CustomEvent<ItemContextUpdate>) => {
         // const assessmentitem = e.composedPath()[0] as QtiAssessmentItem;
         this._updateItemVariablesInTestContext(
           e.detail.itemContext.identifier,
@@ -297,6 +320,8 @@ export const TestBaseMixin = <T extends Constructor<LitElement>>(superClass: T) 
           e.detail.itemContext.state,
           e.detail.itemContext.valid
         );
+        // `setOutcomes` on the item itself, by the host or by the test's own `setOutcomes`.
+        if (e.detail.scoreSet !== undefined) this.updateItemGraded(e.detail.itemContext.identifier, e.detail.scoreSet);
       });
     }
 

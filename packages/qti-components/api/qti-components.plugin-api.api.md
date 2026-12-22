@@ -44,6 +44,8 @@ export type ComputedItem = Readonly<Omit<ComputedItemContext, 'identifier'> & {
     numAttempts?: number;
     valid?: boolean;
     isDefaultResponse?: boolean;
+    changed?: boolean;
+    graded?: boolean;
     done?: boolean;
     optimal?: boolean;
     lifecycle?: ItemLifecycleState;
@@ -248,7 +250,9 @@ export type PublicEventName = keyof PublicEventMap;
 
 // @public
 export interface QtiItemState {
+    changed?: boolean;
     comment?: string;
+    graded?: boolean;
     identifier: string;
     pendingOutcomes?: {
         identifier: string;

@@ -144,6 +144,19 @@ export type ComputedItem = Readonly<
     numAttempts?: number;
     valid?: boolean;
     isDefaultResponse?: boolean;
+    /**
+     * The candidate changed an answer since the last ended attempt, or before the first: what is on
+     * screen is not scored yet. It stays on when the same answer is put back, until the next attempt
+     * ends. Saved in `state`.
+     */
+    changed?: boolean;
+    /**
+     * An externally scored item (`external-scored`): `true` once its `SCORE` was set with
+     * `setOutcomes`, `false` while it still has to be, also after the answer changed or another
+     * attempt ended. Unset for an item that scores itself, and until the item is fetched. Saved in
+     * `state`, so a restored test knows it before the item is fetched again.
+     */
+    graded?: boolean;
     done?: boolean;
     /** Last *ended attempt* reached the optimal outcome (best achievable score / correct response). */
     optimal?: boolean;

@@ -1216,3 +1216,20 @@ own responses, disabled. Keep the answer key and the marks as they are. Do not c
 the middle of a practice run to take a score. Whether the Kennisnet player calls `submit()` today was not
 read: check it, a call in the middle of a run now closes every item.
 Evidence: read from the qti-components source and the qti-player example, not run in the Kennisnet player
+
+### Four item fields replace the lists you keep (Q-78, 2026-12-22)
+
+Status: recommended (10.0)
+Members: `StampItem` `changed`, `graded`, `externalScored`, `completionStatus`; `state`; `<test-scoring-buttons>`
+Do: read them in a `<test-stamp>` template, or from `qc-stamp-context-updated`, instead of keeping them:
+
+- the questions changed since their last check: `changed`. "Must be checked" is `numAttempts == 0 || changed`.
+- whether an open question was graded: `graded`; "still to grade" is `graded === false`, which also holds after a
+  reload, before the question is opened again.
+- which questions are open questions: `externalScored == 'human'`, known once the question is fetched.
+- which questions the candidate reached: `completionStatus != 'not_attempted'`.
+
+`changed` and `graded` are in `state`, so save nothing next to it. A state stored before this release has neither: its
+answers count as not changed, and an open question graded in it as still to grade once it is opened.
+`maxIndex` stays the player's own: QTI has no such rule.
+Evidence: run in the qti-components specs, not in the Kennisnet player

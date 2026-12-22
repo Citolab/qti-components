@@ -55,6 +55,7 @@ const scoringTest = (transform?: typeof markScoredByHand) =>
               <span>{{ item }}</span>
             </label>
           </template>
+          <p>{{ graded ? 'Graded' : 'Not graded' }}</p>
         </template>
       </test-scoring-buttons>
     </test-navigation>
@@ -71,12 +72,14 @@ export const ScorerGivesTheItemAScoreWithOneButton: Story = {
       const buttons = await canvas.findAllByRole('radio', {}, { timeout: 10000 });
       expect(buttons.map(button => (button as HTMLInputElement).value)).toEqual(['0', '1', '2', '3']);
       for (const button of buttons) expect(button).toBeEnabled();
+      expect(canvas.getByText('Not graded')).toBeInTheDocument();
     });
 
     await step('The scorer gives the item 2: the item scores 2, and the button is checked', async () => {
       await userEvent.click(canvas.getByRole('radio', { name: '2' }));
       await waitFor(() => expect(scoreOf(test)).toBe(2));
       expect(canvas.getByRole('radio', { name: '2' })).toBeChecked();
+      expect(await canvas.findByText('Graded')).toBeInTheDocument();
     });
   }
 };

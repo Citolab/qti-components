@@ -707,11 +707,13 @@ export class QtiAssessmentItem extends LitElement {
    */
   public setOutcomes(outcomes: readonly OutcomeEntry[]): void {
     this.#applyOutcomes(outcomes);
+    // Says that SCORE came from outside the item, so a test knows a hand-scored item is graded.
+    const score = this.getVariable('SCORE') && outcomes.filter(({ identifier }) => identifier === 'SCORE').at(-1);
     this.dispatchEvent(
-      new CustomEvent<{ itemContext: ItemContext }>('qti-item-context-updated', {
+      new CustomEvent<{ itemContext: ItemContext; scoreSet?: boolean }>('qti-item-context-updated', {
         bubbles: true,
         composed: true,
-        detail: { itemContext: this._context }
+        detail: { itemContext: this._context, ...(score ? { scoreSet: score.value != null } : {}) }
       })
     );
   }

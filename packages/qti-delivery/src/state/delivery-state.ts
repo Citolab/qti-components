@@ -149,6 +149,13 @@ export interface ItemDeliveryState {
    * outcomes (QTI 3 info model §2.8.2; `plans/qti-decisions.md` Q-3). Absent elsewhere.
    */
   pendingOutcomes?: DeliveryOutcome[];
+  /** The candidate changed an answer since the last ended attempt, or before the first; absent when not. */
+  changed?: boolean;
+  /**
+   * An externally scored item (`external-scored`): whether its `SCORE` was set from outside since the
+   * answer or the attempt it is for. Absent for an item that scores itself, or was not fetched yet.
+   */
+  graded?: boolean;
 }
 
 /** @beta */
@@ -277,7 +284,7 @@ export function parseDeliveryState(value: unknown): DeliveryState {
     if (session.submitted !== null && !isVariables(session.submitted)) {
       fail(`items["${id}"].submitted`, 'null or an array of variables');
     }
-    const { interactionState, comment, pendingOutcomes } = session;
+    const { interactionState, comment, pendingOutcomes, changed, graded } = session;
     if (
       interactionState !== undefined &&
       !(isRecord(interactionState) && Object.values(interactionState).every(v => v === null || typeof v === 'string'))
@@ -285,6 +292,8 @@ export function parseDeliveryState(value: unknown): DeliveryState {
       fail(`items["${id}"].interactionState`, 'an object of strings or null');
     }
     if (comment !== undefined && typeof comment !== 'string') fail(`items["${id}"].comment`, 'a string');
+    if (changed !== undefined && typeof changed !== 'boolean') fail(`items["${id}"].changed`, 'a boolean');
+    if (graded !== undefined && typeof graded !== 'boolean') fail(`items["${id}"].graded`, 'a boolean');
     if (pendingOutcomes !== undefined && !(Array.isArray(pendingOutcomes) && pendingOutcomes.every(isOutcome))) {
       fail(`items["${id}"].pendingOutcomes`, 'an array of { identifier, value } with string, string[] or null values');
     }

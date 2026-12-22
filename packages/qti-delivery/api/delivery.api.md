@@ -191,9 +191,11 @@ export const ITEM_LIFECYCLE_STATES: readonly ["initial", "interacting", "modalFe
 
 // @beta (undocumented)
 export interface ItemDeliveryState {
+    changed?: boolean;
     comment?: string;
     completionStatus: CompletionStatus;
     duration: Stopwatch;
+    graded?: boolean;
     interactionState?: Record<string, string | null>;
     itemRefIdentifier: string;
     lifecycle: ItemLifecycleState;

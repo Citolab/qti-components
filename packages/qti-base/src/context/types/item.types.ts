@@ -30,6 +30,10 @@ export interface ItemContext {
    * Unset until the item has checked once.
    */
   valid?: boolean;
+  /** An answer changed since the last ended attempt; kept by `qti-test`. */
+  changed?: boolean;
+  /** An externally scored item: whether its `SCORE` was set; kept by `qti-test`. */
+  graded?: boolean;
 }
 
 /** @internal */

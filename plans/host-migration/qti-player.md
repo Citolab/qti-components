@@ -484,3 +484,15 @@ Do:
 - Not read: `examples/tijd` disables `test-next` and `test-submit` by script; which package it loads
   was not found in the search. Check it.
   Evidence: searched `examples/` and `public/*/AssessmentTest.xml` (and `public/examen`, `public/examenkompas`) in qti-player, read from the source, not run
+
+### Four item fields replace the lists you keep (Q-78, 2026-12-22)
+
+Status: recommended (10.0)
+Members: `StampItem` `changed`, `graded`, `externalScored`, `completionStatus`; `state`; `<test-scoring-buttons>`
+Do: in `examples/wikiwijs-formative` and `examples/wikiwijs-summative`, replace `item.data.dirty` with `item.changed`,
+`item.data.graded` with `item.graded`, `item.data.human` with `item.externalScored == 'human'` and `item.data.seen`
+with `item.completionStatus != 'not_attempted'`, and remove the scripts and `sessionStorage` keys that keep them.
+After a reload `externalScored` is unset until a question is opened again; for "still to grade" read
+`item.graded === false`. Make the two `state.json` files of "Laad ingevulde toets" again, by answering: a state
+stored before this release has no `graded`.
+Evidence: read from the examples, not run

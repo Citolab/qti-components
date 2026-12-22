@@ -155,6 +155,8 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
             itemId,
             outcomes.map(({ identifier, value }) => ({ identifier, value: value ?? null, type: 'outcome' as const }))
           );
+          const score = outcomes.filter(outcome => outcome.identifier === 'SCORE').at(-1);
+          if (score) this.updateItemGraded(itemId, score.value != null);
         }
         return;
       }

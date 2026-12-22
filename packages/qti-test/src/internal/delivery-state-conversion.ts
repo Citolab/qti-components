@@ -20,7 +20,7 @@ import type { QtiTestState } from '../types/qti-test-state';
  * `qti-test` keeps the values in a live `DeliveryState` and reads `state.test` through
  * `qtiTestStateFromDeliveryState`; the position and plugins still come from `sessionContext`.
  *
- * The values (each item's variables, interaction state, comment and pending outcomes, and the test outcomes) go both
+ * The values (each item's variables, interaction state, comment, pending outcomes, `changed` and `graded`, and the test outcomes) go both
  * ways as they are, in their order (T8d1). Lossy on purpose, until the fields exist on both sides:
  * - a version 1 state keeps no submitted values: an item with an ended attempt counts its stored
  *   values as submitted, any other has none (decided 2026-12-03), and the way back drops them;
@@ -110,7 +110,9 @@ export function deliveryStateFromQtiTestState(state: QtiTestState, inputs: Deliv
         submitted: numAttempts > 0 ? variables.map(copyValue) : null,
         ...(stored?.state ? { interactionState: { ...stored.state } } : {}),
         ...(typeof stored?.comment === 'string' ? { comment: stored.comment } : {}),
-        ...(Array.isArray(stored?.pendingOutcomes) ? { pendingOutcomes: stored.pendingOutcomes.map(copyValue) } : {})
+        ...(Array.isArray(stored?.pendingOutcomes) ? { pendingOutcomes: stored.pendingOutcomes.map(copyValue) } : {}),
+        ...(stored?.changed === true ? { changed: true } : {}),
+        ...(typeof stored?.graded === 'boolean' ? { graded: stored.graded } : {})
       };
       return [id, item];
     })
@@ -137,13 +139,15 @@ export function qtiTestStateFromDeliveryState(delivery: DeliveryState): QtiTestS
     version: QTI_TEST_STATE_VERSION,
     test: {
       items: delivery.order.map(id => {
-        const { variables, interactionState, comment, pendingOutcomes } = delivery.items[id];
+        const { variables, interactionState, comment, pendingOutcomes, changed, graded } = delivery.items[id];
         return {
           identifier: id,
           variables: variables.map(copyValue),
           ...(interactionState ? { state: { ...interactionState } } : {}),
           ...(comment !== undefined ? { comment } : {}),
-          ...(pendingOutcomes ? { pendingOutcomes: pendingOutcomes.map(copyValue) } : {})
+          ...(pendingOutcomes ? { pendingOutcomes: pendingOutcomes.map(copyValue) } : {}),
+          ...(changed ? { changed } : {}),
+          ...(graded !== undefined ? { graded } : {})
         };
       }),
       outcomes: delivery.outcomes.map(copyValue)
