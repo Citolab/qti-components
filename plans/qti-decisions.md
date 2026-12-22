@@ -1240,3 +1240,24 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   other areas (a cut-out says nothing about where the right place is).
 - **Recorded also in:** `packages/qti-corrections/src/stories/corrections.select-point.default-area.regression.stories.ts`,
   `plans/host-migration/kennisnet.md` → "Select point shows its right areas again in full mode"
+
+### Q-73: Mapping a NULL response gives 0.0, without the default value or the bounds
+
+- **Kind:** silent
+- **Decided:** 2026-12-22, user
+- **QTI:** info model §7.22 and §2.11.1.5–6 (`qti-map-response`, `qti-map-response-point`: "The result
+  is a single float"); §5.88 (`default-value`: "when no explicit mapping for a source value is given";
+  the bounds are "for the result of mapping a container"); §2.5.1 (the `map_response` and
+  `map_response_point` templates: "If RESPONSE was NULL the SCORE is set to 0.0", without reaching the
+  operator); §2.11.3.34 (empty containers and empty strings are NULL).
+- **Open in QTI:** what the two operators return for a NULL response when the item uses them without
+  the template's `qti-is-null` check.
+- **We do:** 0.0 for no answer, an empty string or an empty container, as the templates do. The
+  mapping's `default-value`, `lower-bound` and `upper-bound` do not apply: there is no source value and
+  nothing was mapped. An answer that has no map entry still gets the default value and the bounds.
+- **Rejected:** NULL, as most operators give for a NULL operand (the result is a float, and a NULL would
+  make a `qti-sum` over several mapped responses NULL; `qti-map-response-point` did this before);
+  the default value or the lower bound (a score for a question that was not answered, and another one
+  than the template gives for the same item).
+- **Recorded also in:** `qti-map-response.spec.ts`, `qti-map-response-point.spec.ts`,
+  `test-navigation.unanswered-mapping.spec.ts`

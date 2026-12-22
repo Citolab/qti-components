@@ -101,11 +101,28 @@ describe('qti-map-response-point', () => {
       expect(score(EDINBURGH, LONDON, GLASGOW)).toBe(2.5);
     });
 
-    it('has no score at all when nothing is clicked', () => {
-      // No candidate response is not the same as a wrong one: there is nothing to map, so the
-      // expression is NULL rather than 0.
-      expect(score()).toBe(null);
+    it('scores 0 when nothing is clicked', () => {
+      // As QTI's `map_response_point` template does for a NULL response (`plans/qti-decisions.md` Q-73).
+      expect(score()).toBe(0);
     });
+  });
+
+  it('scores 0 without a click, not the default value or the lower bound', () => {
+    const container = document.createElement('div');
+    document.body.replaceChildren(container);
+    render(
+      html`
+        <qti-assessment-item identifier="one-point">
+          <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="point">
+            <qti-area-mapping default-value="-1" lower-bound="1">${CITY_ZONES}</qti-area-mapping>
+          </qti-response-declaration>
+          <qti-map-response-point identifier="RESPONSE"></qti-map-response-point>
+        </qti-assessment-item>
+      `,
+      container
+    );
+    const mapResponsePoint = container.querySelector('qti-map-response-point') as QtiMapResponsePoint;
+    expect(mapResponsePoint.getResult()).toBe(0);
   });
 
   // The same map authored the other way round. Not a bug to fix — it is what §7.4 prescribes, and

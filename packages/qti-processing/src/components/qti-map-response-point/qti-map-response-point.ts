@@ -23,14 +23,12 @@ export class QtiMapResponsePoint extends QtiExpression<number> {
       return null;
     }
 
-    // An unanswered single response is null, not an empty list: it scores the default, not a crash.
+    // An unanswered single response is null, not an empty list.
     const candidateResponses = (!Array.isArray(response.value) ? [response.value] : response.value).filter(
       (value): value is string => typeof value === 'string' && value.length > 0
     );
-    if (candidateResponses.length === 0) {
-      console.warn(`No candidate responses for response ${this.identifier}`);
-      return null;
-    }
+    // NULL is not a value to map: 0.0, without the default value or the bounds (qti-decisions.md Q-73).
+    if (candidateResponses.length === 0) return 0;
 
     let result = 0;
 
