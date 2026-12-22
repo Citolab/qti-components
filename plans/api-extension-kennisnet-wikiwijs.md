@@ -50,8 +50,9 @@ needs a place to keep it. Decide once 1–4 are built and it is clear what is le
 
 ## Open
 
-- The public names: `dirty` and `graded` are the examples' names, not decided.
-- Whether "graded" survives a reload; if so, it is in the saved state.
+- The public name of `dirty`: the examples' name, not decided.
+- `graded` (2026-12-22): kept by `qti-test` under that name and saved in `state`; see its row in
+  [ROADMAP.md](ROADMAP.md) → "Also in 10.x".
 - Outcome processing after a grade: `setOutcomes` on an item does not rerun the test's outcome
   processing; `submit()` does (from the declared defaults, so nothing counts twice). Document that
   a host calls `submit()` again, or rerun it on `setOutcomes`. Wikiwijs's second "Toets inleveren",
