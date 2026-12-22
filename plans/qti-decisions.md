@@ -1342,3 +1342,23 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   what the empty string did; it gave no QTI reason.
 - **Recorded also in:** the `.forms` stories of these interactions, `pci-validity.spec.ts`,
   `test-navigation.rules.spec.ts`; `plans/host-migration/upgrades.md`
+
+### Q-77: A closed portable custom interaction stops its iframe and keeps its answer
+
+- **Kind:** silent (the item's `disabled` for an interaction whose input runs in a frame); the rest is what QTI gives
+- **Decided:** 2026-12-22, user (`plans/show-solution.md` step 1)
+- **QTI:** info model §2.2.1 and §2.3: a closed item's responses can no longer change, and "the «interactions» must be
+  «disabled» so as to prevent" the candidate changing them. Implementation guide §3.7.12.7.1: a PCI's `status` is one of
+  `interacting`, `suspended`, `closed`, `solution`, `review`, and defaults to `interacting`. The section does not say how
+  a running PCI is moved to another status, and it does not say what a PCI does with a response after `closed`.
+  The slider and the custom interaction are not in QTI at this point: nothing says how their input is stopped.
+- **Open in QTI:** how a running PCI learns that the item is closed, and whether it may still report a response.
+- **We do:** the item's `disabled` makes the slider ignore mouse and touch. The custom interaction and the portable custom
+  interaction set `inert` on their iframe (no pointer, no keyboard, no focus), which works for any PCI whether or not it
+  follows `closed`. A portable custom interaction also drops an `interactionChanged` report while disabled, so its
+  response, validity and state stay as they were; the PCI's own `disable()` (state `disabled`, an overlay) is unchanged.
+  The slider has no keyboard input at all, so none of it is stopped by a key handler yet.
+- **Rejected:** sending `closed` to the PCI only (a PCI that ignores it would still reach the response); a non-QTI
+  `disabled` status on the PCI API, as the existing `disable()` sends, for the closed item (a PCI cannot be told the QTI
+  status through a name QTI does not define); `inert` on the host element (it would hide the candidate's own answer from
+  assistive technology, where QTI says it must be visible).

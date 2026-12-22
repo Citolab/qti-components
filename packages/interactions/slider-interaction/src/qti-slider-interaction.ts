@@ -141,6 +141,7 @@ export class QtiSliderInteraction extends Interaction {
   }
 
   #onMouseDown(event: MouseEvent) {
+    if (this.disabled) return;
     this.#startDrag(event.pageX);
     const handleMouseMove = (e: MouseEvent) => this.#onDrag(e.pageX);
     const handleMouseUp = () => {
@@ -154,6 +155,7 @@ export class QtiSliderInteraction extends Interaction {
   }
 
   #onTouchStart(event: TouchEvent) {
+    if (this.disabled) return;
     this.#startDrag(event.touches[0].pageX);
     const handleTouchMove = (e: TouchEvent) => this.#onDrag(e.touches[0].pageX);
     const handleTouchEnd = () => {
