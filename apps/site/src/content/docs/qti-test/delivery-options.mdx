@@ -99,8 +99,9 @@ These still work. They are deprecated in 10.0 and will be removed in 11.
   every response change is processed in the background with feedback hidden, and `submit()` ends the
   one attempt, so the option adds nothing there (see [Scoring & state](/qti-test/scoring-and-state/)).
   A back end can always process all items itself at the end of the part.
-- **`reportValidityAfterScoring`**: validity is reported when an attempt ends or a part is
-  submitted, which is the moment QTI's `validate-responses` and `allow-skipping` act on.
+- **`reportValidityAfterScoring`**: validity is reported when an attempt ends, which is the moment
+  QTI's `validate-responses` and `allow-skipping` act on. An attempt that closes the item shows no
+  message: the candidate can no longer change the answer.
   `validation-display-mode="none"` hides the messages.
 - **`disableAfterMaxReached`** and **`disableAfterIfMaxChoicesReached`** in `configContext`: use
   `disable-at-max-choices`.

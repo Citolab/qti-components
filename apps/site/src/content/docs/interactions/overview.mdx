@@ -58,6 +58,8 @@ The message is timed like a native form:
   brings it back.
 - **A reset** (`form.reset()`, `interaction.reset()`, a new attempt) clears the message and waits for a
   submit again.
+- **When the interaction is disabled**, as when the last attempt closes the item, no message shows: the
+  candidate can no longer correct the answer.
 
 The `validation-display-mode` delivery option on `qti-test` or `qti-item` chooses where it shows: `inline` (the default, the element's
 `::part(message)`), `native` (the browser's bubble), `both` or `none`.

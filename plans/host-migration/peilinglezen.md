@@ -423,7 +423,7 @@ Do: nothing yet. Then:
   processing (`main.ts:141-156`, "fix for just summing the score") exists because each answer
   change ran processing again. Check whether it is still needed once scoring runs per attempt.
 - `reportValidityAfterScoring: false` (`main.ts:288, 324`): drop it once on 10.0. From 10.0 validity
-  messages show when an attempt ends (not at a part's hand-in); until 11 this key's `false` still keeps
+  messages show when an attempt ends (not at a part's hand-in, nor when the attempt closes the item); until 11 this key's `false` still keeps
   them back, so dropping it is what turns them on. `validation-display-mode="none"` hides them.
   `test-container` has no config property at all, so the one at `:324` does nothing.
   Evidence: read from qti-components source and `player/src/main.ts`, not run (this host is on 7.x)

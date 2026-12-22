@@ -408,11 +408,12 @@ export class TestNavigation extends LitElement {
     this.#endAttempt(itemContext);
 
     const computedItem = this.computedItemFor(itemContext.identifier);
-    this.afterAttemptEnded(
-      (event.composedPath()[0] as HTMLElement)?.closest<QtiAssessmentItem>('qti-assessment-item'),
-      computedItem,
-      this.#doneAfterAttempt(itemContext, computedItem)
-    );
+    const element = (event.composedPath()[0] as HTMLElement)?.closest<QtiAssessmentItem>('qti-assessment-item');
+    const done = this.#doneAfterAttempt(itemContext, computedItem);
+    // Locked here and not on the next update: the item reports its validity right after this, and a
+    // closed item reports nothing (`plans/qti-decisions.md` Q-26).
+    if (done && element) this.#lockItem(element);
+    this.afterAttemptEnded(element, computedItem, done);
   }
 
   /** Moves the item's session on for its ended attempt. */
@@ -894,14 +895,20 @@ export class TestNavigation extends LitElement {
       // The session is over (closed, or in review or solution). A session whose time is up is over in
       // any part, also a simultaneous one (QTI 3 info model §7.40).
       const used = this.#timedUp.has(itemRef.identifier) || entry?.item.rules?.done === true;
-      if (used && !element.disabled) {
-        element.disabled = true;
-        this.#lockedItems.add(element);
+      if (used) {
+        this.#lockItem(element);
       } else if (!used && this.#lockedItems.has(element)) {
         this.#lockedItems.delete(element);
         element.disabled = false;
       }
     }
+  }
+
+  /** Disables an item whose session is over, unless a host or view had already disabled it. */
+  #lockItem(element: QtiAssessmentItem): void {
+    if (element.disabled) return;
+    element.disabled = true;
+    this.#lockedItems.add(element);
   }
 
   #disableEndAttemptInteractions(element: QtiAssessmentItem): void {

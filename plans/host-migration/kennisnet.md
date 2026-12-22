@@ -392,7 +392,8 @@ Do: nothing to change in code; check the check-item flow (`check-item.ts`) once 
 `qti-test` does not report validity when an attempt ends unless `reportValidityAfterScoring` is
 `true`. From 10.0 it does unless the deprecated key is `false` (this host does not set it), as
 QTI's `validate-responses` and `allow-skipping` act at that moment: an interaction with too few
-answers shows its message (inline, under the interaction) when the candidate checks the item. For no messages at all, set `validation-display-mode="none"` on
+answers shows its message (inline, under the interaction) when the candidate checks the item. The last attempt shows none: it closes the item, so nothing is
+left to correct. For no messages at all, set `validation-display-mode="none"` on
 `qti-test`. `reportValidityAfterScoring` is deprecated and removed in 11.
 Evidence: read from qti-components source (`test-navigation.ts`, `qti-assessment-item.ts`
 `#checkValidity`) and this file's survey of `projects/shared/src/lib/qti/qti-test.ts`, not run

@@ -425,7 +425,12 @@ export abstract class Interaction extends LitElement implements ValidatableInter
       void this.updateComplete.then(run);
       requestAnimationFrame(() => requestAnimationFrame(run));
     }
-    if (changed.has('disabled')) setState(this._internals.states, 'disabled', this.disabled);
+    if (changed.has('disabled')) {
+      setState(this._internals.states, 'disabled', this.disabled);
+      // Nothing to correct while disabled, as with a disabled form control, so a message still shown
+      // goes away.
+      if (this.disabled) this.resetValidityReport();
+    }
     if (changed.has('readonly')) setState(this._internals.states, 'readonly', this.readonly);
   }
 
