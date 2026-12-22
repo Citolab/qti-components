@@ -304,8 +304,9 @@ export class QtiAssessmentItem extends LitElement {
     this.addEventListener('qti-set-correct-response', this.#handleSetCorrectResponse);
     this.addEventListener('qti-interaction-response', this.#handleUpdateResponseVariable);
     this.addEventListener('qti-item-context-updated', this.#onContextUpdated);
-    // A PCI says whether its response is valid only once its module has loaded.
+    // A PCI says whether its response is valid only once its module has loaded, or never if that fails.
     this.addEventListener('qti-portable-custom-interaction-loaded', this.#onInteractionLoaded);
+    this.addEventListener('qti-portable-custom-interaction-failed', this.#onInteractionLoaded);
   }
 
   #removeEventListeners() {
@@ -318,6 +319,7 @@ export class QtiAssessmentItem extends LitElement {
     this.removeEventListener('qti-interaction-response', this.#handleUpdateResponseVariable);
     this.removeEventListener('qti-item-context-updated', this.#onContextUpdated);
     this.removeEventListener('qti-portable-custom-interaction-loaded', this.#onInteractionLoaded);
+    this.removeEventListener('qti-portable-custom-interaction-failed', this.#onInteractionLoaded);
   }
 
   #handleRegisterVariable = (e: QtiRegisterVariable) => {

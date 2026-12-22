@@ -208,14 +208,8 @@ const waitForAssessmentItem = async (itemContainer: ItemContainer) => {
   });
 };
 
-const waitForPciLoaded = async (pciElement: any) => {
-  if (pciElement?._iframeLoaded) {
-    return;
-  }
-  await new Promise(resolve => {
-    pciElement?.addEventListener('qti-portable-custom-interaction-loaded', () => resolve(true), { once: true });
-  });
-};
+/** Waits for the PCI itself, not only its iframe: before that it has no verdict on its response. */
+const waitForPciLoaded = (pciElement: any): Promise<void> => pciElement.waitForReady(15000);
 
 const waitForAssessmentItemInTest = async (
   testContainer: HTMLElement,
