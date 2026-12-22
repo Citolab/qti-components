@@ -1,5 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { BaseType, ResponseVariable } from '@qti-components/base';
 
 /**
@@ -32,7 +34,7 @@ export class QtiContainerSize extends QtiExpression<number> {
     const variable = variables[0];
 
     // Handle null values - return 0 as per spec
-    if (variable.value === null || variable.value === undefined) {
+    if (isNullValue(variable.value)) {
       return 0;
     }
 

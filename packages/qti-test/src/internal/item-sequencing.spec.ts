@@ -182,6 +182,24 @@ describe('resolveNextItem', () => {
     expect(next(refs)).toEqual({ id: 'C', skipped: ['B'] });
   });
 
+  it('takes a NULL match as false, with or without a qti-not around it', () => {
+    const match =
+      '<qti-match><qti-variable identifier="A.RESPONSE"></qti-variable><qti-base-value base-type="identifier">X</qti-base-value></qti-match>';
+    const refs = mount(`
+      <qti-assessment-section identifier="S">
+        <qti-assessment-item-ref identifier="A">
+          <qti-branch-rule target="D"><qti-not>${match}</qti-not></qti-branch-rule>
+        </qti-assessment-item-ref>
+        <qti-assessment-item-ref identifier="B"><qti-pre-condition>${match}</qti-pre-condition></qti-assessment-item-ref>
+        <qti-assessment-item-ref identifier="C">
+          <qti-pre-condition><qti-not>${match}</qti-not></qti-pre-condition>
+        </qti-assessment-item-ref>
+        <qti-assessment-item-ref identifier="D"></qti-assessment-item-ref>
+        <qti-assessment-item-ref identifier="E"></qti-assessment-item-ref>
+      </qti-assessment-section>`);
+    expect(next(refs)).toEqual({ id: 'D', skipped: ['B', 'C'] });
+  });
+
   it('a branch rule without an expression does not branch', () => {
     const refs = mount(`
       <qti-assessment-section identifier="S">

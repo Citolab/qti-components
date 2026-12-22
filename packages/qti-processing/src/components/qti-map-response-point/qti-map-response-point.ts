@@ -3,6 +3,8 @@ import { property } from 'lit/decorators.js';
 import { QtiExpression } from '@qti-components/base';
 import { ScoringHelper } from '@qti-components/base/internal';
 
+import { distinctValues } from '../../distinct-values';
+
 import type { ResponseVariable } from '@qti-components/base';
 import type { QtiAreaMapping } from '@qti-components/base';
 
@@ -24,8 +26,11 @@ export class QtiMapResponsePoint extends QtiExpression<number> {
     }
 
     // An unanswered single response is null, not an empty list.
-    const candidateResponses = (!Array.isArray(response.value) ? [response.value] : response.value).filter(
-      (value): value is string => typeof value === 'string' && value.length > 0
+    const candidateResponses = distinctValues(
+      (!Array.isArray(response.value) ? [response.value] : response.value).filter(
+        (value): value is string => typeof value === 'string' && value.length > 0
+      ),
+      response.baseType
     );
     // NULL is not a value to map: 0.0, without the default value or the bounds (qti-decisions.md Q-73).
     if (candidateResponses.length === 0) return 0;

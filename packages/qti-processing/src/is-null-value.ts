@@ -1,5 +1,10 @@
 /**
- * Whether an operand value is NULL in QTI terms, as qti-is-null decides it: no value, or an empty
- * string. An operator that gets a NULL operand yields NULL, which is false in a condition.
+ * Whether an operand value is NULL in QTI terms: no value, an empty string or an empty container
+ * (QTI 3 info model §2.11.3.34). Operators share this definition. Most yield NULL for a NULL operand,
+ * and NULL is false in a condition.
  */
-export const isNullValue = (value: unknown): boolean => value === null || value === undefined || value === '';
+export const isNullValue = (value: unknown): boolean =>
+  value === null ||
+  value === undefined ||
+  value === '' ||
+  (Array.isArray(value) ? value.length === 0 : typeof value === 'object' && Object.keys(value).length === 0);

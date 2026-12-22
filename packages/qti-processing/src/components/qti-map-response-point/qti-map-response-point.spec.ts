@@ -125,6 +125,26 @@ describe('qti-map-response-point', () => {
     expect(mapResponsePoint.getResult()).toBe(0);
   });
 
+  it('counts a point that occurs more than once once, without the default value for the repeat', () => {
+    const container = document.createElement('div');
+    document.body.replaceChildren(container);
+    render(
+      html`
+        <qti-assessment-item identifier="repeated-point">
+          <qti-response-declaration identifier="RESPONSE" cardinality="multiple" base-type="point">
+            <qti-area-mapping default-value="-1">${CITY_ZONES}</qti-area-mapping>
+          </qti-response-declaration>
+          <qti-map-response-point identifier="RESPONSE"></qti-map-response-point>
+        </qti-assessment-item>
+      `,
+      container
+    );
+    const assessmentItem = container.querySelector('qti-assessment-item') as QtiAssessmentItem;
+    assessmentItem.updateResponseVariable('RESPONSE', [LONDON, LONDON]);
+    const mapResponsePoint = container.querySelector('qti-map-response-point') as QtiMapResponsePoint;
+    expect(mapResponsePoint.getResult()).toBe(1);
+  });
+
   // The same map authored the other way round. Not a bug to fix — it is what §7.4 prescribes, and
   // the reason the fallback belongs last.
   describe('with the default area declared before the city zones', () => {

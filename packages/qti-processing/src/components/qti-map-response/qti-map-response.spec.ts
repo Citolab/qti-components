@@ -167,7 +167,7 @@ describe('qti-map-response', () => {
  * No answer scores 0.0, as in QTI's `map_response` template (`plans/qti-decisions.md` Q-73). The
  * mappings have a default value or a lower bound other than 0, so a NULL that is mapped shows.
  */
-describe('qti-map-response without an answer', () => {
+describe('qti-map-response: no answer, and repeated values', () => {
   const mount = (cardinality: string, baseType: string, mapping: TemplateResult) => {
     const container = document.createElement('div');
     document.body.replaceChildren(container);
@@ -229,6 +229,26 @@ describe('qti-map-response without an answer', () => {
     const { unanswered, score } = mount('multiple', 'identifier', bounded);
     expect(unanswered()).toBe(0);
     expect(score([])).toBe(0);
+  });
+
+  it('counts a value that occurs more than once in a container once', () => {
+    // The example in §7.22: {B,B,C} maps to 1.5, not 2.5.
+    const example = html`
+      <qti-mapping default-value="-1">
+        <qti-map-entry map-key="B" mapped-value="1"></qti-map-entry>
+        <qti-map-entry map-key="C" mapped-value="0.5"></qti-map-entry>
+      </qti-mapping>
+    `;
+    for (const cardinality of ['multiple', 'ordered']) {
+      const { score } = mount(cardinality, 'identifier', example);
+      expect(score(['B', 'B', 'C'])).toBe(1.5);
+      expect(score(['B', 'X', 'X']), 'the default value once').toBe(0);
+    }
+  });
+
+  it('takes a pair as the same value in either order, a directed pair not', () => {
+    expect(mount('multiple', 'pair', pairs).score(['A B', 'B A'])).toBe(1);
+    expect(mount('multiple', 'directedPair', pairs).score(['A B', 'B A'])).toBe(0);
   });
 
   it('still gives an answer without a map entry the default value, and applies the bounds', () => {

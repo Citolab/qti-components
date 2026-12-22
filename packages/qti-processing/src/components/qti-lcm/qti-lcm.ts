@@ -1,5 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { ResponseVariable } from '@qti-components/base';
 
 /** @public */
@@ -23,7 +25,7 @@ export class QtiLcm extends QtiExpression<number | null> {
         console.error('qti-lcm requires integer base-type');
         return [];
       }
-      if (variable.value === null || variable.value === undefined) {
+      if (isNullValue(variable.value)) {
         return [];
       }
 

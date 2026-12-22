@@ -1,5 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { QtiExpressionBase } from '@qti-components/base';
 
 /**
@@ -27,8 +29,7 @@ export class QtiSumExpression implements QtiExpressionBase<number> {
 
   public calculate() {
     const expressions = this.expressions.filter(c => c.calculate !== undefined);
-    // check if one expresssion returns null
-    if (expressions.some(c => c.calculate() === null)) {
+    if (expressions.some(c => isNullValue(c.calculate()))) {
       return null;
     }
 

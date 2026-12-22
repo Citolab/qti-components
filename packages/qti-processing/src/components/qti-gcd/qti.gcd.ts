@@ -1,5 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { ResponseVariable } from '@qti-components/base';
 
 /**
@@ -35,7 +37,7 @@ export class QtiGcd extends QtiExpression<number | null> {
       }
 
       // Handle null values
-      if (variable.value === null || variable.value === undefined) {
+      if (isNullValue(variable.value)) {
         return null;
       }
 
@@ -57,7 +59,7 @@ export class QtiGcd extends QtiExpression<number | null> {
           return null;
         }
         for (const value of variable.value) {
-          if (value === null || value === undefined) {
+          if (isNullValue(value)) {
             return null;
           }
           const numValue = parseInt(value as string, 10);

@@ -1,6 +1,8 @@
 import { ScoringHelper } from '@qti-components/base/internal';
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { ResponseVariable } from '@qti-components/base';
 
 /**
@@ -13,7 +15,7 @@ import type { ResponseVariable } from '@qti-components/base';
  *
  * @public
  */
-export class QtiMatch extends QtiExpression<boolean> {
+export class QtiMatch extends QtiExpression<boolean | null> {
   //PK : FIXME.
   // This was a little experiment if we could call the match function as a static function,
   // This can be used for all kind of things, but now especially for use in
@@ -21,7 +23,7 @@ export class QtiMatch extends QtiExpression<boolean> {
   // in which we pass the expressions as pure functions, and hope for the best.
   // SADLY, the getVariables throws roet in de eten.. weet nog niet precies hoe deze werkt.
   // Maar ik ga erin duiken.
-  public override getResult() {
+  public override getResult(): boolean | null {
     if (this.children.length === 2) {
       const values = this.getVariables() as ResponseVariable[];
       const valueToMap = values[0];
@@ -33,8 +35,9 @@ export class QtiMatch extends QtiExpression<boolean> {
     return null;
   }
 
-  public static match(valueToMap: ResponseVariable, correctValueInfo: ResponseVariable) {
-    if (valueToMap.value === null) return false;
+  public static match(valueToMap: ResponseVariable, correctValueInfo: ResponseVariable): boolean | null {
+    // Before the cardinality: a NULL has none. An operand that did not resolve is missing, so NULL too.
+    if (isNullValue(valueToMap?.value) || isNullValue(correctValueInfo?.value)) return null;
     switch (correctValueInfo.cardinality) {
       case 'single': {
         if (Array.isArray(valueToMap.value) || Array.isArray(correctValueInfo.value)) {
@@ -42,7 +45,7 @@ export class QtiMatch extends QtiExpression<boolean> {
           return false;
         }
         return ScoringHelper.compareSingleValues(
-          valueToMap.value?.toString(),
+          valueToMap.value.toString(),
           correctValueInfo.value.toString(),
           correctValueInfo.baseType
         );
@@ -77,23 +80,14 @@ export class QtiMatch extends QtiExpression<boolean> {
         if (valueToMap.value.length !== correctValueInfo.value.length) {
           return false;
         }
-        let answerIndex = 0;
+        // Each value is used up by its match, so a value counts as often as it occurs.
+        const remaining = [...valueToMap.value];
         for (const correctAnswer of correctValueInfo.value) {
-          let matchingValue: string | null = null;
-          const arr = [...valueToMap.value];
-          for (const mv of arr) {
-            const result = ScoringHelper.compareSingleValues(correctAnswer, mv, correctValueInfo.baseType);
-            if (result) {
-              matchingValue = mv;
-              break;
-            }
-          }
-          if (matchingValue !== null) {
-            (arr as string[]).splice(arr.indexOf(matchingValue), 1);
-          } else {
-            return false;
-          }
-          answerIndex++;
+          const index = remaining.findIndex(value =>
+            ScoringHelper.compareSingleValues(correctAnswer, value, correctValueInfo.baseType)
+          );
+          if (index === -1) return false;
+          remaining.splice(index, 1);
         }
         return true;
       }

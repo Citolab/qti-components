@@ -2,6 +2,8 @@ import { property } from 'lit/decorators.js';
 
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { ResponseVariable } from '@qti-components/base';
 
 /**
@@ -35,12 +37,7 @@ export class QtiSubstring extends QtiExpression<boolean | null> {
       console.error('qti-substring requires single cardinality');
       return null;
     }
-    if (
-      needle.value === null ||
-      haystack.value === null ||
-      needle.value === undefined ||
-      haystack.value === undefined
-    ) {
+    if (isNullValue(needle.value) || isNullValue(haystack.value)) {
       return null;
     }
 
