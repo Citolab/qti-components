@@ -14,30 +14,31 @@ Now, next, later, each in order. No dates: there are none.
    renamed after their behaviour ([5·26](roadmap-host-api.md)).
 2. **The docs site**: versions per major, the API reference generated from `host-api.md`, `llms.txt`
    ([5·25](roadmap-host-api.md), [docs-site.md](docs-site.md)).
-3. **Ship 10.0**: the host-migration files complete, the day-one hosts on the prerelease, the
+3. **Closed items and the solution state**: `submit()` closes an individual part, a closed interaction
+   takes no input, the corrections package shows the solution, and nothing shows by itself on
+   `show-solution` ([show-solution.md](show-solution.md), pulled in 2026-12-22 for Kennisnet).
+4. **Ship 10.0**: the host-migration files complete, the day-one hosts on the prerelease, the
    READMEs, cut 9.x, release ([5·11](roadmap-host-api.md)).
 
 Alongside, without holding up the release: the import checker may start ([I1–I3](qti-import.md)).
 
-**10.x (next)** — the order agreed 2026-12-14 (user); only step 1 was decided before.
+**10.x (next)** — the order agreed 2026-12-14 (user).
 
-1. **Fix: the slider, the PCI and the custom interaction take input while `disabled`** ("Also in
-   10.x").
-2. **What hosts asked for**: backend scoring through a hook (5·21), a refused submit shows why
+1. **What hosts asked for**: backend scoring through a hook (5·21), a refused submit shows why
    (5·24), and the cookbook gaps ("Also in 10.x": items changed since their check, a graded flag,
    `atEnd` feedback after a restore, why feedback shows, the disabled look, the bookmark token).
-3. **The rest of test navigation**: test-part boundaries (T7), the built-in `duration` (T9)
+2. **The rest of test navigation**: test-part boundaries (T7), the built-in `duration` (T9)
    ([roadmap 1](roadmap-qti-navigation.md)).
-4. **The rest of the host API**: hooks, loading and reset (5·9), core stories in plain markup (5·4), docs prose on the site (5·16),
-   the solution state on screen ([show-solution.md](show-solution.md)), form-associated interactions
+3. **The rest of the host API**: hooks, loading and reset (5·9), core stories in plain markup (5·4), docs prose on the site (5·16),
+   form-associated interactions
    ([form-associated-interactions.md](form-associated-interactions.md)).
-5. **Guardrails**: rule checks, fixtures against the XSD, the CI and accessibility gates, the
+4. **Guardrails**: rule checks, fixtures against the XSD, the CI and accessibility gates, the
    design-system contract ([G2–G5](roadmap-guardrails.md)).
-6. **Behaviour and accessibility** ([S0–S4](roadmap-behaviour-spec.md)); S2 needs the
-   accessibility gate of step 5.
-7. **Browsers**: the Safari 17.5 fallback, the floors as host API, the legacy code out,
+5. **Behaviour and accessibility** ([S0–S4](roadmap-behaviour-spec.md)); S2 needs the
+   accessibility gate of step 4.
+6. **Browsers**: the Safari 17.5 fallback, the floors as host API, the legacy code out,
    cross-browser tests in qti-player ([B1–B8](roadmap-browsers.md)).
-8. **Server and processing**: pure processing ([3](roadmap-pure-processing.md)), the server
+7. **Server and processing**: pure processing ([3](roadmap-pure-processing.md)), the server
    harness ([7](server-harness.md)), the CitoTestUit pilot (2), adaptive selection
    ([4](roadmap-adaptive-selection.md)).
 
@@ -57,16 +58,16 @@ flowchart LR
 
   subgraph NOW["Before 10.0 — now"]
     direction TB
-    A0["1 no 9.x names, host-neutral tests<br/>5·26"]:::now --> A1["2 docs site<br/>5·25"]:::now --> A2{{"3 ship 10.0<br/>5·11"}}:::now
+    A0["1 no 9.x names, host-neutral tests<br/>5·26"]:::now --> A1["2 docs site<br/>5·25"]:::now --> A3["3 closed items and<br/>the solution state"]:::now --> A2{{"4 ship 10.0<br/>5·11"}}:::now
     AI["import checker I1–I3<br/>may start"]:::side
   end
 
   subgraph NEXT["10.x — next, in order"]
     direction TB
-    B1["1 disabled input fix"]:::next --> B2["2 what hosts asked for<br/>5·21, 5·24, cookbook gaps"]:::next
-    B2 --> B3["3 rest of test navigation<br/>T7, T9"]:::next --> B4["4 rest of the host API<br/>5·4, 9, 16"]:::next
-    B4 --> B5["5 guardrails<br/>G2–G5"]:::next --> B6["6 behaviour and accessibility<br/>S0–S4"]:::next
-    B6 --> B7["7 browsers<br/>B1–B8"]:::next --> B8["8 server and processing<br/>roadmaps 3, 7, 2, 4"]:::next
+    B2["1 what hosts asked for<br/>5·21, 5·24, cookbook gaps"]:::next
+    B2 --> B3["2 rest of test navigation<br/>T7, T9"]:::next --> B4["3 rest of the host API<br/>5·4, 9, 16"]:::next
+    B4 --> B5["4 guardrails<br/>G2–G5"]:::next --> B6["5 behaviour and accessibility<br/>S0–S4"]:::next
+    B6 --> B7["6 browsers<br/>B1–B8"]:::next --> B8["7 server and processing<br/>roadmaps 3, 7, 2, 4"]:::next
     BX["experiment: basic profile<br/>roadmap 8"]:::side
   end
 
@@ -74,7 +75,7 @@ flowchart LR
     C1["nothing planned"]:::later
   end
 
-  A2 --> B1
+  A2 --> B2
   A2 --> C1
   A2 -.-> BX
   B5 -. "G4 accessibility gate" .-> B6
@@ -110,17 +111,17 @@ says whether anyone works on it today.
 
 | #   | Roadmap                                                                     | 10.0 part                               | Now                                   | Later                                                  |
 | --- | --------------------------------------------------------------------------- | --------------------------------------- | ------------------------------------- | ------------------------------------------------------ |
-| 5   | [The host API major](roadmap-host-api.md) (2–25)                            | **5·25 and 5·11 left**; the rest done   | **active**                            | 4, 8, 9, 16, 21, 24 in 10.x (TL;DR 10.x steps 2 and 4) |
-| 1   | [QTI test navigation](roadmap-qti-navigation.md) (T0–T9)                    | done: T0–T6, T8                         | paused until 10.0                     | T7, T9 in 10.x (step 3)                                |
-| 6   | [Behaviour spec and accessibility](roadmap-behaviour-spec.md) (S0–S4)       | done: F-10, F-11 (phase 18), C2 (#365)  | paused; S0 and S1 were started        | S0–S4 in 10.x (step 6)                                 |
-| G   | [Guardrails](roadmap-guardrails.md) (G1–G5)                                 | done: G1, the part of G5 phase 17 needs | paused until 10.0                     | G2, G3, G4, the rest of G5 in 10.x (step 5)            |
-| B   | [Browser compatibility](roadmap-browsers.md) (B1–B8)                        | none needed; B3 built                   | paused until 10.0                     | the rest in 10.x; B6–B8 in qti-player (step 7)         |
+| 5   | [The host API major](roadmap-host-api.md) (2–25)                            | **5·25 and 5·11 left**; the rest done   | **active**                            | 4, 8, 9, 16, 21, 24 in 10.x (TL;DR 10.x steps 1 and 3) |
+| 1   | [QTI test navigation](roadmap-qti-navigation.md) (T0–T9)                    | done: T0–T6, T8                         | paused until 10.0                     | T7, T9 in 10.x (step 2)                                |
+| 6   | [Behaviour spec and accessibility](roadmap-behaviour-spec.md) (S0–S4)       | done: F-10, F-11 (phase 18), C2 (#365)  | paused; S0 and S1 were started        | S0–S4 in 10.x (step 5)                                 |
+| G   | [Guardrails](roadmap-guardrails.md) (G1–G5)                                 | done: G1, the part of G5 phase 17 needs | paused until 10.0                     | G2, G3, G4, the rest of G5 in 10.x (step 4)            |
+| B   | [Browser compatibility](roadmap-browsers.md) (B1–B8)                        | none needed; B3 built                   | paused until 10.0                     | the rest in 10.x; B6–B8 in qti-player (step 6)         |
 | I   | [The import checker, `qti-import`](qti-import.md) (I1–I4)                   | none: starts next to it                 | not started; may start now            | I1–I3 as they land (0.x), I4 with roadmap 8            |
 | 8   | [The basic profile and feature modules](roadmap-basic-profile.md) (19)      | none                                    | parked                                | an experiment after 10.0                               |
-| 3   | [Response processing as pure functions](roadmap-pure-processing.md) (P1–P3) | none                                    | not started                           | 10.x, next to 2 (step 8)                               |
+| 3   | [Response processing as pure functions](roadmap-pure-processing.md) (P1–P3) | none                                    | not started                           | 10.x, next to 2 (step 7)                               |
 | 7   | [The server harness, `apps/server`](server-harness.md) (N1–N5)              | none: a private app, never released     | not started; N1–N3 may start (its Q2) | not tied to a release; N5 after roadmap 3              |
-| 2   | CitoTestUit server pilot (a slot, no file yet)                              | none                                    | a slot until it gets a plan           | after 10.0 (step 8)                                    |
-| 4   | [Adaptive selection (CAT)](roadmap-adaptive-selection.md) (A1–A4)           | none                                    | not started                           | after 2 (step 8)                                       |
+| 2   | CitoTestUit server pilot (a slot, no file yet)                              | none                                    | a slot until it gets a plan           | after 10.0 (step 7)                                    |
+| 4   | [Adaptive selection (CAT)](roadmap-adaptive-selection.md) (A1–A4)           | none                                    | not started                           | after 2 (step 7)                                       |
 
 What waits for what, between the sub-roadmaps (a phase-level picture is in each one):
 
@@ -181,7 +182,7 @@ Every file in `plans/`, and where it belongs. A plan that is built goes into `ho
 | [navigation-submission-matrix.md](navigation-submission-matrix.md) | navigation mode, submission mode and adaptive items: the decision matrix | 1 (T3, T6, T8)        | drafted 2026-12-04, two points open     |
 | [archive/](archive/)                                               | done phases of roadmaps 1 and 5; the plans of 5·17 and 5·23              | 1, 5                  | finished, kept for reference            |
 | [docs-site.md](docs-site.md)                                       | the docs site: versions, the API reference, LLMs, keeping it in sync     | 5·25 (16 after)       | todo, before 10.0                       |
-| [show-solution.md](show-solution.md)                               | the solution state on screen                                             | 10.x ("Also in 10.x") | todo                                    |
+| [show-solution.md](show-solution.md)                               | closed items, review and the solution state on screen                    | before 10.0           | todo                                    |
 | [form-associated-interactions.md](form-associated-interactions.md) | interactions as plain form-associated custom elements                    | 10.x ("Also in 10.x") | todo                                    |
 | [feature-modules.md](feature-modules.md)                           | load only the QTI a test uses; the basic profile and its sizing          | 8                     | to investigate                          |
 
@@ -241,7 +242,7 @@ The phases' own dependencies are in [roadmap-host-api.md](roadmap-host-api.md) �
 
 #### Left before 10.0
 
-The critical path is 5·26, 5·25, then 5·11. Nothing else holds up the release.
+The critical path is 5·26, 5·25, the solution state, then 5·11. Nothing else holds up the release.
 
 - [x] **5·26 10.0 without the 9.x names; host-neutral tests and stories** (added 2026-12-18,
       done 2026-12-18: #608, #609 and `test/host-neutral`): every deprecated alias, fallback and
@@ -253,6 +254,8 @@ The critical path is 5·26, 5·25, then 5·11. Nothing else holds up the release
       site in sync with the code. Done 2026-12-18. D1 (Astro 7, Starlight 0.43, link check) is done; D2, versions
       per major, is parked (2026-12-15), so the hosts testing the prerelease still have no docs
       online and 5·11 still loses the 9.x docs; the design (D5) comes last.
+- [ ] **Closed items, review and the solution state** ([show-solution.md](show-solution.md), pulled in
+      from 10.x on 2026-12-22, user): its five steps, developed next to qti-player's `minimal`.
 - [ ] **5·11 ship the major** (its steps in [roadmap-host-api.md](roadmap-host-api.md)): every
       host-migration file complete; CitoTestUit, QTI-Editor and Examenkompas on a prerelease; the
       package READMEs point at `main`; the docs follow the cut; leave pre mode, cut `9.x`, merge
@@ -370,7 +373,7 @@ before 10.0 (its Q2). N4 needs the basic profile, an experiment after 10.0.
 
 From "Found" (see [roadmap-found.md](roadmap-found.md)):
 
-- first after 10.0 (decided 2026-12-13, user): the slider, the PCI and the custom interaction take
+- moved into 10.0 with [show-solution.md](show-solution.md) step 1 (2026-12-22): the slider, the PCI and the custom interaction take
   input while `disabled`. The slider's mouse and touch handlers never read it, the PCI locks only
   on an explicit `disable()`, and the custom interaction reads it nowhere; so a resumed item whose
   attempts are used still takes an answer there. Found writing the fix for its choices, where the
@@ -392,10 +395,6 @@ From "Found" (see [roadmap-found.md](roadmap-found.md)):
 - `delivery.spec.ts`'s `it.todo` for #550 becomes a test: the ref id read in a microtask after
   `qc-item-rendered`;
 - `tsc` runs in CI and passes locally (G4);
-- the solution state shows on screen ([show-solution.md](show-solution.md), moved from roadmap 5
-  phase 18 on 2026-12-10): the interactions show the correct response, `<test-show-solution>`, the
-  corrections package's `solution-display`, and the host-migration entries. 10.0 has
-  `qti-test.showSolution()`, which enters the state but changes nothing on screen yet.
 - extended text gets rich text entry for `format="xhtml"` (today plain, Q-58) and the character
   counters of the shared vocabulary (`qti-counter-up`, `qti-counter-down`, vocabulary §1.2.3.2,
   counting from `expected-length`, only the characters the candidate typed); the todo stories
