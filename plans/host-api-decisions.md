@@ -276,6 +276,13 @@ callout` with the accent read from a verdict class (`qti-feedback-correct` is an
   event's JSDoc and `docs/public-api.mdx` say so. The `cito-item-rendered` alias keeps its 9.x
   `detail`. Renaming `assessmentItemRefId` to `refIdentifier` ("The item you get from `item(id)`")
   is separate and unchanged.
+- **Results are read from `qti-test`, as QTI 3 Results Reporting** (2026-12-10, user, roadmap 4 A1).
+  `qtiTest.assessmentResult(options?)` gives the candidate's `assessmentResult` as an object in the
+  Results Reporting XSD's names, which the IMS CAT 1.0 JSON binding shares, so a host passes it to a
+  CAT engine's `submitResults` unchanged; `assessmentResultXml(result)` writes the XML document.
+  Results come from `qti-test`, not `qti-item`: a standalone item has no test session to report.
+  `sourcedId` defaults to `qtiContext`'s `candidateIdentifier`. Not yet: a record's fields (a
+  delivery keeps no record values), `duration` unless the item declares it, `pendingExternalScoring`.
 - **Test feedback shows where the host places `<test-feedback>`** (2026-12-10, user; #197,
   issue #322). `qti-test-feedback` still renders nothing where it is declared. A host places
   `<test-feedback>` (default `access="atEnd"`, shown once the test is submitted) or
