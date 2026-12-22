@@ -71,3 +71,28 @@ export function submitTestPart(items: readonly PartSubmissionItem[]): PartSubmis
   effects.push({ type: 'runOutcomeProcessing' });
   return { sessions, effects };
 }
+
+/**
+ * Submits a part with individual submission as a whole (QTI 3 info model §2.8.1, §2.2.1): each item
+ * session of the part ends (`endItemSession`), also one the candidate never opened, and a session
+ * already over is left as it is. No attempt ends: an answer changed since its last check stays
+ * unscored and counts nothing, and `numAttempts` is what it was. Outcome processing is not run here;
+ * the caller runs it after the submission (§2.9).
+ *
+ * Returns null for a part with simultaneous submission: `submitTestPart` submits that one.
+ *
+ * Decided 2026-12-22: `submit()` closes every individual part, as QTI's end of a test.
+ *
+ * @beta
+ */
+export function endIndividualPart(items: readonly PartSubmissionItem[]): PartSubmission | null {
+  if (items.some(({ facts }) => facts.submissionMode !== 'individual')) return null;
+  const sessions: PartSubmission['sessions'] = items.map(({ item, previous, facts }) => {
+    const { adaptive, numAttempts } = facts;
+    const state = previous?.state ?? seedItemLifecycle(facts);
+    if (OVER.has(state)) return { item, session: { state, numAttempts, adaptive } };
+    const guards = itemLifecycleGuards({ ...facts, left: facts.passed, modalFeedback: false });
+    return { item, session: { state: transition(state, 'endItemSession', guards) ?? 'closed', numAttempts, adaptive } };
+  });
+  return { sessions, effects: [] };
+}

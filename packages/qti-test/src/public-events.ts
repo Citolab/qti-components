@@ -92,7 +92,7 @@ export interface PublicEventMap {
   /** Outcome processing ran after a submit: read the test outcomes now. */
   'qc-test-submitted': CustomEvent<Record<string, never>>;
   /**
-   * A test part with simultaneous submission was submitted (QTI 3 info model §2.8.2): each item the
+   * A test part was submitted (QTI 3 info model §2.8.2 for a simultaneous one): each item the
    * candidate opened has its one attempt ended and its session closed, with the outcomes its responses
    * scored. Sent before the test's outcome processing; a server may score the part itself.
    */

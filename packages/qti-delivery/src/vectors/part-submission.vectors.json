@@ -481,5 +481,147 @@
         ]
       }
     }
+  ],
+  "individualCases": [
+    {
+      "name": "an individual part closes the item on screen with no attempt counted",
+      "items": [
+        {
+          "item": "ITEM-1",
+          "previous": {
+            "state": "interacting",
+            "numAttempts": 0,
+            "adaptive": false
+          },
+          "facts": {
+            "sessionControl": {
+              "maxAttempts": 0,
+              "allowReview": true,
+              "showSolution": false
+            },
+            "adaptive": false,
+            "navigationMode": "nonlinear",
+            "submissionMode": "individual",
+            "numAttempts": 0,
+            "completionStatus": "unknown",
+            "presented": true,
+            "passed": false
+          }
+        }
+      ],
+      "result": {
+        "sessions": [
+          {
+            "item": "ITEM-1",
+            "session": {
+              "state": "closed",
+              "numAttempts": 0,
+              "adaptive": false
+            }
+          }
+        ],
+        "effects": []
+      }
+    },
+    {
+      "name": "an item never opened is closed and counts no attempt",
+      "items": [
+        {
+          "item": "ITEM-2",
+          "previous": null,
+          "facts": {
+            "sessionControl": {
+              "maxAttempts": 0,
+              "allowReview": true,
+              "showSolution": false
+            },
+            "adaptive": false,
+            "navigationMode": "nonlinear",
+            "submissionMode": "individual",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "presented": false,
+            "passed": false
+          }
+        }
+      ],
+      "result": {
+        "sessions": [
+          {
+            "item": "ITEM-2",
+            "session": {
+              "state": "closed",
+              "numAttempts": 0,
+              "adaptive": false
+            }
+          }
+        ],
+        "effects": []
+      }
+    },
+    {
+      "name": "an item already closed stays as it is",
+      "items": [
+        {
+          "item": "ITEM-3",
+          "previous": {
+            "state": "closed",
+            "numAttempts": 1,
+            "adaptive": false
+          },
+          "facts": {
+            "sessionControl": {
+              "maxAttempts": 0,
+              "allowReview": true,
+              "showSolution": false
+            },
+            "adaptive": false,
+            "navigationMode": "nonlinear",
+            "submissionMode": "individual",
+            "numAttempts": 1,
+            "completionStatus": "completed",
+            "presented": true,
+            "passed": false
+          }
+        }
+      ],
+      "result": {
+        "sessions": [
+          {
+            "item": "ITEM-3",
+            "session": {
+              "state": "closed",
+              "numAttempts": 1,
+              "adaptive": false
+            }
+          }
+        ],
+        "effects": []
+      }
+    },
+    {
+      "name": "a simultaneous part is not ended as an individual one: refused",
+      "items": [
+        {
+          "item": "ITEM-4",
+          "previous": null,
+          "facts": {
+            "sessionControl": {
+              "maxAttempts": 0,
+              "allowReview": true,
+              "showSolution": false
+            },
+            "adaptive": false,
+            "navigationMode": "nonlinear",
+            "submissionMode": "simultaneous",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "presented": true,
+            "passed": false
+          }
+        }
+      ],
+      "result": null
+    }
   ]
 }

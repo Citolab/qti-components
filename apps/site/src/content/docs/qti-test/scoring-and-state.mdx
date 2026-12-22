@@ -9,7 +9,11 @@ Declared inside `<qti-assessment-test>` (per the QTI spec), this element is invi
 
 Outcome processing, branch rules and pre-conditions read an item's response variables (`Q01.RESPONSE`) as the candidate last submitted them, and NULL before the first submission: "unsubmitted responses are not available during expression evaluation" (QTI 3 info model §7.47). An item's responses are submitted when its attempt ends in a part with individual submission, and when its part is submitted in a part with simultaneous submission; a resumed `state` counts an item with `numAttempts` above 0 as submitted. Outcomes (`Q01.SCORE`) and template values are read as they are. `testContext` and `state` always hold the current answers. On an item selected more than once, `Q01.2.SCORE` reads the second instance, and a plain `Q01.SCORE` reads the instance submitted last in a simultaneous part and NULL, with a warning, in an individual one.
 
-`<test-submit>` is a button for it: on click the test submits each test part with simultaneous submission (below), runs outcome processing and dispatches `qc-test-submitted`, after which the host reads `qtiTest.getOutcome(id)`. `qtiTest.submit()` does the same from code.
+`<test-submit>` is a button for it: on click the test submits each test part (simultaneous parts as below, individual ones as in "A part with individual submission"), runs outcome processing and dispatches `qc-test-submitted`, after which the host reads `qtiTest.getOutcome(id)`. `qtiTest.submit()` does the same from code.
+
+## A part with individual submission
+
+When the candidate hands in a part with `submission-mode="individual"`, `submit()` closes every item session of it, also of an item the candidate never opened (QTI 3 info model §2.2.1). A closed item takes no input and shows the candidate's own responses when `allow-review` is true. No attempt ends: an answer changed since its last check stays unscored and counts nothing. The part is recorded as handed in (`activeTestpart.submitted` in `<test-stamp>`, `submittedParts` in the state), a restored state closes it again, and `qc-test-part-submitted` is sent with the items that had an attempt. Leaving a part does not submit it.
 
 ## A part with simultaneous submission
 

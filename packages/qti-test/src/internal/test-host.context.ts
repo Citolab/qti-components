@@ -41,7 +41,7 @@ export interface TestHost extends HTMLElement {
   beforeLinearNext?: ((itemRefId: string) => LinearNextRefusal | null) | null;
   /**
    * Set by `test-navigation`, which keeps the item sessions: asked by `submit()` before the test's
-   * outcome processing to submit every test part with simultaneous submission not yet submitted
+   * outcome processing to submit every test part not yet submitted
    * (roadmap 1, T6). T5 (a part's time limit) and T7 (leaving a part) submit through it too.
    */
   submitTestParts?: (() => void) | null;
@@ -65,9 +65,9 @@ export interface TestHost extends HTMLElement {
   holdOutcomes(itemRefID: string, outcomes: readonly { identifier: string; value: unknown }[] | null): void;
   /** The outcomes held for an item, cleared as they are taken. */
   takeHeldOutcomes(itemRefID: string): { identifier: string; value: string | string[] | null }[];
-  /** A simultaneous test part is handed in (or ended by a limit): listed in the state's `submittedParts`. */
+  /** A test part is handed in (or ended by a limit): listed in the state's `submittedParts`. */
   submitPart(testPart: string): void;
-  /** Whether the simultaneous test part was handed in. */
+  /** Whether the test part was handed in. */
   partSubmitted(testPart: string): boolean;
   /** Runs the test's outcome processing (`qti-test`'s method); false when the test has none. */
   outcomeProcessing(): boolean;

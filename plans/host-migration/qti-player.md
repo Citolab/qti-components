@@ -463,3 +463,24 @@ the package or as it loads, as `ITEM007` has. The overviews count with `valid &&
 `valid && !isDefaultResponse`; before, an empty text entry, gap match, associate or PCI kept `valid` false.
 An answer that was given and emptied counts as not answered again.
 Evidence: read from the examples and packages, not run
+
+### `submit()` closes an individual part (Q-60, 2026-12-22)
+
+Status: recommended for `wikiwijs-formative`; a change in behaviour for `minimal` and `classroomready` (individual packages with a hand-in button), towards QTI
+Members: `submit()` / `<test-submit>`, `qc-test-part-submitted`, `activeTestpart.submitted`
+Do:
+
+- `examples/wikiwijs-formative`: call `submit()` when Resultaat ends the practice, instead of setting
+  `disabled` on each question in `qc-item-rendered` (`index.html` ~264-269). Every item then closes and
+  shows the candidate's own responses, disabled; the marks and the answer key stay as they are. Its
+  `needs-check` and `hide-check` markers do not change.
+- `examples/minimal`: its `test-submit` "Inleveren" now closes the items of an individual package
+  (`formatief`, `vraagtypen`, `adaptief-*`, `rekenen`, `wikiwijs`), so a candidate can not go on after it.
+  This is the QTI reading; the example is a cookbook, so it shows that. Keep it, or say so in its About dialog.
+- `examples/classroomready`: `<test-submit>` "See results" on the last question now closes the
+  items of the individual part; the results page then shows as before. Not run in a browser.
+- No change: `facet`, `examen`, `examenkompas` and `peilinglezen` hand in with `test-submit`, and their
+  packages are `submission-mode="simultaneous"`; `wikiwijs-summative` is simultaneous too.
+- Not read: `examples/tijd` disables `test-next` and `test-submit` by script; which package it loads
+  was not found in the search. Check it.
+  Evidence: searched `examples/` and `public/*/AssessmentTest.xml` (and `public/examen`, `public/examenkompas`) in qti-player, read from the source, not run

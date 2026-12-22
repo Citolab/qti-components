@@ -678,3 +678,11 @@ Evidence: read from the PrototypesQTI checkout, not run
 - Deep `/exports/*` imports are internal. Documented entry points for `Interaction` and the
   contexts are planned; until then every upgrade may break them.
 - Survey the 7.14 → 9.x gap in depth before upgrading.
+
+### `submit()` closes an individual part (Q-60, 2026-12-22)
+
+Status: no change: the part is simultaneous (`public/peilinglezen/AssessmentTest.xml` in qti-player, `submission-mode="simultaneous"`)
+Members: `submit()` / `<test-submit>`, `qc-test-part-submitted`
+Do: nothing. A hand-in of a simultaneous part behaves as before. Check the Peilinglezen player's own part
+mode if it differs from the qti-player package.
+Evidence: read from the qti-player package and the qti-components source, not run

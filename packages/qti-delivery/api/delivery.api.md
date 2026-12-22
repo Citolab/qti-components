@@ -139,6 +139,9 @@ export type Effect = {
 export const elapsed: (input: Stopwatch, now: number) => number;
 
 // @beta
+export function endIndividualPart(items: readonly PartSubmissionItem[]): PartSubmission | null;
+
+// @beta
 export function endItemAttempt(previous: ItemSession | undefined, facts: ItemSessionFacts): ItemSession;
 
 // @beta

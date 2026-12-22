@@ -2948,6 +2948,9 @@ exports[`qti-test state and testContext JSON > reads the same through an individ
         },
       },
       "seed": "with-replacement",
+      "submittedParts": [
+        "test-part-1",
+      ],
     },
     "test": {
       "items": [
@@ -3339,6 +3342,9 @@ exports[`qti-test state and testContext JSON > reads the same through an individ
         },
       },
       "seed": "with-replacement",
+      "submittedParts": [
+        "test-part-1",
+      ],
     },
     "test": {
       "items": [
@@ -3766,6 +3772,9 @@ exports[`qti-test state and testContext JSON > reads the same through an individ
         },
       },
       "seed": "with-replacement",
+      "submittedParts": [
+        "test-part-1",
+      ],
     },
     "test": {
       "items": [

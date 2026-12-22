@@ -206,7 +206,7 @@ export class LiveValues {
     this.#delivery = { ...this.#delivery, items };
   }
 
-  /** The simultaneous test part was handed in, or ended by a limit: listed once in `submittedParts`. */
+  /** A test part was handed in (`submit()`, or a limit on a simultaneous part): listed once in `submittedParts`. */
   submitPart(testPart: string): void {
     const parts = this.#delivery.submittedParts ?? [];
     if (parts.includes(testPart)) return;

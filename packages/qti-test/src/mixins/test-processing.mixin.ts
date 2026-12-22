@@ -67,8 +67,9 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
     }
 
     /**
-     * Set by `test-navigation` (`TestHost.submitTestParts`): submits every test part with
-     * simultaneous submission that is not submitted yet. `submit()` calls it first.
+     * Set by `test-navigation` (`TestHost.submitTestParts`): submits every test part that is not
+     * submitted yet (simultaneous ones as a whole, individual ones by closing their sessions). `submit()`
+     * calls it first.
      * @internal
      */
     declare submitTestParts?: (() => void) | null;
@@ -104,10 +105,10 @@ export const TestProcessingMixin = <T extends Constructor<TestBaseInterface>>(su
     }
 
     /**
-     * Ends the test for scoring: submits every test part with simultaneous submission (each sends
-     * `qc-test-part-submitted`), runs `outcomeProcessing()`, then tells the host with
+     * Ends the test for scoring: submits every test part (each sends `qc-test-part-submitted`; an
+     * individual part closes its item sessions), runs `outcomeProcessing()`, then tells the host with
      * `qc-test-submitted`. Returns false, and sends no `qc-test-submitted`, when the test has no
-     * outcome processing.
+     * outcome processing; the sessions are closed all the same.
      */
     submit(): boolean {
       this.submitTestParts?.();
