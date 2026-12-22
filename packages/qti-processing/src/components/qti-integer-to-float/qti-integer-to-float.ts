@@ -1,5 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { BaseType, ResponseVariable } from '@qti-components/base';
 
 /**
@@ -9,6 +11,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * Takes 1 sub-expression with base-type integer and single cardinality.
  * Returns a value of base-type float with the same numeric value.
  * Special cases: Returns NULL if sub-expression is NULL.
+ *
+ * @public
  */
 export class QtiIntegerToFloat extends QtiExpression<number | null> {
   public override get resultBaseType(): BaseType {
@@ -32,7 +36,7 @@ export class QtiIntegerToFloat extends QtiExpression<number | null> {
       console.error('qti-integer-to-float requires single cardinality');
       return null;
     }
-    if (variable.value === null || variable.value === undefined) {
+    if (isNullValue(variable.value)) {
       return null;
     }
 

@@ -116,6 +116,10 @@ export function motionEnabled(element: Element | null | undefined): boolean {
   return resolveMotionScale(element) > 0;
 }
 
+function hasSize(state: FlipState): boolean {
+  return state.width > 0 && state.height > 0 && Number.isFinite(state.width) && Number.isFinite(state.height);
+}
+
 /**
  * Animate a single element using FLIP technique
  */
@@ -128,6 +132,9 @@ export function animateFlip(
   if (motionScale <= 0) return null; // --qti-motion: 0 or reduced-motion → snap, no animation
 
   const last = captureFlipState(element);
+  // An element that is not laid out (0×0, e.g. inside a copy that is not shown yet) has nowhere to fly from
+  // or to: the scale would be 0/0 = NaN or Infinity, a keyframe Firefox rejects with a console error.
+  if (!hasSize(first) || !hasSize(last)) return null;
   const { deltaX, deltaY, deltaW, deltaH } = calculateInversion(first, last);
 
   if (deltaX === 0 && deltaY === 0 && deltaW === 1 && deltaH === 1) {

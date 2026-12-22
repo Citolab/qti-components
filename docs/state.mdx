@@ -1,0 +1,17 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+
+import persistAndRestore from '../apps/site/src/content/docs/qti-test/persist-and-restore.mdx?raw';
+import { SitePage } from '../.storybook/blocks/site-page';
+import * as State from './state.stories';
+
+<Meta of={State} tags={['dev']} />
+
+# State
+
+Save where a candidate is, and let them continue there later.
+
+Answer the first question, press **Next**, then **Restart from saved state**: a new test opens on the question you left, with your answer still there. The panel on the right shows the state as you go.
+
+<Canvas of={State.SaveAndResume} />
+
+<SitePage source={persistAndRestore} />

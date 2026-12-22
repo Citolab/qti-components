@@ -2,18 +2,22 @@ import { html } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { Interaction } from '@qti-components/base';
-import { ChoicesMixin } from '@qti-components/interactions-core/mixins/choices/choices.mixin';
-import { VocabularyMixin } from '@qti-components/interactions-core/mixins/vocabulary/vocabulary-mixin';
+import { ChoicesMixin } from '@qti-components/interactions-core/internal';
+import { VocabularyMixin } from '@qti-components/interactions-core';
 
 import styles from './qti-choice-interaction.styles';
 
-import type { ChoicesInterface } from '@qti-components/interactions-core/mixins/choices/choices.mixin';
+import type { ChoicesInterface } from '@qti-components/interactions-core';
 import type { CSSResultGroup } from 'lit';
 
+/** @public */
 export type Orientation = 'horizontal' | 'vertical' | undefined;
 
 /**
- * A single-response or multiple-response choice interaction.
+ * Presents a set of choices to the candidate. The candidate's task is to select one or more of the
+ * choices, up to a maximum number of choices allowed.
+ *
+ * QTI: [3.2.2 Choice Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.j9nu1oa1tu3b)
  *
  * @customElement qti-choice-interaction
  *
@@ -31,8 +35,12 @@ export type Orientation = 'horizontal' | 'vertical' | undefined;
  * @slot - Default slot for `qti-simple-choice` elements.
  *
  * @csspart prompt - Wrapper around the prompt slot.
- * @csspart slot - Wrapper around the default slot containing the choices.
+ * @csspart choices - The slot holding the choices (was `slot`).
  * @csspart message - Live validation message region (role="alert").
+ * @cssstate disabled - The interaction is switched off.
+ * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @public
  */
 export class QtiChoiceInteraction
   extends VocabularyMixin(ChoicesMixin(Interaction, 'qti-simple-choice'), 'qti-simple-choice')
@@ -40,7 +48,7 @@ export class QtiChoiceInteraction
 {
   static override styles: CSSResultGroup = styles;
 
-  /** @deprecated, use 'qti-orientation-horizontal' or 'qti-orientation-vertical' instead */
+  /** QTI's own attribute, which QTI 3 deprecates for the `qti-orientation-*` classes. */
   @property({ type: String })
   public orientation: Orientation = 'vertical';
 
@@ -53,7 +61,7 @@ export class QtiChoiceInteraction
   override render() {
     return html`
       <slot part="prompt" name="prompt"></slot>
-      <slot part="slot" @slotchange=${this.#handleSlotChange}></slot>
+      <slot part="choices" @slotchange=${this.#handleSlotChange}></slot>
       <div part="message" role="alert" id="validation-message"></div>
     `;
   }

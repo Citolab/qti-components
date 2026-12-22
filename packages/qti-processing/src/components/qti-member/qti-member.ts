@@ -1,7 +1,10 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { ResponseVariable } from '@qti-components/base';
 
+/** @public */
 export class QtiMember extends QtiExpression<boolean | null> {
   public override getResult() {
     const values = this.getVariables() as ResponseVariable[];
@@ -11,6 +14,11 @@ export class QtiMember extends QtiExpression<boolean | null> {
     }
 
     const [value1, value2] = values;
+
+    // If either sub-expression is NULL then the result of the operator is NULL
+    if (isNullValue(value1?.value) || isNullValue(value2?.value)) {
+      return null;
+    }
 
     if (
       !(
@@ -29,11 +37,6 @@ export class QtiMember extends QtiExpression<boolean | null> {
     }
     if (value1.baseType === 'duration' || value2.baseType === 'duration') {
       console.warn('It must not be used on sub-expressions with a base-type of duration');
-    }
-
-    // If either sub-expression is NULL then the result of the operator is NULL
-    if (value1.value === null || value2.value === null) {
-      return null;
     }
 
     // The result is a single boolean with a value of 'true' if the value given by the first sub-expression is in the container defined by the second sub-expression.

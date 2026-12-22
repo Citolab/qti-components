@@ -19,22 +19,22 @@ import type { CSSResultGroup } from 'lit';
  *   selected, or its position when used for ordering.
  * @attr {boolean} [fixed=false] - Pins this choice in place when the enclosing interaction is
  *   shuffled.
- * @attr {string} template-identifier - Identifier of a template variable controlling this
- *   choice's visibility.
- * @attr {'show'|'hide'} [show-hide=show] - How `template-identifier` controls visibility.
+ * @attr {string} template-identifier - Not implemented. Identifier of a template variable
+ *   controlling this choice's visibility.
+ * @attr {'show'|'hide'} [show-hide=show] - Not implemented. How `template-identifier` controls
+ *   visibility.
  *
  * @csspart control - The box before the label (radio / checkbox / drag grip).
  * @csspart control-mark - The mark inside the box (inner dot / checkmark).
  * @csspart label - The default slot holding the choice content.
  * @csspart marker - The order-number badge, when `marker` is set.
+ *
+ * @public
  */
-export class QtiSimpleChoice extends ActiveElementMixin(LitElement, 'qti-simple-choice') {
+/* A choice selects the moment it is pressed, not on release. Not while it is a drag chip (order
+   interaction): ActiveElementMixin checks `data-draggable` and then waits for the click. */
+export class QtiSimpleChoice extends ActiveElementMixin(LitElement, 'qti-simple-choice', { activateOn: 'press' }) {
   static override styles: CSSResultGroup = styles;
-
-  static override shadowRootOptions: ShadowRootInit = {
-    ...LitElement.shadowRootOptions,
-    delegatesFocus: true
-  };
 
   @property({ type: String, attribute: 'template-identifier' })
   public templateIdentifier: string | null = null;
@@ -60,7 +60,10 @@ export class QtiSimpleChoice extends ActiveElementMixin(LitElement, 'qti-simple-
   }
 
   override render() {
-    return html`<div part="control" tabindex="0"><div part="control-mark"></div></div>
+    // The host takes focus (it carries the tabindex, see ActiveElementMixin), not the control: a
+    // focusable control inside a delegating shadow root made the host miss `:focus-visible`, so the
+    // theme's ring could not be drawn on the choice, and the browser drew its own on the radio.
+    return html`<div part="control"><div part="control-mark"></div></div>
       ${this.marker ? html`<div id="label" part="marker">${this.marker}</div>` : nothing}
       <slot part="label"></slot>`;
   }

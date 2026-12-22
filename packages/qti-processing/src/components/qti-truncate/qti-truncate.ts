@@ -1,5 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { BaseType, ResponseVariable } from '@qti-components/base';
 
 /**
@@ -9,6 +11,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * Takes 1 numerical sub-expression of single cardinality.
  * Returns integer formed by truncating value toward zero.
  * Special cases: Returns NULL if input is NULL or NaN.
+ *
+ * @public
  */
 export class QtiTruncate extends QtiExpression<number | null> {
   public override get resultBaseType(): BaseType {
@@ -32,7 +36,7 @@ export class QtiTruncate extends QtiExpression<number | null> {
       console.error('qti-truncate requires numerical base-type');
       return null;
     }
-    if (variable.value === null || variable.value === undefined) {
+    if (isNullValue(variable.value)) {
       return null;
     }
 

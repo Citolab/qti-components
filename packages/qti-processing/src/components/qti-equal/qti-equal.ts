@@ -1,7 +1,9 @@
 import { property } from 'lit/decorators.js';
 
 import { QtiExpression } from '@qti-components/base';
-import { ScoringHelper } from '@qti-components/base';
+import { ScoringHelper } from '@qti-components/base/internal';
+
+import { isNullValue } from '../../is-null-value';
 
 import type { ResponseVariable } from '@qti-components/base';
 
@@ -14,6 +16,12 @@ import type { ResponseVariable } from '@qti-components/base';
  * with 'tolerance', 'include-lower-bound' and 'include-upper-bound'.
  * Returns true if numerically equal within specified tolerance, false otherwise.
  * Special cases: Returns NULL if either sub-expression is NULL.
+ *
+ * @attr {boolean} [include-lower-bound=true] - With an `absolute` or `relative` tolerance: whether
+ *   a value on the lower bound counts as equal. Only `"false"` turns it off.
+ * @attr {boolean} [include-upper-bound=true] - The same for the upper bound.
+ *
+ * @public
  */
 export class QtiEqual extends QtiExpression<boolean> {
   @property({ type: String, attribute: 'tolerance-mode' }) toleranceMode: 'exact' | 'relative' | 'absolute' = 'exact';
@@ -40,7 +48,8 @@ export class QtiEqual extends QtiExpression<boolean> {
       const value1 = values[0];
       const value2 = values[1];
 
-      if (!value1 || !value2) {
+      // Before the cardinality: a NULL has none.
+      if (isNullValue(value1?.value) || isNullValue(value2?.value)) {
         return null;
       }
 
@@ -52,10 +61,6 @@ export class QtiEqual extends QtiExpression<boolean> {
       ) {
         console.error('unexpected cardinality in qti equal');
         return false;
-      }
-
-      if (value1.value === null || value2.value === null || value1.value === undefined || value2.value === undefined) {
-        return null;
       }
 
       if (this.toleranceMode === 'exact') {

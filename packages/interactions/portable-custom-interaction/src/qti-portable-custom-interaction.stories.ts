@@ -2,10 +2,10 @@ import { html } from 'lit';
 import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 import { expect, waitFor } from 'storybook/test';
 
-import { removeDoubleSlashes } from '@qti-components/base';
+import { removeDoubleSlashes } from '@qti-components/base/internal';
 import { qtiTransformItem } from '@qti-components/transformers';
 
-import type { ItemContainer, QtiItem } from '@qti-components/item';
+import type { QtiItem } from '@qti-components/item';
 import type { ModuleResolutionConfig } from '@qti-components/transformers';
 import type { QtiPortableCustomInteraction } from './qti-portable-custom-interaction';
 import type { QtiPortableCustomInteractionTest } from './qti-portable-custom-test-interaction';
@@ -20,68 +20,9 @@ const { events, args, argTypes, template } = getStorybookHelpers('qti-portable-c
 
 type Story = StoryObj<QtiPortableCustomInteraction & typeof args>;
 
-/**
- * ## Portable Custom Interaction (PCI)
- *
- * This component hosts an IMS QTI 3 Portable Custom Interaction (PCI) inside an iframe and bridges
- * response/state/configuration between item runtime and PCI AMD modules.
- *
- * ### Spec References
- * - PCI overview (3.7.12): https://www.imsglobal.org/spec/qti/v3p0/impl#h.jsncxx6a57ao
- * - Authoring element overview (3.2.23): https://www.imsglobal.org/spec/qti/v3p0/impl#h.98xaka8g51za
- * - Module resolution options (3.7.12.1 - 3.7.12.4): https://www.imsglobal.org/spec/qti/v3p0/impl#h.rrz6g7fej3px
- * - Lifecycle examples (3.7.12.5): https://www.imsglobal.org/spec/qti/v3p0/impl#h.vf2yl2nwwnu
- * - Communication bridge methods (3.7.7): https://www.imsglobal.org/spec/qti/v3p0/impl#h.ibcksu8902cr
- * - Factory/instance contract (3.7.12.7.1): https://www.imsglobal.org/spec/qti/v3p0/impl#h.1mc9puik2ft6
- *
- * IMS lifecycle figure source images:
- * - Figure 109: https://www.imsglobal.org/sites/default/files/specs/images/qti/3p0/impl3image39.png
- * - Figure 110: https://www.imsglobal.org/sites/default/files/specs/images/qti/3p0/impl3image41.png
- *
- * ### Required Authoring Inputs
- * - `response-identifier`: binds this interaction to a response variable.
- * - `module`: AMD module id to load.
- * - `custom-interaction-type-identifier`: PCI type identifier (prefer URN form).
- *
- * ### Optional Authoring Inputs
- * - `qti-interaction-modules` / `qti-interaction-module`: per-module path overrides.
- * - `qti-interaction-markup`: markup passed to PCI for custom UI.
- * - `qti-template-variable`: pass resolved template values to PCI.
- * - `qti-context-variable`: pass resolved context values to PCI.
- * - `<properties>` element: raw properties markup forwarded to PCI.
- * - `data-*` attributes: forwarded as PCI `properties` values.
- *   advanced RequireJS configuration controls.
- *
- * ### Implementation Guide Coverage (this component)
- * - Implemented: host element contract, response/state bridge, `data-*` to properties,
- *   interaction markup forwarding, per-module overrides.
- * - Partially implemented: IMS default/fallback config-file conventions (`module_resolution.js`,
- *   `fallback_module_resolution.js`) are represented through explicit path/shim config rather than
- *   direct filename-based auto-loading.
- * - Not implemented: some optional lifecycle hooks described by IMS are not fully surfaced as
- *   dedicated host APIs.
- *
- * ### Quick Authoring Recipe
- * ```xml
- * <qti-portable-custom-interaction
- *   response-identifier="RESPONSE"
- *   module="exampleLikertScale"
- *   custom-interaction-type-identifier="urn:fdc:example.org:2026:pci:likert"
- *   data-base-url="/assets/qti-portable-interaction/example"
- * >
- *   <qti-interaction-modules>
- *     <qti-interaction-module id="exampleLikertScale" primary-path="modules/likert" />
- *   </qti-interaction-modules>
- *   <qti-template-variable template-identifier="SCALE_TITLE"></qti-template-variable>
- *   <qti-context-variable identifier="QTI_CONTEXT"></qti-context-variable>
- *   <qti-interaction-markup></qti-interaction-markup>
- * </qti-portable-custom-interaction>
- * ```
- *
- */
 const meta: Meta<QtiPortableCustomInteraction> = {
   component: 'qti-portable-custom-interaction',
-  title: '23 Portable Custom Interaction (PCI)',
+  title: 'Interactions/Portable Custom Interaction/Overview',
   // args,
   argTypes,
   parameters: {
@@ -89,7 +30,7 @@ const meta: Meta<QtiPortableCustomInteraction> = {
       handles: events
     }
   },
-  tags: []
+  tags: ['autodocs']
 };
 export default meta;
 
@@ -447,8 +388,8 @@ export const VerhoudingenRestoreResponse = {
       assessmentItem.updateResponseVariable('RESPONSE', JSON.stringify(storedResponse));
     };
     return html`
-      <qti-item>
-        <item-container @qti-assessment-item-connected="${onItemFirstUpdated}" .itemXML=${qti}></item-container>
+      <qti-item .xml=${qti}>
+        <item-container @qti-assessment-item-connected="${onItemFirstUpdated}"></item-container>
       </qti-item>
     `;
   },
@@ -489,9 +430,7 @@ export const VerhoudingenRestoreResponse = {
 
 // Base story function that accepts itemName as parameter
 const createPciConformanceStory = (itemName: string): Story => ({
-  args: {
-    // Remove the item-url since we'll fetch the data ourselves
-  },
+  args: {},
   render: () =>
     html`<qti-item>
       <div>
@@ -545,10 +484,10 @@ const createPciConformanceStory = (itemName: string): Story => ({
           .configurePci(baseUrl, getModuleResolution, 'qti-portable-custom-interaction-test');
 
         // Find the item-container element
-        const itemContainer = canvasElement.querySelector('#item-container') as ItemContainer;
+        const qtiItem = canvasElement.querySelector('qti-item');
 
-        if (itemContainer) {
-          itemContainer.itemXML = transform.xml();
+        if (qtiItem) {
+          qtiItem.xml = transform.xml();
         }
       } catch (error) {
         console.error('Failed to fetch QTI XML:', error);

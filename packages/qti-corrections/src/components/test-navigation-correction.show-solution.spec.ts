@@ -3,17 +3,27 @@ import { expect, describe, it, beforeEach, afterEach, vi } from 'vitest';
 import { TestNavigationCorrection } from './test-correction-elements';
 
 import type { TestNavigation } from '@qti-components/test/elements';
-import type { ComputedContext } from '@qti-components/base';
+import type { ComputedContext, SessionControl } from '@qti-components/base';
+
+/** QTI's defaults for `qti-item-session-control`; each context below overrides what it tests. */
+const SESSION_CONTROL: SessionControl = {
+  maxAttempts: 1,
+  showFeedback: false,
+  allowReview: true,
+  showSolution: false,
+  allowComment: false,
+  allowSkipping: true,
+  validateResponses: false
+};
 
 /**
  * Behaviour of the QTI-standard `qti-item-session-control show-solution` opt-in
  * on the correction-capable navigation: after each ended attempt it marks the
- * candidate's selection (candidate correction), and once the item is *done* —
- * the candidate reached the optimal outcome or ran out of attempts — it also
- * reveals the correct answer. Correctness/doneness come from the navigation's
- * own optimality assessment, so items with no SCORE but a declared
- * qti-correct-response are judged too. Nothing happens for items that didn't
- * opt in, mirroring the library's default clear-on-change behaviour.
+ * candidate's selection (candidate correction), and once the item session is
+ * closed — its attempts used, as `max-attempts` says, whatever the score — it
+ * also reveals the correct answer (decided 2026-11-27: no "optimal" stop).
+ * Nothing happens for items that didn't opt in, mirroring the library's default
+ * clear-on-change behaviour.
  *
  * The correction subclass is registered under the REAL tag, as in the other
  * correction specs: this file imports no base navigation, so the tag is free.
@@ -50,12 +60,24 @@ describe('TestNavigationCorrection show-solution', () => {
           submissionMode: 'individual',
           sections: [
             {
+              kind: 'section',
+              visible: true,
+              completed: false,
               active: true,
               identifier: 'section1',
               title: 'Section 1',
-              navigationMode: 'nonlinear',
-              submissionMode: 'individual',
-              items: [{ identifier: 'item1', active: true, categories: [], maxAttempts, showSolution }]
+              content: [
+                {
+                  kind: 'item',
+                  instance: 'item1',
+                  index: null,
+                  data: {},
+                  identifier: 'item1',
+                  active: true,
+                  categories: [],
+                  sessionControl: { ...SESSION_CONTROL, maxAttempts, showSolution }
+                }
+              ]
             }
           ]
         }
@@ -135,26 +157,20 @@ describe('TestNavigationCorrection show-solution', () => {
     expect(showCorrectResponse).toHaveBeenCalledWith(true);
   });
 
-  it('marks the correct pick and reveals the correct answer on a correct attempt', async () => {
+  it('marks a correct pick but keeps the correct answer hidden while an attempt is left', async () => {
     const { item, showCandidateCorrection, showCorrectResponse } = await mount(true, 2);
 
     endAttempt(item, { variables: scored(1), numAttempts: 1 });
 
-    // Still marks the candidate's pick (accumulate keeps earlier ✘)…
     expect(showCandidateCorrection).toHaveBeenCalledWith(true);
-    // …and reveals the correct answer (✔) as soon as SCORE reaches MAXSCORE.
-    expect(showCorrectResponse).toHaveBeenCalledWith(true);
+    // One of two attempts used: the session is not closed, so the solution waits.
+    expect(showCorrectResponse).toHaveBeenCalledWith(false);
   });
 
-  it('judges correctness from a declared correct-response when the item has no SCORE', async () => {
-    const { item, showCorrectResponse } = await mount(true, 2);
+  it('reveals the correct answer after the last attempt, also when it was right', async () => {
+    const { item, showCorrectResponse } = await mount(true, 1);
 
-    // No SCORE/MAXSCORE, but a response variable whose value matches its declared
-    // correctResponse — #assessOptimality treats this as optimal → done → reveal.
-    endAttempt(item, {
-      variables: [{ identifier: 'RESPONSE', type: 'response', value: 'ChoiceA', correctResponse: 'ChoiceA' }],
-      numAttempts: 1
-    });
+    endAttempt(item, { variables: scored(1), numAttempts: 1 });
 
     expect(showCorrectResponse).toHaveBeenCalledWith(true);
   });

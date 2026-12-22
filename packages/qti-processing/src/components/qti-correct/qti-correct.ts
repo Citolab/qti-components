@@ -9,6 +9,12 @@ import type { ResponseVariable } from '@qti-components/base';
  * Looks up the declaration for the identified response variable.
  * Returns the associated correctResponse value(s).
  * Special cases: Returns NULL if no correct response was declared.
+ *
+ * @attr {string} identifier - The response variable whose correct response it returns.
+ * @attr {string} interpretation - Not QTI on this element (QTI puts it on `qti-correct-response`).
+ *   Exposed as the `interpretation` getter; nothing reads it.
+ *
+ * @public
  */
 export class QtiCorrect extends QtiExpression<string | string[]> {
   get interpretation() {

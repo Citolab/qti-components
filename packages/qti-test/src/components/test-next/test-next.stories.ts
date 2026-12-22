@@ -5,6 +5,7 @@ import { getStorybookHelpers } from '@wc-toolkit/storybook-helpers';
 import { spread } from '@open-wc/lit-helpers';
 
 import { getAssessmentItemFromTestContainerByDataTitle } from '../../../../../tools/testing/test-utils';
+import { SHOWCASE_TEST } from '../qti-test/showcase.fixtures';
 
 import type { TestNext } from './test-next';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
@@ -14,6 +15,7 @@ const { events, args, argTypes, template } = getStorybookHelpers('test-next');
 type Story = StoryObj<TestNext & typeof args>;
 
 const meta: Meta<TestNext> = {
+  title: 'QTI Test/Building blocks/test-next',
   component: 'test-next',
   args,
   argTypes,
@@ -27,11 +29,11 @@ export default meta;
 
 export const Default: Story = {
   render: args => html`
-    <qti-test navigate="item">
+    <qti-test src=${SHOWCASE_TEST} navigate="item">
       <test-navigation>
-        <test-container test-url="/assets/qti-conformance/Basic/T4-T7/assessment.xml"> </test-container>
-        <test-prev>vorige</test-prev>
-        ${template(args, html`volgende`)}
+        <test-container> </test-container>
+        <test-prev>previous</test-prev>
+        ${template(args, html`next`)}
       </test-navigation>
     </qti-test>
   `
@@ -39,40 +41,56 @@ export const Default: Story = {
 
 export const Test: Story = {
   render: () => html`
-    <qti-test navigate="item">
+    <qti-test src=${SHOWCASE_TEST} navigate="item">
       <test-navigation>
-        <test-container test-url="/assets/qti-conformance/Basic/T4-T7/assessment.xml"> </test-container>
-        <test-prev>vorige</test-prev>
-        <test-next>volgende</test-next>
+        <test-container> </test-container>
+        <test-prev>previous</test-prev>
+        <test-next>next</test-next>
       </test-navigation>
     </qti-test>
   `,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    const prevButton = canvas.getByShadowText('vorige');
-    const nextButton = canvas.getByShadowText('volgende');
+    const prevButton = canvas.getByShadowText('previous');
+    const nextButton = canvas.getByShadowText('next');
     await waitFor(() => expect(nextButton).toBeEnabled());
 
-    const firstItem = await getAssessmentItemFromTestContainerByDataTitle(canvasElement, 'T1 - Test Entry - Item 1');
+    const firstItem = await getAssessmentItemFromTestContainerByDataTitle(canvasElement, 'Multiple choice, one answer');
     expect(firstItem).toBeInTheDocument();
-    await new Promise(resolve => setTimeout(resolve, 500));
+    expect(prevButton).toBeDisabled();
+
     await fireEvent.click(nextButton);
     const secondItem = await getAssessmentItemFromTestContainerByDataTitle(
       canvasElement,
-      'T1 - Choice Interaction - Multiple Cardinality'
+      'Multiple choice, several answers'
     );
     expect(secondItem).toBeInTheDocument();
-    await fireEvent.click(nextButton);
-    await new Promise(resolve => setTimeout(resolve, 1)); // minimal time to let the next button know about the update on sessionContext
-    await fireEvent.click(nextButton);
-    await new Promise(resolve => setTimeout(resolve, 1)); // minimal time to let the next button know about the update on sessionContext
-    await fireEvent.click(nextButton);
-    await new Promise(resolve => setTimeout(resolve, 1)); // minimal time to let the next button know about the update on sessionContext
-    expect(nextButton).toBeDisabled();
-    await fireEvent.click(prevButton);
-    await new Promise(resolve => setTimeout(resolve, 1)); // minimal time to let the next button know about the update on sessionContext
-    expect(nextButton).toBeEnabled();
+    await waitFor(() => expect(prevButton).toBeEnabled());
+  }
+};
+
+/** On the last item of the test there is no next. */
+export const LastItem: Story = {
+  render: () => html`
+    <qti-test src=${SHOWCASE_TEST} navigate="item">
+      <test-navigation>
+        <test-container> </test-container>
+        <test-prev>previous</test-prev>
+        <test-next>next</test-next>
+        <test-item-link item-id="ITEM027">last</test-item-link>
+      </test-navigation>
+    </qti-test>
+  `,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const nextButton = canvas.getByShadowText('next');
+    await waitFor(() => expect(nextButton).toBeEnabled());
+
+    await fireEvent.click(canvas.getByShadowText('last'));
+    await getAssessmentItemFromTestContainerByDataTitle(canvasElement, 'Custom interaction (PCI)');
+    await waitFor(() => expect(nextButton).toBeDisabled());
+    await waitFor(() => expect(canvas.getByShadowText('previous')).toBeEnabled());
   }
 };
 
@@ -86,9 +104,9 @@ export const Test: Story = {
 export const ConnectsIntoRunningTest: Story = {
   name: 'Connects into a running test',
   render: () => html`
-    <qti-test navigate="item">
+    <qti-test src="/assets/test-entry/assessment.xml" navigate="item">
       <test-navigation>
-        <test-container test-url="/assets/qti-conformance/Basic/T4-T7/assessment.xml"> </test-container>
+        <test-container> </test-container>
         <test-next>volgende</test-next>
       </test-navigation>
     </qti-test>

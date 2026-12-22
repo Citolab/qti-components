@@ -1,13 +1,12 @@
 import { html } from 'lit';
 import { createRef, ref } from 'lit/directives/ref.js';
 
-import { qtiTransformItem } from '@qti-components/transformers';
-
 import type { QtiAssessmentItem } from '@qti-components/elements';
 import type { QtiItem } from '@qti-components/item';
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 
 const meta: Meta = {
+  title: 'Testing/E2E/api',
   argTypes: {
     scoreBackend: { control: { type: 'boolean' } },
     packages: {
@@ -27,7 +26,8 @@ const meta: Meta = {
       expanded: false
     }
   },
-  tags: ['no-tests']
+  // Hidden from the sidebar for now: it needs a local scoring backend on port 3000 to show anything.
+  tags: ['no-tests', '!dev']
 };
 
 /*
@@ -100,8 +100,13 @@ export const Api: Story = {
     };
 
     return html`
-      <qti-item ${ref(testRef)} @qti-assessment-item-connected=${(e: CustomEvent) => (assessmentItem = e.detail)}>
-        <item-container .itemDoc=${loaded.itemHtmlDoc}></item-container>
+      <qti-item
+        ${ref(testRef)}
+        src=${loaded.itemUrl}
+        @qc-item-transform=${(e: CustomEvent) => e.detail.transformer.path(loaded.itemPath)}
+        @qti-assessment-item-connected=${(e: CustomEvent) => (assessmentItem = e.detail)}
+      >
+        <item-container></item-container>
       </qti-item>
       <button @click="${processResponse}">processResponse</button>
     `;
@@ -112,14 +117,10 @@ export const Api: Story = {
         const fetchJson = (url: string) => fetch(url).then(res => (res.ok ? res.json() : Promise.reject('error')));
         const { items } = await fetchJson(`${args.serverLocation}/${args.packages}/items.json`);
         const href = items[args.itemIndex].href;
-        const itemHtmlDoc = await qtiTransformItem()
-          .load(`${args.serverLocation}/${args.packages}/items/${href}${args.scoreBackend ? '?scorebackend=true' : ''}`)
-          .then((api: any) =>
-            api
-              .path(`${args.serverLocation}/static/${args.packages}/${href.includes('/') ? href.split('/')[0] : ''}`)
-              .htmlDoc()
-          );
-        return { itemHtmlDoc: itemHtmlDoc, item: items[args.itemIndex] };
+        const itemUrl = `${args.serverLocation}/${args.packages}/items/${href}${args.scoreBackend ? '?scorebackend=true' : ''}`;
+        // The item's assets are served from another folder than the item: `qc-item-transform` sets it.
+        const itemPath = `${args.serverLocation}/static/${args.packages}/${href.includes('/') ? href.split('/')[0] : ''}`;
+        return { itemUrl, itemPath, item: items[args.itemIndex] };
       } catch (error) {
         console.error('Error loading item:', error);
         alert('Error loading item: ' + (error as Error).message);

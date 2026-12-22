@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import '@qti-components/processing/register';
 import '../register';
 
-import { idOf, resolveFirstItem, resolveNextItem } from './item-sequencing';
+import { resolveFirstItem, resolveNextItem } from './item-sequencing';
 
 const bool = (value: boolean) => `<qti-base-value base-type="boolean">${value}</qti-base-value>`;
 const preCondition = (value: boolean) => `<qti-pre-condition>${bool(value)}</qti-pre-condition>`;
@@ -27,11 +27,7 @@ describe('resolveNextItem', () => {
       </qti-assessment-test>`;
     return [...container.querySelectorAll('qti-assessment-item-ref')];
   };
-  const next = (refs: Element[], from = 'A') =>
-    resolveNextItem(
-      refs,
-      refs.findIndex(r => idOf(r) === from)
-    );
+  const next = (_refs: Element[], from = 'A') => resolveNextItem(container.querySelector('qti-assessment-test')!, from);
 
   it('is simply the following item without pre-conditions or branch rules', () => {
     const refs = mount(`
@@ -186,6 +182,24 @@ describe('resolveNextItem', () => {
     expect(next(refs)).toEqual({ id: 'C', skipped: ['B'] });
   });
 
+  it('takes a NULL match as false, with or without a qti-not around it', () => {
+    const match =
+      '<qti-match><qti-variable identifier="A.RESPONSE"></qti-variable><qti-base-value base-type="identifier">X</qti-base-value></qti-match>';
+    const refs = mount(`
+      <qti-assessment-section identifier="S">
+        <qti-assessment-item-ref identifier="A">
+          <qti-branch-rule target="D"><qti-not>${match}</qti-not></qti-branch-rule>
+        </qti-assessment-item-ref>
+        <qti-assessment-item-ref identifier="B"><qti-pre-condition>${match}</qti-pre-condition></qti-assessment-item-ref>
+        <qti-assessment-item-ref identifier="C">
+          <qti-pre-condition><qti-not>${match}</qti-not></qti-pre-condition>
+        </qti-assessment-item-ref>
+        <qti-assessment-item-ref identifier="D"></qti-assessment-item-ref>
+        <qti-assessment-item-ref identifier="E"></qti-assessment-item-ref>
+      </qti-assessment-section>`);
+    expect(next(refs)).toEqual({ id: 'D', skipped: ['B', 'C'] });
+  });
+
   it('a branch rule without an expression does not branch', () => {
     const refs = mount(`
       <qti-assessment-section identifier="S">
@@ -205,6 +219,7 @@ describe('resolveNextItem', () => {
         <qti-assessment-item-ref identifier="B">${preCondition(false)}</qti-assessment-item-ref>
         <qti-assessment-item-ref identifier="C"></qti-assessment-item-ref>
       </qti-assessment-section>`);
-    expect(resolveFirstItem(refs)).toEqual({ id: 'C', skipped: ['A', 'B'] });
+    expect(refs).toHaveLength(3);
+    expect(resolveFirstItem(container.querySelector('qti-assessment-test')!)).toEqual({ id: 'C', skipped: ['A', 'B'] });
   });
 });

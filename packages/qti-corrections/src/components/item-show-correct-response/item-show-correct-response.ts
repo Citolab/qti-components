@@ -2,18 +2,24 @@ import { css, html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 import { consume } from '@lit/context';
 
-import { computedItemContext } from '@qti-components/base';
+import { computedItemContext } from '@qti-components/base/internal';
 
+import { dispatchCorrectionEvent } from '../../public-events';
 import * as styles from '../styles';
 
 import type { ComputedItemContext } from '@qti-components/base';
 
+/** @public */
 export class ItemShowCorrectResponse extends LitElement {
+  /** @internal */
   @consume({ context: computedItemContext, subscribe: true })
   public computedContext?: ComputedItemContext;
 
   static override styles = css`
     :host {
+      ${styles.hostBox};
+    }
+    div {
       ${styles.btn};
     }
     :host([disabled]) {
@@ -23,9 +29,10 @@ export class ItemShowCorrectResponse extends LitElement {
 
   @property({ type: Boolean, reflect: true }) shown = false;
   @property({ type: Boolean, reflect: true }) disabled = false; // Reflects to `disabled` attribute
-  @property({ type: String }) showCorrectText = 'Show correct response';
-  @property({ type: String }) hideCorrectText = 'Hide correct response';
-  @property({ type: String }) noCorrectResponseText = 'No correct response specified';
+  @property({ type: String, attribute: 'show-correct-text' }) showCorrectText = 'Show correct response';
+  @property({ type: String, attribute: 'hide-correct-text' }) hideCorrectText = 'Hide correct response';
+  @property({ type: String, attribute: 'no-correct-response-text' }) noCorrectResponseText =
+    'No correct response specified';
 
   #hasCorrectResponse = false; // correct response is removed on certain point
   #previousActiveItem = ''; // Store previous active item reference
@@ -45,12 +52,7 @@ export class ItemShowCorrectResponse extends LitElement {
   #toggleState() {
     if (this.disabled) return; // Prevent toggle if disabled
 
-    this.dispatchEvent(
-      new CustomEvent('item-show-correct-response', {
-        detail: !this.shown,
-        bubbles: true
-      })
-    );
+    dispatchCorrectionEvent(this, 'qc-item-show-correct-response', { show: !this.shown });
   }
 
   #getDisplayedText(): string {

@@ -1,4 +1,4 @@
-import { convertNumberToUniversalFormat } from '@qti-components/base';
+import { convertNumberToUniversalFormat } from '@qti-components/base/internal';
 
 import { QtiRule } from '../qti-rule/qti-rule';
 
@@ -6,6 +6,10 @@ import type { QtiExpression, QtiExpressionBase, QtiRuleBase, ResponseVariable } 
 
 /**
  * Web component that processes `setCorrectResponse` in QTI.
+ *
+ * @attr {string} identifier - Required. The response variable whose correct response it sets.
+ *
+ * @public
  */
 export class QtiSetCorrectResponse extends QtiRule {
   /**
@@ -65,6 +69,8 @@ export class QtiSetCorrectResponse extends QtiRule {
 
 /**
  * Encapsulates the logic for processing QTI setCorrectResponse expressions.
+ *
+ * @internal
  */
 export class QtiSetCorrectResponseRule<T> implements QtiRuleBase {
   constructor(private expression: QtiExpressionBase<T>) {}

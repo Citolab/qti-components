@@ -1,0 +1,2269 @@
+{
+  "description": "Time measured, never counted (roadmap 1 T5; QTI 3 info model §2.8.5, §2.2.2.2). Each xml is a qti-assessment-test; \"A\" names the follow model. followTiming: the state, the time (milliseconds) and whether the candidate session runs, in; the timing and each item's duration out. The test, the current item's part and each section around it run while the candidate session runs and an item is current; an item's duration runs while it is interacting. checkpointTiming folds the running stretches in for storing; resumeTiming stops them where they were stored. timeLimitRules: per level with qti-time-limits, in seconds: remaining is null without max-time; expired once spent reaches max-time; timeUp when expired without allow-late-submission, late when expired with it; min-time is only reported (decided 2026-12-01), and on a section or item-ref only in a linear part. closedByTimeUp: the item instances (in the order given) and the answers (only timeUp is read), in; the instances whose time is up out: every instance under the test, part or section whose time is up, and an instance whose own item-ref limit is up. timeUps: the same answers, in; each level whose time is up, test first, then parts, sections and items.",
+  "models": {
+    "A": "<qti-assessment-test xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"t\" title=\"T\"><qti-test-part identifier=\"p\" navigation-mode=\"linear\" submission-mode=\"individual\"><qti-assessment-section identifier=\"s1\" title=\"S1\" visible=\"true\"><qti-assessment-section identifier=\"s1a\" title=\"S1a\" visible=\"true\"><qti-assessment-item-ref identifier=\"i1\" href=\"i1.xml\"></qti-assessment-item-ref></qti-assessment-section><qti-assessment-item-ref identifier=\"i2\" href=\"i2.xml\"></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier=\"s2\" title=\"S2\" visible=\"true\"><qti-assessment-item-ref identifier=\"i3\" href=\"i3.xml\"></qti-assessment-item-ref></qti-assessment-section></qti-test-part></qti-assessment-test>",
+    "B": "<qti-assessment-test xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"t\" title=\"T\"><qti-test-part identifier=\"p1\" navigation-mode=\"nonlinear\" submission-mode=\"individual\"><qti-assessment-section identifier=\"s1\" title=\"S1\" visible=\"true\"><qti-assessment-item-ref identifier=\"i1\" href=\"i1.xml\"></qti-assessment-item-ref><qti-assessment-item-ref identifier=\"i2\" href=\"i2.xml\"></qti-assessment-item-ref></qti-assessment-section></qti-test-part><qti-test-part identifier=\"p2\" navigation-mode=\"nonlinear\" submission-mode=\"individual\"><qti-assessment-section identifier=\"s2\" title=\"S2\" visible=\"true\"><qti-assessment-item-ref identifier=\"i3\" href=\"i3.xml\"></qti-assessment-item-ref></qti-assessment-section></qti-test-part></qti-assessment-test>"
+  },
+  "follow": [
+    {
+      "name": "the first item on screen: the test, its part, its sections (outer and inner) and its duration start",
+      "xml": "A",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i1",
+        "order": [
+          "i1",
+          "i2",
+          "i3"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": null
+          },
+          "testParts": {},
+          "sections": {}
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "interacting",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i3": {
+            "itemRefIdentifier": "i3",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 1000,
+      "running": true,
+      "expect": {
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": 1000
+          },
+          "testParts": {
+            "p": {
+              "spent": 0,
+              "since": 1000
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 0,
+              "since": 1000
+            },
+            "s1a": {
+              "spent": 0,
+              "since": 1000
+            }
+          }
+        },
+        "durations": {
+          "i1": {
+            "spent": 0,
+            "since": 1000
+          },
+          "i2": {
+            "spent": 0,
+            "since": null
+          },
+          "i3": {
+            "spent": 0,
+            "since": null
+          }
+        }
+      }
+    },
+    {
+      "name": "on to the next item in the outer section: the inner section stops, the first item's duration stops at closed, the next one's starts",
+      "xml": "A",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i2",
+        "order": [
+          "i1",
+          "i2",
+          "i3"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": 1000
+          },
+          "testParts": {
+            "p": {
+              "spent": 0,
+              "since": 1000
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 0,
+              "since": 1000
+            },
+            "s1a": {
+              "spent": 0,
+              "since": 1000
+            }
+          }
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "closed",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": 1000
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "interacting",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i3": {
+            "itemRefIdentifier": "i3",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 4000,
+      "running": true,
+      "expect": {
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": 1000
+          },
+          "testParts": {
+            "p": {
+              "spent": 0,
+              "since": 1000
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 0,
+              "since": 1000
+            },
+            "s1a": {
+              "spent": 3000,
+              "since": null
+            }
+          }
+        },
+        "durations": {
+          "i1": {
+            "spent": 3000,
+            "since": null
+          },
+          "i2": {
+            "spent": 0,
+            "since": 4000
+          },
+          "i3": {
+            "spent": 0,
+            "since": null
+          }
+        }
+      }
+    },
+    {
+      "name": "nothing changed: following again at a later time changes nothing, time is read, never added",
+      "xml": "A",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i1",
+        "order": [
+          "i1",
+          "i2",
+          "i3"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": 1000
+          },
+          "testParts": {
+            "p": {
+              "spent": 0,
+              "since": 1000
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 0,
+              "since": 1000
+            },
+            "s1a": {
+              "spent": 0,
+              "since": 1000
+            }
+          }
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "interacting",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": 1000
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i3": {
+            "itemRefIdentifier": "i3",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 9000,
+      "running": true,
+      "expect": {
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": 1000
+          },
+          "testParts": {
+            "p": {
+              "spent": 0,
+              "since": 1000
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 0,
+              "since": 1000
+            },
+            "s1a": {
+              "spent": 0,
+              "since": 1000
+            }
+          }
+        },
+        "durations": {
+          "i1": {
+            "spent": 0,
+            "since": 1000
+          },
+          "i2": {
+            "spent": 0,
+            "since": null
+          },
+          "i3": {
+            "spent": 0,
+            "since": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the candidate session ends (window closed): every stopwatch stops",
+      "xml": "A",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i1",
+        "order": [
+          "i1",
+          "i2",
+          "i3"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": 1000
+          },
+          "testParts": {
+            "p": {
+              "spent": 0,
+              "since": 1000
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 0,
+              "since": 1000
+            },
+            "s1a": {
+              "spent": 0,
+              "since": 1000
+            }
+          }
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "suspended",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": 1000
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i3": {
+            "itemRefIdentifier": "i3",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 6000,
+      "running": false,
+      "expect": {
+        "timing": {
+          "test": {
+            "spent": 5000,
+            "since": null
+          },
+          "testParts": {
+            "p": {
+              "spent": 5000,
+              "since": null
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 5000,
+              "since": null
+            },
+            "s1a": {
+              "spent": 5000,
+              "since": null
+            }
+          }
+        },
+        "durations": {
+          "i1": {
+            "spent": 5000,
+            "since": null
+          },
+          "i2": {
+            "spent": 0,
+            "since": null
+          },
+          "i3": {
+            "spent": 0,
+            "since": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the item's attempt ended but it stays on screen (closed): its duration stops, the test, part and sections run on",
+      "xml": "A",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i1",
+        "order": [
+          "i1",
+          "i2",
+          "i3"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": 1000
+          },
+          "testParts": {
+            "p": {
+              "spent": 0,
+              "since": 1000
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 0,
+              "since": 1000
+            },
+            "s1a": {
+              "spent": 0,
+              "since": 1000
+            }
+          }
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "closed",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": 1000
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i3": {
+            "itemRefIdentifier": "i3",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 3000,
+      "running": true,
+      "expect": {
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": 1000
+          },
+          "testParts": {
+            "p": {
+              "spent": 0,
+              "since": 1000
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 0,
+              "since": 1000
+            },
+            "s1a": {
+              "spent": 0,
+              "since": 1000
+            }
+          }
+        },
+        "durations": {
+          "i1": {
+            "spent": 2000,
+            "since": null
+          },
+          "i2": {
+            "spent": 0,
+            "since": null
+          },
+          "i3": {
+            "spent": 0,
+            "since": null
+          }
+        }
+      }
+    },
+    {
+      "name": "modal feedback on screen: duration counts interacting only (decided 2026-12-01)",
+      "xml": "A",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i1",
+        "order": [
+          "i1",
+          "i2",
+          "i3"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": 1000
+          },
+          "testParts": {
+            "p": {
+              "spent": 0,
+              "since": 1000
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 0,
+              "since": 1000
+            },
+            "s1a": {
+              "spent": 0,
+              "since": 1000
+            }
+          }
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "modalFeedback",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": 1000
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i3": {
+            "itemRefIdentifier": "i3",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 2500,
+      "running": true,
+      "expect": {
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": 1000
+          },
+          "testParts": {
+            "p": {
+              "spent": 0,
+              "since": 1000
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 0,
+              "since": 1000
+            },
+            "s1a": {
+              "spent": 0,
+              "since": 1000
+            }
+          }
+        },
+        "durations": {
+          "i1": {
+            "spent": 1500,
+            "since": null
+          },
+          "i2": {
+            "spent": 0,
+            "since": null
+          },
+          "i3": {
+            "spent": 0,
+            "since": null
+          }
+        }
+      }
+    },
+    {
+      "name": "the test has ended (nothing current): everything stops",
+      "xml": "A",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": null,
+        "order": [
+          "i1",
+          "i2",
+          "i3"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": 1000
+          },
+          "testParts": {
+            "p": {
+              "spent": 0,
+              "since": 1000
+            }
+          },
+          "sections": {
+            "s2": {
+              "spent": 0,
+              "since": 1000
+            }
+          }
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "closed",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "closed",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i3": {
+            "itemRefIdentifier": "i3",
+            "occurrence": 1,
+            "lifecycle": "closed",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": 1000
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 2000,
+      "running": true,
+      "expect": {
+        "timing": {
+          "test": {
+            "spent": 1000,
+            "since": null
+          },
+          "testParts": {
+            "p": {
+              "spent": 1000,
+              "since": null
+            }
+          },
+          "sections": {
+            "s2": {
+              "spent": 1000,
+              "since": null
+            }
+          }
+        },
+        "durations": {
+          "i1": {
+            "spent": 0,
+            "since": null
+          },
+          "i2": {
+            "spent": 0,
+            "since": null
+          },
+          "i3": {
+            "spent": 1000,
+            "since": null
+          }
+        }
+      }
+    },
+    {
+      "name": "a section entered again goes on from the time it had",
+      "xml": "A",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i3",
+        "order": [
+          "i1",
+          "i2",
+          "i3"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": 0
+          },
+          "testParts": {
+            "p": {
+              "spent": 0,
+              "since": 0
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 4000,
+              "since": null
+            },
+            "s2": {
+              "spent": 2000,
+              "since": null
+            }
+          }
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i3": {
+            "itemRefIdentifier": "i3",
+            "occurrence": 1,
+            "lifecycle": "interacting",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 7000,
+      "running": true,
+      "expect": {
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": 0
+          },
+          "testParts": {
+            "p": {
+              "spent": 0,
+              "since": 0
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 4000,
+              "since": null
+            },
+            "s2": {
+              "spent": 2000,
+              "since": 7000
+            }
+          }
+        },
+        "durations": {
+          "i1": {
+            "spent": 0,
+            "since": null
+          },
+          "i2": {
+            "spent": 0,
+            "since": null
+          },
+          "i3": {
+            "spent": 0,
+            "since": 7000
+          }
+        }
+      }
+    }
+  ],
+  "checkpoint": [
+    {
+      "name": "running stretches fold into spent and restart now; stopped ones stay",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i1",
+        "order": [
+          "i1",
+          "i2",
+          "i3"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": 1000
+          },
+          "testParts": {
+            "p": {
+              "spent": 0,
+              "since": 1000
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 0,
+              "since": 1000
+            },
+            "s1a": {
+              "spent": 0,
+              "since": 1000
+            }
+          }
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "interacting",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 500,
+              "since": 1000
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 2000,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i3": {
+            "itemRefIdentifier": "i3",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 4000,
+      "expect": {
+        "timing": {
+          "test": {
+            "spent": 3000,
+            "since": 4000
+          },
+          "testParts": {
+            "p": {
+              "spent": 3000,
+              "since": 4000
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 3000,
+              "since": 4000
+            },
+            "s1a": {
+              "spent": 3000,
+              "since": 4000
+            }
+          }
+        },
+        "durations": {
+          "i1": {
+            "spent": 3500,
+            "since": 4000
+          },
+          "i2": {
+            "spent": 2000,
+            "since": null
+          },
+          "i3": {
+            "spent": 0,
+            "since": null
+          }
+        }
+      }
+    }
+  ],
+  "resume": [
+    {
+      "name": "a stored state's running stretches end where it was last checkpointed: the time it was closed never counts (decided 2026-12-01)",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i1",
+        "order": [
+          "i1",
+          "i2",
+          "i3"
+        ],
+        "timing": {
+          "test": {
+            "spent": 3000,
+            "since": 4000
+          },
+          "testParts": {
+            "p": {
+              "spent": 3000,
+              "since": 4000
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 3000,
+              "since": 4000
+            },
+            "s1a": {
+              "spent": 3000,
+              "since": 4000
+            }
+          }
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "interacting",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 3500,
+              "since": 4000
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i3": {
+            "itemRefIdentifier": "i3",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "expect": {
+        "timing": {
+          "test": {
+            "spent": 3000,
+            "since": null
+          },
+          "testParts": {
+            "p": {
+              "spent": 3000,
+              "since": null
+            }
+          },
+          "sections": {
+            "s1": {
+              "spent": 3000,
+              "since": null
+            },
+            "s1a": {
+              "spent": 3000,
+              "since": null
+            }
+          }
+        },
+        "durations": {
+          "i1": {
+            "spent": 3500,
+            "since": null
+          },
+          "i2": {
+            "spent": 0,
+            "since": null
+          },
+          "i3": {
+            "spent": 0,
+            "since": null
+          }
+        }
+      }
+    }
+  ],
+  "timeLimits": [
+    {
+      "name": "no time limits anywhere: no answers",
+      "xml": "<qti-assessment-test xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"t\" title=\"T\"><qti-test-part identifier=\"p\" navigation-mode=\"linear\" submission-mode=\"individual\"><qti-assessment-section identifier=\"s1\" title=\"S1\" visible=\"true\"><qti-assessment-item-ref identifier=\"i1\" href=\"i1.xml\"></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier=\"s2\" title=\"S2\" visible=\"true\"><qti-assessment-item-ref identifier=\"i2\" href=\"i2.xml\"></qti-assessment-item-ref></qti-assessment-section></qti-test-part></qti-assessment-test>",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i1",
+        "order": [
+          "i1",
+          "i2"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": null
+          },
+          "testParts": {},
+          "sections": {}
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "interacting",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 0,
+      "expect": {
+        "testParts": {},
+        "sections": {},
+        "items": {}
+      }
+    },
+    {
+      "name": "a 60-second test (T2-L2-D1), half a second left: not expired",
+      "xml": "<qti-assessment-test xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"t\" title=\"T\"><qti-time-limits max-time=\"60\"/><qti-test-part identifier=\"p\" navigation-mode=\"linear\" submission-mode=\"individual\"><qti-assessment-section identifier=\"s1\" title=\"S1\" visible=\"true\"><qti-assessment-item-ref identifier=\"i1\" href=\"i1.xml\"></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier=\"s2\" title=\"S2\" visible=\"true\"><qti-assessment-item-ref identifier=\"i2\" href=\"i2.xml\"></qti-assessment-item-ref></qti-assessment-section></qti-test-part></qti-assessment-test>",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i1",
+        "order": [
+          "i1",
+          "i2"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": 1000
+          },
+          "testParts": {},
+          "sections": {}
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "interacting",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 60500,
+      "expect": {
+        "test": {
+          "minTime": null,
+          "maxTime": 60,
+          "allowLateSubmission": false,
+          "spent": 59.5,
+          "remaining": 0.5,
+          "expired": false,
+          "timeUp": false,
+          "late": false,
+          "minTimeMet": true
+        },
+        "testParts": {},
+        "sections": {},
+        "items": {}
+      }
+    },
+    {
+      "name": "a 60-second test at 60 seconds: expired, and its time is up",
+      "xml": "<qti-assessment-test xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"t\" title=\"T\"><qti-time-limits max-time=\"60\"/><qti-test-part identifier=\"p\" navigation-mode=\"linear\" submission-mode=\"individual\"><qti-assessment-section identifier=\"s1\" title=\"S1\" visible=\"true\"><qti-assessment-item-ref identifier=\"i1\" href=\"i1.xml\"></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier=\"s2\" title=\"S2\" visible=\"true\"><qti-assessment-item-ref identifier=\"i2\" href=\"i2.xml\"></qti-assessment-item-ref></qti-assessment-section></qti-test-part></qti-assessment-test>",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i1",
+        "order": [
+          "i1",
+          "i2"
+        ],
+        "timing": {
+          "test": {
+            "spent": 30000,
+            "since": 31000
+          },
+          "testParts": {},
+          "sections": {}
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "interacting",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 61000,
+      "expect": {
+        "test": {
+          "minTime": null,
+          "maxTime": 60,
+          "allowLateSubmission": false,
+          "spent": 60,
+          "remaining": 0,
+          "expired": true,
+          "timeUp": true,
+          "late": false,
+          "minTimeMet": true
+        },
+        "testParts": {},
+        "sections": {},
+        "items": {}
+      }
+    },
+    {
+      "name": "allow-late-submission on the part: expired, late, but its time is not up",
+      "xml": "<qti-assessment-test xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"t\" title=\"T\"><qti-test-part identifier=\"p\" navigation-mode=\"nonlinear\" submission-mode=\"individual\"><qti-time-limits max-time=\"10\" allow-late-submission=\"true\"/><qti-assessment-section identifier=\"s1\" title=\"S1\" visible=\"true\"><qti-assessment-item-ref identifier=\"i1\" href=\"i1.xml\"></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier=\"s2\" title=\"S2\" visible=\"true\"><qti-assessment-item-ref identifier=\"i2\" href=\"i2.xml\"></qti-assessment-item-ref></qti-assessment-section></qti-test-part></qti-assessment-test>",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i1",
+        "order": [
+          "i1",
+          "i2"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": null
+          },
+          "testParts": {
+            "p": {
+              "spent": 12000,
+              "since": null
+            }
+          },
+          "sections": {}
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "interacting",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 0,
+      "expect": {
+        "testParts": {
+          "p": {
+            "minTime": null,
+            "maxTime": 10,
+            "allowLateSubmission": true,
+            "spent": 12,
+            "remaining": 0,
+            "expired": true,
+            "timeUp": false,
+            "late": true,
+            "minTimeMet": true
+          }
+        },
+        "sections": {},
+        "items": {}
+      }
+    },
+    {
+      "name": "min-time on a part applies in a nonlinear part too; not met yet",
+      "xml": "<qti-assessment-test xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"t\" title=\"T\"><qti-test-part identifier=\"p\" navigation-mode=\"nonlinear\" submission-mode=\"individual\"><qti-time-limits min-time=\"30\"/><qti-assessment-section identifier=\"s1\" title=\"S1\" visible=\"true\"><qti-assessment-item-ref identifier=\"i1\" href=\"i1.xml\"></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier=\"s2\" title=\"S2\" visible=\"true\"><qti-assessment-item-ref identifier=\"i2\" href=\"i2.xml\"></qti-assessment-item-ref></qti-assessment-section></qti-test-part></qti-assessment-test>",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i1",
+        "order": [
+          "i1",
+          "i2"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": null
+          },
+          "testParts": {
+            "p": {
+              "spent": 20000,
+              "since": null
+            }
+          },
+          "sections": {}
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "interacting",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 0,
+      "expect": {
+        "testParts": {
+          "p": {
+            "minTime": 30,
+            "maxTime": null,
+            "allowLateSubmission": false,
+            "spent": 20,
+            "remaining": null,
+            "expired": false,
+            "timeUp": false,
+            "late": false,
+            "minTimeMet": false
+          }
+        },
+        "sections": {},
+        "items": {}
+      }
+    },
+    {
+      "name": "min-time on a section and an item-ref applies in a linear part",
+      "xml": "<qti-assessment-test xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"t\" title=\"T\"><qti-test-part identifier=\"p\" navigation-mode=\"linear\" submission-mode=\"individual\"><qti-assessment-section identifier=\"s1\" title=\"S1\" visible=\"true\"><qti-time-limits min-time=\"5\"/><qti-assessment-item-ref identifier=\"i1\" href=\"i1.xml\"><qti-time-limits min-time=\"3\"/></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier=\"s2\" title=\"S2\" visible=\"true\"><qti-assessment-item-ref identifier=\"i2\" href=\"i2.xml\"></qti-assessment-item-ref></qti-assessment-section></qti-test-part></qti-assessment-test>",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i1",
+        "order": [
+          "i1",
+          "i2"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": null
+          },
+          "testParts": {},
+          "sections": {
+            "s1": {
+              "spent": 4000,
+              "since": null
+            }
+          }
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "interacting",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 3000,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 0,
+      "expect": {
+        "testParts": {},
+        "sections": {
+          "s1": {
+            "minTime": 5,
+            "maxTime": null,
+            "allowLateSubmission": false,
+            "spent": 4,
+            "remaining": null,
+            "expired": false,
+            "timeUp": false,
+            "late": false,
+            "minTimeMet": false
+          }
+        },
+        "items": {
+          "i1": {
+            "minTime": 3,
+            "maxTime": null,
+            "allowLateSubmission": false,
+            "spent": 3,
+            "remaining": null,
+            "expired": false,
+            "timeUp": false,
+            "late": false,
+            "minTimeMet": true
+          }
+        }
+      }
+    },
+    {
+      "name": "min-time on a section and an item-ref is left out in a nonlinear part (info model §2.8.5)",
+      "xml": "<qti-assessment-test xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"t\" title=\"T\"><qti-test-part identifier=\"p\" navigation-mode=\"nonlinear\" submission-mode=\"individual\"><qti-assessment-section identifier=\"s1\" title=\"S1\" visible=\"true\"><qti-time-limits min-time=\"5\"/><qti-assessment-item-ref identifier=\"i1\" href=\"i1.xml\"><qti-time-limits min-time=\"3\"/></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier=\"s2\" title=\"S2\" visible=\"true\"><qti-assessment-item-ref identifier=\"i2\" href=\"i2.xml\"></qti-assessment-item-ref></qti-assessment-section></qti-test-part></qti-assessment-test>",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i1",
+        "order": [
+          "i1",
+          "i2"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": null
+          },
+          "testParts": {},
+          "sections": {}
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "interacting",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 0,
+      "expect": {
+        "testParts": {},
+        "sections": {
+          "s1": {
+            "minTime": null,
+            "maxTime": null,
+            "allowLateSubmission": false,
+            "spent": 0,
+            "remaining": null,
+            "expired": false,
+            "timeUp": false,
+            "late": false,
+            "minTimeMet": true
+          }
+        },
+        "items": {
+          "i1": {
+            "minTime": null,
+            "maxTime": null,
+            "allowLateSubmission": false,
+            "spent": 0,
+            "remaining": null,
+            "expired": false,
+            "timeUp": false,
+            "late": false,
+            "minTimeMet": true
+          }
+        }
+      }
+    },
+    {
+      "name": "max-time on an item-ref reads its running duration; a section never entered has spent nothing",
+      "xml": "<qti-assessment-test xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"t\" title=\"T\"><qti-test-part identifier=\"p\" navigation-mode=\"linear\" submission-mode=\"individual\"><qti-assessment-section identifier=\"s1\" title=\"S1\" visible=\"true\"><qti-assessment-item-ref identifier=\"i1\" href=\"i1.xml\"><qti-time-limits max-time=\"20\"/></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier=\"s2\" title=\"S2\" visible=\"true\"><qti-time-limits max-time=\"30\"/><qti-assessment-item-ref identifier=\"i2\" href=\"i2.xml\"></qti-assessment-item-ref></qti-assessment-section></qti-test-part></qti-assessment-test>",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i1",
+        "order": [
+          "i1",
+          "i2"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": null
+          },
+          "testParts": {},
+          "sections": {}
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "interacting",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 15000,
+              "since": 100000
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 105000,
+      "expect": {
+        "testParts": {},
+        "sections": {
+          "s2": {
+            "minTime": null,
+            "maxTime": 30,
+            "allowLateSubmission": false,
+            "spent": 0,
+            "remaining": 30,
+            "expired": false,
+            "timeUp": false,
+            "late": false,
+            "minTimeMet": true
+          }
+        },
+        "items": {
+          "i1": {
+            "minTime": null,
+            "maxTime": 20,
+            "allowLateSubmission": false,
+            "spent": 20,
+            "remaining": 0,
+            "expired": true,
+            "timeUp": true,
+            "late": false,
+            "minTimeMet": true
+          }
+        }
+      }
+    },
+    {
+      "name": "each instance of an item-ref selected twice has a limit of its own",
+      "xml": "<qti-assessment-test xmlns=\"http://www.imsglobal.org/xsd/imsqtiasi_v3p0\" identifier=\"t\" title=\"T\"><qti-test-part identifier=\"p\" navigation-mode=\"linear\" submission-mode=\"individual\"><qti-assessment-section identifier=\"s1\" title=\"S1\" visible=\"true\"><qti-assessment-item-ref identifier=\"i1\" href=\"i1.xml\"><qti-time-limits max-time=\"10\"/></qti-assessment-item-ref></qti-assessment-section><qti-assessment-section identifier=\"s2\" title=\"S2\" visible=\"true\"><qti-assessment-item-ref identifier=\"i2\" href=\"i2.xml\"></qti-assessment-item-ref></qti-assessment-section></qti-test-part></qti-assessment-test>",
+      "state": {
+        "version": 1,
+        "seed": null,
+        "startedAt": 0,
+        "current": "i1#2",
+        "order": [
+          "i1",
+          "i2",
+          "i1#2"
+        ],
+        "timing": {
+          "test": {
+            "spent": 0,
+            "since": null
+          },
+          "testParts": {},
+          "sections": {}
+        },
+        "outcomes": [],
+        "plugins": {},
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 1,
+            "lifecycle": "closed",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 10000,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i2": {
+            "itemRefIdentifier": "i2",
+            "occurrence": 1,
+            "lifecycle": "initial",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 0,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          },
+          "i1#2": {
+            "itemRefIdentifier": "i1",
+            "occurrence": 2,
+            "lifecycle": "interacting",
+            "numAttempts": 0,
+            "completionStatus": "not_attempted",
+            "duration": {
+              "spent": 4000,
+              "since": null
+            },
+            "variables": [],
+            "submitted": null
+          }
+        }
+      },
+      "now": 0,
+      "expect": {
+        "testParts": {},
+        "sections": {},
+        "items": {
+          "i1": {
+            "minTime": null,
+            "maxTime": 10,
+            "allowLateSubmission": false,
+            "spent": 10,
+            "remaining": 0,
+            "expired": true,
+            "timeUp": true,
+            "late": false,
+            "minTimeMet": true
+          },
+          "i1#2": {
+            "minTime": null,
+            "maxTime": 10,
+            "allowLateSubmission": false,
+            "spent": 4,
+            "remaining": 6,
+            "expired": false,
+            "timeUp": false,
+            "late": false,
+            "minTimeMet": true
+          }
+        }
+      }
+    }
+  ],
+  "timeUp": [
+    {
+      "name": "no level's time is up: nothing closes",
+      "xml": "A",
+      "state": {
+        "order": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1"
+          },
+          "i1#2": {
+            "itemRefIdentifier": "i1"
+          },
+          "i2": {
+            "itemRefIdentifier": "i2"
+          },
+          "i3": {
+            "itemRefIdentifier": "i3"
+          }
+        }
+      },
+      "answers": {
+        "testParts": {},
+        "sections": {
+          "s1": {
+            "timeUp": false
+          }
+        },
+        "items": {
+          "i2": {
+            "timeUp": false
+          }
+        },
+        "test": {
+          "timeUp": false
+        }
+      },
+      "expect": {
+        "closed": [],
+        "timeUps": []
+      }
+    },
+    {
+      "name": "the test's time is up: every instance closes",
+      "xml": "A",
+      "state": {
+        "order": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1"
+          },
+          "i1#2": {
+            "itemRefIdentifier": "i1"
+          },
+          "i2": {
+            "itemRefIdentifier": "i2"
+          },
+          "i3": {
+            "itemRefIdentifier": "i3"
+          }
+        }
+      },
+      "answers": {
+        "testParts": {},
+        "sections": {},
+        "items": {},
+        "test": {
+          "timeUp": true
+        }
+      },
+      "expect": {
+        "closed": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "timeUps": [
+          {
+            "scope": "test",
+            "identifier": "t"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a part's time is up: only its instances close",
+      "xml": "B",
+      "state": {
+        "order": [
+          "i1",
+          "i2",
+          "i3"
+        ],
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1"
+          },
+          "i2": {
+            "itemRefIdentifier": "i2"
+          },
+          "i3": {
+            "itemRefIdentifier": "i3"
+          }
+        }
+      },
+      "answers": {
+        "testParts": {
+          "p1": {
+            "timeUp": true
+          },
+          "p2": {
+            "timeUp": false
+          }
+        },
+        "sections": {},
+        "items": {}
+      },
+      "expect": {
+        "closed": [
+          "i1",
+          "i2"
+        ],
+        "timeUps": [
+          {
+            "scope": "testPart",
+            "identifier": "p1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a section's time is up: its instances close, those in nested sections and clones too",
+      "xml": "A",
+      "state": {
+        "order": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1"
+          },
+          "i1#2": {
+            "itemRefIdentifier": "i1"
+          },
+          "i2": {
+            "itemRefIdentifier": "i2"
+          },
+          "i3": {
+            "itemRefIdentifier": "i3"
+          }
+        }
+      },
+      "answers": {
+        "testParts": {},
+        "sections": {
+          "s1": {
+            "timeUp": true
+          }
+        },
+        "items": {}
+      },
+      "expect": {
+        "closed": [
+          "i1",
+          "i1#2",
+          "i2"
+        ],
+        "timeUps": [
+          {
+            "scope": "section",
+            "identifier": "s1"
+          }
+        ]
+      }
+    },
+    {
+      "name": "a nested section's time is up: only the instances inside it close",
+      "xml": "A",
+      "state": {
+        "order": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1"
+          },
+          "i1#2": {
+            "itemRefIdentifier": "i1"
+          },
+          "i2": {
+            "itemRefIdentifier": "i2"
+          },
+          "i3": {
+            "itemRefIdentifier": "i3"
+          }
+        }
+      },
+      "answers": {
+        "testParts": {},
+        "sections": {
+          "s1a": {
+            "timeUp": true
+          }
+        },
+        "items": {}
+      },
+      "expect": {
+        "closed": [
+          "i1",
+          "i1#2"
+        ],
+        "timeUps": [
+          {
+            "scope": "section",
+            "identifier": "s1a"
+          }
+        ]
+      }
+    },
+    {
+      "name": "an item-ref instance's time is up: only that instance closes, not the other instance of the same item-ref",
+      "xml": "A",
+      "state": {
+        "order": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1"
+          },
+          "i1#2": {
+            "itemRefIdentifier": "i1"
+          },
+          "i2": {
+            "itemRefIdentifier": "i2"
+          },
+          "i3": {
+            "itemRefIdentifier": "i3"
+          }
+        }
+      },
+      "answers": {
+        "testParts": {},
+        "sections": {},
+        "items": {
+          "i1#2": {
+            "timeUp": true
+          },
+          "i2": {
+            "timeUp": false
+          }
+        }
+      },
+      "expect": {
+        "closed": [
+          "i1#2"
+        ],
+        "timeUps": [
+          {
+            "scope": "item",
+            "identifier": "i1#2"
+          }
+        ]
+      }
+    },
+    {
+      "name": "expired with allow-late-submission (late, not timeUp): nothing closes",
+      "xml": "A",
+      "state": {
+        "order": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1"
+          },
+          "i1#2": {
+            "itemRefIdentifier": "i1"
+          },
+          "i2": {
+            "itemRefIdentifier": "i2"
+          },
+          "i3": {
+            "itemRefIdentifier": "i3"
+          }
+        }
+      },
+      "answers": {
+        "testParts": {},
+        "sections": {},
+        "items": {},
+        "test": {
+          "timeUp": false,
+          "late": true
+        }
+      },
+      "expect": {
+        "closed": [],
+        "timeUps": []
+      }
+    },
+    {
+      "name": "several levels at once: each listed once, test first",
+      "xml": "A",
+      "state": {
+        "order": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "items": {
+          "i1": {
+            "itemRefIdentifier": "i1"
+          },
+          "i1#2": {
+            "itemRefIdentifier": "i1"
+          },
+          "i2": {
+            "itemRefIdentifier": "i2"
+          },
+          "i3": {
+            "itemRefIdentifier": "i3"
+          }
+        }
+      },
+      "answers": {
+        "testParts": {},
+        "sections": {
+          "s2": {
+            "timeUp": true
+          }
+        },
+        "items": {
+          "i2": {
+            "timeUp": true
+          }
+        },
+        "test": {
+          "timeUp": true
+        }
+      },
+      "expect": {
+        "closed": [
+          "i1",
+          "i1#2",
+          "i2",
+          "i3"
+        ],
+        "timeUps": [
+          {
+            "scope": "test",
+            "identifier": "t"
+          },
+          {
+            "scope": "section",
+            "identifier": "s2"
+          },
+          {
+            "scope": "item",
+            "identifier": "i2"
+          }
+        ]
+      }
+    }
+  ]
+}

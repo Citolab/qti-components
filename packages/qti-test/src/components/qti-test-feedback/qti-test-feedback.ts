@@ -6,6 +6,11 @@ import { QtiModalFeedback } from '@qti-components/elements/elements';
 /**
  * Test-level feedback. It renders nothing where it is declared: where and when it appears is up to
  * the host. After outcome processing, `qtiTest.getTestFeedback(access)` returns the ones that apply.
+ *
+ * @attr {string} title - Not shown: QTI lets a delivery system show it, for example as a heading, but
+ *   does not require it.
+ *
+ * @public
  */
 export class QtiTestFeedback extends QtiModalFeedback {
   static override styles = css`

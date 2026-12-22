@@ -3,12 +3,8 @@ import { expect, test, describe, beforeEach } from 'vitest';
 import { QtiTextEntryInteractionCorrection } from '../interactions/qti-text-entry-interaction-correction';
 
 /**
- * `withholdsFullCorrectResponseWhenCorrect` — the gate that decides whether a candidate who is
- * already right is shown the answer key as well.
- *
- * Driven through text-entry, which keeps the base default. Inline-choice overrides it to always
- * show, so this file is the record that the default itself still behaves, for every interaction that
- * has not opted out.
+ * A candidate who is already right gets no copy with the correct response (#599). Driven through
+ * text-entry; the rule is the mixin's, the same for every interaction that shows a copy.
  */
 
 const settle = () => new Promise(r => setTimeout(r, 150));
@@ -16,7 +12,6 @@ const settle = () => new Promise(r => setTimeout(r, 150));
 type Corrected = HTMLElement & {
   showCorrectResponse: boolean;
   updateComplete: Promise<boolean>;
-  configContext: unknown;
 };
 
 if (!customElements.get('qti-text-entry-interaction')) {
@@ -63,14 +58,5 @@ describe('withholding the full correct response', () => {
     await show(element, true);
 
     expect(keyWrapper(element)).toBe('absent');
-  });
-
-  test('unless the item opts out with fullCorrectResponseOnlyWhenIncorrect: false', async () => {
-    const element = await mount('Kennedy');
-    element.configContext = { fullCorrectResponseOnlyWhenIncorrect: false };
-
-    await show(element, true);
-
-    expect(keyWrapper(element)).toBe('shown');
   });
 });

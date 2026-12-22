@@ -2,10 +2,13 @@ import { property } from 'lit/decorators.js';
 
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { ResponseVariable } from '@qti-components/base';
 
 type Point = { x: number; y: number };
 
+/** @public */
 export class QtiInside extends QtiExpression<boolean | null> {
   @property({ type: String }) shape = '';
 
@@ -24,7 +27,7 @@ export class QtiInside extends QtiExpression<boolean | null> {
       console.error('qti-inside requires single cardinality');
       return null;
     }
-    if (variable.value === null || variable.value === undefined) {
+    if (isNullValue(variable.value)) {
       return null;
     }
     if (!this.shape || !this.coords) {

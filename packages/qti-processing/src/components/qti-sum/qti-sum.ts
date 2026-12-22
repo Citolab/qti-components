@@ -1,5 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { QtiExpressionBase } from '@qti-components/base';
 
 /**
@@ -9,6 +11,8 @@ import type { QtiExpressionBase } from '@qti-components/base';
  * Takes 1 or more sub-expressions with numerical base-types and any cardinality.
  * Returns a single float (or integer if all arguments are integers) representing the total.
  * Special cases: Returns NULL if any sub-expression is NULL.
+ *
+ * @public
  */
 export class QtiSum extends QtiExpression<number> {
   public override getResult() {
@@ -19,13 +23,13 @@ export class QtiSum extends QtiExpression<number> {
   }
 }
 
+/** @internal */
 export class QtiSumExpression implements QtiExpressionBase<number> {
   constructor(private expressions: QtiExpressionBase<number>[]) {}
 
   public calculate() {
     const expressions = this.expressions.filter(c => c.calculate !== undefined);
-    // check if one expresssion returns null
-    if (expressions.some(c => c.calculate() === null)) {
+    if (expressions.some(c => isNullValue(c.calculate()))) {
       return null;
     }
 

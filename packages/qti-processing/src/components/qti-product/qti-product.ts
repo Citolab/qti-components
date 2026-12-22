@@ -9,6 +9,8 @@ import type { ResponseVariable } from '@qti-components/base';
  * Takes 1 or more sub-expressions with numerical base-types and any cardinality.
  * Returns a single float (or integer if all arguments are integers).
  * Special cases: Returns NULL if any sub-expression is NULL.
+ *
+ * @public
  */
 export class QtiProduct extends QtiExpression<number> {
   public override getResult() {

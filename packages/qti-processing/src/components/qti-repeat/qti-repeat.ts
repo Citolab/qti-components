@@ -19,6 +19,7 @@ import type { ResponseVariable } from '@qti-components/base';
  */
 const MAX_REPEATS = 1000;
 
+/** @public */
 export class QtiRepeat extends QtiExpression<ResponseVariable[]> {
   @property({ type: String, attribute: 'number-repeats' }) numberRepeats: string = '';
 

@@ -1,14 +1,20 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import starlightLinksValidator from 'starlight-links-validator';
 
 export default defineConfig({
+  site: 'https://qti-components.citolab.nl',
   integrations: [
     starlight({
       title: 'QTI Components',
       description: 'Web components for rendering and running 1EdTech QTI 3.0 assessment items.',
-      social: {
-        github: 'https://github.com/Citolab/qti-components'
-      },
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/Citolab/qti-components' }],
+      // Fails the build on a broken internal link or anchor in a page.
+      // The API reference pages (/api/…) are added by a content loader as the site builds
+      // (src/api-loader.ts), which the validator does not see, so a link to one would count as
+      // broken. The generator checks those pages itself (tools/host-api/host-api-reference.spec.ts).
+      plugins: [starlightLinksValidator({ exclude: ['/api/', '/api/**'] })],
+      customCss: ['./src/styles/api.css'],
       sidebar: [
         {
           label: 'Getting Started',
@@ -18,12 +24,13 @@ export default defineConfig({
           ]
         },
         { label: 'CitoLab QTI Landscape', slug: 'qti-landscape' },
+        { label: 'QTI Support Matrix', slug: 'qti-support' },
         {
           label: 'Guides',
           items: [
             { label: 'Authoring Response Processing', slug: 'guides/response-processing' },
             { label: 'Showing Feedback', slug: 'guides/feedback' },
-            { label: 'Extending Interactions', slug: 'guides/extending-interactions' }
+            { label: 'Styling and Theming', slug: 'guides/styling' }
           ]
         },
         {
@@ -34,7 +41,10 @@ export default defineConfig({
             { label: 'Navigation', slug: 'qti-test/navigation' },
             { label: 'Scoring & State', slug: 'qti-test/scoring-and-state' },
             { label: 'Persist & Restore', slug: 'qti-test/persist-and-restore' },
-            { label: 'View Helpers', slug: 'qti-test/view-helpers' }
+            { label: 'Time Limits', slug: 'qti-test/time-limits' },
+            { label: 'Delivery Options', slug: 'qti-test/delivery-options' },
+            { label: 'View Helpers', slug: 'qti-test/view-helpers' },
+            { label: 'Browser Support', slug: 'qti-test/browser-support' }
           ]
         },
         {
@@ -62,6 +72,20 @@ export default defineConfig({
             { label: 'Custom', slug: 'interactions/custom' },
             { label: 'Portable Custom', slug: 'interactions/portable-custom' },
             { label: 'End Attempt', slug: 'interactions/end-attempt' }
+          ]
+        },
+        {
+          label: 'API reference',
+          items: [
+            { label: 'The host API', slug: 'api/overview' },
+            { label: '<qti-test>', slug: 'api/qti-test' },
+            { label: '<qti-item>', slug: 'api/qti-item' },
+            { label: 'Placement and item templates', slug: 'api/placement' },
+            { label: '<test-stamp>', slug: 'api/test-stamp' },
+            { label: 'Test plugins', slug: 'api/plugins' },
+            { label: 'Styling', slug: 'api/styling' },
+            { label: 'Types and helpers', slug: 'api/types' },
+            { label: 'Removed in 10.0', slug: 'api/removed' }
           ]
         },
         { label: 'Deprecations', slug: 'deprecations' },

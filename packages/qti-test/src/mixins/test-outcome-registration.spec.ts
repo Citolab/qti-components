@@ -2,6 +2,8 @@ import '@citolab/qti-components';
 
 import { html, render } from 'lit';
 
+import { TEST_CONTEXT } from '@qti-components/base/internal';
+
 import type { QtiTest } from '../components/qti-test/qti-test';
 
 /**
@@ -11,7 +13,7 @@ import type { QtiTest } from '../components/qti-test/qti-test';
  *
  * Those declarations are children of `qti-assessment-test`, so they connect —
  * and register — before the test element itself announces
- * `qti-assessment-test-connected`. Anything that resets the test context on
+ * `qc-test-loaded`. Anything that resets the test context on
  * that announcement therefore throws their registrations away, and every later
  * read of a test-level outcome finds nothing declared.
  */
@@ -46,7 +48,7 @@ describe('test-level outcome registration', () => {
   });
 
   it('keeps the declarations the test document registered', () => {
-    const declared = qtiTest.testContext.testOutcomeVariables?.map(v => v.identifier) ?? [];
+    const declared = qtiTest[TEST_CONTEXT].testOutcomeVariables?.map(v => v.identifier) ?? [];
 
     expect(declared).toContain('TEST_SCORE');
     expect(declared).toContain('TEST_RESULT');
@@ -57,7 +59,7 @@ describe('test-level outcome registration', () => {
   });
 
   it('can set a declared test-level outcome', () => {
-    qtiTest.updateOutcomeVariable('TEST_RESULT', 'ENCOURAGE');
+    qtiTest.setOutcomes([{ identifier: 'TEST_RESULT', value: 'ENCOURAGE' }]);
 
     expect(qtiTest.getOutcome('TEST_RESULT')?.value).toBe('ENCOURAGE');
   });

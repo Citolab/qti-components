@@ -6,6 +6,7 @@ import type { ResponseVariable } from '@qti-components/base';
 
 // PK: For the contains we assume the expressions to calculate are all directedPairs
 // I don't know it this in QTI is always the case however?
+/** @public */
 export class QtiLte extends QtiConditionExpression {
   public override getResult(): boolean {
     if (this.children.length === 2) {

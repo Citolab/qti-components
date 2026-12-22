@@ -2,6 +2,7 @@
 title: Quick start
 description: Install qti-components and render your first QTI item.
 ---
+
 import InteractionDemo from '../../../components/InteractionDemo.astro';
 
 ## Install
@@ -34,20 +35,20 @@ import '@citolab/qti-components/item.css';
 The smallest useful building block is `<qti-item>` with an `<item-container>` inside it, pointed at an item's XML:
 
 <InteractionDemo>
-  <qti-item>
-    <item-container item-url="/assets/quick-start/items/item.xml"></item-container>
+  <qti-item src="/assets/quick-start/items/item.xml">
+    <item-container></item-container>
   </qti-item>
 </InteractionDemo>
 
 ```html
-<qti-item>
-  <item-container item-url="/assets/quick-start/items/item.xml"></item-container>
+<qti-item src="/assets/quick-start/items/item.xml">
+  <item-container></item-container>
 </qti-item>
 ```
 
-`<item-container>` fetches the XML, transforms it into the `<qti-assessment-item>` custom-element tree, and renders it in its own shadow DOM. `<qti-item>` wraps it to provide scoring/feedback context. Selecting a choice above already updates the item's response variable (`RESPONSE`) and `completionStatus` — try it and inspect `document.querySelector('qti-assessment-item').variables` in the console. Actually running response processing (declared in the item's own XML via `<qti-response-processing>`, to compute `SCORE`) happens when something calls `processResponse()` on the item — normally triggered by a submit button your app provides, or automatically by [`test-navigation`](/qti-test/navigation/) inside a full test.
+`<qti-item>` loads the XML from `src` and `<item-container>` shows it, in its own shadow DOM. Selecting a choice above already updates the item's response (`RESPONSE`); `qc-item-state-changed` on `<qti-item>` sends the item's state each time, to save, and assigning it back to `state` resumes. Response processing (declared in the item's own XML via `<qti-response-processing>`, to compute `SCORE`) runs when your app calls `endAttempt()` on `<qti-item>`, typically from a submit button, or by [`test-navigation`](/qti-test/navigation/) inside a full test.
 
-This is the same `item-url` + transform pattern used by [`test-container`](/qti-test/navigation/#test-container) for a whole test — a single item is the simplest case of the same idea.
+This is the same shape as a test: `src` on [`<qti-test>`](/qti-test/navigation/#test-container) with a `<test-container>` inside, `state` and `qc-test-state-changed` to save and resume.
 
 ## Where to go from here
 

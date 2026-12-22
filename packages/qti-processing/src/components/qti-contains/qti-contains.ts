@@ -1,4 +1,7 @@
-import { QtiExpression, ScoringHelper } from '@qti-components/base';
+import { QtiExpression } from '@qti-components/base';
+import { ScoringHelper } from '@qti-components/base/internal';
+
+import { isNullValue } from '../../is-null-value';
 
 import type { BaseType, ResponseVariable } from '@qti-components/base';
 
@@ -16,6 +19,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * `[C,A]`.
  *
  * Special cases: Returns NULL if either sub-expression is NULL.
+ *
+ * @public
  */
 export class QtiContains extends QtiExpression<boolean | null> {
   public override getResult(): boolean | null {
@@ -30,7 +35,7 @@ export class QtiContains extends QtiExpression<boolean | null> {
     }
 
     // If either sub-expression is NULL then the result of the operator is NULL.
-    if (container.value === null || container.value === undefined || sub.value === null || sub.value === undefined) {
+    if (isNullValue(container.value) || isNullValue(sub.value)) {
       return null;
     }
 
@@ -54,9 +59,6 @@ export class QtiContains extends QtiExpression<boolean | null> {
 
     const haystack = this.#toArray(container.value);
     const needle = this.#toArray(sub.value);
-
-    // An empty container is contained in anything.
-    if (needle.length === 0) return true;
 
     return container.cardinality === 'ordered' && sub.cardinality === 'ordered'
       ? this.#containsSubSequence(haystack, needle, baseType)

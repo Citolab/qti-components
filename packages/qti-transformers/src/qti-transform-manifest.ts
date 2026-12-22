@@ -1,5 +1,6 @@
 import { loadXML, parseXML } from './shared/xml';
 
+/** @internal */
 export const qtiTransformManifest = (): {
   load: (uri: string, signal?: AbortSignal) => Promise<typeof api>;
   assessmentTest: () => { href: string; identifier: string };

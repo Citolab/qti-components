@@ -1,11 +1,12 @@
 import { html } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 
-import { Interaction, removeDoubleSlashes } from '@qti-components/base';
+import { Interaction } from '@qti-components/base';
+import { removeDoubleSlashes } from '@qti-components/base/internal';
 
 import styles from './qti-custom-interaction.styles';
 
-import type { CSSResultGroup } from 'lit';
+import type { CSSResultGroup, PropertyValues } from 'lit';
 
 /**
  * CES (Custom Element Standard) Custom Interaction Support
@@ -153,10 +154,16 @@ const ciBootstrap = `
 `;
 
 /**
- * QTI Custom Interaction component for legacy CES-based interactions.
+ * Renders a custom interaction that is not part of the QTI specification: legacy CES-based
+ * interactions.
  *
  * This component implements support for custom interactions originally built for the CES
  * (Custom Element Standard) player - the predecessor to FACET and the Trifork QTI Player.
+ *
+ * Part of Facet's custom interaction implementation, documented in the
+ * [Custom Script Interaction API Reference](https://qti-components.citolab.nl/documentation/Custom%20Script%20Interaction%20API%20Reference%201.0.pdf).
+ *
+ * QTI: [3.2.22 Custom Interaction](https://www.imsglobal.org/spec/qti/v3p0/impl#h.ml3l73qfo5e3)
  *
  * @remarks
  * The interaction workflow:
@@ -176,8 +183,17 @@ const ciBootstrap = `
  *
  * Messages are sent to all parent windows to support embedding scenarios like Storybook
  * where window.top might not be the actual host application.
+ *
+ * No parts: the interaction renders inside an iframe it owns, and the iframe is not themed.
+ *
+ * @cssstate disabled - The interaction is switched off.
+ * @cssstate readonly - The interaction is frozen: it shows its value and takes no input.
+ *
+ * @attr {string} width - The iframe's width. Copied from the child `<object>` when that has one.
+ * @attr {string} height - The iframe's height. Copied from the child `<object>` when that has one.
+ *
+ * @public
  */
-
 export class QtiCustomInteraction extends Interaction {
   #rawResponse: string | string[] = '';
   #manifestUrl: string = null;
@@ -511,10 +527,24 @@ export class QtiCustomInteraction extends Interaction {
     }
   }
 
+  /**
+   * A closed interaction's iframe is inert: no pointer, no keyboard, no focus. Its answers are dropped
+   * in `handlePostMessage` while disabled.
+   */
+  protected override updated(changed: PropertyValues): void {
+    super.updated(changed);
+    // The iframe is the candidate's surface: inert while disabled, so it takes neither pointer nor
+    // keyboard input, and it is not focusable.
+    const iframe = this.shadowRoot?.querySelector<HTMLIFrameElement>('#pciContainer');
+    if (iframe) iframe.inert = this.disabled;
+  }
+
   handlePostMessage(event: MessageEvent) {
     const { type, data } = event.data;
     switch (type) {
       case 'setResponse':
+        // A closed interaction takes no answer, also when its iframe still reports one.
+        if (this.disabled) break;
         if (data === null || !(Array.isArray(data) && data.length === 1 && data[0] === '')) {
           this.#rawResponse = data;
           this.saveResponse(data);
@@ -556,21 +586,8 @@ export class QtiCustomInteraction extends Interaction {
     }
   }
 
+  /** The CES API has no validity call: whether it may stay empty is the session control's `allow-skipping`. */
   validate(): boolean {
-    if (!this.#rawResponse) {
-      return false;
-    }
-    if (Array.isArray(this.#rawResponse)) {
-      if (this.#rawResponse.length === 0) {
-        return false;
-      }
-      // check if one of the values has a value
-      for (const value of this.#rawResponse) {
-        if (value !== '' && value !== null) {
-          return true;
-        }
-      }
-    }
     return true;
   }
 

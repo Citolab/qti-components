@@ -1,6 +1,6 @@
 import { css } from 'lit';
 
-import { boxSizing } from '@qti-components/base';
+import { boxSizing } from '@qti-components/base/internal';
 // import componentStyles from '../../utilities/styles/component.styles';
 
 /* ${componentStyles} */

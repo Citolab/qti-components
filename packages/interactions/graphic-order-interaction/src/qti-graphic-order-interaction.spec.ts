@@ -162,9 +162,9 @@ describe('qti-graphic-order-interaction', () => {
       await interaction.updateComplete;
       await new Promise(resolve => setTimeout(resolve, 50));
       expect(pins()).toEqual(['1', '2']);
-      expect(hotspot('C').getAttribute('aria-ordervalue')).toBe('1');
-      expect(hotspot('A').getAttribute('aria-ordervalue')).toBe('2');
-      expect(hotspot('B').hasAttribute('aria-ordervalue')).toBe(false);
+      expect(hotspot('C').getAttribute('data-order')).toBe('1');
+      expect(hotspot('A').getAttribute('data-order')).toBe('2');
+      expect(hotspot('B').hasAttribute('data-order')).toBe(false);
     });
 
     // Ordering is not a single-select; the old ChoicesMixin default made it a radiogroup.

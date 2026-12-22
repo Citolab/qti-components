@@ -1,5 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { BaseType, ResponseVariable } from '@qti-components/base';
 
 /**
@@ -9,6 +11,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * Takes 2 sub-expressions with base-type integer and single cardinality.
  * Returns result of (x / y) rounded down toward negative infinity.
  * Special cases: Returns NULL if any argument is NULL or if divisor is 0.
+ *
+ * @public
  */
 export class QtiIntegerDivide extends QtiExpression<number | null> {
   public override get resultBaseType(): BaseType {
@@ -43,7 +47,7 @@ export class QtiIntegerDivide extends QtiExpression<number | null> {
         console.error('qti-integer-divide requires single cardinality');
         return [];
       }
-      if (variable.value === null || variable.value === undefined) {
+      if (isNullValue(variable.value)) {
         return [];
       }
 

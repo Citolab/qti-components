@@ -1,5 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { ResponseVariable } from '@qti-components/base';
 
 /**
@@ -9,6 +11,8 @@ import type { ResponseVariable } from '@qti-components/base';
  * Takes 1 or more sub-expressions with base-type integer and any cardinality.
  * Returns a single integer equal to the greatest common divisor of all argument values.
  * Special cases: gcd(0,0)=0, gcd(0,n)=n if n≠0, returns NULL if any argument is NULL or non-numerical.
+ *
+ * @public
  */
 export class QtiGcd extends QtiExpression<number | null> {
   public override getResult(): number | null {
@@ -33,7 +37,7 @@ export class QtiGcd extends QtiExpression<number | null> {
       }
 
       // Handle null values
-      if (variable.value === null || variable.value === undefined) {
+      if (isNullValue(variable.value)) {
         return null;
       }
 
@@ -55,7 +59,7 @@ export class QtiGcd extends QtiExpression<number | null> {
           return null;
         }
         for (const value of variable.value) {
-          if (value === null || value === undefined) {
+          if (isNullValue(value)) {
             return null;
           }
           const numValue = parseInt(value as string, 10);

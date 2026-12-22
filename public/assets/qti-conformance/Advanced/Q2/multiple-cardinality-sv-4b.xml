@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<qti-assessment-item
+    xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+    xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd"
+    identifier="q2-choice-interaction-multiple-sv-4b" title="Choice Interaction - Multiple (SV 4b)- orientation options" 
+    adaptive="false" time-dependent="false">
+    <qti-response-declaration identifier="RESPONSE1" cardinality="multiple" base-type="identifier" />
+    <qti-response-declaration identifier="RESPONSE2" cardinality="multiple" base-type="identifier" />
+    <qti-outcome-declaration identifier="SCORE" cardinality="single" base-type="float" />
+    <qti-item-body>
+    
+        <qti-choice-interaction class="qti-orientation-horizontal" max-choices="0" response-identifier="RESPONSE1">
+            <qti-prompt>Demonstrates <em>qti-orientation-horizontal</em>.</qti-prompt>
+            <qti-simple-choice identifier="H">Hydrogen</qti-simple-choice>
+            <qti-simple-choice identifier="He">Helium</qti-simple-choice>
+            <qti-simple-choice identifier="C">Carbon</qti-simple-choice>
+            <qti-simple-choice identifier="O">Oxygen</qti-simple-choice>
+            <qti-simple-choice identifier="N">Nitrogen</qti-simple-choice>
+            <qti-simple-choice identifier="Cl">Chlorine</qti-simple-choice>
+        </qti-choice-interaction>
+
+        <qti-choice-interaction class="qti-orientation-vertical" max-choices="0" response-identifier="RESPONSE2">
+            <qti-prompt>Demonstrates <em>qti-orientation-vertical</em>.</qti-prompt>
+            <qti-simple-choice identifier="H">Hydrogen</qti-simple-choice>
+            <qti-simple-choice identifier="He">Helium</qti-simple-choice>
+            <qti-simple-choice identifier="C">Carbon</qti-simple-choice>
+            <qti-simple-choice identifier="O">Oxygen</qti-simple-choice>
+            <qti-simple-choice identifier="N">Nitrogen</qti-simple-choice>
+            <qti-simple-choice identifier="Cl">Chlorine</qti-simple-choice>
+        </qti-choice-interaction>
+	
+    </qti-item-body>
+</qti-assessment-item>

@@ -5,6 +5,11 @@ import { QtiInlineChoiceInteraction } from '@qti-components/inline-choice-intera
 import { CandidateCorrectionMixin } from '../mixins/candidate-correction.mixin';
 import { correctionPart } from '../styles/correction.styles';
 
+/**
+ * @csspart correction - The verdict badge after the validation message; see `CandidateCorrectionMixin` for its tokens.
+ *
+ * @public
+ */
 export class QtiInlineChoiceInteractionCorrection extends CandidateCorrectionMixin(QtiInlineChoiceInteraction) {
   static override get styles() {
     return [
@@ -49,19 +54,6 @@ export class QtiInlineChoiceInteractionCorrection extends CandidateCorrectionMix
    */
   public override toggleInternalCorrectResponse(show: boolean): void {
     if (!this.showFullCorrectResponse) this.toggleFullCorrectResponse(show);
-  }
-
-  /**
-   * The key is shown whether or not the candidate was right.
-   *
-   * The base withholds it from a correct candidate, on the reasoning that their answer already is
-   * the key. That reasoning does not survive contact with this element: asking for the correct
-   * response and being shown nothing is indistinguishable from the feature being broken, and it is
-   * the only inline interaction where the answer and the key are the same short phrase, so there is
-   * no visual clue either. Show it, and let the correctness badge say who was right.
-   */
-  public override get withholdsFullCorrectResponseWhenCorrect(): boolean {
-    return false;
   }
 
   /** The badge trails the validation message; everything else is the base's. */

@@ -2,6 +2,8 @@ import { property } from 'lit/decorators.js';
 
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { ResponseVariable } from '@qti-components/base';
 
 /**
@@ -11,6 +13,8 @@ import type { ResponseVariable } from '@qti-components/base';
  * Takes 1 string sub-expression; 'pattern' attribute contains the regex.
  * Returns true if the string matches the pattern, false otherwise.
  * Special cases: Returns NULL if sub-expression is NULL.
+ *
+ * @public
  */
 export class QtiPatternMatch extends QtiExpression<boolean | null> {
   @property({ type: String }) pattern = '';
@@ -33,7 +37,7 @@ export class QtiPatternMatch extends QtiExpression<boolean | null> {
       console.error('qti-pattern-match requires single cardinality');
       return null;
     }
-    if (variable.value === null || variable.value === undefined) {
+    if (isNullValue(variable.value)) {
       return null;
     }
 

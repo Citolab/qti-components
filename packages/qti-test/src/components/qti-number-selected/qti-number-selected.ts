@@ -16,17 +16,23 @@ import type { QtiAssessmentTest } from '../qti-assessment-test/qti-assessment-te
  * The count comes from the item refs in the document rather than the test
  * context, so it is the same set `qti-test-variables` aggregates over — and it
  * is right before any item has been attempted.
+ *
+ * @attr {string} section-identifier - Count only item references inside the section with this identifier.
+ * @attr {string} include-category - Space-separated categories; count only item references in one of them.
+ * @attr {string} exclude-category - Space-separated categories; leave out item references in any of them.
+ *
+ * @public
  */
 export class QtiNumberSelected extends QtiExpression<number> {
   #connectedTest: QtiAssessmentTest | null = null;
 
   constructor() {
     super();
-    listenPublic(this, 'cito-test-loaded', (e: CustomEvent<QtiAssessmentTest>) => (this.#connectedTest = e.detail));
+    listenPublic(this, 'qc-test-loaded', (e: CustomEvent<QtiAssessmentTest>) => (this.#connectedTest = e.detail));
   }
 
   /**
-   * `qti-assessment-test-connected` bubbles *up* from the test element, and this
+   * `qc-test-loaded` bubbles *up* from the test element, and this
    * expression lives inside that test's `qti-outcome-processing` — so the
    * listener above only ever fires for a test handed to us directly (a test
    * harness). Walking up the tree is what resolves the test in a real document.

@@ -1,5 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { BaseType, ResponseVariable } from '@qti-components/base';
 
 /**
@@ -9,6 +11,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * Takes 1 numerical sub-expression of single cardinality.
  * Returns integer n for input in range [n-0.5, n+0.5).
  * Special cases: Returns NULL if input is NULL or NaN.
+ *
+ * @public
  */
 export class QtiRound extends QtiExpression<number | null> {
   public override get resultBaseType(): BaseType {
@@ -41,7 +45,7 @@ export class QtiRound extends QtiExpression<number | null> {
     }
 
     // Handle null values
-    if (variable.value === null || variable.value === undefined) {
+    if (isNullValue(variable.value)) {
       return null;
     }
 

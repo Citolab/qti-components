@@ -4,7 +4,7 @@
           xsi:schemaLocation="http://www.imsglobal.org/xsd/qti/qtiv3p0/imscp_v1p1 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqtiv3p0_imscpv1p2_v1p0.xsd">
     <metadata>
         <schema>QTI Package</schema>
-        <schemaversion>3.0.0</schemaversion>
+        <schemaversion>3.0.1</schemaversion>
     </metadata>
     <organizations/>
     <resources>

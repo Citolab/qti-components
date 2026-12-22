@@ -1,7 +1,5 @@
 import './register-all';
 
-export * from './elements';
-
 export * from '@qti-components/associate-interaction';
 export * from '@qti-components/choice-interaction';
 export * from '@qti-components/custom-interaction';
@@ -33,3 +31,5 @@ export * from '@qti-components/interactions-core/elements/qti-simple-choice';
 export * from '@qti-components/interactions-core/elements/qti-hotspot-choice';
 export * from '@qti-components/interactions-core/elements/qti-associable-hotspot';
 export * from '@qti-components/interactions-core/elements/qti-prompt';
+// The types the choice-based interactions' signatures use, so the umbrella can name them.
+export type { Choice, ChoiceInterface, ChoicesInterface } from '@qti-components/interactions-core';

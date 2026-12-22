@@ -1,5 +1,6 @@
 import type { VariableDeclaration } from '../../lib/variables';
 
+/** @public */
 export type ComputedItemContext = {
   identifier: string;
   href?: string;

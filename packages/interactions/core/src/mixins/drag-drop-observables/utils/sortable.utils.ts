@@ -73,7 +73,8 @@ export function createDropPlaceholder(source: HTMLElement, rect: DOMRect, config
   const mergedConfig = { ...defaultPlaceholderConfig, ...config };
   const placeholder = document.createElement('div');
 
-  placeholder.setAttribute('data-drop-placeholder', 'true');
+  // `data-drop-preview` (CONTRACT.md §3).
+  placeholder.setAttribute('data-drop-preview', 'true');
   placeholder.style.width = `${rect.width}px`;
   placeholder.style.height = `${rect.height}px`;
   placeholder.style.margin = window.getComputedStyle(source).margin;

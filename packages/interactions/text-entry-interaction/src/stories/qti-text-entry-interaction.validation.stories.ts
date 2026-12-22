@@ -18,7 +18,7 @@ type Story = StoryObj<QtiTextEntryInteraction>;
  */
 const meta: Meta<QtiTextEntryInteraction> = {
   component: 'qti-text-entry-interaction',
-  title: '03 Text Entry Interaction/Validation',
+  title: 'Interactions/Text Entry/Validation',
   tags: ['validation', 'specific', 'iol']
 };
 export default meta;
@@ -134,7 +134,7 @@ export const PatternMaskNumeric: Story = {
 
 export const PatternMaskEmail: Story = {
   name: 'Pattern Mask - Email Pattern',
-  tags: ['xfail'],
+  tags: [],
   render: () => formTemplate('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}', 'Please enter a valid email'),
   play: async ({ canvasElement }) => {
     const { interaction, input } = getElements(canvasElement);
@@ -157,36 +157,36 @@ export const PatternMaskEmail: Story = {
 // EMPTY INPUT VALIDATION
 // ═══════════════════════════════════════════════════════════════════════════════
 
-export const EmptyInputInvalid: Story = {
-  name: 'Empty Input - Invalid',
-  tags: ['xfail'],
+/** Text entry has no minimum (info model §5.162), and an empty answer is NULL: no pattern-mask to match. */
+export const EmptyInputValid: Story = {
+  name: 'Empty Input - Valid',
+  tags: [],
   render: () => formTemplate(),
   play: async ({ canvasElement }) => {
     const { interaction } = getElements(canvasElement);
 
-    // Empty input should be invalid (no response entered)
-    expect(interaction.validate()).toBe(false);
+    expect(interaction.validate()).toBe(true);
   }
 };
 
 export const EmptyAfterClearing: Story = {
-  name: 'Empty After Clearing - Invalid',
-  tags: ['xfail'],
+  name: 'Empty After Clearing - Valid',
+  tags: [],
   render: () => formTemplate(),
   play: async ({ canvasElement }) => {
     const { interaction, input } = getElements(canvasElement);
 
-    // Type something
-    input.value = 'abc';
-    await fireEvent.keyUp(input, { target: { value: 'abc' } });
+    // Type something the mask refuses
+    input.value = 'ab';
+    await fireEvent.keyUp(input, { target: { value: 'ab' } });
     await interaction.updateComplete;
-    expect(interaction.validate()).toBe(true);
+    expect(interaction.validate()).toBe(false);
 
     // Clear input
     input.value = '';
     await fireEvent.keyUp(input, { target: { value: '' } });
     await interaction.updateComplete;
-    expect(interaction.validate()).toBe(false);
+    expect(interaction.validate()).toBe(true);
   }
 };
 
@@ -217,13 +217,13 @@ export const CustomValidationMessage: Story = {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 export const ValidationStateTransitions: Story = {
-  tags: ['xfail'],
+  tags: [],
   render: () => formTemplate('[0-9]{4}', 'Enter a 4-digit number'),
   play: async ({ canvasElement, step }) => {
     const { interaction, input } = getElements(canvasElement);
 
-    await step('Initially invalid (empty)', async () => {
-      expect(interaction.validate()).toBe(false);
+    await step('Initially valid (empty)', async () => {
+      expect(interaction.validate()).toBe(true);
     });
 
     await step('Invalid - too short', async () => {
@@ -247,11 +247,11 @@ export const ValidationStateTransitions: Story = {
       expect(interaction.validate()).toBe(true);
     });
 
-    await step('Invalid again - cleared', async () => {
+    await step('Valid again - cleared', async () => {
       input.value = '';
       await fireEvent.keyUp(input, { target: { value: '' } });
       await interaction.updateComplete;
-      expect(interaction.validate()).toBe(false);
+      expect(interaction.validate()).toBe(true);
     });
   }
 };
@@ -262,7 +262,7 @@ export const ValidationStateTransitions: Story = {
 
 export const NoPatternMaskAnyInput: Story = {
   name: 'No Pattern Mask - Any Input Valid',
-  tags: ['xfail'],
+  tags: [],
   render: () => html`
     <form data-testid="form" role="form" @submit=${(e: Event) => e.preventDefault()}>
       <qti-text-entry-interaction
@@ -276,8 +276,8 @@ export const NoPatternMaskAnyInput: Story = {
   play: async ({ canvasElement }) => {
     const { interaction, input } = getElements(canvasElement);
 
-    // Empty should be invalid (no response)
-    expect(interaction.validate()).toBe(false);
+    // Empty is valid: nothing asks for an answer
+    expect(interaction.validate()).toBe(true);
 
     // Any non-empty input should be valid without pattern mask
     input.value = 'anything goes here!';
@@ -293,12 +293,15 @@ export const NoPatternMaskAnyInput: Story = {
 
 export const FormCheckValidity: Story = {
   name: 'Form checkValidity()',
-  tags: ['xfail'],
+  tags: [],
   render: () => formTemplate(),
   play: async ({ canvasElement }) => {
     const { form, interaction, input } = getElements(canvasElement);
 
-    // Form should be invalid when interaction is invalid
+    // A value the mask refuses makes the form invalid
+    input.value = '12';
+    await fireEvent.keyUp(input, { target: { value: '12' } });
+    await interaction.updateComplete;
     expect(form.checkValidity()).toBe(false);
 
     // Type valid value
@@ -313,12 +316,15 @@ export const FormCheckValidity: Story = {
 
 export const FormReportValidity: Story = {
   name: 'Form reportValidity()',
-  tags: ['xfail'],
+  tags: [],
   render: () => formTemplate(),
   play: async ({ canvasElement }) => {
     const { form, interaction, input } = getElements(canvasElement);
 
     // Invalid form should report invalidity
+    input.value = '12';
+    await fireEvent.keyUp(input, { target: { value: '12' } });
+    await interaction.updateComplete;
     expect(form.reportValidity()).toBe(false);
 
     // Valid form should report validity

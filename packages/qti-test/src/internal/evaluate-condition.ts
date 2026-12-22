@@ -1,4 +1,8 @@
-/** An element that evaluates to a boolean: a `qti-pre-condition` or `qti-branch-rule`. */
+/**
+ * An element that evaluates to a boolean: a `qti-pre-condition` or `qti-branch-rule`.
+ *
+ * @public
+ */
 export interface Condition extends Element {
   evaluate(): boolean;
 }

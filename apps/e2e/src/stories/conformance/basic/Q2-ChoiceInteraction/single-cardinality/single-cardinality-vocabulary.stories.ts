@@ -8,7 +8,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 type Story = StoryObj;
 
 const meta: Meta<QtiAssessmentItem> = {
-  title: 'qti-conformance/basic/Q2 - Choice Interaction/single-cardinality-vocabulary',
+  title: 'Testing/Conformance/basic/Q2 - Choice Interaction/single-cardinality-vocabulary',
   beforeEach: async () => {}
 };
 export default meta;
@@ -169,8 +169,8 @@ export const Q2_L1_D208: Story = {
   ]
 };
 
-export const Q2_L1_I209: Story = {
-  name: 'Q2-L1-I209',
+export const Q2_L1_D209: Story = {
+  name: 'Q2-L1-D209',
   render: (_, { loaded: { xml } }) => xml,
   play: async ({ canvasElement }) => {
     const element = canvasElement.querySelector('qti-choice-interaction');
@@ -188,8 +188,8 @@ export const Q2_L1_I209: Story = {
   ]
 };
 
-export const Q2_L1_I210: Story = {
-  name: 'Q2-L1-I210',
+export const Q2_L1_D210: Story = {
+  name: 'Q2-L1-D210',
   render: (_, { loaded: { xml } }) => xml,
   play: async ({ canvasElement }) => {
     const element = canvasElement.querySelector('qti-choice-interaction');
@@ -207,8 +207,8 @@ export const Q2_L1_I210: Story = {
   ]
 };
 
-export const Q2_L1_I211: Story = {
-  name: 'Q2-L1-I211',
+export const Q2_L1_D211: Story = {
+  name: 'Q2-L1-D211',
   render: (_, { loaded: { xml } }) => xml,
   play: async ({ canvasElement }) => {
     const element = canvasElement.querySelector('qti-choice-interaction');
@@ -226,8 +226,8 @@ export const Q2_L1_I211: Story = {
   ]
 };
 
-export const Q2_L1_I212: Story = {
-  name: 'Q2-L1-I212',
+export const Q2_L1_D212: Story = {
+  name: 'Q2-L1-D212',
   render: (_, { loaded: { xml } }) => xml,
   play: async ({ canvasElement }) => {
     const element = canvasElement.querySelector('qti-choice-interaction');
@@ -245,8 +245,8 @@ export const Q2_L1_I212: Story = {
   ]
 };
 
-export const Q2_L1_I213: Story = {
-  name: 'Q2-L1-I213',
+export const Q2_L1_D213: Story = {
+  name: 'Q2-L1-D213',
   render: (_, { loaded: { xml } }) => xml,
   play: async ({ canvasElement }) => {
     const element = canvasElement.querySelector('qti-choice-interaction');
@@ -264,8 +264,8 @@ export const Q2_L1_I213: Story = {
   ]
 };
 
-export const Q2_L1_I214: Story = {
-  name: 'Q2-L1-I214',
+export const Q2_L1_D214: Story = {
+  name: 'Q2-L1-D214',
   render: (_, { loaded: { xml } }) => xml,
   play: async ({ canvasElement }) => {
     const element = canvasElement.querySelector('qti-choice-interaction');
@@ -283,8 +283,8 @@ export const Q2_L1_I214: Story = {
   ]
 };
 
-export const Q2_L1_I215: Story = {
-  name: 'Q2-L1-I215',
+export const Q2_L1_D215: Story = {
+  name: 'Q2-L1-D215',
   render: (_, { loaded: { xml } }) => xml,
   play: async ({ canvasElement }) => {
     const element = canvasElement.querySelector('qti-choice-interaction');
@@ -301,8 +301,8 @@ export const Q2_L1_I215: Story = {
   ]
 };
 
-export const Q2_L1_I216: Story = {
-  name: 'Q2-L1-I216',
+export const Q2_L1_D216: Story = {
+  name: 'Q2-L1-D216',
   render: (_, { loaded: { xml } }) => xml,
   play: async ({ canvasElement }) => {
     const element = canvasElement.querySelector('qti-choice-interaction');
@@ -319,8 +319,8 @@ export const Q2_L1_I216: Story = {
   ]
 };
 
-export const Q2_L1_I217: Story = {
-  name: 'Q2-L1-I217',
+export const Q2_L1_D217: Story = {
+  name: 'Q2-L1-D217',
   render: (_, { loaded: { xml } }) => xml,
   play: async ({ canvasElement }) => {
     const element = canvasElement.querySelector('qti-choice-interaction');

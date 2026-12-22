@@ -12,10 +12,6 @@ import type { QtiAssessmentTest } from '../qti-assessment-test/qti-assessment-te
  * then — a failed assessment.xml fetch leaves them enabled indefinitely — so
  * each handler has to tolerate a missing test, item-ref, assessment item or
  * session context and simply do nothing.
- *
- * `test-show-correct-response` and `test-show-candidate-correction` are not
- * covered here: they are handled by `TestNavigationCorrection` in
- * qti-corrections, which already resolves the item through optional chaining.
  */
 describe('TestNavigation event handlers without a loaded test', () => {
   let container: HTMLDivElement;
@@ -46,12 +42,13 @@ describe('TestNavigation event handlers without a loaded test', () => {
   };
 
   /**
-   * Stand in for the loaded `<qti-assessment-test>`: an element holding one
-   * item-ref, whose `assessmentItem` is the given stub — or absent, for the case
-   * where the ref exists but its item has not rendered yet.
+   * Stand in for the loaded `<qti-assessment-test>`: an unupgraded element of
+   * that name (the test model reads its markup) holding one item-ref, whose
+   * `assessmentItem` is the given stub — or absent, for the case where the ref
+   * exists but its item has not rendered yet.
    */
   const connectTest = (nav: TestNavigation, assessmentItem?: unknown): void => {
-    const test = document.createElement('div');
+    const test = document.createElementNS('http://www.imsglobal.org/xsd/imsqtiasi_v3p0', 'qti-assessment-test');
     test.innerHTML = `<qti-assessment-item-ref identifier="item1"></qti-assessment-item-ref>`;
     if (assessmentItem !== undefined) {
       // `assessmentItem` is a getter on the real element, so it has to be
@@ -61,16 +58,14 @@ describe('TestNavigation event handlers without a loaded test', () => {
         configurable: true
       });
     }
-    nav.dispatchEvent(
-      new CustomEvent('qti-assessment-test-connected', { detail: test as unknown as QtiAssessmentTest })
-    );
+    nav.dispatchEvent(new CustomEvent('qc-test-loaded', { detail: test as unknown as QtiAssessmentTest }));
   };
 
   const setSessionContext = (nav: TestNavigation): void => {
     (nav as unknown as { _sessionContext: unknown })._sessionContext = { navItemRefId: 'item1' };
   };
 
-  const candidateEvents = ['test-end-attempt', 'test-update-outcome-variable'];
+  const candidateEvents = ['qc-test-end-attempt'];
 
   it.each(candidateEvents)('handles %s without a connected test', async eventName => {
     const nav = await mountNavigation();
@@ -109,24 +104,6 @@ describe('TestNavigation event handlers without a loaded test', () => {
     expect(onError).not.toHaveBeenCalled();
   });
 
-  /**
-   * Autoscoring resolves the item from the event's own path rather than the
-   * session context, so it has its own way of finding nothing: an interaction
-   * change that did not come from inside an assessment item.
-   */
-  it('handles qti-interaction-changed raised outside an assessment item while autoscoring', async () => {
-    const nav = await mountNavigation();
-    nav.autoScoreItems = true;
-    setSessionContext(nav);
-    connectTest(nav, { processResponse: vi.fn() });
-    await nav.updateComplete;
-
-    nav.dispatchEvent(new CustomEvent('qti-interaction-changed', { detail: {} }));
-    await nav.updateComplete;
-
-    expect(onError).not.toHaveBeenCalled();
-  });
-
   it('still ends the attempt on the active item once the test is loaded', async () => {
     const nav = await mountNavigation();
     setSessionContext(nav);
@@ -134,28 +111,11 @@ describe('TestNavigation event handlers without a loaded test', () => {
     connectTest(nav, { processResponse });
     await nav.updateComplete;
 
-    nav.dispatchEvent(new CustomEvent('test-end-attempt'));
+    nav.dispatchEvent(new CustomEvent('qc-test-end-attempt'));
     await nav.updateComplete;
 
-    expect(processResponse).toHaveBeenCalledWith(true, false);
-    expect(onError).not.toHaveBeenCalled();
-  });
-
-  it('still sets the outcome variable on the named item once the test is loaded', async () => {
-    const nav = await mountNavigation();
-    setSessionContext(nav);
-    const setOutcomeVariable = vi.fn();
-    connectTest(nav, { setOutcomeVariable });
-    await nav.updateComplete;
-
-    nav.dispatchEvent(
-      new CustomEvent('test-update-outcome-variable', {
-        detail: { assessmentItemRefId: 'item1', outcomeVariableId: 'SCORE', value: '1' }
-      })
-    );
-    await nav.updateComplete;
-
-    expect(setOutcomeVariable).toHaveBeenCalledWith('SCORE', '1');
+    // The attempt ends and reports validity (`plans/qti-decisions.md` Q-26).
+    expect(processResponse).toHaveBeenCalledWith(true, true);
     expect(onError).not.toHaveBeenCalled();
   });
 });

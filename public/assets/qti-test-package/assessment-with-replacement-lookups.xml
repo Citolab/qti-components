@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<qti-assessment-test
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0_v1p0.xsd"
+        identifier="WithReplacementLookups"
+        title="Selection with replacement, instance lookups"
+        xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+>
+    <!-- What outcome processing reads of each instance of ITM-choice (info model §7.47). -->
+    <qti-outcome-declaration identifier="FIRST_RESPONSE" cardinality="single" base-type="identifier"/>
+    <qti-outcome-declaration identifier="CLONE_RESPONSE" cardinality="single" base-type="identifier"/>
+    <qti-outcome-declaration identifier="PLAIN_IS_NULL" cardinality="single" base-type="boolean"/>
+    <qti-test-part identifier="test-part-1" navigation-mode="nonlinear" submission-mode="individual">
+        <!-- As in assessment-with-replacement.xml: ITM-choice once, ITM-text, then the clone ITM-choice#2. -->
+        <qti-assessment-section identifier="section-with-replacement" title="With replacement" visible="true">
+            <qti-selection select="3" with-replacement="true"/>
+            <qti-assessment-item-ref identifier="ITM-choice" href="items/choice.xml"/>
+            <qti-assessment-item-ref identifier="ITM-text" href="items/text_entry.xml"/>
+        </qti-assessment-section>
+    </qti-test-part>
+    <qti-outcome-processing>
+        <qti-set-outcome-value identifier="FIRST_RESPONSE">
+            <qti-variable identifier="ITM-choice.1.RESPONSE"/>
+        </qti-set-outcome-value>
+        <qti-set-outcome-value identifier="CLONE_RESPONSE">
+            <qti-variable identifier="ITM-choice.2.RESPONSE"/>
+        </qti-set-outcome-value>
+        <!-- "Otherwise it is undefined": a plain lookup on an item selected twice is NULL. -->
+        <qti-set-outcome-value identifier="PLAIN_IS_NULL">
+            <qti-is-null>
+                <qti-variable identifier="ITM-choice.RESPONSE"/>
+            </qti-is-null>
+        </qti-set-outcome-value>
+    </qti-outcome-processing>
+</qti-assessment-test>

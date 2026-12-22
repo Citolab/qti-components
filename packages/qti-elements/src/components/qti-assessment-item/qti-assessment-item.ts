@@ -2,20 +2,31 @@ import { provide } from '@lit/context';
 import { LitElement, html } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import { itemContext, itemContextVariables } from '@qti-components/base';
+import { itemContext, itemContextVariables } from '@qti-components/base/internal';
 
 import { dispatchPublic } from '../../public-events';
+import styles from './qti-assessment-item.styles';
 
-import type { PropertyValues } from 'lit';
+import type { CSSResultGroup, PropertyValues } from 'lit';
 import type { QtiTemplateProcessing } from '../qti-template-processing/qti-template-processing.js';
-import type { InteractionChangedDetails, OutcomeChangedDetails } from '../../internal/event-types.ts';
+import type { InteractionChangedDetails, OutcomeEntry, SetOutcomesDetails } from '../../internal/event-types.ts';
 import type { ResponseInteraction } from '@qti-components/base';
 import type { RegisteredInteraction } from '@qti-components/base';
 import type { VariableDeclaration, VariableValue } from '@qti-components/base';
 import type { OutcomeVariable, ResponseVariable, TemplateVariable } from '@qti-components/base';
-import type { QtiResponseProcessing } from '../qti-response-processing/qti-response-processing.ts';
 import type QtiRegisterVariable from '../../internal/events/qti-register-variable.ts';
 import type { ItemContext } from '@qti-components/base';
+import type { QtiItemState } from '@qti-components/base';
+
+/** The variable types a persisted state keeps; anything else (a built-in without one) goes without. */
+const STATE_KINDS = ['response', 'outcome', 'template', 'context'] as const;
+
+/** A value as a state keeps it: strings, a list of strings, or NULL; a number becomes a string. */
+const stateValue = (value: unknown): string | string[] | null => {
+  if (value === null || value === undefined) return null;
+  if (Array.isArray(value)) return value.map(String);
+  return String(value);
+};
 
 /**
  * @summary The qti-assessment-item element contains all the other QTI 3 item structures.
@@ -26,9 +37,32 @@ import type { ItemContext } from '@qti-components/base';
  *
  * @event qti-item-context-updated - Emitted when through a user action the itemContext is updated,
  * typically on interaction with the interactions, or calling response processing.
+ * @fires qc-item-attempt-ended - An attempt ended and its outcomes are final (`ItemAttemptEndedDetail`).
+ * @fires qc-item-loaded - The item is parsed and its declarations are known (`{ identifier }`).
+ * @fires qc-item-state-changed - The item's persistable state changed (`QtiItemState`), at most once per task.
+ *
+ * @slot - the item's content: declarations, `qti-item-body`, processing and `qti-catalog-info` (hidden:
+ *   catalogs are not supported yet).
  */
 
+/**
+ * What the item needs of its response processing: start a run for an attempt. The result of a run
+ * that ends the attempt comes back as an event; a background run returns its outcomes.
+ */
+interface ResponseProcessor {
+  processResponse(options: { numAttempts: number; endsAttempt?: true }): void;
+  processResponse(options: { numAttempts: number; endsAttempt: false }): OutcomeEntry[];
+}
+
+/**
+ * @attr {string} tool-name - Not read: the authoring tool that wrote the item, as metadata.
+ * @attr {string} tool-version - Not read: the version of that tool, as metadata.
+ *
+ * @public
+ */
 export class QtiAssessmentItem extends LitElement {
+  static override styles: CSSResultGroup = styles;
+
   #itemTitle: string | undefined;
   #templateProcessing: QtiTemplateProcessing | null = null;
 
@@ -85,6 +119,8 @@ export class QtiAssessmentItem extends LitElement {
 
   /**
    * Sets the identifier for the assessment item reference if this item is in a test.
+   * The test sets it right after `qc-item-rendered`, in the same task: a listener reads it in a
+   * microtask.
    *
    * @param identifier - The identifier for the assessment item reference.
    */
@@ -164,6 +200,8 @@ export class QtiAssessmentItem extends LitElement {
     // The interactions take the answers over from the context, some of them a moment from now, and
     // a different answer can mean a different verdict. Look once they have.
     void this.updateComplete.then(() => this.#revalidate());
+    if (this.isConnected) this.#beginFirstAttempt();
+    this.#stateChanged();
   }
 
   public get state(): ItemContext['state'] {
@@ -175,7 +213,46 @@ export class QtiAssessmentItem extends LitElement {
       ...this._context,
       state: value ? { ...value } : undefined
     };
+    this.#stateChanged();
   }
+
+  /**
+   * The item's persistable state, as `qc-item-state-changed` sends it: the values without their
+   * declarations, each interaction's own state, and the seed a `<qti-item>` shuffled it with.
+   * `<qti-item>` hands it out as its `state`; in a test the identifier is the item-ref's.
+   *
+   * @internal
+   */
+  public get persistableState(): QtiItemState {
+    const { variables, state } = this._context;
+    const seed = this.dataset.qcSeed;
+    return {
+      identifier: this.assessmentItemRefId || this.identifier,
+      variables: variables.map(({ identifier, type, value }) => ({
+        identifier,
+        ...(STATE_KINDS.includes(type as (typeof STATE_KINDS)[number])
+          ? { type: type as (typeof STATE_KINDS)[number] }
+          : {}),
+        value: stateValue(value)
+      })),
+      ...(state && Object.keys(state).length ? { state: { ...state } } : {}),
+      ...(seed ? { seed } : {})
+    };
+  }
+
+  #stateChangePending = false;
+
+  /** Sends `qc-item-state-changed` once, after the changes of this task. */
+  #stateChanged(): void {
+    if (this.#stateChangePending || !this.isConnected) return;
+    this.#stateChangePending = true;
+    queueMicrotask(() => {
+      this.#stateChangePending = false;
+      if (this.isConnected) dispatchPublic(this, 'qc-item-state-changed', this.persistableState);
+    });
+  }
+
+  #onContextUpdated = () => this.#stateChanged();
 
   #initialContext: Readonly<ItemContext> = { ...this._context, variables: this._context.variables };
   /**
@@ -185,27 +262,8 @@ export class QtiAssessmentItem extends LitElement {
    */
   #restoredTemplateValues = new Map<string, Readonly<string | string[]>>();
   #templatesProcessed = false;
-  /** Registered candidate-input interactions. Correction packages may extend their presentation behavior. */
+  /** Registered candidate-input interactions. Extension point: a subclass may read them to change how they present. */
   protected interactionElements: RegisteredInteraction[] = [];
-
-  /** @deprecated use variables property instead */
-  set responses(myResponses: ResponseInteraction[]) {
-    if (myResponses) {
-      for (const response of myResponses) {
-        const responseVariable = this.getResponse(response.responseIdentifier);
-        if (responseVariable) {
-          this.updateResponseVariable(response.responseIdentifier, response.response);
-        }
-
-        const interaction: RegisteredInteraction | undefined = this.interactionElements.find(
-          i => i.getAttribute('response-identifier') === response.responseIdentifier
-        );
-        if (interaction) {
-          interaction.response = response.response;
-        }
-      }
-    }
-  }
 
   override render() {
     return html`<slot></slot>`;
@@ -217,7 +275,9 @@ export class QtiAssessmentItem extends LitElement {
     this.updateComplete.then(() => {
       // The verdict goes in first, so whoever hears the item connect reads it with the rest.
       this.validate(false);
-      dispatchPublic(this, 'cito-item-rendered', this);
+      this.#beginFirstAttempt();
+      dispatchPublic(this, 'qc-item-loaded', { identifier: this.identifier });
+      dispatchPublic(this, 'qc-item-rendered', this);
       // Internal plumbing: the test and the item container listen for this name.
       this.dispatchEvent(
         new CustomEvent<QtiAssessmentItem>('qti-assessment-item-connected', {
@@ -239,20 +299,27 @@ export class QtiAssessmentItem extends LitElement {
     this.addEventListener('qti-register-variable', this.#handleRegisterVariable);
     this.addEventListener('qti-register-interaction', this.#handleRegisterInteraction);
     this.addEventListener('end-attempt', this.#handleEndAttempt);
-    this.addEventListener('qti-set-outcome-value', this.#handleSetOutcomeValue);
+    this.addEventListener('qc-item-set-outcomes', this.#handleSetOutcomes);
     this.addEventListener('qti-set-template-value', this.#handleSetTemplateValue);
     this.addEventListener('qti-set-correct-response', this.#handleSetCorrectResponse);
     this.addEventListener('qti-interaction-response', this.#handleUpdateResponseVariable);
+    this.addEventListener('qti-item-context-updated', this.#onContextUpdated);
+    // A PCI says whether its response is valid only once its module has loaded, or never if that fails.
+    this.addEventListener('qti-portable-custom-interaction-loaded', this.#onInteractionLoaded);
+    this.addEventListener('qti-portable-custom-interaction-failed', this.#onInteractionLoaded);
   }
 
   #removeEventListeners() {
     this.removeEventListener('qti-register-variable', this.#handleRegisterVariable);
     this.removeEventListener('qti-register-interaction', this.#handleRegisterInteraction);
     this.removeEventListener('end-attempt', this.#handleEndAttempt);
-    this.removeEventListener('qti-set-outcome-value', this.#handleSetOutcomeValue);
+    this.removeEventListener('qc-item-set-outcomes', this.#handleSetOutcomes);
     this.removeEventListener('qti-set-template-value', this.#handleSetTemplateValue);
     this.removeEventListener('qti-set-correct-response', this.#handleSetCorrectResponse);
     this.removeEventListener('qti-interaction-response', this.#handleUpdateResponseVariable);
+    this.removeEventListener('qti-item-context-updated', this.#onContextUpdated);
+    this.removeEventListener('qti-portable-custom-interaction-loaded', this.#onInteractionLoaded);
+    this.removeEventListener('qti-portable-custom-interaction-failed', this.#onInteractionLoaded);
   }
 
   #handleRegisterVariable = (e: QtiRegisterVariable) => {
@@ -273,16 +340,43 @@ export class QtiAssessmentItem extends LitElement {
   #handleEndAttempt = (e: CustomEvent<{ responseIdentifier: string; countAttempt: boolean }>) => {
     e.stopImmediatePropagation();
     const { responseIdentifier, countAttempt } = e.detail;
-    this.validate();
     this.updateResponseVariable(responseIdentifier, 'true');
-    this.processResponse(countAttempt);
+    this.#processResponse(countAttempt, true, responseIdentifier);
   };
 
-  #handleSetOutcomeValue = (e: CustomEvent<{ outcomeIdentifier: string; value: string | string[] }>) => {
+  /**
+   * Applies the outcomes of a processing run, ours or a backend's, in one update, with the
+   * interactions' validity.
+   *
+   * completionStatus is response processing's to set (QTI info model §2.2.2). When an attempt of a
+   * non-adaptive item ends and processing left it `unknown`, the item marks it `completed`: the
+   * attempt is done. TAO does the same, and the 1EdTech results-reporting reference results expect
+   * it. An adaptive item is completed only by its own processing.
+   */
+  #handleSetOutcomes = (e: CustomEvent<SetOutcomesDetails>) => {
     e.stopImmediatePropagation();
-    const { outcomeIdentifier, value } = e.detail;
-    this.updateOutcomeVariable(outcomeIdentifier, value);
-    e.stopPropagation();
+    const { outcomes = [], responseProcessed = false } = e.detail ?? {};
+    const completion: OutcomeEntry[] = [];
+    if (responseProcessed && this.adaptive === 'false') {
+      const sent = outcomes.find(o => o.identifier === 'completionStatus')?.value;
+      if ((sent ?? this.getVariable('completionStatus')?.value) === 'unknown') {
+        completion.push({ identifier: 'completionStatus', value: 'completed' });
+      }
+    }
+    this.#applyOutcomes([...outcomes, ...completion], this.#checkValidity(false));
+
+    if (responseProcessed) {
+      // `responseProcessed` marks this as the end of an attempt (vs. a plain
+      // selection, which fires the same event without the flag). Lets listeners
+      // react only when an attempt actually ends.
+      this.dispatchEvent(
+        new CustomEvent<{ itemContext: ItemContext; responseProcessed: boolean }>('qti-item-context-updated', {
+          bubbles: true,
+          composed: true,
+          detail: { itemContext: this._context, responseProcessed: true }
+        })
+      );
+    }
   };
 
   #handleSetTemplateValue = (e: CustomEvent<{ templateIdentifier: string; value: string | string[] | null }>) => {
@@ -347,46 +441,128 @@ export class QtiAssessmentItem extends LitElement {
     this.#initialContext = { ...this._context, variables: this._context.variables };
   }
 
+  /**
+   * @internal Not host API: a host ends an attempt with `endAttempt()` on `qti-item` or a
+   * `test-end-attempt` in a test.
+   *
+   * Scores the attempt. The item does not score itself: its response processing does, like a
+   * backend, and sends the outcomes back in `qc-item-set-outcomes`, which the item applies in one
+   * update. The item keeps the attempt count (QTI info model §2.2.2: the delivery engine maintains
+   * numAttempts) and hands the new count to the run, whose rules may read it. Without response
+   * processing the item only counts the attempt. A run that throws still counts the attempt and applies
+   * no outcomes.
+   *
+   * @returns whether the item has response processing.
+   */
   public processResponse(countNumAttempts = true, reportValidityAfterScoring = true): boolean {
-    this.validate(reportValidityAfterScoring);
-
-    if (countNumAttempts) {
-      this.updateOutcomeVariable(
-        'numAttempts',
-        (+this._context.variables.find(v => v.identifier === 'numAttempts')?.value + 1).toString()
-      );
-    }
-
-    if (this.adaptive === 'false') {
-      this.#resetOutcomeVariablesBeforeResponseProcessing();
-    }
-
-    const responseProcessor = this.querySelector<QtiResponseProcessing>('qti-response-processing');
-    const canProcess = !!(responseProcessor && typeof responseProcessor.process === 'function');
-    if (canProcess) {
-      responseProcessor.process();
-    }
-    if (this.adaptive === 'false') {
-      // if adaptive, completionStatus is set by the processing template
-      this.updateOutcomeVariable('completionStatus', this.#getCompletionStatus());
-    }
-
-    // `responseProcessed` marks this as the end of an attempt (vs. a plain
-    // selection, which fires the same event without the flag). Lets listeners
-    // react only when an attempt actually ends.
-    this.dispatchEvent(
-      new CustomEvent<{ itemContext: ItemContext; responseProcessed: boolean }>('qti-item-context-updated', {
-        bubbles: true,
-        composed: true,
-        detail: { itemContext: this._context, responseProcessed: true }
-      })
-    );
-
-    return canProcess;
+    return this.#processResponse(countNumAttempts, reportValidityAfterScoring);
   }
 
+  /**
+   * Scores the responses as they are now without ending the attempt, for a part with simultaneous
+   * submission, which submits all its items at once (QTI 3 info model §2.8.2; roadmap 1 T6). The run
+   * sees the attempt begun (`numAttempts` one more than ended) and starts every outcome from its
+   * default. Nothing is applied or sent: the item keeps its outcomes, and the outcomes the run gave
+   * (without `numAttempts` and `completionStatus`) are returned for the delivery to hold until the
+   * part is submitted (`plans/qti-decisions.md` Q-3).
+   *
+   * @internal `test-navigation` calls it on every response change in a simultaneous part.
+   * @returns the outcomes, or null when the item has no response processing.
+   */
+  public scoreResponse(): OutcomeEntry[] | null {
+    const processor = this.querySelector<HTMLElement & Partial<ResponseProcessor>>('qti-response-processing');
+    if (typeof processor?.processResponse !== 'function') return null;
+    return processor.processResponse({ numAttempts: +this.getVariable('numAttempts')?.value + 1, endsAttempt: false });
+  }
+
+  #processResponse(countNumAttempts: boolean, reportValidity: boolean, endedBy?: string): boolean {
+    // Reported once the attempt is processed: only then is it known whether it closed the item. A
+    // test disables a closed item, and there the candidate can no longer correct the answer.
+    const report = () => {
+      if (reportValidity && !this.disabled) this.reportValidity();
+    };
+    this.#checkValidity(false);
+    this.#resetOtherEndAttempts(endedBy);
+
+    const numAttempts = +this.getVariable('numAttempts')?.value + (countNumAttempts ? 1 : 0);
+    const processor = this.querySelector<HTMLElement & Partial<ResponseProcessor>>('qti-response-processing');
+    if (typeof processor?.processResponse === 'function') {
+      try {
+        processor.processResponse({ numAttempts });
+      } catch (error) {
+        // The attempt started, so it counts (QTI info model §2.2.2), as in TAO and Amp-up; the
+        // outcomes of a run that failed are not applied.
+        this.#applyOutcomes([{ identifier: 'numAttempts', value: String(numAttempts) }]);
+        report();
+        throw error;
+      }
+      report();
+      if (countNumAttempts) this.#sendAttemptEnded();
+      return true;
+    }
+    dispatchPublic(this, 'qc-item-set-outcomes', {
+      outcomes: [{ identifier: 'numAttempts', value: String(numAttempts) }],
+      responseProcessed: true
+    });
+    report();
+    if (countNumAttempts) this.#sendAttemptEnded();
+    return false;
+  }
+
+  /** Sends `qc-item-attempt-ended`: the attempt's outcomes are applied, so they are final. */
+  #sendAttemptEnded(): void {
+    dispatchPublic(this, 'qc-item-attempt-ended', {
+      item: this.identifier,
+      numAttempts: Number(this.getVariable('numAttempts')?.value ?? 0),
+      completionStatus: String(this.getVariable('completionStatus')?.value ?? 'unknown')
+    });
+  }
+
+  /**
+   * Sends `qc-item-attempt-ended` for an attempt the test has already scored and submitted. The
+   * submit of a simultaneous part applies the held outcomes itself, so no run here ends the attempt.
+   *
+   * @internal `test-navigation` calls it for each item of a submitted simultaneous part.
+   */
+  public reportAttemptEnded(): void {
+    this.#sendAttemptEnded();
+  }
+
+  /**
+   * QTI info model §2.4.5: when an attempt ends any other way than through an end-attempt
+   * interaction, that interaction's response is `false`.
+   */
+  #resetOtherEndAttempts(endedBy: string | undefined): void {
+    const others = Array.from(this.querySelectorAll('qti-end-attempt-interaction'), el =>
+      el.getAttribute('response-identifier')
+    ).filter(id => id && id !== endedBy);
+    if (others.length === 0) return;
+    this._context = {
+      ...this._context,
+      variables: this._context.variables.map(v => (others.includes(v.identifier) ? { ...v, value: 'false' } : v))
+    };
+  }
+
+  /** @internal Not host API: a host calls `reset()` on `qti-item`. */
   public resetResponses() {
     this._context = this.#initialContext;
+    if (this.isConnected) this.#beginFirstAttempt();
+    this.#stateChanged();
+  }
+
+  /**
+   * QTI info model §2.2.2: completionStatus is `not_attempted` until the first attempt starts, then
+   * `unknown`. The attempt starts when the candidate gets the item, so an item on screen is never
+   * `not_attempted` — also not after a reset or a restore that says so.
+   */
+  #beginFirstAttempt(): void {
+    if (this.getVariable('completionStatus')?.value !== 'not_attempted') return;
+    this._context = {
+      ...this._context,
+      variables: this._context.variables.map(v =>
+        v.identifier === 'completionStatus' ? { ...v, value: 'unknown' } : v
+      )
+    };
   }
 
   protected getResponse(identifier: string): Readonly<ResponseVariable> {
@@ -425,16 +601,14 @@ export class QtiAssessmentItem extends LitElement {
 
     this.afterResponseVariableUpdated();
 
-    dispatchPublic(this, 'cito-item-response-changed', {
+    dispatchPublic(this, 'qc-item-response-changed', {
       item: this.identifier,
       responseIdentifier: identifier,
       response: Array.isArray(value) ? [...value] : value
     });
 
-    if (this.adaptive === 'false') {
-      // if adaptive, completionStatus is set by the processing template
-      this.updateOutcomeVariable('completionStatus', this.#getCompletionStatus());
-    }
+    // A different answer can mean a different verdict.
+    this.validate(false);
   }
 
   /**
@@ -525,64 +699,82 @@ export class QtiAssessmentItem extends LitElement {
     );
   }
 
-  public setOutcomeVariable(identifier: string, value: string | string[] | undefined) {
-    this.updateOutcomeVariable(identifier, value);
+  /**
+   * Applies outcomes from a backend or a human scorer, in the shape `qc-item-outcomes-changed`
+   * sends (`[{ identifier, value }]`), so a result goes back in unchanged. The item publishes once:
+   * one `qc-item-outcome-changed` per outcome and one `qc-item-outcomes-changed`. An identifier the
+   * item does not declare is skipped with a warning.
+   */
+  public setOutcomes(outcomes: readonly OutcomeEntry[]): void {
+    this.#applyOutcomes(outcomes);
+    // Says that SCORE came from outside the item, so a test knows a hand-scored item is graded.
+    const score = this.getVariable('SCORE') && outcomes.filter(({ identifier }) => identifier === 'SCORE').at(-1);
     this.dispatchEvent(
-      new CustomEvent<{ itemContext: ItemContext }>('qti-item-context-updated', {
+      new CustomEvent<{ itemContext: ItemContext; scoreSet?: boolean }>('qti-item-context-updated', {
         bubbles: true,
         composed: true,
-        detail: { itemContext: this._context }
+        detail: { itemContext: this._context, ...(score ? { scoreSet: score.value != null } : {}) }
       })
     );
   }
 
   /**
-   * Updates the outcome variable with the specified identifier to the given value.
-   *
-   * @protected
-   *
-   * This method is intended for internal use within the class and subclasses.
-   * It should not be called externally by third parties.
-   *
-   * @param identifier - The identifier of the response variable to update.
-   * @param value - The new value for the response variable.
+   * Publishes the outcomes (and the validity) in one update, then a `qc-item-outcome-changed` per
+   * outcome with its final value and one `qc-item-outcomes-changed` with all of them.
+   * An identifier the item does not declare is skipped with a warning; a later entry for the same
+   * identifier wins.
    */
-  public updateOutcomeVariable(identifier: string, value: string | string[] | undefined) {
-    const outcomeVariable = this.getOutcome(identifier);
-
-    if (!outcomeVariable) {
-      console.warn(`Can not set qti-outcome-identifier: ${identifier}, it is not available`);
-      return;
+  #applyOutcomes(outcomes: readonly OutcomeEntry[], valid?: boolean) {
+    const values = new Map<string, OutcomeEntry['value']>();
+    for (const { identifier, value } of outcomes) {
+      const variable = this.getVariable(identifier);
+      if (!variable) {
+        console.warn(`Can not set qti-outcome-identifier: ${identifier}, it is not available`);
+        continue;
+      }
+      // A container outcome takes the container; NULL leaves it NULL, not a container of NULL.
+      values.set(
+        identifier,
+        variable.cardinality === 'single' ? value : Array.isArray(value) ? value : value == null ? null : [value]
+      );
     }
+    const validChanged = valid !== undefined && valid !== this._context.valid;
+    if (values.size === 0 && !validChanged) return;
 
     this._context = {
       ...this._context,
-      variables: this._context.variables.map(v => {
-        if (v.identifier !== identifier) {
-          return v;
-        }
-        return {
-          ...v,
-          value: outcomeVariable.cardinality === 'single' ? value : Array.isArray(value) ? value : [value]
-        };
-      })
+      ...(validChanged ? { valid } : {}),
+      variables: this._context.variables.map(v =>
+        values.has(v.identifier) ? { ...v, value: values.get(v.identifier) as string | string[] | null } : v
+      )
     };
 
-    dispatchPublic(this, 'cito-item-outcome-changed', {
-      item: this.identifier,
-      outcomeIdentifier: identifier,
-      value: this._context.variables.find(v => v.identifier === identifier)?.value
-    });
+    if (values.size > 0) {
+      for (const [outcomeIdentifier, value] of values) {
+        dispatchPublic(this, 'qc-item-outcome-changed', {
+          item: this.identifier,
+          outcomeIdentifier,
+          value: value as string | string[]
+        });
+      }
+      dispatchPublic(this, 'qc-item-outcomes-changed', {
+        item: this.identifier,
+        outcomes: [...values].map(([identifier, value]) => ({ identifier, value }))
+      });
+    }
   }
 
   public validate(reportValidity = true): boolean {
-    const isValid = this.interactionElements.every(interactionElement => interactionElement.validate());
+    const isValid = this.#checkValidity(reportValidity);
     this.#publishValidity(isValid);
+    return isValid;
+  }
 
+  #checkValidity(reportValidity: boolean): boolean {
+    const isValid = this.interactionElements.every(interactionElement => interactionElement.validate());
     if (reportValidity) {
       this.reportValidity();
     }
-
     return isValid;
   }
 
@@ -593,9 +785,11 @@ export class QtiAssessmentItem extends LitElement {
     }
   }
 
+  #onInteractionLoaded = () => this.#revalidate();
+
   /**
    * Checks again after something the interactions' validity depends on changed without them saying
-   * so (an answer handed in through `variables`), and tells the test if the verdict moved.
+   * so (an answer handed in through `variables`, a PCI that loaded), and tells the test if the verdict moved.
    */
   #revalidate(): void {
     const before = this._context.valid;
@@ -616,51 +810,10 @@ export class QtiAssessmentItem extends LitElement {
       interactionElement.reportValidity();
     }
   }
-
-  #getCompletionStatus(): 'completed' | 'incomplete' | 'not_attempted' | 'unknown' {
-    const valid = this.validate(false);
-    if (valid === true) return 'completed';
-    if (valid === false) return 'incomplete';
-    return 'not_attempted';
-  }
-
-  #resetOutcomeVariablesBeforeResponseProcessing(): void {
-    this._context = {
-      ...this._context,
-      variables: this._context.variables.map(variable => {
-        if (variable.type !== 'outcome') {
-          return variable;
-        }
-
-        const hasDefaultValue = 'defaultValue' in variable;
-        const declaredDefault = hasDefaultValue ? variable.defaultValue : null;
-
-        let value = declaredDefault ?? null;
-        if (
-          (value === null || value === undefined) &&
-          (variable.baseType === 'integer' || variable.baseType === 'float')
-        ) {
-          value = '0';
-        }
-
-        return {
-          ...variable,
-          value
-        };
-      })
-    };
-  }
 }
 
 declare global {
   interface HTMLElementTagNameMap {
     'qti-assessment-item': QtiAssessmentItem;
-  }
-}
-
-declare module '../../public-events' {
-  interface PublicItemEventMap {
-    /** The item rendered: its interactions are in the DOM and its validity is known. */
-    'cito-item-rendered': CustomEvent<QtiAssessmentItem>;
   }
 }

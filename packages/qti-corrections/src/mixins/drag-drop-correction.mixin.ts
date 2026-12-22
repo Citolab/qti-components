@@ -23,6 +23,7 @@ export const DragDropCorrectionMixin = <T extends AbstractConstructor<DragDropIn
       if (this.showCorrectResponse) this.toggleInternalCorrectResponse(true);
       if (this.showCandidateCorrection) this.toggleCandidateCorrection(true);
       if (this.showFullCorrectResponse) this.toggleFullCorrectResponse(true);
+      this.judgeFullCorrectResponse();
     }
   }
 

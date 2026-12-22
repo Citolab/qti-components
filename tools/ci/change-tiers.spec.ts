@@ -3,6 +3,7 @@ import { classify, tierOf } from './change-tiers.mjs';
 describe('tierOf', () => {
   it.each([
     ['plans/ROADMAP.md', 'none'],
+    ['plans/host-migration/citotestuit.md', 'none'],
     ['.changeset/brave-cats.md', 'none'],
     ['README.md', 'none'],
     ['packages/qti-theme/CONTRACT.md', 'none'],
@@ -22,6 +23,8 @@ describe('tierOf', () => {
     ['public/assets/qti-conformance/item.xml', 'tests'],
     ['apps/e2e/src/stories/helpers.ts', 'tests'],
     ['tools/build/tokens.spec.ts', 'tests'],
+    // The specs in tools/host-api read it.
+    ['plans/host-api.md', 'tests'],
     // `static` runs the sync script's test.
     ['tools/ci/sync-main-into-next.sh', 'tests'],
     ['tools/ci/sync-main-into-next.test.sh', 'tests'],
@@ -32,6 +35,9 @@ describe('tierOf', () => {
     ['.github/actions/setup/action.yml', 'full'],
     ['tools/ci/change-tiers.mjs', 'full'],
     ['packages/qti-test/src/qti-test.ts', 'full'],
+    // `package` checks the API report against the build: `*.md`, but not docs.
+    ['packages/qti-base/api/base.api.md', 'full'],
+    ['packages/interactions/core/api/interactions-core.api.md', 'full'],
     ['pnpm-lock.yaml', 'full'],
     ['vitest.config.ts', 'full'],
     ['something/new.txt', 'full']
@@ -47,6 +53,7 @@ describe('classify', () => {
       static: false,
       package: false,
       test: false,
+      tokens: false,
       changesets: false
     });
     expect(classify([]).tier).toBe('none');
@@ -81,7 +88,26 @@ describe('classify', () => {
       static: true,
       package: true,
       test: true,
+      tokens: false,
       changesets: true
     });
+  });
+
+  it('checks the token tables when a docs-only change edits one', () => {
+    expect(classify(['packages/qti-theme/CONTRACT.md', 'plans/x.md'])).toMatchObject({
+      tier: 'none',
+      static: false,
+      tokens: true
+    });
+  });
+
+  it('leaves the token check to lint whenever static runs', () => {
+    expect(classify(['packages/qti-theme/CONTRACT.md', 'apps/site/src/content/docs/guides/styling.mdx'])).toMatchObject(
+      {
+        static: true,
+        tokens: false
+      }
+    );
+    expect(classify(['packages/qti-theme/src/tokens/qc.tokens.json'])).toMatchObject({ static: true, tokens: false });
   });
 });

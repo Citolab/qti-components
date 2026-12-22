@@ -18,6 +18,8 @@ import type { PropertyValues } from 'lit';
  *   controlling this option's visibility.
  * @attr {'show'|'hide'} [show-hide=show] - Not implemented. How `template-identifier` controls
  *   visibility.
+ *
+ * @public
  */
 export class QtiInlineChoice extends ActiveElementMixin(LitElement, 'qti-inline-choice') {
   static override styles: CSSResultGroup = styles;

@@ -2,10 +2,11 @@ import { consume } from '@lit/context';
 import { LitElement, html } from 'lit';
 import { state } from 'lit/decorators.js';
 
-import { itemContext } from '@qti-components/base';
+import { itemContext } from '@qti-components/base/internal';
 
 import type { ItemContext, TemplateVariable } from '@qti-components/base';
 
+/** @public */
 export class QtiContentBody extends LitElement {
   @consume({ context: itemContext, subscribe: true })
   @state()

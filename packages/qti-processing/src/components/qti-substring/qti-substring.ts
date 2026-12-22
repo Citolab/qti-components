@@ -2,6 +2,8 @@ import { property } from 'lit/decorators.js';
 
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { ResponseVariable } from '@qti-components/base';
 
 /**
@@ -11,6 +13,8 @@ import type { ResponseVariable } from '@qti-components/base';
  * Takes 2 sub-expressions with base-type string and single cardinality.
  * Returns true if the first string is a substring of the second.
  * Special cases: Returns NULL if either argument is NULL.
+ *
+ * @public
  */
 export class QtiSubstring extends QtiExpression<boolean | null> {
   @property({ type: String, attribute: 'case-sensitive' }) caseSensitive = 'true';
@@ -33,12 +37,7 @@ export class QtiSubstring extends QtiExpression<boolean | null> {
       console.error('qti-substring requires single cardinality');
       return null;
     }
-    if (
-      needle.value === null ||
-      haystack.value === null ||
-      needle.value === undefined ||
-      haystack.value === undefined
-    ) {
+    if (isNullValue(needle.value) || isNullValue(haystack.value)) {
       return null;
     }
 

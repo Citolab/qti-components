@@ -5,7 +5,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import type { QtiAssessmentItem } from '../qti-assessment-item';
 
 /**
- * The item tier of the public API (`plans/public-api.md`): what a host calls on a single
+ * The item tier of the public API (`plans/host-api.md`): what a host calls on a single
  * `<qti-assessment-item>` to score it from outside, lock it, or show someone's answers in review.
  * Kennisnet scores through a backend and CitoTestUit reviews answers; both go through these members
  * and nothing else.
@@ -14,7 +14,7 @@ import type { QtiAssessmentItem } from '../qti-assessment-item';
  * timing and a host written against today's timing must not notice.
  */
 const meta: Meta = {
-  title: 'qti-elements/qti-assessment-item/Host API',
+  title: 'QTI behaviour/API Reference/Host API',
   component: 'qti-assessment-item'
 };
 export default meta;
@@ -66,7 +66,7 @@ const readyItem = async (canvasElement: HTMLElement) => {
 const choice = (host: HTMLElement, name: string) => within(host).getByText(name);
 
 /**
- * `setOutcomeVariable` is how a host replays a stored outcome so its feedback shows again. The
+ * `setOutcomes` is how a host replays a stored outcome so its feedback shows again. The
  * feedback must be on by the time the call returns: Kennisnet sets the outcome and reads the
  * dialog straight after, with no await in between.
  */
@@ -75,11 +75,11 @@ export const SetOutcomeVariable: StoryObj = {
   play: async ({ canvasElement }) => {
     const { item } = await readyItem(canvasElement);
     const changed = fn();
-    item.addEventListener('qti-outcome-changed', changed);
+    item.addEventListener('qc-item-outcome-changed', changed);
     const feedback = (id: string) =>
       item.querySelector<HTMLElement & { showStatus: string }>(`qti-modal-feedback[identifier="${id}"]`);
 
-    item.setOutcomeVariable('FEEDBACK', 'correct');
+    item.setOutcomes([{ identifier: 'FEEDBACK', value: 'correct' }]);
 
     // Synchronous on purpose: no waitFor.
     expect(feedback('correct').showStatus).toBe('on');
@@ -159,7 +159,7 @@ export const UnrelatedUpdateLeavesTheAnswerAlone: StoryObj = {
     await waitFor(() => expect(choice(host, 'Incorrect').matches(':state(checked)')).toBe(true));
     const adopted = spyOn(interaction, 'response', 'set');
 
-    item.setOutcomeVariable('SCORE', '3');
+    item.setOutcomes([{ identifier: 'SCORE', value: '3' }]);
     await item.updateComplete;
 
     expect(adopted).not.toHaveBeenCalled();
@@ -187,18 +187,6 @@ export const AuthoredResponseSurvivesAnEmptyItem: StoryObj = {
     await new Promise(resolve => setTimeout(resolve, 50));
 
     expect(choice(host, 'B').matches(':state(checked)')).toBe(true);
-  }
-};
-
-/** The older, per-interaction form of the same thing. Deprecated, but CitoTestUit still reads it. */
-export const ResponsesSetter: StoryObj = {
-  render,
-  play: async ({ canvasElement }) => {
-    const { host, item } = await readyItem(canvasElement);
-
-    item.responses = [{ responseIdentifier: 'RESPONSE', response: 'incorrect' }];
-
-    await waitFor(() => expect(choice(host, 'Incorrect').matches(':state(checked)')).toBe(true));
   }
 };
 
@@ -245,7 +233,7 @@ export const AuthoredDisabledSurvivesAnItemThatSaysNothing: StoryObj = {
     </div>`,
   play: async ({ canvasElement }) => {
     const { host, item } = await readyItem(canvasElement);
-    item.setOutcomeVariable('SCORE', '1');
+    item.setOutcomes([{ identifier: 'SCORE', value: '1' }]);
     await new Promise(resolve => setTimeout(resolve, 50));
 
     expect(host.querySelector('qti-choice-interaction').hasAttribute('disabled')).toBe(true);
@@ -312,13 +300,13 @@ export const FeedbackFollowsItsOutcome: StoryObj = {
   play: async ({ canvasElement }) => {
     const { item } = await readyItem(canvasElement);
 
-    item.setOutcomeVariable('FEEDBACK', 'correct');
+    item.setOutcomes([{ identifier: 'FEEDBACK', value: 'correct' }]);
     expect(feedbackStatus(item)).toEqual({ show: 'on', hide: 'off' });
 
-    item.setOutcomeVariable('FEEDBACK', 'correct');
+    item.setOutcomes([{ identifier: 'FEEDBACK', value: 'correct' }]);
     expect(feedbackStatus(item)).toEqual({ show: 'on', hide: 'off' });
 
-    item.setOutcomeVariable('FEEDBACK', 'incorrect');
+    item.setOutcomes([{ identifier: 'FEEDBACK', value: 'incorrect' }]);
     expect(feedbackStatus(item)).toEqual({ show: 'off', hide: 'on' });
   }
 };

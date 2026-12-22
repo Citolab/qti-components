@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<qti-assessment-test
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0_v1p0.xsd"
+        identifier="SequencingPartBranchRule"
+        title="A part branch rule after a nonlinear part"
+        xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0"
+>
+    <!-- One attempt per item, so ending the attempt is enough to unlock Next, right or wrong. -->
+    <qti-test-part identifier="part-1" navigation-mode="nonlinear" submission-mode="individual">
+        <!-- A right answer jumps over part-2; considered although part-1 is nonlinear. -->
+        <qti-branch-rule target="part-3">
+            <qti-match>
+                <qti-variable identifier="ITM-choice.SCORE" />
+                <qti-base-value base-type="float">1</qti-base-value>
+            </qti-match>
+        </qti-branch-rule>
+        <qti-item-session-control max-attempts="1" />
+        <qti-assessment-section identifier="section-1" title="Section 1" visible="true">
+            <qti-assessment-item-ref identifier="ITM-choice" href="items/choice.xml" />
+        </qti-assessment-section>
+    </qti-test-part>
+    <qti-test-part identifier="part-2" navigation-mode="linear" submission-mode="individual">
+        <qti-item-session-control max-attempts="1" />
+        <qti-assessment-section identifier="section-2" title="Section 2" visible="true">
+            <qti-assessment-item-ref identifier="ITM-text_entry" href="items/text_entry.xml" />
+        </qti-assessment-section>
+    </qti-test-part>
+    <qti-test-part identifier="part-3" navigation-mode="linear" submission-mode="individual">
+        <qti-item-session-control max-attempts="1" />
+        <qti-assessment-section identifier="section-3" title="Section 3" visible="true">
+            <qti-assessment-item-ref identifier="ITM-extended_text" href="items/extended_text.xml" />
+        </qti-assessment-section>
+    </qti-test-part>
+</qti-assessment-test>

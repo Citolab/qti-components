@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<qti-assessment-item xmlns="http://www.imsglobal.org/xsd/imsqtiasi_v3p0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" 
+  xsi:schemaLocation="http://www.imsglobal.org/xsd/imsqtiasi_v3p0 https://purl.imsglobal.org/spec/qti/v3p0/schema/xsd/imsqti_asiv3p0p1_v1p0.xsd" 
+  adaptive="false"  time-dependent="false" 
+  identifier="q5-extendedtext-sv-3" title="Extended Text - (SV 3) - formats plain/xhtml, counters">
+  <qti-response-declaration base-type="string" cardinality="single" identifier="RESPONSE1"/>
+  <qti-response-declaration base-type="string" cardinality="single" identifier="RESPONSE2"/>
+  <qti-response-declaration base-type="string" cardinality="single" identifier="RESPONSE3"/>
+  <qti-response-declaration base-type="string" cardinality="single" identifier="RESPONSE4"/>
+  <qti-response-declaration base-type="string" cardinality="single" identifier="RESPONSE5"/>
+  <qti-response-declaration base-type="string" cardinality="single" identifier="RESPONSE6"/>
+  <qti-response-declaration base-type="string" cardinality="single" identifier="RESPONSE7"/>
+  <qti-response-declaration base-type="string" cardinality="single" identifier="RESPONSE8"/>
+  <qti-response-declaration base-type="string" cardinality="single" identifier="RESPONSE9"/>  
+  <qti-response-declaration base-type="string" cardinality="single" identifier="RESPONSE10"/>
+  <qti-outcome-declaration base-type="float" cardinality="single" identifier="SCORE"/>
+  <qti-item-body>
+    <div class="qti-layout-row">
+      <div class="qti-layout-col8">
+        <p>Read this postcard from your English pen-friend, Sam.</p>
+        <div>
+          <object aria-label="Postcard from Sam."  aria-describedby="postcard-description" data="images/postcard.png" type="image/png" />
+          <blockquote id="postcard-description" class="qti-visually-hidden">
+            <p>
+              Here is a postcard of my town. Please send me a postcard from your town.
+              What size is your town? What is the nicest part of your town?
+              Where do you go in the evenings? Sam.
+            </p>
+            End of Postcard.
+          </blockquote>
+        </div>
+
+        <qti-extended-text-interaction class="qti-height-lines-3" format="plain" expected-length="200" response-identifier="RESPONSE1">
+          <qti-prompt>
+            <p>
+              <br/>Demonstrates qti-height-lines-3 format: plain
+            </p>
+          </qti-prompt>
+        </qti-extended-text-interaction>
+        
+        <qti-extended-text-interaction class="qti-height-lines-6" format="plain" expected-length="200" response-identifier="RESPONSE2">
+	   <qti-prompt>
+	     <p>
+	       <br/>Demonstrates qti-height-lines-6 format: plain
+	     </p>
+	   </qti-prompt>
+        </qti-extended-text-interaction>
+        
+        <qti-extended-text-interaction class="qti-height-lines-15" format="plain" expected-length="200" response-identifier="RESPONSE3">
+	   <qti-prompt>
+	     <p>
+	       <br/>Demonstrates qti-height-lines-15 format: plain
+	     </p>
+	   </qti-prompt>
+        </qti-extended-text-interaction>
+
+        <qti-extended-text-interaction class="qti-height-lines-3" format="xhtml" expected-length="200" response-identifier="RESPONSE4">
+          <qti-prompt>
+            <p>
+              <br/>Demonstrates qti-height-lines-3 format: xhtml
+            </p>
+          </qti-prompt>
+        </qti-extended-text-interaction>
+        
+        <qti-extended-text-interaction class="qti-height-lines-6" format="xhtml" expected-length="200" response-identifier="RESPONSE5">
+	   <qti-prompt>
+	     <p>
+	       <br/>Demonstrates qti-height-lines-6 format: xhtml
+	     </p>
+	   </qti-prompt>
+        </qti-extended-text-interaction>
+        
+        <qti-extended-text-interaction class="qti-height-lines-15" format="xhtml" expected-length="200" response-identifier="RESPONSE6">
+	   <qti-prompt>
+	     <p>
+	       <br/>Demonstrates qti-height-lines-15 format: xhtml
+	     </p>
+	   </qti-prompt>
+        </qti-extended-text-interaction>
+        
+        <qti-extended-text-interaction class="qti-height-lines-3 qti-counter-down" format="plain" expected-length="200" response-identifier="RESPONSE7">
+	   <qti-prompt>
+	     <p>
+	       <br/>Demonstrates qti-height-lines-3, qti-counter-down, format: plain
+	     </p>
+	   </qti-prompt>
+        </qti-extended-text-interaction>
+
+        <qti-extended-text-interaction class="qti-height-lines-3 qti-counter-up" format="plain" expected-length="200" response-identifier="RESPONSE8">
+          <qti-prompt>
+            <p>
+              <br/>Demonstrates qti-height-lines-3, qti-counter-up, format: plain
+            </p>
+          </qti-prompt>
+        </qti-extended-text-interaction>
+        
+        <qti-extended-text-interaction class="qti-height-lines-3 qti-counter-down" format="xhtml" expected-length="200" response-identifier="RESPONSE9">
+	   <qti-prompt>
+	     <p>
+	       <br/>Demonstrates qti-height-lines-3, qti-counter-down, format: xhtml
+	     </p>
+	   </qti-prompt>
+        </qti-extended-text-interaction>
+        
+        <qti-extended-text-interaction class="qti-height-lines-3 qti-counter-up" format="xhtml" expected-length="200" response-identifier="RESPONSE10">
+	   <qti-prompt>
+	     <p>
+	       <br/>Demonstrates qti-height-lines-3, qti-counter-up, format: xhtml
+	     </p>
+	   </qti-prompt>
+        </qti-extended-text-interaction>          
+        
+      </div>
+    </div>
+  </qti-item-body>
+</qti-assessment-item>

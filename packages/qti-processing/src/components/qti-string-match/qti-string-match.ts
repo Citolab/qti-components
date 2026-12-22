@@ -1,10 +1,18 @@
 import { property } from 'lit/decorators.js';
 
-import { ScoringHelper } from '@qti-components/base';
+import { ScoringHelper } from '@qti-components/base/internal';
 import { QtiExpression } from '@qti-components/base';
+
+import { isNullValue } from '../../is-null-value';
 
 import type { ResponseVariable } from '@qti-components/base';
 
+/**
+ * @attr {boolean} [substring=false] - Not implemented. QTI, deprecated: match a substring;
+ *   `qti-substring` does that.
+ *
+ * @public
+ */
 export class QtiStringMatch extends QtiExpression<boolean> {
   @property({ type: String, attribute: 'case-sensitive' }) caseSensitive = 'true';
 
@@ -13,6 +21,8 @@ export class QtiStringMatch extends QtiExpression<boolean> {
       const values = this.getVariables() as ResponseVariable[];
       const value1 = values[0];
       const value2 = values[1];
+      // Before the cardinality: a NULL has none.
+      if (isNullValue(value1?.value) || isNullValue(value2?.value)) return null;
       if (
         value1.cardinality !== 'single' ||
         value2.cardinality !== 'single' ||

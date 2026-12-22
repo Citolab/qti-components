@@ -1,5 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { ResponseVariable } from '@qti-components/base';
 
 /**
@@ -9,6 +11,8 @@ import type { ResponseVariable } from '@qti-components/base';
  * Takes 2 sub-expressions with base-type duration and single cardinality.
  * Returns true if the first duration is shorter than the second.
  * Special cases: Returns NULL if either argument is NULL; handles variable precision.
+ *
+ * @public
  */
 export class QtiDurationLt extends QtiExpression<boolean | null> {
   public override getResult(): boolean | null {
@@ -47,7 +51,7 @@ export class QtiDurationLt extends QtiExpression<boolean | null> {
       console.error('qti-duration-lt requires duration base-type');
       return null;
     }
-    if (variable.value === null || variable.value === undefined) {
+    if (isNullValue(variable.value)) {
       return null;
     }
 

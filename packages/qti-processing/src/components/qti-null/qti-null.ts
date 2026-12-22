@@ -6,6 +6,8 @@ import { QtiExpression } from '@qti-components/base';
  *
  * A simple expression that returns the NULL value. The null value is treated
  * as if it is of any desired base-type.
+ *
+ * @public
  */
 export class QtiNull extends QtiExpression<null> {
   public override getResult(): null {

@@ -2,6 +2,8 @@ import { property } from 'lit/decorators.js';
 
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { ResponseVariable } from '@qti-components/base';
 
 /**
@@ -12,6 +14,11 @@ import type { ResponseVariable } from '@qti-components/base';
  * Requires 'figures' and 'rounding-mode' (decimalPlaces or significantFigures) attributes.
  * Returns true if equal after specified rounding, false otherwise.
  * Special cases: Returns NULL if either sub-expression is NULL.
+ *
+ * @attr {number} figures - Required. How many decimal places or significant figures
+ *   (`rounding-mode`) both values are rounded to.
+ *
+ * @public
  */
 export class QtiEqualRounded extends QtiExpression<boolean> {
   /*
@@ -52,6 +59,8 @@ export class QtiEqualRounded extends QtiExpression<boolean> {
       const values = this.getVariables() as ResponseVariable[];
       const value1 = values[0];
       const value2 = values[1];
+      // Before the cardinality: a NULL has none.
+      if (isNullValue(value1?.value) || isNullValue(value2?.value)) return null;
       if (this.roundingMode === null) {
         return null;
       }

@@ -1,11 +1,14 @@
 import { property } from 'lit/decorators.js';
 
 import { QtiExpression } from '@qti-components/base';
-import { ScoringHelper } from '@qti-components/base';
+import { ScoringHelper } from '@qti-components/base/internal';
+
+import { distinctValues } from '../../distinct-values';
 
 import type { ResponseVariable } from '@qti-components/base';
 import type { QtiAreaMapping } from '@qti-components/base';
 
+/** @public */
 export class QtiMapResponsePoint extends QtiExpression<number> {
   @property({ type: String }) identifier: string;
 
@@ -22,11 +25,15 @@ export class QtiMapResponsePoint extends QtiExpression<number> {
       return null;
     }
 
-    const candidateResponses = !Array.isArray(response.value) ? [response.value] : response.value;
-    if (!candidateResponses || candidateResponses.length === 0) {
-      console.warn(`No candidate responses for response ${this.identifier}`);
-      return null;
-    }
+    // An unanswered single response is null, not an empty list.
+    const candidateResponses = distinctValues(
+      (!Array.isArray(response.value) ? [response.value] : response.value).filter(
+        (value): value is string => typeof value === 'string' && value.length > 0
+      ),
+      response.baseType
+    );
+    // NULL is not a value to map: 0.0, without the default value or the bounds (qti-decisions.md Q-73).
+    if (candidateResponses.length === 0) return 0;
 
     let result = 0;
 

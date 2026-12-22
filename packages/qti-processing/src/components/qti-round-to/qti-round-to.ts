@@ -2,6 +2,8 @@ import { property } from 'lit/decorators.js';
 
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { BaseType, ResponseVariable } from '@qti-components/base';
 
 /**
@@ -11,6 +13,8 @@ import type { BaseType, ResponseVariable } from '@qti-components/base';
  * Takes one sub-expression with single cardinality and numerical base-type.
  * Returns a single float rounded by the specified method to the specified precision.
  * Supports rounding to decimal places or significant figures.
+ *
+ * @public
  */
 export class QtiRoundTo extends QtiExpression<number | null> {
   @property({ type: String, attribute: 'rounding-mode' })
@@ -49,7 +53,7 @@ export class QtiRoundTo extends QtiExpression<number | null> {
     }
 
     // Handle null values
-    if (variable.value === null || variable.value === undefined) {
+    if (isNullValue(variable.value)) {
       return null;
     }
 

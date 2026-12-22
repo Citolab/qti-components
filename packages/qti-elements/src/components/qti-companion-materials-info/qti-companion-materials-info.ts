@@ -1,5 +1,6 @@
 import { LitElement } from 'lit';
 
+/** @public */
 export class QtiCompanionMaterialsInfo extends LitElement {
   // static override styles = css`
   //   slot {

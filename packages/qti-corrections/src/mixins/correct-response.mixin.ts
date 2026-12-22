@@ -1,12 +1,14 @@
 import { property, state } from 'lit/decorators.js';
 
 import { watch } from '@qti-components/utilities';
-import { responseAttributeConverter, type Interaction, type ResponseValue } from '@qti-components/base';
+import { type Interaction, type ResponseValue } from '@qti-components/base';
+import { responseAttributeConverter, setState } from '@qti-components/base/internal';
 
 import type { CorrectionConfig } from '../context/correction-config';
 
 type AbstractConstructor<T = {}> = abstract new (...args: any[]) => T;
 
+/** @public */
 export enum Correctness {
   Correct = 'correct',
   PartiallyCorrect = 'partially-correct',
@@ -17,6 +19,13 @@ export enum Correctness {
  * Adds correct-response and full-correct-response behaviour
  * on top of any `Interaction` subclass.
  *
+ * @cssstate answer-key - This host IS the answer key: the clone the full mode inserts after the
+ *   interaction.
+ * @cssstate answer-key-shown - This host shows its answer key inline, next to the candidate's
+ *   answer (internal mode). The clone also carries the `answer-key` attribute and sits in a
+ *   `div.full-correct-response` wrapper, which a `<div>` has no internals to replace.
+ * @csspart correction - The verdict badge, bare `correction` until a verdict is set.
+ *
  * Usage:
  * ```ts
  * export abstract class CorrectableInteraction extends CorrectResponseMixin(Interaction) {}
@@ -25,6 +34,8 @@ export enum Correctness {
  * Interactions that genuinely have no correct-response concept
  * (extended-text, upload, media) should extend `Interaction` directly
  * and omit this mixin.
+ *
+ * @internal
  */
 export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>(superClass: T) => {
   abstract class CorrectResponseMixinClass extends superClass {
@@ -82,6 +93,33 @@ export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>
       this.toggleCandidateCorrection(show);
     };
 
+    /**
+     * A changed answer takes its verdicts away, whichever way it changed: the candidate's own change
+     * does it through the item, and a write from a host (the interaction's `response`, the item's
+     * variables, the test's state) reaches the interaction without an event. The verdicts are not
+     * judged again for the new answer: the host shows candidate correction again (host-api.md,
+     * 2026-12-04). The item clears the others; a standalone interaction clears itself.
+     *
+     * The first answer an interaction takes over from its item is not a change: it is where the
+     * interaction starts (an item shown again, restored from the test's state). Verdicts shown
+     * before it judged no answer yet, so they are judged for it instead of taken away.
+     */
+    @watch('response', { waitUntilFirstUpdate: true })
+    protected _handleResponseChangeForCandidateCorrection = () => {
+      if (this.adoptingFirstResponse) {
+        if (this.showCandidateCorrection) this.toggleCandidateCorrection(true);
+        return;
+      }
+      this.clearCandidateVerdicts();
+    };
+
+    /** Takes the verdicts away when the answer changed while they show (see above). @internal */
+    public clearCandidateVerdicts(): void {
+      if (!this.showCandidateCorrection) return;
+      this.toggleCandidateCorrection(false);
+      this.dispatchEvent(new CustomEvent('qc-interaction-response-changed', { bubbles: true }));
+    }
+
     // ─── isFullCorrectResponse ────────────────────────────────────────────────
 
     @state()
@@ -112,6 +150,8 @@ export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>
         // this element, so only a document selector could see it. This attribute is on the clone
         // itself, which is what a shadow root can reach.
         this.setAttribute('answer-key', '');
+        // The clone has internals, so it carries the state too (CONTRACT.md §3).
+        setState(this._internals.states, 'answer-key', true);
       }
     }
 
@@ -145,23 +185,28 @@ export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>
       const correctResponse = this.correctResponse;
       if (!correctResponse) return null;
 
-      const currentResponse = this.response;
-      if (
-        currentResponse === null ||
-        currentResponse === undefined ||
-        currentResponse === '' ||
-        (Array.isArray(currentResponse) && currentResponse.length === 0)
-      ) {
-        return null;
-      }
+      // A drag interaction gives its answers as one comma-separated text. No identifier or pair holds a comma.
+      const response = this.response ?? [];
+      const entries = Array.isArray(response)
+        ? response
+        : Array.isArray(correctResponse)
+          ? response.split(',')
+          : [response];
 
-      const correctArr = Array.isArray(correctResponse) ? correctResponse : [correctResponse];
-      const responseArr = Array.isArray(currentResponse) ? currentResponse : [currentResponse];
-      const filteredResponseArr = responseArr.filter(r => r !== '');
+      const variable = this.responseVariable;
+      // A pair has no direction: "A B" is "B A".
+      const normalize = (entry: string) => (variable?.baseType === 'pair' ? entry.split(' ').sort().join(' ') : entry);
+      const correctArr = (Array.isArray(correctResponse) ? correctResponse : [correctResponse]).map(normalize);
+      const filteredResponseArr = entries.filter(entry => entry !== '').map(normalize);
       if (filteredResponseArr.length === 0) return null;
 
-      const correctCount = filteredResponseArr.filter(r => correctArr.includes(r)).length;
-      const incorrectCount = filteredResponseArr.filter(r => !correctArr.includes(r)).length;
+      // In an ordered response an entry is right in its own place only. Without a declaration, an order
+      // interaction on its own is ordered too.
+      const ordered = variable ? variable.cardinality === 'ordered' : this.localName.includes('-order-interaction');
+      const isRight = (entry: string, index: number) =>
+        ordered ? correctArr[index] === entry : correctArr.includes(entry);
+      const correctCount = filteredResponseArr.filter(isRight).length;
+      const incorrectCount = filteredResponseArr.length - correctCount;
 
       if (
         correctCount === correctArr.length &&
@@ -198,21 +243,12 @@ export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>
     }
 
     /**
-     * Whether the full correct response is withheld from a candidate who is already correct.
-     *
-     * Withheld by default, unless the item configures `fullCorrectResponseOnlyWhenIncorrect: false`
-     * — the behaviour `show-full-correct-response` has always had, on the reasoning that a correct
-     * answer already *is* the key.
-     *
-     * An interaction that routes its internal mode here overrides this to false: there, the caller
-     * asked to show the correct response, and silently showing nothing is worse than showing the
-     * candidate the answer they already gave.
+     * Shows a copy of the interaction, filled in with the correct response, after this one. A right
+     * answer gets no copy: it already is the correct response. That is judged per interaction, so an
+     * item with a right and a wrong field shows one copy, beside the wrong one (#599).
      */
-    protected get withholdsFullCorrectResponseWhenCorrect(): boolean {
-      return (this.configContext as CorrectionConfig | undefined)?.fullCorrectResponseOnlyWhenIncorrect !== false;
-    }
-
     protected async toggleFullCorrectResponse(show: boolean): Promise<void> {
+      this.#fullCorrectResponseAsked = show;
       const nextSibling = this.nextSibling;
       const nextSiblingIsFullCorrectResponse =
         nextSibling instanceof HTMLDivElement && nextSibling?.classList.contains('full-correct-response');
@@ -223,10 +259,7 @@ export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>
         return;
       }
 
-      const showFullCorrectResponse =
-        show && (!this.withholdsFullCorrectResponseWhenCorrect || this.correctness !== Correctness.Correct);
-
-      if (!showFullCorrectResponse) {
+      if (!show || this.correctness === Correctness.Correct) {
         if (!nextSiblingIsFullCorrectResponse) {
           return;
         }
@@ -246,11 +279,10 @@ export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>
 
       const containerDiv = document.createElement('div');
       containerDiv.classList.add('full-correct-response');
-      if (this.isInline) {
-        containerDiv.classList.add('full-correct-response-inline');
-      } else {
-        containerDiv.classList.add('full-correct-response-block');
-      }
+      // Structure, not paint, so it is set here rather than left to a stylesheet the host may not
+      // load: an inline key that fell back to a block would break the sentence it sits in.
+      containerDiv.classList.add(this.isInline ? 'full-correct-response-inline' : 'full-correct-response-block');
+      containerDiv.style.display = this.isInline ? 'inline-block' : 'block';
       containerDiv.role = 'full-correct-response';
       containerDiv.appendChild(clone);
 
@@ -264,11 +296,21 @@ export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>
         : (correctResponse as string);
     }
 
+    #fullCorrectResponseAsked = false;
+
+    /**
+     * Judges the copy again once a drag interaction has placed a restored answer: the test asks for the
+     * copy as the item renders, when that answer may still be waiting for its drop targets.
+     * @internal
+     */
+    public judgeFullCorrectResponse(): void {
+      if (this.#fullCorrectResponseAsked) void this.toggleFullCorrectResponse(true);
+    }
+
     public toggleInternalCorrectResponse(show: boolean): void {
-      this._internals.states.delete('show-correct-response');
-      if (show && this.correctResponse) {
-        this._internals.states.add('show-correct-response');
-      }
+      // The host shows its key inline, next to the candidate's answer: `answer-key-shown`, not
+      // `answer-key`, which is what the clone (and a choice in the key) IS.
+      setState(this._internals.states, 'answer-key-shown', Boolean(show && this.correctResponse));
     }
 
     public toggleCandidateCorrection(show: boolean): void {
@@ -300,7 +342,11 @@ export const CorrectResponseMixin = <T extends AbstractConstructor<Interaction>>
   return CorrectResponseMixinClass as unknown as AbstractConstructor<CorrectResponseInterface> & T;
 };
 
-/** Public type surface exposed by `CorrectResponseMixin`. */
+/**
+ * Public type surface exposed by `CorrectResponseMixin`.
+ *
+ * @internal
+ */
 export interface CorrectResponseInterface {
   correctResponseAttr: ResponseValue;
   showCorrectResponse: boolean;
@@ -312,10 +358,12 @@ export interface CorrectResponseInterface {
   readonly correctionPart: string;
   toggleCorrectResponse(show: boolean): void;
   toggleCandidateCorrection(show: boolean): void;
+  /** @internal Takes the verdicts away when the answer changed while they show. */
+  clearCandidateVerdicts(): void;
   /** Protected at runtime; exposed here so subclasses can call `super.toggleInternalCorrectResponse()`. */
   toggleInternalCorrectResponse(show: boolean): void;
   /** Protected at runtime. */
   toggleFullCorrectResponse(show: boolean): Promise<void>;
-  /** Protected at runtime; declared here so a subclass can `override` it. */
-  readonly withholdsFullCorrectResponseWhenCorrect: boolean;
+  /** @internal */
+  judgeFullCorrectResponse(): void;
 }

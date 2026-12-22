@@ -21,6 +21,7 @@ import { elements as sliderInteractionElements } from '@qti-components/slider-in
 import { elements as textEntryInteractionElements } from '@qti-components/text-entry-interaction/elements';
 import { elements as uploadInteractionElements } from '@qti-components/upload-interaction/elements';
 
+/** @internal */
 export const qtiInteractionElements = [
   ...associateInteractionElements,
   ...choiceInteractionElements,

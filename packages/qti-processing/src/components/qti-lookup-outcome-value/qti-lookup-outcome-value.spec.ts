@@ -162,7 +162,7 @@ describe('qti-lookup-outcome-value', () => {
     [1, 0]
   ])('interpolates a raw score of %i to %i', (rawScore, expected) => {
     const assessmentItem = setupQtiAssessmentItem();
-    assessmentItem.updateOutcomeVariable('RAW_SCORE', String(rawScore));
+    assessmentItem.setOutcomes([{ identifier: 'RAW_SCORE', value: String(rawScore) }]);
     const lookupOutcomeValue = assessmentItem!.querySelector('qti-lookup-outcome-value') as QtiLookupOutcomeValue;
 
     expect(lookupOutcomeValue.process()).toBe(expected);
@@ -172,7 +172,7 @@ describe('qti-lookup-outcome-value', () => {
     const assessmentItem = setupQtiAssessmentItem();
     // The lowest bound is 0 and excludes its boundary, so 0 itself is below the
     // whole table.
-    assessmentItem.updateOutcomeVariable('RAW_SCORE', '0');
+    assessmentItem.setOutcomes([{ identifier: 'RAW_SCORE', value: '0' }]);
     const lookupOutcomeValue = assessmentItem!.querySelector('qti-lookup-outcome-value') as QtiLookupOutcomeValue;
 
     expect(lookupOutcomeValue.process()).toBeNull();
@@ -180,7 +180,7 @@ describe('qti-lookup-outcome-value', () => {
 
   it('leaves the outcome at its default when nothing matches', () => {
     const assessmentItem = setupQtiAssessmentItem();
-    assessmentItem.updateOutcomeVariable('RAW_SCORE', '0');
+    assessmentItem.setOutcomes([{ identifier: 'RAW_SCORE', value: '0' }]);
     const lookupOutcomeValue = assessmentItem!.querySelector('qti-lookup-outcome-value') as QtiLookupOutcomeValue;
     lookupOutcomeValue.process();
 
@@ -219,7 +219,7 @@ describe('qti-lookup-outcome-value', () => {
     };
 
     const lookup = (assessmentItem, rawScore: number) => {
-      assessmentItem.updateOutcomeVariable('RAW_SCORE', String(rawScore));
+      assessmentItem.setOutcomes([{ identifier: 'RAW_SCORE', value: String(rawScore) }]);
       return (assessmentItem.querySelector('qti-lookup-outcome-value') as QtiLookupOutcomeValue).process();
     };
 
@@ -341,7 +341,7 @@ describe('qti-lookup-outcome-value', () => {
 
   it('maps a raw score onto a match table target', () => {
     const assessmentItem = setupMatchTableItem();
-    assessmentItem.updateOutcomeVariable('RAW_SCORE', '2');
+    assessmentItem.setOutcomes([{ identifier: 'RAW_SCORE', value: '2' }]);
     const lookupOutcomeValue = assessmentItem!.querySelector('qti-lookup-outcome-value') as QtiLookupOutcomeValue;
 
     expect(lookupOutcomeValue.process()).toBe('MERIT');
@@ -349,16 +349,18 @@ describe('qti-lookup-outcome-value', () => {
 
   it('writes the match table target onto the outcome variable', () => {
     const assessmentItem = setupMatchTableItem();
-    assessmentItem.updateOutcomeVariable('RAW_SCORE', '1');
-    const lookupOutcomeValue = assessmentItem!.querySelector('qti-lookup-outcome-value') as QtiLookupOutcomeValue;
-    lookupOutcomeValue.process();
+    // Adaptive, so the run keeps RAW_SCORE instead of resetting it to its default first.
+    assessmentItem.setAttribute('adaptive', 'true');
+    assessmentItem.setOutcomes([{ identifier: 'RAW_SCORE', value: '1' }]);
+    // A rule's write lands only during a processing run.
+    assessmentItem.processResponse(false);
 
     expect(assessmentItem.variables.find(v => v.identifier === 'GRADE').value).toBe('PASS');
   });
 
   it('returns null for a source value the match table has no entry for', () => {
     const assessmentItem = setupMatchTableItem();
-    assessmentItem.updateOutcomeVariable('RAW_SCORE', '9');
+    assessmentItem.setOutcomes([{ identifier: 'RAW_SCORE', value: '9' }]);
     const lookupOutcomeValue = assessmentItem!.querySelector('qti-lookup-outcome-value') as QtiLookupOutcomeValue;
 
     expect(lookupOutcomeValue.process()).toBeNull();
