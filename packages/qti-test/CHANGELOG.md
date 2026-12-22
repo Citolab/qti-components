@@ -1,5 +1,14 @@
 # @qti-components/test
 
+## 2.0.0-next.69
+
+### Patch Changes
+
+- [#626](https://github.com/Citolab/qti-components/pull/626) [`a59a5d8`](https://github.com/Citolab/qti-components/commit/a59a5d83a7ce04a13486eed5ac86252c6f0d68bb) Thanks [@herrKlein](https://github.com/herrKlein)! - An attempt that closes the item no longer shows a validation message. With `max-attempts="1"` and an invalid answer (`validate-responses="false"`, QTI's default), End Attempt showed "Please select at least 1 option." under an item the candidate could no longer change. The item now reports its validity after the attempt is processed, and only when it is still open; the same goes for an adaptive item that is completed and for `qti-end-attempt-interaction`. An interaction that becomes disabled takes away the message it was showing. With attempts left the message shows as before, and whether the attempt counts has not changed. Host notes: [Kennisnet](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/kennisnet.md), [Examenkompas](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/examenkompas.md), [Peiling Lezen](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/peilinglezen.md), [qti-player](https://github.com/Citolab/qti-components/blob/next/plans/host-migration/qti-player.md).
+- Updated dependencies [[`a59a5d8`](https://github.com/Citolab/qti-components/commit/a59a5d83a7ce04a13486eed5ac86252c6f0d68bb)]:
+  - @qti-components/base@3.0.0-next.40
+  - @qti-components/elements@2.0.0-next.28
+
 ## 2.0.0-next.68
 
 ### Major Changes
