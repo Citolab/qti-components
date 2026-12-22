@@ -6,6 +6,7 @@ import type { QtiPortableCustomInteraction } from './qti-portable-custom-interac
 /**
  * The PCI's `checkValidity()` is the only constraint on its response (implementation guide
  * §3.7.19.3): false is invalid, true is valid, and undefined (or no such method) is no verdict.
+ * Until the PCI has loaded it cannot say, and an empty response does not pass.
  */
 
 const waitFor = async (check: () => boolean, timeout = 3000) => {
@@ -21,16 +22,23 @@ type Pci = { checkValidity?: () => Verdict; getCustomValidity?: () => string };
 type Manager = {
   pciInstance: Pci | null;
   notifyReady(): void;
+  notifyError(message: string): void;
   notifyInteractionChanged(response: unknown, state: string | null, valid: Verdict, message?: string): void;
 };
 
-/** A PCI in an item, with `pci` as the instance its module would have registered. */
-const mount = async (pci: Pci) => {
+/** A RequireJS that never finishes loading a module, so the PCI says only what a test has it say. */
+const neverLoads = `data:text/javascript,${encodeURIComponent(
+  'window.define = () => {}; window.requirejs = window.require = () => {}; requirejs.config = () => () => {};'
+)}`;
+
+/** An item with a PCI that is still loading, with `answer` as the response it starts with. */
+const mountLoading = async (answer = '') => {
+  const defaultValue = answer && `<qti-default-value><qti-value>${answer}</qti-value></qti-default-value>`;
   document.body.innerHTML = `
     <qti-assessment-item identifier="I" title="PCI" adaptive="false" time-dependent="false">
-      <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="string"></qti-response-declaration>
+      <qti-response-declaration identifier="RESPONSE" cardinality="single" base-type="string">${defaultValue}</qti-response-declaration>
       <qti-item-body>
-        <qti-portable-custom-interaction response-identifier="RESPONSE" custom-interaction-type-identifier="t">
+        <qti-portable-custom-interaction response-identifier="RESPONSE" custom-interaction-type-identifier="t" data-require-js-url="${neverLoads}">
           <qti-interaction-markup></qti-interaction-markup>
         </qti-portable-custom-interaction>
       </qti-item-body>
@@ -40,6 +48,12 @@ const mount = async (pci: Pci) => {
   const manager = () =>
     (element.querySelector('iframe')?.contentWindow as unknown as { PCIManager?: Manager })?.PCIManager;
   await waitFor(() => !!element.querySelector('iframe')?.contentDocument?.querySelector('qti-interaction-markup'));
+  return { item, element, manager };
+};
+
+/** A PCI in an item, with `pci` as the instance its module would have registered. */
+const mount = async (pci: Pci) => {
+  const { item, element, manager } = await mountLoading();
   manager()!.pciInstance = pci;
   const ready = new Promise(resolve =>
     element.addEventListener('qti-portable-custom-interaction-loaded', resolve, { once: true })
@@ -59,6 +73,38 @@ const mount = async (pci: Pci) => {
 
 describe('the validity of a portable custom interaction', () => {
   afterEach(() => document.body.replaceChildren());
+
+  it('does not pass while empty until the PCI has loaded', async () => {
+    const { item, element, manager } = await mountLoading();
+    expect(item.validate()).toBe(false);
+    expect(item.itemContext.valid).toBe(false);
+
+    manager()!.pciInstance = {};
+    manager()!.notifyReady();
+    await waitFor(() => item.itemContext.valid === true);
+    expect(element.validate()).toBe(true);
+  });
+
+  it('is valid with an answer while the PCI loads', async () => {
+    const { item } = await mountLoading('A');
+    expect(item.validate()).toBe(true);
+  });
+
+  it('is valid once the PCI has answered without saying it was ready', async () => {
+    const { item, manager } = await mountLoading();
+    manager()!.notifyInteractionChanged({ base: { string: 'A' } }, null, undefined);
+    await waitFor(() => item.itemContext.valid === true);
+    manager()!.notifyInteractionChanged(null, null, undefined);
+    await waitFor(() => !item.variables.find(v => v.identifier === 'RESPONSE')?.value);
+    expect(item.validate()).toBe(true);
+  });
+
+  it('does not keep the item invalid when the PCI fails to load', async () => {
+    const { item, manager } = await mountLoading();
+    expect(item.validate()).toBe(false);
+    manager()!.notifyError('Module load error');
+    await waitFor(() => item.itemContext.valid === true);
+  });
 
   it('is valid while empty when the PCI has no checkValidity', async () => {
     const { item, element } = await mount({});

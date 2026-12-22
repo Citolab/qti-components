@@ -1331,7 +1331,9 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   being empty. A tabular match counts its checked cells against `min-associations` and `max-associations`
   like any match, with QTI's defaults 0 and 1. A PCI is invalid only while its own `checkValidity()` (or the
   `valid` of its event) says false; that verdict is asked for once it has loaded too, and undefined takes an
-  earlier one back. Order keeps its own rule (Q-2: without `min-choices` every choice is required).
+  earlier one back. Until it has loaded there is nobody to ask, so an empty response is invalid until then (an
+  answer is valid); a PCI that fails to load does not keep the item invalid. Order keeps its own rule (Q-2:
+  without `min-choices` every choice is required).
 - **Rejected:** keeping 1 for gap match (it refuses an empty answer the item never asked for, which is
   `allow-skipping`'s to do); one answer per row in a tabular match (a class would change validity); a
   tabular maximum only when the item writes one (a deviation from the default in §5.89, although

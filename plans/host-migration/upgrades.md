@@ -21,7 +21,8 @@ An empty answer is valid unless the item sets a minimum (`qti-decisions.md` Q-76
 
 `isDefaultResponse` is true again once the candidate empties a multiple response (a chip taken out of the only
 gap); it stayed false. A PCI whose `checkValidity()` gives false makes the item invalid from the moment it has
-loaded, and one that gives undefined is valid.
+loaded, and one that gives undefined is valid. While a PCI is still loading, an empty response is invalid;
+one that fails to load does not keep the item invalid.
 
 Custom validation messages by QTI's names only (#611). Nothing for the host's code; check the items.
 

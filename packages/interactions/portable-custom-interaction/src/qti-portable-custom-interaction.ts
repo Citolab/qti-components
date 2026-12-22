@@ -221,6 +221,8 @@ export class QtiPortableCustomInteraction extends Interaction {
   #parsedRequireShim: Record<string, any> = null;
   #pciValidity: boolean | null = null;
   #pciCustomValidityMessage = '';
+  /** Whether the PCI in the current iframe has had its say on validity: it is ready, has answered, or failed to load. */
+  #pciHeardFrom = false;
 
   /**
    * Parse the require paths JSON string into an object
@@ -517,12 +519,19 @@ export class QtiPortableCustomInteraction extends Interaction {
    * boolean also clears an earlier verdict.
    */
   #takeValidity(params: { valid?: unknown; customValidity?: unknown } | undefined): void {
+    this.#pciHeardFrom = true;
     this.#pciValidity = typeof params?.valid === 'boolean' ? params.valid : null;
     if (typeof params?.customValidity === 'string') {
       this.#pciCustomValidityMessage = params.customValidity;
     } else if (this.#pciValidity !== false) {
       this.#pciCustomValidityMessage = '';
     }
+  }
+
+  #hasNonEmptyResponse(): boolean {
+    const isFilled = (v: unknown) => v !== '' && v !== null && v !== undefined;
+    if (isRecordValue(this.response)) return Object.values(this.response).some(isFilled);
+    return Array.isArray(this.response) ? this.response.some(isFilled) : isFilled(this.response);
   }
 
   #setInteractionValidity(isValid: boolean, customMessage?: string): void {
@@ -533,7 +542,8 @@ export class QtiPortableCustomInteraction extends Interaction {
 
   validate(): boolean {
     // Only the PCI constrains its response; an empty one is `allow-skipping`'s to refuse.
-    const isValid = this.#pciValidity ?? true;
+    // Until the PCI has loaded nobody knows whether it accepts an empty one, so that does not pass yet.
+    const isValid = this.#pciValidity ?? (this.#pciHeardFrom || this.#hasNonEmptyResponse());
     this.#setInteractionValidity(isValid, this.#pciCustomValidityMessage);
     return isValid;
   }
@@ -755,6 +765,12 @@ export class QtiPortableCustomInteraction extends Interaction {
       case 'error':
         this._errorMessage = data.params.message;
         console.error('Error from PCI iframe:', data.params.message);
+        // A PCI that failed to load gives no verdict any more; it must not keep the item invalid.
+        if (!this.#pciHeardFrom) {
+          this.#pciHeardFrom = true;
+          this.validate();
+          this.dispatchEvent(new CustomEvent('qti-portable-custom-interaction-failed', { bubbles: true }));
+        }
         break;
     }
   };
@@ -764,6 +780,7 @@ export class QtiPortableCustomInteraction extends Interaction {
    */
   protected createIframe() {
     this._interactionReady = false;
+    this.#pciHeardFrom = false;
     this.iframe = document.createElement('iframe');
     this.iframe.id = `pci-iframe-${this.responseIdentifier}`;
     // Named by `title` only, and no `role="application"`: the frame keeps its native role, so
