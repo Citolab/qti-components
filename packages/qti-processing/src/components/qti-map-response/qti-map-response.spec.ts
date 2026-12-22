@@ -251,6 +251,12 @@ describe('qti-map-response: no answer, and repeated values', () => {
     expect(mount('multiple', 'directedPair', pairs).score(['A B', 'B A'])).toBe(0);
   });
 
+  it('counts strings that differ in case each, also with a map entry that ignores case (Q-75)', () => {
+    const { score } = mount('multiple', 'string', letters);
+    expect(score(['A', 'a'])).toBe(2);
+    expect(score(['A', 'A'])).toBe(1);
+  });
+
   it('still gives an answer without a map entry the default value, and applies the bounds', () => {
     expect(mount('single', 'string', letters).score('B')).toBe(-1);
     const { score } = mount('multiple', 'identifier', bounded);

@@ -9,7 +9,8 @@ import type { QtiAssessmentItem, QtiTemplateConstraint } from '@qti-components/e
 
 /**
  * NULL in the operators (QTI 3 info model §2.11.3): an operator with a NULL operand gives NULL unless
- * the text says otherwise, and an empty container and an empty string are NULL (§2.11.3.34).
+ * the text says otherwise, and an empty container and an empty string are always NULL (§2.2.2,
+ * §2.11.3.34).
  */
 
 const NULL = '<qti-null></qti-null>';

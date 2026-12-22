@@ -1261,3 +1261,20 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   than the template gives for the same item).
 - **Recorded also in:** `qti-map-response.spec.ts`, `qti-map-response-point.spec.ts`,
   `test-navigation.unanswered-mapping.spec.ts`
+
+### Q-75: Strings that differ only in case are different values when a mapping counts repeats
+
+- **Kind:** ambiguous
+- **Decided:** 2026-12-22, to confirm
+- **QTI:** info model §7.22 and §2.11.1.5 ("If a container contains multiple instances of the same value
+  then that value is counted once only"); §7.21 (`case-sensitive`: "whether or not a qti-map-entry
+  string is matched case sensitively", false by default).
+- **Open in QTI:** whether `York` and `york` are "the same value" when they match the same map entry
+  because that entry ignores case. `case-sensitive` is about matching an entry, not about the values in
+  the container.
+- **We do:** the base type decides what is the same value, before the mapping. Strings are compared as
+  written, so `{York, york}` counts twice against an entry `York` and `{York, York}` once. A `pair` is
+  the same in either order, a `directedPair` is not.
+- **Rejected:** counting each map entry once. `{York, york}` would score once, but §7.22 counts values,
+  not entries; for areas QTI does say it per area (§2.11.1.6), and not here.
+- **Recorded also in:** `packages/qti-processing/src/distinct-values.ts`, `qti-map-response.spec.ts`
