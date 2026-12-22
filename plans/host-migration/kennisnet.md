@@ -120,7 +120,8 @@ Do: check these flows before upgrading.
 
 - Modal feedback: restoring variables equal to the declared defaults, with no attempt yet, no longer
   opens a `show-hide="hide"` modal. If the player relied on that, re-apply stored outcomes with
-  `setOutcomeVariable` as before (it still shows the modal once the outcome changed).
+  `setOutcomeVariable` as before (it still shows once the outcome changed; without an attempt on screen
+  inline, see "Modal feedback shows inline when the candidate comes back").
 - The `qti-register-feedback` event is no longer sent. Nothing in the surveyed code listens to it;
   grep for it in `qti/` to be sure.
 - Subclasses of `QtiFeedback`: `_context` is now a read-only getter, and `checkShowFeedback()` stays
@@ -1165,6 +1166,18 @@ the ADR 0014 register) can go. Clear the component on `qc-test-navigation-starte
 leaves the page no `hidden` comes. Checking again with the same answer sends neither event: the
 feedback still applies.
 Evidence: from Kennisnet's question (2026-12-21), the host not read or run
+
+### Modal feedback shows inline when the candidate comes back
+
+Status: a change in behaviour, towards QTI
+Members: `qc-item-feedback-show`, `qti-modal-feedback`
+Do: nothing for a player that shows modal feedback in its own box. `qc-item-feedback-show` still comes
+when the candidate returns to a question whose feedback applies, so the box fills again. Without taking
+it over, `qti-modal-feedback` opens its dialog only right after response processing; on a later visit,
+or after a restored state, it shows inline below the question. A frame under the question at Nakijken
+too, as Wikiwijs has it, stays the host's: cancel `qc-item-feedback-show` with `kind: 'modal'` and place
+`detail.element`. QTI allows that display (implementation guide §3.7.3).
+Evidence: from Kennisnet's answer (2026-12-21); the host not read again or run
 
 ## Not in the library, still in the host
 

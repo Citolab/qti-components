@@ -1262,6 +1262,30 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Recorded also in:** `qti-map-response.spec.ts`, `qti-map-response-point.spec.ts`,
   `test-navigation.unanswered-mapping.spec.ts`
 
+### Q-74: Modal feedback is a dialog right after response processing, and inline later
+
+- **Kind:** silent
+- **Decided:** 2026-12-22, user (found with a modal feedback in the review of a formative test)
+- **QTI:** info §5.93 (`ModalFeedback`): it "is shown to the candidate directly following response
+  processing". Impl §3.7.3: it "may be displayed "modally"", as a dialog "which must be dismissed by the
+  candidate after it is read. However, how modal feedback is displayed is left to the delivery platform,
+  and an implementation may simply display modal feedback in-line in the item". §2.2.1: in the review
+  state "summary feedback may also be visible". §9.2.2: `view` is "the intended audience" of the object
+  that carries it; `qti-modal-feedback` has no `view`.
+- **Open in QTI:** how modal feedback shows when its outcome still calls for it but no response
+  processing just ran: the candidate comes back to the item, reviews it, or a state is restored.
+- **We do:** the dialog opens only when response processing ran while the item was on screen (also one
+  that counts no attempt, and the submit of a simultaneous part). In every other case, also when a host
+  sets the outcome itself with `setOutcomes`, the feedback shows inline, below the item body, with no close button. The next attempt opens the dialog again (Q-68).
+  Whether it may show at all is still the session control's (`show-feedback`).
+- **Rejected:** opening the dialog whenever the item renders (what we did: it came back over the question
+  on every visit, also after the candidate closed it); showing nothing on a later visit (it still
+  applies, and block feedback stays too); deciding by `view="scorer"` (`view` is an audience, not a
+  moment); an option for always inline (a host takes the feedback over with `qc-item-feedback-show`).
+- **Recorded also in:** `packages/qti-elements/src/components/qti-feedback/qti-feedback-events.spec.ts`,
+  the story `qti-test.modal-feedback.behavior.stories.ts`, the site's feedback guide,
+  `plans/host-migration/kennisnet.md` → "Modal feedback shows inline when the candidate comes back"
+
 ### Q-75: Strings that differ only in case are different values when a mapping counts repeats
 
 - **Kind:** ambiguous
