@@ -3,6 +3,7 @@ import { property } from 'lit/decorators.js';
 import { QtiExpression } from '@qti-components/base';
 import { ScoringHelper } from '@qti-components/base/internal';
 
+import { distinctValues } from '../../distinct-values';
 import { isNullValue } from '../../is-null-value';
 
 import type { ResponseVariable } from '@qti-components/base';
@@ -35,7 +36,7 @@ export class QtiMapResponse extends QtiExpression<number> {
     if (candidateResponses.length === 0) return 0;
 
     let result = 0;
-    for (const candidateResponse of candidateResponses) {
+    for (const candidateResponse of distinctValues(candidateResponses, response.baseType)) {
       const mappedValues = mapping.mapEntries.filter(entry => {
         if (response.baseType === 'string' && !entry.caseSensitive) {
           return ScoringHelper.compareSingleValues(

@@ -1,5 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { BaseType, ResponseVariable } from '@qti-components/base';
 
 /**
@@ -43,7 +45,7 @@ export class QtiPower extends QtiExpression<number | null> {
     }
 
     // Handle null values
-    if (base.value === null || base.value === undefined || exponent.value === null || exponent.value === undefined) {
+    if (isNullValue(base.value) || isNullValue(exponent.value)) {
       return null;
     }
 

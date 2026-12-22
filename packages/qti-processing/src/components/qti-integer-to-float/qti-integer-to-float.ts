@@ -1,5 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { BaseType, ResponseVariable } from '@qti-components/base';
 
 /**
@@ -34,7 +36,7 @@ export class QtiIntegerToFloat extends QtiExpression<number | null> {
       console.error('qti-integer-to-float requires single cardinality');
       return null;
     }
-    if (variable.value === null || variable.value === undefined) {
+    if (isNullValue(variable.value)) {
       return null;
     }
 

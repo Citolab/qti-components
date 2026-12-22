@@ -1,5 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { ResponseVariable } from '@qti-components/base';
 
 /**
@@ -22,8 +24,7 @@ export class QtiIsNull extends QtiExpression<boolean> {
       if (!variables?.length) {
         return true;
       }
-      const value = variables[0].value;
-      return value == null || value == undefined || value === '';
+      return isNullValue(variables[0].value);
     }
     console.error('unexpected number of children in qti Null');
     return null;

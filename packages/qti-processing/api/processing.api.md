@@ -21,7 +21,7 @@ import type { VariableDeclaration } from '@qti-components/base';
 // @public (undocumented)
 export class QtiAnd extends QtiAnd_base {
     // (undocumented)
-    calculate(): boolean;
+    getResult(): boolean | null;
 }
 
 // @public
@@ -285,11 +285,11 @@ export class QtiMapResponsePoint extends QtiExpression<number> {
 }
 
 // @public
-export class QtiMatch extends QtiExpression<boolean> {
+export class QtiMatch extends QtiExpression<boolean | null> {
     // (undocumented)
-    getResult(): boolean;
+    getResult(): boolean | null;
     // (undocumented)
-    static match(valueToMap: ResponseVariable, correctValueInfo: ResponseVariable): boolean;
+    static match(valueToMap: ResponseVariable, correctValueInfo: ResponseVariable): boolean | null;
 }
 
 // @public
@@ -336,9 +336,9 @@ export class QtiMultiple extends QtiExpression<VariableDeclaration<string | stri
 }
 
 // @public
-export class QtiNot extends QtiExpression<boolean> {
+export class QtiNot extends QtiExpression<boolean | null> {
     // (undocumented)
-    getResult(): boolean;
+    getResult(): boolean | null;
     // (undocumented)
     render(): TemplateResult<1>;
 }
@@ -352,7 +352,7 @@ export class QtiNull extends QtiExpression<null> {
 // @public
 export class QtiOr extends QtiConditionExpression {
     // (undocumented)
-    getResult(): boolean;
+    getResult(): boolean | null;
 }
 
 // @public

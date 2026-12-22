@@ -1,5 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { ResponseVariable } from '@qti-components/base';
 
 /** @public */
@@ -40,7 +42,7 @@ export class QtiDurationGte extends QtiExpression<boolean | null> {
       console.error('qti-duration-gte requires duration base-type');
       return null;
     }
-    if (variable.value === null || variable.value === undefined) {
+    if (isNullValue(variable.value)) {
       return null;
     }
 

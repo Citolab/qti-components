@@ -1,5 +1,7 @@
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { BaseType, ResponseVariable } from '@qti-components/base';
 
 /**
@@ -42,7 +44,7 @@ export class QtiDivide extends QtiExpression<number | null> {
       }
 
       const pushValue = (raw: unknown) => {
-        if (raw === null || raw === undefined) {
+        if (isNullValue(raw)) {
           return;
         }
         const numValue = parseFloat(raw.toString());

@@ -2,6 +2,8 @@ import { property } from 'lit/decorators.js';
 
 import { QtiExpression } from '@qti-components/base';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { ResponseVariable } from '@qti-components/base';
 
 /**
@@ -34,7 +36,9 @@ export class QtiAnyN extends QtiExpression<boolean | null> {
     }
 
     let trueCount = 0;
+    let falseCount = 0;
     for (const variable of variables) {
+      if (isNullValue(variable.value)) continue;
       if (variable.cardinality !== 'single' || Array.isArray(variable.value)) {
         console.error('qti-any-n requires single cardinality boolean expressions');
         return null;
@@ -43,15 +47,17 @@ export class QtiAnyN extends QtiExpression<boolean | null> {
         console.error('qti-any-n requires boolean base-type');
         return null;
       }
-      if (variable.value === null || variable.value === undefined) {
-        return null;
-      }
-
       if (variable.value === 'true') {
         trueCount++;
+      } else {
+        falseCount++;
       }
     }
 
-    return trueCount >= this.min && trueCount <= this.max;
+    // The rest is NULL, an operand that did not resolve included. The result is NULL only when it
+    // depends on them.
+    const nullCount = this.children.length - trueCount - falseCount;
+    if (trueCount > this.max || trueCount + nullCount < this.min) return false;
+    return trueCount >= this.min && trueCount + nullCount <= this.max ? true : null;
   }
 }

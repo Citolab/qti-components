@@ -3,6 +3,8 @@ import { property } from 'lit/decorators.js';
 import { QtiExpression } from '@qti-components/base';
 import { ScoringHelper } from '@qti-components/base/internal';
 
+import { isNullValue } from '../../is-null-value';
+
 import type { ResponseVariable } from '@qti-components/base';
 
 /**
@@ -46,7 +48,8 @@ export class QtiEqual extends QtiExpression<boolean> {
       const value1 = values[0];
       const value2 = values[1];
 
-      if (!value1 || !value2) {
+      // Before the cardinality: a NULL has none.
+      if (isNullValue(value1?.value) || isNullValue(value2?.value)) {
         return null;
       }
 
@@ -58,10 +61,6 @@ export class QtiEqual extends QtiExpression<boolean> {
       ) {
         console.error('unexpected cardinality in qti equal');
         return false;
-      }
-
-      if (value1.value === null || value2.value === null || value1.value === undefined || value2.value === undefined) {
-        return null;
       }
 
       if (this.toleranceMode === 'exact') {
