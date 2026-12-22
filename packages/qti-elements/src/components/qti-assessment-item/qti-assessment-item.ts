@@ -335,7 +335,6 @@ export class QtiAssessmentItem extends LitElement {
   #handleEndAttempt = (e: CustomEvent<{ responseIdentifier: string; countAttempt: boolean }>) => {
     e.stopImmediatePropagation();
     const { responseIdentifier, countAttempt } = e.detail;
-    this.validate();
     this.updateResponseVariable(responseIdentifier, 'true');
     this.#processResponse(countAttempt, true, responseIdentifier);
   };
@@ -472,7 +471,12 @@ export class QtiAssessmentItem extends LitElement {
   }
 
   #processResponse(countNumAttempts: boolean, reportValidity: boolean, endedBy?: string): boolean {
-    this.#checkValidity(reportValidity);
+    // Reported once the attempt is processed: only then is it known whether it closed the item. A
+    // test disables a closed item, and there the candidate can no longer correct the answer.
+    const report = () => {
+      if (reportValidity && !this.disabled) this.reportValidity();
+    };
+    this.#checkValidity(false);
     this.#resetOtherEndAttempts(endedBy);
 
     const numAttempts = +this.getVariable('numAttempts')?.value + (countNumAttempts ? 1 : 0);
@@ -484,8 +488,10 @@ export class QtiAssessmentItem extends LitElement {
         // The attempt started, so it counts (QTI info model §2.2.2), as in TAO and Amp-up; the
         // outcomes of a run that failed are not applied.
         this.#applyOutcomes([{ identifier: 'numAttempts', value: String(numAttempts) }]);
+        report();
         throw error;
       }
+      report();
       if (countNumAttempts) this.#sendAttemptEnded();
       return true;
     }
@@ -493,6 +499,7 @@ export class QtiAssessmentItem extends LitElement {
       outcomes: [{ identifier: 'numAttempts', value: String(numAttempts) }],
       responseProcessed: true
     });
+    report();
     if (countNumAttempts) this.#sendAttemptEnded();
     return false;
   }

@@ -297,6 +297,9 @@ before, it reported nothing unless `reportValidityAfterScoring` was `true`. The 
 see it on an item that asks for more than it got; `wikiwijs-formative` refuses an invalid check already
 (`validate-responses="true"`), so there Nakijken stays disabled and no message shows. A page that
 wants none sets `validation-display-mode="none"` on `qti-test`. A part handed in does not report.
+An attempt that closes the item (`max-attempts` used, or an adaptive item completed) does not either,
+and takes away the message of an earlier attempt: nothing is left to correct. `minimal` showed one
+there until this change.
 Evidence: read from qti-components source (`test-navigation.ts`) and the examples' markup, not run
 
 ### `disabled` on `<test-item-link>` replaces `inert` (#569)

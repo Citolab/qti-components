@@ -457,10 +457,11 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
 - **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided (options table, `auto-score-items`);
   roadmap 5 phase 6.
 
-### Q-26: Validity is reported when an attempt ends or a part is submitted
+### Q-26: Validity is reported when an attempt ends, unless it closes the item
 
 - **Kind:** silent
-- **Decided:** 2026-12-01, roadmap 5 phase 5 (options table).
+- **Decided:** 2026-12-01, roadmap 5 phase 5 (options table); changed 2026-12-22: an attempt that
+  closes the item does not report.
 - **QTI:** No QTI text says when validity is reported. Info §4.4.2.7 only blocks submit
   (`validate-responses`).
 - **Open in QTI:** when validity is reported to the candidate.
@@ -471,9 +472,16 @@ replacement` → "Outcome processing reads each instance"; `apps/e2e/src/tests/s
   scored in the background and a time-up (the item closes, nothing is left to correct) report only
   with `true`, as before. A part handed in does not report yet: its items close at once, so a
   message would ask for a change nobody can make; open whether it should.
+  Changed 2026-12-22: the item reports after the attempt is processed, and only when it is still
+  open. An attempt that closes it (the last of `max-attempts`, or an adaptive item completed) shows
+  no message, for the same reason, and a message from an earlier attempt goes away: a disabled
+  interaction shows none, like a disabled form control. The attempt counts as before (QTI allows an
+  invalid response when `validate-responses` is false).
 - **Rejected:** keeping reporting on every change; ignoring `false` before 11 (the key is honoured
-  until it is removed).
-- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided (options table).
+  until it is removed); not counting the last attempt when the response is invalid (that is
+  `validate-responses="true"`, the author's choice).
+- **Recorded also in:** [host-api-decisions.md](host-api-decisions.md) → Decided (options table);
+  `test-navigation.validity-report.spec.ts`.
 
 ### Q-27: (withdrawn: QTI decides, vocab §1.2.1.8)
 
